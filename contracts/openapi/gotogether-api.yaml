@@ -20,6 +20,30 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthResponse"
+  /public/app-config:
+    get:
+      tags: [Public]
+      operationId: getAppConfig
+      summary: Cấu hình hệ thống cho app – bảo trì, phiên bản, màn hình chờ, lịch gọi lại (APP-01 BR-11, APP-47)
+      description: Không cần đăng nhập (APP-47 BR-11). Trả `Cache-Control no-store`. Giá trị do admin chỉnh ở ADM-22.
+      parameters:
+        - name: platform
+          in: query
+          required: true
+          schema: { type: string, enum: [IOS, ANDROID] }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppConfigResponse"
+        "400":
+          description: Thiếu hoặc sai `platform`
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /auth/refresh:
     post:
       tags: [App – Phiên đăng nhập]
@@ -76,6 +100,37 @@ components:
         accessTokenExpiresAt: { type: string, format: date-time }
         refreshToken: { type: string }
         refreshTokenExpiresAt: { type: string, format: date-time }
+    AppConfigResponse:
+      type: object
+      required: [maintenance, version, splash, configSchedule]
+      properties:
+        maintenance:
+          type: object
+          required: [enabled]
+          properties:
+            enabled: { type: boolean, description: "Bật thì app hiện MSG-47-02" }
+            endAt: { type: [string, "null"], format: date-time, description: "Giờ kết thúc dự kiến; null thì bỏ câu giờ (APP-47 BR-03)" }
+        version:
+          type: object
+          required: [minVersion, latestVersion]
+          description: Phiên bản của đúng nền tảng trong tham số `platform` (APP-47 BR-07)
+          properties:
+            minVersion: { type: string, example: 1.0.0, description: "Thấp hơn thì bắt buộc cập nhật (MSG-47-03)" }
+            latestVersion: { type: string, example: 1.2.0, description: "Thấp hơn thì gợi ý cập nhật (MSG-47-04)" }
+            storeUrl: { type: [string, "null"], description: "Đường dẫn App Store / Google Play" }
+        splash:
+          type: object
+          required: [minDisplayMs, maxWaitMs]
+          properties:
+            minDisplayMs: { type: integer, example: 1000 }
+            maxWaitMs: { type: integer, example: 5000 }
+        configSchedule:
+          type: object
+          required: [refreshMinutes, resumeMinutes]
+          description: Lịch app gọi lại cấu hình (APP-47 BR-08)
+          properties:
+            refreshMinutes: { type: integer, example: 30, description: "Định kỳ khi app đang mở" }
+            resumeMinutes: { type: integer, example: 5, description: "App quay lại màn hình trước mặt sau quá số phút này" }
     HealthResponse:
       type: object
       required: [status, env, version, serverTime, gameTimeZone]

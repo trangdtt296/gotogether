@@ -33,7 +33,7 @@ vn.gotogether
 | Danh sách | Luôn phân trang (`PageResponse`) |
 | Lỗi nghiệp vụ | `throw new BusinessException(MsgCode.MSG_17_03, HttpStatus.UNPROCESSABLE_ENTITY)` |
 | Thời gian | `Instant` / `OffsetDateTime`; lấy giờ qua bean `Clock`, không gọi `now()` trực tiếp |
-| Tham số vận hành | Đọc từ cấu hình / bảng tham số (ADM-22), không ghi cứng |
+| Tham số vận hành | Đọc qua `settings.api.SystemParameterApi` với khóa `ParamKey` (ADM-22), không ghi cứng. Thêm tham số mới: thêm changeset dữ liệu nền + 1 dòng trong `ParamKey` (test `ParamKeySeedConsistencyTest` kiểm tra khớp) |
 | Truy vết | Comment `// APP-17 BR-01` tại chỗ xử lý quy tắc |
 
 ## Đặt tên

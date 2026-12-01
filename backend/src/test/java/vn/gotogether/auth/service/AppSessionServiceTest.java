@@ -22,7 +22,7 @@ import vn.gotogether.auth.domain.DevicePlatform;
 import vn.gotogether.auth.domain.LoginMethod;
 import vn.gotogether.auth.domain.UserSession;
 import vn.gotogether.auth.repository.UserSessionRepository;
-import vn.gotogether.settings.api.ParamKeys;
+import vn.gotogether.settings.api.ParamKey;
 import vn.gotogether.settings.api.SystemParameterApi;
 import vn.gotogether.shared.error.BusinessException;
 import vn.gotogether.shared.error.MsgCode;
@@ -44,7 +44,7 @@ class AppSessionServiceTest {
 
   @BeforeEach
   void setUp() {
-    when(params.getInt(ParamKeys.AUTH_SESSION_IDLE_DAYS)).thenReturn(90);
+    when(params.getInt(ParamKey.AUTH_SESSION_IDLE_DAYS)).thenReturn(90);
     when(jwt.issueAppToken(anyLong(), anyLong()))
         .thenReturn(new JwtService.AccessToken("access", NOW.plusSeconds(900)));
     when(repository.save(any()))

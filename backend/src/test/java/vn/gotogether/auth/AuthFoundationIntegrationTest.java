@@ -22,7 +22,7 @@ import vn.gotogether.auth.domain.LoginMethod;
 import vn.gotogether.auth.service.AppSessionService;
 import vn.gotogether.auth.service.DeviceInfo;
 import vn.gotogether.auth.service.IssuedSession;
-import vn.gotogether.settings.api.ParamKeys;
+import vn.gotogether.settings.api.ParamKey;
 import vn.gotogether.settings.api.SystemParameterApi;
 import vn.gotogether.shared.security.AdminRole;
 import vn.gotogether.shared.security.JwtService;
@@ -60,7 +60,7 @@ class AuthFoundationIntegrationTest {
 
   @Test
   void QD47_docThamSoTuBangSystemParameter() {
-    assertThat(params.getInt(ParamKeys.AUTH_SESSION_IDLE_DAYS)).isPositive();
+    assertThat(params.getInt(ParamKey.AUTH_SESSION_IDLE_DAYS)).isPositive();
   }
 
   @Test
