@@ -9,7 +9,7 @@ Monorepo gồm 3 phần dùng chung một backend:
 | [`backend/`](backend/) | Spring Boot 4.1 · Java 25 · PostgreSQL 16 | API cho app, Web admin và trang công khai |
 | [`mobile/`](mobile/) | Flutter (iOS + Android) | App người dùng – màn hình `APP-xx` |
 | [`admin-web/`](admin-web/) | Next.js · TypeScript | Web admin `ADM-xx` + trang công khai `/delete-account` (ADM-24) |
-| [`contracts/`](contracts/) | OpenAPI + JSON | Hợp đồng API và danh mục mã thông báo `MSG-xx-yy` |
+| [`contracts/`](contracts/) | OpenAPI + JSON | Hợp đồng API, danh mục mã thông báo `MSG-xx-yy`, bảng vai trò / quyền admin |
 | [`docs/`](docs/) | Markdown | SRS từng màn hình, quyết định kiến trúc, quy ước |
 
 - SRS đầy đủ: https://claude.ai/artifact/GG1xjE3ffDfizdHQFu8hFH
@@ -50,7 +50,7 @@ CREATE DATABASE gotogether_dev OWNER gotogether ENCODING 'UTF8';
 ### 3.2 Backend
 ```powershell
 cd backend
-.\gradlew.bat bootRun --args='--spring.profiles.active=dev'      # macOS: ./gradlew ...
+$env:SPRING_PROFILES_ACTIVE="dev"; .\gradlew.bat bootRun        # macOS: SPRING_PROFILES_ACTIVE=dev ./gradlew bootRun
 ```
 - Health: http://localhost:8088/api/v1/public/health
 - Swagger: http://localhost:8088/api/v1/swagger-ui.html
@@ -64,12 +64,11 @@ npm run dev
 Mở http://localhost:3000/login – trang hiện trạng thái kết nối backend.
 
 ### 3.4 Mobile
-Lần đầu (sinh thư mục `android/`, `ios/` và cấu hình 2 flavor):
+Lần đầu (thư mục `android/`, `ios/` và 2 flavor đã có sẵn trong repo):
 ```powershell
 cd mobile
-flutter create --org vn.gotogether --project-name gotogether --platforms android,ios .
 flutter pub get
-dart run flutter_flavorizr
+dart run build_runner build -d      # chạy lại mỗi lần pull
 ```
 Chạy:
 ```powershell
@@ -80,15 +79,21 @@ Máy ảo Android gọi backend qua `http://10.0.2.2:8088` (đã cấu hình tro
 ## 4. Sinh code từ `contracts/`
 ```powershell
 node scripts/gen-messages.mjs     # mã MSG → Java, Dart, TypeScript
-node scripts/gen-api.mjs          # OpenAPI → client Dart + TypeScript (cần Java)
+node scripts/gen-permissions.mjs  # vai trò / quyền admin (ADM-23) → Java, TypeScript
+node scripts/gen-api.mjs          # OpenAPI → kiểu TypeScript cho web admin (--fetch: tải lại từ backend dev)
 ```
+Mobile không sinh client từ OpenAPI: khai báo retrofit + freezed theo `contracts/openapi` ([`docs/conventions/mobile.md`](docs/conventions/mobile.md)).
+
+CI kiểm tra file sinh đã khớp `contracts/` (workflow `CI Contracts`) và OpenAPI khớp backend (`OpenApiContractTest`).
 
 ## 5. Kiểm tra trước khi tạo Pull Request
 | Phần | Lệnh |
 |---|---|
 | backend | `.\gradlew.bat spotlessApply check` |
-| mobile | `dart format . && flutter analyze && flutter test` |
-| admin-web | `npm run lint && npm run typecheck && npm test && npm run build` |
+| mobile | `dart run build_runner build -d ; dart format lib test ; flutter analyze ; flutter test` |
+| admin-web | `npm run lint ; npm run typecheck ; npm test ; npm run build` |
+
+Test backend dùng chung database `gotogether_dev` với dev (test tự rollback); đổi bằng biến `TEST_DB_URL`.
 
 ## 6. Quy ước làm việc
 - Nhánh, commit, Pull Request: [`docs/conventions/git.md`](docs/conventions/git.md)
@@ -102,8 +107,8 @@ gotogether/
 ├── backend/        Spring Boot – modular monolith, package theo tính năng
 ├── mobile/         Flutter – feature-first, design system gt_*
 ├── admin-web/      Next.js – App Router, features/, components/ui
-├── contracts/      openapi/ + messages/msg-catalog.json
+├── contracts/      openapi/ · messages/msg-catalog.json · permissions/admin-roles.json
 ├── docs/           srs/ · adr/ · architecture/ · conventions/
-├── scripts/        gen-messages.mjs · gen-api.mjs
+├── scripts/        gen-messages.mjs · gen-permissions.mjs · gen-api.mjs
 └── .github/        workflows CI · PR template
 ```

@@ -3,17 +3,14 @@
 Quy ước: [`../docs/conventions/mobile.md`](../docs/conventions/mobile.md). UI làm giống wireframe trong `docs/srs/APP-xx.md`.
 
 ## Lần đầu sau khi clone
-Repo chỉ chứa `lib/`, `test/`, cấu hình; thư mục `android/` và `ios/` sinh trên máy bạn:
+Thư mục `android/`, `ios/` và cấu hình 2 flavor dev / prod đã có sẵn trong repo, chỉ cần:
 ```bash
 cd mobile
-flutter create --org vn.gotogether --project-name gotogether --platforms android,ios .
 flutter pub get
 dart run build_runner build -d    # sinh code provider, model, client API
-dart run flutter_flavorizr        # tạo 2 flavor dev / prod cho Android + iOS
 ```
-- `flutter create` không ghi đè code trong `lib/` đã có, nhưng sẽ tạo thêm `lib/main.dart` và `test/widget_test.dart` mẫu: **xóa 2 file đó**.
-- Nếu `flutter_flavorizr` báo lỗi với file Gradle Kotlin (`build.gradle.kts`), thêm flavor tay theo mục "Flavor thủ công" bên dưới.
-- Commit thư mục `android/`, `ios/` sau khi tạo xong (trừ file bí mật đã có trong `.gitignore`).
+- **Không** chạy lại `flutter create` hay `dart run flutter_flavorizr`: sẽ ghi đè cấu hình flavor đã commit.
+  Chỉ chạy `flutter_flavorizr` khi cố ý đổi cấu hình flavor trong `pubspec.yaml`, rồi xem kỹ diff trước khi commit.
 
 ## Sinh code (bắt buộc sau mỗi lần pull)
 Provider (`@riverpod`), model (`@freezed`), client API (`@RestApi`) được sinh bởi build_runner; file `*.g.dart`, `*.freezed.dart` **không commit**.
@@ -41,12 +38,12 @@ flutter build ipa --flavor prod -t lib/main_prod.dart --dart-define-from-file=en
 ## Kiểm tra
 ```bash
 dart run build_runner build -d
-dart format lib test
+dart format lib test     # CI báo lỗi nếu còn file chưa format
 flutter analyze
 flutter test
 ```
 
-## Flavor thủ công (khi không dùng flutter_flavorizr)
+## Flavor thủ công (tham khảo – khi phải dựng lại flavor mà flutter_flavorizr lỗi)
 Android – `android/app/build.gradle.kts`, trong khối `android { }`:
 ```kotlin
 flavorDimensions += "flavor"

@@ -55,6 +55,8 @@ export function useMission(id: number) {
 - `page.tsx` chỉ ghép component; logic gọi API nằm trong `features/<feature>/api.ts`.
 - Form: React Hook Form + Zod; mỗi rule ghi comment mã V-xx.
 - Lỗi API: `ProblemDetail.code` → tra `messages.ts` để hiện đúng MSG-Axx-yy.
-- Quyền: menu và nút ẩn theo vai trò (`lib/auth/permissions.ts`), backend vẫn kiểm tra lại.
+- Quyền: menu và nút ẩn theo vai trò (`lib/auth/permissions.ts`), backend vẫn kiểm tra lại. Bảng vai trò / quyền
+  (`lib/auth/roles.generated.ts`) sinh từ `contracts/permissions/admin-roles.json` bằng `node scripts/gen-permissions.mjs`, không sửa tay.
+- Màu, bo góc, đổ bóng chỉ dùng biến trong `styles/tokens.css`; cần màu mới thì thêm token, không ghi mã màu trong CSS module / TSX.
 - File ≤ 250 dòng; component ≤ ~80 dòng.
 - Đầu file trang: `// ADM-04 Tạo / sửa nhiệm vụ – docs/srs/ADM-04.md`.

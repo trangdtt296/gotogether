@@ -4,11 +4,13 @@
 ```
 vn.gotogether
 ├── GoTogetherApplication
-├── shared/          module OPEN – hạ tầng dùng chung (chỉ đưa vào khi ≥ 2 module cần)
+├── shared/          module OPEN – hạ tầng dùng chung (chỉ đưa vào khi ≥ 2 module cần;
+│                    vd JWT/token/mật khẩu riêng của đăng nhập nằm ở auth, không ở shared)
 └── <module>/        module CLOSED – auth, users, cities, seasons, missions, groups, checkins,
     │                stamps, leaderboard, proposals, sponsors, notifications, moderation, settings, payments
     ├── package-info.java   @ApplicationModule
-    ├── api/                facade + event – thứ duy nhất module khác được gọi (@NamedInterface("api"))
+    ├── api/                interface / facade mỏng + event + enum – thứ duy nhất module khác được gọi
+    │                       (@NamedInterface("api")); phần cài đặt nằm ở service/
     ├── web/app/            XxxAppController   → /api/v1/app/...   (APP-xx)
     ├── web/admin/          XxxAdminController → /api/v1/admin/... (ADM-xx)
     ├── service/            nghiệp vụ, @Transactional
@@ -41,6 +43,7 @@ vn.gotogether
 
 ## Migration (Liquibase)
 - Từ KAN-14 dùng **Liquibase formatted SQL**: `db/changelog/<module>/yyyyMMddHHmm-mo-ta.sql`, dòng đầu `--liquibase formatted sql`.
+  Mốc `yyyyMMddHHmm` là giờ thật (phút 00–59); vài file cũ có phút ≥ 60 đã chạy nên giữ nguyên tên (xem `master.yaml`).
   Mỗi changeset bắt đầu bằng `--changeset gotogether:<yyyyMMddHHmm-mo-ta>` và một dòng `--comment:`. File YAML cũ giữ nguyên.
 - Bắt buộc `--rollback`; không sửa changeset đã chạy, muốn đổi thì thêm changeset mới.
 - Dữ liệu nền mọi môi trường: `settings/…-seed-…sql`. Dữ liệu mẫu: thư mục `dev-seed/`, `context:dev`.
@@ -50,4 +53,8 @@ vn.gotogether
 
 ## Test
 - Unit: JUnit 5 + Mockito. Tên test chứa mã AT: `AT_04_APP17_ngoaiBanKinh_hienMsg17_03()`.
-- `ModularityTest`, `ArchitectureTest` luôn phải xanh.
+- `ModularityTest`, `ArchitectureTest`, `OpenApiContractTest` (OpenAPI trong `contracts/` khớp backend) luôn phải xanh.
+- Test tích hợp dùng chung database `gotogether_dev` với dev (`application-test.yml`, đổi bằng `TEST_DB_URL`); test ghi dữ liệu phải tự rollback (`@Transactional`).
+- `./gradlew check` báo lỗi khi code chưa format: chạy `./gradlew spotlessApply` trước khi push.
+- Vai trò / quyền admin (`shared.security.AdminRole`) sinh từ `contracts/permissions/admin-roles.json`
+  bằng `node scripts/gen-permissions.mjs`, không sửa tay.

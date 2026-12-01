@@ -10,7 +10,7 @@ Trả lời người dùng bằng **tiếng Việt**. Người dùng dùng **Win
 | `backend/` | Java 25, Spring Boot 4, Spring Modulith, Gradle (Kotlin DSL), PostgreSQL, Liquibase | Package `vn.gotogether.<module>`; `shared` là module mở |
 | `admin-web/` | Next.js 16 (App Router), TypeScript, TanStack Query, openapi-fetch (kiểu sinh từ OpenAPI), react-hook-form + zod 4, Radix UI + CSS Modules, MSW | Web admin `ADM-xx` + trang công khai `ADM-24` |
 | `mobile/` | Flutter, Riverpod 3 (`@riverpod`), go_router, Dio + retrofit, freezed | App người dùng `APP-xx`; 2 flavor `dev`, `prod`; sau khi pull chạy `dart run build_runner build -d` |
-| `contracts/` | `openapi/gotogether-api.yaml`, `messages/msg-catalog.json` (mã MSG) | Nguồn chung cho cả 3 phần |
+| `contracts/` | `openapi/gotogether-api.yaml`, `messages/msg-catalog.json` (mã MSG), `permissions/admin-roles.json` (vai trò / quyền ADM-23) | Nguồn chung cho cả 3 phần; CI kiểm tra file sinh và OpenAPI khớp |
 | `docs/srs/` | SRS từng màn hình `APP-xx.md`, `ADM-xx.md` + `GoTogether_00_Quy-tac-chung.md` | **Đọc trước khi code** |
 | `docs/` | `architecture/` (tổng quan, `database-v1.md`), `conventions/` (naming, backend, mobile, web, git, environments), `adr/` | |
 
@@ -24,7 +24,7 @@ Module backend: auth, users, cities, seasons, missions, groups, checkins, stamps
 | Backend | `cd backend; $env:SPRING_PROFILES_ACTIVE="dev"; .\gradlew.bat bootRun` | http://localhost:8088/api/v1/public/health → `UP` |
 | Web admin | `cd admin-web; npm install; npm run dev` | http://localhost:3000/login |
 | App | `cd mobile; flutter run --flavor dev -t lib/main_dev.dart --dart-define-from-file=env/dev.json` | Máy ảo Android gọi `10.0.2.2:8088` |
-| Sinh code | `node scripts/gen-messages.mjs` (MSG → Java/Dart/TS), `node scripts/gen-api.mjs` (OpenAPI → kiểu TS cho web; `--fetch` tải lại từ backend) | |
+| Sinh code | `node scripts/gen-messages.mjs` (MSG → Java/Dart/TS), `node scripts/gen-permissions.mjs` (vai trò / quyền admin → Java/TS), `node scripts/gen-api.mjs` (OpenAPI → kiểu TS cho web; `--fetch` tải lại từ backend) | |
 
 Cổng backend dev là **8088** (8080 trên máy người dùng bị chiếm), đổi tạm bằng `SERVER_PORT`. Context path `/api/v1`.
 

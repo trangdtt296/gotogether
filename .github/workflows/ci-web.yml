@@ -3,9 +3,9 @@ name: CI Web
 on:
   push:
     branches: [main, develop]
-    paths: ["admin-web/**", ".github/workflows/ci-web.yml"]
+    paths: ["admin-web/**", "contracts/**", ".github/workflows/ci-web.yml"]
   pull_request:
-    paths: ["admin-web/**", ".github/workflows/ci-web.yml"]
+    paths: ["admin-web/**", "contracts/**", ".github/workflows/ci-web.yml"]
 
 jobs:
   check:
@@ -18,8 +18,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      # KAN-13: package-lock.json sẽ được cập nhật sau lần `npm install` ở máy local; khi lock đã khớp thì đổi sang `npm ci`.
-      - run: npm install
+      - run: npm ci
       # Sinh kiểu TS từ contracts/openapi (file schema.d.ts không commit)
       - run: npm run gen:api
       - run: npm run lint

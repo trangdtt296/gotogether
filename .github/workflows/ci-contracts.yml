@@ -1,0 +1,28 @@
+name: CI Contracts
+
+# Kiểm tra file sinh từ contracts/ (MSG, vai trò / quyền admin) đã được sinh lại và commit.
+# Lệch thì chạy ở máy local: node scripts/gen-messages.mjs ; node scripts/gen-permissions.mjs
+# (OpenAPI do backend kiểm tra bằng OpenApiContractTest trong CI Backend.)
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+
+jobs:
+  generated-files:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Sinh lại code từ contracts
+        run: |
+          node scripts/gen-messages.mjs
+          node scripts/gen-permissions.mjs
+      - name: File sinh phải khớp bản đã commit
+        run: |
+          if ! git diff --exit-code; then
+            echo "::error::File sinh từ contracts/ chưa cập nhật. Chạy node scripts/gen-messages.mjs và node scripts/gen-permissions.mjs rồi commit."
+            exit 1
+          fi

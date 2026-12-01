@@ -3,9 +3,9 @@ name: CI Backend
 on:
   push:
     branches: [main, develop]
-    paths: ["backend/**", ".github/workflows/ci-backend.yml"]
+    paths: ["backend/**", "contracts/**", ".github/workflows/ci-backend.yml"]
   pull_request:
-    paths: ["backend/**", ".github/workflows/ci-backend.yml"]
+    paths: ["backend/**", "contracts/**", ".github/workflows/ci-backend.yml"]
 
 jobs:
   check:
