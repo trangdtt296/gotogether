@@ -3,7 +3,7 @@
 ```
 ┌────────────────────┐        ┌──────────────────────────┐
 │ App Flutter        │        │ Web Next.js (admin-web)  │
-│ APP-xx             │        │ ADM-xx + /xoa-tai-khoan  │
+│ APP-xx             │        │ ADM-xx + /delete-account  │
 │ ML Kit đếm mặt     │        │                          │
 └─────────┬──────────┘        └────────────┬─────────────┘
           │ HTTPS / JSON (JWT)             │

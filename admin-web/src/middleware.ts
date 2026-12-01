@@ -13,5 +13,5 @@ export function middleware(req: NextRequest) {
 
 // Mọi trang trừ đăng nhập, trang công khai, file tĩnh.
 export const config = {
-  matcher: ["/((?!login|xoa-tai-khoan|_next|favicon.ico|.*\\..*).*)"],
+  matcher: ["/((?!login|delete-account|_next|favicon.ico|.*\\..*).*)"],
 };

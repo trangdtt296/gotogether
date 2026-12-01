@@ -6,7 +6,7 @@ src/
 ├── app/                       chỉ khai báo route + ghép component
 │   ├── (auth)/login/          ADM-01
 │   ├── (admin)/…              ADM-02 → ADM-26 (layout = AdminShell)
-│   └── (public)/xoa-tai-khoan ADM-24
+│   └── (public)/delete-account ADM-24
 ├── components/ui/             Button, Input, StatusPill, Card… (không gọi API)
 ├── components/layout/         AdminShell, Sidebar, Topbar, PageHeader
 ├── features/<feature>/
@@ -19,6 +19,7 @@ src/
 ```
 
 ## Quy tắc
+- Tên thư mục, file, route đặt bằng tiếng Anh ([naming.md](naming.md)): `(public)/delete-account`, không dùng `xoa-tai-khoan`.
 - Giao diện làm **giống mockup** trong `docs/srs/ADM-xx.md`; dùng biến CSS trong `tokens.css`.
 - `page.tsx` chỉ ghép component; logic gọi API nằm trong `features/<feature>/api.ts`.
 - Form: React Hook Form + Zod; mỗi rule ghi comment mã V-xx.

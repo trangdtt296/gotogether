@@ -12,7 +12,7 @@ Trả lời người dùng bằng **tiếng Việt**. Người dùng dùng **Win
 | `mobile/` | Flutter, Riverpod, go_router, dio | App người dùng `APP-xx`; 2 flavor `dev`, `prod` |
 | `contracts/` | `openapi/gotogether-api.yaml`, `messages/msg-catalog.json` (mã MSG) | Nguồn chung cho cả 3 phần |
 | `docs/srs/` | SRS từng màn hình `APP-xx.md`, `ADM-xx.md` + `GoTogether_00_Quy-tac-chung.md` | **Đọc trước khi code** |
-| `docs/` | `architecture/` (tổng quan, `database-v1.md`), `conventions/` (backend, mobile, web, git, environments), `adr/` | |
+| `docs/` | `architecture/` (tổng quan, `database-v1.md`), `conventions/` (naming, backend, mobile, web, git, environments), `adr/` | |
 
 Module backend: auth, users, cities, seasons, missions, groups, checkins, stamps, leaderboard, proposals, sponsors, notifications, moderation, settings, payments (payments = phát triển sau, QĐ-65).
 
@@ -38,6 +38,7 @@ Cổng backend dev là **8088** (8080 trên máy người dùng bị chiếm), �
 
 ## Quy tắc khi code
 
+- **Đặt tên bằng tiếng Anh:** thư mục, file, route / URL, package, class, hàm, biến, bảng, cột, nhánh git. Tiếng Việt chỉ cho chữ hiển thị, comment, tài liệu. Ví dụ đúng: `(public)/delete-account`, sai: `(public)/xoa-tai-khoan`. Xem `docs/conventions/naming.md` (có bảng thuật ngữ).
 - **Làm theo SRS, không tự thêm nghiệp vụ.** Quy trình chi tiết: skill `gotogether-code-from-srs`. Chỗ SRS chưa rõ thì hỏi, ghi lại để BA sửa SRS.
 - Ưu tiên khi mâu thuẫn: file màn hình > quy tắc chung; QĐ mới > QĐ cũ. Bỏ qua mục ghi "(đã bỏ)", "(đã thay thế)".
 - **Phát triển sau (QĐ-65):** không code Premium, nhiệm vụ bí mật, tem hiếm, bán vé, hoàn tiền. Bảng DB cho phần này đã chừa sẵn, chưa dùng.

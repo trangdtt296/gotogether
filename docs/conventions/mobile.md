@@ -12,12 +12,13 @@ lib/
     ├── data/           dto, <feature>_api.dart, <feature>_repository_impl.dart
     ├── domain/         model, <feature>_repository.dart (interface)
     └── presentation/
-        ├── screens/    appXX_<ten>_screen.dart – chỉ ghép widget + đọc controller
+        ├── screens/    appXX_<english_name>_screen.dart – chỉ ghép widget + đọc controller
         ├── widgets/    widget nhỏ của tính năng, nhận dữ liệu qua tham số
         └── controllers/ Riverpod Notifier – trạng thái + lỗi
 ```
 
 ## Quy tắc
+- Tên thư mục, file, class, route đặt bằng tiếng Anh ([naming.md](naming.md)): `features/missions/`, `app17_checkin_screen.dart`.
 - Màn hình làm **giống wireframe** trong `docs/srs/APP-xx.md`; màu, chữ, bo góc lấy từ `design_system/tokens`, không ghi mã màu trực tiếp.
 - Mỗi trạng thái trong wireframe (caption) là 1 state của màn hình.
 - Thông báo hiển thị qua mã MSG (`MsgCatalog`), không viết chuỗi thông báo tay.
