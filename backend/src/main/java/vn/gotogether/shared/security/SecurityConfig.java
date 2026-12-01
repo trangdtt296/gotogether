@@ -18,7 +18,6 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
 import org.springframework.security.oauth2.core.OAuth2Error;
@@ -116,10 +115,10 @@ public class SecurityConfig {
     return result;
   }
 
-  /** Băm mật khẩu người chơi và admin (APP-52 BR-08). */
+  /** Băm mật khẩu người chơi và admin (APP-52 BR-08, QĐ-69). */
   @Bean
   PasswordEncoder passwordEncoder() {
-    return new BCryptPasswordEncoder();
+    return new PrehashedBCryptPasswordEncoder();
   }
 
   @Bean

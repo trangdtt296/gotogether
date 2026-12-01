@@ -36,6 +36,13 @@ class PasswordPolicyTest {
     assertThat(PasswordPolicy.isValidAppPassword(null)).isFalse();
   }
 
+  @org.junit.jupiter.api.Test
+  void QD69_matKhauAdminToiDa64KyTu() {
+    String p64 = "Ab1" + "x".repeat(61);
+    assertThat(PasswordPolicy.isValidAdminPassword(p64)).isTrue();
+    assertThat(PasswordPolicy.isValidAdminPassword(p64 + "y")).isFalse();
+  }
+
   @ParameterizedTest
   @ValueSource(strings = {"Abcdefghijk1", "QuanTri2026!x"})
   void ADM01_BR02_matKhauAdminHopLe(String password) {
