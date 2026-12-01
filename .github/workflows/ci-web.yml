@@ -18,8 +18,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      # Chưa có package-lock.json: lần đầu chạy npm install ở máy local rồi commit lock file, sau đó đổi sang `npm ci`.
+      # KAN-13: package-lock.json sẽ được cập nhật sau lần `npm install` ở máy local; khi lock đã khớp thì đổi sang `npm ci`.
       - run: npm install
+      # Sinh kiểu TS từ contracts/openapi (file schema.d.ts không commit)
+      - run: npm run gen:api
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
@@ -28,3 +30,4 @@ jobs:
         env:
           NEXT_PUBLIC_APP_ENV: prod
           NEXT_PUBLIC_API_BASE_URL: https://api.gotogether.vn/api/v1
+          AUTH_BYPASS: "false"

@@ -1,11 +1,34 @@
 "use client";
 
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { useState } from "react";
+import { NetworkBanner } from "@/components/feedback/NetworkBanner";
+import { createQueryClient } from "@/lib/query/query-client";
 
 export function Providers({ children }: { children: React.ReactNode }) {
-  const [client] = useState(
-    () => new QueryClient({ defaultOptions: { queries: { staleTime: 30_000 } } }),
+  const [offline, setOffline] = useState(false);
+  const [client] = useState(() =>
+    createQueryClient({
+      onUnauthorized: () => {
+        // Phiên hết hạn: về ADM-01, giữ trang đang mở để đăng nhập xong quay lại
+        const { pathname } = window.location;
+        if (!pathname.startsWith("/login")) {
+          window.location.assign(`/login?next=${encodeURIComponent(pathname)}`);
+        }
+      },
+      onNetworkError: () => setOffline(true),
+    }),
   );
-  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+
+  const retry = () => {
+    setOffline(false);
+    void client.refetchQueries({ predicate: (q) => q.state.status === "error" });
+  };
+
+  return (
+    <QueryClientProvider client={client}>
+      {offline ? <NetworkBanner onRetry={retry} /> : null}
+      {children}
+    </QueryClientProvider>
+  );
 }

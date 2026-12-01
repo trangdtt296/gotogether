@@ -1,15 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { apiFetch } from "@/lib/http";
-
-export interface HealthResponse {
-  status: string;
-  env: string;
-  version: string;
-  serverTime: string;
-  gameTimeZone: string;
-}
+import { api, unwrap } from "@/lib/api/client";
 
 export const healthKeys = { all: ["health"] as const };
 
@@ -17,7 +9,8 @@ export const healthKeys = { all: ["health"] as const };
 export function useHealth() {
   return useQuery({
     queryKey: healthKeys.all,
-    queryFn: () => apiFetch<HealthResponse>("/public/health"),
-    retry: false,
+    queryFn: () => unwrap(api.GET("/public/health")),
+    // Chỉ để hiện trạng thái kết nối, không bật banner lỗi chung
+    meta: { silentError: true },
   });
 }

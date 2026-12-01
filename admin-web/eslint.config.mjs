@@ -1,12 +1,17 @@
-import { dirname } from "path";
-import { fileURLToPath } from "url";
-import { FlatCompat } from "@eslint/eslintrc";
+import { defineConfig, globalIgnores } from "eslint/config";
+import nextVitals from "eslint-config-next/core-web-vitals";
+import nextTs from "eslint-config-next/typescript";
 
-const compat = new FlatCompat({ baseDirectory: dirname(fileURLToPath(import.meta.url)) });
-
-const eslintConfig = [
-  { ignores: [".next/**", "node_modules/**", "src/lib/api/generated/**", "src/lib/messages.generated.ts", "next-env.d.ts"] },
-  ...compat.extends("next/core-web-vitals", "next/typescript"),
-];
-
-export default eslintConfig;
+// Next.js 16: eslint-config-next xuất sẵn flat config, không cần FlatCompat.
+export default defineConfig([
+  ...nextVitals,
+  ...nextTs,
+  globalIgnores([
+    ".next/**",
+    "node_modules/**",
+    "next-env.d.ts",
+    // File sinh tự động
+    "src/lib/api/schema.d.ts",
+    "src/lib/messages.generated.ts",
+  ]),
+]);

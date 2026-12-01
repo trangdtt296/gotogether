@@ -1,6 +1,6 @@
 # ADM-22 – Tham số hệ thống
 
-> Tài liệu đặc tả cho lập trình FE + BE, xuất từ SRS GoTogether (Baseline v1.2, xuất ngày 30/11/2026).
+> Tài liệu đặc tả cho lập trình FE + BE, xuất từ SRS GoTogether (Baseline v1.2, xuất ngày 01/12/2026).
 > **Đọc kèm file `GoTogether_00_Quy-tac-chung.md`** (bộ nhận diện, CSS wireframe, quy ước mã, yêu cầu phi chức năng, quyết định QĐ). Khi hai file mâu thuẫn: file màn hình này thắng cho phạm vi màn hình; quyết định QĐ mới hơn thắng quyết định cũ.
 
 - **Nền tảng:** Web admin
@@ -8,7 +8,7 @@
 - **Màn hình làm gì:** Chỉnh quy tắc mà không cần sửa code.
 - **Thành phần chính:** Bán kính check-in, thời gian chụp, điểm theo độ khó, số thành viên của nhóm, tham số xác thực và chống dò.
 - **Ghi chú từ danh sách màn hình:** Mặc định: 100 m, 2 phút (+10 giây gia hạn), 1/2/3 điểm, nhóm 1–10 người (tối thiểu 2 để làm nhiệm vụ), tối thiểu 2 khuôn mặt, OTP 5 phút / 5 lần sai / 5 lần gửi mỗi 60 phút, khóa 15 phút sau 5 lần sai, 10 lần thất bại / 15 phút / IP, 5 lần kiểm tra tên / phút, 1 email cảnh báo / giờ, 3 đề xuất / tuần (QĐ-47).
-- **Phiên bản SRS:** 1.2 · Hoàn thiện theo SRS v1.2 · cập nhật 30/11/2026
+- **Phiên bản SRS:** 1.2 · Hoàn thiện theo SRS v1.2 · cập nhật 01/12/2026
 
 ## 0. Checklist cho lập trình
 
@@ -97,7 +97,7 @@ ADM-22 chỉnh các con số nghiệp vụ và bảo mật mà không cần sử
 | Nhóm | Số thành viên tối đa / tối thiểu để làm nhiệm vụ | 10 / 2 |
 | Nhóm | Số lần đổi nhóm mỗi tuần mỗi thành phố | 1 |
 | Cộng đồng | Đề xuất mỗi tuần / báo cáo APP-43 mỗi 24 giờ | 3 / 5 |
-| Hệ thống | Lịch gọi cấu hình: khi khởi động / quay lại sau 5 phút / mỗi 30 phút (bảo trì và phiên bản ở khối riêng) | Theo BR-08 của APP-47 |
+| Hệ thống | Lịch gọi cấu hình (APP-47 BR-08): luôn gọi khi khởi động; gọi lại khi app quay lại màn hình trước mặt sau quá số phút / định kỳ khi app đang mở (bảo trì và phiên bản ở khối riêng) | 5 phút (1–60) / 30 phút (5–120) |
 
 ## 5. Thiết kế màn hình (wireframe)
 

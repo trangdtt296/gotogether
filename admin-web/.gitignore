@@ -1,0 +1,2 @@
+# Kiểu API sinh từ contracts/openapi bằng `npm run gen:api` (tự chạy trước dev / build / typecheck)
+src/lib/api/schema.d.ts
