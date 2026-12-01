@@ -1,13 +1,17 @@
 import { env } from "./env";
-import { getMsg, type MsgInfo } from "./messages";
+import { fillMsgParams, getMsg, type MsgInfo, type MsgParams } from "./messages";
 
-/** Lỗi API theo RFC 9457 ProblemDetail; `code` là mã MSG của SRS (vd MSG-A04-02). */
+/**
+ * Lỗi API theo RFC 9457 ProblemDetail; `code` là mã MSG của SRS (vd MSG-A04-02), `params` là giá
+ * trị cho chỗ trống `{tên}` trong nội dung MSG (QĐ-47).
+ */
 export class ApiError extends Error {
   constructor(
     readonly status: number,
     readonly code: string | undefined,
     readonly detail: string | undefined,
     readonly requestId: string | undefined,
+    readonly params: MsgParams = {},
   ) {
     super(detail ?? `HTTP ${status}`);
     this.name = "ApiError";
@@ -16,6 +20,12 @@ export class ApiError extends Error {
   /** Nội dung thông báo theo SRS (nếu có mã). */
   get msg(): MsgInfo | undefined {
     return this.code ? getMsg(this.code) : undefined;
+  }
+
+  /** Nội dung MSG đã điền tham số; không có MSG thì dùng `detail` của backend. */
+  get displayMessage(): string | undefined {
+    const body = this.msg?.body;
+    return body ? fillMsgParams(body, this.params) : this.detail;
   }
 }
 
@@ -31,6 +41,7 @@ interface ProblemBody {
   detail?: string;
   code?: string;
   requestId?: string;
+  params?: MsgParams;
 }
 
 export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
@@ -46,7 +57,7 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
   }
   if (!res.ok) {
     const body = (await res.json().catch(() => ({}))) as ProblemBody;
-    throw new ApiError(res.status, body.code, body.detail, body.requestId);
+    throw new ApiError(res.status, body.code, body.detail, body.requestId, body.params ?? {});
   }
   if (res.status === 204) return undefined as T;
   return (await res.json()) as T;

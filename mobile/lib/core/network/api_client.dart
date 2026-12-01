@@ -16,7 +16,7 @@ final dioProvider = Provider<Dio>((ref) {
       headers: {'Accept': 'application/json', 'Accept-Language': 'vi'},
     ),
   );
-  dio.interceptors.add(AuthInterceptor(ref.watch(tokenStorageProvider)));
+  dio.interceptors.add(AuthInterceptor(ref.watch(tokenStorageProvider), dio));
   if (env.isDev) {
     dio.interceptors.add(LogInterceptor(requestBody: true, responseBody: true));
   }

@@ -33,8 +33,21 @@ public class GlobalExceptionHandler {
   @ExceptionHandler(BusinessException.class)
   ProblemDetail handleBusiness(BusinessException ex) {
     String code = ex.getMsgCode().code();
-    String detail = messageSource.getMessage(code, ex.getArgs(), code, VI);
-    return problem(ex.getStatus(), detail, code);
+    // Không truyền args cho MessageSource: chỗ trống của MSG là {tên}, không phải {0} (QĐ-47).
+    String detail = fillParams(messageSource.getMessage(code, null, code, VI), ex.getParams());
+    ProblemDetail pd = problem(ex.getStatus(), detail, code);
+    if (!ex.getParams().isEmpty()) {
+      pd.setProperty("params", ex.getParams());
+    }
+    return pd;
+  }
+
+  static String fillParams(String template, Map<String, Object> params) {
+    String result = template;
+    for (Map.Entry<String, Object> e : params.entrySet()) {
+      result = result.replace("{" + e.getKey() + "}", String.valueOf(e.getValue()));
+    }
+    return result;
   }
 
   @ExceptionHandler(NotFoundException.class)

@@ -2,8 +2,12 @@ package vn.gotogether.shared.security;
 
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
@@ -12,29 +16,49 @@ import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
+import org.springframework.security.oauth2.core.OAuth2Error;
+import org.springframework.security.oauth2.core.OAuth2TokenValidator;
+import org.springframework.security.oauth2.core.OAuth2TokenValidatorResult;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import vn.gotogether.shared.config.AppProperties;
+import vn.gotogether.shared.web.ApiPaths;
 
 /**
  * Bảo mật: stateless, JWT do backend tự cấp (HS256). Mặc định mọi API cần đăng nhập; chỉ /public,
- * /auth, health và Swagger (dev) được mở.
+ * /auth, health và Swagger (dev) được mở. {@code /app/**} chỉ nhận token người chơi, {@code
+ * /admin/**} chỉ nhận token admin (ADM-01 BR-01); quyền theo vai trò kiểm tra ở {@link
+ * PermissionInterceptor}.
  */
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
 
   private static final String[] OPEN_PATHS = {
-    "/public/**", "/auth/**", "/actuator/health/**", "/v3/api-docs/**", "/swagger-ui/**",
+    ApiPaths.PUBLIC + "/**",
+    ApiPaths.AUTH + "/**",
+    "/actuator/health/**",
+    "/v3/api-docs/**",
+    "/swagger-ui/**",
     "/swagger-ui.html"
   };
+
+  /** MSG-01-04: phiên đăng nhập hết hạn, app quay về APP-03. */
+  private static final String SESSION_EXPIRED_CODE = "MSG-01-04";
 
   @Bean
   SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -42,8 +66,17 @@ public class SecurityConfig {
         .cors(Customizer.withDefaults())
         .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .authorizeHttpRequests(
-            auth -> auth.requestMatchers(OPEN_PATHS).permitAll().anyRequest().authenticated())
-        .oauth2ResourceServer(o -> o.jwt(Customizer.withDefaults()))
+            auth ->
+                auth.requestMatchers(OPEN_PATHS)
+                    .permitAll()
+                    .requestMatchers(ApiPaths.APP + "/**")
+                    .hasAuthority(AccountType.APP.authority())
+                    .requestMatchers(ApiPaths.ADMIN + "/**")
+                    .hasAuthority(AccountType.ADMIN.authority())
+                    .anyRequest()
+                    .authenticated())
+        .oauth2ResourceServer(
+            o -> o.jwt(j -> j.jwtAuthenticationConverter(jwtAuthenticationConverter())))
         .exceptionHandling(
             e ->
                 e.authenticationEntryPoint(
@@ -54,10 +87,38 @@ public class SecurityConfig {
                       response
                           .getWriter()
                           .write(
-                              "{\"status\":401,\"title\":\"Unauthorized\","
-                                  + "\"detail\":\"Phiên đăng nhập không hợp lệ hoặc đã hết hạn.\"}");
+                              "{\"status\":401,\"title\":\"Unauthorized\",\"code\":\""
+                                  + SESSION_EXPIRED_CODE
+                                  + "\",\"detail\":\"Phiên đăng nhập không hợp lệ hoặc đã hết"
+                                  + " hạn.\"}");
                     }));
     return http.build();
+  }
+
+  /** Claim {@code typ} → ACCOUNT_APP / ACCOUNT_ADMIN; claim {@code role} → ROLE_xxx. */
+  static JwtAuthenticationConverter jwtAuthenticationConverter() {
+    JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
+    converter.setJwtGrantedAuthoritiesConverter(SecurityConfig::authorities);
+    return converter;
+  }
+
+  static Collection<GrantedAuthority> authorities(Jwt jwt) {
+    List<GrantedAuthority> result = new ArrayList<>();
+    String type = jwt.getClaimAsString(CurrentPrincipal.CLAIM_TYPE);
+    if (type != null) {
+      result.add(new SimpleGrantedAuthority(AccountType.valueOf(type).authority()));
+    }
+    String role = jwt.getClaimAsString(CurrentPrincipal.CLAIM_ROLE);
+    if (role != null) {
+      result.add(new SimpleGrantedAuthority("ROLE_" + role));
+    }
+    return result;
+  }
+
+  /** Băm mật khẩu người chơi và admin (APP-52 BR-08, QĐ-69). */
+  @Bean
+  PasswordEncoder passwordEncoder() {
+    return new PrehashedBCryptPasswordEncoder();
   }
 
   @Bean
@@ -70,8 +131,30 @@ public class SecurityConfig {
   }
 
   @Bean
-  JwtDecoder jwtDecoder(SecretKey jwtSecretKey) {
-    return NimbusJwtDecoder.withSecretKey(jwtSecretKey).macAlgorithm(MacAlgorithm.HS256).build();
+  JwtDecoder jwtDecoder(SecretKey jwtSecretKey, ObjectProvider<SessionStatusChecker> checker) {
+    NimbusJwtDecoder decoder =
+        NimbusJwtDecoder.withSecretKey(jwtSecretKey).macAlgorithm(MacAlgorithm.HS256).build();
+    decoder.setJwtValidator(
+        new DelegatingOAuth2TokenValidator<>(
+            JwtValidators.createDefault(), sessionValidator(checker)));
+    return decoder;
+  }
+
+  /** Token của phiên đã đăng xuất / bị hủy thì từ chối ngay (APP-03 BR-09, APP-51 BR-05). */
+  static OAuth2TokenValidator<Jwt> sessionValidator(ObjectProvider<SessionStatusChecker> checker) {
+    OAuth2Error invalid = new OAuth2Error("invalid_token", "Phiên đăng nhập đã kết thúc", null);
+    return jwt -> {
+      String type = jwt.getClaimAsString(CurrentPrincipal.CLAIM_TYPE);
+      Object sid = jwt.getClaim(CurrentPrincipal.CLAIM_SESSION);
+      if (type == null || !(sid instanceof Number number)) {
+        return OAuth2TokenValidatorResult.failure(invalid);
+      }
+      SessionStatusChecker c = checker.getIfAvailable();
+      if (c != null && !c.isActive(AccountType.valueOf(type), number.longValue())) {
+        return OAuth2TokenValidatorResult.failure(invalid);
+      }
+      return OAuth2TokenValidatorResult.success();
+    };
   }
 
   @Bean

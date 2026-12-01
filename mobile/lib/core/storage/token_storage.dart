@@ -11,6 +11,8 @@ class TokenStorage {
 
   Future<String?> readAccessToken() => _storage.read(key: _accessKey);
 
+  Future<String?> readRefreshToken() => _storage.read(key: _refreshKey);
+
   Future<void> save({required String access, required String refresh}) async {
     await _storage.write(key: _accessKey, value: access);
     await _storage.write(key: _refreshKey, value: refresh);

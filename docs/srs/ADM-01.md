@@ -100,7 +100,7 @@ ADM-01 cho team vận hành và đối tác đăng nhập Web admin bằng Email
 | Mã | Quy tắc |
 | --- | --- |
 | BR-01 | Không có đăng ký tự do. Chỉ tài khoản tạo ở ADM-23 đăng nhập được; tài khoản người chơi (APP) không đăng nhập Web admin được. |
-| BR-02 | Email nhận mọi định dạng hợp lệ (QĐ-43), không phân biệt hoa thường. Mật khẩu quản trị dùng cùng quy tắc với mật khẩu app (BR-04 của APP-52): 8–20 ký tự, có ít nhất 1 chữ hoa, 1 chữ thường, 1 chữ số và 1 ký tự đặc biệt (không phải chữ cái, chữ số), không chứa dấu cách, phân biệt hoa thường (QĐ-70). |
+| BR-02 | Email nhận mọi định dạng hợp lệ (QĐ-43), không phân biệt hoa thường. Mật khẩu quản trị dùng cùng quy tắc với mật khẩu app (BR-04 của APP-52): 8–20 ký tự, có ít nhất 1 chữ hoa, 1 chữ thường, 1 chữ số và 1 ký tự đặc biệt (ký tự không phải chữ cái, chữ số, ví dụ ! @ # $ % & *; chữ có dấu tính là chữ cái), không chứa dấu cách, phân biệt hoa thường (QĐ-70). Mọi ô nhập mật khẩu quản trị (đăng nhập, đặt mật khẩu qua link mời, quên mật khẩu, đổi mật khẩu) nhận tối đa 20 ký tự. |
 | BR-03 | Khóa tạm: sai mật khẩu 5 lần liên tiếp thì khóa 15 phút (cùng tham số với app ở ADM-22); hết 15 phút hoặc đặt lại mật khẩu thì mở khóa. |
 | BR-04 | Xác thực 2 bước bắt buộc với Quản trị, Nội dung, Kiểm duyệt, Tài trợ; hai vai trò Nhân viên quán, Nhân viên soát vé dùng tại quầy nên không bắt buộc (BR-02 của ADM-23). |
 | BR-05 | Phiên quản trị hết hạn sau 8 giờ hoặc 30 phút không thao tác; hết phiên thì về ADM-01, giữ trang đang mở để quay lại sau khi đăng nhập. |
@@ -127,7 +127,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | STT | Thành phần | Loại | Luôn hiển thị | Người dùng sửa được | Nội dung / giá trị mặc định | Mô tả |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Ô Email | Ô nhập | Có | Có | Trống | Bắt buộc, tối đa 254 ký tự. |
-| 2 | Ô Mật khẩu | Ô nhập mật khẩu | Có | Có | Trống | Bắt buộc, có nút ẩn / hiện. |
+| 2 | Ô Mật khẩu | Ô nhập mật khẩu | Có | Có | Trống | Bắt buộc, tối đa 20 ký tự (QĐ-70), có nút ẩn / hiện. |
 | 3 | Nút “Đăng nhập” | Nút chính | Có | Không |  | Khóa trong lúc xử lý. |
 | 4 | Liên kết “Quên mật khẩu?” | Nút chữ | Có | Không |  | A1. |
 | 5 | Ô mã xác thực 2 bước | Ô nhập 6 số | Với vai trò bắt buộc | Có | Trống |  |

@@ -7,8 +7,10 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * API cần một trong các quyền đã liệt kê (vai trò admin – ADM-23, QĐ-63). Phần kiểm tra quyền
- * (aspect + bảng permission) làm ở task nền tảng xác thực KAN-15.
+ * API cần một trong các quyền đã liệt kê (vai trò admin – ADM-23, QĐ-63). Quyền là mã màn hình, ví
+ * dụ {@code @RequiresPermission("ADM-03")} hoặc {@code @RequiresPermission({"ADM-18",
+ * "ADM-18:VIEW"})}. Bảng vai trò → quyền ở {@link AdminRole}; {@link PermissionInterceptor} kiểm
+ * tra.
  */
 @Documented
 @Target({ElementType.METHOD, ElementType.TYPE})

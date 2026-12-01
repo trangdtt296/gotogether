@@ -2,21 +2,80 @@ import 'package:dio/dio.dart';
 
 import '../storage/token_storage.dart';
 
-/// Gắn access token vào header. Refresh token xử lý ở KAN-15.
-class AuthInterceptor extends Interceptor {
-  AuthInterceptor(this._tokens);
+/// Gắn access token vào header; gặp 401 thì đổi refresh token lấy cặp token mới
+/// (`POST /auth/refresh`) rồi gửi lại yêu cầu một lần (APP-03 BR-09).
+///
+/// Là [QueuedInterceptor] nên nhiều yêu cầu cùng gặp 401 chỉ làm mới một lần: yêu cầu
+/// đến sau thấy token đã đổi thì gửi lại luôn. Làm mới thất bại thì xóa token và trả
+/// lỗi 401 (mã MSG-01-04) để màn hình đưa người dùng về APP-03.
+class AuthInterceptor extends QueuedInterceptor {
+  AuthInterceptor(this._tokens, this._dio, {Dio? refreshDio})
+    : _refreshDio = refreshDio ?? Dio(BaseOptions(baseUrl: _dio.options.baseUrl));
 
   final TokenStorage _tokens;
 
+  /// Dio chính, dùng để gửi lại yêu cầu sau khi làm mới.
+  final Dio _dio;
+
+  /// Dio riêng, không gắn interceptor này, để gọi `/auth/refresh`.
+  final Dio _refreshDio;
+
+  static const refreshPath = '/auth/refresh';
+  static const _retriedKey = 'auth_retried';
+
   @override
-  Future<void> onRequest(
-    RequestOptions options,
-    RequestInterceptorHandler handler,
-  ) async {
+  Future<void> onRequest(RequestOptions options, RequestInterceptorHandler handler) async {
     final token = await _tokens.readAccessToken();
     if (token != null) {
       options.headers['Authorization'] = 'Bearer $token';
     }
     handler.next(options);
+  }
+
+  @override
+  Future<void> onError(DioException err, ErrorInterceptorHandler handler) async {
+    final request = err.requestOptions;
+    if (err.response?.statusCode != 401 ||
+        request.path.startsWith('/auth/') ||
+        request.extra[_retriedKey] == true) {
+      return handler.next(err);
+    }
+
+    final usedToken = request.headers['Authorization'];
+    final current = await _tokens.readAccessToken();
+    final alreadyRefreshed = current != null && 'Bearer $current' != usedToken;
+    if (!alreadyRefreshed && !await _refresh()) {
+      return handler.next(err);
+    }
+
+    try {
+      final token = await _tokens.readAccessToken();
+      request.headers['Authorization'] = 'Bearer $token';
+      request.extra[_retriedKey] = true;
+      handler.resolve(await _dio.fetch<dynamic>(request));
+    } on DioException catch (e) {
+      handler.next(e);
+    }
+  }
+
+  Future<bool> _refresh() async {
+    final refresh = await _tokens.readRefreshToken();
+    if (refresh == null) return false;
+    try {
+      final res = await _refreshDio.post<Map<String, dynamic>>(
+        refreshPath,
+        data: {'refreshToken': refresh},
+      );
+      final data = res.data!;
+      await _tokens.save(
+        access: data['accessToken'] as String,
+        refresh: data['refreshToken'] as String,
+      );
+      return true;
+    } on DioException catch (e) {
+      // Phiên hết hạn / bị hủy: xóa token. Lỗi mạng: giữ token để thử lại sau.
+      if (e.response?.statusCode == 401) await _tokens.clear();
+      return false;
+    }
   }
 }
