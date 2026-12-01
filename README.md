@@ -44,8 +44,7 @@ Có 2 môi trường: **dev** (máy local) và **prod** (server thật, dựng s
 ```sql
 -- psql -U postgres
 CREATE USER gotogether WITH PASSWORD 'gotogether_dev_pw';
-CREATE DATABASE gotogether_dev  OWNER gotogether ENCODING 'UTF8';
-CREATE DATABASE gotogether_test OWNER gotogether ENCODING 'UTF8';
+CREATE DATABASE gotogether_dev OWNER gotogether ENCODING 'UTF8';
 ```
 
 ### 3.2 Backend

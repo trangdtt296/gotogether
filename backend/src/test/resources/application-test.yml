@@ -1,7 +1,8 @@
-# Dùng cho test cần database (gotogether_test). Test hiện tại không cần database.
+# Test dùng chung database với dev (gotogether_dev). Test hiện tại không cần database.
+# Test nào ghi dữ liệu thì phải tự dọn (@Transactional để rollback).
 spring:
   datasource:
-    url: ${TEST_DB_URL:jdbc:postgresql://localhost:5432/gotogether_test}
+    url: ${TEST_DB_URL:jdbc:postgresql://localhost:5432/gotogether_dev}
     username: ${DB_USER:gotogether}
     password: ${DB_PASS:gotogether_dev_pw}
   liquibase:
