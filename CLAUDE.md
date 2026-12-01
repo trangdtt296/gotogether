@@ -39,7 +39,7 @@ Cổng backend dev là **8088** (8080 trên máy người dùng bị chiếm), �
 ## Quy tắc khi code
 
 - **Đặt tên bằng tiếng Anh:** thư mục, file, route / URL, package, class, hàm, biến, bảng, cột, nhánh git. Tiếng Việt chỉ cho chữ hiển thị, comment, tài liệu. Ví dụ đúng: `(public)/delete-account`, sai: `(public)/xoa-tai-khoan`. Xem `docs/conventions/naming.md` (có bảng thuật ngữ).
-- **Không import chéo** giữa `backend/`, `admin-web/`, `mobile/`; chỉ dùng chung qua `contracts/`. Cấu hình lấy từ biến môi trường. Web admin dùng mô hình BFF (cookie httpOnly). Xem `docs/architecture/overview.md`.
+- **Web và mobile không import code trực tiếp** từ thư mục của nhau hay của backend, chỉ dùng chung qua `contracts/`. **Mọi địa chỉ và cấu hình lấy từ biến môi trường**, không ghi cứng đường dẫn repo.
 - **Làm theo SRS, không tự thêm nghiệp vụ.** Quy trình chi tiết: skill `gotogether-code-from-srs`. Chỗ SRS chưa rõ thì hỏi, ghi lại để BA sửa SRS.
 - Ưu tiên khi mâu thuẫn: file màn hình > quy tắc chung; QĐ mới > QĐ cũ. Bỏ qua mục ghi "(đã bỏ)", "(đã thay thế)".
 - **Phát triển sau (QĐ-65):** không code Premium, nhiệm vụ bí mật, tem hiếm, bán vé, hoàn tiền. Bảng DB cho phần này đã chừa sẵn, chưa dùng.

@@ -30,13 +30,8 @@
 4. **Truy vết SRS**: đầu file màn hình / controller ghi mã `APP-xx` / `ADM-xx`; test chứa mã `AT-xx`; commit chứa mã `KAN-xx`.
 5. **Giới hạn kích thước**: file ≤ 250 dòng; `build()` / component ≤ ~80 dòng.
 6. **Cấu hình theo môi trường**, không ghi cứng URL, khóa, giá, bán kính trong code.
-7. **Sẵn sàng tách repo**: `backend/`, `admin-web/`, `mobile/` độc lập với nhau.
-   - Web và mobile **không import code trực tiếp** từ thư mục của nhau hay của backend; chỉ dùng chung qua `contracts/` (OpenAPI, msg-catalog) và code sinh từ đó.
-   - Mọi địa chỉ, cấu hình đọc từ biến môi trường / file env của từng phần, không dùng đường dẫn tương đối sang thư mục khác trong repo lúc chạy.
-   - Khi tách: backend làm chủ OpenAPI (springdoc xuất mỗi lần build) và `msg-catalog`; web, mobile tải về để sinh code. Tách bằng `git subtree split` / `git filter-repo` để giữ lịch sử.
-
-## Web admin: mô hình BFF
-Trình duyệt **không giữ token admin**. Đăng nhập (ADM-01) do server Next.js gọi backend rồi lưu token vào **cookie httpOnly**; mọi lời gọi từ trình duyệt đi qua route `/api/...` của chính web admin (cùng domain), server Next gắn `Authorization: Bearer` rồi chuyển tiếp sang backend. Backend không cần biết BFF. Vì vậy web admin phải chạy dạng server Node.js (`output: "standalone"`), không xuất file tĩnh; địa chỉ backend đọc từ biến server `API_BASE_URL`.
+7. **Web và mobile không import code trực tiếp** từ thư mục của nhau hay của backend, chỉ dùng chung qua `contracts/`.
+8. **Mọi địa chỉ và cấu hình lấy từ biến môi trường**, không ghi cứng đường dẫn repo.
 
 ## Ánh xạ màn hình → tính năng
 
