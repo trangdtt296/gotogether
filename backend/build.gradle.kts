@@ -99,7 +99,7 @@ spotless {
         target("src/**/*.java")
         // File sinh tự động từ contracts/ (scripts/gen-messages.mjs, scripts/gen-permissions.mjs)
         targetExclude("**/shared/error/MsgCode.java", "**/shared/security/AdminRole.java")
-        googleJavaFormat()
+        googleJavaFormat(libs.versions.google.java.format.get())
         removeUnusedImports()
         trimTrailingWhitespace()
         endWithNewline()
