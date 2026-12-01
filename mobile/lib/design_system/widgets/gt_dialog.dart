@@ -26,10 +26,7 @@ Future<bool?> showGtDialog(
             Container(
               width: 64,
               height: 64,
-              decoration: const BoxDecoration(
-                color: GtColors.dialogIconBg,
-                shape: BoxShape.circle,
-              ),
+              decoration: const BoxDecoration(color: GtColors.dialogIconBg, shape: BoxShape.circle),
               child: Icon(icon, color: GtColors.red, size: 32),
             ),
             const SizedBox(height: 16),

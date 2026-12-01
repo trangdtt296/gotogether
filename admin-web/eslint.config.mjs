@@ -22,5 +22,6 @@ export default defineConfig([
     // File sinh tự động
     "src/lib/api/schema.d.ts",
     "src/lib/messages.generated.ts",
+    "src/lib/auth/roles.generated.ts",
   ]),
 ]);

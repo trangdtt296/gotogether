@@ -10,8 +10,6 @@ class App07HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
-      body: Center(child: Text('APP-07 Trang chủ – đang phát triển')),
-    );
+    return const Scaffold(body: Center(child: Text('APP-07 Trang chủ – đang phát triển')));
   }
 }

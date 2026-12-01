@@ -12,7 +12,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  color: #fff;
+  color: var(--gt-paper);
   font: 900 18px/1 var(--font-heading);
   padding: 4px 8px 16px;
 }
@@ -44,19 +44,19 @@
   white-space: nowrap;
 }
 .item:hover {
-  background: #2a3760;
+  background: var(--aw-sidebar-hover);
 }
 .active,
 .active:hover {
   background: var(--gt-red);
-  color: #fff;
+  color: var(--gt-paper);
   font-weight: 700;
 }
 .later {
   margin-left: auto;
   font-size: 10.5px;
-  background: #34405f;
-  color: #aeb7cf;
+  background: var(--aw-sidebar-badge-bg);
+  color: var(--aw-sidebar-badge-text);
   border-radius: 6px;
   padding: 1px 6px;
 }

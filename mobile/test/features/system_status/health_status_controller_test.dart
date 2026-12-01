@@ -23,9 +23,8 @@ void main() {
   )..listen(healthStatusProvider, (_, _) {});
 
   test('Backend trả UP thì healthStatus là UP', () async {
-    when(
-      () => api.health(),
-    ).thenAnswer((_) async => const HealthStatus(status: 'UP', env: 'dev', version: '0.1.0'));
+    when(() => api.health())
+        .thenAnswer((_) async => const HealthStatus(status: 'UP', env: 'dev', version: '0.1.0'));
 
     final status = await createContainer().read(healthStatusProvider.future);
 

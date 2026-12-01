@@ -1,7 +1,7 @@
 .topbar {
   height: 56px;
   flex: none;
-  background: #fff;
+  background: var(--gt-paper);
   border-bottom: 1px solid var(--aw-border);
   display: flex;
   align-items: center;
@@ -24,8 +24,8 @@
   font-size: 13px;
 }
 .role {
-  background: #eef0f4;
-  color: #5a6482;
+  background: var(--aw-pill-gray-bg);
+  color: var(--aw-pill-gray-text);
   border-radius: 11px;
   padding: 2px 9px;
   font-size: 12px;

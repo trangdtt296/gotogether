@@ -11,14 +11,8 @@ GoRouter appRouter(Ref ref) {
   return GoRouter(
     initialLocation: Routes.app01Splash,
     routes: [
-      GoRoute(
-        path: Routes.app01Splash,
-        builder: (context, state) => const App01SplashScreen(),
-      ),
-      GoRoute(
-        path: Routes.app07Home,
-        builder: (context, state) => const App07HomeScreen(),
-      ),
+      GoRoute(path: Routes.app01Splash, builder: (context, state) => const App01SplashScreen()),
+      GoRoute(path: Routes.app07Home, builder: (context, state) => const App07HomeScreen()),
     ],
   );
 }

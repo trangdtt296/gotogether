@@ -1,32 +1,25 @@
-/** Vai trò Web admin (ADM-23, QĐ-63). Trùng giá trị cột admin_account.role. */
-export type AdminRole =
-  "ADMIN" | "CONTENT" | "MODERATOR" | "SPONSOR" | "SHOP_STAFF" | "TICKET_STAFF";
-
-export const ROLE_LABEL: Record<AdminRole, string> = {
-  ADMIN: "Quản trị",
-  CONTENT: "Nội dung",
-  MODERATOR: "Kiểm duyệt",
-  SPONSOR: "Tài trợ",
-  SHOP_STAFF: "Nhân viên quán",
-  TICKET_STAFF: "Nhân viên soát vé",
-};
-
 /**
- * Bảng vai trò và quyền của ADM-23 (QĐ-63), giống `AdminRole.java` ở backend. Web chỉ dùng để ẩn
- * menu; máy chủ luôn kiểm tra lại quyền. Quyền hẹp có hậu tố: `ADM-18:VIEW` (chỉ xem),
- * `ADM-09:SCAN` (chỉ trang Quét voucher). Quản trị có toàn quyền.
+ * Phân quyền Web admin (ADM-23, QĐ-63). Bảng vai trò / quyền sinh từ
+ * `contracts/permissions/admin-roles.json` (`node scripts/gen-permissions.mjs`), dùng chung với
+ * `AdminRole.java` ở backend. Web chỉ dùng để ẩn menu; máy chủ luôn kiểm tra lại quyền.
  */
-const ROLE_PERMISSIONS: Record<Exclude<AdminRole, "ADMIN">, readonly string[]> = {
-  CONTENT: ["ADM-03", "ADM-04", "ADM-05", "ADM-06", "ADM-07", "ADM-18:VIEW", "ADM-20", "ADM-21"],
-  MODERATOR: ["ADM-15", "ADM-16", "ADM-17"],
-  SPONSOR: ["ADM-08", "ADM-09", "ADM-10"],
-  SHOP_STAFF: ["ADM-09:SCAN"],
-  TICKET_STAFF: ["ADM-14:SCAN"],
-};
+import {
+  type AdminRole,
+  FULL_ACCESS_ROLES,
+  LIMITED_ROLES,
+  ROLE_PERMISSIONS,
+} from "./roles.generated";
+
+export { type AdminRole, ADMIN_ROLES, ROLE_LABEL } from "./roles.generated";
+
+/** Vai trò giới hạn: không xem dữ liệu cá nhân người dùng (ADM-23 BR-01). */
+export function isLimitedRole(role: AdminRole): boolean {
+  return LIMITED_ROLES.includes(role);
+}
 
 /** Vai trò có quyền `permission` không; quyền đầy đủ `ADM-xx` gồm mọi quyền hẹp `ADM-xx:...`. */
 export function hasPermission(role: AdminRole, permission: string): boolean {
-  if (role === "ADMIN") return true;
+  if (FULL_ACCESS_ROLES.includes(role)) return true;
   const granted = ROLE_PERMISSIONS[role];
   if (granted.includes(permission)) return true;
   const colon = permission.indexOf(":");
@@ -35,7 +28,7 @@ export function hasPermission(role: AdminRole, permission: string): boolean {
 
 /** Vai trò thấy mục menu (màn hình `code`) khi có quyền đầy đủ hoặc một quyền hẹp của màn đó. */
 export function canSeeScreen(role: AdminRole, code: string): boolean {
-  if (role === "ADMIN") return true;
+  if (FULL_ACCESS_ROLES.includes(role)) return true;
   return ROLE_PERMISSIONS[role].some((p) => p === code || p.startsWith(`${code}:`));
 }
 

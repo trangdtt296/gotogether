@@ -19,6 +19,25 @@
   --aw-muted: #6a7390;
   --aw-sidebar-text: #c9d0e2;
   --aw-sidebar-group: #7f8aa8;
+  --aw-sidebar-hover: #2a3760;
+  --aw-sidebar-badge-bg: #34405f;
+  --aw-sidebar-badge-text: #aeb7cf;
+  --aw-label: #3a4566;
+  --aw-login-gradient-end: #ffe9e5;
+  --aw-overlay: rgb(30 42 74 / 45%); /* nền mờ sau hộp thoại (gt-ink 45%) */
+  --aw-shadow-dialog: 0 20px 48px rgb(30 42 74 / 20%);
+
+  /* Nhãn trạng thái (StatusPill): nền / chữ */
+  --aw-pill-green-bg: #ddf7ee;
+  --aw-pill-green-text: #0e7a57;
+  --aw-pill-red-bg: #ffe5e1;
+  --aw-pill-red-text: #c2301f;
+  --aw-pill-yellow-bg: var(--gt-mustard-soft);
+  --aw-pill-yellow-text: #8a5a00;
+  --aw-pill-blue-bg: #e1f2ff;
+  --aw-pill-blue-text: #1d6fa8;
+  --aw-pill-gray-bg: #eef0f4;
+  --aw-pill-gray-text: #5a6482;
 
   --radius-sm: 7px;
   --radius-md: 9px;

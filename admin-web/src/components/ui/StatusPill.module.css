@@ -8,8 +8,23 @@
   font-weight: 700;
   white-space: nowrap;
 }
-.green { background: #ddf7ee; color: #0e7a57; }
-.red { background: #ffe5e1; color: #c2301f; }
-.yellow { background: #fff1cc; color: #8a5a00; }
-.blue { background: #e1f2ff; color: #1d6fa8; }
-.gray { background: #eef0f4; color: #5a6482; }
+.green {
+  background: var(--aw-pill-green-bg);
+  color: var(--aw-pill-green-text);
+}
+.red {
+  background: var(--aw-pill-red-bg);
+  color: var(--aw-pill-red-text);
+}
+.yellow {
+  background: var(--aw-pill-yellow-bg);
+  color: var(--aw-pill-yellow-text);
+}
+.blue {
+  background: var(--aw-pill-blue-bg);
+  color: var(--aw-pill-blue-text);
+}
+.gray {
+  background: var(--aw-pill-gray-bg);
+  color: var(--aw-pill-gray-text);
+}
