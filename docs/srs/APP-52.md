@@ -172,7 +172,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | 3 | Email đã xác thực | Text (chỉ đọc) | Có | Không | Email + dấu tích xanh “Đã xác thực” |  |
 | 4 | Ô “Tên đăng nhập” | Ô nhập (input) | Có | Có | Trống; gợi ý mờ “vd: minhanh_hn” | Bắt buộc. Tối đa 20 ký tự. Tắt tự viết hoa, tự sửa chính tả. Dòng gợi ý: “4–20 ký tự: chữ thường không dấu, số, dấu gạch dưới _”. Tên còn trống: viền xanh và dấu tích trong ô. |
 | 5 | Ô “Mật khẩu” | Ô nhập mật khẩu | Có | Có | Trống; gợi ý mờ “8–20 ký tự” | Bắt buộc. Tối đa 20 ký tự. Có nút ẩn / hiện. Dưới ô là danh sách điều kiện, mỗi điều kiện đổi sang dấu tích xanh khi đạt. |
-| 6 | Ô “Xác nhận mật khẩu” | Ô nhập mật khẩu | Có | Có | Trống; gợi ý mờ “Nhập lại mật khẩu” | Bắt buộc. Có nút ẩn / hiện riêng. |
+| 6 | Ô “Xác nhận mật khẩu” | Ô nhập mật khẩu | Có | Có | Trống; gợi ý mờ “Nhập lại mật khẩu” | Bắt buộc. Tối đa 20 ký tự. Có nút ẩn / hiện riêng. |
 | 7 | Dòng báo lỗi | Text | Không | Không | Ẩn | Hiện dưới ô tương ứng (MSG-52-01 tới MSG-52-07); ô đổi viền màu báo lỗi. Tự ẩn khi người dùng sửa. |
 | 8 | Nút “Hoàn tất đăng ký” | Nút chính | Có | Không | “Hoàn tất đăng ký” | Luôn bấm được (trừ lúc đang xử lý, BR-09). |
 | 9 | Thông báo | Popup / Toast | Không | Không | Ẩn | Popup MSG-52-09, MSG-52-10, MSG-49-06; toast MSG-52-08 ở đầu APP-05. |

@@ -159,7 +159,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | 3 | Mô tả | Text | Có | Không | “Tạo mật khẩu mới cho tài khoản” + email | Email in đậm. |
 | 4 | Ô “Mật khẩu mới” | Ô nhập mật khẩu | Có | Có | Trống; gợi ý mờ “8–20 ký tự” | Tối đa 20 ký tự, có nút ẩn / hiện. |
 | 5 | Danh sách điều kiện | Text | Có | Không | “8–20 ký tự”, “Chữ hoa, chữ thường, số, ký tự đặc biệt” | Mỗi điều kiện đổi sang dấu tích xanh khi đạt. |
-| 6 | Ô “Xác nhận mật khẩu mới” | Ô nhập mật khẩu | Có | Có | Trống; gợi ý mờ “Nhập lại mật khẩu mới” | Có nút ẩn / hiện riêng. |
+| 6 | Ô “Xác nhận mật khẩu mới” | Ô nhập mật khẩu | Có | Có | Trống; gợi ý mờ “Nhập lại mật khẩu mới” | Tối đa 20 ký tự, có nút ẩn / hiện riêng. |
 | 7 | Dòng báo lỗi | Text | Không | Không | Ẩn | MSG-50-01, 02, 04, 07 dưới ô tương ứng. |
 | 8 | Nút “Lưu mật khẩu” | Nút chính | Có | Không | “Lưu mật khẩu” | Luôn bấm được (trừ lúc đang xử lý). |
 | 9 | Thông báo | Popup | Không | Không | Ẩn | MSG-50-05, MSG-50-06. |

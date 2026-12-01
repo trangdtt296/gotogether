@@ -135,11 +135,11 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | STT | Thành phần | Loại | Luôn hiển thị | Người dùng sửa được | Nội dung / giá trị mặc định | Mô tả |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Thanh tiêu đề | Nút quay lại + text | Có | Không | “Đổi mật khẩu” | Nút quay lại theo A2. |
-| 2 | Ô “Mật khẩu hiện tại” | Ô nhập mật khẩu | Có | Có | Trống; gợi ý mờ “Nhập mật khẩu hiện tại” | Tối đa 64 ký tự (mật khẩu đặt theo quy tắc cũ, QĐ-70), có nút ẩn / hiện. |
+| 2 | Ô “Mật khẩu hiện tại” | Ô nhập mật khẩu | Có | Có | Trống; gợi ý mờ “Nhập mật khẩu hiện tại” | Tối đa 20 ký tự (QĐ-70), có nút ẩn / hiện. |
 | 3 | Liên kết “Quên mật khẩu hiện tại?” | Nút chữ | Có | Không | “Quên mật khẩu hiện tại?” | Căn phải dưới ô Mật khẩu hiện tại. Mở APP-48 (A1). |
 | 4 | Ô “Mật khẩu mới” | Ô nhập mật khẩu | Có | Có | Trống; gợi ý mờ “8–20 ký tự” | Tối đa 20 ký tự, có nút ẩn / hiện. |
 | 5 | Danh sách điều kiện | Text | Có | Không | “8–20 ký tự”, “Chữ hoa, chữ thường, số, ký tự đặc biệt”, “Khác mật khẩu hiện tại” | Mỗi điều kiện đổi sang dấu tích xanh khi đạt. |
-| 6 | Ô “Xác nhận mật khẩu mới” | Ô nhập mật khẩu | Có | Có | Trống; gợi ý mờ “Nhập lại mật khẩu mới” | Có nút ẩn / hiện riêng. |
+| 6 | Ô “Xác nhận mật khẩu mới” | Ô nhập mật khẩu | Có | Có | Trống; gợi ý mờ “Nhập lại mật khẩu mới” | Tối đa 20 ký tự, có nút ẩn / hiện riêng. |
 | 7 | Dòng báo lỗi | Text | Không | Không | Ẩn | MSG-51-01, 02, 03, 05, 07 dưới ô tương ứng. |
 | 8 | Khung ghi chú | Khung thông tin | Có | Không | “Sau khi đổi, các thiết bị khác đang đăng nhập tài khoản này sẽ bị đăng xuất.” |  |
 | 9 | Nút “Cập nhật mật khẩu” | Nút chính, cố định dưới đáy | Có | Không | “Cập nhật mật khẩu” | Luôn bấm được (trừ lúc đang xử lý). |
