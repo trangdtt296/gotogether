@@ -1,6 +1,6 @@
 # ADM-23 – Tài khoản quản trị
 
-> Tài liệu đặc tả cho lập trình FE + BE, xuất từ SRS GoTogether (Baseline v1.2, xuất ngày 30/11/2026).
+> Tài liệu đặc tả cho lập trình FE + BE, xuất từ SRS GoTogether (Baseline v1.2, xuất ngày 01/12/2026).
 > **Đọc kèm file `GoTogether_00_Quy-tac-chung.md`** (bộ nhận diện, CSS wireframe, quy ước mã, yêu cầu phi chức năng, quyết định QĐ). Khi hai file mâu thuẫn: file màn hình này thắng cho phạm vi màn hình; quyết định QĐ mới hơn thắng quyết định cũ.
 
 - **Nền tảng:** Web admin
@@ -8,7 +8,7 @@
 - **Màn hình làm gì:** Phân quyền cho team vận hành.
 - **Thành phần chính:** Thêm tài khoản, chọn vai trò: Quản trị, Nội dung, Kiểm duyệt, Tài trợ, Nhân viên quán, Nhân viên soát vé.
 - **Ghi chú từ danh sách màn hình:** Hai vai trò giới hạn quyền mới (QĐ-63): Nhân viên quán gắn với 1 nhà tài trợ; Nhân viên soát vé gắn với 1 hoặc nhiều sự kiện.
-- **Phiên bản SRS:** 1.2 · Hoàn thiện theo SRS v1.2 · cập nhật 30/11/2026
+- **Phiên bản SRS:** 1.2 · Hoàn thiện theo SRS v1.2 · cập nhật 01/12/2026
 
 ## 0. Checklist cho lập trình
 
@@ -86,7 +86,7 @@ ADM-23 tạo tài khoản Web admin và phân quyền theo 6 vai trò: Quản tr
 
 | Vai trò | Quyền | Phạm vi |
 | --- | --- | --- |
-| Quản trị | Toàn quyền, gồm ADM-02, ADM-19, ADM-22, ADM-23 (và ADM-11 tới ADM-14 khi phát triển) |  |
+| Quản trị | Toàn quyền, gồm ADM-02, ADM-19, ADM-22, ADM-23, ADM-25, ADM-26 (và ADM-11 tới ADM-14 khi phát triển). Chỉ Quản trị dùng ADM-25, ADM-26. ADM-24 là trang web công khai cho người dùng, không cần tài khoản quản trị nên không thuộc bảng này (QĐ-69) |  |
 | Nội dung | ADM-03 tới ADM-07, ADM-18 (xem), ADM-20, ADM-21 |  |
 | Kiểm duyệt | ADM-15, ADM-16, ADM-17 |  |
 | Tài trợ | ADM-08 tới ADM-10 |  |
@@ -160,7 +160,10 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 - ADM-02 – Dashboard go/kill (file `ADM-02.md`)
 - ADM-19 – Mùa chơi (file `ADM-19.md`)
 - ADM-22 – Tham số hệ thống (file `ADM-22.md`)
+- ADM-25 – Nhật ký quản trị (file `ADM-25.md`)
+- ADM-26 – Điều khoản và chính sách (file `ADM-26.md`)
 - ADM-11 – Gói Premium (phát triển sau, QĐ-65) (file `ADM-11.md`)
+- ADM-24 – Yêu cầu xóa tài khoản và dữ liệu (file `ADM-24.md`)
 - ADM-03 – Kho nhiệm vụ (file `ADM-03.md`)
 - ADM-07 – Duyệt đề xuất (file `ADM-07.md`)
 - ADM-18 – Danh mục (file `ADM-18.md`)

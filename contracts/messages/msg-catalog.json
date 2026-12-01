@@ -2648,7 +2648,7 @@
       "type": "Lỗi",
       "display": "Dòng báo lỗi dưới ô",
       "title": "",
-      "body": "Mật khẩu cần tối thiểu 8 ký tự, có cả chữ và số, không chứa dấu cách.",
+      "body": "Mật khẩu cần 8–20 ký tự, có chữ hoa, chữ thường, số và ký tự đặc biệt, không chứa dấu cách.",
       "buttons": "",
       "deferred": false
     },
@@ -2738,7 +2738,7 @@
       "type": "Lỗi",
       "display": "Dòng báo lỗi dưới ô",
       "title": "",
-      "body": "Mật khẩu cần tối thiểu 8 ký tự, có cả chữ và số, không chứa dấu cách.",
+      "body": "Mật khẩu cần 8–20 ký tự, có chữ hoa, chữ thường, số và ký tự đặc biệt, không chứa dấu cách.",
       "buttons": "",
       "deferred": false
     },
@@ -2858,7 +2858,7 @@
       "type": "Lỗi",
       "display": "Dòng báo lỗi dưới ô",
       "title": "",
-      "body": "Mật khẩu cần tối thiểu 8 ký tự, có cả chữ và số, không chứa dấu cách.",
+      "body": "Mật khẩu cần 8–20 ký tự, có chữ hoa, chữ thường, số và ký tự đặc biệt, không chứa dấu cách.",
       "buttons": "",
       "deferred": false
     },
