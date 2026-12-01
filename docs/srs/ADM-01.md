@@ -8,7 +8,7 @@
 - **Màn hình làm gì:** Cho team vận hành vào trang quản trị.
 - **Thành phần chính:** Email, mật khẩu, nút Đăng nhập.
 - **Ghi chú từ danh sách màn hình:** Chỉ tài khoản quản trị được tạo trong ADM-23.
-- **Phiên bản SRS:** 1.2 · Hoàn thiện theo SRS v1.2 · cập nhật 30/11/2026
+- **Phiên bản SRS:** 1.2 · Hoàn thiện theo SRS v1.2 · cập nhật 01/12/2026 (QĐ-69: mật khẩu quản trị tối đa 64 ký tự)
 
 ## 0. Checklist cho lập trình
 
@@ -100,7 +100,7 @@ ADM-01 cho team vận hành và đối tác đăng nhập Web admin bằng Email
 | Mã | Quy tắc |
 | --- | --- |
 | BR-01 | Không có đăng ký tự do. Chỉ tài khoản tạo ở ADM-23 đăng nhập được; tài khoản người chơi (APP) không đăng nhập Web admin được. |
-| BR-02 | Email nhận mọi định dạng hợp lệ (QĐ-43), không phân biệt hoa thường. Mật khẩu quản trị tối thiểu 12 ký tự, có chữ hoa, chữ thường, số. |
+| BR-02 | Email nhận mọi định dạng hợp lệ (QĐ-43), không phân biệt hoa thường. Mật khẩu quản trị 12–64 ký tự, có chữ hoa, chữ thường, số (QĐ-69). |
 | BR-03 | Khóa tạm: sai mật khẩu 5 lần liên tiếp thì khóa 15 phút (cùng tham số với app ở ADM-22); hết 15 phút hoặc đặt lại mật khẩu thì mở khóa. |
 | BR-04 | Xác thực 2 bước bắt buộc với Quản trị, Nội dung, Kiểm duyệt, Tài trợ; hai vai trò Nhân viên quán, Nhân viên soát vé dùng tại quầy nên không bắt buộc (BR-02 của ADM-23). |
 | BR-05 | Phiên quản trị hết hạn sau 8 giờ hoặc 30 phút không thao tác; hết phiên thì về ADM-01, giữ trang đang mở để quay lại sau khi đăng nhập. |
