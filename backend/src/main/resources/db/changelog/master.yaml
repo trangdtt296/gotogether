@@ -1,5 +1,10 @@
 # Thứ tự chạy migration. Thêm file mới ở cuối nhóm tương ứng; không sửa changeset đã chạy.
 # Từ KAN-14 dùng định dạng Liquibase formatted SQL (.sql) để đọc và chạy thử trực tiếp bằng psql.
+# Các file .yaml cũ (trước KAN-14) giữ nguyên định dạng, không chuyển sang .sql.
+#
+# Tên file: <module>/yyyyMMddHHmm-mo-ta.sql, là thời điểm thật (phút 00–59).
+# Lưu ý: 202612011260 / 1270 / 1280 / 1290 bên dưới là mốc giờ không hợp lệ (phút ≥ 60) nhưng đã
+# chạy nên KHÔNG đổi tên (Liquibase nhận diện changeset theo đường dẫn file). File mới đặt đúng giờ.
 databaseChangeLog:
   # --- Hạ tầng chung ---
   - include: { file: db/changelog/baseline/202612010900-create-shedlock.yaml }

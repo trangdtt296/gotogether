@@ -1,4 +1,4 @@
-package vn.gotogether.shared.security;
+package vn.gotogether.auth.service;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;

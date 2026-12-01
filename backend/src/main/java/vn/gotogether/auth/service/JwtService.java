@@ -1,4 +1,4 @@
-package vn.gotogether.shared.security;
+package vn.gotogether.auth.service;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -10,6 +10,9 @@ import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.stereotype.Service;
 import vn.gotogether.shared.config.AppProperties;
+import vn.gotogether.shared.security.AccountType;
+import vn.gotogether.shared.security.AdminRole;
+import vn.gotogether.shared.security.CurrentPrincipal;
 
 /**
  * Cấp access token ngắn hạn ({@code app.jwt.access-ttl}). Refresh token không phải JWT mà là chuỗi

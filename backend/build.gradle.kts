@@ -72,6 +72,9 @@ tasks.withType<JavaCompile> {
 tasks.test {
     useJUnitPlatform()
     systemProperty("spring.profiles.active", "test")
+    // OpenApiContractTest đọc contracts/openapi; đổi contracts thì test chạy lại
+    systemProperty("contracts.dir", rootDir.resolve("../contracts").absolutePath)
+    inputs.dir("../contracts").withPropertyName("contracts")
     finalizedBy(tasks.jacocoTestReport)
 }
 
@@ -90,11 +93,12 @@ tasks.named<org.springframework.boot.gradle.tasks.bundling.BootJar>("bootJar") {
 tasks.named<Jar>("jar") { enabled = false }
 
 spotless {
-    // Chạy `./gradlew spotlessApply` để tự format. Bật enforceCheck = true sau lần format đầu tiên.
-    isEnforceCheck = false
+    // `./gradlew check` báo lỗi khi code chưa format; chạy `./gradlew spotlessApply` để tự format.
+    isEnforceCheck = true
     java {
         target("src/**/*.java")
-        targetExclude("**/shared/error/MsgCode.java") // file sinh tự động
+        // File sinh tự động từ contracts/ (scripts/gen-messages.mjs, scripts/gen-permissions.mjs)
+        targetExclude("**/shared/error/MsgCode.java", "**/shared/security/AdminRole.java")
         googleJavaFormat()
         removeUnusedImports()
         trimTrailingWhitespace()

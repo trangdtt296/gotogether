@@ -1,4 +1,4 @@
-package vn.gotogether.shared.security;
+package vn.gotogether.auth.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

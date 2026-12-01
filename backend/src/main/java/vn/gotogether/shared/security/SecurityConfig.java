@@ -8,10 +8,10 @@ import java.util.List;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -31,11 +31,15 @@ import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import org.springframework.web.servlet.HandlerExceptionResolver;
 import vn.gotogether.shared.config.AppProperties;
+import vn.gotogether.shared.error.BusinessException;
+import vn.gotogether.shared.error.MsgCode;
 import vn.gotogether.shared.web.ApiPaths;
 
 /**
@@ -53,15 +57,26 @@ public class SecurityConfig {
     ApiPaths.AUTH + "/**",
     "/actuator/health/**",
     "/v3/api-docs/**",
+    "/v3/api-docs.yaml",
     "/swagger-ui/**",
     "/swagger-ui.html"
   };
 
-  /** MSG-01-04: phiên đăng nhập hết hạn, app quay về APP-03. */
-  private static final String SESSION_EXPIRED_CODE = "MSG-01-04";
-
   @Bean
-  SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+  SecurityFilterChain securityFilterChain(
+      HttpSecurity http,
+      @Qualifier("handlerExceptionResolver") HandlerExceptionResolver exceptionResolver)
+      throws Exception {
+    // MSG-01-04: phiên đăng nhập hết hạn, app quay về APP-03. Lỗi đi qua GlobalExceptionHandler để
+    // body giống mọi lỗi khác (ProblemDetail + code + requestId). Dùng cho cả trường hợp thiếu
+    // token lẫn token sai / hết hạn / phiên đã hủy (entry point của resource server).
+    AuthenticationEntryPoint sessionExpired =
+        (request, response, ex) ->
+            exceptionResolver.resolveException(
+                request,
+                response,
+                null,
+                new BusinessException(MsgCode.MSG_01_04, HttpStatus.UNAUTHORIZED));
     http.csrf(csrf -> csrf.disable())
         .cors(Customizer.withDefaults())
         .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -76,22 +91,10 @@ public class SecurityConfig {
                     .anyRequest()
                     .authenticated())
         .oauth2ResourceServer(
-            o -> o.jwt(j -> j.jwtAuthenticationConverter(jwtAuthenticationConverter())))
-        .exceptionHandling(
-            e ->
-                e.authenticationEntryPoint(
-                    (request, response, ex) -> {
-                      response.setStatus(HttpStatus.UNAUTHORIZED.value());
-                      response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
-                      response.setCharacterEncoding("UTF-8");
-                      response
-                          .getWriter()
-                          .write(
-                              "{\"status\":401,\"title\":\"Unauthorized\",\"code\":\""
-                                  + SESSION_EXPIRED_CODE
-                                  + "\",\"detail\":\"Phiên đăng nhập không hợp lệ hoặc đã hết"
-                                  + " hạn.\"}");
-                    }));
+            o ->
+                o.authenticationEntryPoint(sessionExpired)
+                    .jwt(j -> j.jwtAuthenticationConverter(jwtAuthenticationConverter())))
+        .exceptionHandling(e -> e.authenticationEntryPoint(sessionExpired));
     return http.build();
   }
 

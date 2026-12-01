@@ -7,9 +7,9 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
-import vn.gotogether.settings.api.ParamValueType;
 import lombok.Getter;
 import lombok.Setter;
+import vn.gotogether.settings.api.ParamValueType;
 
 /**
  * Tham số hệ thống chỉnh ở ADM-22 (QĐ-47). Không kế thừa {@code BaseEntity}: khóa là {@code

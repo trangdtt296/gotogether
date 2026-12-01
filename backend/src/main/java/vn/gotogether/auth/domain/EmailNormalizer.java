@@ -1,4 +1,4 @@
-package vn.gotogether.shared.security;
+package vn.gotogether.auth.domain;
 
 import java.util.Locale;
 

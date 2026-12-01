@@ -29,10 +29,6 @@ public class HealthController {
   @GetMapping("/health")
   public HealthResponse health() {
     return new HealthResponse(
-        "UP",
-        props.env(),
-        props.version(),
-        OffsetDateTime.now(clock),
-        props.timeZone().getId());
+        "UP", props.env(), props.version(), OffsetDateTime.now(clock), props.timeZone().getId());
   }
 }

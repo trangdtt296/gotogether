@@ -1,3 +1,4 @@
+// GENERATED FILE – không sửa tay. Nguồn: contracts/permissions/admin-roles.json. Chạy: node scripts/gen-permissions.mjs
 package vn.gotogether.shared.security;
 
 import java.util.Set;
@@ -12,20 +13,30 @@ import java.util.Set;
  */
 public enum AdminRole {
   /** Toàn quyền, gồm cả ADM-24, ADM-25, ADM-26 (chưa có trong bảng ADM-23, tạm cho Quản trị). */
-  ADMIN(Set.of()),
-  CONTENT(
-      Set.of("ADM-03", "ADM-04", "ADM-05", "ADM-06", "ADM-07", "ADM-18:VIEW", "ADM-20", "ADM-21")),
-  MODERATOR(Set.of("ADM-15", "ADM-16", "ADM-17")),
-  SPONSOR(Set.of("ADM-08", "ADM-09", "ADM-10")),
+  ADMIN("Quản trị", true, false, Set.of()),
+  CONTENT("Nội dung", false, false, Set.of("ADM-03", "ADM-04", "ADM-05", "ADM-06", "ADM-07", "ADM-18:VIEW", "ADM-20", "ADM-21")),
+  MODERATOR("Kiểm duyệt", false, false, Set.of("ADM-15", "ADM-16", "ADM-17")),
+  SPONSOR("Tài trợ", false, false, Set.of("ADM-08", "ADM-09", "ADM-10")),
   /** Chỉ quét / nhập mã voucher của đúng nhà tài trợ được gắn (QĐ-63). */
-  SHOP_STAFF(Set.of("ADM-09:SCAN")),
+  SHOP_STAFF("Nhân viên quán", false, true, Set.of("ADM-09:SCAN")),
   /** Chỉ soát vé sự kiện được phân công – phát triển sau (QĐ-65, ADM-23 BR-04). */
-  TICKET_STAFF(Set.of("ADM-14:SCAN"));
+  TICKET_STAFF("Nhân viên soát vé", false, true, Set.of("ADM-14:SCAN"));
 
+  private final String label;
+  private final boolean fullAccess;
+  private final boolean limited;
   private final Set<String> permissions;
 
-  AdminRole(Set<String> permissions) {
+  AdminRole(String label, boolean fullAccess, boolean limited, Set<String> permissions) {
+    this.label = label;
+    this.fullAccess = fullAccess;
+    this.limited = limited;
     this.permissions = permissions;
+  }
+
+  /** Tên hiển thị của vai trò. */
+  public String label() {
+    return label;
   }
 
   /**
@@ -33,7 +44,7 @@ public enum AdminRole {
    * ADM-xx:...}.
    */
   public boolean has(String permission) {
-    if (this == ADMIN) {
+    if (fullAccess) {
       return true;
     }
     if (permissions.contains(permission)) {
@@ -45,6 +56,6 @@ public enum AdminRole {
 
   /** Vai trò giới hạn: không xem dữ liệu cá nhân người dùng (ADM-23 BR-01). */
   public boolean isLimited() {
-    return this == SHOP_STAFF || this == TICKET_STAFF;
+    return limited;
   }
 }
