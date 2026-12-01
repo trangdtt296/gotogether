@@ -1,4 +1,5 @@
-# Test dùng chung database với dev (gotogether_dev). Test hiện tại không cần database.
+# Test dùng chung database với dev (gotogether_dev). Test tích hợp cần PostgreSQL chạy sẵn;
+# trên CI có service postgres trong .github/workflows/ci-backend.yml.
 # Test nào ghi dữ liệu thì phải tự dọn (@Transactional để rollback).
 spring:
   datasource:
