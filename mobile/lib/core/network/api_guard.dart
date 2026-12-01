@@ -1,6 +1,5 @@
 import 'package:dio/dio.dart';
-
-import '../error/app_failure.dart';
+import 'package:gotogether/core/error/app_failure.dart';
 
 /// Gọi API và đổi lỗi Dio (ProblemDetail của backend) thành [AppFailure] có mã MSG.
 ///

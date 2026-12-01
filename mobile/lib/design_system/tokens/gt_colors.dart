@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Bảng màu GoTogether – khớp token GT trong docs/srs/GoTogether_00_Quy-tac-chung.md.
 abstract final class GtColors {

@@ -1,9 +1,8 @@
 import 'package:dio/dio.dart';
+import 'package:gotogether/app/env/app_env.dart';
+import 'package:gotogether/core/network/auth_interceptor.dart';
+import 'package:gotogether/core/storage/token_storage.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-
-import '../../app/env/app_env.dart';
-import '../storage/token_storage.dart';
-import 'auth_interceptor.dart';
 
 part 'api_client.g.dart';
 

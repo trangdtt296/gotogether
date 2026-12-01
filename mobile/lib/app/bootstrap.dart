@@ -1,9 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../core/state/provider_retry.dart';
-import 'app.dart';
-import 'env/app_env.dart';
+import 'package:gotogether/app/app.dart';
+import 'package:gotogether/app/env/app_env.dart';
+import 'package:gotogether/core/state/provider_retry.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Khởi tạo chung cho mọi flavor. Firebase, logger… thêm ở đây khi cần (KAN-16).
 void bootstrap(AppEnv env) {

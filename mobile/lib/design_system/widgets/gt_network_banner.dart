@@ -1,6 +1,5 @@
-import 'package:flutter/material.dart';
-
-import '../tokens/gt_colors.dart';
+import 'package:gotogether/design_system/tokens/gt_colors.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Banner lỗi mạng đầu màn hình, không khóa app (QĐ-22).
 class GtNetworkBanner extends StatelessWidget {

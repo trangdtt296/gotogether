@@ -1,9 +1,8 @@
 import 'package:dio/dio.dart';
+import 'package:gotogether/core/network/api_client.dart';
+import 'package:gotogether/features/system_status/domain/health_status.dart';
 import 'package:retrofit/retrofit.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-
-import '../../../core/network/api_client.dart';
-import '../domain/health_status.dart';
 
 part 'system_status_api.g.dart';
 

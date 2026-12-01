@@ -28,6 +28,8 @@ lib/
 | Điều hướng | go_router, đường dẫn trong `Routes` | `Navigator.push` |
 | Test mock | mocktail, `ProviderContainer.test(retry: noProviderRetry, overrides: [...])` | mockito (cần sinh code) |
 | Lint | very_good_analysis | |
+| Widget Material | `import 'package:material_ui/material_ui.dart'` (Material tách khỏi SDK từ Flutter 3.47) | `package:flutter/material.dart` (đã bị đánh dấu bỏ) |
+| Import trong `lib/` | `package:gotogether/...` | Đường dẫn tương đối `../../` |
 
 Sau khi pull hoặc đổi model / API / provider: `dart run build_runner build -d` (file sinh ra không commit).
 

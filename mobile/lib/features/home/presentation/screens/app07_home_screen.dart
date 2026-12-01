@@ -3,7 +3,7 @@
 /// Khung tạm của source base. Nội dung thật làm ở task APP-07 (KAN-42).
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class App07HomeScreen extends StatelessWidget {
   const App07HomeScreen({super.key});

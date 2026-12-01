@@ -1,6 +1,5 @@
 import 'package:dio/dio.dart';
-
-import '../messages/msg_catalog.g.dart';
+import 'package:gotogether/core/messages/msg_catalog.g.dart';
 
 /// Lỗi chuẩn hóa để UI hiện đúng thông báo MSG của SRS.
 class AppFailure implements Exception {

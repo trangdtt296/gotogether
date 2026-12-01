@@ -8,7 +8,7 @@ import 'package:gotogether/features/system_status/domain/health_status.dart';
 import 'package:gotogether/features/system_status/presentation/controllers/health_status_controller.dart';
 import 'package:mocktail/mocktail.dart';
 
-class _MockSystemStatusApi extends Mock implements SystemStatusApi {}
+class _MockSystemStatusApi extends Mock implements SystemStatusApi;
 
 void main() {
   late _MockSystemStatusApi api;
@@ -16,12 +16,11 @@ void main() {
 
   setUp(() {
     api = _MockSystemStatusApi();
+    // listen: giữ provider autoDispose sống trong lúc test
     container = ProviderContainer.test(
       retry: noProviderRetry,
       overrides: [systemStatusApiProvider.overrideWithValue(api)],
-    );
-    // Giữ provider autoDispose sống trong lúc test
-    container.listen(healthStatusProvider, (_, _) {});
+    )..listen(healthStatusProvider, (_, _) {});
   });
 
   test('Backend trả UP thì healthStatus là UP', () async {

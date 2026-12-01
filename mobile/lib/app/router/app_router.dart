@@ -1,9 +1,8 @@
 import 'package:go_router/go_router.dart';
+import 'package:gotogether/app/router/routes.dart';
+import 'package:gotogether/features/home/presentation/screens/app07_home_screen.dart';
+import 'package:gotogether/features/onboarding/presentation/screens/app01_splash_screen.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-
-import '../../features/home/presentation/screens/app07_home_screen.dart';
-import '../../features/onboarding/presentation/screens/app01_splash_screen.dart';
-import 'routes.dart';
 
 part 'app_router.g.dart';
 

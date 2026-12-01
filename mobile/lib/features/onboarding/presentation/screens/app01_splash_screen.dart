@@ -4,16 +4,15 @@
 /// Luồng điều hướng đầy đủ (đọc phiên đăng nhập, APP-02 / APP-03 / APP-07) làm ở task APP-01.
 library;
 
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
-import '../../../../app/router/routes.dart';
-import '../../../../design_system/tokens/gt_colors.dart';
-import '../../../../design_system/widgets/gt_loading_dots.dart';
-import '../../../../design_system/widgets/gt_network_banner.dart';
-import '../../../system_status/presentation/controllers/health_status_controller.dart';
-import '../widgets/splash_logo.dart';
+import 'package:gotogether/app/router/routes.dart';
+import 'package:gotogether/design_system/tokens/gt_colors.dart';
+import 'package:gotogether/design_system/widgets/gt_loading_dots.dart';
+import 'package:gotogether/design_system/widgets/gt_network_banner.dart';
+import 'package:gotogether/features/onboarding/presentation/widgets/splash_logo.dart';
+import 'package:gotogether/features/system_status/presentation/controllers/health_status_controller.dart';
+import 'package:material_ui/material_ui.dart';
 
 class App01SplashScreen extends ConsumerWidget {
   const App01SplashScreen({super.key});

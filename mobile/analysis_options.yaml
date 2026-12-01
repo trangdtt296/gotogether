@@ -22,3 +22,7 @@ linter:
     public_member_api_docs: false
     # Dòng tối đa 100 ký tự (formatter.page_width)
     lines_longer_than_80_chars: false
+    # Giữ cú pháp constructor quen thuộc `const Foo({super.key})`
+    unnecessary_type_name_in_constructor: false
+    # pubspec chia nhóm có chú thích (trạng thái, gọi API, model…), không xếp A–Z
+    sort_pub_dependencies: false

@@ -4,7 +4,7 @@ part 'app_env.g.dart';
 
 enum AppFlavor { dev, prod }
 
-/// Cấu hình theo môi trường, đọc từ --dart-define-from-file=env/<flavor>.json.
+/// Cấu hình theo môi trường, đọc từ `--dart-define-from-file=env/<flavor>.json`.
 class AppEnv {
   const AppEnv({required this.flavor, required this.apiBaseUrl});
 
