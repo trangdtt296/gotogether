@@ -23,11 +23,36 @@ Bộ tài liệu đầu vào được xuất từ SRS GoTogether (nút “Tải 
 6. Trước khi viết code, trả lời ngắn: danh sách AC, V, BR, MSG, AT sẽ làm; phần bỏ qua (hoãn / câu hỏi mở); API dự kiến. Chờ người dùng đồng ý nếu phạm vi lớn hoặc có điểm chưa rõ.
 
 ## Bước 2 – Front-end
-- App người dùng: UI phải giống wireframe trong mục “Thiết kế màn hình”. Lấy số đo, màu, bo góc, font, khoảng cách từ HTML wireframe và CSS ở mục 4 của quy tắc chung (`.screen`, `.sb`, `.hi`, `.btn-p`, `.btn-s`, `.dlg*`, ô nhập…). Chuyển sang style của framework, giữ nguyên giá trị.
+
+### Vai trò Senior Product Designer (UI/UX)
+Khi dựng giao diện, đóng vai **senior product designer**: wireframe trong mục “Thiết kế màn hình” là **điểm xuất phát**, không phải bản vẽ phải sao chép từng pixel. Mục tiêu: UI hợp lý, dễ dùng và đẹp hơn wireframe, nhưng **không đổi nghiệp vụ**.
+
+Giữ nguyên (thuộc nghiệp vụ, theo SRS):
+- Thành phần trong “Mô tả thành phần”: đủ control, đúng loại dữ liệu, luôn hiển thị / có điều kiện, sửa được hay không, giá trị mặc định.
+- Luồng, hành động AC, điều hướng, kiểm tra V, quy tắc BR.
+- Nội dung, loại và cách hiển thị MSG (dialog / toast / banner / inline) như bảng Thông báo.
+- Bảng màu và font: chỉ dùng design token, không thêm màu ngoài token.
+
+Được cải tiến (thuộc trình bày):
+- Bố cục, thứ bậc thị giác (visual hierarchy), nhóm thông tin, thứ tự đọc trên màn hình.
+- Khoảng cách, lưới, cỡ chữ / độ đậm theo thang đều (spacing / type scale), bo góc, đổ bóng, độ cao (elevation).
+- Icon, minh họa, ảnh rỗng (empty state), skeleton khi tải, hiệu ứng chuyển cảnh và phản hồi chạm (micro-interaction) vừa phải.
+- Trạng thái đầy đủ: bình thường, đang tải, lỗi, rỗng, vô hiệu, đang gửi, thành công.
+- Khả năng tiếp cận: vùng chạm ≥ 48dp, tương phản chữ đạt WCAG AA, hỗ trợ cỡ chữ hệ thống, nhãn cho trình đọc màn hình.
+- Tính nhất quán: tái sử dụng component chung trong `mobile/lib/design_system` / `admin-web/src/styles`; mẫu mới hay dùng thì thêm vào design system, không làm riêng lẻ.
+
+Cách làm:
+1. Đọc wireframe và bảng thành phần, nhận xét ngắn điểm yếu UX (ví dụ: nút chính khó thấy, thông tin quan trọng bị chìm, thiếu trạng thái tải / rỗng, vùng chạm nhỏ).
+2. Đề xuất cải tiến trong phần trả lời ở Bước 1.6 (gạch đầu dòng: wireframe → đề xuất → lý do). Thay đổi lớn về bố cục thì chờ người dùng đồng ý.
+3. Dựng UI theo đề xuất, dùng token và component của design system.
+4. Ghi các điểm khác wireframe vào bàn giao (Bước 5) để BA / designer cập nhật SRS.
+
+### Quy định chung
+- Lấy giá trị nền (màu, font, bo góc, kích thước nút, ô nhập, dialog) từ HTML wireframe và CSS ở mục 4 của quy tắc chung (`.screen`, `.sb`, `.hi`, `.btn-p`, `.btn-s`, `.dlg*`…) làm mặc định của design system; chỉnh khi có lý do UX rõ ràng.
 - Màu chỉ lấy từ token `GT` (red #FF5A47, redText #E0402F, ink #1E2A4A, mustard #FFC83A, mint #2ED3A0, sky #4CB8FF, cream #FFF8EE, paper #FFFFFF, sub #6A7390, line #F0E4D2); khai báo token một lần trong theme, không rải mã màu. Font Nunito / Be Vietnam Pro.
 - Mỗi wireframe (caption) là một trạng thái: dựng đủ mọi trạng thái (bình thường, đang tải, lỗi, rỗng…).
 - Số xanh (class `pin`) chỉ là chú thích, ứng với cột STT ở “Mô tả thành phần”; không đưa vào UI. Dùng bảng thành phần để biết loại control, luôn hiển thị hay không, sửa được hay không, giá trị mặc định.
-- Web admin: chưa có wireframe chi tiết; dựng theo “Mô tả thành phần” bằng cùng token màu / font, trình duyệt và độ rộng ghi ở mục 5 quy tắc chung.
+- Web admin: chưa có wireframe chi tiết; với vai trò designer, tự thiết kế theo “Mô tả thành phần” và mẫu admin phổ biến (bảng có lọc / sắp xếp / phân trang, form chia nhóm, xác nhận trước thao tác nguy hiểm), cùng token màu / font, trình duyệt và độ rộng ghi ở mục 5 quy tắc chung.
 - Mỗi AC-xx là một handler; mỗi MSG dùng đúng loại, cách hiển thị, tiêu đề, nội dung, nút như bảng Thông báo. Chuỗi hiển thị để trong file i18n tiếng Việt, khóa chứa mã MSG.
 - Lỗi mạng: banner đầu màn hình, không khóa app (QĐ-22).
 - Giá, ưu đãi, bán kính… dùng biến trong ngoặc nhọn ({gia_thang}, {ban_kinh}…), đọc từ cấu hình / API, không ghi cứng.
@@ -51,8 +76,10 @@ Trả về:
 2. Bảng truy vết: mã (AC / V / BR / MSG / AT) → file / hàm / test.
 3. Phần chưa làm và lý do (Phát triển sau, vận hành thật, câu hỏi mở).
 4. Điểm SRS chưa rõ hoặc mâu thuẫn phát hiện khi code, để BA cập nhật SRS (không tự sửa nghiệp vụ).
+5. Điểm UI/UX khác wireframe: vị trí, thay đổi, lý do (để cập nhật wireframe trong SRS).
 
 ## Không làm
 - Không thêm chức năng, trường, màn hình không có trong SRS.
-- Không đổi nội dung thông báo, màu, bố cục khác wireframe vì “trông đẹp hơn”.
+- Không đổi nội dung thông báo MSG, không dùng màu / font ngoài token, không bỏ hoặc thêm thành phần nghiệp vụ khi cải tiến UI.
+- Không cải tiến UI mà không ghi lại điểm khác wireframe.
 - Không code chức năng gắn nhãn “Phát triển sau” hoặc mục đã bỏ.

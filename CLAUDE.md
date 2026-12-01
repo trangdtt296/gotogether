@@ -47,7 +47,7 @@ Cổng backend dev là **8088** (8080 trên máy người dùng bị chiếm), �
 - Thời gian lưu UTC; tuần chơi 00:00:00 Thứ Hai – 23:59:59 Chủ nhật giờ Việt Nam (QĐ-50).
 - Truy vết bằng comment ngắn: `// APP-17 BR-01`, `// QĐ-52`. Test tự động cho mỗi mã AT, tên test bắt đầu bằng mã AT.
 - Thao tác quản trị nhạy cảm ghi `admin_audit_log` (ADM-25). Không ghi mật khẩu, OTP, mã voucher, token vào log.
-- UI app giống wireframe trong SRS; màu và font chỉ lấy từ design token (`mobile/lib/design_system/tokens`, `admin-web/src/styles/tokens.css`).
+- UI: đóng vai senior designer, lấy wireframe SRS làm điểm xuất phát và cải tiến UI/UX cho hợp lý, đẹp hơn; giữ nguyên thành phần, luồng, MSG; ghi lại điểm khác wireframe (xem skill `gotogether-code-from-srs`). Màu và font chỉ lấy từ design token (`mobile/lib/design_system/tokens`, `admin-web/src/styles/tokens.css`).
 
 ## Database (Liquibase)
 
