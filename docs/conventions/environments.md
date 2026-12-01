@@ -1,0 +1,34 @@
+# Môi trường dev và prod
+
+| | **dev** | **prod** |
+|---|---|---|
+| Mục đích | Code, test ở máy local | Bản chạy thật (dựng khi lên server) |
+| Backend | profile `dev` – `application-dev.yml` | profile `prod` – `application-prod.yml` |
+| Database | PostgreSQL local, `gotogether_dev` | PostgreSQL server, `gotogether` |
+| Email OTP | Ghi ra log (`app.mail.mode=log`) | SMTP (`app.mail.mode=smtp`) |
+| Lưu ảnh | Thư mục `./storage-dev` | Kho S3-compatible |
+| Push | Firebase project `gotogether-dev` | Firebase project `gotogether-prod` |
+| Log | Text, DEBUG, log SQL | JSON (ECS), INFO |
+| Swagger / Actuator | Mở | Swagger tắt; Actuator chỉ `health` |
+| Mobile | flavor `dev` – "GoTogether Dev", `vn.gotogether.app.dev` | flavor `prod` – "GoTogether", `vn.gotogether.app` |
+| Web | `.env.development`, nhãn DEV trên thanh trên | `.env.production` |
+| API URL | `http://localhost:8080/api/v1` (máy ảo Android `http://10.0.2.2:8080/api/v1`) | `https://api.gotogether.vn/api/v1` (khi có server) |
+| Bí mật | Giá trị giả trong file mẫu | Không commit; biến môi trường / GitHub Secrets |
+
+## File môi trường
+| Phần | dev | prod |
+|---|---|---|
+| backend | `src/main/resources/application-dev.yml`, `.env.dev.example` | `application-prod.yml`, `.env.prod.example` |
+| mobile | `env/dev.json`, `lib/main_dev.dart` | `env/prod.example.json` → copy thành `env/prod.json` (không commit), `lib/main_prod.dart` |
+| admin-web | `.env.development` | `.env.production.example` → copy thành `.env.production` (không commit) |
+
+## Lệnh
+| Phần | dev | prod (build) |
+|---|---|---|
+| backend | `./gradlew bootRun --args='--spring.profiles.active=dev'` | `./gradlew bootJar` rồi `SPRING_PROFILES_ACTIVE=prod java -jar build/libs/backend-*.jar` |
+| Android | `flutter run --flavor dev -t lib/main_dev.dart --dart-define-from-file=env/dev.json` | `flutter build appbundle --flavor prod -t lib/main_prod.dart --dart-define-from-file=env/prod.json` |
+| iOS | như Android (Simulator / iPhone, cần Mac) | `flutter build ipa --flavor prod -t lib/main_prod.dart --dart-define-from-file=env/prod.json` |
+| web | `npm run dev` | `npm run build && npm start` |
+
+## Nhánh ↔ môi trường
+- `develop` → bản dev; `main` → bản prod (hoặc tag `v*`).

@@ -1,0 +1,69 @@
+name: gotogether
+description: "GoTogether – rủ nhóm bạn đi làm nhiệm vụ tuần."
+publish_to: "none"
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.7.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_riverpod: ^2.6.1
+  go_router: ^14.8.1
+  dio: ^5.8.0
+  flutter_secure_storage: ^9.2.4
+  google_fonts: ^6.2.1
+  intl: any
+  # Thêm khi làm tính năng tương ứng:
+  # google_mlkit_face_detection, camera (APP-18) · geolocator, flutter_map (APP-17) · firebase_messaging (KAN-16)
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  flutter_flavorizr: ^2.4.1
+
+flutter:
+  uses-material-design: true
+
+# Cấu hình 2 flavor dev / prod. Chạy một lần: dart run flutter_flavorizr
+# Chỉ sinh phần Android / iOS – không ghi đè code trong lib/.
+flavorizr:
+  app:
+    android:
+      flavorDimensions: "flavor"
+  flavors:
+    dev:
+      app:
+        name: "GoTogether Dev"
+      android:
+        applicationId: "vn.gotogether.app.dev"
+      ios:
+        bundleId: "vn.gotogether.app.dev"
+    prod:
+      app:
+        name: "GoTogether"
+      android:
+        applicationId: "vn.gotogether.app"
+      ios:
+        bundleId: "vn.gotogether.app"
+  instructions:
+    - assets:download
+    - assets:extract
+    - android:androidManifest
+    - android:flavorizrGradle
+    - android:buildGradle
+    - android:dummyAssets
+    - android:icons
+    - ios:podfile
+    - ios:xcconfig
+    - ios:buildTargets
+    - ios:schema
+    - ios:dummyAssets
+    - ios:icons
+    - ios:plist
+    - ios:launchScreen
+    - assets:clean

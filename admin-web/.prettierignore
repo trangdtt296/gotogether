@@ -1,0 +1,4 @@
+.next
+node_modules
+src/lib/api/generated
+src/lib/messages.generated.ts

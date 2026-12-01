@@ -1,0 +1,29 @@
+/* Token GoTogether – khớp GT trong docs/srs/GoTogether_00_Quy-tac-chung.md và CSS mockup `aw`. */
+:root {
+  --gt-red: #ff5a47;
+  --gt-red-text: #e0402f;
+  --gt-ink: #1e2a4a;
+  --gt-mustard: #ffc83a;
+  --gt-mint: #2ed3a0;
+  --gt-sky: #4cb8ff;
+  --gt-cream: #fff8ee;
+  --gt-paper: #ffffff;
+  --gt-sub: #6a7390;
+  --gt-line: #f0e4d2;
+
+  /* Web admin */
+  --aw-bg: #f6f7fa;
+  --aw-border: #e6e9f0;
+  --aw-input-border: #d9dee8;
+  --aw-muted: #6a7390;
+  --aw-sidebar-text: #c9d0e2;
+  --aw-sidebar-group: #7f8aa8;
+
+  --radius-sm: 7px;
+  --radius-md: 9px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+
+  --font-body: var(--font-be-vietnam-pro), "Be Vietnam Pro", "Nunito", system-ui, sans-serif;
+  --font-heading: var(--font-nunito), "Nunito", system-ui, sans-serif;
+}

@@ -1,0 +1,40 @@
+.btn {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius-md);
+  border: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font: 700 13.5px/1 var(--font-body);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.block {
+  width: 100%;
+  height: 44px;
+}
+.primary {
+  background: var(--gt-red);
+  color: #fff;
+}
+.secondary {
+  background: #fff;
+  color: var(--gt-ink);
+  box-shadow: inset 0 0 0 1.5px var(--gt-ink);
+}
+.ghost {
+  background: transparent;
+  color: var(--gt-ink);
+  box-shadow: inset 0 0 0 1px var(--aw-input-border);
+}
+.danger {
+  background: #fff;
+  color: var(--gt-red-text);
+  box-shadow: inset 0 0 0 1.5px var(--gt-red-text);
+}

@@ -1,0 +1,27 @@
+databaseChangeLog:
+  - changeSet:
+      id: 202612010905-create-admin-audit-log
+      author: gotogether
+      comment: Nhật ký thao tác quản trị (ADM-25, NFR-08)
+      changes:
+        - createTable:
+            tableName: admin_audit_log
+            columns:
+              - column: { name: id, type: BIGINT, autoIncrement: true, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: occurred_at, type: TIMESTAMP WITH TIME ZONE, constraints: { nullable: false } }
+              - column: { name: actor_id, type: VARCHAR(100), constraints: { nullable: false } }
+              - column: { name: actor_role, type: VARCHAR(50) }
+              - column: { name: ip_address, type: VARCHAR(45) }
+              - column: { name: action, type: VARCHAR(100), constraints: { nullable: false } }
+              - column: { name: target_type, type: VARCHAR(100) }
+              - column: { name: target_id, type: VARCHAR(100) }
+              - column: { name: before_value, type: JSONB }
+              - column: { name: after_value, type: JSONB }
+              - column: { name: reason, type: VARCHAR(500) }
+        - createIndex:
+            tableName: admin_audit_log
+            indexName: idx_admin_audit_log_occurred_at
+            columns:
+              - column: { name: occurred_at }
+      rollback:
+        - dropTable: { tableName: admin_audit_log }

@@ -1,0 +1,30 @@
+name: CI Web
+
+on:
+  push:
+    branches: [main, develop]
+    paths: ["admin-web/**", ".github/workflows/ci-web.yml"]
+  pull_request:
+    paths: ["admin-web/**", ".github/workflows/ci-web.yml"]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: admin-web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      # Chưa có package-lock.json: lần đầu chạy npm install ở máy local rồi commit lock file, sau đó đổi sang `npm ci`.
+      - run: npm install
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - name: Build bản prod
+        run: npm run build
+        env:
+          NEXT_PUBLIC_APP_ENV: prod
+          NEXT_PUBLIC_API_BASE_URL: https://api.gotogether.vn/api/v1

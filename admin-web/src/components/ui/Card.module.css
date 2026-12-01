@@ -1,0 +1,11 @@
+.card {
+  background: #fff;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 0 0 1px var(--aw-border);
+  padding: 16px;
+}
+.title {
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 800;
+}

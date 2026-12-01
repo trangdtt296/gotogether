@@ -1,0 +1,153 @@
+# ADM-02 – Dashboard go/kill
+
+> Tài liệu đặc tả cho lập trình FE + BE, xuất từ SRS GoTogether (Baseline v1.2, xuất ngày 30/11/2026).
+> **Đọc kèm file `GoTogether_00_Quy-tac-chung.md`** (bộ nhận diện, CSS wireframe, quy ước mã, yêu cầu phi chức năng, quyết định QĐ). Khi hai file mâu thuẫn: file màn hình này thắng cho phạm vi màn hình; quyết định QĐ mới hơn thắng quyết định cũ.
+
+- **Nền tảng:** Web admin
+- **Phân hệ:** Tổng quan
+- **Màn hình làm gì:** Theo dõi MVP có đạt ngưỡng tiếp tục không.
+- **Thành phần chính:** % nhóm hoàn thành ít nhất 2 nhiệm vụ/tháng (ngưỡng 40%), số nhóm hoạt động mỗi tuần theo thành phố, số poster đã tạo, tỷ lệ hoàn thành nhiệm vụ tài trợ, số voucher đã dùng, đơn Premium và vé (demo), tỷ lệ người chơi theo giới tính và độ tuổi.
+- **Ghi chú từ danh sách màn hình:** Lọc theo thành phố và theo mùa.
+- **Phiên bản SRS:** 1.2 · Hoàn thiện theo SRS v1.2 · cập nhật 30/11/2026
+
+## 0. Checklist cho lập trình
+
+**Front-end (Web admin)**
+
+- Dựng giao diện Web admin giống mockup ở mục Thiết kế màn hình: bố cục menu trái + thanh trên, bảng, biểu mẫu, màu và chữ theo token ở file Quy tắc chung (CSS các class `aw` ở mục 4). Dữ liệu trong mockup chỉ là ví dụ.
+- Mọi mục trong Mô tả hành động (AC-xx) phải có xử lý.
+- Mọi thông báo dùng đúng mã MSG, đúng tiêu đề, nội dung, nút.
+- Hiển thị và chặn thao tác theo các quy tắc / kiểm tra: BR-01, BR-02, BR-03, BR-04, BR-05.
+
+**Back-end (API, dữ liệu)**
+
+- Kiểm tra lại ở máy chủ mọi điều liên quan đến dữ liệu, quyền, thời gian và giới hạn; không tin dữ liệu từ app.
+- Trả mã lỗi để FE hiện đúng MSG tương ứng.
+- Lưu và đọc đúng các nguồn ở mục Dữ liệu sử dụng; ghi sự kiện ở mục Sự kiện đo lường.
+
+**Kiểm thử:** mỗi tiêu chí AT-xx ở mục Tiêu chí nghiệm thu là ít nhất 1 test tự động (tên test chứa mã AT). Ghi mã BR / V / AC / MSG trong comment ở chỗ code xử lý quy tắc đó.
+
+## 1. Thông tin chung
+
+| Mục | Nội dung |
+| --- | --- |
+| Mã màn hình | ADM-02 |
+| Tên màn hình | Dashboard go/kill |
+| Phân hệ | Web admin – Tổng quan |
+| Nền tảng | Web Desktop (Chrome, Edge, Safari bản mới, rộng từ 1280 px) |
+| Vai trò được phép truy cập | Quản trị (đầy đủ); Nội dung, Kiểm duyệt, Tài trợ (chỉ xem) |
+| Màn hình trước | ADM-01, menu Tổng quan |
+| Màn hình tiếp theo | ADM-03, ADM-10, ADM-17 (bấm vào từng thẻ) |
+| Màn hình liên quan | ADM-19 Mùa chơi, ADM-18 Danh mục |
+| Thiết kế | Web admin cho team vận hành; mockup ở mục Thiết kế màn hình, team design hoàn thiện sau |
+
+## 2. Mô tả nghiệp vụ
+
+ADM-02 cho thấy MVP có đạt ngưỡng tiếp tục (go) hay không. Chỉ số chính: tỷ lệ nhóm hoạt động hoàn thành từ 2 nhiệm vụ trở lên trong tháng, ngưỡng go ≥ 40%. Kèm các chỉ số phụ để theo dõi sức khỏe sản phẩm.
+
+**Điều kiện trước**
+
+- Có ít nhất 1 mùa ở ADM-19.
+
+**Sự kiện kích hoạt**
+
+- Đăng nhập với vai trò Quản trị hoặc chọn menu Tổng quan.
+
+## 3. Luồng xử lý
+
+### Luồng chính
+
+1. Bộ lọc: Thành phố (Tất cả, Hà Nội, TP.HCM, Đà Nẵng; theo ADM-18), Mùa chơi (ADM-19), Tháng trong mùa.
+2. Thẻ chính “Tỷ lệ go/kill”: % nhóm hoạt động có ≥ 2 lượt hoàn thành trong tháng; xanh khi ≥ 40%, đỏ khi < 40%, kèm xu hướng theo tháng.
+3. Các thẻ phụ: số nhóm hoạt động theo tuần (nhóm có ≥ 1 lượt hoàn thành trong tuần); tỷ lệ hoàn thành nhiệm vụ tài trợ (số nhóm hoàn thành / số nhóm bấm “Làm nhiệm vụ”); số voucher đã phát / đã dùng; người dùng mới; phân bổ độ tuổi (16–18, 19–22, 23–27, 28–35, trên 35) và giới tính.
+4. Bấm một thẻ: mở bảng chi tiết hoặc màn hình liên quan.
+
+### Luồng thay thế – A1. Xuất dữ liệu
+
+1. Bấm “Xuất Excel”: tải file .xlsx các chỉ số theo bộ lọc hiện tại.
+
+### Luồng ngoại lệ – E1. Chưa có dữ liệu
+
+1. Mùa chưa bắt đầu hoặc chưa có lượt hoàn thành: thẻ hiện “Chưa có dữ liệu” (MSG-A02-01).
+
+### Luồng ngoại lệ – E2. Mất mạng / máy chủ lỗi
+
+1. MSG-A02-02 / MSG-A02-03.
+
+## 4. Quy tắc nghiệp vụ
+
+| Mã | Quy tắc |
+| --- | --- |
+| BR-01 | Nhóm hoạt động trong tháng = nhóm có ≥ 2 thành viên và ≥ 1 lượt hoàn thành trong tháng đó. Tỷ lệ go/kill = số nhóm hoạt động có ≥ 2 lượt hoàn thành / tổng số nhóm hoạt động. Ngưỡng go: ≥ 40%. |
+| BR-02 | Tháng tính theo tháng dương lịch, giờ Việt Nam; lượt bị hủy ở ADM-15 không tính. |
+| BR-03 | Độ tuổi tính từ năm sinh (NFR-06: thống kê chỉ dùng năm sinh); mọi người dùng đều từ đủ 16 tuổi (QĐ-48). Nhóm dưới 5 người trong một ô thống kê thì gộp để không lộ danh tính. |
+| BR-04 | Dashboard chỉ đọc; số liệu cập nhật mỗi giờ, hiện thời điểm cập nhật gần nhất. |
+| BR-05 | Phạm vi MVP (QĐ-65): không có thẻ doanh thu Premium và vé. |
+
+## 5. Thiết kế màn hình (wireframe)
+
+UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang quét trên điện thoại 390×760 px); CSS các class `aw…` nằm trong file Quy tắc chung mục 4. Để xem trước: dán HTML vào `<div style="width:1280px;height:800px">…</div>` cùng CSS đó. Dữ liệu trong mockup chỉ là ví dụ.
+
+### 5.1 Trạng thái: Dashboard (`a02-dash`)
+
+```html
+<div class="aw"><div class="sd"><div class="lg"><b>G</b>GoTogether Admin</div><div class="gh">Tổng quan</div><div class="it on">Dashboard go/kill</div><div class="gh">Nhiệm vụ</div><div class="it">Kho nhiệm vụ</div><div class="it">Lịch phát hành tuần</div><div class="it">Đề xuất nhiệm vụ</div><div class="gh">Tài trợ</div><div class="it">Nhà tài trợ</div><div class="it">Voucher</div><div class="it">Báo cáo nhà tài trợ</div><div class="it">Gói Premium<span class="lk">Sau</span></div><div class="it">Sự kiện chung kết<span class="lk">Sau</span></div><div class="it">Đơn hàng<span class="lk">Sau</span></div><div class="it">Soát vé<span class="lk">Sau</span></div><div class="gh">Cộng đồng</div><div class="it">Báo cáo vi phạm</div><div class="it">Người dùng</div><div class="it">Nhóm</div><div class="gh">Cấu hình</div><div class="it">Danh mục</div><div class="it">Mùa chơi</div><div class="it">Poster và tem</div><div class="it">Thông báo</div><div class="it">Tham số hệ thống</div><div class="it">Tài khoản quản trị</div><div class="it">Nhật ký quản trị</div><div class="it">Điều khoản</div></div><div class="mn"><div class="tb"><div class="bc">Tổng quan / <b>Dashboard go/kill</b></div><div class="us"><span class="pl gy">Quản trị</span><span>linh.tran@gotogether.vn</span><div class="av">LT</div></div></div><div class="ct"><div class="hd"><h1>Dashboard go/kill</h1><div class="sp"></div><span class="sel" style="width:170px">Tất cả thành phố</span><span class="sel" style="width:160px">Mùa Đông 2026</span><span class="sel" style="width:140px">Tháng 12/2026</span><span class="bt s">Xuất Excel</span></div><div style="display:grid;grid-template-columns:1.3fr 1fr;gap:14px"><div class="card"><div style="display:flex;justify-content:space-between"><div><div class="mu" style="font-weight:600">Tỷ lệ go/kill (nhóm có ≥ 2 lượt hoàn thành trong tháng)</div><div style="font:900 40px Nunito,sans-serif;color:#0E7A57">46%</div><div class="mu">Ngưỡng tiếp tục 40% · tăng 5 điểm so với tháng trước</div></div><span class="pl gr">Đạt ngưỡng</span></div><svg width="100%" height="90" viewBox="0 0 360 90" preserveAspectRatio="none"><line x1="0" y1="21.947069943289222" x2="360" y2="21.947069943289222" stroke="#FF5A47" stroke-dasharray="4 4"/><polyline points="0,42.362948960302454 120,32.15500945179584 240,20.245746691871446 360,11.73913043478261" fill="none" stroke="#2ED3A0" stroke-width="3"/><circle cx="0" cy="42.362948960302454" r="4" fill="#2ED3A0"/><circle cx="120" cy="32.15500945179584" r="4" fill="#2ED3A0"/><circle cx="240" cy="20.245746691871446" r="4" fill="#2ED3A0"/><circle cx="360" cy="11.73913043478261" r="4" fill="#2ED3A0"/></svg><div class="mu" style="display:flex;justify-content:space-between"><span>T9</span><span>T10</span><span>T11</span><span>T12</span></div></div><div class="g2"><div class="kp"><div class="l">Nhóm hoạt động tuần này</div><div class="v">312</div><div class="s">+8% so với tuần trước</div></div><div class="kp"><div class="l">Hoàn thành nhiệm vụ tài trợ</div><div class="v">38%</div><div class="s">142 / 374 nhóm</div></div><div class="kp"><div class="l">Voucher đã phát / đã dùng</div><div class="v">420 / 251</div><div class="s">Tỷ lệ dùng 60%</div></div><div class="kp"><div class="l">Người dùng mới</div><div class="v">1.208</div><div class="s">Trong tháng</div></div></div></div><div style="display:grid;grid-template-columns:1.3fr 1fr;gap:14px"><div class="card"><h3>Phân bổ độ tuổi và giới tính</h3><div style="display:flex;align-items:flex-end;gap:14px;height:110px;padding-top:6px"><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px"><div style="width:100%;display:flex;gap:3px;align-items:flex-end;height:86px"><div style="flex:1;background:#4CB8FF;border-radius:4px 4px 0 0;height:15%"></div><div style="flex:1;background:#FFC83A;border-radius:4px 4px 0 0;height:12.25%"></div></div><span style="font-size:11.5px;color:#6A7390">16–18</span></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px"><div style="width:100%;display:flex;gap:3px;align-items:flex-end;height:86px"><div style="flex:1;background:#4CB8FF;border-radius:4px 4px 0 0;height:52.5%"></div><div style="flex:1;background:#FFC83A;border-radius:4px 4px 0 0;height:47.5%"></div></div><span style="font-size:11.5px;color:#6A7390">19–22</span></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px"><div style="width:100%;display:flex;gap:3px;align-items:flex-end;height:86px"><div style="flex:1;background:#4CB8FF;border-radius:4px 4px 0 0;height:45%"></div><div style="flex:1;background:#FFC83A;border-radius:4px 4px 0 0;height:37.5%"></div></div><span style="font-size:11.5px;color:#6A7390">23–27</span></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px"><div style="width:100%;display:flex;gap:3px;align-items:flex-end;height:86px"><div style="flex:1;background:#4CB8FF;border-radius:4px 4px 0 0;height:18.75%"></div><div style="flex:1;background:#FFC83A;border-radius:4px 4px 0 0;height:15%"></div></div><span style="font-size:11.5px;color:#6A7390">28–35</span></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px"><div style="width:100%;display:flex;gap:3px;align-items:flex-end;height:86px"><div style="flex:1;background:#4CB8FF;border-radius:4px 4px 0 0;height:5%"></div><div style="flex:1;background:#FFC83A;border-radius:4px 4px 0 0;height:3.75%"></div></div><span style="font-size:11.5px;color:#6A7390">Trên 35</span></div></div><div class="mu" style="display:flex;gap:14px;margin-top:6px"><span><b style="color:#4CB8FF">■</b> Nam</span><span><b style="color:#FFC83A">■</b> Nữ</span></div></div><div class="card"><h3>Nhóm hoạt động theo tuần</h3><div style="display:flex;align-items:flex-end;gap:14px;height:110px;padding-top:6px"><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px"><div style="width:100%;display:flex;gap:3px;align-items:flex-end;height:86px"><div style="flex:1;background:#4CB8FF;border-radius:4px 4px 0 0;height:76.92307692307693%"></div></div><span style="font-size:11.5px;color:#6A7390">T1</span></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px"><div style="width:100%;display:flex;gap:3px;align-items:flex-end;height:86px"><div style="flex:1;background:#4CB8FF;border-radius:4px 4px 0 0;height:85.8974358974359%"></div></div><span style="font-size:11.5px;color:#6A7390">T2</span></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px"><div style="width:100%;display:flex;gap:3px;align-items:flex-end;height:86px"><div style="flex:1;background:#4CB8FF;border-radius:4px 4px 0 0;height:92.94871794871796%"></div></div><span style="font-size:11.5px;color:#6A7390">T3</span></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px"><div style="width:100%;display:flex;gap:3px;align-items:flex-end;height:86px"><div style="flex:1;background:#4CB8FF;border-radius:4px 4px 0 0;height:100%"></div></div><span style="font-size:11.5px;color:#6A7390">T4</span></div></div></div></div></div></div></div>
+```
+
+## 6. Mô tả thành phần
+
+| STT | Thành phần | Loại | Luôn hiển thị | Người dùng sửa được | Nội dung / giá trị mặc định | Mô tả |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Bộ lọc | 3 danh sách chọn | Có | Có | Tất cả thành phố, mùa hiện tại, tháng hiện tại |  |
+| 2 | Thẻ Tỷ lệ go/kill | Thẻ số + biểu đồ đường | Có | Không |  |  |
+| 3 | Thẻ phụ | Thẻ số | Có | Không |  | Nhóm hoạt động tuần, hoàn thành nhiệm vụ tài trợ, voucher, người dùng mới. |
+| 4 | Biểu đồ độ tuổi, giới tính | Biểu đồ cột | Có | Không |  |  |
+| 5 | Nút “Xuất Excel” | Nút phụ | Có | Không |  |  |
+
+## 7. Mô tả hành động
+
+| Mã | Hành động | Điều kiện | Kết quả |
+| --- | --- | --- | --- |
+| AC-01 | Đổi bộ lọc | Bất kỳ | Tải lại số liệu. |
+| AC-02 | Bấm thẻ | Bất kỳ | Mở chi tiết. |
+| AC-03 | Bấm “Xuất Excel” | Bất kỳ | A1. |
+
+## 8. Thông báo
+
+| Mã | Loại | Cách hiển thị | Tiêu đề | Nội dung | Nút |
+| --- | --- | --- | --- | --- | --- |
+| MSG-A02-01 | Thông báo | Trong thẻ |  | Chưa có dữ liệu cho bộ lọc này. |  |
+| MSG-A02-02 | Lỗi | Banner đầu trang | Mất kết nối | Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại. | Thử lại |
+| MSG-A02-03 | Lỗi | Banner đầu trang | Hệ thống đang bận | Máy chủ chưa phản hồi. Bạn thử lại sau ít phút. | Thử lại |
+
+## 9. Tiêu chí nghiệm thu (Given / When / Then)
+
+| Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
+| --- | --- | --- | --- |
+| AT-01 | Tháng 12, Hà Nội có 50 nhóm hoạt động, 21 nhóm có ≥ 2 lượt hoàn thành | Mở dashboard lọc Hà Nội, tháng 12 | Thẻ chính hiện 42,0%, màu xanh (go) |
+| AT-02 | Một lượt hoàn thành bị hủy ở ADM-15 | Số liệu cập nhật lần kế tiếp | Lượt đó không còn được tính |
+
+## 10. Dữ liệu sử dụng
+
+| Nguồn | Dữ liệu |
+| --- | --- |
+| Máy chủ (kho thống kê) | Lượt hoàn thành, nhóm, người dùng (năm sinh, giới tính), voucher; tổng hợp mỗi giờ. |
+
+## 11. Yêu cầu phi chức năng riêng
+
+- Tải dashboard ≤ 3 giây với dữ liệu 1 mùa, 3 thành phố.
+
+## 12. Sự kiện đo lường
+
+| Tên sự kiện | Khi nào ghi nhận | Thông tin kèm theo |
+| --- | --- | --- |
+| dashboard_view | Mở ADM-02 | Bộ lọc |
+
+## 13. Màn hình liên quan
+
+- ADM-01 – Đăng nhập (file `ADM-01.md`)
+- ADM-03 – Kho nhiệm vụ (file `ADM-03.md`)
+- ADM-10 – Báo cáo nhà tài trợ (file `ADM-10.md`)
+- ADM-17 – Nhóm (file `ADM-17.md`)
+- ADM-19 – Mùa chơi (file `ADM-19.md`)
+- ADM-18 – Danh mục (file `ADM-18.md`)

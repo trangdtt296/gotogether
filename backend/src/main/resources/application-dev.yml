@@ -1,0 +1,31 @@
+# Môi trường dev – chạy ở máy local.
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/gotogether_dev}
+    username: ${DB_USER:gotogether}
+    password: ${DB_PASS:gotogether_dev_pw}
+  liquibase:
+    contexts: dev # chạy cả dữ liệu mẫu (thư mục dev-seed)
+  jpa:
+    show-sql: true
+
+app:
+  env: dev
+  jwt:
+    secret: ${JWT_SECRET:dev-only-secret-change-me-at-least-32-bytes}
+  mail:
+    mode: log # email OTP chỉ ghi ra log
+
+springdoc:
+  swagger-ui:
+    enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+
+logging:
+  level:
+    vn.gotogether: DEBUG

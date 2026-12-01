@@ -1,0 +1,13 @@
+# Dùng cho test cần database (gotogether_test). Test hiện tại không cần database.
+spring:
+  datasource:
+    url: ${TEST_DB_URL:jdbc:postgresql://localhost:5432/gotogether_test}
+    username: ${DB_USER:gotogether}
+    password: ${DB_PASS:gotogether_dev_pw}
+  liquibase:
+    contexts: test
+
+app:
+  env: test
+  jwt:
+    secret: test-only-secret-at-least-32-bytes-long

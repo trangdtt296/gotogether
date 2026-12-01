@@ -1,0 +1,41 @@
+databaseChangeLog:
+  - changeSet:
+      id: 202612011000-seed-cities
+      author: gotogether
+      context: dev
+      comment: Dữ liệu mẫu 3 thành phố cho môi trường dev
+      changes:
+        - insert:
+            tableName: city
+            columns:
+              - column: { name: code, value: HN }
+              - column: { name: name, value: Hà Nội }
+              - column: { name: short_name, value: HN }
+              - column: { name: sort_order, valueNumeric: 1 }
+              - column: { name: status, value: ACTIVE }
+              - column: { name: created_at, valueComputed: now() }
+              - column: { name: created_by, value: seed }
+        - insert:
+            tableName: city
+            columns:
+              - column: { name: code, value: HCM }
+              - column: { name: name, value: TP.HCM }
+              - column: { name: short_name, value: HCM }
+              - column: { name: sort_order, valueNumeric: 2 }
+              - column: { name: status, value: ACTIVE }
+              - column: { name: created_at, valueComputed: now() }
+              - column: { name: created_by, value: seed }
+        - insert:
+            tableName: city
+            columns:
+              - column: { name: code, value: DN }
+              - column: { name: name, value: Đà Nẵng }
+              - column: { name: short_name, value: ĐN }
+              - column: { name: sort_order, valueNumeric: 3 }
+              - column: { name: status, value: ACTIVE }
+              - column: { name: created_at, valueComputed: now() }
+              - column: { name: created_by, value: seed }
+      rollback:
+        - delete:
+            tableName: city
+            where: code IN ('HN', 'HCM', 'DN')

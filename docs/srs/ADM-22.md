@@ -1,0 +1,162 @@
+# ADM-22 – Tham số hệ thống
+
+> Tài liệu đặc tả cho lập trình FE + BE, xuất từ SRS GoTogether (Baseline v1.2, xuất ngày 30/11/2026).
+> **Đọc kèm file `GoTogether_00_Quy-tac-chung.md`** (bộ nhận diện, CSS wireframe, quy ước mã, yêu cầu phi chức năng, quyết định QĐ). Khi hai file mâu thuẫn: file màn hình này thắng cho phạm vi màn hình; quyết định QĐ mới hơn thắng quyết định cũ.
+
+- **Nền tảng:** Web admin
+- **Phân hệ:** Cấu hình
+- **Màn hình làm gì:** Chỉnh quy tắc mà không cần sửa code.
+- **Thành phần chính:** Bán kính check-in, thời gian chụp, điểm theo độ khó, số thành viên của nhóm, tham số xác thực và chống dò.
+- **Ghi chú từ danh sách màn hình:** Mặc định: 100 m, 2 phút (+10 giây gia hạn), 1/2/3 điểm, nhóm 1–10 người (tối thiểu 2 để làm nhiệm vụ), tối thiểu 2 khuôn mặt, OTP 5 phút / 5 lần sai / 5 lần gửi mỗi 60 phút, khóa 15 phút sau 5 lần sai, 10 lần thất bại / 15 phút / IP, 5 lần kiểm tra tên / phút, 1 email cảnh báo / giờ, 3 đề xuất / tuần (QĐ-47).
+- **Phiên bản SRS:** 1.2 · Hoàn thiện theo SRS v1.2 · cập nhật 30/11/2026
+
+## 0. Checklist cho lập trình
+
+**Front-end (Web admin)**
+
+- Dựng giao diện Web admin giống mockup ở mục Thiết kế màn hình: bố cục menu trái + thanh trên, bảng, biểu mẫu, màu và chữ theo token ở file Quy tắc chung (CSS các class `aw` ở mục 4). Dữ liệu trong mockup chỉ là ví dụ.
+- Mọi mục trong Mô tả hành động (AC-xx) phải có xử lý.
+- Mọi thông báo dùng đúng mã MSG, đúng tiêu đề, nội dung, nút.
+- Hiển thị và chặn thao tác theo các quy tắc / kiểm tra: BR-01, BR-02, BR-03, BR-04, V-01.
+
+**Back-end (API, dữ liệu)**
+
+- Kiểm tra lại ở máy chủ mọi điều liên quan đến dữ liệu, quyền, thời gian và giới hạn; không tin dữ liệu từ app.
+- Trả mã lỗi để FE hiện đúng MSG tương ứng.
+- Lưu và đọc đúng các nguồn ở mục Dữ liệu sử dụng; ghi sự kiện ở mục Sự kiện đo lường.
+
+**Kiểm thử:** mỗi tiêu chí AT-xx ở mục Tiêu chí nghiệm thu là ít nhất 1 test tự động (tên test chứa mã AT). Ghi mã BR / V / AC / MSG trong comment ở chỗ code xử lý quy tắc đó.
+
+## 1. Thông tin chung
+
+| Mục | Nội dung |
+| --- | --- |
+| Mã màn hình | ADM-22 |
+| Tên màn hình | Tham số hệ thống |
+| Phân hệ | Web admin – Cấu hình |
+| Nền tảng | Web Desktop (Chrome, Edge, Safari bản mới, rộng từ 1280 px) |
+| Vai trò được phép truy cập | Quản trị |
+| Màn hình trước | Menu Cấu hình |
+| Màn hình tiếp theo | — |
+| Màn hình liên quan | APP-03, APP-04, APP-17, APP-18, APP-29, APP-43, APP-47, APP-52, ADM-01 |
+| Thiết kế | Web admin cho team vận hành; mockup ở mục Thiết kế màn hình, team design hoàn thiện sau |
+
+## 2. Mô tả nghiệp vụ
+
+ADM-22 chỉnh các con số nghiệp vụ và bảo mật mà không cần sửa code. App và thông báo hiển thị con số theo tham số đang áp dụng (QĐ-47, GT-068).
+
+**Sự kiện kích hoạt**
+
+- Mở menu Cấu hình → Tham số hệ thống.
+
+**Kết quả sau khi hoàn thành**
+
+- Tham số mới áp dụng cho lệnh gọi kế tiếp; ghi nhật ký.
+
+## 3. Luồng xử lý
+
+### Luồng chính
+
+1. Bảng tham số theo nhóm (bảng ngay dưới): giá trị hiện tại, mặc định, khoảng cho phép.
+2. Sửa giá trị, bấm “Lưu”: kiểm tra khoảng, xác nhận MSG-A22-01, lưu, ghi nhật ký cũ → mới.
+3. Khối riêng “Bảo trì và phiên bản app” (APP-47): công tắc Bảo trì kèm giờ kết thúc dự kiến; theo từng nền tảng iOS / Android: phiên bản tối thiểu bắt buộc (MSG-47-03) và phiên bản mới nhất (MSG-47-04), đường dẫn cửa hàng. Bật bảo trì phải xác nhận MSG-A22-03.
+
+### Luồng thay thế – A1. Về mặc định
+
+1. Bấm “Về mặc định” ở một dòng rồi lưu.
+
+### Luồng ngoại lệ – E1. Ngoài khoảng
+
+1. MSG-A22-02.
+
+## 4. Quy tắc nghiệp vụ
+
+| Mã | Quy tắc |
+| --- | --- |
+| BR-01 | Chỉ Quản trị sửa; mọi thay đổi ghi nhật ký quản trị (NFR-08). |
+| BR-02 | Không áp dụng ngược cho lượt đang diễn ra. |
+| BR-03 | Email: mọi nơi nhận email chấp nhận mọi định dạng hợp lệ (QĐ-43); không có tham số giới hạn tên miền email. |
+| BR-04 | Phiên bản tối thiểu không được lớn hơn phiên bản mới nhất của cùng nền tảng; so sánh theo BR-04 của APP-01. |
+
+### Bảng tham số và giá trị mặc định (QĐ-47)
+
+| Nhóm | Tham số | Mặc định (khoảng cho phép) |
+| --- | --- | --- |
+| Xác thực | Số lần sai mật khẩu tối đa / thời gian khóa tạm (app và admin) | 5 lần / 15 phút (3–10 lần / 5–60 phút) |
+| Xác thực | Ngưỡng đăng nhập thất bại theo IP | 10 lần / 15 phút (5–50 lần) |
+| Xác thực | Ngưỡng cho thiết bị không hỗ trợ xác thực ứng dụng | 5 lần / 15 phút |
+| Xác thực | Số lần kiểm tra tên đăng nhập mỗi phút mỗi thiết bị | 5 (3–20) |
+| Xác thực | Email cảnh báo khóa tạm tối đa mỗi giờ | 1 (1–3) |
+| Xác thực | OTP: thời hạn / số lần sai / chờ gửi lại / giới hạn gửi | 5 phút / 5 lần / 60 giây / 5 lần mỗi email mỗi 60 phút |
+| Xác thực | Phiên đặt lại mật khẩu / phiên đăng ký / phiên đăng nhập không hoạt động | 10 phút / 30 phút / 90 ngày |
+| Xác thực | Danh sách tên đăng nhập dành riêng; danh sách từ cấm | admin, gotogether, hotro, support… |
+| Nhiệm vụ | Bán kính check-in mặc định ({ban_kinh}) | 100 m (30–500 m) |
+| Nhiệm vụ | Thời gian chụp và gửi / gia hạn nhận ảnh | 2 phút / 10 giây |
+| Nhiệm vụ | Số khuôn mặt tối thiểu trong ảnh kép | 2 |
+| Nhiệm vụ | Điểm theo độ khó | Dễ 1, Vừa 2, Khó 3 |
+| Nhóm | Số thành viên tối đa / tối thiểu để làm nhiệm vụ | 10 / 2 |
+| Nhóm | Số lần đổi nhóm mỗi tuần mỗi thành phố | 1 |
+| Cộng đồng | Đề xuất mỗi tuần / báo cáo APP-43 mỗi 24 giờ | 3 / 5 |
+| Hệ thống | Lịch gọi cấu hình: khi khởi động / quay lại sau 5 phút / mỗi 30 phút (bảo trì và phiên bản ở khối riêng) | Theo BR-08 của APP-47 |
+
+## 5. Thiết kế màn hình (wireframe)
+
+UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang quét trên điện thoại 390×760 px); CSS các class `aw…` nằm trong file Quy tắc chung mục 4. Để xem trước: dán HTML vào `<div style="width:1280px;height:800px">…</div>` cùng CSS đó. Dữ liệu trong mockup chỉ là ví dụ.
+
+### 5.1 Trạng thái: Tham số hệ thống (`a22-params`)
+
+```html
+<div class="aw"><div class="sd"><div class="lg"><b>G</b>GoTogether Admin</div><div class="gh">Tổng quan</div><div class="it">Dashboard go/kill</div><div class="gh">Nhiệm vụ</div><div class="it">Kho nhiệm vụ</div><div class="it">Lịch phát hành tuần</div><div class="it">Đề xuất nhiệm vụ</div><div class="gh">Tài trợ</div><div class="it">Nhà tài trợ</div><div class="it">Voucher</div><div class="it">Báo cáo nhà tài trợ</div><div class="it">Gói Premium<span class="lk">Sau</span></div><div class="it">Sự kiện chung kết<span class="lk">Sau</span></div><div class="it">Đơn hàng<span class="lk">Sau</span></div><div class="it">Soát vé<span class="lk">Sau</span></div><div class="gh">Cộng đồng</div><div class="it">Báo cáo vi phạm</div><div class="it">Người dùng</div><div class="it">Nhóm</div><div class="gh">Cấu hình</div><div class="it">Danh mục</div><div class="it">Mùa chơi</div><div class="it">Poster và tem</div><div class="it">Thông báo</div><div class="it on">Tham số hệ thống</div><div class="it">Tài khoản quản trị</div><div class="it">Nhật ký quản trị</div><div class="it">Điều khoản</div></div><div class="mn"><div class="tb"><div class="bc">Cấu hình / <b>Tham số hệ thống</b></div><div class="us"><span class="pl gy">Quản trị</span><span>linh.tran@gotogether.vn</span><div class="av">LT</div></div></div><div class="ct"><div class="hd"><h1>Tham số hệ thống</h1><div class="sp"></div><span class="bt p">Lưu</span></div><div style="display:grid;grid-template-columns:1.75fr 1fr;gap:14px"><table class="t"><thead><tr><th>Nhóm</th><th>Tham số</th><th>Giá trị</th><th>Mặc định</th><th>Cho phép</th></tr></thead><tbody><tr class="hl"><td>Nhiệm vụ</td><td>Bán kính check-in mặc định</td><td><span class="inp" style="width:84px">100 m</span></td><td>100 m</td><td>30–500 m</td></tr><tr><td>Nhiệm vụ</td><td>Thời gian chụp và gửi ảnh</td><td><span class="inp" style="width:84px">2 phút</span></td><td>2 phút</td><td>1–5 phút</td></tr><tr><td>Đăng nhập</td><td>Số lần sai tối đa / 15 phút / IP</td><td><span class="inp" style="width:84px">10</span></td><td>10</td><td>3–50</td></tr><tr><td>Đăng nhập</td><td>Kiểm tra tên đăng nhập / phút</td><td><span class="inp" style="width:84px">5</span></td><td>5</td><td>1–30</td></tr><tr><td>OTP</td><td>Hạn mã OTP</td><td><span class="inp" style="width:84px">10 phút</span></td><td>10 phút</td><td>3–30 phút</td></tr><tr><td>Nhóm</td><td>Đổi nhóm tối đa / tuần</td><td><span class="inp" style="width:84px">1</span></td><td>1</td><td>0–3</td></tr></tbody></table><div class="card"><h3>Bảo trì và phiên bản app (APP-47)</h3><div style="display:flex;flex-direction:column;gap:10px"><div class="fl"><span class="tg"></span><b>Chế độ bảo trì</b><span class="mu">Đang tắt</span></div><div class="fd"><label>Giờ kết thúc dự kiến</label><span class="inp ph">—</span></div><div class="g2"><div class="fd"><label>iOS – bản tối thiểu</label><span class="inp">1.0.0</span></div><div class="fd"><label>iOS – bản mới nhất</label><span class="inp">1.2.0</span></div><div class="fd"><label>Android – bản tối thiểu</label><span class="inp">1.0.0</span></div><div class="fd"><label>Android – bản mới nhất</label><span class="inp">1.2.1</span></div></div></div></div></div></div></div></div>
+```
+
+## 6. Mô tả thành phần
+
+| STT | Thành phần | Loại | Luôn hiển thị | Người dùng sửa được | Nội dung / giá trị mặc định | Mô tả |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Bảng tham số | Bảng sửa trực tiếp | Có | Có | Giá trị hiện tại |  |
+| 2 | Nút “Lưu” | Nút chính | Có | Không |  |  |
+
+## 7. Mô tả hành động
+
+| Mã | Hành động | Điều kiện | Kết quả |
+| --- | --- | --- | --- |
+| AC-01 | Bấm “Lưu” | Thay đổi hợp lệ | MSG-A22-01, lưu, ghi nhật ký. |
+
+## 8. Kiểm tra dữ liệu
+
+| Mã | Nội dung kiểm tra | Điều kiện hợp lệ | Khi không hợp lệ |
+| --- | --- | --- | --- |
+| V-01 | Trong khoảng cho phép |  | MSG-A22-02 |
+
+## 9. Thông báo
+
+| Mã | Loại | Cách hiển thị | Tiêu đề | Nội dung | Nút |
+| --- | --- | --- | --- | --- | --- |
+| MSG-A22-01 | Xác nhận | Popup | Lưu tham số? | {tham số}: {cũ} → {mới}. Áp dụng ngay cho mọi người dùng. | Hủy, Lưu |
+| MSG-A22-02 | Lỗi | Dòng lỗi |  | Giá trị phải trong khoảng {min}–{max}. |  |
+| MSG-A22-03 | Xác nhận | Popup | Bật chế độ bảo trì? | Mọi người dùng app sẽ thấy màn hình bảo trì và không dùng được app tới khi tắt. | Hủy, Bật bảo trì |
+
+## 10. Tiêu chí nghiệm thu (Given / When / Then)
+
+| Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
+| --- | --- | --- | --- |
+| AT-01 | Số lần sai tối đa đang là 5 | Đổi thành 3 và lưu | APP-03 khóa tạm sau 3 lần sai; MSG-03-04 hiện “3 lần”; nhật ký ghi 5 → 3 |
+| AT-02 | Bán kính mặc định 100 m | Nhập 600 | Hiện MSG-A22-02 (30–500) |
+
+## 11. Dữ liệu sử dụng
+
+| Nguồn | Dữ liệu |
+| --- | --- |
+| Máy chủ | Bảng tham số, nhật ký quản trị. |
+
+## 12. Màn hình liên quan
+
+- APP-03 – Đăng nhập (file `APP-03.md`)
+- APP-04 – Nhập mã OTP (file `APP-04.md`)
+- APP-17 – Check-in vị trí (file `APP-17.md`)
+- APP-18 – Chụp ảnh kép (file `APP-18.md`)
+- APP-29 – Gửi đề xuất nhiệm vụ (file `APP-29.md`)
+- APP-43 – Báo cáo sự cố và Hỗ trợ (file `APP-43.md`)
+- APP-47 – Trạng thái hệ thống (file `APP-47.md`)
+- APP-52 – Đăng ký – Bước 2: Tạo tên đăng nhập và mật khẩu (file `APP-52.md`)
+- ADM-01 – Đăng nhập (file `ADM-01.md`)

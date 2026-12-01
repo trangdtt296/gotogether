@@ -1,0 +1,46 @@
+# ===== Chung =====
+.DS_Store
+Thumbs.db
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json
+*.log
+
+# Biến môi trường thật – chỉ commit file *.example
+.env
+.env.*
+!.env.*.example
+!.env.example
+!admin-web/.env.development
+
+# ===== Backend =====
+backend/.gradle/
+backend/build/
+backend/out/
+backend/storage-dev/
+backend/bin/
+
+# ===== Mobile =====
+mobile/.dart_tool/
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+mobile/build/
+mobile/env/prod.json
+mobile/android/app/src/prod/google-services.json
+mobile/ios/config/prod/GoogleService-Info.plist
+mobile/**/*.keystore
+mobile/**/key.properties
+
+# ===== Web =====
+admin-web/node_modules/
+admin-web/.next/
+admin-web/out/
+admin-web/coverage/
+admin-web/test-results/
+admin-web/playwright-report/
+admin-web/next-env.d.ts
+admin-web/*.tsbuildinfo
+
+# ===== Công cụ sinh code =====
+openapitools.json

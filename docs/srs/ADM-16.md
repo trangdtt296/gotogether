@@ -1,0 +1,154 @@
+# ADM-16 – Người dùng
+
+> Tài liệu đặc tả cho lập trình FE + BE, xuất từ SRS GoTogether (Baseline v1.2, xuất ngày 30/11/2026).
+> **Đọc kèm file `GoTogether_00_Quy-tac-chung.md`** (bộ nhận diện, CSS wireframe, quy ước mã, yêu cầu phi chức năng, quyết định QĐ). Khi hai file mâu thuẫn: file màn hình này thắng cho phạm vi màn hình; quyết định QĐ mới hơn thắng quyết định cũ.
+
+- **Nền tảng:** Web admin
+- **Phân hệ:** Cộng đồng và kiểm duyệt
+- **Màn hình làm gì:** Tra cứu và quản lý người dùng.
+- **Thành phần chính:** Ô tìm kiếm, hồ sơ, nhóm, lịch sử nhiệm vụ, nút Khóa / Mở khóa.
+- **Phiên bản SRS:** 1.2 · Hoàn thiện theo SRS v1.2 · cập nhật 30/11/2026
+
+## 0. Checklist cho lập trình
+
+**Front-end (Web admin)**
+
+- Dựng giao diện Web admin giống mockup ở mục Thiết kế màn hình: bố cục menu trái + thanh trên, bảng, biểu mẫu, màu và chữ theo token ở file Quy tắc chung (CSS các class `aw` ở mục 4). Dữ liệu trong mockup chỉ là ví dụ.
+- Mọi mục trong Mô tả hành động (AC-xx) phải có xử lý.
+- Mọi thông báo dùng đúng mã MSG, đúng tiêu đề, nội dung, nút.
+- Hiển thị và chặn thao tác theo các quy tắc / kiểm tra: BR-01, BR-02, BR-03, BR-04, V-01, V-02.
+
+**Back-end (API, dữ liệu)**
+
+- Kiểm tra lại ở máy chủ mọi điều liên quan đến dữ liệu, quyền, thời gian và giới hạn; không tin dữ liệu từ app.
+- Trả mã lỗi để FE hiện đúng MSG tương ứng.
+- Lưu và đọc đúng các nguồn ở mục Dữ liệu sử dụng; ghi sự kiện ở mục Sự kiện đo lường.
+
+**Kiểm thử:** mỗi tiêu chí AT-xx ở mục Tiêu chí nghiệm thu là ít nhất 1 test tự động (tên test chứa mã AT). Ghi mã BR / V / AC / MSG trong comment ở chỗ code xử lý quy tắc đó.
+
+## 1. Thông tin chung
+
+| Mục | Nội dung |
+| --- | --- |
+| Mã màn hình | ADM-16 |
+| Tên màn hình | Người dùng |
+| Phân hệ | Web admin – Cộng đồng và kiểm duyệt |
+| Nền tảng | Web Desktop (Chrome, Edge, Safari bản mới, rộng từ 1280 px) |
+| Vai trò được phép truy cập | Quản trị, Kiểm duyệt |
+| Màn hình trước | Menu Cộng đồng, ADM-15, ADM-17 |
+| Màn hình tiếp theo | ADM-17 (bấm nhóm) |
+| Màn hình liên quan | APP-03 (khóa tài khoản), APP-41 (sửa ngày sinh), APP-42 (xóa tài khoản) |
+| Thiết kế | Web admin cho team vận hành; mockup ở mục Thiết kế màn hình, team design hoàn thiện sau |
+
+## 2. Mô tả nghiệp vụ
+
+ADM-16 tra cứu người dùng app: hồ sơ, cách đăng nhập, nhóm, lịch sử nhiệm vụ, báo cáo liên quan; khóa / mở khóa tài khoản; sửa ngày sinh theo yêu cầu đã xác minh (BR-04 của APP-41).
+
+**Sự kiện kích hoạt**
+
+- Mở menu Cộng đồng → Người dùng.
+
+## 3. Luồng xử lý
+
+### Luồng chính
+
+1. Ô tìm theo tên đăng nhập, email (mọi định dạng email, so khớp theo email chuẩn hóa, QĐ-43, QĐ-44), tên hiển thị hoặc mã tài khoản.
+2. Hồ sơ: ảnh, tên hiển thị, tên đăng nhập, email, cách đăng nhập (mật khẩu / Google / Apple), thành phố chính, năm sinh, giới tính, ngày tham gia, trạng thái (Đang hoạt động / Bị khóa / Chờ xóa kèm ngày xóa vĩnh viễn).
+3. Các tab: Nhóm (theo thành phố), Lịch sử nhiệm vụ, Tem, Đề xuất, Báo cáo đã gửi, Vi phạm, Đồng ý điều khoản (phiên bản, thời điểm).
+4. Tab chung “Yêu cầu dữ liệu”: các yêu cầu bản sao dữ liệu từ ADM-24 (A2); bấm “Tạo tệp và gửi” để xuất và gửi link tải qua email; ghi nhật ký.
+5. Bấm “Khóa tài khoản”: nhập lý do, xác nhận MSG-A16-01.
+
+### Luồng thay thế – A1. Mở khóa
+
+1. Bấm “Mở khóa”, nhập lý do; người dùng đăng nhập lại được.
+
+### Luồng thay thế – A2. Sửa ngày sinh
+
+1. Chỉ khi có yêu cầu APP-43 đã xác minh: nhập ngày sinh mới và mã yêu cầu. Máy chủ kiểm tra tuổi (BR-11 của APP-05): dưới 16 thì không lưu, cảnh báo MSG-A16-02.
+
+### Luồng ngoại lệ – E1. Không tìm thấy
+
+1. MSG-A16-03.
+
+### Luồng ngoại lệ – E2. Mất mạng
+
+1. MSG-A16-04.
+
+## 4. Quy tắc nghiệp vụ
+
+| Mã | Quy tắc |
+| --- | --- |
+| BR-01 | Khóa tài khoản: hủy mọi phiên, người dùng thấy MSG-01-05 khi mở app; trưởng nhóm bị khóa thì quyền trưởng nhóm tự chuyển (BR-08 của APP-16). |
+| BR-02 | Khóa, mở khóa, sửa ngày sinh bắt buộc ghi nhật ký quản trị (NFR-08). |
+| BR-03 | Không hiện mật khẩu, mã OTP; ngày sinh chỉ hiện năm với vai trò Kiểm duyệt (NFR-06). |
+| BR-04 | Tài khoản chờ xóa chỉ xem; tài khoản đã xóa vĩnh viễn không tra cứu được. |
+
+## 5. Thiết kế màn hình (wireframe)
+
+UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang quét trên điện thoại 390×760 px); CSS các class `aw…` nằm trong file Quy tắc chung mục 4. Để xem trước: dán HTML vào `<div style="width:1280px;height:800px">…</div>` cùng CSS đó. Dữ liệu trong mockup chỉ là ví dụ.
+
+### 5.1 Trạng thái: Tra cứu người dùng (`a16-user`)
+
+```html
+<div class="aw"><div class="sd"><div class="lg"><b>G</b>GoTogether Admin</div><div class="gh">Tổng quan</div><div class="it">Dashboard go/kill</div><div class="gh">Nhiệm vụ</div><div class="it">Kho nhiệm vụ</div><div class="it">Lịch phát hành tuần</div><div class="it">Đề xuất nhiệm vụ</div><div class="gh">Tài trợ</div><div class="it">Nhà tài trợ</div><div class="it">Voucher</div><div class="it">Báo cáo nhà tài trợ</div><div class="it">Gói Premium<span class="lk">Sau</span></div><div class="it">Sự kiện chung kết<span class="lk">Sau</span></div><div class="it">Đơn hàng<span class="lk">Sau</span></div><div class="it">Soát vé<span class="lk">Sau</span></div><div class="gh">Cộng đồng</div><div class="it">Báo cáo vi phạm</div><div class="it on">Người dùng</div><div class="it">Nhóm</div><div class="gh">Cấu hình</div><div class="it">Danh mục</div><div class="it">Mùa chơi</div><div class="it">Poster và tem</div><div class="it">Thông báo</div><div class="it">Tham số hệ thống</div><div class="it">Tài khoản quản trị</div><div class="it">Nhật ký quản trị</div><div class="it">Điều khoản</div></div><div class="mn"><div class="tb"><div class="bc">Cộng đồng / <b>Người dùng</b></div><div class="us"><span class="pl gy">Kiểm duyệt</span><span>kiemduyet.01@gotogether.vn</span><div class="av">LH</div></div></div><div class="ct"><div class="hd"><h1>Người dùng</h1><div class="sp"></div><span class="inp ph" style="width:380px">🔍 Tên đăng nhập, email, tên hiển thị, mã tài khoản</span></div><div style="display:grid;grid-template-columns:330px 1fr;gap:14px"><div class="card"><div style="display:flex;gap:12px;align-items:center;margin-bottom:12px"><div style="width:56px;height:56px;border-radius:50%;background:#FFC83A;display:grid;place-items:center;font:900 20px Nunito,sans-serif;box-shadow:0 0 0 3px #FFC83A,0 0 0 6px #FFF1CC">MA</div><div><div style="font:900 17px Nunito,sans-serif">Minh Anh</div><div class="mu">@minh.anh · U-10482</div></div></div><dl class="dl" style="grid-template-columns:110px 1fr"><dt>Email</dt><dd>minhanh.98@gmail.com</dd><dt>Đăng nhập</dt><dd>Mật khẩu, Google</dd><dt>Thành phố</dt><dd>Hà Nội</dd><dt>Năm sinh</dt><dd>2001</dd><dt>Giới tính</dt><dd>Nữ</dd><dt>Tham gia</dt><dd>12/09/2026</dd><dt>Trạng thái</dt><dd><span class="pl gr">Đang hoạt động</span></dd></dl><div class="fl" style="margin-top:12px"><span class="bt d">Khóa tài khoản</span><span class="bt g">Sửa ngày sinh</span></div></div><div style="display:flex;flex-direction:column;gap:10px"><div class="tabs"><span class="">Nhóm</span><span class="on">Nhiệm vụ</span><span class="">Tem</span><span class="">Đề xuất</span><span class="">Báo cáo</span><span class="">Vi phạm</span><span class="">Điều khoản</span><span class="">Dữ liệu</span></div><table class="t"><thead><tr><th>Thời điểm</th><th>Nhiệm vụ</th><th>Nhóm</th><th>Điểm</th><th>Trạng thái</th></tr></thead><tbody><tr><td>29/11/2026 16:20</td><td>NV-0142 Thử món mới ở quán chè…</td><td>Đi Đâu Đó</td><td>+2</td><td><span class="pl gr">Hoàn thành</span></td></tr><tr><td>22/11/2026 10:05</td><td>NV-0141 Chụp ảnh cầu Long Biên</td><td>Đi Đâu Đó</td><td>+1</td><td><span class="pl gr">Hoàn thành</span></td></tr><tr><td>15/11/2026 09:40</td><td>NV-0139 Đạp xe Hồ Tây</td><td>Đi Đâu Đó</td><td>+3</td><td><span class="pl rd">Bị hủy</span></td></tr></tbody></table></div></div></div></div></div>
+```
+
+## 6. Mô tả thành phần
+
+| STT | Thành phần | Loại | Luôn hiển thị | Người dùng sửa được | Nội dung / giá trị mặc định | Mô tả |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Ô tìm | Ô nhập | Có | Có |  |  |
+| 2 | Hồ sơ | Khối chỉ đọc | Có | Không |  |  |
+| 3 | Các tab lịch sử | Tab + bảng | Có | Không |  |  |
+| 4 | Nút Khóa / Mở khóa, Sửa ngày sinh | Nút | Có (Sửa ngày sinh chỉ Quản trị) | Không |  |  |
+
+## 7. Mô tả hành động
+
+| Mã | Hành động | Điều kiện | Kết quả |
+| --- | --- | --- | --- |
+| AC-01 | Bấm “Khóa tài khoản” | Đang hoạt động | MSG-A16-01, khóa. |
+| AC-02 | Bấm “Mở khóa” | Bị khóa | A1. |
+| AC-03 | Bấm “Sửa ngày sinh” | Quản trị, có mã yêu cầu | A2. |
+
+## 8. Kiểm tra dữ liệu
+
+| Mã | Nội dung kiểm tra | Điều kiện hợp lệ | Khi không hợp lệ |
+| --- | --- | --- | --- |
+| V-01 | Lý do khóa / mở khóa | 10–300 ký tự. | MSG-A16-05 |
+| V-02 | Ngày sinh mới | Từ đủ 16 tuổi. | MSG-A16-02 |
+
+## 9. Thông báo
+
+| Mã | Loại | Cách hiển thị | Tiêu đề | Nội dung | Nút |
+| --- | --- | --- | --- | --- | --- |
+| MSG-A16-01 | Xác nhận | Popup | Khóa tài khoản {tên đăng nhập}? | Người dùng bị đăng xuất ngay và không đăng nhập được tới khi mở khóa. | Hủy, Khóa |
+| MSG-A16-02 | Lỗi | Dòng lỗi |  | Ngày sinh này dưới 16 tuổi. Không lưu được; xử lý theo QĐ-48. |  |
+| MSG-A16-03 | Thông báo | Khung |  | Không tìm thấy người dùng phù hợp. |  |
+| MSG-A16-04 | Lỗi | Banner đầu trang | Mất kết nối | Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại. | Thử lại |
+| MSG-A16-05 | Lỗi | Dòng lỗi |  | Bạn nhập lý do (10–300 ký tự). |  |
+
+## 10. Tiêu chí nghiệm thu (Given / When / Then)
+
+| Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
+| --- | --- | --- | --- |
+| AT-01 | Tài khoản đăng ký bằng email minh.anh+go@googlemail.com | Tìm “minhanh@gmail.com” | Tìm thấy tài khoản (so khớp email chuẩn hóa) |
+| AT-02 | Người dùng đang đăng nhập trên 2 máy | Admin khóa tài khoản | Cả 2 máy bị đăng xuất, lần mở app tiếp theo hiện MSG-01-05 |
+
+## 11. Dữ liệu sử dụng
+
+| Nguồn | Dữ liệu |
+| --- | --- |
+| Máy chủ | Tài khoản, hồ sơ, nhóm, lịch sử, nhật ký quản trị. |
+
+## 12. Yêu cầu phi chức năng riêng
+
+- Tìm kiếm trả kết quả ≤ 1 giây với 50.000 tài khoản.
+
+## 13. Màn hình liên quan
+
+- ADM-15 – Báo cáo vi phạm (file `ADM-15.md`)
+- ADM-17 – Nhóm (file `ADM-17.md`)
+- APP-03 – Đăng nhập (file `APP-03.md`)
+- APP-41 – Chỉnh sửa hồ sơ (file `APP-41.md`)
+- APP-42 – Cài đặt (file `APP-42.md`)
+- ADM-24 – Yêu cầu xóa tài khoản và dữ liệu (file `ADM-24.md`)

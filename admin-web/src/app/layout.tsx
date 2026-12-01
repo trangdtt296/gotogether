@@ -1,0 +1,26 @@
+import type { Metadata } from "next";
+import { Be_Vietnam_Pro, Nunito } from "next/font/google";
+import { Providers } from "./providers";
+import "@/styles/globals.css";
+
+const nunito = Nunito({ subsets: ["latin", "vietnamese"], variable: "--font-nunito" });
+const beVietnamPro = Be_Vietnam_Pro({
+  subsets: ["latin", "vietnamese"],
+  weight: ["400", "600", "700", "800"],
+  variable: "--font-be-vietnam-pro",
+});
+
+export const metadata: Metadata = {
+  title: "GoTogether Admin",
+  description: "Quản trị GoTogether",
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="vi" className={`${nunito.variable} ${beVietnamPro.variable}`}>
+      <body>
+        <Providers>{children}</Providers>
+      </body>
+    </html>
+  );
+}

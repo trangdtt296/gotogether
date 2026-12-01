@@ -1,0 +1,2 @@
+Mã xác nhận GoTogether của bạn là: {{code}}
+Mã có hiệu lực trong {{minutes}} phút. Không chia sẻ mã này cho ai.

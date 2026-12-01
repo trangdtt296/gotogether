@@ -1,0 +1,9 @@
+# Thứ tự chạy migration. Thêm file mới ở cuối nhóm tương ứng; không sửa changeset đã chạy.
+databaseChangeLog:
+  # --- Hạ tầng chung ---
+  - include: { file: db/changelog/baseline/202612010900-create-shedlock.yaml }
+  - include: { file: db/changelog/baseline/202612010905-create-admin-audit-log.yaml }
+  # --- Module ---
+  - include: { file: db/changelog/cities/202612010910-create-city.yaml }
+  # --- Dữ liệu mẫu (chỉ chạy ở context dev) ---
+  - include: { file: db/changelog/dev-seed/202612011000-seed-cities.yaml }

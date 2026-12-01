@@ -1,0 +1,135 @@
+# ADM-19 – Mùa chơi
+
+> Tài liệu đặc tả cho lập trình FE + BE, xuất từ SRS GoTogether (Baseline v1.2, xuất ngày 30/11/2026).
+> **Đọc kèm file `GoTogether_00_Quy-tac-chung.md`** (bộ nhận diện, CSS wireframe, quy ước mã, yêu cầu phi chức năng, quyết định QĐ). Khi hai file mâu thuẫn: file màn hình này thắng cho phạm vi màn hình; quyết định QĐ mới hơn thắng quyết định cũ.
+
+- **Nền tảng:** Web admin
+- **Phân hệ:** Cấu hình
+- **Màn hình làm gì:** Quản lý mùa.
+- **Thành phần chính:** Tạo mùa, ngày bắt đầu và kết thúc, nút Chốt bảng xếp hạng, nút Mở poster cuối mùa.
+- **Ghi chú từ danh sách màn hình:** Một mùa = 12 tuần liên tiếp (84 ngày), bắt đầu Thứ Hai; 6–8 ngày giữa 2 mùa để chốt bảng và tổ chức chung kết (QĐ-56). Điểm bảng xếp hạng reset khi sang mùa mới.
+- **Phiên bản SRS:** 1.2 · Hoàn thiện theo SRS v1.2 · cập nhật 30/11/2026
+
+## 0. Checklist cho lập trình
+
+**Front-end (Web admin)**
+
+- Dựng giao diện Web admin giống mockup ở mục Thiết kế màn hình: bố cục menu trái + thanh trên, bảng, biểu mẫu, màu và chữ theo token ở file Quy tắc chung (CSS các class `aw` ở mục 4). Dữ liệu trong mockup chỉ là ví dụ.
+- Mọi mục trong Mô tả hành động (AC-xx) phải có xử lý.
+- Mọi thông báo dùng đúng mã MSG, đúng tiêu đề, nội dung, nút.
+- Hiển thị và chặn thao tác theo các quy tắc / kiểm tra: BR-01, BR-02, BR-03, BR-04, V-01.
+
+**Back-end (API, dữ liệu)**
+
+- Kiểm tra lại ở máy chủ mọi điều liên quan đến dữ liệu, quyền, thời gian và giới hạn; không tin dữ liệu từ app.
+- Trả mã lỗi để FE hiện đúng MSG tương ứng.
+- Lưu và đọc đúng các nguồn ở mục Dữ liệu sử dụng; ghi sự kiện ở mục Sự kiện đo lường.
+
+**Kiểm thử:** mỗi tiêu chí AT-xx ở mục Tiêu chí nghiệm thu là ít nhất 1 test tự động (tên test chứa mã AT). Ghi mã BR / V / AC / MSG trong comment ở chỗ code xử lý quy tắc đó.
+
+## 1. Thông tin chung
+
+| Mục | Nội dung |
+| --- | --- |
+| Mã màn hình | ADM-19 |
+| Tên màn hình | Mùa chơi |
+| Phân hệ | Web admin – Cấu hình |
+| Nền tảng | Web Desktop (Chrome, Edge, Safari bản mới, rộng từ 1280 px) |
+| Vai trò được phép truy cập | Quản trị |
+| Màn hình trước | Menu Cấu hình |
+| Màn hình tiếp theo | ADM-05, ADM-12 |
+| Màn hình liên quan | APP-22, APP-25, APP-27 |
+| Thiết kế | Web admin cho team vận hành; mockup ở mục Thiết kế màn hình, team design hoàn thiện sau |
+
+## 2. Mô tả nghiệp vụ
+
+ADM-19 tạo mùa chơi, chốt bảng xếp hạng cuối mùa và mở poster cuối mùa. 1 mùa = 12 tuần liên tiếp (84 ngày); 6–8 ngày giữa 2 mùa để chốt bảng và tổ chức chung kết (QĐ-56).
+
+**Sự kiện kích hoạt**
+
+- Mở menu Cấu hình → Mùa chơi.
+
+## 3. Luồng xử lý
+
+### Luồng chính
+
+1. Danh sách mùa: tên, ngày bắt đầu, kết thúc, trạng thái (Sắp tới, Đang chạy, Chờ chốt, Đã chốt).
+2. Tạo mùa: tên, ngày bắt đầu (Thứ Hai); hệ thống tự tính ngày kết thúc = Chủ nhật tuần 12.
+3. Hết 23:59:59 Chủ nhật tuần 12: mùa sang Chờ chốt, APP-27 hiện MSG-27-02.
+4. Bấm “Chốt bảng xếp hạng” trong tối đa 1 ngày (BR-09 của APP-27): xác nhận MSG-A19-02, thứ hạng và điểm cố định theo tiêu chí QĐ-59.
+5. Bấm “Mở poster cuối mùa”: người dùng đủ điều kiện nhận thông báo và thấy nút “Poster mùa của tôi” (APP-22, APP-26).
+
+### Luồng ngoại lệ – E1. Mùa chồng lấn
+
+1. MSG-A19-01.
+
+## 4. Quy tắc nghiệp vụ
+
+| Mã | Quy tắc |
+| --- | --- |
+| BR-01 | Mùa bắt đầu 00:00:00 Thứ Hai, kết thúc 23:59:59 Chủ nhật tuần 12 (QĐ-50, QĐ-56). |
+| BR-02 | Khoảng cách 2 mùa 6–8 ngày. |
+| BR-03 | Chốt bảng ghi nhật ký quản trị (NFR-08); sau khi chốt không đổi điểm, hạng. |
+| BR-04 | Quá 1 ngày chưa chốt thì email nhắc Quản trị mỗi 6 giờ. |
+
+## 5. Thiết kế màn hình (wireframe)
+
+UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang quét trên điện thoại 390×760 px); CSS các class `aw…` nằm trong file Quy tắc chung mục 4. Để xem trước: dán HTML vào `<div style="width:1280px;height:800px">…</div>` cùng CSS đó. Dữ liệu trong mockup chỉ là ví dụ.
+
+### 5.1 Trạng thái: Mùa chơi (`a19-season`)
+
+```html
+<div class="aw"><div class="sd"><div class="lg"><b>G</b>GoTogether Admin</div><div class="gh">Tổng quan</div><div class="it">Dashboard go/kill</div><div class="gh">Nhiệm vụ</div><div class="it">Kho nhiệm vụ</div><div class="it">Lịch phát hành tuần</div><div class="it">Đề xuất nhiệm vụ</div><div class="gh">Tài trợ</div><div class="it">Nhà tài trợ</div><div class="it">Voucher</div><div class="it">Báo cáo nhà tài trợ</div><div class="it">Gói Premium<span class="lk">Sau</span></div><div class="it">Sự kiện chung kết<span class="lk">Sau</span></div><div class="it">Đơn hàng<span class="lk">Sau</span></div><div class="it">Soát vé<span class="lk">Sau</span></div><div class="gh">Cộng đồng</div><div class="it">Báo cáo vi phạm</div><div class="it">Người dùng</div><div class="it">Nhóm</div><div class="gh">Cấu hình</div><div class="it">Danh mục</div><div class="it on">Mùa chơi</div><div class="it">Poster và tem</div><div class="it">Thông báo</div><div class="it">Tham số hệ thống</div><div class="it">Tài khoản quản trị</div><div class="it">Nhật ký quản trị</div><div class="it">Điều khoản</div></div><div class="mn"><div class="tb"><div class="bc">Cấu hình / <b>Mùa chơi</b></div><div class="us"><span class="pl gy">Quản trị</span><span>linh.tran@gotogether.vn</span><div class="av">LT</div></div></div><div class="ct"><div class="hd"><h1>Mùa chơi</h1><div class="sp"></div><span class="bt p">+ Tạo mùa</span></div><table class="t"><thead><tr><th>Tên mùa</th><th>Bắt đầu</th><th>Kết thúc</th><th>Trạng thái</th><th></th></tr></thead><tbody><tr class="hl"><td>Mùa Thu 2026</td><td>07/09/2026</td><td>29/11/2026</td><td><span class="pl yl">Chờ chốt</span></td><td><span class="bt p">Chốt bảng xếp hạng</span> <span class="bt g x">Mở poster cuối mùa</span></td></tr><tr><td>Mùa Đông 2026</td><td>07/12/2026</td><td>28/02/2027</td><td><span class="pl bl">Sắp tới</span></td><td></td></tr><tr><td>Mùa Hè 2026</td><td>08/06/2026</td><td>30/08/2026</td><td><span class="pl gr">Đã chốt</span></td><td><span class="bt g">Mở poster cuối mùa</span></td></tr></tbody></table><div class="nt wr">Mùa Thu 2026 đã kết thúc lúc 23:59:59 Chủ nhật 29/11/2026. Chốt bảng xếp hạng trong tối đa 1 ngày (BR-09 của APP-27).</div></div></div><div class="ov"><div class="md"><h2>Chốt bảng xếp hạng Mùa Thu 2026?</h2><div class="mu" style="font-size:13.5px">Thứ hạng và điểm sẽ cố định theo tiêu chí QĐ-59, không sửa được sau khi chốt.</div><div class="ac"><span class="bt g">Hủy</span><span class="bt p">Chốt bảng</span></div></div></div></div>
+```
+
+## 6. Mô tả thành phần
+
+| STT | Thành phần | Loại | Luôn hiển thị | Người dùng sửa được | Nội dung / giá trị mặc định | Mô tả |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Danh sách mùa | Bảng | Có | Không |  |  |
+| 2 | Biểu mẫu tạo mùa | Biểu mẫu | Khi tạo | Có |  | Tên ≤ 40 ký tự, ngày bắt đầu Thứ Hai. |
+| 3 | Nút Chốt bảng xếp hạng, Mở poster cuối mùa | Nút | Theo trạng thái | Không |  |  |
+
+## 7. Mô tả hành động
+
+| Mã | Hành động | Điều kiện | Kết quả |
+| --- | --- | --- | --- |
+| AC-01 | Tạo mùa | Hợp lệ | Lưu. |
+| AC-02 | Chốt bảng xếp hạng | Chờ chốt | Cố định hạng. |
+| AC-03 | Mở poster | Đã chốt | Gửi thông báo, mở APP-25. |
+
+## 8. Kiểm tra dữ liệu
+
+| Mã | Nội dung kiểm tra | Điều kiện hợp lệ | Khi không hợp lệ |
+| --- | --- | --- | --- |
+| V-01 | Ngày bắt đầu | Thứ Hai, không chồng lấn, cách mùa trước 6–8 ngày. | MSG-A19-01 |
+
+## 9. Thông báo
+
+| Mã | Loại | Cách hiển thị | Tiêu đề | Nội dung | Nút |
+| --- | --- | --- | --- | --- | --- |
+| MSG-A19-01 | Lỗi | Dòng lỗi |  | Ngày bắt đầu phải là Thứ Hai và cách mùa trước 6–8 ngày. |  |
+| MSG-A19-02 | Xác nhận | Popup | Chốt bảng xếp hạng mùa {x}? | Sau khi chốt, điểm và hạng không đổi nữa. | Hủy, Chốt |
+
+## 10. Tiêu chí nghiệm thu (Given / When / Then)
+
+| Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
+| --- | --- | --- | --- |
+| AT-01 | Mùa 1 bắt đầu Thứ Hai 07/09/2026 | Tạo mùa 1 | Ngày kết thúc tự tính Chủ nhật 29/11/2026 (84 ngày) |
+| AT-02 | Mùa 2 dự kiến bắt đầu sau mùa 1 đúng 3 ngày | Lưu | Hiện MSG-A19-01 |
+| AT-03 | Mùa 1 đã chốt | Admin hủy một lượt cũ của mùa 1 ở ADM-15 | Bảng mùa 1 không đổi |
+
+## 11. Dữ liệu sử dụng
+
+| Nguồn | Dữ liệu |
+| --- | --- |
+| Máy chủ | Mùa, bảng xếp hạng đã chốt, nhật ký quản trị. |
+
+## 12. Màn hình liên quan
+
+- ADM-05 – Lịch phát hành tuần (file `ADM-05.md`)
+- ADM-12 – Sự kiện chung kết (file `ADM-12.md`)
+- APP-22 – Hộ chiếu của tôi (file `APP-22.md`)
+- APP-25 – Poster cuối mùa (file `APP-25.md`)
+- APP-27 – Bảng xếp hạng (file `APP-27.md`)
+- APP-26 – Bộ sưu tập của tôi (file `APP-26.md`)

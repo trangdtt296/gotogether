@@ -1,0 +1,110 @@
+# GoTogether
+
+Ứng dụng rủ nhóm bạn đi làm "nhiệm vụ tuần" trong thành phố, sưu tầm tem và leo bảng xếp hạng.
+
+Monorepo gồm 3 phần dùng chung một backend:
+
+| Thư mục | Công nghệ | Nội dung |
+|---|---|---|
+| [`backend/`](backend/) | Spring Boot 4.1 · Java 25 · PostgreSQL 16 | API cho app, Web admin và trang công khai |
+| [`mobile/`](mobile/) | Flutter (iOS + Android) | App người dùng – màn hình `APP-xx` |
+| [`admin-web/`](admin-web/) | Next.js · TypeScript | Web admin `ADM-xx` + trang công khai `/xoa-tai-khoan` (ADM-24) |
+| [`contracts/`](contracts/) | OpenAPI + JSON | Hợp đồng API và danh mục mã thông báo `MSG-xx-yy` |
+| [`docs/`](docs/) | Markdown | SRS từng màn hình, quyết định kiến trúc, quy ước |
+
+- SRS đầy đủ: https://claude.ai/artifact/GG1xjE3ffDfizdHQFu8hFH
+- Jira: https://gotogether-app.atlassian.net/jira/software/projects/KAN/boards/1
+- Tech stack: [`docs/adr/001-tech-stack.md`](docs/adr/001-tech-stack.md)
+- Kiến trúc: [`docs/architecture/overview.md`](docs/architecture/overview.md)
+
+---
+
+## 1. Cài công cụ (một lần)
+
+| Công cụ | Phiên bản | Dùng cho |
+|---|---|---|
+| JDK | 21 trở lên (Gradle tự tải Java 25 khi build) | backend |
+| PostgreSQL | 16 | backend |
+| DBeaver Community | mới nhất | xem dữ liệu |
+| Node.js | 22 LTS | admin-web, scripts |
+| Flutter SDK | stable mới nhất | mobile |
+| Android Studio | mới nhất | chạy app Android |
+| Xcode (chỉ trên Mac) | mới nhất | chạy app iOS |
+| Git | mới nhất | |
+
+Chi tiết từng bước cài trên Windows: xem bình luận "Hướng dẫn setup môi trường Backend" ở Jira KAN-11.
+
+## 2. Môi trường
+
+Có 2 môi trường: **dev** (máy local) và **prod** (server thật, dựng sau). Xem [`docs/conventions/environments.md`](docs/conventions/environments.md).
+
+## 3. Chạy ở môi trường dev
+
+### 3.1 Database (một lần)
+```sql
+-- psql -U postgres
+CREATE USER gotogether WITH PASSWORD 'gotogether_dev_pw';
+CREATE DATABASE gotogether_dev  OWNER gotogether ENCODING 'UTF8';
+CREATE DATABASE gotogether_test OWNER gotogether ENCODING 'UTF8';
+```
+
+### 3.2 Backend
+```powershell
+cd backend
+.\gradlew.bat bootRun --args='--spring.profiles.active=dev'      # macOS: ./gradlew ...
+```
+- Health: http://localhost:8080/api/v1/public/health
+- Swagger: http://localhost:8080/api/v1/swagger-ui.html
+
+### 3.3 Web admin
+```powershell
+cd admin-web
+npm install
+npm run dev
+```
+Mở http://localhost:3000/login – trang hiện trạng thái kết nối backend.
+
+### 3.4 Mobile
+Lần đầu (sinh thư mục `android/`, `ios/` và cấu hình 2 flavor):
+```powershell
+cd mobile
+flutter create --org vn.gotogether --project-name gotogether --platforms android,ios .
+flutter pub get
+dart run flutter_flavorizr
+```
+Chạy:
+```powershell
+flutter run --flavor dev -t lib/main_dev.dart --dart-define-from-file=env/dev.json
+```
+Máy ảo Android gọi backend qua `http://10.0.2.2:8080` (đã cấu hình trong `env/dev.json`). Chi tiết: [`mobile/README.md`](mobile/README.md).
+
+## 4. Sinh code từ `contracts/`
+```powershell
+node scripts/gen-messages.mjs     # mã MSG → Java, Dart, TypeScript
+node scripts/gen-api.mjs          # OpenAPI → client Dart + TypeScript (cần Java)
+```
+
+## 5. Kiểm tra trước khi tạo Pull Request
+| Phần | Lệnh |
+|---|---|
+| backend | `.\gradlew.bat spotlessApply check` |
+| mobile | `dart format . && flutter analyze && flutter test` |
+| admin-web | `npm run lint && npm run typecheck && npm test && npm run build` |
+
+## 6. Quy ước làm việc
+- Nhánh, commit, Pull Request: [`docs/conventions/git.md`](docs/conventions/git.md)
+- Code backend / mobile / web: [`docs/conventions/`](docs/conventions/)
+- Khi code 1 chức năng: đọc `docs/srs/GoTogether_00_Quy-tac-chung.md` + file `docs/srs/APP-xx.md` hoặc `ADM-xx.md` tương ứng.
+- Màn "Phát triển sau" (QĐ-65) chưa code; đếm khuôn mặt chỉ làm trên app (QĐ-68).
+
+## 7. Cấu trúc thư mục
+```
+gotogether/
+├── backend/        Spring Boot – modular monolith, package theo tính năng
+├── mobile/         Flutter – feature-first, design system gt_*
+├── admin-web/      Next.js – App Router, features/, components/ui
+├── contracts/      openapi/ + messages/msg-catalog.json
+├── docs/           srs/ · adr/ · architecture/ · conventions/
+├── scripts/        gen-messages.mjs · gen-api.mjs
+└── .github/        workflows CI · PR template
+```

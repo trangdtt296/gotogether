@@ -1,0 +1,51 @@
+# Bản khởi tạo. Sau khi backend chạy, cập nhật bằng: node scripts/gen-api.mjs --fetch
+openapi: 3.1.0
+info:
+  title: GoTogether API
+  version: 0.1.0
+  description: API dùng chung cho app Flutter, Web admin và trang công khai.
+servers:
+  - url: http://localhost:8080/api/v1
+    description: dev
+paths:
+  /public/health:
+    get:
+      tags: [Public]
+      operationId: getHealth
+      summary: Kiểm tra backend đang chạy
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+components:
+  schemas:
+    HealthResponse:
+      type: object
+      required: [status, env, version, serverTime, gameTimeZone]
+      properties:
+        status: { type: string, example: UP }
+        env: { type: string, example: dev }
+        version: { type: string, example: 0.1.0 }
+        serverTime: { type: string, format: date-time }
+        gameTimeZone: { type: string, example: Asia/Ho_Chi_Minh }
+    Problem:
+      type: object
+      description: Lỗi theo RFC 9457, thêm `code` là mã thông báo MSG của SRS.
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: string }
+        code: { type: string, example: MSG-17-03 }
+        requestId: { type: string }
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              field: { type: string }
+              message: { type: string }

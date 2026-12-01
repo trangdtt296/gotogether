@@ -1,0 +1,184 @@
+# ADM-05 – Lịch phát hành tuần
+
+> Tài liệu đặc tả cho lập trình FE + BE, xuất từ SRS GoTogether (Baseline v1.2, xuất ngày 30/11/2026).
+> **Đọc kèm file `GoTogether_00_Quy-tac-chung.md`** (bộ nhận diện, CSS wireframe, quy ước mã, yêu cầu phi chức năng, quyết định QĐ). Khi hai file mâu thuẫn: file màn hình này thắng cho phạm vi màn hình; quyết định QĐ mới hơn thắng quyết định cũ.
+
+- **Nền tảng:** Web admin
+- **Phân hệ:** Nhiệm vụ
+- **Màn hình làm gì:** Xếp nhiệm vụ cho từng tuần và từng thành phố.
+- **Thành phần chính:** Lưới tuần × thành phố, mỗi ô tuần có 3 chỗ dễ/vừa/khó và 1 chỗ nhiệm vụ bí mật, kéo thả từ kho, cảnh báo chỗ còn trống.
+- **Ghi chú từ danh sách màn hình:** 3 nhiệm vụ/tuần/thành phố. Tối đa 1 nhiệm vụ tài trợ/tuần/thành phố. Tự phát hành lúc 00:00:00 Thứ Hai; hạn chót 23:59:59 Chủ nhật (QĐ-50).
+- **Phiên bản SRS:** 1.2 · Hoàn thiện theo SRS v1.2 · cập nhật 30/11/2026
+
+## 0. Checklist cho lập trình
+
+**Front-end (Web admin)**
+
+- Dựng giao diện Web admin giống mockup ở mục Thiết kế màn hình: bố cục menu trái + thanh trên, bảng, biểu mẫu, màu và chữ theo token ở file Quy tắc chung (CSS các class `aw` ở mục 4). Dữ liệu trong mockup chỉ là ví dụ.
+- Mọi mục trong Mô tả hành động (AC-xx) phải có xử lý.
+- Mọi thông báo dùng đúng mã MSG, đúng tiêu đề, nội dung, nút.
+- Hiển thị và chặn thao tác theo các quy tắc / kiểm tra: BR-01, BR-02, BR-03, BR-04, BR-05, BR-06, BR-07, V-01, V-02, V-03, V-04, V-05.
+
+**Back-end (API, dữ liệu)**
+
+- Kiểm tra lại ở máy chủ mọi điều liên quan đến dữ liệu, quyền, thời gian và giới hạn; không tin dữ liệu từ app.
+- Trả mã lỗi để FE hiện đúng MSG tương ứng.
+- Lưu và đọc đúng các nguồn ở mục Dữ liệu sử dụng; ghi sự kiện ở mục Sự kiện đo lường.
+- Quy tắc SRS ghi rõ phía máy chủ (bắt buộc làm ở BE): BR-05.
+
+**Kiểm thử:** mỗi tiêu chí AT-xx ở mục Tiêu chí nghiệm thu là ít nhất 1 test tự động (tên test chứa mã AT). Ghi mã BR / V / AC / MSG trong comment ở chỗ code xử lý quy tắc đó.
+
+## 1. Thông tin chung
+
+| Mục | Nội dung |
+| --- | --- |
+| Mã màn hình | ADM-05 |
+| Tên màn hình | Lịch phát hành tuần |
+| Phân hệ | Web admin – Nhiệm vụ |
+| Nền tảng | Web Desktop (Chrome, Edge, Safari bản mới, rộng từ 1280 px) |
+| Vai trò được phép truy cập | Quản trị, Nội dung |
+| Màn hình trước | Menu Nhiệm vụ, ADM-03 |
+| Màn hình tiếp theo | ADM-04 (bấm ô đã xếp) |
+| Màn hình liên quan | APP-07, APP-09, ADM-19, ADM-08, ADM-09 |
+| Thiết kế | Web admin cho team vận hành; mockup ở mục Thiết kế màn hình, team design hoàn thiện sau |
+
+## 2. Mô tả nghiệp vụ
+
+ADM-05 xếp nhiệm vụ cho từng tuần và từng thành phố: lưới 12 tuần của mùa × thành phố, mỗi ô tuần có 3 chỗ thường Dễ / Vừa / Khó và 1 chỗ Bí mật. Ở MVP chỗ Bí mật bị khóa (QĐ-65). Nhiệm vụ đã xếp tự phát hành 00:00:00 Thứ Hai và đóng 23:59:59 Chủ nhật, giờ Việt Nam (QĐ-50).
+
+**Điều kiện trước**
+
+- Có mùa ở ADM-19; kho ADM-03 có nhiệm vụ Sẵn sàng.
+
+**Sự kiện kích hoạt**
+
+- Mở menu Nhiệm vụ → Lịch phát hành tuần.
+
+**Kết quả sau khi hoàn thành**
+
+- Lịch được lưu; đúng giờ phát hành, nhiệm vụ hiện ở APP-07; đề xuất gốc chuyển “Đã lên lịch” (QĐ-58).
+
+## 3. Luồng xử lý
+
+### Luồng chính
+
+1. Hiển thị lưới 12 tuần × thành phố đang hoạt động; chỗ trống viền nét đứt; chỗ Bí mật hiện ổ khóa “Phát triển sau”.
+2. Danh sách nhiệm vụ Sẵn sàng của thành phố đang chọn ở bên phải, có bộ lọc.
+3. Kéo nhiệm vụ vào chỗ đúng độ khó; hệ thống kiểm tra V-01 tới V-05 khi thả.
+4. Bấm “Lưu lịch”: lưu, ghi nhật ký quản trị, cập nhật trạng thái đề xuất gốc.
+
+### Luồng thay thế – A1. Đổi / gỡ ở tuần chưa phát hành
+
+1. Kéo đè hoặc bấm “×”.
+
+### Luồng thay thế – A2. Sao chép tuần
+
+1. “Sao chép sang tuần…”: chỉ điền chỗ trống, báo chỗ bị bỏ qua (nhiệm vụ vi phạm BR-04).
+
+### Luồng ngoại lệ – E1. Thả sai chỗ / vi phạm quy tắc
+
+1. Từ chối thả, MSG-A05-01 tới MSG-A05-04.
+
+### Luồng ngoại lệ – E2. Thiếu nhiệm vụ
+
+1. 12:00 Thứ Sáu tuần trước còn chỗ thường trống: viền cảnh báo và email cho vai trò Nội dung (MSG-A05-05).
+
+### Luồng ngoại lệ – E3. Mất mạng
+
+1. MSG-A05-06, giữ thay đổi chưa lưu.
+
+## 4. Quy tắc nghiệp vụ
+
+| Mã | Quy tắc |
+| --- | --- |
+| BR-01 | Mỗi tuần mỗi thành phố đúng 3 nhiệm vụ thường: Dễ (+1), Vừa (+2), Khó (+3). |
+| BR-02 | Tối đa 1 nhiệm vụ tài trợ / tuần / thành phố; đợt voucher (ADM-09) phải còn hiệu lực suốt tuần. |
+| BR-03 | Từ 00:00:00 Thứ Hai, ô tuần đó và các tuần trước bị khóa, chỉ xem. |
+| BR-04 | Một nhiệm vụ không xếp 2 lần trong cùng mùa, cùng thành phố (QĐ-52). |
+| BR-05 | Phát hành tự động theo giờ máy chủ: mở 00:00:00 Thứ Hai, đóng 23:59:59 Chủ nhật (QĐ-50); thông báo 07:00 Thứ Hai do ADM-21 gửi. |
+| BR-06 | Mọi thay đổi lịch ghi nhật ký quản trị (người sửa, thời gian, ô, cũ → mới). |
+| BR-07 | Phạm vi MVP (QĐ-65): chỗ “Bí mật” khóa, không xếp được; đặc tả giữ để phát triển sau (tối đa 1 nhiệm vụ bí mật / tuần / thành phố, BR-01 của APP-10). |
+
+## 5. Thiết kế màn hình (wireframe)
+
+UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang quét trên điện thoại 390×760 px); CSS các class `aw…` nằm trong file Quy tắc chung mục 4. Để xem trước: dán HTML vào `<div style="width:1280px;height:800px">…</div>` cùng CSS đó. Dữ liệu trong mockup chỉ là ví dụ.
+
+### 5.1 Trạng thái: Lịch phát hành tuần (`a05-grid`)
+
+```html
+<div class="aw"><div class="sd"><div class="lg"><b>G</b>GoTogether Admin</div><div class="gh">Tổng quan</div><div class="it">Dashboard go/kill</div><div class="gh">Nhiệm vụ</div><div class="it">Kho nhiệm vụ</div><div class="it on">Lịch phát hành tuần</div><div class="it">Đề xuất nhiệm vụ</div><div class="gh">Tài trợ</div><div class="it">Nhà tài trợ</div><div class="it">Voucher</div><div class="it">Báo cáo nhà tài trợ</div><div class="it">Gói Premium<span class="lk">Sau</span></div><div class="it">Sự kiện chung kết<span class="lk">Sau</span></div><div class="it">Đơn hàng<span class="lk">Sau</span></div><div class="it">Soát vé<span class="lk">Sau</span></div><div class="gh">Cộng đồng</div><div class="it">Báo cáo vi phạm</div><div class="it">Người dùng</div><div class="it">Nhóm</div><div class="gh">Cấu hình</div><div class="it">Danh mục</div><div class="it">Mùa chơi</div><div class="it">Poster và tem</div><div class="it">Thông báo</div><div class="it">Tham số hệ thống</div><div class="it">Tài khoản quản trị</div><div class="it">Nhật ký quản trị</div><div class="it">Điều khoản</div></div><div class="mn"><div class="tb"><div class="bc">Nhiệm vụ / <b>Lịch phát hành tuần</b></div><div class="us"><span class="pl gy">Quản trị</span><span>linh.tran@gotogether.vn</span><div class="av">LT</div></div></div><div class="ct"><div class="hd"><h1>Lịch phát hành tuần</h1><div class="sp"></div><span class="sel" style="width:220px">Mùa Đông 2026 (đang chạy)</span><span class="sel" style="width:120px">Hà Nội</span><span class="bt p">Lưu lịch</span></div><div style="display:grid;grid-template-columns:1fr 300px;gap:14px"><div class="card"><div class="wk"><div></div><div class="h">Dễ +1</div><div class="h">Vừa +2</div><div class="h">Khó +3</div><div class="w">Tuần 1</div><div class="c d1">Bún chả phố cổ</div><div class="c d2">Chè Nhà Mây</div><div class="c d3">Đạp xe Hồ Tây</div><div class="w">Tuần 2</div><div class="c d1">Cầu Long Biên</div><div class="c d2">Múa rối nước</div><div class="c d3">Leo núi Hàm Lợn</div><div class="w">Tuần 3</div><div class="c d1">Cà phê trứng</div><div class="c drop">Thả vào đây</div><div class="c e">Kéo nhiệm vụ vào</div><div class="w">Tuần 4</div><div class="c e">Kéo nhiệm vụ vào</div><div class="c e">Kéo nhiệm vụ vào</div><div class="c e">Kéo nhiệm vụ vào</div><div class="w">Tuần 5</div><div class="c e">Kéo nhiệm vụ vào</div><div class="c e">Kéo nhiệm vụ vào</div><div class="c e">Kéo nhiệm vụ vào</div></div><div class="mu" style="margin-top:8px">Tuần 6–12 cuộn xuống · Ô nhiệm vụ bí mật: 🔒 Phát triển sau (QĐ-65)</div></div><div class="card"><h3>Nhiệm vụ Sẵn sàng – Hà Nội</h3><div style="display:flex;flex-direction:column;gap:8px"><span class="inp ph">🔍 Tìm</span><div class="card" style="padding:10px;display:flex;justify-content:space-between;align-items:center;cursor:grab"><span style="font-weight:600">⠿ Thử món ốc Hồ Tây</span><span class="pl yl">Vừa +2</span></div><div class="card" style="padding:10px;display:flex;justify-content:space-between;align-items:center;cursor:grab"><span style="font-weight:600">⠿ Ngắm hoàng hôn Hồ Tây</span><span class="pl gr">Dễ +1</span></div><div class="card" style="padding:10px;display:flex;justify-content:space-between;align-items:center;cursor:grab"><span style="font-weight:600">⠿ Chèo SUP Hồ Tây</span><span class="pl rd">Khó +3</span></div><div class="card" style="padding:10px;display:flex;justify-content:space-between;align-items:center;cursor:grab"><span style="font-weight:600">⠿ Đi chợ đêm Đồng Xuân</span><span class="pl yl">Vừa +2</span></div></div></div></div></div></div></div>
+```
+
+## 6. Mô tả thành phần
+
+| STT | Thành phần | Loại | Luôn hiển thị | Người dùng sửa được | Nội dung / giá trị mặc định | Mô tả |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Chọn mùa | Danh sách chọn | Có | Có | Mùa đang chạy |  |
+| 2 | Lưới tuần × thành phố | Lưới kéo thả | Có | Có |  |  |
+| 3 | Danh sách nhiệm vụ Sẵn sàng | Bảng có lọc | Có | Không |  |  |
+| 4 | Nút “Lưu lịch” | Nút chính | Có | Không |  | Khóa khi không có thay đổi. |
+
+## 7. Mô tả hành động
+
+| Mã | Hành động | Điều kiện | Kết quả |
+| --- | --- | --- | --- |
+| AC-01 | Kéo nhiệm vụ vào chỗ trống | Tuần chưa khóa | Kiểm tra V-01 tới V-05. |
+| AC-02 | Bấm “×” | Tuần chưa khóa | Gỡ. |
+| AC-03 | Bấm “Lưu lịch” | Có thay đổi | Lưu, ghi nhật ký. |
+| AC-04 | Bấm ô đã xếp | Bất kỳ | Mở ADM-04. |
+
+## 8. Kiểm tra dữ liệu
+
+| Mã | Nội dung kiểm tra | Điều kiện hợp lệ | Khi không hợp lệ |
+| --- | --- | --- | --- |
+| V-01 | Đúng độ khó, đúng thành phố |  | MSG-A05-01 |
+| V-02 | Chỗ Bí mật | Khóa ở MVP. | MSG-A05-07 |
+| V-03 | Tài trợ | BR-02. | MSG-A05-02 |
+| V-04 | Không trùng trong mùa | BR-04. | MSG-A05-03 |
+| V-05 | Tuần chưa khóa | BR-03. | MSG-A05-04 |
+
+## 9. Thông báo
+
+| Mã | Loại | Cách hiển thị | Tiêu đề | Nội dung | Nút |
+| --- | --- | --- | --- | --- | --- |
+| MSG-A05-01 | Lỗi | Toast |  | Nhiệm vụ không đúng độ khó hoặc thành phố của ô. |  |
+| MSG-A05-02 | Lỗi | Toast |  | Tuần này đã có nhiệm vụ tài trợ, hoặc đợt voucher không còn hiệu lực trong tuần. |  |
+| MSG-A05-03 | Lỗi | Toast |  | Nhiệm vụ đã được xếp ở tuần {x} của mùa này. |  |
+| MSG-A05-04 | Lỗi | Toast |  | Tuần đã phát hành, không đổi được lịch. |  |
+| MSG-A05-05 | Cảnh báo | Viền ô + email |  | Tuần {x} ở {thành phố} còn thiếu nhiệm vụ {độ khó}. |  |
+| MSG-A05-06 | Lỗi | Banner đầu trang | Mất kết nối | Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại. | Thử lại |
+| MSG-A05-07 | Thông báo | Toast |  | Nhiệm vụ bí mật sẽ có ở giai đoạn sau. |  |
+
+## 10. Tiêu chí nghiệm thu (Given / When / Then)
+
+| Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
+| --- | --- | --- | --- |
+| AT-01 | Tuần 5 Hà Nội đã có 1 nhiệm vụ tài trợ | Kéo nhiệm vụ tài trợ thứ 2 vào tuần 5 | Từ chối, hiện MSG-A05-02 |
+| AT-02 | Chủ nhật 23:59:59 kết thúc tuần 4 | Đồng hồ máy chủ sang 00:00:00 Thứ Hai | 3 nhiệm vụ tuần 5 hiện ở APP-07, ô tuần 5 bị khóa ở ADM-05 |
+| AT-03 | Nhiệm vụ X đã phát hành tuần 2 ở Hà Nội | Kéo X vào tuần 7 Hà Nội | Từ chối, hiện MSG-A05-03 |
+
+## 11. Dữ liệu sử dụng
+
+| Nguồn | Dữ liệu |
+| --- | --- |
+| Máy chủ | Lịch tuần, nhật ký quản trị. |
+
+## 12. Yêu cầu phi chức năng riêng
+
+- Lưới 12 tuần × 3 thành phố tải ≤ 2 giây.
+
+## 13. Sự kiện đo lường
+
+| Tên sự kiện | Khi nào ghi nhận | Thông tin kèm theo |
+| --- | --- | --- |
+| schedule_save | Lưu lịch | Số ô thay đổi |
+
+## 14. Màn hình liên quan
+
+- ADM-03 – Kho nhiệm vụ (file `ADM-03.md`)
+- ADM-04 – Tạo / sửa nhiệm vụ (file `ADM-04.md`)
+- APP-07 – Trang chủ (Tuần này) (file `APP-07.md`)
+- APP-09 – Chi tiết nhiệm vụ (file `APP-09.md`)
+- ADM-19 – Mùa chơi (file `ADM-19.md`)
+- ADM-08 – Nhà tài trợ (file `ADM-08.md`)
+- ADM-09 – Voucher (file `ADM-09.md`)

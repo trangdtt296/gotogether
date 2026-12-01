@@ -1,0 +1,177 @@
+# ADM-24 – Yêu cầu xóa tài khoản và dữ liệu
+
+> Tài liệu đặc tả cho lập trình FE + BE, xuất từ SRS GoTogether (Baseline v1.2, xuất ngày 30/11/2026).
+> **Đọc kèm file `GoTogether_00_Quy-tac-chung.md`** (bộ nhận diện, CSS wireframe, quy ước mã, yêu cầu phi chức năng, quyết định QĐ). Khi hai file mâu thuẫn: file màn hình này thắng cho phạm vi màn hình; quyết định QĐ mới hơn thắng quyết định cũ.
+
+- **Nền tảng:** Web admin
+- **Phân hệ:** Trang web công khai
+- **Màn hình làm gì:** Cho người dùng yêu cầu xóa tài khoản và dữ liệu mà không cần mở app.
+- **Thành phần chính:** Nội dung giải thích dữ liệu bị xóa / được giữ, ô Email, ô tích xác nhận, mã OTP qua email, nút Xác nhận xóa; lối vào yêu cầu gỡ ảnh có mặt mình.
+- **Ghi chú từ danh sách màn hình:** Theo yêu cầu khai báo Data deletion của Google Play (NFR-07, GT-003). Kết quả giống xóa trong app: chờ xóa 30 ngày, đăng nhập app để khôi phục.
+- **Phiên bản SRS:** 1.2 · Hoàn thiện theo SRS v1.2 · cập nhật 30/11/2026
+
+## 0. Checklist cho lập trình
+
+**Front-end (Web admin)**
+
+- Dựng giao diện Web admin giống mockup ở mục Thiết kế màn hình: bố cục menu trái + thanh trên, bảng, biểu mẫu, màu và chữ theo token ở file Quy tắc chung (CSS các class `aw` ở mục 4). Dữ liệu trong mockup chỉ là ví dụ.
+- Mọi mục trong Mô tả hành động (AC-xx) phải có xử lý.
+- Mọi thông báo dùng đúng mã MSG, đúng tiêu đề, nội dung, nút.
+- Hiển thị và chặn thao tác theo các quy tắc / kiểm tra: BR-01, BR-02, BR-03, BR-04, BR-05, V-01, V-02.
+
+**Back-end (API, dữ liệu)**
+
+- Kiểm tra lại ở máy chủ mọi điều liên quan đến dữ liệu, quyền, thời gian và giới hạn; không tin dữ liệu từ app.
+- Trả mã lỗi để FE hiện đúng MSG tương ứng.
+- Lưu và đọc đúng các nguồn ở mục Dữ liệu sử dụng; ghi sự kiện ở mục Sự kiện đo lường.
+
+**Kiểm thử:** mỗi tiêu chí AT-xx ở mục Tiêu chí nghiệm thu là ít nhất 1 test tự động (tên test chứa mã AT). Ghi mã BR / V / AC / MSG trong comment ở chỗ code xử lý quy tắc đó.
+
+## 1. Thông tin chung
+
+| Mục | Nội dung |
+| --- | --- |
+| Mã màn hình | ADM-24 |
+| Tên màn hình | Trang web yêu cầu xóa tài khoản và dữ liệu |
+| Phân hệ | Trang web công khai |
+| Nền tảng | Trang web công khai Responsive (gotogether.vn/xoa-tai-khoan), không cần đăng nhập |
+| Vai trò được phép truy cập | Bất kỳ ai có email của một tài khoản GoTogether |
+| Màn hình trước | Link trong Chính sách quyền riêng tư và khai báo Data safety của Google Play |
+| Màn hình tiếp theo | — |
+| Màn hình liên quan | APP-42, APP-03 (khôi phục), ADM-15 (gỡ ảnh), ADM-16 |
+| Thiết kế | Web admin cho team vận hành; mockup ở mục Thiết kế màn hình, team design hoàn thiện sau |
+
+## 2. Mô tả nghiệp vụ
+
+ADM-24 cho người dùng yêu cầu xóa tài khoản và dữ liệu mà không cần mở app, theo yêu cầu Data deletion của Google Play (NFR-07, GT-003). Xác thực bằng OTP qua email; kết quả giống xóa trong app (chờ xóa 30 ngày). Có lối vào gửi yêu cầu gỡ ảnh có mặt mình.
+
+**Điều kiện trước**
+
+- Có tài khoản GoTogether gắn với email đó.
+
+**Sự kiện kích hoạt**
+
+- Mở trang web.
+
+**Kết quả sau khi hoàn thành**
+
+- Tài khoản ở trạng thái chờ xóa 30 ngày; người dùng nhận email xác nhận.
+
+## 3. Luồng xử lý
+
+### Luồng chính
+
+1. Trang nêu dữ liệu bị xóa, được giữ và thời hạn (BR-03 của APP-42, NFR-06).
+2. Nhập email (mọi định dạng email hợp lệ, so khớp email chuẩn hóa, QĐ-43, QĐ-44), tích “Tôi hiểu tài khoản sẽ bị xóa sau 30 ngày”, bấm “Gửi mã xác nhận” (có CAPTCHA).
+3. Nhập mã OTP 6 số (quy tắc mã như BR-01 tới BR-04 của APP-04).
+4. Mã đúng: hiện tóm tắt (tên đăng nhập, nhóm, trưởng nhóm của nhóm nào), bấm “Xác nhận xóa”: tài khoản chờ xóa, mọi phiên bị đăng xuất, gửi email kèm ngày xóa vĩnh viễn.
+
+### Luồng thay thế – A2. Yêu cầu bản sao dữ liệu cá nhân
+
+1. Chọn “Yêu cầu bản sao dữ liệu của tôi”, xác thực OTP email như luồng chính: yêu cầu vào tab “Yêu cầu dữ liệu” ở ADM-16; đội vận hành xuất tệp (hồ sơ, nhóm, tem, đề xuất, bản ghi đồng ý; không gồm ảnh của người khác) và gửi link tải có hạn 7 ngày qua email, trong thời hạn theo NĐ 13/2023 (pháp chế xác nhận số ngày).
+
+### Luồng thay thế – A1. Chỉ yêu cầu gỡ ảnh có mặt mình
+
+1. Chọn “Chỉ yêu cầu gỡ ảnh có mặt tôi”: biểu mẫu mô tả ảnh, ảnh minh họa, email liên hệ (mọi định dạng); vào hàng chờ ADM-15, xử lý trong 7 ngày làm việc (NFR-06).
+
+### Luồng ngoại lệ – E1. Email không có tài khoản
+
+1. Vẫn hiện MSG-A24-01, không gửi gì, không lộ tài khoản.
+
+### Luồng ngoại lệ – E2. Tài khoản đang chờ xóa
+
+1. Hiện ngày xóa vĩnh viễn và hướng dẫn đăng nhập app để khôi phục.
+
+### Luồng ngoại lệ – E3. Mã sai / hết hạn / gửi quá nhiều
+
+1. Dòng lỗi như MSG-04-01, 02, 03, 05.
+
+## 4. Quy tắc nghiệp vụ
+
+| Mã | Quy tắc |
+| --- | --- |
+| BR-01 | Giới hạn gửi mã như BR-03 của APP-04, kèm CAPTCHA. |
+| BR-02 | Không hỏi mật khẩu; chỉ xác thực bằng OTP email. |
+| BR-03 | Hiệu lực như xóa trong app: chờ 30 ngày, đăng nhập app để khôi phục (A8 của APP-03); email không đăng ký mới được trong 30 ngày (BR-12 của APP-49). |
+| BR-04 | HTTPS, không cookie theo dõi; nhật ký yêu cầu lưu 90 ngày (NFR-06). |
+| BR-05 | Phạm vi MVP (QĐ-65): tóm tắt trước khi xóa không có mục vé và Premium. |
+
+## 5. Thiết kế màn hình (wireframe)
+
+UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang quét trên điện thoại 390×760 px); CSS các class `aw…` nằm trong file Quy tắc chung mục 4. Để xem trước: dán HTML vào `<div style="width:1280px;height:800px">…</div>` cùng CSS đó. Dữ liệu trong mockup chỉ là ví dụ.
+
+### 5.1 Trạng thái: Trang công khai – bước 1 (`a24-req`)
+
+```html
+<div class="aw pub"><div class="ph1"><b>G</b>GoTogether<span style="margin-left:auto;font:600 13px 'Be Vietnam Pro',sans-serif;color:#6A7390">Tiếng Việt</span></div><div class="box"><h1>Yêu cầu xóa tài khoản và dữ liệu</h1><div class="mu" style="font-size:13.5px">Bạn có thể yêu cầu xóa tài khoản GoTogether mà không cần mở app. Tài khoản chuyển sang trạng thái chờ xóa và bị xóa vĩnh viễn sau 30 ngày; trong thời gian này bạn đăng nhập lại để khôi phục.</div><div class="fd"><label>Email của tài khoản</label><span class="inp">minhanh.98@gmail.com</span></div><span class="ck"><i class="on">✓</i>Tôi hiểu tài khoản, tem, điểm và ảnh của tôi sẽ bị xóa vĩnh viễn</span><span class="bt d" style="justify-content:center;height:44px">Gửi mã xác nhận</span><span style="text-align:center;font-weight:700;font-size:13px">Chỉ yêu cầu gỡ ảnh có mặt tôi</span></div></div>
+```
+
+### 5.2 Trạng thái: Trang công khai – bước 2 (nhập OTP) (`a24-otp`)
+
+```html
+<div class="aw pub"><div class="ph1"><b>G</b>GoTogether<span style="margin-left:auto;font:600 13px 'Be Vietnam Pro',sans-serif;color:#6A7390">Tiếng Việt</span></div><div class="box"><h1>Nhập mã xác nhận</h1><div class="mu" style="font-size:13.5px">Mã 6 số đã gửi tới minhanh.98@gmail.com, hiệu lực 10 phút.</div><div class="otp"><span class="f">2</span><span class="f">7</span><span class="f">0</span><span class="f">4</span><span class="f">1</span><span class="f">9</span></div><span class="bt d" style="justify-content:center;height:44px;background:#E0402F;color:#fff">Xác nhận xóa</span><span class="mu" style="text-align:center">Gửi lại mã sau 00:45</span></div></div>
+```
+
+## 6. Mô tả thành phần
+
+| STT | Thành phần | Loại | Luôn hiển thị | Người dùng sửa được | Nội dung / giá trị mặc định | Mô tả |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Nội dung giải thích | Text | Có | Không |  |  |
+| 2 | Ô Email | Ô nhập | Có | Có | Trống |  |
+| 3 | Ô tích xác nhận | Ô tích | Có | Có | Chưa chọn |  |
+| 4 | 6 ô mã OTP | Ô nhập | Sau khi gửi mã | Có |  |  |
+| 5 | Nút “Xác nhận xóa” | Nút cảnh báo | Sau khi mã đúng | Không |  |  |
+| 6 | Liên kết “Chỉ yêu cầu gỡ ảnh có mặt tôi” | Nút chữ | Có | Không |  | A1. |
+
+## 7. Mô tả hành động
+
+| Mã | Hành động | Điều kiện | Kết quả |
+| --- | --- | --- | --- |
+| AC-01 | Bấm “Gửi mã xác nhận” | Đã nhập email, đã tích | Gửi mã (E1 nếu không có tài khoản). |
+| AC-02 | Bấm “Xác nhận xóa” | Mã đúng | Chờ xóa, gửi email. |
+
+## 8. Kiểm tra dữ liệu
+
+| Mã | Nội dung kiểm tra | Điều kiện hợp lệ | Khi không hợp lệ |
+| --- | --- | --- | --- |
+| V-01 | Email đúng định dạng (mọi tên miền) |  | Dòng lỗi |
+| V-02 | Mã OTP đúng, còn hạn |  | Như MSG-04-01, 02, 03 |
+
+## 9. Thông báo
+
+| Mã | Loại | Cách hiển thị | Tiêu đề | Nội dung | Nút |
+| --- | --- | --- | --- | --- | --- |
+| MSG-A24-01 | Thông báo | Khung |  | Nếu email có tài khoản GoTogether, mã xác nhận đã được gửi tới hộp thư. |  |
+| MSG-A24-02 | Thông báo | Khung | Đã nhận yêu cầu xóa | Tài khoản sẽ bị xóa vĩnh viễn vào {ngày}. Đăng nhập app trước ngày này nếu bạn đổi ý. |  |
+
+## 10. Tiêu chí nghiệm thu (Given / When / Then)
+
+| Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
+| --- | --- | --- | --- |
+| AT-01 | Tài khoản đăng ký bằng email công ty ten@congty.vn | Yêu cầu xóa trên ADM-24 | Nhận mã OTP, xác nhận được; tài khoản chờ xóa 30 ngày |
+| AT-02 | Email không có tài khoản | Gửi mã | Hiện MSG-A24-01, không có email nào được gửi |
+| AT-03 | Tài khoản đã yêu cầu xóa qua ADM-24 10 ngày trước | Đăng nhập app | Hiện MSG-03-12 hỏi khôi phục |
+
+## 11. Dữ liệu sử dụng
+
+| Nguồn | Dữ liệu |
+| --- | --- |
+| Máy chủ | Yêu cầu xóa (email chuẩn hóa, thời điểm, IP), yêu cầu gỡ ảnh, trạng thái chờ xóa. |
+
+## 12. Yêu cầu phi chức năng riêng
+
+- Trang tải ≤ 2 giây, dùng tốt trên điện thoại.
+
+## 13. Sự kiện đo lường
+
+| Tên sự kiện | Khi nào ghi nhận | Thông tin kèm theo |
+| --- | --- | --- |
+| web_delete_request | Xác nhận xóa trên web |  |
+
+## 14. Màn hình liên quan
+
+- APP-42 – Cài đặt (file `APP-42.md`)
+- APP-03 – Đăng nhập (file `APP-03.md`)
+- ADM-15 – Báo cáo vi phạm (file `ADM-15.md`)
+- ADM-16 – Người dùng (file `ADM-16.md`)
+- APP-04 – Nhập mã OTP (file `APP-04.md`)

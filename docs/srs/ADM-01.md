@@ -1,0 +1,192 @@
+# ADM-01 – Đăng nhập
+
+> Tài liệu đặc tả cho lập trình FE + BE, xuất từ SRS GoTogether (Baseline v1.2, xuất ngày 30/11/2026).
+> **Đọc kèm file `GoTogether_00_Quy-tac-chung.md`** (bộ nhận diện, CSS wireframe, quy ước mã, yêu cầu phi chức năng, quyết định QĐ). Khi hai file mâu thuẫn: file màn hình này thắng cho phạm vi màn hình; quyết định QĐ mới hơn thắng quyết định cũ.
+
+- **Nền tảng:** Web admin
+- **Phân hệ:** Tổng quan
+- **Màn hình làm gì:** Cho team vận hành vào trang quản trị.
+- **Thành phần chính:** Email, mật khẩu, nút Đăng nhập.
+- **Ghi chú từ danh sách màn hình:** Chỉ tài khoản quản trị được tạo trong ADM-23.
+- **Phiên bản SRS:** 1.2 · Hoàn thiện theo SRS v1.2 · cập nhật 30/11/2026
+
+## 0. Checklist cho lập trình
+
+**Front-end (Web admin)**
+
+- Dựng giao diện Web admin giống mockup ở mục Thiết kế màn hình: bố cục menu trái + thanh trên, bảng, biểu mẫu, màu và chữ theo token ở file Quy tắc chung (CSS các class `aw` ở mục 4). Dữ liệu trong mockup chỉ là ví dụ.
+- Mọi mục trong Mô tả hành động (AC-xx) phải có xử lý.
+- Mọi thông báo dùng đúng mã MSG, đúng tiêu đề, nội dung, nút.
+- Hiển thị và chặn thao tác theo các quy tắc / kiểm tra: BR-01, BR-02, BR-03, BR-04, BR-05, BR-06, V-01, V-02, V-03, V-04.
+
+**Back-end (API, dữ liệu)**
+
+- Kiểm tra lại ở máy chủ mọi điều liên quan đến dữ liệu, quyền, thời gian và giới hạn; không tin dữ liệu từ app.
+- Trả mã lỗi để FE hiện đúng MSG tương ứng.
+- Lưu và đọc đúng các nguồn ở mục Dữ liệu sử dụng; ghi sự kiện ở mục Sự kiện đo lường.
+
+**Kiểm thử:** mỗi tiêu chí AT-xx ở mục Tiêu chí nghiệm thu là ít nhất 1 test tự động (tên test chứa mã AT). Ghi mã BR / V / AC / MSG trong comment ở chỗ code xử lý quy tắc đó.
+
+## 1. Thông tin chung
+
+| Mục | Nội dung |
+| --- | --- |
+| Mã màn hình | ADM-01 |
+| Tên màn hình | Đăng nhập quản trị |
+| Phân hệ | Web admin – Tổng quan |
+| Nền tảng | Web Desktop / Responsive (dùng được trên trình duyệt điện thoại, rộng từ 360 px) |
+| Vai trò được phép truy cập | Mọi tài khoản do ADM-23 tạo (Quản trị, Nội dung, Kiểm duyệt, Tài trợ, Nhân viên quán, Nhân viên soát vé) |
+| Màn hình trước | Mở địa chỉ admin.gotogether.vn; hết phiên; đăng xuất |
+| Màn hình tiếp theo | ADM-02 Dashboard (Quản trị); màn hình mặc định theo vai trò (BR-06) |
+| Màn hình liên quan | ADM-23 Tài khoản quản trị, ADM-22 Tham số hệ thống |
+| Thiết kế | Web admin cho team vận hành; mockup ở mục Thiết kế màn hình, team design hoàn thiện sau |
+
+## 2. Mô tả nghiệp vụ
+
+ADM-01 cho team vận hành và đối tác đăng nhập Web admin bằng Email và Mật khẩu quản trị. Không có tự đăng ký: chỉ tài khoản do Quản trị tạo ở ADM-23 mới đăng nhập được. Tài khoản quản trị tách hoàn toàn với tài khoản người chơi trên app.
+
+**Điều kiện trước**
+
+- Tài khoản đã được tạo và kích hoạt (đặt mật khẩu từ email mời) ở ADM-23.
+
+**Sự kiện kích hoạt**
+
+- Mở trang Web admin khi chưa có phiên.
+
+**Kết quả sau khi hoàn thành**
+
+- Đăng nhập thành công: có phiên quản trị, người dùng ở màn hình mặc định theo vai trò.
+
+## 3. Luồng xử lý
+
+### Luồng chính
+
+1. Hiển thị ô Email, ô Mật khẩu (có ẩn / hiện), nút “Đăng nhập”, liên kết “Quên mật khẩu?”.
+2. Người dùng nhập email (mọi định dạng email hợp lệ, QĐ-43) và mật khẩu, bấm “Đăng nhập”.
+3. Máy chủ kiểm tra tài khoản tồn tại, chưa bị khóa, chưa bị khóa tạm, mật khẩu đúng (V-01 tới V-04).
+4. Vai trò Quản trị, Nội dung, Kiểm duyệt, Tài trợ: nhập mã xác thực 2 bước 6 số từ ứng dụng xác thực (BR-04).
+5. Đăng nhập thành công, chuyển tới màn hình mặc định theo vai trò (BR-06), ghi nhật ký đăng nhập.
+
+### Luồng thay thế – A1. Quên mật khẩu
+
+1. Bấm “Quên mật khẩu?”, nhập email: hệ thống luôn báo MSG-A01-04 (không lộ email có tồn tại hay không); nếu email là tài khoản quản trị đang hoạt động thì gửi link đặt lại mật khẩu, hạn 30 phút, dùng 1 lần.
+
+### Luồng thay thế – A3. Đổi mật khẩu của tôi
+
+1. Đã đăng nhập: menu tài khoản (góc trên phải) → “Đổi mật khẩu”: nhập mật khẩu hiện tại, mật khẩu mới (BR-02, khác mật khẩu cũ), xác nhận. Thành công thì các phiên khác của tài khoản bị đăng xuất, gửi email thông báo bảo mật, ghi nhật ký (ADM-25).
+
+### Luồng thay thế – A2. Lần đăng nhập đầu
+
+1. Tài khoản vừa tạo đặt mật khẩu từ email mời (hạn 24 giờ) và cài xác thực 2 bước (với vai trò bắt buộc) trước khi vào trang.
+
+### Luồng ngoại lệ – E1. Sai thông tin
+
+1. Email không tồn tại hoặc sai mật khẩu: MSG-A01-01, không nói rõ sai ô nào.
+
+### Luồng ngoại lệ – E2. Khóa tạm
+
+1. Sai 5 lần liên tiếp: khóa đăng nhập 15 phút (MSG-A01-02), gửi email cảnh báo tới tài khoản.
+
+### Luồng ngoại lệ – E3. Tài khoản bị khóa
+
+1. Tài khoản bị Quản trị khóa ở ADM-23: MSG-A01-03.
+
+### Luồng ngoại lệ – E4. Mất mạng / máy chủ lỗi
+
+1. MSG-A01-05 / MSG-A01-06, giữ nội dung đã nhập.
+
+## 4. Quy tắc nghiệp vụ
+
+| Mã | Quy tắc |
+| --- | --- |
+| BR-01 | Không có đăng ký tự do. Chỉ tài khoản tạo ở ADM-23 đăng nhập được; tài khoản người chơi (APP) không đăng nhập Web admin được. |
+| BR-02 | Email nhận mọi định dạng hợp lệ (QĐ-43), không phân biệt hoa thường. Mật khẩu quản trị tối thiểu 12 ký tự, có chữ hoa, chữ thường, số. |
+| BR-03 | Khóa tạm: sai mật khẩu 5 lần liên tiếp thì khóa 15 phút (cùng tham số với app ở ADM-22); hết 15 phút hoặc đặt lại mật khẩu thì mở khóa. |
+| BR-04 | Xác thực 2 bước bắt buộc với Quản trị, Nội dung, Kiểm duyệt, Tài trợ; hai vai trò Nhân viên quán, Nhân viên soát vé dùng tại quầy nên không bắt buộc (BR-02 của ADM-23). |
+| BR-05 | Phiên quản trị hết hạn sau 8 giờ hoặc 30 phút không thao tác; hết phiên thì về ADM-01, giữ trang đang mở để quay lại sau khi đăng nhập. |
+| BR-06 | Màn hình mặc định: Quản trị → ADM-02; Nội dung → ADM-03; Kiểm duyệt → ADM-15; Tài trợ → ADM-08; Nhân viên quán → trang Quét voucher (ADM-09); Nhân viên soát vé → ADM-14 (phát triển sau, QĐ-65). |
+
+## 5. Thiết kế màn hình (wireframe)
+
+UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang quét trên điện thoại 390×760 px); CSS các class `aw…` nằm trong file Quy tắc chung mục 4. Để xem trước: dán HTML vào `<div style="width:1280px;height:800px">…</div>` cùng CSS đó. Dữ liệu trong mockup chỉ là ví dụ.
+
+### 5.1 Trạng thái: Đăng nhập (`a01-login`)
+
+```html
+<div class="aw" style="display:grid;place-items:center;background:linear-gradient(135deg,#FFF8EE,#FFE9E5)"><div class="card" style="width:400px;padding:28px;display:flex;flex-direction:column;gap:14px"><div style="display:flex;align-items:center;gap:10px;font:900 20px Nunito,sans-serif"><b style="width:34px;height:34px;border-radius:9px;background:#FF5A47;color:#fff;display:grid;place-items:center;transform:rotate(-6deg)">G</b>GoTogether Admin</div><div class="mu">Đăng nhập bằng tài khoản quản trị được cấp.</div><div class="fd"><label>Email</label><span class="inp">linh.tran@gotogether.vn</span></div><div class="fd"><label>Mật khẩu</label><span class="inp">••••••••••<span style='margin-left:auto;color:#6A7390'>Hiện</span></span></div><span class="bt p" style="justify-content:center;height:44px">Đăng nhập</span><span style="text-align:center;font-weight:700;font-size:13px">Quên mật khẩu?</span></div></div>
+```
+
+### 5.2 Trạng thái: Xác thực 2 bước (vai trò Quản trị) (`a01-2fa`)
+
+```html
+<div class="aw" style="display:grid;place-items:center;background:linear-gradient(135deg,#FFF8EE,#FFE9E5)"><div class="card" style="width:400px;padding:28px;display:flex;flex-direction:column;gap:14px"><div style="font:900 20px Nunito,sans-serif">Nhập mã xác thực</div><div class="mu">Mở ứng dụng xác thực trên điện thoại và nhập mã 6 số.</div><div class="otp"><span class="f">4</span><span class="f">8</span><span class="f">1</span><span>|</span><span></span><span></span></div><span class="bt p x" style="justify-content:center;height:44px">Xác nhận</span><span style="text-align:center;font-weight:700;font-size:13px">Quay lại đăng nhập</span></div></div>
+```
+
+## 6. Mô tả thành phần
+
+| STT | Thành phần | Loại | Luôn hiển thị | Người dùng sửa được | Nội dung / giá trị mặc định | Mô tả |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Ô Email | Ô nhập | Có | Có | Trống | Bắt buộc, tối đa 254 ký tự. |
+| 2 | Ô Mật khẩu | Ô nhập mật khẩu | Có | Có | Trống | Bắt buộc, có nút ẩn / hiện. |
+| 3 | Nút “Đăng nhập” | Nút chính | Có | Không |  | Khóa trong lúc xử lý. |
+| 4 | Liên kết “Quên mật khẩu?” | Nút chữ | Có | Không |  | A1. |
+| 5 | Ô mã xác thực 2 bước | Ô nhập 6 số | Với vai trò bắt buộc | Có | Trống |  |
+
+## 7. Mô tả hành động
+
+| Mã | Hành động | Điều kiện | Kết quả |
+| --- | --- | --- | --- |
+| AC-01 | Bấm “Đăng nhập” | Đã nhập 2 ô | Kiểm tra V-01 tới V-04, vào bước xác thực 2 bước hoặc màn hình mặc định. |
+| AC-02 | Bấm “Quên mật khẩu?” | Bất kỳ | A1. |
+
+## 8. Kiểm tra dữ liệu
+
+| Mã | Nội dung kiểm tra | Điều kiện hợp lệ | Khi không hợp lệ |
+| --- | --- | --- | --- |
+| V-01 | Thông tin đăng nhập | Email tồn tại và mật khẩu khớp. | MSG-A01-01 |
+| V-02 | Khóa tạm | Chưa sai 5 lần liên tiếp hoặc đã hết 15 phút. | MSG-A01-02 |
+| V-03 | Trạng thái tài khoản | Không bị khóa ở ADM-23. | MSG-A01-03 |
+| V-04 | Mã 2 bước | Đúng mã hiện hành (sai 5 lần thì khóa tạm như V-02). | MSG-A01-07 |
+
+## 9. Thông báo
+
+| Mã | Loại | Cách hiển thị | Tiêu đề | Nội dung | Nút |
+| --- | --- | --- | --- | --- | --- |
+| MSG-A01-01 | Lỗi | Dòng lỗi dưới ô mật khẩu |  | Email hoặc mật khẩu chưa đúng. |  |
+| MSG-A01-02 | Lỗi | Khung cảnh báo | Tạm khóa đăng nhập | Bạn đã nhập sai 5 lần. Thử lại sau {số phút} phút hoặc đặt lại mật khẩu. | Quên mật khẩu? |
+| MSG-A01-03 | Lỗi | Khung cảnh báo | Tài khoản đã bị khóa | Liên hệ Quản trị viên để được mở khóa. |  |
+| MSG-A01-04 | Thông báo | Khung thông tin |  | Nếu email có tài khoản quản trị, link đặt lại mật khẩu đã được gửi. |  |
+| MSG-A01-05 | Lỗi | Banner đầu trang | Mất kết nối | Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại. | Thử lại |
+| MSG-A01-06 | Lỗi | Banner đầu trang | Hệ thống đang bận | Máy chủ chưa phản hồi. Bạn thử lại sau ít phút. | Thử lại |
+| MSG-A01-07 | Lỗi | Dòng lỗi |  | Mã xác thực chưa đúng. |  |
+
+## 10. Tiêu chí nghiệm thu (Given / When / Then)
+
+| Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
+| --- | --- | --- | --- |
+| AT-01 | Tài khoản quản trị đã sai mật khẩu 4 lần | Nhập sai lần thứ 5 | Hiện MSG-A01-02, khóa 15 phút, gửi email cảnh báo; nhập đúng trong 15 phút vẫn bị chặn |
+| AT-02 | Email của người chơi app (không có tài khoản quản trị) | Đăng nhập | Hiện MSG-A01-01, không tạo phiên |
+| AT-03 | Tài khoản vai trò Nhân viên quán | Đăng nhập đúng | Vào thẳng trang Quét voucher, không thấy menu khác |
+
+## 11. Dữ liệu sử dụng
+
+| Nguồn | Dữ liệu |
+| --- | --- |
+| Máy chủ | Tài khoản quản trị, mật khẩu băm, khóa 2 bước, bộ đếm sai, nhật ký đăng nhập (thời gian, IP, kết quả). |
+
+## 12. Yêu cầu phi chức năng riêng
+
+- Chỉ chạy qua HTTPS; cookie phiên HttpOnly, Secure, SameSite=Strict.
+- Kết quả đăng nhập ≤ 2 giây.
+
+## 13. Sự kiện đo lường
+
+| Tên sự kiện | Khi nào ghi nhận | Thông tin kèm theo |
+| --- | --- | --- |
+| admin_login | Đăng nhập | Vai trò, kết quả |
+
+## 14. Màn hình liên quan
+
+- ADM-23 – Tài khoản quản trị (file `ADM-23.md`)
+- ADM-02 – Dashboard go/kill (file `ADM-02.md`)
+- ADM-22 – Tham số hệ thống (file `ADM-22.md`)
