@@ -1,4 +1,4 @@
-import { hasPermission, menuForRole } from "./permissions";
+import { hasPermission, isLimitedRole, menuForRole } from "./permissions";
 
 const codes = (role: Parameters<typeof menuForRole>[0]) =>
   menuForRole(role).flatMap((g) => g.items.map((i) => i.code));
@@ -32,5 +32,12 @@ describe("Phân quyền Web admin (ADM-23, QĐ-63)", () => {
 
   it("Kiểm duyệt chỉ thấy nhóm Cộng đồng", () => {
     expect(codes("MODERATOR")).toEqual(["ADM-15", "ADM-16", "ADM-17"]);
+  });
+
+  it("ADM-23 BR-01: nhân viên quán / soát vé là vai trò giới hạn", () => {
+    expect(isLimitedRole("SHOP_STAFF")).toBe(true);
+    expect(isLimitedRole("TICKET_STAFF")).toBe(true);
+    expect(isLimitedRole("ADMIN")).toBe(false);
+    expect(isLimitedRole("CONTENT")).toBe(false);
   });
 });

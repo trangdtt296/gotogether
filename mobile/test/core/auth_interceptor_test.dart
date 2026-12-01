@@ -79,11 +79,9 @@ void main() {
   test('APP-03 BR-09: access token hết hạn thì làm mới rồi gửi lại yêu cầu', () async {
     tokens = _MemoryTokens(access: 'old-access', refresh: 'old-refresh');
     setUpDio(
-      api:
-          (o) =>
-              o.headers['Authorization'] == 'Bearer new-access'
-                  ? _json(200, {'ok': true})
-                  : _json(401, {'code': 'MSG-01-04'}),
+      api: (o) => o.headers['Authorization'] == 'Bearer new-access'
+          ? _json(200, {'ok': true})
+          : _json(401, {'code': 'MSG-01-04'}),
       refresh: (o) => _json(200, {'accessToken': 'new-access', 'refreshToken': 'new-refresh'}),
     );
 
@@ -108,10 +106,7 @@ void main() {
         .get<dynamic>('/app/me')
         .then<Object?>((_) => null, onError: (Object e) => e);
 
-    expect(
-      err,
-      isA<DioException>().having((e) => e.response?.statusCode, 'statusCode', 401),
-    );
+    expect(err, isA<DioException>().having((e) => e.response?.statusCode, 'statusCode', 401));
     expect(tokens.access, isNull);
     expect(tokens.refresh, isNull);
   });
@@ -119,11 +114,9 @@ void main() {
   test('Nhiều yêu cầu cùng gặp 401 chỉ làm mới một lần', () async {
     tokens = _MemoryTokens(access: 'old-access', refresh: 'old-refresh');
     setUpDio(
-      api:
-          (o) =>
-              o.headers['Authorization'] == 'Bearer new-access'
-                  ? _json(200, {'ok': true})
-                  : _json(401, {'code': 'MSG-01-04'}),
+      api: (o) => o.headers['Authorization'] == 'Bearer new-access'
+          ? _json(200, {'ok': true})
+          : _json(401, {'code': 'MSG-01-04'}),
       refresh: (o) => _json(200, {'accessToken': 'new-access', 'refreshToken': 'new-refresh'}),
     );
 

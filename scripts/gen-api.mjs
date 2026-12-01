@@ -1,8 +1,9 @@
 #!/usr/bin/env node
-// Sinh client API TypeScript cho web admin từ contracts/openapi/gotogether-api.yaml.
-//   node scripts/gen-api.mjs            sinh client TypeScript từ file hiện có
-//   node scripts/gen-api.mjs --fetch    tải lại OpenAPI từ backend dev đang chạy rồi sinh client
-// Cần: Node 22, Java 11+ (openapi-generator chạy bằng Java), mạng để npx tải công cụ lần đầu.
+// Cập nhật / sinh code từ contracts/openapi/gotogether-api.yaml.
+//   node scripts/gen-api.mjs            sinh kiểu TypeScript cho web admin (openapi-typescript)
+//   node scripts/gen-api.mjs --fetch    tải lại OpenAPI từ backend dev đang chạy rồi sinh kiểu
+// Mobile không sinh từ OpenAPI: dùng retrofit + freezed khai báo theo contracts/openapi
+// (docs/conventions/mobile.md). Web admin tự chạy `npm run gen:api` trước dev / build / typecheck.
 import { execSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -19,12 +20,5 @@ if (process.argv.includes("--fetch")) {
   console.log("✓ Đã cập nhật contracts/openapi/gotogether-api.yaml");
 }
 
-const gen = (generator, out, props) => {
-  const cmd = `npx --yes @openapitools/openapi-generator-cli generate -i "${spec}" -g ${generator} -o "${out}" --additional-properties=${props}`;
-  console.log("→", cmd);
-  execSync(cmd, { stdio: "inherit", cwd: root });
-};
-
-// Mobile không sinh client từ OpenAPI: dùng retrofit + freezed khai báo theo contracts/openapi (KAN-12, docs/conventions/mobile.md).
-gen("typescript-fetch", join(root, "admin-web/src/lib/api/generated"), "supportsES6=true,typescriptThreePlus=true");
-console.log("Xong. Không sửa tay các thư mục generated.");
+execSync("npm run gen:api", { stdio: "inherit", cwd: join(root, "admin-web") });
+console.log("✓ Đã sinh admin-web/src/lib/api/schema.d.ts. Không sửa tay file này.");

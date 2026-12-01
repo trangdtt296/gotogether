@@ -1,4 +1,4 @@
-package vn.gotogether.shared.security;
+package vn.gotogether.auth.domain;
 
 /**
  * Quy tắc mật khẩu chung cho người chơi (APP-52 BR-04, dùng chung APP-50, APP-51) và quản trị

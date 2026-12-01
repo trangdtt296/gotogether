@@ -1,0 +1,51 @@
+{
+  "$comment": "Bảng vai trò và quyền Web admin theo ADM-23 (QĐ-63). Nguồn duy nhất cho backend (AdminRole.java) và web (roles.generated.ts). Sửa file này rồi chạy: node scripts/gen-permissions.mjs",
+  "permissionFormat": "Quyền là mã màn hình ADM-xx; quyền hẹp thêm hậu tố, vd ADM-18:VIEW (chỉ xem), ADM-09:SCAN (chỉ trang Quét voucher). Quyền đầy đủ ADM-xx bao gồm mọi quyền hẹp ADM-xx:...",
+  "roles": [
+    {
+      "code": "ADMIN",
+      "label": "Quản trị",
+      "fullAccess": true,
+      "limited": false,
+      "permissions": [],
+      "note": "Toàn quyền, gồm cả ADM-24, ADM-25, ADM-26 (chưa có trong bảng ADM-23, tạm cho Quản trị)."
+    },
+    {
+      "code": "CONTENT",
+      "label": "Nội dung",
+      "fullAccess": false,
+      "limited": false,
+      "permissions": ["ADM-03", "ADM-04", "ADM-05", "ADM-06", "ADM-07", "ADM-18:VIEW", "ADM-20", "ADM-21"]
+    },
+    {
+      "code": "MODERATOR",
+      "label": "Kiểm duyệt",
+      "fullAccess": false,
+      "limited": false,
+      "permissions": ["ADM-15", "ADM-16", "ADM-17"]
+    },
+    {
+      "code": "SPONSOR",
+      "label": "Tài trợ",
+      "fullAccess": false,
+      "limited": false,
+      "permissions": ["ADM-08", "ADM-09", "ADM-10"]
+    },
+    {
+      "code": "SHOP_STAFF",
+      "label": "Nhân viên quán",
+      "fullAccess": false,
+      "limited": true,
+      "permissions": ["ADM-09:SCAN"],
+      "note": "Chỉ quét / nhập mã voucher của đúng nhà tài trợ được gắn (QĐ-63)."
+    },
+    {
+      "code": "TICKET_STAFF",
+      "label": "Nhân viên soát vé",
+      "fullAccess": false,
+      "limited": true,
+      "permissions": ["ADM-14:SCAN"],
+      "note": "Chỉ soát vé sự kiện được phân công – phát triển sau (QĐ-65, ADM-23 BR-04)."
+    }
+  ]
+}

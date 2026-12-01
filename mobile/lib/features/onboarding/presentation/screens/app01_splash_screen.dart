@@ -67,7 +67,10 @@ class _StatusText extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(text, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+        Text(
+          text,
+          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
+        ),
         TextButton(
           onPressed: onContinue,
           child: const Text('Tiếp tục', style: TextStyle(color: Colors.white)),

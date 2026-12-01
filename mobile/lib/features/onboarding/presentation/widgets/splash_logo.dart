@@ -17,10 +17,7 @@ class SplashLogo extends StatelessWidget {
           child: Container(
             width: 96,
             height: 96,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(26),
-            ),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(26)),
             alignment: Alignment.center,
             child: const Text(
               'G',

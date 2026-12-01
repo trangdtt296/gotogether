@@ -1,4 +1,3 @@
-import { env } from "./env";
 import { fillMsgParams, getMsg, type MsgInfo, type MsgParams } from "./messages";
 
 /**
@@ -29,7 +28,7 @@ export class ApiError extends Error {
   }
 }
 
-/** Lỗi không kết nối được máy chủ (MSG "Mất kết nối"). */
+/** Lỗi không kết nối được máy chủ: hiện banner "Mất kết nối" đầu trang (MSG-Axx "Mất kết nối"). */
 export class NetworkError extends Error {
   constructor() {
     super("Mất kết nối tới máy chủ.");
@@ -44,21 +43,8 @@ interface ProblemBody {
   params?: MsgParams;
 }
 
-export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
-  let res: Response;
-  try {
-    res = await fetch(`${env.apiBaseUrl}${path}`, {
-      ...init,
-      credentials: "include",
-      headers: { Accept: "application/json", "Accept-Language": "vi", ...init.headers },
-    });
-  } catch {
-    throw new NetworkError();
-  }
-  if (!res.ok) {
-    const body = (await res.json().catch(() => ({}))) as ProblemBody;
-    throw new ApiError(res.status, body.code, body.detail, body.requestId, body.params ?? {});
-  }
-  if (res.status === 204) return undefined as T;
-  return (await res.json()) as T;
+/** Đổi body lỗi (ProblemDetail) của backend thành {@link ApiError}. */
+export function toApiError(status: number, body: unknown): ApiError {
+  const p = (body && typeof body === "object" ? body : {}) as ProblemBody;
+  return new ApiError(status, p.code, p.detail, p.requestId, p.params ?? {});
 }

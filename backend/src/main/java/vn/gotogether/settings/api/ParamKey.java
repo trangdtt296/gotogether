@@ -7,8 +7,8 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * Danh sách tham số hệ thống chỉnh ở ADM-22 (QĐ-47): khóa trong bảng {@code system_parameter},
- * kiểu giá trị và giá trị mặc định theo SRS.
+ * Danh sách tham số hệ thống chỉnh ở ADM-22 (QĐ-47): khóa trong bảng {@code system_parameter}, kiểu
+ * giá trị và giá trị mặc định theo SRS.
  *
  * <p>Giá trị mặc định chỉ dùng khi bảng thiếu dòng hoặc giá trị hỏng (có ghi log cảnh báo); giá trị
  * thật luôn đọc từ database. Mặc định ở đây phải khớp dữ liệu nền Liquibase ({@code
@@ -112,7 +112,8 @@ public enum ParamKey {
   SYSTEM_CONFIG_RESUME_MINUTES("system.config.resume_minutes", ParamValueType.INT, "5");
 
   private static final Map<String, ParamKey> BY_KEY =
-      Arrays.stream(values()).collect(Collectors.toUnmodifiableMap(ParamKey::key, Function.identity()));
+      Arrays.stream(values())
+          .collect(Collectors.toUnmodifiableMap(ParamKey::key, Function.identity()));
 
   private final String key;
   private final ParamValueType type;

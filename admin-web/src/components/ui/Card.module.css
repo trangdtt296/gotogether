@@ -1,5 +1,5 @@
 .card {
-  background: #fff;
+  background: var(--gt-paper);
   border-radius: var(--radius-lg);
   box-shadow: 0 0 0 1px var(--aw-border);
   padding: 16px;

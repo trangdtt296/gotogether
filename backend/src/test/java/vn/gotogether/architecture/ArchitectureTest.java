@@ -8,18 +8,22 @@ import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
 import jakarta.persistence.Entity;
 import org.junit.jupiter.api.Test;
+import org.springframework.modulith.core.ApplicationModules;
 import org.springframework.web.bind.annotation.RestController;
+import vn.gotogether.GoTogetherApplication;
 
 /** Luật kiến trúc theo docs/conventions/backend.md. */
 class ArchitectureTest {
 
-  private static final String[] MODULES = {
-    "vn.gotogether.auth..", "vn.gotogether.users..", "vn.gotogether.cities..",
-    "vn.gotogether.seasons..", "vn.gotogether.missions..", "vn.gotogether.groups..",
-    "vn.gotogether.checkins..", "vn.gotogether.stamps..", "vn.gotogether.leaderboard..",
-    "vn.gotogether.proposals..", "vn.gotogether.sponsors..", "vn.gotogether.notifications..",
-    "vn.gotogether.moderation..", "vn.gotogether.settings..", "vn.gotogether.payments.."
-  };
+  /**
+   * Mọi module nghiệp vụ (trừ shared), lấy từ Spring Modulith nên thêm module mới không cần sửa.
+   */
+  private static final String[] MODULES =
+      ApplicationModules.of(GoTogetherApplication.class).stream()
+          .map(m -> m.getBasePackage().getName())
+          .filter(pkg -> !pkg.equals("vn.gotogether.shared"))
+          .map(pkg -> pkg + "..")
+          .toArray(String[]::new);
 
   private final JavaClasses classes =
       new ClassFileImporter()

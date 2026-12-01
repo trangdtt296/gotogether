@@ -7,7 +7,6 @@ lib/
 ├── app/                                app, router, env, bootstrap
 ├── core/                               network, error, messages, storage, face… (không nghiệp vụ)
 ├── design_system/                      tokens + widget gt_* (chỉ giao diện, không gọi API)
-├── l10n/
 └── features/<feature>/
     ├── data/           <feature>_api.dart (client retrofit @RestApi + provider)
     ├── domain/         model @freezed (+ fromJson)

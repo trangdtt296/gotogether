@@ -22,10 +22,10 @@ import vn.gotogether.auth.domain.LoginMethod;
 import vn.gotogether.auth.service.AppSessionService;
 import vn.gotogether.auth.service.DeviceInfo;
 import vn.gotogether.auth.service.IssuedSession;
+import vn.gotogether.auth.service.JwtService;
 import vn.gotogether.settings.api.ParamKey;
 import vn.gotogether.settings.api.SystemParameterApi;
 import vn.gotogether.shared.security.AdminRole;
-import vn.gotogether.shared.security.JwtService;
 
 /**
  * Chạy thật qua filter bảo mật và database dùng chung {@code gotogether_dev}. Mỗi test rollback nên
@@ -66,6 +66,13 @@ class AuthFoundationIntegrationTest {
   @Test
   void khongCoTokenThi401VaMsg01_04() throws Exception {
     mvc.perform(post("/app/auth/logout"))
+        .andExpect(status().isUnauthorized())
+        .andExpect(jsonPath("$.code").value("MSG-01-04"));
+  }
+
+  @Test
+  void tokenSaiThi401VaMsg01_04() throws Exception {
+    mvc.perform(post("/app/auth/logout").header("Authorization", "Bearer khong-phai-jwt"))
         .andExpect(status().isUnauthorized())
         .andExpect(jsonPath("$.code").value("MSG-01-04"));
   }

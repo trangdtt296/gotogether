@@ -8,7 +8,10 @@ mapstruct = "1.6.3"
 lombok-mapstruct-binding = "0.2.0"
 shedlock = "7.10.1"
 archunit = "1.4.2"
-spotless = "7.2.1"
+spotless = "8.9.0"
+# Phải chạy được trên JDK 25 (CI chạy Gradle bằng Java 25): google-java-format 1.24 (mặc định Spotless 7) lỗi;
+# 1.37 không tương thích Spotless 8.9. Đổi phiên bản thì chạy thử spotlessApply bằng JDK 25.
+google-java-format = "1.28.0"
 
 [libraries]
 springdoc-webmvc-ui = { module = "org.springdoc:springdoc-openapi-starter-webmvc-ui", version.ref = "springdoc" }

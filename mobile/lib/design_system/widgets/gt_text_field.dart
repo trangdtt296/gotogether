@@ -29,16 +29,16 @@ class GtTextField extends StatelessWidget {
   final ValueChanged<String>? onChanged;
 
   static Color borderColor(GtFieldState state) => switch (state) {
-        GtFieldState.normal => GtColors.line,
-        GtFieldState.focused => GtColors.ink,
-        GtFieldState.error => GtColors.red,
-        GtFieldState.valid => GtColors.mint,
-      };
+    GtFieldState.normal => GtColors.line,
+    GtFieldState.focused => GtColors.ink,
+    GtFieldState.error => GtColors.red,
+    GtFieldState.valid => GtColors.mint,
+  };
 
   OutlineInputBorder _border(GtFieldState state) => OutlineInputBorder(
-        borderRadius: BorderRadius.circular(GtRadius.input),
-        borderSide: BorderSide(color: borderColor(state), width: 2),
-      );
+    borderRadius: BorderRadius.circular(GtRadius.input),
+    borderSide: BorderSide(color: borderColor(state), width: 2),
+  );
 
   @override
   Widget build(BuildContext context) {

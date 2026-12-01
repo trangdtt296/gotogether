@@ -1,4 +1,4 @@
-package vn.gotogether.settings.api;
+package vn.gotogether.settings.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -15,20 +15,21 @@ import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import vn.gotogether.settings.api.ParamKey;
 import vn.gotogether.settings.domain.SystemParameter;
 import vn.gotogether.settings.repository.SystemParameterRepository;
 
-class SystemParameterApiTest {
+class SystemParameterServiceTest {
 
   private final SystemParameterRepository repository = mock(SystemParameterRepository.class);
   private final MutableClock clock = new MutableClock(Instant.parse("2026-12-01T08:00:00Z"));
   private final List<SystemParameter> rows = new ArrayList<>();
-  private SystemParameterApi api;
+  private SystemParameterService api;
 
   @BeforeEach
   void setUp() {
     when(repository.findAll()).thenAnswer(inv -> List.copyOf(rows));
-    api = new SystemParameterApi(repository, clock, Duration.ofSeconds(30));
+    api = new SystemParameterService(repository, clock, Duration.ofSeconds(30));
   }
 
   private void row(ParamKey key, String value) {
