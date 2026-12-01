@@ -34,7 +34,7 @@ git checkout -b feature/KAN-xx-mo-ta-ngan
 | Phần | Lệnh |
 |---|---|
 | backend | `.\gradlew.bat spotlessApply check` |
-| mobile | `dart format . ; flutter analyze ; flutter test` |
+| mobile | `dart run build_runner build -d ; dart format lib test ; flutter analyze ; flutter test` |
 | admin-web | `npm run lint ; npm run typecheck ; npm test ; npm run build` |
 
 ### 3. Push và tạo Pull Request vào `develop`

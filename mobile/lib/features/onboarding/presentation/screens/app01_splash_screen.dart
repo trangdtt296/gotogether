@@ -12,7 +12,7 @@ import '../../../../app/router/routes.dart';
 import '../../../../design_system/tokens/gt_colors.dart';
 import '../../../../design_system/widgets/gt_loading_dots.dart';
 import '../../../../design_system/widgets/gt_network_banner.dart';
-import '../../../system_status/data/health_api.dart';
+import '../../../system_status/presentation/controllers/health_status_controller.dart';
 import '../widgets/splash_logo.dart';
 
 class App01SplashScreen extends ConsumerWidget {

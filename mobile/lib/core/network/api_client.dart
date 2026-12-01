@@ -1,12 +1,16 @@
 import 'package:dio/dio.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../app/env/app_env.dart';
 import '../storage/token_storage.dart';
 import 'auth_interceptor.dart';
 
+part 'api_client.g.dart';
+
 /// Dio dùng chung cho mọi feature. Base URL lấy theo môi trường.
-final dioProvider = Provider<Dio>((ref) {
+/// Client retrofit của từng feature nhận Dio này: `XxxApi(ref.watch(dioProvider))`.
+@Riverpod(keepAlive: true)
+Dio dio(Ref ref) {
   final env = ref.watch(appEnvProvider);
   final dio = Dio(
     BaseOptions(
@@ -21,4 +25,4 @@ final dioProvider = Provider<Dio>((ref) {
     dio.interceptors.add(LogInterceptor(requestBody: true, responseBody: true));
   }
   return dio;
-});
+}

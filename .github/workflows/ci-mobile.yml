@@ -20,9 +20,11 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-      - name: Kiểm tra format (bỏ qua file *.g.dart sinh tự động)
+      - name: Sinh code (riverpod_generator, freezed, json_serializable, retrofit)
+        run: dart run build_runner build -d
+      - name: Kiểm tra format (bỏ qua file sinh tự động)
         # Sau lần đầu chạy `dart format lib test` ở máy local và commit, xóa dòng continue-on-error.
         continue-on-error: true
-        run: dart format --output=none --set-exit-if-changed $(find lib test -name '*.dart' ! -name '*.g.dart')
+        run: dart format --output=none --set-exit-if-changed $(find lib test -name '*.dart' ! -name '*.g.dart' ! -name '*.freezed.dart')
       - run: flutter analyze --no-fatal-infos
       - run: flutter test

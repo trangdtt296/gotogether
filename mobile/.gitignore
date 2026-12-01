@@ -46,3 +46,10 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Code sinh bởi build_runner (riverpod_generator, freezed, json_serializable, retrofit).
+# Sau khi pull: dart run build_runner build -d
+*.g.dart
+*.freezed.dart
+# Danh mục MSG sinh bởi scripts/gen-messages.mjs: vẫn commit
+!lib/core/messages/msg_catalog.g.dart

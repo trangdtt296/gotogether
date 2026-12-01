@@ -1,0 +1,14 @@
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+import '../../../../core/network/api_guard.dart';
+import '../../data/system_status_api.dart';
+import '../../domain/health_status.dart';
+
+part 'health_status_controller.g.dart';
+
+/// Trạng thái backend cho APP-01. Lỗi trả về [AppFailure] để UI hiện đúng MSG.
+@riverpod
+Future<HealthStatus> healthStatus(Ref ref) {
+  final api = ref.watch(systemStatusApiProvider);
+  return guardApi(api.health);
+}

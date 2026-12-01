@@ -9,7 +9,7 @@ Trả lời người dùng bằng **tiếng Việt**. Người dùng dùng **Win
 |---|---|---|
 | `backend/` | Java 25, Spring Boot 4, Spring Modulith, Gradle (Kotlin DSL), PostgreSQL, Liquibase | Package `vn.gotogether.<module>`; `shared` là module mở |
 | `admin-web/` | Next.js (App Router), TypeScript, TanStack Query, react-hook-form + zod, CSS Modules | Web admin `ADM-xx` + trang công khai `ADM-24` |
-| `mobile/` | Flutter, Riverpod, go_router, dio | App người dùng `APP-xx`; 2 flavor `dev`, `prod` |
+| `mobile/` | Flutter, Riverpod 3 (`@riverpod`), go_router, Dio + retrofit, freezed | App người dùng `APP-xx`; 2 flavor `dev`, `prod`; sau khi pull chạy `dart run build_runner build -d` |
 | `contracts/` | `openapi/gotogether-api.yaml`, `messages/msg-catalog.json` (mã MSG) | Nguồn chung cho cả 3 phần |
 | `docs/srs/` | SRS từng màn hình `APP-xx.md`, `ADM-xx.md` + `GoTogether_00_Quy-tac-chung.md` | **Đọc trước khi code** |
 | `docs/` | `architecture/` (tổng quan, `database-v1.md`), `conventions/` (naming, backend, mobile, web, git, environments), `adr/` | |
@@ -33,7 +33,7 @@ Cổng backend dev là **8088** (8080 trên máy người dùng bị chiếm), �
 | Phần | Lệnh |
 |---|---|
 | backend | `.\gradlew.bat spotlessApply check` |
-| mobile | `dart format . ; flutter analyze ; flutter test` |
+| mobile | `dart run build_runner build -d ; dart format lib test ; flutter analyze ; flutter test` |
 | admin-web | `npm run lint ; npm run typecheck ; npm test ; npm run build` |
 
 ## Quy tắc khi code
