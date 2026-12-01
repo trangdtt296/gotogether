@@ -1,7 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-
-import 'gt_colors.dart';
+import 'package:gotogether/design_system/tokens/gt_colors.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Chữ: Nunito (tiêu đề, nút, nội dung); Be Vietnam Pro dự phòng.
 abstract final class GtTypography {

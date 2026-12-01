@@ -1,8 +1,7 @@
-import 'package:flutter/material.dart';
-
-import '../tokens/gt_colors.dart';
-import '../tokens/gt_radius.dart';
-import 'gt_button.dart';
+import 'package:gotogether/design_system/tokens/gt_colors.dart';
+import 'package:gotogether/design_system/tokens/gt_radius.dart';
+import 'package:gotogether/design_system/widgets/gt_button.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Hộp thoại chuẩn (class dlg của wireframe): icon tròn, tiêu đề, nội dung, 1–2 nút.
 Future<bool?> showGtDialog(

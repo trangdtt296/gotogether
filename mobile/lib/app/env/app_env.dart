@@ -1,8 +1,10 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'app_env.g.dart';
 
 enum AppFlavor { dev, prod }
 
-/// Cấu hình theo môi trường, đọc từ --dart-define-from-file=env/<flavor>.json.
+/// Cấu hình theo môi trường, đọc từ `--dart-define-from-file=env/<flavor>.json`.
 class AppEnv {
   const AppEnv({required this.flavor, required this.apiBaseUrl});
 
@@ -26,7 +28,6 @@ class AppEnv {
   bool get isDev => flavor == AppFlavor.dev;
 }
 
-/// Được ghi đè trong bootstrap() bằng giá trị thật.
-final appEnvProvider = Provider<AppEnv>(
-  (ref) => throw UnimplementedError('appEnvProvider chưa được khởi tạo'),
-);
+/// Được ghi đè trong bootstrap() bằng giá trị thật: `appEnvProvider.overrideWithValue(env)`.
+@Riverpod(keepAlive: true)
+AppEnv appEnv(Ref ref) => throw UnimplementedError('appEnvProvider chưa được khởi tạo');

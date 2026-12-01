@@ -1,6 +1,5 @@
-import 'package:flutter/material.dart';
-
-import '../tokens/gt_colors.dart';
+import 'package:gotogether/design_system/tokens/gt_colors.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 3 chấm nhảy khi đang tải (spin-w / spin-d của wireframe).
 class GtLoadingDots extends StatefulWidget {

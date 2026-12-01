@@ -30,6 +30,8 @@
 4. **Truy vết SRS**: đầu file màn hình / controller ghi mã `APP-xx` / `ADM-xx`; test chứa mã `AT-xx`; commit chứa mã `KAN-xx`.
 5. **Giới hạn kích thước**: file ≤ 250 dòng; `build()` / component ≤ ~80 dòng.
 6. **Cấu hình theo môi trường**, không ghi cứng URL, khóa, giá, bán kính trong code.
+7. **Web và mobile không import code trực tiếp** từ thư mục của nhau hay của backend, chỉ dùng chung qua `contracts/`.
+8. **Mọi địa chỉ và cấu hình lấy từ biến môi trường**, không ghi cứng đường dẫn repo.
 
 ## Ánh xạ màn hình → tính năng
 

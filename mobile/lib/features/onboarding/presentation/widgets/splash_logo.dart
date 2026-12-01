@@ -1,8 +1,7 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
-
-import '../../../../design_system/tokens/gt_colors.dart';
+import 'package:gotogether/design_system/tokens/gt_colors.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Logo chữ G nghiêng trên nền trắng + chữ GoTogether.
 class SplashLogo extends StatelessWidget {

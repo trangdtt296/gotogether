@@ -108,8 +108,10 @@ void main() {
         .get<dynamic>('/app/me')
         .then<Object?>((_) => null, onError: (Object e) => e);
 
-    expect(err, isA<DioException>());
-    expect((err as DioException).response?.statusCode, 401);
+    expect(
+      err,
+      isA<DioException>().having((e) => e.response?.statusCode, 'statusCode', 401),
+    );
     expect(tokens.access, isNull);
     expect(tokens.refresh, isNull);
   });

@@ -9,7 +9,7 @@ Trả lời người dùng bằng **tiếng Việt**. Người dùng dùng **Win
 |---|---|---|
 | `backend/` | Java 25, Spring Boot 4, Spring Modulith, Gradle (Kotlin DSL), PostgreSQL, Liquibase | Package `vn.gotogether.<module>`; `shared` là module mở |
 | `admin-web/` | Next.js (App Router), TypeScript, TanStack Query, react-hook-form + zod, CSS Modules | Web admin `ADM-xx` + trang công khai `ADM-24` |
-| `mobile/` | Flutter, Riverpod, go_router, dio | App người dùng `APP-xx`; 2 flavor `dev`, `prod` |
+| `mobile/` | Flutter, Riverpod 3 (`@riverpod`), go_router, Dio + retrofit, freezed | App người dùng `APP-xx`; 2 flavor `dev`, `prod`; sau khi pull chạy `dart run build_runner build -d` |
 | `contracts/` | `openapi/gotogether-api.yaml`, `messages/msg-catalog.json` (mã MSG) | Nguồn chung cho cả 3 phần |
 | `docs/srs/` | SRS từng màn hình `APP-xx.md`, `ADM-xx.md` + `GoTogether_00_Quy-tac-chung.md` | **Đọc trước khi code** |
 | `docs/` | `architecture/` (tổng quan, `database-v1.md`), `conventions/` (naming, backend, mobile, web, git, environments), `adr/` | |
@@ -33,12 +33,13 @@ Cổng backend dev là **8088** (8080 trên máy người dùng bị chiếm), �
 | Phần | Lệnh |
 |---|---|
 | backend | `.\gradlew.bat spotlessApply check` |
-| mobile | `dart format . ; flutter analyze ; flutter test` |
+| mobile | `dart run build_runner build -d ; dart format lib test ; flutter analyze ; flutter test` |
 | admin-web | `npm run lint ; npm run typecheck ; npm test ; npm run build` |
 
 ## Quy tắc khi code
 
 - **Đặt tên bằng tiếng Anh:** thư mục, file, route / URL, package, class, hàm, biến, bảng, cột, nhánh git. Tiếng Việt chỉ cho chữ hiển thị, comment, tài liệu. Ví dụ đúng: `(public)/delete-account`, sai: `(public)/xoa-tai-khoan`. Xem `docs/conventions/naming.md` (có bảng thuật ngữ).
+- **Web và mobile không import code trực tiếp** từ thư mục của nhau hay của backend, chỉ dùng chung qua `contracts/`. **Mọi địa chỉ và cấu hình lấy từ biến môi trường**, không ghi cứng đường dẫn repo.
 - **Làm theo SRS, không tự thêm nghiệp vụ.** Quy trình chi tiết: skill `gotogether-code-from-srs`. Chỗ SRS chưa rõ thì hỏi, ghi lại để BA sửa SRS.
 - Ưu tiên khi mâu thuẫn: file màn hình > quy tắc chung; QĐ mới > QĐ cũ. Bỏ qua mục ghi "(đã bỏ)", "(đã thay thế)".
 - **Phát triển sau (QĐ-65):** không code Premium, nhiệm vụ bí mật, tem hiếm, bán vé, hoàn tiền. Bảng DB cho phần này đã chừa sẵn, chưa dùng.

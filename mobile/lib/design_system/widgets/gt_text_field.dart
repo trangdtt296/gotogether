@@ -1,7 +1,6 @@
-import 'package:flutter/material.dart';
-
-import '../tokens/gt_colors.dart';
-import '../tokens/gt_radius.dart';
+import 'package:gotogether/design_system/tokens/gt_colors.dart';
+import 'package:gotogether/design_system/tokens/gt_radius.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Trạng thái viền ô nhập theo wireframe: bình thường / đang nhập / lỗi / hợp lệ.
 enum GtFieldState { normal, focused, error, valid }

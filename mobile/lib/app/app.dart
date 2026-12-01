@@ -1,11 +1,9 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../design_system/theme/gt_theme.dart';
-import '../design_system/tokens/gt_colors.dart';
-import 'env/app_env.dart';
-import 'router/app_router.dart';
+import 'package:gotogether/app/env/app_env.dart';
+import 'package:gotogether/app/router/app_router.dart';
+import 'package:gotogether/design_system/theme/gt_theme.dart';
+import 'package:gotogether/design_system/tokens/gt_colors.dart';
+import 'package:material_ui/material_ui.dart';
 
 class GoTogetherApp extends ConsumerWidget {
   const GoTogetherApp({super.key});
@@ -20,11 +18,8 @@ class GoTogetherApp extends ConsumerWidget {
       routerConfig: router,
       locale: const Locale('vi'),
       supportedLocales: const [Locale('vi'), Locale('en')],
-      localizationsDelegates: const [
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
+      // material_ui gom chuỗi bản địa của Flutter, Material, Cupertino (Flutter 3.47)
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       debugShowCheckedModeBanner: false,
       builder: (context, child) => env.isDev
           ? Banner(

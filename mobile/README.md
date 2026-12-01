@@ -8,11 +8,19 @@ Repo chỉ chứa `lib/`, `test/`, cấu hình; thư mục `android/` và `ios/`
 cd mobile
 flutter create --org vn.gotogether --project-name gotogether --platforms android,ios .
 flutter pub get
+dart run build_runner build -d    # sinh code provider, model, client API
 dart run flutter_flavorizr        # tạo 2 flavor dev / prod cho Android + iOS
 ```
 - `flutter create` không ghi đè code trong `lib/` đã có, nhưng sẽ tạo thêm `lib/main.dart` và `test/widget_test.dart` mẫu: **xóa 2 file đó**.
 - Nếu `flutter_flavorizr` báo lỗi với file Gradle Kotlin (`build.gradle.kts`), thêm flavor tay theo mục "Flavor thủ công" bên dưới.
 - Commit thư mục `android/`, `ios/` sau khi tạo xong (trừ file bí mật đã có trong `.gitignore`).
+
+## Sinh code (bắt buộc sau mỗi lần pull)
+Provider (`@riverpod`), model (`@freezed`), client API (`@RestApi`) được sinh bởi build_runner; file `*.g.dart`, `*.freezed.dart` **không commit**.
+```bash
+dart run build_runner build -d     # sinh 1 lần (sau khi pull, đổi model / API / provider)
+dart run build_runner watch -d     # tự sinh lại khi đang code
+```
 
 ## Chạy dev
 | Thiết bị | Lệnh |
@@ -32,6 +40,7 @@ flutter build ipa --flavor prod -t lib/main_prod.dart --dart-define-from-file=en
 
 ## Kiểm tra
 ```bash
+dart run build_runner build -d
 dart format lib test
 flutter analyze
 flutter test
