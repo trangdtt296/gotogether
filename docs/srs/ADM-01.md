@@ -8,7 +8,7 @@
 - **Màn hình làm gì:** Cho team vận hành vào trang quản trị.
 - **Thành phần chính:** Email, mật khẩu, nút Đăng nhập.
 - **Ghi chú từ danh sách màn hình:** Chỉ tài khoản quản trị được tạo trong ADM-23.
-- **Phiên bản SRS:** 1.2 · Hoàn thiện theo SRS v1.2 · cập nhật 01/12/2026 (QĐ-69: mật khẩu quản trị tối đa 64 ký tự)
+- **Phiên bản SRS:** 1.2 · Hoàn thiện theo SRS v1.2 · cập nhật 01/12/2026
 
 ## 0. Checklist cho lập trình
 

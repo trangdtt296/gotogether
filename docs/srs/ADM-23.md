@@ -8,7 +8,7 @@
 - **Màn hình làm gì:** Phân quyền cho team vận hành.
 - **Thành phần chính:** Thêm tài khoản, chọn vai trò: Quản trị, Nội dung, Kiểm duyệt, Tài trợ, Nhân viên quán, Nhân viên soát vé.
 - **Ghi chú từ danh sách màn hình:** Hai vai trò giới hạn quyền mới (QĐ-63): Nhân viên quán gắn với 1 nhà tài trợ; Nhân viên soát vé gắn với 1 hoặc nhiều sự kiện.
-- **Phiên bản SRS:** 1.2 · Hoàn thiện theo SRS v1.2 · cập nhật 01/12/2026 (QĐ-69: bổ sung ADM-24, ADM-25, ADM-26 vào bảng vai trò)
+- **Phiên bản SRS:** 1.2 · Hoàn thiện theo SRS v1.2 · cập nhật 01/12/2026
 
 ## 0. Checklist cho lập trình
 
@@ -86,14 +86,12 @@ ADM-23 tạo tài khoản Web admin và phân quyền theo 6 vai trò: Quản tr
 
 | Vai trò | Quyền | Phạm vi |
 | --- | --- | --- |
-| Quản trị | Toàn quyền, gồm ADM-02, ADM-19, ADM-22, ADM-23, ADM-25, ADM-26 (và ADM-11 tới ADM-14 khi phát triển). Chỉ Quản trị dùng ADM-25, ADM-26 (QĐ-69) |  |
+| Quản trị | Toàn quyền, gồm ADM-02, ADM-19, ADM-22, ADM-23, ADM-25, ADM-26 (và ADM-11 tới ADM-14 khi phát triển). Chỉ Quản trị dùng ADM-25, ADM-26. ADM-24 là trang web công khai cho người dùng, không cần tài khoản quản trị nên không thuộc bảng này (QĐ-69) |  |
 | Nội dung | ADM-03 tới ADM-07, ADM-18 (xem), ADM-20, ADM-21 |  |
 | Kiểm duyệt | ADM-15, ADM-16, ADM-17 |  |
 | Tài trợ | ADM-08 tới ADM-10 |  |
 | Nhân viên quán | Chỉ trang Quét voucher của ADM-09, chỉ voucher của nhà tài trợ được gắn | 1 nhà tài trợ |
 | Nhân viên soát vé | Chỉ ADM-14, chỉ vé của sự kiện được phân công (phát triển sau, QĐ-65) | 1 hoặc nhiều sự kiện |
-
-ADM-24 là trang web công khai cho người dùng, không cần tài khoản quản trị nên không thuộc bảng này (QĐ-69).
 
 ## 5. Thiết kế màn hình (wireframe)
 
