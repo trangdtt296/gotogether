@@ -36,6 +36,9 @@ vn.gotogether
 | Tham số vận hành | Đọc từ cấu hình / bảng tham số (ADM-22), không ghi cứng |
 | Truy vết | Comment `// APP-17 BR-01` tại chỗ xử lý quy tắc |
 
+## Đặt tên
+- Package, class, hàm, biến, bảng, cột đặt bằng tiếng Anh, dùng thuật ngữ trong [naming.md](naming.md).
+
 ## Migration (Liquibase)
 - Từ KAN-14 dùng **Liquibase formatted SQL**: `db/changelog/<module>/yyyyMMddHHmm-mo-ta.sql`, dòng đầu `--liquibase formatted sql`.
   Mỗi changeset bắt đầu bằng `--changeset gotogether:<yyyyMMddHHmm-mo-ta>` và một dòng `--comment:`. File YAML cũ giữ nguyên.

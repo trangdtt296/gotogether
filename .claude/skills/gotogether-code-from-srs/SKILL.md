@@ -22,6 +22,9 @@ Bộ tài liệu đầu vào được xuất từ SRS GoTogether (nút “Tải 
 5. Mục “Câu hỏi mở”: liệt kê cho người dùng, không tự chọn đáp án. Chỉ code phần không phụ thuộc câu hỏi đó.
 6. Trước khi viết code, trả lời ngắn: danh sách AC, V, BR, MSG, AT sẽ làm; phần bỏ qua (hoãn / câu hỏi mở); API dự kiến. Chờ người dùng đồng ý nếu phạm vi lớn hoặc có điểm chưa rõ.
 
+## Đặt tên
+- Thư mục, file, route / URL, package, class, hàm, biến, bảng, cột: **tiếng Anh**, dùng bảng thuật ngữ ở `docs/conventions/naming.md` (vd `(public)/delete-account`, không `xoa-tai-khoan`). Tiếng Việt chỉ cho chữ hiển thị, comment, tài liệu.
+
 ## Bước 2 – Front-end
 
 ### Vai trò Senior Product Designer (UI/UX)

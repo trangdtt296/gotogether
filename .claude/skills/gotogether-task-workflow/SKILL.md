@@ -20,7 +20,7 @@ git checkout develop
 git pull
 git checkout -b feature/KAN-xx-mo-ta-ngan
 ```
-- Tên nhánh: `feature/KAN-xx-...` cho chức năng, `fix/KAN-xx-...` cho sửa lỗi, `chore/KAN-xx-...` cho việc cấu hình.
+- Tên nhánh viết tiếng Anh (vd `feature/KAN-53-checkin-radius`): `feature/KAN-xx-...` cho chức năng, `fix/KAN-xx-...` cho sửa lỗi, `chore/KAN-xx-...` cho việc cấu hình.
 - Chuyển ticket KAN-xx sang **In Progress** trên Jira.
 
 ### 2. Code và chạy thử trên máy

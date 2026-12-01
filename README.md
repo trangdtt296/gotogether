@@ -8,7 +8,7 @@ Monorepo gồm 3 phần dùng chung một backend:
 |---|---|---|
 | [`backend/`](backend/) | Spring Boot 4.1 · Java 25 · PostgreSQL 16 | API cho app, Web admin và trang công khai |
 | [`mobile/`](mobile/) | Flutter (iOS + Android) | App người dùng – màn hình `APP-xx` |
-| [`admin-web/`](admin-web/) | Next.js · TypeScript | Web admin `ADM-xx` + trang công khai `/xoa-tai-khoan` (ADM-24) |
+| [`admin-web/`](admin-web/) | Next.js · TypeScript | Web admin `ADM-xx` + trang công khai `/delete-account` (ADM-24) |
 | [`contracts/`](contracts/) | OpenAPI + JSON | Hợp đồng API và danh mục mã thông báo `MSG-xx-yy` |
 | [`docs/`](docs/) | Markdown | SRS từng màn hình, quyết định kiến trúc, quy ước |
 
