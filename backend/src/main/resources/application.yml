@@ -23,7 +23,7 @@ spring:
       max-request-size: 25MB
 
 server:
-  port: 8080
+  port: ${SERVER_PORT:8088}
   servlet:
     context-path: /api/v1
   shutdown: graceful

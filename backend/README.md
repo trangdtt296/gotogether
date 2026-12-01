@@ -7,8 +7,8 @@ Modular monolith (Spring Modulith). Quy ước: [`../docs/conventions/backend.md
 # Một lần: tạo database (xem README gốc mục 3.1)
 .\gradlew.bat bootRun --args='--spring.profiles.active=dev'      # macOS / Linux: ./gradlew ...
 ```
-- Health: http://localhost:8080/api/v1/public/health
-- Swagger: http://localhost:8080/api/v1/swagger-ui.html
+- Health: http://localhost:8088/api/v1/public/health
+- Swagger: http://localhost:8088/api/v1/swagger-ui.html
 - Email OTP ở dev được ghi ra log (tìm dòng `[MAIL dev]`).
 
 ## Lệnh thường dùng

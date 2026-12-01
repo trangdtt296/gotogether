@@ -12,7 +12,7 @@
 | Swagger / Actuator | Mở | Swagger tắt; Actuator chỉ `health` |
 | Mobile | flavor `dev` – "GoTogether Dev", `vn.gotogether.app.dev` | flavor `prod` – "GoTogether", `vn.gotogether.app` |
 | Web | `.env.development`, nhãn DEV trên thanh trên | `.env.production` |
-| API URL | `http://localhost:8080/api/v1` (máy ảo Android `http://10.0.2.2:8080/api/v1`) | `https://api.gotogether.vn/api/v1` (khi có server) |
+| API URL | `http://localhost:8088/api/v1` (máy ảo Android `http://10.0.2.2:8088/api/v1`) | `https://api.gotogether.vn/api/v1` (khi có server) |
 | Bí mật | Giá trị giả trong file mẫu | Không commit; biến môi trường / GitHub Secrets |
 
 ## File môi trường

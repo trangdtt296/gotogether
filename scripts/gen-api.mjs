@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const spec = join(root, "contracts/openapi/gotogether-api.yaml");
-const apiDocsUrl = process.env.API_DOCS_URL ?? "http://localhost:8080/api/v1/v3/api-docs.yaml";
+const apiDocsUrl = process.env.API_DOCS_URL ?? "http://localhost:8088/api/v1/v3/api-docs.yaml";
 
 if (process.argv.includes("--fetch")) {
   const res = await fetch(apiDocsUrl);

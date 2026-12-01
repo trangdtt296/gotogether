@@ -9,7 +9,7 @@ const schema = z.object({
 
 export const env = schema.parse({
   appEnv: process.env.NEXT_PUBLIC_APP_ENV ?? "dev",
-  apiBaseUrl: process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8080/api/v1",
+  apiBaseUrl: process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8088/api/v1",
   authBypass: process.env.NEXT_PUBLIC_AUTH_BYPASS === "true",
 });
 

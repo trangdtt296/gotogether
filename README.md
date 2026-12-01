@@ -52,8 +52,8 @@ CREATE DATABASE gotogether_dev OWNER gotogether ENCODING 'UTF8';
 cd backend
 .\gradlew.bat bootRun --args='--spring.profiles.active=dev'      # macOS: ./gradlew ...
 ```
-- Health: http://localhost:8080/api/v1/public/health
-- Swagger: http://localhost:8080/api/v1/swagger-ui.html
+- Health: http://localhost:8088/api/v1/public/health
+- Swagger: http://localhost:8088/api/v1/swagger-ui.html
 
 ### 3.3 Web admin
 ```powershell
@@ -75,7 +75,7 @@ Chạy:
 ```powershell
 flutter run --flavor dev -t lib/main_dev.dart --dart-define-from-file=env/dev.json
 ```
-Máy ảo Android gọi backend qua `http://10.0.2.2:8080` (đã cấu hình trong `env/dev.json`). Chi tiết: [`mobile/README.md`](mobile/README.md).
+Máy ảo Android gọi backend qua `http://10.0.2.2:8088` (đã cấu hình trong `env/dev.json`). Chi tiết: [`mobile/README.md`](mobile/README.md).
 
 ## 4. Sinh code từ `contracts/`
 ```powershell

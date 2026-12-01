@@ -19,7 +19,7 @@ dart run flutter_flavorizr        # tạo 2 flavor dev / prod cho Android + iOS
 |---|---|
 | Máy ảo Android | `flutter run --flavor dev -t lib/main_dev.dart --dart-define-from-file=env/dev.json` |
 | iOS Simulator (Mac) | `flutter run --flavor dev -t lib/main_dev.dart --dart-define-from-file=env/dev.ios.json` |
-| Điện thoại thật | sửa `API_BASE_URL` thành IP máy tính trong mạng LAN, ví dụ `http://192.168.1.10:8080/api/v1` |
+| Điện thoại thật | sửa `API_BASE_URL` thành IP máy tính trong mạng LAN, ví dụ `http://192.168.1.10:8088/api/v1` |
 
 Màn APP-01 hiện "Backend UP · dev" khi kết nối được backend.
 
