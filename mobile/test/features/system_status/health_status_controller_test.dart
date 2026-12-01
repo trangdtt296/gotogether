@@ -12,23 +12,22 @@ class _MockSystemStatusApi extends Mock implements SystemStatusApi;
 
 void main() {
   late _MockSystemStatusApi api;
-  late ProviderContainer container;
 
-  setUp(() {
-    api = _MockSystemStatusApi();
-    // listen: giữ provider autoDispose sống trong lúc test
-    container = ProviderContainer.test(
-      retry: noProviderRetry,
-      overrides: [systemStatusApiProvider.overrideWithValue(api)],
-    )..listen(healthStatusProvider, (_, _) {});
-  });
+  setUp(() => api = _MockSystemStatusApi());
+
+  /// Tạo container SAU khi đã stub [api]: provider gọi API ngay khi được lắng nghe.
+  /// `listen` giữ provider autoDispose sống trong lúc test.
+  ProviderContainer createContainer() => ProviderContainer.test(
+    retry: noProviderRetry,
+    overrides: [systemStatusApiProvider.overrideWithValue(api)],
+  )..listen(healthStatusProvider, (_, _) {});
 
   test('Backend trả UP thì healthStatus là UP', () async {
     when(
       () => api.health(),
     ).thenAnswer((_) async => const HealthStatus(status: 'UP', env: 'dev', version: '0.1.0'));
 
-    final status = await container.read(healthStatusProvider.future);
+    final status = await createContainer().read(healthStatusProvider.future);
 
     expect(status.isUp, isTrue);
     expect(status.env, 'dev');
@@ -43,7 +42,7 @@ void main() {
     );
 
     await expectLater(
-      container.read(healthStatusProvider.future),
+      createContainer().read(healthStatusProvider.future),
       throwsA(isA<AppFailure>().having((f) => f.kind, 'kind', FailureKind.network)),
     );
     verify(() => api.health()).called(1);
