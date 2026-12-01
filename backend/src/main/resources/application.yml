@@ -44,6 +44,8 @@ app:
     from: ${MAIL_FROM:no-reply@gotogether.vn}
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000}
+  settings:
+    cache-ttl: PT30S # cache tham số hệ thống (KAN-17); ADM-22 lưu xong thì xóa cache ngay
 
 management:
   endpoint:

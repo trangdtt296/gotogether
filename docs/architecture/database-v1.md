@@ -103,7 +103,7 @@ Các quy tắc có tham số (giới hạn số lần, thời gian, đổi nhóm
 
 ## 6. Dữ liệu khởi tạo
 
-- **Mọi môi trường:** 40 tham số mặc định của ADM-22, tên đăng nhập dành riêng, 8 huy hiệu (APP-26; "Săn tem hiếm" tắt ở MVP).
+- **Mọi môi trường:** 41 tham số mặc định của ADM-22 (thêm `system.config.resume_minutes` ở KAN-17), tên đăng nhập dành riêng, 8 huy hiệu (APP-26; "Săn tem hiếm" tắt ở MVP).
 - **Chỉ dev (`context:dev`):** 3 thành phố, điều khoản v1, mẫu poster Cơ bản, Mùa 1 (30/11/2026 – 21/02/2027, 12 tuần),
   9 nhiệm vụ mẫu (3 / thành phố) xếp vào tuần 1.
 

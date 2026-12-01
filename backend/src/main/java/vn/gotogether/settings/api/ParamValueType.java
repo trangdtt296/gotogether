@@ -1,4 +1,4 @@
-package vn.gotogether.settings.domain;
+package vn.gotogether.settings.api;
 
 /** Kiểu giá trị tham số (cột {@code system_parameter.value_type}). */
 public enum ParamValueType {

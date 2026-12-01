@@ -11,7 +11,7 @@ import vn.gotogether.auth.api.SessionRevokeReason;
 import vn.gotogether.auth.domain.LoginMethod;
 import vn.gotogether.auth.domain.UserSession;
 import vn.gotogether.auth.repository.UserSessionRepository;
-import vn.gotogether.settings.api.ParamKeys;
+import vn.gotogether.settings.api.ParamKey;
 import vn.gotogether.settings.api.SystemParameterApi;
 import vn.gotogether.shared.error.BusinessException;
 import vn.gotogether.shared.error.MsgCode;
@@ -116,7 +116,7 @@ public class AppSessionService {
   }
 
   private Duration idleTimeout() {
-    return Duration.ofDays(params.getInt(ParamKeys.AUTH_SESSION_IDLE_DAYS));
+    return Duration.ofDays(params.getInt(ParamKey.AUTH_SESSION_IDLE_DAYS));
   }
 
   private BusinessException expired() {

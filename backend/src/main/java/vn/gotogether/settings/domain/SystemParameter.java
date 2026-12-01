@@ -7,6 +7,7 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
+import vn.gotogether.settings.api.ParamValueType;
 import lombok.Getter;
 import lombok.Setter;
 
