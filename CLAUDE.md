@@ -1,0 +1,64 @@
+# GoTogether – hướng dẫn cho Claude
+
+App khám phá thành phố theo nhóm: mỗi tuần mỗi thành phố có 3 nhiệm vụ (Dễ / Vừa / Khó). Nhóm check-in GPS, chụp ảnh kép, nhận tem vào hộ chiếu, lên bảng xếp hạng mùa (12 tuần).
+Trả lời người dùng bằng **tiếng Việt**. Người dùng dùng **Windows + PowerShell**, source ở `D:\Project\gotogether`.
+
+## Monorepo
+
+| Thư mục | Công nghệ | Ghi chú |
+|---|---|---|
+| `backend/` | Java 25, Spring Boot 4, Spring Modulith, Gradle (Kotlin DSL), PostgreSQL, Liquibase | Package `vn.gotogether.<module>`; `shared` là module mở |
+| `admin-web/` | Next.js (App Router), TypeScript, TanStack Query, react-hook-form + zod, CSS Modules | Web admin `ADM-xx` + trang công khai `ADM-24` |
+| `mobile/` | Flutter, Riverpod, go_router, dio | App người dùng `APP-xx`; 2 flavor `dev`, `prod` |
+| `contracts/` | `openapi/gotogether-api.yaml`, `messages/msg-catalog.json` (mã MSG) | Nguồn chung cho cả 3 phần |
+| `docs/srs/` | SRS từng màn hình `APP-xx.md`, `ADM-xx.md` + `GoTogether_00_Quy-tac-chung.md` | **Đọc trước khi code** |
+| `docs/` | `architecture/` (tổng quan, `database-v1.md`), `conventions/` (backend, mobile, web, git, environments), `adr/` | |
+
+Module backend: auth, users, cities, seasons, missions, groups, checkins, stamps, leaderboard, proposals, sponsors, notifications, moderation, settings, payments (payments = phát triển sau, QĐ-65).
+
+## Chạy ở máy dev
+
+| Phần | Lệnh | Kiểm tra |
+|---|---|---|
+| Database | PostgreSQL local, 1 database `gotogether_dev` (user `gotogether` / `gotogether_dev_pw`); test dùng chung | |
+| Backend | `cd backend; $env:SPRING_PROFILES_ACTIVE="dev"; .\gradlew.bat bootRun` | http://localhost:8088/api/v1/public/health → `UP` |
+| Web admin | `cd admin-web; npm install; npm run dev` | http://localhost:3000/login |
+| App | `cd mobile; flutter run --flavor dev -t lib/main_dev.dart --dart-define-from-file=env/dev.json` | Máy ảo Android gọi `10.0.2.2:8088` |
+| Sinh code | `node scripts/gen-messages.mjs` (MSG → Java/Dart/TS), `node scripts/gen-api.mjs` (OpenAPI → client) | |
+
+Cổng backend dev là **8088** (8080 trên máy người dùng bị chiếm), đổi tạm bằng `SERVER_PORT`. Context path `/api/v1`.
+
+## Kiểm tra trước khi push
+
+| Phần | Lệnh |
+|---|---|
+| backend | `.\gradlew.bat spotlessApply check` |
+| mobile | `dart format . ; flutter analyze ; flutter test` |
+| admin-web | `npm run lint ; npm run typecheck ; npm test ; npm run build` |
+
+## Quy tắc khi code
+
+- **Làm theo SRS, không tự thêm nghiệp vụ.** Quy trình chi tiết: skill `gotogether-code-from-srs`. Chỗ SRS chưa rõ thì hỏi, ghi lại để BA sửa SRS.
+- Ưu tiên khi mâu thuẫn: file màn hình > quy tắc chung; QĐ mới > QĐ cũ. Bỏ qua mục ghi "(đã bỏ)", "(đã thay thế)".
+- **Phát triển sau (QĐ-65):** không code Premium, nhiệm vụ bí mật, tem hiếm, bán vé, hoàn tiền. Bảng DB cho phần này đã chừa sẵn, chưa dùng.
+- Mọi kiểm tra nghiệp vụ làm ở backend; app / web kiểm tra chỉ để trải nghiệm tốt hơn.
+- Lỗi API trả `ProblemDetail` có trường `code` = mã MSG (vd `MSG-17-03`); app / web hiển thị theo `msg-catalog`.
+- Tham số (giới hạn, thời gian, bán kính, điểm) đọc từ bảng `system_parameter` (ADM-22), **không ghi cứng**.
+- Thời gian lưu UTC; tuần chơi 00:00:00 Thứ Hai – 23:59:59 Chủ nhật giờ Việt Nam (QĐ-50).
+- Truy vết bằng comment ngắn: `// APP-17 BR-01`, `// QĐ-52`. Test tự động cho mỗi mã AT, tên test bắt đầu bằng mã AT.
+- Thao tác quản trị nhạy cảm ghi `admin_audit_log` (ADM-25). Không ghi mật khẩu, OTP, mã voucher, token vào log.
+- UI app giống wireframe trong SRS; màu và font chỉ lấy từ design token (`mobile/lib/design_system/tokens`, `admin-web/src/styles/tokens.css`).
+
+## Database (Liquibase)
+
+- Lược đồ v1: `docs/architecture/database-v1.md`.
+- File mới: `backend/src/main/resources/db/changelog/<module>/yyyyMMddHHmm-mo-ta.sql` (formatted SQL), thêm vào `master.yaml`, bắt buộc `--rollback`.
+- **Không sửa changeset đã chạy**; muốn đổi thì thêm changeset mới. Dữ liệu mẫu dev: thư mục `dev-seed/`, `context:dev`.
+- Entity kế thừa `shared.persistence.BaseEntity`; `spring.jpa.hibernate.ddl-auto=validate`.
+
+## Git và Jira
+
+- Quy trình mỗi ticket: skill `gotogether-task-workflow` (nhánh `feature/KAN-xx-...` từ `develop` → PR vào `develop` → merge → Jira Done).
+- Commit: `feat(<module>): KAN-xx mô tả (mã SRS)`, xem `docs/conventions/git.md`.
+- Jira: https://gotogether-app.atlassian.net, project `KAN`. Comment Jira ngắn, chỉ ghi kết quả.
+- Không commit: `.env.*` thật, `mobile/env/prod.json`, `key.properties`, `*.jks`, thư mục build.
