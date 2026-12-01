@@ -1,6 +1,6 @@
 # ADM-23 – Tài khoản quản trị
 
-> Tài liệu đặc tả cho lập trình FE + BE, xuất từ SRS GoTogether (Baseline v1.2, xuất ngày 30/11/2026).
+> Tài liệu đặc tả cho lập trình FE + BE, xuất từ SRS GoTogether (Baseline v1.2, xuất ngày 01/12/2026).
 > **Đọc kèm file `GoTogether_00_Quy-tac-chung.md`** (bộ nhận diện, CSS wireframe, quy ước mã, yêu cầu phi chức năng, quyết định QĐ). Khi hai file mâu thuẫn: file màn hình này thắng cho phạm vi màn hình; quyết định QĐ mới hơn thắng quyết định cũ.
 
 - **Nền tảng:** Web admin
@@ -160,7 +160,10 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 - ADM-02 – Dashboard go/kill (file `ADM-02.md`)
 - ADM-19 – Mùa chơi (file `ADM-19.md`)
 - ADM-22 – Tham số hệ thống (file `ADM-22.md`)
+- ADM-25 – Nhật ký quản trị (file `ADM-25.md`)
+- ADM-26 – Điều khoản và chính sách (file `ADM-26.md`)
 - ADM-11 – Gói Premium (phát triển sau, QĐ-65) (file `ADM-11.md`)
+- ADM-24 – Yêu cầu xóa tài khoản và dữ liệu (file `ADM-24.md`)
 - ADM-03 – Kho nhiệm vụ (file `ADM-03.md`)
 - ADM-07 – Duyệt đề xuất (file `ADM-07.md`)
 - ADM-18 – Danh mục (file `ADM-18.md`)
