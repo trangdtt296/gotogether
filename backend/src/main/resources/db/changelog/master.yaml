@@ -1,9 +1,31 @@
 # Thứ tự chạy migration. Thêm file mới ở cuối nhóm tương ứng; không sửa changeset đã chạy.
+# Từ KAN-14 dùng định dạng Liquibase formatted SQL (.sql) để đọc và chạy thử trực tiếp bằng psql.
 databaseChangeLog:
   # --- Hạ tầng chung ---
   - include: { file: db/changelog/baseline/202612010900-create-shedlock.yaml }
   - include: { file: db/changelog/baseline/202612010905-create-admin-audit-log.yaml }
   # --- Module ---
   - include: { file: db/changelog/cities/202612010910-create-city.yaml }
+  # --- KAN-14: lược đồ dữ liệu v1 ---
+  - include: { file: db/changelog/settings/202612011100-create-settings.sql }
+  - include: { file: db/changelog/sponsors/202612011110-create-sponsor.sql }
+  - include: { file: db/changelog/auth/202612011120-create-admin-account.sql }
+  - include: { file: db/changelog/users/202612011130-create-users.sql }
+  - include: { file: db/changelog/auth/202612011140-create-user-auth.sql }
+  - include: { file: db/changelog/seasons/202612011150-create-season.sql }
+  - include: { file: db/changelog/missions/202612011200-create-mission.sql }
+  - include: { file: db/changelog/groups/202612011210-create-group.sql }
+  - include: { file: db/changelog/checkins/202612011220-create-checkin.sql }
+  - include: { file: db/changelog/stamps/202612011230-create-stamp.sql }
+  - include: { file: db/changelog/leaderboard/202612011240-create-leaderboard.sql }
+  - include: { file: db/changelog/proposals/202612011250-create-proposal.sql }
+  - include: { file: db/changelog/sponsors/202612011260-create-voucher.sql }
+  - include: { file: db/changelog/notifications/202612011270-create-notification.sql }
+  - include: { file: db/changelog/moderation/202612011280-create-moderation.sql }
+  # Chừa sẵn cho Premium / vé, chưa dùng ở MVP (QĐ-65)
+  - include: { file: db/changelog/payments/202612011290-create-payments-reserved.sql }
+  # --- Dữ liệu nền (mọi môi trường) ---
+  - include: { file: db/changelog/settings/202612011300-seed-reference-data.sql }
   # --- Dữ liệu mẫu (chỉ chạy ở context dev) ---
   - include: { file: db/changelog/dev-seed/202612011000-seed-cities.yaml }
+  - include: { file: db/changelog/dev-seed/202612011310-seed-dev-data.sql }
