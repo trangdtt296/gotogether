@@ -1,7 +1,7 @@
 "use client";
 
 import { StatusPill } from "@/components/ui";
-import { useHealth } from "../api";
+import { useHealth } from "@/features/system-status/api";
 
 /** Hiện trạng thái kết nối backend (dùng ở trang đăng nhập khi dev). */
 export function BackendStatus() {

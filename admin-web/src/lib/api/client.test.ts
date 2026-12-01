@@ -1,4 +1,4 @@
-import { http, HttpResponse } from "msw";
+import { http, HttpResponse } from "msw/http";
 import { ApiError, NetworkError } from "@/lib/http";
 import { apiUrl, server } from "@/test/msw/server";
 import { api, unwrap } from "./client";

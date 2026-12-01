@@ -6,6 +6,15 @@ import nextTs from "eslint-config-next/typescript";
 export default defineConfig([
   ...nextVitals,
   ...nextTs,
+  {
+    rules: {
+      // Import khác thư mục dùng alias "@/..." (= src/...), không dùng "../"
+      "no-restricted-imports": [
+        "error",
+        { patterns: [{ group: ["../*"], message: 'Dùng "@/..." thay cho "../" (vd "@/lib/http").' }] },
+      ],
+    },
+  },
   globalIgnores([
     ".next/**",
     "node_modules/**",

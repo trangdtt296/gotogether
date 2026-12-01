@@ -13,6 +13,8 @@ import type { components, paths } from "./schema";
 export const api = createClient<paths>({
   baseUrl: env.apiBaseUrl,
   credentials: "include",
+  // Gọi globalThis.fetch lúc chạy (không giữ bản fetch lúc tạo client) để MSW chặn được khi test
+  fetch: (request: Request) => globalThis.fetch(request),
   headers: { Accept: "application/json", "Accept-Language": "vi" },
 });
 

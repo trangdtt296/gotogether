@@ -50,6 +50,7 @@ export function useMission(id: number) {
 
 ## Quy tắc
 - Tên thư mục, file, route đặt bằng tiếng Anh ([naming.md](naming.md)): `(public)/delete-account`, không dùng `xoa-tai-khoan`.
+- Import khác thư mục dùng alias `@/` (= `src/`), vd `import { api } from "@/lib/api/client"`; không dùng `../` (ESLint báo lỗi). File cùng thư mục và CSS module vẫn dùng `./`.
 - Giao diện làm **giống mockup** trong `docs/srs/ADM-xx.md`; dùng biến CSS trong `tokens.css`.
 - `page.tsx` chỉ ghép component; logic gọi API nằm trong `features/<feature>/api.ts`.
 - Form: React Hook Form + Zod; mỗi rule ghi comment mã V-xx.
