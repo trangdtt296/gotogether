@@ -20,8 +20,62 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthResponse"
+  /auth/refresh:
+    post:
+      tags: [App – Phiên đăng nhập]
+      operationId: refreshSession
+      summary: Đổi refresh token lấy cặp token mới (APP-03 BR-09). Refresh token dùng 1 lần.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefreshTokenRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionTokensResponse"
+        "401":
+          description: Phiên hết hạn / đã hủy / token không đúng (code MSG-01-04)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /app/auth/logout:
+    post:
+      tags: [App – Phiên đăng nhập]
+      operationId: logout
+      summary: Đăng xuất thiết bị hiện tại (APP-42)
+      security:
+        - bearerAuth: []
+      responses:
+        "204":
+          description: Đã đăng xuất
+        "401":
+          description: Chưa đăng nhập hoặc phiên đã kết thúc (code MSG-01-04)
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
   schemas:
+    RefreshTokenRequest:
+      type: object
+      required: [refreshToken]
+      properties:
+        refreshToken: { type: string, maxLength: 200 }
+    SessionTokensResponse:
+      type: object
+      required: [accessToken, accessTokenExpiresAt, refreshToken, refreshTokenExpiresAt]
+      properties:
+        accessToken: { type: string }
+        accessTokenExpiresAt: { type: string, format: date-time }
+        refreshToken: { type: string }
+        refreshTokenExpiresAt: { type: string, format: date-time }
     HealthResponse:
       type: object
       required: [status, env, version, serverTime, gameTimeZone]
@@ -42,6 +96,11 @@ components:
         instance: { type: string }
         code: { type: string, example: MSG-17-03 }
         requestId: { type: string }
+        params:
+          type: object
+          description: Giá trị cho chỗ trống `{tên}` trong nội dung MSG, theo tham số đang áp dụng (QĐ-47).
+          additionalProperties: true
+          example: { "số phút": 15 }
         errors:
           type: array
           items:
