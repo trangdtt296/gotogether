@@ -1,6 +1,6 @@
 # APP-05 – Tạo hồ sơ
 
-> Tài liệu đặc tả cho lập trình FE + BE, xuất từ SRS GoTogether (Baseline v1.2, xuất ngày 30/11/2026).
+> Tài liệu đặc tả cho lập trình FE + BE, xuất từ SRS GoTogether (Baseline v1.2, xuất ngày 02/12/2026).
 > **Đọc kèm file `GoTogether_00_Quy-tac-chung.md`** (bộ nhận diện, CSS wireframe, quy ước mã, yêu cầu phi chức năng, quyết định QĐ). Khi hai file mâu thuẫn: file màn hình này thắng cho phạm vi màn hình; quyết định QĐ mới hơn thắng quyết định cũ.
 
 - **Nền tảng:** App người dùng (mobile)
@@ -39,7 +39,7 @@
 | Phân hệ | Bắt đầu và tài khoản |
 | Nền tảng | App iOS, Android (chỉ hướng dọc) |
 | Người dùng | Người dùng vừa đăng nhập lần đầu, hoặc đã đăng nhập nhưng hồ sơ chưa hoàn tất |
-| Màn hình trước | APP-52 Tạo tên đăng nhập và mật khẩu (vừa tạo tài khoản), APP-03 (đăng nhập Google / Apple, hoặc đăng nhập khi hồ sơ chưa hoàn tất), APP-01 (mở lại app khi hồ sơ chưa hoàn tất) |
+| Màn hình trước | APP-52 Tạo tên đăng nhập và mật khẩu (vừa tạo tài khoản), APP-03 (đăng nhập Google / Apple, hoặc đăng nhập khi hồ sơ chưa hoàn tất), APP-07 hoặc màn hình đích của link (mở lại app khi hồ sơ chưa hoàn tất, A9 của APP-07, QĐ-71) |
 | Màn hình tiếp theo | APP-06 Xin quyền truy cập (hoặc màn hình đích / APP-07 nếu đã đủ 3 quyền) |
 | Màn hình liên quan | APP-41 Chỉnh sửa hồ sơ (sửa sau), ADM-18 Danh mục thành phố, ADM-22 Tham số hệ thống (danh sách từ cấm trong tên) |
 | Thiết kế | Bản mô phỏng theo bộ nhận diện GoTogether để làm prototype; team design hoàn thiện sau |
@@ -58,7 +58,7 @@ APP-05 thu 4 thông tin bắt buộc để hồ sơ được tính là hoàn t�
 **Sự kiện kích hoạt**
 
 - APP-04 (kích hoạt tài khoản) chuyển sang APP-05 theo BR-06 của APP-04, hoặc APP-03 chuyển sang theo BR-08 của APP-03.
-- APP-01 chuyển sang APP-05 theo Bảng điều hướng.
+- APP-07 (hoặc màn hình đích của link) chuyển sang APP-05 khi kiểm tra phiên thấy hồ sơ chưa hoàn tất (A9 của APP-07, QĐ-71).
 
 **Kết quả sau khi hoàn thành**
 
@@ -92,7 +92,7 @@ APP-05 thu 4 thông tin bắt buộc để hồ sơ được tính là hoàn t�
 
 ### Luồng thay thế – A3. Thoát app giữa chừng
 
-1. Thông tin chưa bấm “Tiếp tục” không được lưu. Lần mở app sau, APP-01 lại đưa người dùng tới APP-05 với ô trống (trừ phần điền sẵn từ Google).
+1. Thông tin chưa bấm “Tiếp tục” không được lưu. Lần mở app sau, APP-07 lại đưa người dùng tới APP-05 (A9 của APP-07) với ô trống (trừ phần điền sẵn từ Google).
 
 ### Luồng ngoại lệ – E1. Thông tin chưa hợp lệ
 
@@ -277,9 +277,8 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 
 - APP-52 – Đăng ký – Bước 2: Tạo tên đăng nhập và mật khẩu (file `APP-52.md`)
 - APP-03 – Đăng nhập (file `APP-03.md`)
-- APP-01 – Màn hình chờ (file `APP-01.md`)
-- APP-06 – Xin quyền truy cập (file `APP-06.md`)
 - APP-07 – Trang chủ (Tuần này) (file `APP-07.md`)
+- APP-06 – Xin quyền truy cập (file `APP-06.md`)
 - APP-41 – Chỉnh sửa hồ sơ (file `APP-41.md`)
 - ADM-18 – Danh mục (file `ADM-18.md`)
 - ADM-22 – Tham số hệ thống (file `ADM-22.md`)

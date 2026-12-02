@@ -33,7 +33,7 @@ class AppConfigControllerTest {
     when(params.getString(ParamKey.APP_ANDROID_MIN_VERSION)).thenReturn("1.1.0");
     when(params.getString(ParamKey.APP_ANDROID_LATEST_VERSION)).thenReturn("1.3.0");
     when(params.getString(ParamKey.APP_ANDROID_STORE_URL)).thenReturn("");
-    when(params.getInt(ParamKey.SYSTEM_SPLASH_MIN_DISPLAY_MS)).thenReturn(1000);
+    when(params.getInt(ParamKey.SYSTEM_SPLASH_MIN_DISPLAY_MS)).thenReturn(1500);
     when(params.getInt(ParamKey.SYSTEM_SPLASH_MAX_WAIT_MS)).thenReturn(5000);
     when(params.getInt(ParamKey.SYSTEM_CONFIG_REFRESH_MINUTES)).thenReturn(30);
     when(params.getInt(ParamKey.SYSTEM_CONFIG_RESUME_MINUTES)).thenReturn(5);
@@ -52,7 +52,7 @@ class AppConfigControllerTest {
         .andExpect(jsonPath("$.version.minVersion").value("1.0.0"))
         .andExpect(jsonPath("$.version.latestVersion").value("1.2.0"))
         .andExpect(jsonPath("$.version.storeUrl").value("https://apps.apple.com/app/x"))
-        .andExpect(jsonPath("$.splash.minDisplayMs").value(1000))
+        .andExpect(jsonPath("$.splash.minDisplayMs").value(1500))
         .andExpect(jsonPath("$.configSchedule.refreshMinutes").value(30))
         .andExpect(jsonPath("$.configSchedule.resumeMinutes").value(5));
   }

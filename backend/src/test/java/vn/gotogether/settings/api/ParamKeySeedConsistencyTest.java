@@ -21,20 +21,33 @@ class ParamKeySeedConsistencyTest {
   private static final Path SEED_DIR = Path.of("src/main/resources/db/changelog/settings");
   private static final Pattern ROW =
       Pattern.compile("\\('([a-z0-9_.]+)',\\s*'([^']*)',\\s*'([A-Z]+)'");
+  private static final Pattern UPDATE_ROW =
+      Pattern.compile(
+          "UPDATE\\s+system_parameter\\s+SET\\s+param_value\\s*=\\s*'([^']*)'\\s+WHERE\\s+param_key\\s*=\\s*'([a-z0-9_.]+)'",
+          Pattern.CASE_INSENSITIVE);
 
   record Seed(String value, String type) {}
 
   private Map<String, Seed> seeds() throws IOException {
     Map<String, Seed> result = new HashMap<>();
     try (Stream<Path> files = Files.list(SEED_DIR)) {
-      for (Path f : files.filter(p -> p.toString().endsWith(".sql")).toList()) {
-        String sql = Files.readString(f);
-        if (!sql.contains("INSERT INTO system_parameter")) {
-          continue;
+      for (Path f : files.filter(p -> p.toString().endsWith(".sql")).sorted().toList()) {
+        String sql =
+            Files.readAllLines(f).stream()
+                .filter(l -> !l.stripLeading().startsWith("--"))
+                .collect(java.util.stream.Collectors.joining("\n"));
+        if (sql.contains("INSERT INTO system_parameter")) {
+          Matcher m = ROW.matcher(sql);
+          while (m.find()) {
+            result.put(m.group(1), new Seed(m.group(2), m.group(3)));
+          }
         }
-        Matcher m = ROW.matcher(sql);
-        while (m.find()) {
-          result.put(m.group(1), new Seed(m.group(2), m.group(3)));
+        Matcher u = UPDATE_ROW.matcher(sql);
+        while (u.find()) {
+          Seed existing = result.get(u.group(2));
+          if (existing != null) {
+            result.put(u.group(2), new Seed(u.group(1), existing.type()));
+          }
         }
       }
     }

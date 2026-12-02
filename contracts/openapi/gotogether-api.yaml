@@ -122,7 +122,7 @@ components:
           type: object
           required: [minDisplayMs, maxWaitMs]
           properties:
-            minDisplayMs: { type: integer, example: 1000 }
+            minDisplayMs: { type: integer, example: 1500 }
             maxWaitMs: { type: integer, example: 5000 }
         configSchedule:
           type: object

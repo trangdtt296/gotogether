@@ -81,7 +81,7 @@ public enum ParamKey {
 
   // --- Hệ thống (APP-01, APP-47, NFR-06)
   /** Thời gian hiển thị tối thiểu màn hình chờ APP-01 (ms). */
-  SYSTEM_SPLASH_MIN_DISPLAY_MS("system.splash.min_display_ms", ParamValueType.INT, "1000"),
+  SYSTEM_SPLASH_MIN_DISPLAY_MS("system.splash.min_display_ms", ParamValueType.INT, "1500"),
   /** Thời gian chờ tối đa lần gọi xác nhận phiên ở APP-01 (ms). */
   SYSTEM_SPLASH_MAX_WAIT_MS("system.splash.max_wait_ms", ParamValueType.INT, "5000"),
   /** Chu kỳ app gọi lại cấu hình khi đang mở (phút). */

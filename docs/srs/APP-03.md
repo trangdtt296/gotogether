@@ -1,6 +1,6 @@
 # APP-03 – Đăng nhập
 
-> Tài liệu đặc tả cho lập trình FE + BE, xuất từ SRS GoTogether (Baseline v1.2, xuất ngày 01/12/2026).
+> Tài liệu đặc tả cho lập trình FE + BE, xuất từ SRS GoTogether (Baseline v1.2, xuất ngày 02/12/2026).
 > **Đọc kèm file `GoTogether_00_Quy-tac-chung.md`** (bộ nhận diện, CSS wireframe, quy ước mã, yêu cầu phi chức năng, quyết định QĐ). Khi hai file mâu thuẫn: file màn hình này thắng cho phạm vi màn hình; quyết định QĐ mới hơn thắng quyết định cũ.
 
 - **Nền tảng:** App người dùng (mobile)
@@ -102,9 +102,9 @@ Tài khoản mới tạo bằng Google hoặc Apple phải tích đồng ý đi�
 
 1. Đã bỏ theo QĐ-42: email được xác thực trước khi tạo tài khoản nên không còn tài khoản “Chưa kích hoạt”.
 
-### Luồng thay thế – A5. Mở từ APP-01 do phiên đăng nhập hết hạn
+### Luồng thay thế – A5. Bị đẩy về do phiên đăng nhập hết hạn
 
-1. APP-03 hiện kèm MSG-01-04 ở đầu màn hình, tự ẩn sau 3 giây. Các bước còn lại giống luồng chính.
+1. APP-07 hoặc màn hình đích (qua `AuthInterceptor`) phát hiện phiên hết hạn và chuyển về APP-03 (E4 của APP-07, QĐ-71). APP-03 hiện kèm MSG-01-04 ở đầu màn hình, tự ẩn sau 3 giây. Các bước còn lại giống luồng chính.
 
 ### Luồng thay thế – A6. Vừa đặt mật khẩu mới
 
@@ -130,7 +130,7 @@ Tài khoản mới tạo bằng Google hoặc Apple phải tích đồng ý đi�
 
 ### Luồng thay thế – A10. Bảng đồng ý điều khoản
 
-1. Hiện khi: (1) tạo tài khoản mới bằng Google hoặc Apple; (2) người dùng đã đăng nhập nhưng điều khoản có phiên bản mới mà tài khoản chưa đồng ý (APP-01 kiểm tra khi xác nhận phiên, hoặc ngay sau đăng nhập ở APP-03).
+1. Hiện khi: (1) tạo tài khoản mới bằng Google hoặc Apple; (2) người dùng đã đăng nhập nhưng điều khoản có phiên bản mới mà tài khoản chưa đồng ý (APP-07 hoặc màn hình đích của link kiểm tra khi vào app theo BR-14 của APP-07, QĐ-71; hoặc ngay sau đăng nhập ở APP-03).
 2. Bảng trượt từ dưới lên (MSG-03-13) gồm tóm tắt thay đổi (trường hợp 2), 2 ô tích như BR-09 của APP-49 (chưa chọn sẵn) và nút “Đồng ý và tiếp tục” (chỉ bấm được khi đã tích đủ 2 ô).
 3. Bấm “Đồng ý và tiếp tục”: máy chủ lưu phiên bản điều khoản mới (BR-10), app đi tiếp theo BR-08.
 4. Trường hợp 2, người dùng bấm “Đăng xuất” trong bảng: app đăng xuất về APP-03. Người dùng không dùng tiếp app được khi chưa đồng ý phiên bản mới.
@@ -329,7 +329,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | MSG-03-13 | Xác nhận | Bảng trượt từ dưới lên | Trước khi bắt đầu | Bạn đọc và đồng ý các điều khoản dưới đây để dùng GoTogether. (Điều khoản đổi: “Điều khoản đã cập nhật ngày {ngày}. Tóm tắt thay đổi: {tóm tắt}.”) + 2 ô tích như APP-49. | Đồng ý và tiếp tục (+ Đăng xuất khi điều khoản đổi) |
 | MSG-03-14 | Thông báo | Toast ở đầu màn hình, tự ẩn sau 3 giây |  | Đã khôi phục tài khoản. Chào mừng bạn quay lại! |  |
 | MSG-01-04 | Thông báo | Toast ở đầu màn hình, tự ẩn sau 3 giây |  | Phiên đăng nhập đã hết hạn. Bạn đăng nhập lại nhé. |  |
-| MSG-01-05 | Lỗi | Popup (dùng chung cho APP-01, 03, 04, 48) | Tài khoản đã bị khóa | Tài khoản của bạn đã bị khóa do vi phạm quy định của GoTogether. Nếu bạn cho rằng đây là nhầm lẫn, liên hệ hotro@gotogether.vn hoặc fanpage GoTogether để được hỗ trợ. | Đã hiểu |
+| MSG-01-05 | Lỗi | Popup (mã của APP-01; dùng ở APP-03, 04, 48 và khi APP-07 / `AuthInterceptor` phát hiện tài khoản bị khóa, QĐ-71) | Tài khoản đã bị khóa | Tài khoản của bạn đã bị khóa do vi phạm quy định của GoTogether. Nếu bạn cho rằng đây là nhầm lẫn, liên hệ hotro@gotogether.vn hoặc fanpage GoTogether để được hỗ trợ. | Đã hiểu |
 
 ## 10. Tiêu chí nghiệm thu (Given / When / Then)
 
