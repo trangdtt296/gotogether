@@ -9,6 +9,7 @@ import 'package:gotogether/core/storage/local_prefs_storage.dart';
 import 'package:gotogether/core/storage/token_storage.dart';
 import 'package:gotogether/design_system/tokens/gt_tokens.g.dart';
 import 'package:gotogether/design_system/widgets/gt_loading_dots.dart';
+import 'package:gotogether/features/onboarding/domain/onboarding_page.dart';
 import 'package:gotogether/features/onboarding/presentation/controllers/app01_splash_controller.dart';
 import 'package:gotogether/features/system_status/data/system_status_api.dart';
 import 'package:gotogether/features/system_status/domain/app_config.dart';
@@ -142,7 +143,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 60));
     await tester.pumpAndSettle();
 
-    expect(find.text('APP-02 Giới thiệu cách chơi – đang phát triển'), findsOneWidget);
+    expect(find.text(onboardingPages.first.title), findsOneWidget);
     verify(() => systemApi.appConfig(any())).called(1);
   });
 
