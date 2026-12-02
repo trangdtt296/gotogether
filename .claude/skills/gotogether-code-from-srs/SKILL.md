@@ -14,6 +14,17 @@ Bộ tài liệu đầu vào được xuất từ SRS GoTogether (nút “Tải 
 2. Mục “Màn hình liên quan” cần dữ liệu / điều hướng của màn hình khác: mở thêm file `.md` của màn hình đó trong `docs/srs/`.
 3. Stack đã chốt (xem `CLAUDE.md`): Flutter + Riverpod (app), Next.js (web admin), Spring Boot + PostgreSQL (backend). Lược đồ dữ liệu ở `docs/architecture/database-v1.md`, quy ước ở `docs/conventions/`. Dùng đúng cấu trúc thư mục, quy ước đặt tên đang có trong repo.
 
+## Chiến lược ưu tiên MVP (API + Mobile App trước, Web Admin sau)
+- **Thứ tự ưu tiên:** Code Backend API (`/public`, `/auth`, `/app`) và Mobile App (`APP-xx`) trước; Web Admin (`ADM-xx`) làm sau (ngoại lệ: trang công khai `/delete-account` `ADM-24` cần có trước khi phát hành store).
+- **Giữ tương thích sẵn cho Web Admin sau này:**
+  - Khi code DB/entity/service cho App, giữ đúng lược đồ trong `docs/architecture/database-v1.md` và đọc tham số vận hành qua `SystemParameterApi` + `ParamKey` (ADM-22), không ghi cứng để về sau làm `ADM-xx` không phải sửa lại bảng hay logic.
+  - Cập nhật đồng bộ `contracts/openapi/gotogether-api.yaml` và `contracts/messages/msg-catalog.json` khi thêm API/MSG mới, để `admin-web` sau này chỉ cần chạy `node scripts/gen-api.mjs` và `node scripts/gen-messages.mjs`.
+- **Test E2E các luồng App có điểm chạm từ Admin** (duyệt đề xuất `ADM-06/07`, xử lý báo cáo / khóa tài khoản `ADM-15/16`, nhà tài trợ / voucher `ADM-08..10`, bật bảo trì / phiên bản `ADM-22`, xuất bản điều khoản `ADM-26`): khi chưa có UI Web Admin, dùng hoặc bổ sung dữ liệu mẫu trong `backend/src/main/resources/db/changelog/dev-seed/` (`context:dev`), hoặc gọi trực tiếp API / Swagger UI.
+- **Lộ trình triển khai gợi ý:**
+  1. **Nền tảng App + Auth (Epic 1):** `APP-01` → `APP-02` → `APP-03/04/48..52` → `APP-05/06/40/41` → `APP-07/08`.
+  2. **Lõi game:** Nhiệm vụ (`APP-09`) → Nhóm (`APP-11..16`) → Check-in & Ảnh kép (`APP-17..21`) → Tem & Hộ chiếu (`APP-22..26`) → Xếp hạng (`APP-27/28`).
+  3. **Cộng đồng & Web Admin:** Đề xuất / Voucher / Thông báo / Cài đặt → Web Admin (`ADM-01` → `ADM-26` và trang `/delete-account` `ADM-24`).
+
 ## Bước 1 – Đọc và chốt phạm vi
 1. Đọc file quy tắc chung trước, rồi file màn hình.
 2. Ưu tiên khi mâu thuẫn: file màn hình > quy tắc chung; QĐ mới hơn > QĐ cũ; mục ghi “(đã bỏ)”, “(đã thay thế)”, “(đã chuyển)”, “(đã gộp)” không làm.
