@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:gotogether/app/router/routes.dart';
 import 'package:gotogether/features/home/presentation/screens/app07_home_screen.dart';
+import 'package:gotogether/features/onboarding/domain/onboarding_page.dart';
 import 'package:gotogether/features/onboarding/presentation/controllers/app01_splash_controller.dart';
 import 'package:gotogether/features/onboarding/presentation/screens/app01_splash_screen.dart';
 import 'package:gotogether/features/onboarding/presentation/screens/app02_onboarding_screen.dart';
@@ -37,8 +38,14 @@ GoRouter appRouter(Ref ref) {
         routes: [
           GoRoute(
             path: Routes.app02Onboarding,
-            pageBuilder: (context, state) =>
-                _fadePage(context, state, const App02OnboardingScreen()),
+            // APP-02 cách mở 2 (từ APP-42): context.push('${Routes.app02Onboarding}?source=settings').
+            pageBuilder: (context, state) => _fadePage(
+              context,
+              state,
+              App02OnboardingScreen(
+                source: OnboardingSource.parse(state.uri.queryParameters['source']),
+              ),
+            ),
           ),
           GoRoute(
             path: Routes.app03Login,

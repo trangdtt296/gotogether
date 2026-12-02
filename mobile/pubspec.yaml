@@ -48,6 +48,8 @@ flutter:
   assets:
     - assets/design/icons/
     - assets/design/logos/
+    # APP-02: 3 ảnh minh họa giới thiệu cách chơi (BR-05, đóng gói trong app)
+    - assets/onboarding/
     - assets/fonts/OFL-Nunito.txt
     - assets/fonts/OFL-BeVietnamPro.txt
   # Font nhúng sẵn (không tải lúc chạy) để app hiển thị đúng khi offline – APP-01 chạy không cần mạng
