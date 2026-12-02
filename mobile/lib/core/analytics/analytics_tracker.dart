@@ -3,7 +3,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'analytics_tracker.g.dart';
 
-/// Ghi nhận sự kiện đo lường theo SRS (vd app_open, splash_route, splash_error).
+/// Ghi nhận sự kiện đo lường theo SRS (vd app_open, launch_route).
 ///
 /// Tạm ghi log ở chế độ dev; khi làm KAN-20 ([SETUP-12]) sẽ nối SDK thật tại đây.
 abstract interface class AnalyticsTracker {

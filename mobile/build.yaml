@@ -1,0 +1,8 @@
+# Cấu hình sinh code (dart run build_runner build -d)
+targets:
+  $default:
+    builders:
+      json_serializable:
+        options:
+          # Model lồng nhau (vd LoginRequest.device) phải gọi toJson của model con
+          explicit_to_json: true

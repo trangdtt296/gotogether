@@ -1,4 +1,6 @@
-# APP-01 – Màn hình chờ
+# APP-01 – Màn hình chờ (đã bỏ)
+
+> **ĐÃ BỎ theo QĐ-72 (02/12/2026).** Không code màn hình này. Khi mở app chỉ còn màn khởi động của hệ thống (nền kem, logo, tên app, khẩu hiệu); app đọc dữ liệu trên máy (Bảng điều hướng 4 dòng của QĐ-71 vẫn áp dụng) rồi mở thẳng màn hình đầu tiên, không chờ thêm. Tham số system.splash.* (ADM-22) đã bỏ. Nội dung bên dưới chỉ giữ để truy vết.
 
 > Tài liệu đặc tả cho lập trình FE + BE, xuất từ SRS GoTogether (Baseline v1.2, xuất ngày 02/12/2026).
 > **Đọc kèm file `GoTogether_00_Quy-tac-chung.md`** (bộ nhận diện, CSS wireframe, quy ước mã, yêu cầu phi chức năng, quyết định QĐ). Khi hai file mâu thuẫn: file màn hình này thắng cho phạm vi màn hình; quyết định QĐ mới hơn thắng quyết định cũ.

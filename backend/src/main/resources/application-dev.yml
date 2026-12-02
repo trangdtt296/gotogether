@@ -15,6 +15,9 @@ app:
     secret: ${JWT_SECRET:dev-only-secret-change-me-at-least-32-bytes}
   mail:
     mode: log # email OTP chỉ ghi ra log
+  auth:
+    # Bản giả Google / Apple / xác thực ứng dụng (KAN-24): token dạng dev:<sub>:<email>, mã "valid" / "invalid"
+    dev-stubs: true
 
 springdoc:
   swagger-ui:

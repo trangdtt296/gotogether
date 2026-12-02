@@ -1,11 +1,12 @@
 import 'package:go_router/go_router.dart';
+import 'package:gotogether/app/launch/app_launch.dart';
 import 'package:gotogether/app/router/routes.dart';
+import 'package:gotogether/features/auth/presentation/screens/app03_login_screen.dart';
+import 'package:gotogether/features/auth/presentation/screens/app48_forgot_password_screen.dart';
+import 'package:gotogether/features/auth/presentation/screens/app49_register_screen.dart';
 import 'package:gotogether/features/home/presentation/screens/app07_home_screen.dart';
 import 'package:gotogether/features/onboarding/domain/onboarding_page.dart';
-import 'package:gotogether/features/onboarding/presentation/controllers/app01_splash_controller.dart';
-import 'package:gotogether/features/onboarding/presentation/screens/app01_splash_screen.dart';
 import 'package:gotogether/features/onboarding/presentation/screens/app02_onboarding_screen.dart';
-import 'package:gotogether/features/onboarding/presentation/screens/app03_login_screen.dart';
 import 'package:gotogether/features/onboarding/presentation/screens/app05_profile_setup_screen.dart';
 import 'package:gotogether/features/system_status/presentation/widgets/system_overlay_host.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,7 +14,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'app_router.g.dart';
 
-/// Hiệu ứng mờ dần 200 ms khi rời APP-01 (APP-01 bước 6); tắt nếu bật giảm chuyển động (NFR-03).
+/// Hiệu ứng mờ dần 200 ms khi chuyển màn chính; tắt nếu bật giảm chuyển động (NFR-03).
 CustomTransitionPage<void> _fadePage(BuildContext context, GoRouterState state, Widget child) {
   final reduceMotion = MediaQuery.disableAnimationsOf(context);
   return CustomTransitionPage<void>(
@@ -27,11 +28,13 @@ CustomTransitionPage<void> _fadePage(BuildContext context, GoRouterState state, 
 
 @Riverpod(keepAlive: true)
 GoRouter appRouter(Ref ref) {
+  // QĐ-72: không còn APP-01; mở thẳng màn hình đã chọn trong lúc màn khởi động hệ thống còn hiện
+  final launchPath = ref.read(launchPathProvider);
   return GoRouter(
-    initialLocation: Routes.app01Splash,
+    initialLocation: launchPath,
+    // Đường dẫn gốc (vd link chỉ có tên miền) về màn hình mở app
+    redirect: (context, state) => state.uri.path == '/' ? launchPath : null,
     routes: [
-      // APP-01 BR-12: nằm ngoài ShellRoute nên không bao giờ hiện banner/hộp thoại APP-47.
-      GoRoute(path: Routes.app01Splash, builder: (context, state) => const App01SplashScreen()),
       ShellRoute(
         builder: (context, state, child) =>
             SystemOverlayHost(currentPath: state.uri.path, child: child),
@@ -49,11 +52,17 @@ GoRouter appRouter(Ref ref) {
           ),
           GoRoute(
             path: Routes.app03Login,
-            pageBuilder: (context, state) => _fadePage(
-              context,
-              state,
-              App03LoginScreen(initialNotice: state.extra as SplashNavNotice?),
-            ),
+            pageBuilder: (context, state) =>
+                _fadePage(context, state, App03LoginScreen(args: App03LoginArgs.from(state.extra))),
+          ),
+          GoRoute(
+            path: Routes.app48ForgotPassword,
+            builder: (context, state) =>
+                App48ForgotPasswordScreen(prefillEmail: state.extra as String?),
+          ),
+          GoRoute(
+            path: Routes.app49Register,
+            builder: (context, state) => const App49RegisterScreen(),
           ),
           GoRoute(
             path: Routes.app05ProfileSetup,

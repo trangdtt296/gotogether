@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:gotogether/app/router/routes.dart';
 import 'package:gotogether/core/messages/msg_catalog.g.dart';
 import 'package:gotogether/core/version/app_version.dart';
 import 'package:gotogether/design_system/theme/gt_theme.dart';
@@ -13,7 +12,7 @@ import 'package:gotogether/design_system/widgets/gt_network_banner.dart';
 import 'package:gotogether/features/system_status/presentation/controllers/system_overlay_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Hiển thị banner hoặc hộp thoại APP-47 đè lên các màn hình sau khi rời APP-01 (APP-01 BR-12).
+/// Hiển thị banner hoặc hộp thoại APP-47 đè lên các màn hình của app.
 class SystemOverlayHost extends ConsumerWidget {
   const SystemOverlayHost({super.key, required this.currentPath, required this.child});
 
@@ -22,9 +21,6 @@ class SystemOverlayHost extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // APP-01 BR-12, APP-47 BR-09: không bao giờ hiện banner/hộp thoại APP-47 trên APP-01.
-    if (currentPath == Routes.app01Splash) return child;
-
     final state = ref.watch(systemOverlayControllerProvider);
     final controller = ref.read(systemOverlayControllerProvider.notifier);
     final version = ref.watch(appVersionProvider);

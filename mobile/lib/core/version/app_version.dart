@@ -4,7 +4,7 @@ part 'app_version.g.dart';
 
 final _semverPattern = RegExp(r'^\d+\.\d+\.\d+$');
 
-/// So sánh hai chuỗi phiên bản dạng `chính.phụ.vá` (APP-01 BR-04, APP-47 BR-07, V-02).
+/// So sánh hai chuỗi phiên bản dạng `chính.phụ.vá` (APP-47 BR-07, V-02).
 ///
 /// Trả về:
 /// - `< 0` nếu [current] nhỏ hơn [target]

@@ -85,37 +85,63 @@ class OnboardingIllustrationFallback extends StatelessWidget {
 }
 
 /// Chỉ báo trang (STT 5): 3 chấm, chấm đang chọn dài 28px màu action. Chỉ hiển thị, không bấm.
+///
+/// Có [controller] thì chấm chạy theo vị trí trang ngay khi đang vuốt (không đợi trang dừng):
+/// độ dài và màu nội suy theo khoảng cách tới từng trang.
 class OnboardingPageIndicator extends StatelessWidget {
-  const OnboardingPageIndicator({super.key, required this.current, required this.count});
+  const OnboardingPageIndicator({
+    super.key,
+    required this.current,
+    required this.count,
+    this.controller,
+  });
 
+  /// Trang đã dừng hẳn, dùng cho trình đọc màn hình và khi chưa có [controller].
   final int current;
   final int count;
+  final PageController? controller;
+
+  static const double _dot = 8;
+  static const double _active = 28;
 
   @override
   Widget build(BuildContext context) {
-    final c = context.gt;
-    final duration = context.gtReduceMotion ? Duration.zero : GtDurations.base;
+    final pc = controller;
     return Semantics(
       label: 'Trang ${current + 1} trên $count',
       excludeSemantics: true,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          for (var i = 0; i < count; i++) ...[
-            if (i > 0) const SizedBox(width: GtSpace.s2),
-            AnimatedContainer(
-              duration: duration,
-              curve: GtEasing.standard,
-              width: i == current ? 28 : 8,
-              height: 8,
-              decoration: BoxDecoration(
-                color: i == current ? c.action : c.borderStrong,
-                borderRadius: BorderRadius.circular(GtRadius.pill),
-              ),
+      child: pc == null
+          ? _dots(context, current.toDouble())
+          : AnimatedBuilder(
+              animation: pc,
+              builder: (context, _) {
+                final ready = pc.hasClients && pc.position.hasContentDimensions;
+                return _dots(context, ready ? (pc.page ?? current.toDouble()) : current.toDouble());
+              },
             ),
-          ],
-        ],
-      ),
     );
   }
+
+  Widget _dots(BuildContext context, double position) {
+    final c = context.gt;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        for (var i = 0; i < count; i++) ...[
+          if (i > 0) const SizedBox(width: GtSpace.s2),
+          _dotAt(c, (1 - (position - i).abs()).clamp(0.0, 1.0)),
+        ],
+      ],
+    );
+  }
+
+  /// [t] = 1 khi đang ở đúng trang của chấm, 0 khi cách từ 1 trang trở lên.
+  Widget _dotAt(GtColors c, double t) => Container(
+    width: _dot + (_active - _dot) * t,
+    height: _dot,
+    decoration: BoxDecoration(
+      color: Color.lerp(c.borderStrong, c.action, t),
+      borderRadius: BorderRadius.circular(GtRadius.pill),
+    ),
+  );
 }

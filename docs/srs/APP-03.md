@@ -39,7 +39,7 @@
 | Phân hệ | Bắt đầu và tài khoản |
 | Nền tảng | App iOS, Android (chỉ hướng dọc) |
 | Người dùng | Người dùng chưa đăng nhập, có phiên đăng nhập đã hết hạn, hoặc vừa đăng xuất |
-| Màn hình trước | APP-01 Màn hình chờ, APP-02 Giới thiệu cách chơi, APP-42 Cài đặt (sau khi đăng xuất), APP-50 Đặt mật khẩu mới (sau khi lưu thành công), APP-49 và APP-48 (bấm “Đăng nhập” / “Quay lại đăng nhập”) |
+| Màn hình trước | Mở app (màn khởi động hệ thống, QĐ-72; APP-01 đã bỏ), APP-02 Giới thiệu cách chơi, APP-42 Cài đặt (sau khi đăng xuất), APP-50 Đặt mật khẩu mới (sau khi lưu thành công), APP-49 và APP-48 (bấm “Đăng nhập” / “Quay lại đăng nhập”) |
 | Màn hình tiếp theo | APP-05 Tạo hồ sơ, màn hình đích của link đang chờ hoặc APP-07 Trang chủ (đăng nhập thành công); APP-48 Quên mật khẩu; APP-49 Đăng ký tài khoản |
 | Màn hình liên quan | APP-42 Cài đặt (xóa tài khoản, tạo mật khẩu), ADM-16 Người dùng (khóa tài khoản), ADM-22 Tham số hệ thống (số lần sai mật khẩu, thời gian khóa tạm, ngưỡng theo IP), ADM-24 Trang web yêu cầu xóa tài khoản |
 | Thiết kế | Bản mô phỏng theo bộ nhận diện GoTogether để làm prototype; team design hoàn thiện sau |
@@ -143,7 +143,7 @@ Tài khoản mới tạo bằng Google hoặc Apple phải tích đồng ý đi�
 ### Luồng ngoại lệ – E2. Sai thông tin đăng nhập
 
 1. Tên đăng nhập / email không tồn tại, hoặc mật khẩu sai: hiện MSG-03-03 dưới ô mật khẩu, xóa trống ô mật khẩu, giữ nguyên ô thứ nhất. Dùng chung một thông báo cho cả 2 trường hợp (BR-04).
-2. Từ lần sai thứ 3 liên tiếp của một tài khoản có thật, thông báo đổi thành MSG-03-05 kèm số lần thử còn lại. Định danh không tồn tại luôn nhận MSG-03-03, không hiện số lần thử còn lại (BR-04).
+2. Từ lần sai thứ {ngưỡng cảnh báo} liên tiếp (tham số ADM-22, mặc định 3) của một tài khoản có thật, thông báo đổi thành MSG-03-05 kèm số lần thử còn lại. Định danh không tồn tại luôn nhận MSG-03-03, không hiện số lần thử còn lại (BR-04).
 
 ### Luồng ngoại lệ – E3. Tạm khóa do sai mật khẩu quá số lần cho phép
 
@@ -361,7 +361,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 
 | Tên sự kiện | Khi nào ghi nhận | Thông tin kèm theo |
 | --- | --- | --- |
-| login_view | Mở APP-03 | Nguồn mở (splash, onboarding, logout, reset_password), có link đang chờ hay không |
+| login_view | Mở APP-03 | Nguồn mở (launch, onboarding, logout, reset_password; launch = mở app, QĐ-72), có link đang chờ hay không |
 | login_submit | Kết quả bấm “Đăng nhập” | Kết quả (thành công / sai thông tin / khóa tạm / chờ xóa / bị khóa / thiết bị không đạt / lỗi mạng), nhập bằng tên đăng nhập hay email |
 | login_lock | Tài khoản bị khóa tạm do sai 5 lần |  |
 | login_google | Kết quả đăng nhập Google | Kết quả (thành công / hủy / lỗi), tài khoản mới hay cũ |
@@ -379,7 +379,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 
 ## 15. Màn hình liên quan
 
-- APP-01 – Màn hình chờ (file `APP-01.md`)
+- APP-01 – Màn hình chờ (file `APP-01.md`) – (đã bỏ, QĐ-72)
 - APP-02 – Giới thiệu cách chơi (file `APP-02.md`)
 - APP-42 – Cài đặt (file `APP-42.md`)
 - APP-50 – Đặt mật khẩu mới (file `APP-50.md`)

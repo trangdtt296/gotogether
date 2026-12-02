@@ -18,6 +18,8 @@ public enum ParamKey {
   // --- Xác thực (APP-03, APP-04, APP-48 tới APP-52, ADM-01)
   /** Số lần sai mật khẩu tối đa trước khi khóa tạm (app và admin). */
   AUTH_PASSWORD_MAX_FAILURES("auth.password.max_failures", ParamValueType.INT, "5"),
+  /** Từ lần sai mật khẩu thứ mấy thì báo số lần thử còn lại (MSG-03-05, APP-03 E2). */
+  AUTH_PASSWORD_WARN_FROM("auth.password.warn_from", ParamValueType.INT, "3"),
   /** Thời gian khóa tạm sau khi sai mật khẩu quá số lần (phút). */
   AUTH_PASSWORD_LOCK_MINUTES("auth.password.lock_minutes", ParamValueType.INT, "15"),
   /** Số lần đăng nhập thất bại tối đa mỗi IP trong cửa sổ. */
@@ -79,11 +81,7 @@ public enum ParamKey {
   /** Số tem tối thiểu trong mùa để mở poster. */
   COMMUNITY_POSTER_MIN_STAMPS("community.poster_min_stamps", ParamValueType.INT, "2"),
 
-  // --- Hệ thống (APP-01, APP-47, NFR-06)
-  /** Thời gian hiển thị tối thiểu màn hình chờ APP-01 (ms). */
-  SYSTEM_SPLASH_MIN_DISPLAY_MS("system.splash.min_display_ms", ParamValueType.INT, "1500"),
-  /** Thời gian chờ tối đa lần gọi xác nhận phiên ở APP-01 (ms). */
-  SYSTEM_SPLASH_MAX_WAIT_MS("system.splash.max_wait_ms", ParamValueType.INT, "5000"),
+  // --- Hệ thống (APP-47, NFR-06). QĐ-72: bỏ APP-01 nên không còn tham số màn hình chờ.
   /** Chu kỳ app gọi lại cấu hình khi đang mở (phút). */
   SYSTEM_CONFIG_REFRESH_MINUTES("system.config.refresh_minutes", ParamValueType.INT, "30"),
   /** Thời hạn lưu tọa độ check-in, nhật ký đăng nhập, nhật ký gửi OTP (ngày). */

@@ -39,9 +39,9 @@
 | Phân hệ | Trang chủ và nhiệm vụ |
 | Nền tảng | App iOS, Android (chỉ hướng dọc); lỗi mạng và máy chủ lỗi là banner ở đầu màn hình (không khóa app); bảo trì và cập nhật là hộp thoại đè lên màn hình đang mở |
 | Người dùng | Mọi người dùng, kể cả chưa đăng nhập |
-| Màn hình trước | Bất kỳ màn hình nào đang mở, trừ APP-01 Màn hình chờ |
+| Màn hình trước | Bất kỳ màn hình nào đang mở, trừ màn khởi động của hệ thống lúc mở app (QĐ-72) |
 | Màn hình tiếp theo | Trở lại màn hình đang mở, hoặc cửa hàng ứng dụng khi bắt buộc cập nhật |
-| Màn hình liên quan | APP-01 Màn hình chờ, APP-07 Trang chủ, ADM-22 Cấu hình hệ thống |
+| Màn hình liên quan | APP-01 Màn hình chờ (đã bỏ, QĐ-72), APP-07 Trang chủ, ADM-22 Cấu hình hệ thống |
 | Thiết kế | Bản mô phỏng theo bộ nhận diện GoTogether để làm prototype; team design hoàn thiện sau |
 
 ## 2. Mô tả nghiệp vụ
@@ -113,7 +113,7 @@ APP-47 gom 4 trạng thái hệ thống mà màn hình nào cũng có thể gặ
 | BR-06 | Một số phiên bản chỉ gợi ý tối đa 1 lần trong 7 ngày. App lưu trên máy số phiên bản đã gợi ý và thời điểm gợi ý. Có số phiên bản mới hơn thì đếm lại từ đầu. |
 | BR-07 | So sánh phiên bản theo từng phần số: chính.phụ.vá, so sánh từng phần như số nguyên (1.2.0 nhỏ hơn 1.10.0). iOS và Android có cấu hình phiên bản riêng; app chỉ so với cấu hình của nền tảng mình đang chạy. |
 | BR-08 | Lịch gọi cấu hình: khi khởi động (chạy nền, sau khi rời APP-01), khi app quay lại màn hình trước mặt sau hơn 5 phút, và định kỳ 30 phút khi app đang mở. Ba mốc này admin chỉnh được ở ADM-22. |
-| BR-09 | Banner và hộp thoại của APP-47 không bao giờ hiện trên APP-01 Màn hình chờ (BR-12 của APP-01); sớm nhất là sau khi app đã sang màn hình tiếp theo. Ngoài APP-01, hộp thoại bảo trì / cập nhật nằm trên mọi thành phần khác của app; banner lỗi mạng nằm ở đầu màn hình, trên nội dung nhưng không che thanh điều hướng dưới. Trình đọc màn hình đọc banner, hộp thoại ngay khi hiện. |
+| BR-09 | Banner và hộp thoại của APP-47 không bao giờ hiện trên màn khởi động của hệ thống (QĐ-72, APP-01 đã bỏ); sớm nhất là sau khi màn hình đầu tiên đã hiện. Ngoài màn khởi động, hộp thoại bảo trì / cập nhật nằm trên mọi thành phần khác của app; banner lỗi mạng nằm ở đầu màn hình, trên nội dung nhưng không che thanh điều hướng dưới. Trình đọc màn hình đọc banner, hộp thoại ngay khi hiện. |
 | BR-10 | Khi hộp thoại bảo trì hoặc bắt buộc cập nhật đang hiện, app dừng mọi lệnh gọi máy chủ khác. Đồng hồ đếm ngược của lượt làm nhiệm vụ (APP-18, APP-19) không dừng vì tính theo giờ máy chủ; vì vậy bắt buộc cập nhật được hoãn trong luồng này (BR-05), còn bảo trì làm lượt đó hết hiệu lực và cho làm lại (BR-05). Các đồng hồ chỉ để hiển thị (ví dụ đếm ngược hạn tuần ở APP-07) dừng cập nhật và tính lại khi hộp thoại đóng. |
 | BR-11 | Trạng thái bảo trì và bắt buộc cập nhật không phụ thuộc việc đã đăng nhập hay chưa; cả người dùng chưa đăng nhập ở APP-02, APP-03 cũng bị chặn. |
 | BR-12 | Mọi thông báo lỗi mạng trong tài liệu (MSG-03-06, MSG-04-07, MSG-48-08, MSG-49-10, MSG-50-08, MSG-05-10, MSG-09-04, MSG-10-04, MSG-12-04, MSG-13-04, MSG-14-08, MSG-16-12, MSG-41-03, MSG-43-02, MSG-51-09) dùng chung banner và nội dung của MSG-47-01; phần riêng của từng màn hình chỉ là lệnh gọi nào được gọi lại khi bấm “Thử lại”. Mọi màn hình khi chưa tải được nội dung đều dùng chung banner MSG-47-01 và trạng thái rỗng của chính màn hình đó, không màn hình nào có màn báo lỗi riêng. Ngoại lệ luồng làm nhiệm vụ (APP-17 tới APP-19, GT-075): vì lượt làm nhiệm vụ có đồng hồ 2 phút, luồng này giữ thông báo riêng để nói rõ hậu quả: MSG-17-04 (khung trạng thái check-in kèm banner MSG-47-01), MSG-19-03 (banner có nút “Hủy, Thử lại” và câu nhắc hết 2 phút phải làm lại), MSG-17-03 và MSG-19-04 (lỗi máy chủ trong luồng, có nút “Thử lại” trong thời gian còn lại). |
@@ -229,6 +229,6 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 
 ## 14. Màn hình liên quan
 
-- APP-01 – Màn hình chờ (file `APP-01.md`)
+- APP-01 – Màn hình chờ (file `APP-01.md`) – (đã bỏ, QĐ-72)
 - APP-07 – Trang chủ (Tuần này) (file `APP-07.md`)
 - ADM-22 – Tham số hệ thống (file `ADM-22.md`)

@@ -7,7 +7,9 @@ import 'package:material_ui/material_ui.dart';
 /// Ô nhập mobile (design system · TextField): cao 56, bo radius-lg, nền surface-card, viền 1px
 /// border-strong; nhãn luôn ở trên ô; focus viền 2px border-focus; lỗi viền 2px danger-text + icon
 /// cảnh báo + chữ lỗi (lấy từ mã MSG). Chỉ đọc: nền surface-sunken + icon khóa.
-/// Mật khẩu: nút chữ "Hiện / Ẩn" 44×44 bên phải.
+/// Mật khẩu: nút icon con mắt 44×44 bên phải (trình đọc màn hình: "Hiện mật khẩu" / "Ẩn mật
+/// khẩu"), tắt tự sửa chính tả và gợi ý. [clearable]: nút xóa nhanh khi ô có nội dung (cần
+/// [controller]).
 class GtTextField extends StatefulWidget {
   const GtTextField({
     super.key,
@@ -27,6 +29,8 @@ class GtTextField extends StatefulWidget {
     this.focusNode,
     this.onChanged,
     this.onSubmitted,
+    this.clearable = false,
+    this.autocorrect = true,
   });
 
   final String label;
@@ -50,12 +54,48 @@ class GtTextField extends StatefulWidget {
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
 
+  /// Hiện nút xóa nhanh khi ô có nội dung; bấm thì xóa hết, giữ bàn phím.
+  final bool clearable;
+
+  /// Tự sửa chính tả và gợi ý từ (luôn tắt với ô mật khẩu).
+  final bool autocorrect;
+
   @override
   State<GtTextField> createState() => _GtTextFieldState();
 }
 
 class _GtTextFieldState extends State<GtTextField> {
   bool _obscured = true;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.controller?.addListener(_onTextChanged);
+  }
+
+  @override
+  void didUpdateWidget(GtTextField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      oldWidget.controller?.removeListener(_onTextChanged);
+      widget.controller?.addListener(_onTextChanged);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.controller?.removeListener(_onTextChanged);
+    super.dispose();
+  }
+
+  void _onTextChanged() {
+    if (widget.clearable && mounted) setState(() {});
+  }
+
+  void _clear() {
+    widget.controller?.clear();
+    widget.onChanged?.call('');
+  }
 
   OutlineInputBorder _border(Color color, double width) => OutlineInputBorder(
     borderRadius: BorderRadius.circular(GtRadius.lg),
@@ -71,14 +111,34 @@ class _GtTextFieldState extends State<GtTextField> {
 
     Widget? suffix;
     if (widget.isPassword) {
-      suffix = TextButton(
-        onPressed: () => setState(() => _obscured = !_obscured),
-        style: TextButton.styleFrom(
-          minimumSize: const Size(GtSize.touchMin, GtSize.touchMin),
-          foregroundColor: c.actionText,
-          textStyle: GtTextStyles.caption,
+      // Đang ẩn: icon mắt mở (bấm để hiện); đang hiện: icon mắt gạch (bấm để ẩn).
+      suffix = Semantics(
+        button: true,
+        label: _obscured ? 'Hiện mật khẩu' : 'Ẩn mật khẩu',
+        excludeSemantics: true,
+        child: IconButton(
+          onPressed: widget.enabled ? () => setState(() => _obscured = !_obscured) : null,
+          constraints: const BoxConstraints(minWidth: GtSize.touchMin, minHeight: GtSize.touchMin),
+          icon: AnimatedSwitcher(
+            duration: GtDurations.micro,
+            child: GtIcon(
+              _obscured ? GtIconName.eye : GtIconName.eyeOff,
+              key: ValueKey(_obscured),
+              size: GtSize.iconSm,
+              color: c.textSecondary,
+            ),
+          ),
         ),
-        child: Text(_obscured ? 'Hiện' : 'Ẩn'),
+      );
+    } else if (widget.clearable &&
+        widget.enabled &&
+        !widget.readOnly &&
+        (widget.controller?.text.isNotEmpty ?? false)) {
+      suffix = IconButton(
+        onPressed: _clear,
+        tooltip: 'Xóa nội dung',
+        constraints: const BoxConstraints(minWidth: GtSize.touchMin, minHeight: GtSize.touchMin),
+        icon: GtIcon(GtIconName.close, size: GtSize.iconSm, color: c.textSecondary),
       );
     } else if (widget.readOnly) {
       suffix = Padding(
@@ -104,6 +164,8 @@ class _GtTextFieldState extends State<GtTextField> {
             enabled: widget.enabled,
             readOnly: widget.readOnly,
             obscureText: widget.isPassword && _obscured,
+            autocorrect: widget.autocorrect && !widget.isPassword,
+            enableSuggestions: widget.autocorrect && !widget.isPassword,
             keyboardType: widget.keyboardType,
             textInputAction: widget.textInputAction,
             autofillHints: widget.autofillHints,

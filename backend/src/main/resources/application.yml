@@ -44,6 +44,13 @@ app:
     from: ${MAIL_FROM:no-reply@gotogether.vn}
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000}
+  auth:
+    dev-stubs: false # chỉ bật ở dev / test; prod dùng bản tích hợp thật (KAN-24 TODO)
+    google:
+      # APP-03 A1: Client ID OAuth của GoTogether (Web client ID mà app dùng làm serverClientId),
+      # cách nhau bằng dấu phẩy. Trống = chưa bật đăng nhập Google thật.
+      client-ids: ${GOOGLE_CLIENT_IDS:}
+      jwk-set-uri: https://www.googleapis.com/oauth2/v3/certs
   settings:
     cache-ttl: PT30S # cache tham số hệ thống (KAN-17); ADM-22 lưu xong thì xóa cache ngay
 
