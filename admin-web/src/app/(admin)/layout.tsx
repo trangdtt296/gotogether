@@ -1,4 +1,4 @@
-import { AdminShell } from "@/components/layout/AdminShell";
+import { AdminShell } from "@/components/layout/AdminShell/AdminShell";
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return <AdminShell>{children}</AdminShell>;

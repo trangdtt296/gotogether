@@ -59,6 +59,8 @@ Future<MissionDetail> missionDetail(Ref ref, int id) =>
 ## Quy tắc
 - Tên thư mục, file, class, route đặt bằng tiếng Anh ([naming.md](naming.md)): `features/missions/`, `app17_checkin_screen.dart`.
 - Màn hình làm **giống wireframe** trong `docs/srs/APP-xx.md`; màu, chữ, bo góc lấy từ `design_system/tokens`, không ghi mã màu trực tiếp.
+  Màu đọc qua `context.gt` (sáng / tối), khoảng cách `GtSpace`, bo góc `GtRadius`, chữ `GtTextStyles`, icon `GtIcon(GtIconName.x)`.
+  `gt_tokens.g.dart` sinh từ `contracts/design/` bằng `node scripts/gen-design-tokens.mjs`, không sửa tay. Dùng widget trong `design_system/design_system.dart` trước khi tự viết.
 - Mỗi trạng thái trong wireframe (caption) là 1 state của màn hình.
 - Thông báo hiển thị qua mã MSG (`MsgCatalog`), không viết chuỗi thông báo tay.
 - File ≤ 250 dòng; `build()` ≤ ~80 dòng, quá thì tách widget.

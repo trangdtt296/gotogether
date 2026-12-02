@@ -1,72 +1,182 @@
-import 'package:gotogether/design_system/tokens/gt_colors.dart';
-import 'package:gotogether/design_system/tokens/gt_radius.dart';
+import 'package:flutter/services.dart';
+import 'package:gotogether/design_system/theme/gt_theme.dart';
+import 'package:gotogether/design_system/tokens/gt_tokens.g.dart';
+import 'package:gotogether/design_system/widgets/gt_icon.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Trạng thái viền ô nhập theo wireframe: bình thường / đang nhập / lỗi / hợp lệ.
-enum GtFieldState { normal, focused, error, valid }
-
-/// Ô nhập chuẩn: cao 56, bo 16, viền 2 px đổi màu theo trạng thái.
-class GtTextField extends StatelessWidget {
+/// Ô nhập mobile (design system · TextField): cao 56, bo radius-lg, nền surface-card, viền 1px
+/// border-strong; nhãn luôn ở trên ô; focus viền 2px border-focus; lỗi viền 2px danger-text + icon
+/// cảnh báo + chữ lỗi (lấy từ mã MSG). Chỉ đọc: nền surface-sunken + icon khóa.
+/// Mật khẩu: nút chữ "Hiện / Ẩn" 44×44 bên phải.
+class GtTextField extends StatefulWidget {
   const GtTextField({
     super.key,
     required this.label,
     this.controller,
+    this.placeholder,
     this.hint,
     this.errorText,
-    this.isValid = false,
-    this.obscureText = false,
+    this.isPassword = false,
+    this.readOnly = false,
+    this.enabled = true,
     this.keyboardType,
+    this.textInputAction,
+    this.autofillHints,
+    this.inputFormatters,
+    this.maxLength,
+    this.focusNode,
     this.onChanged,
+    this.onSubmitted,
   });
 
   final String label;
   final TextEditingController? controller;
+
+  /// Gợi ý trong ô – không dùng thay nhãn.
+  final String? placeholder;
+
+  /// Chữ hướng dẫn dưới ô (ẩn khi có lỗi).
   final String? hint;
   final String? errorText;
-  final bool isValid;
-  final bool obscureText;
+  final bool isPassword;
+  final bool readOnly;
+  final bool enabled;
   final TextInputType? keyboardType;
+  final TextInputAction? textInputAction;
+  final Iterable<String>? autofillHints;
+  final List<TextInputFormatter>? inputFormatters;
+  final int? maxLength;
+  final FocusNode? focusNode;
   final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onSubmitted;
 
-  static Color borderColor(GtFieldState state) => switch (state) {
-    GtFieldState.normal => GtColors.line,
-    GtFieldState.focused => GtColors.ink,
-    GtFieldState.error => GtColors.red,
-    GtFieldState.valid => GtColors.mint,
-  };
+  @override
+  State<GtTextField> createState() => _GtTextFieldState();
+}
 
-  OutlineInputBorder _border(GtFieldState state) => OutlineInputBorder(
-    borderRadius: BorderRadius.circular(GtRadius.input),
-    borderSide: BorderSide(color: borderColor(state), width: 2),
+class _GtTextFieldState extends State<GtTextField> {
+  bool _obscured = true;
+
+  OutlineInputBorder _border(Color color, double width) => OutlineInputBorder(
+    borderRadius: BorderRadius.circular(GtRadius.lg),
+    borderSide: BorderSide(color: color, width: width),
   );
 
   @override
   Widget build(BuildContext context) {
-    final idle = errorText != null
-        ? GtFieldState.error
-        : (isValid ? GtFieldState.valid : GtFieldState.normal);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
-        const SizedBox(height: 8),
-        TextField(
-          controller: controller,
-          obscureText: obscureText,
-          keyboardType: keyboardType,
-          onChanged: onChanged,
-          decoration: InputDecoration(
-            hintText: hint,
-            errorText: errorText,
-            errorStyle: const TextStyle(color: GtColors.redText, fontWeight: FontWeight.w700),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 17),
-            enabledBorder: _border(idle),
-            focusedBorder: _border(errorText != null ? GtFieldState.error : GtFieldState.focused),
-            errorBorder: _border(GtFieldState.error),
-            focusedErrorBorder: _border(GtFieldState.error),
-          ),
+    final c = context.gt;
+    final hasError = widget.errorText != null && widget.errorText!.isNotEmpty;
+    final idle = widget.readOnly ? _border(c.borderHairline, 1) : _border(c.borderStrong, 1);
+    final error = _border(c.dangerText, 2);
+
+    Widget? suffix;
+    if (widget.isPassword) {
+      suffix = TextButton(
+        onPressed: () => setState(() => _obscured = !_obscured),
+        style: TextButton.styleFrom(
+          minimumSize: const Size(GtSize.touchMin, GtSize.touchMin),
+          foregroundColor: c.actionText,
+          textStyle: GtTextStyles.caption,
         ),
-      ],
+        child: Text(_obscured ? 'Hiện' : 'Ẩn'),
+      );
+    } else if (widget.readOnly) {
+      suffix = Padding(
+        padding: const EdgeInsets.only(right: GtSpace.s3),
+        child: GtIcon(GtIconName.lock, size: GtSize.iconSm, color: c.textSecondary),
+      );
+    }
+
+    return Opacity(
+      opacity: widget.enabled ? 1 : GtOpacity.disabled,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            widget.label,
+            style: GtTextStyles.overline.copyWith(letterSpacing: 0, color: c.textSecondary),
+          ),
+          const SizedBox(height: GtSpace.s2),
+          TextField(
+            controller: widget.controller,
+            focusNode: widget.focusNode,
+            enabled: widget.enabled,
+            readOnly: widget.readOnly,
+            obscureText: widget.isPassword && _obscured,
+            keyboardType: widget.keyboardType,
+            textInputAction: widget.textInputAction,
+            autofillHints: widget.autofillHints,
+            inputFormatters: widget.inputFormatters,
+            maxLength: widget.maxLength,
+            onChanged: widget.onChanged,
+            onSubmitted: widget.onSubmitted,
+            style: GtTextStyles.bodyMd.copyWith(
+              color: widget.readOnly ? c.textSecondary : c.textPrimary,
+            ),
+            cursorColor: c.textPrimary,
+            decoration: InputDecoration(
+              hintText: widget.placeholder,
+              hintStyle: GtTextStyles.bodyMd.copyWith(color: c.textSecondary),
+              filled: true,
+              fillColor: widget.readOnly ? c.surfaceSunken : c.surfaceCard,
+              counterText: '',
+              constraints: const BoxConstraints(minHeight: GtSize.fieldMobile),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: GtSpace.s4,
+                vertical: GtSpace.s4,
+              ),
+              suffixIcon: suffix,
+              suffixIconConstraints: const BoxConstraints(minWidth: GtSize.touchMin),
+              enabledBorder: hasError ? error : idle,
+              disabledBorder: idle,
+              focusedBorder: hasError
+                  ? error
+                  : (widget.readOnly ? idle : _border(c.borderFocus, 2)),
+            ),
+          ),
+          if (hasError)
+            _FieldMessage(text: widget.errorText!, color: c.dangerText, isError: true)
+          else if (widget.hint != null)
+            _FieldMessage(text: widget.hint!, color: c.textSecondary),
+        ],
+      ),
+    );
+  }
+}
+
+class _FieldMessage extends StatelessWidget {
+  const _FieldMessage({required this.text, required this.color, this.isError = false});
+
+  final String text;
+  final Color color;
+  final bool isError;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      liveRegion: isError,
+      child: Padding(
+        padding: const EdgeInsets.only(top: GtSpace.s2),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (isError) ...[
+              GtIcon(GtIconName.warning, size: GtSize.iconSm, color: color),
+              const SizedBox(width: GtSpace.s1),
+            ],
+            Expanded(
+              child: Text(
+                text,
+                style: GtTextStyles.bodySm.copyWith(
+                  color: color,
+                  fontWeight: isError ? FontWeight.w600 : null,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

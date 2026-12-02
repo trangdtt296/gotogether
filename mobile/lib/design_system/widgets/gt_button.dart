@@ -1,61 +1,180 @@
-import 'package:gotogether/design_system/tokens/gt_colors.dart';
-import 'package:gotogether/design_system/tokens/gt_radius.dart';
-import 'package:gotogether/design_system/tokens/gt_typography.dart';
+import 'package:gotogether/design_system/theme/gt_theme.dart';
+import 'package:gotogether/design_system/tokens/gt_tokens.g.dart';
+import 'package:gotogether/design_system/widgets/gt_focus_ring.dart';
+import 'package:gotogether/design_system/widgets/gt_icon.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum GtButtonVariant { primary, secondary }
+enum GtButtonVariant {
+  /// Nền action, chữ text-on-brand – hành động chính duy nhất của màn hình.
+  primary,
 
-/// Nút chuẩn: cao 56, bo 18. primary = nền đỏ chữ trắng (btn-p); secondary = viền ink (btn-s).
-class GtButton extends StatelessWidget {
+  /// Trong suốt + viền 2px brand-ink – hành động phụ ngang hàng.
+  secondary,
+
+  /// Trong suốt, chữ action-text, cao 44 – bỏ qua, liên kết hành động.
+  ghost,
+
+  /// Nền danger – xóa tài khoản, giải tán nhóm; luôn đi qua dialog xác nhận.
+  destructive,
+}
+
+/// Nút chuẩn mobile (design system · Button): cao 56 (ghost 44), bo radius-lg (ghost radius-xs),
+/// nhãn label-lg. Trạng thái: pressed (action-pressed + scale 0.98) · focus (vòng border-focus)
+/// · disabled (opacity-disabled) · loading (spinner thay nhãn, giữ bề rộng, chặn bấm lặp).
+class GtButton extends StatefulWidget {
   const GtButton({
     super.key,
     required this.label,
     required this.onPressed,
     this.variant = GtButtonVariant.primary,
-    this.loading = false,
+    this.isLoading = false,
+    this.icon,
+    this.expand = true,
   });
 
   const GtButton.secondary({
     super.key,
     required this.label,
     required this.onPressed,
-    this.loading = false,
+    this.isLoading = false,
+    this.icon,
+    this.expand = true,
   }) : variant = GtButtonVariant.secondary;
+
+  const GtButton.ghost({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.isLoading = false,
+    this.icon,
+    this.expand = false,
+  }) : variant = GtButtonVariant.ghost;
+
+  const GtButton.destructive({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.isLoading = false,
+    this.icon,
+    this.expand = true,
+  }) : variant = GtButtonVariant.destructive;
 
   final String label;
   final VoidCallback? onPressed;
   final GtButtonVariant variant;
-  final bool loading;
+  final bool isLoading;
+  final GtIconName? icon;
 
-  bool get _isPrimary => variant == GtButtonVariant.primary;
+  /// Chiếm đủ bề rộng (mặc định với nút ở vùng hành động dưới đáy).
+  final bool expand;
+
+  @override
+  State<GtButton> createState() => _GtButtonState();
+}
+
+class _GtButtonState extends State<GtButton> {
+  bool _pressed = false;
+  bool _focused = false;
+
+  bool get _enabled => widget.onPressed != null && !widget.isLoading;
+
+  void _setPressed(bool value) {
+    if (_enabled && _pressed != value) setState(() => _pressed = value);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final enabled = onPressed != null && !loading;
-    final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(GtRadius.button),
-      side: _isPrimary ? BorderSide.none : const BorderSide(color: GtColors.ink, width: 2),
-    );
-    return SizedBox(
-      height: 56,
-      width: double.infinity,
-      child: TextButton(
-        onPressed: enabled ? onPressed : null,
-        style: TextButton.styleFrom(
-          backgroundColor: _isPrimary ? GtColors.red : Colors.transparent,
-          foregroundColor: _isPrimary ? Colors.white : GtColors.ink,
-          disabledBackgroundColor: _isPrimary ? GtColors.red.withValues(alpha: 0.45) : null,
-          disabledForegroundColor: _isPrimary ? Colors.white : GtColors.sub,
-          shape: shape,
-          textStyle: GtTypography.buttonText,
+    final c = context.gt;
+    final v = widget.variant;
+    final ghost = v == GtButtonVariant.ghost;
+    final (Color bg, Color bgPressed, Color fg) = switch (v) {
+      GtButtonVariant.primary => (c.action, c.actionPressed, c.textOnBrand),
+      GtButtonVariant.destructive => (c.danger, c.dangerText, c.textOnBrand),
+      GtButtonVariant.secondary => (Colors.transparent, c.surfaceSunken, c.textPrimary),
+      GtButtonVariant.ghost => (Colors.transparent, c.actionTint, c.actionText),
+    };
+    final radius = BorderRadius.circular(ghost ? GtRadius.xs : GtRadius.lg);
+    final reduceMotion = context.gtReduceMotion;
+
+    final content = widget.isLoading
+        ? SizedBox.square(
+            dimension: ghost ? 20 : 22,
+            child: CircularProgressIndicator(strokeWidth: 2.5, color: fg),
+          )
+        : Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (widget.icon != null) ...[
+                GtIcon(widget.icon!, color: fg),
+                const SizedBox(width: GtSpace.s2),
+              ],
+              Flexible(
+                child: Text(
+                  widget.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: (ghost ? GtTextStyles.labelMd : GtTextStyles.labelLg).copyWith(color: fg),
+                ),
+              ),
+            ],
+          );
+
+    final button = AnimatedScale(
+      scale: _pressed && !reduceMotion ? 0.98 : 1,
+      duration: GtDurations.instant,
+      curve: GtEasing.standard,
+      child: AnimatedContainer(
+        duration: GtDurations.instant,
+        curve: GtEasing.standard,
+        constraints: BoxConstraints(
+          minHeight: ghost ? GtSize.controlSm : GtSize.controlLg,
+          minWidth: widget.expand ? double.infinity : GtSize.touchMin,
         ),
-        child: loading
-            ? const SizedBox(
-                width: 22,
-                height: 22,
-                child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
-              )
-            : Text(label),
+        padding: EdgeInsets.symmetric(horizontal: ghost ? GtSpace.s3 : GtSpace.s6),
+        decoration: BoxDecoration(
+          color: _pressed ? bgPressed : bg,
+          borderRadius: radius,
+          // Viền brand-ink ở theme sáng; theme tối dùng text-primary để còn nhìn thấy
+          border: v == GtButtonVariant.secondary
+              ? Border.all(color: c.textPrimary, width: 2)
+              : null,
+        ),
+        // Không dùng alignment (Container sẽ giãn hết chiều cao cha); Row tự canh giữa
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [Flexible(child: content)],
+        ),
+      ),
+    );
+
+    return Semantics(
+      button: true,
+      enabled: _enabled,
+      label: widget.isLoading ? widget.label : null,
+      child: Opacity(
+        opacity: widget.onPressed == null ? GtOpacity.disabled : 1,
+        child: GtFocusRing(
+          focused: _focused,
+          borderRadius: radius,
+          child: FocusableActionDetector(
+            enabled: _enabled,
+            onShowFocusHighlight: (f) => setState(() => _focused = f),
+            actions: {
+              ActivateIntent: CallbackAction<ActivateIntent>(
+                onInvoke: (_) => widget.onPressed?.call(),
+              ),
+            },
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTapDown: (_) => _setPressed(true),
+              onTapUp: (_) => _setPressed(false),
+              onTapCancel: () => _setPressed(false),
+              onTap: _enabled ? widget.onPressed : null,
+              child: button,
+            ),
+          ),
+        ),
       ),
     );
   }

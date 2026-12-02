@@ -3,3 +3,6 @@ node_modules
 src/lib/api/schema.d.ts
 src/lib/messages.generated.ts
 src/lib/auth/roles.generated.ts
+src/styles/tokens.generated.css
+src/components/ui/Icon/icons.generated.tsx
+public/brand

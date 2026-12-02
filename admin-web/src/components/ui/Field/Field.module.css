@@ -1,0 +1,90 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.label {
+  font: var(--type-admin-label);
+  letter-spacing: var(--type-admin-label-tracking);
+  color: var(--text-secondary);
+}
+.required {
+  margin-left: 2px;
+  color: var(--danger-text);
+}
+
+.hint,
+.error {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  font: var(--type-admin-table);
+  color: var(--text-secondary);
+}
+.error {
+  color: var(--danger-text);
+  font-weight: 600;
+}
+.hint svg,
+.error svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+/* Dùng chung cho input / select / textarea */
+.control {
+  width: 100%;
+  min-height: var(--size-admin-control);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font: var(--type-admin-body);
+  transition: box-shadow var(--duration-micro) var(--easing-standard);
+}
+.control::placeholder {
+  color: var(--text-secondary);
+}
+.control:hover:not(:disabled):not(:read-only) {
+  box-shadow: inset 0 0 0 1px var(--text-primary);
+}
+.control:focus-visible {
+  outline: var(--size-focus-ring) solid var(--border-focus);
+  outline-offset: var(--size-focus-ring);
+  box-shadow: inset 0 0 0 2px var(--border-focus);
+}
+.control[aria-invalid="true"] {
+  box-shadow: inset 0 0 0 2px var(--danger-text);
+}
+.control:read-only {
+  background: var(--surface-sunken);
+  box-shadow: inset 0 0 0 1px var(--border-hairline);
+  color: var(--text-secondary);
+}
+.control:disabled {
+  opacity: var(--opacity-disabled);
+  cursor: not-allowed;
+}
+
+textarea.control {
+  min-height: 96px;
+  padding: var(--space-2) var(--space-3);
+  resize: vertical;
+}
+
+select.control {
+  appearance: none;
+  padding-right: var(--space-8);
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position:
+    calc(100% - 18px) 50%,
+    calc(100% - 13px) 50%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}

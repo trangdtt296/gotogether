@@ -23,5 +23,6 @@ export default defineConfig([
     "src/lib/api/schema.d.ts",
     "src/lib/messages.generated.ts",
     "src/lib/auth/roles.generated.ts",
+    "src/components/ui/Icon/icons.generated.tsx",
   ]),
 ]);

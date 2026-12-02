@@ -1,49 +1,10 @@
-/* Token GoTogether – khớp GT trong docs/srs/GoTogether_00_Quy-tac-chung.md và CSS mockup `aw`. */
-:root {
-  --gt-red: #ff5a47;
-  --gt-red-text: #e0402f;
-  --gt-ink: #1e2a4a;
-  --gt-mustard: #ffc83a;
-  --gt-mint: #2ed3a0;
-  --gt-sky: #4cb8ff;
-  --gt-cream: #fff8ee;
-  --gt-paper: #ffffff;
-  --gt-sub: #6a7390;
-  --gt-line: #f0e4d2;
-  --gt-mustard-soft: #fff1cc; /* nền banner cảnh báo (mockup "Mất kết nối") */
-
-  /* Web admin */
-  --aw-bg: #f6f7fa;
-  --aw-border: #e6e9f0;
-  --aw-input-border: #d9dee8;
-  --aw-muted: #6a7390;
-  --aw-sidebar-text: #c9d0e2;
-  --aw-sidebar-group: #7f8aa8;
-  --aw-sidebar-hover: #2a3760;
-  --aw-sidebar-badge-bg: #34405f;
-  --aw-sidebar-badge-text: #aeb7cf;
-  --aw-label: #3a4566;
-  --aw-login-gradient-end: #ffe9e5;
-  --aw-overlay: rgb(30 42 74 / 45%); /* nền mờ sau hộp thoại (gt-ink 45%) */
-  --aw-shadow-dialog: 0 20px 48px rgb(30 42 74 / 20%);
-
-  /* Nhãn trạng thái (StatusPill): nền / chữ */
-  --aw-pill-green-bg: #ddf7ee;
-  --aw-pill-green-text: #0e7a57;
-  --aw-pill-red-bg: #ffe5e1;
-  --aw-pill-red-text: #c2301f;
-  --aw-pill-yellow-bg: var(--gt-mustard-soft);
-  --aw-pill-yellow-text: #8a5a00;
-  --aw-pill-blue-bg: #e1f2ff;
-  --aw-pill-blue-text: #1d6fa8;
-  --aw-pill-gray-bg: #eef0f4;
-  --aw-pill-gray-text: #5a6482;
-
-  --radius-sm: 7px;
-  --radius-md: 9px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
-
-  --font-body: var(--font-be-vietnam-pro), "Be Vietnam Pro", "Nunito", system-ui, sans-serif;
-  --font-heading: var(--font-nunito), "Nunito", system-ui, sans-serif;
-}
+/*
+ * Token GoTogether – sinh từ contracts/design/tokens.json (design system GoTogether) bằng
+ * `node scripts/gen-design-tokens.mjs`. Không ghi mã màu ở đây hay trong CSS module:
+ * cần màu mới thì thêm token vào contracts/design/tokens.json rồi sinh lại.
+ *
+ * Tên biến trùng tên token: --surface-app, --text-primary, --action-strong, --space-4, --radius-sm,
+ * --size-admin-control, --shadow-card, --duration-micro, --easing-standard, --type-admin-body…
+ * Theme tối: đặt data-theme="dark" trên <html> (hoặc một vùng, vd sidebar).
+ */
+@import "./tokens.generated.css";

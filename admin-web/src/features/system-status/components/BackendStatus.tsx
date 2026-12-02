@@ -1,16 +1,21 @@
 "use client";
 
-import { StatusPill } from "@/components/ui";
+import { Badge } from "@/components/ui";
 import { useHealth } from "@/features/system-status/api";
 
 /** Hiện trạng thái kết nối backend (dùng ở trang đăng nhập khi dev). */
 export function BackendStatus() {
   const { data, isLoading, isError } = useHealth();
-  if (isLoading) return <StatusPill tone="gray">Đang kiểm tra máy chủ…</StatusPill>;
-  if (isError || !data) return <StatusPill tone="red">Không kết nối được máy chủ</StatusPill>;
+  if (isLoading)
+    return (
+      <Badge tone="neutral" icon="clock">
+        Đang kiểm tra máy chủ…
+      </Badge>
+    );
+  if (isError || !data) return <Badge tone="danger">Không kết nối được máy chủ</Badge>;
   return (
-    <StatusPill tone="green">
+    <Badge tone="success">
       Backend {data.status} · {data.env} · v{data.version}
-    </StatusPill>
+    </Badge>
   );
 }

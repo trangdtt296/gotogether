@@ -4,6 +4,8 @@
 library;
 
 import 'package:gotogether/core/messages/msg_catalog.g.dart';
+import 'package:gotogether/design_system/tokens/gt_tokens.g.dart';
+import 'package:gotogether/design_system/widgets/gt_badge.dart';
 import 'package:gotogether/design_system/widgets/gt_dialog.dart';
 import 'package:gotogether/features/onboarding/presentation/controllers/app01_splash_controller.dart';
 import 'package:material_ui/material_ui.dart';
@@ -44,7 +46,8 @@ class _App03LoginScreenState extends State<App03LoginScreen> {
           title: msg.title,
           body: msg.body,
           confirmLabel: msg.buttons,
-          icon: Icons.lock_outline_rounded,
+          icon: GtIconName.lock,
+          tone: GtTone.danger,
         );
       case SplashNavNotice.reconsentRequired:
       case null:

@@ -1,31 +1,112 @@
-import 'package:gotogether/design_system/tokens/gt_colors.dart';
-import 'package:gotogether/design_system/tokens/gt_radius.dart';
-import 'package:gotogether/design_system/tokens/gt_typography.dart';
+import 'package:gotogether/design_system/tokens/gt_tokens.g.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Đọc token theo theme đang dùng. Ngoài GtTheme (vd test bọc MaterialApp trơn) thì dùng bản sáng.
+extension GtThemeContext on BuildContext {
+  GtColors get gt => Theme.of(this).extension<GtColors>() ?? GtColors.light;
+
+  GtShadows get gtShadows => Theme.of(this).extension<GtShadows>() ?? GtShadows.light;
+
+  /// Người dùng bật "giảm chuyển động": bỏ nảy, rung, nhịp đập, hiệu ứng tem (design system · Motion).
+  bool get gtReduceMotion => MediaQuery.maybeDisableAnimationsOf(this) ?? false;
+}
+
+/// ThemeData sáng (giấy kem) và tối, dựng hoàn toàn từ token sinh tự động (gt_tokens.g.dart).
 abstract final class GtTheme {
-  static ThemeData light() {
-    final scheme = ColorScheme.fromSeed(
-      seedColor: GtColors.red,
-      primary: GtColors.red,
-      onPrimary: Colors.white,
-      surface: GtColors.cream,
-      onSurface: GtColors.ink,
-      error: GtColors.redText,
+  static ThemeData light() => _build(GtColors.light, GtShadows.light, Brightness.light);
+
+  static ThemeData dark() => _build(GtColors.dark, GtShadows.dark, Brightness.dark);
+
+  static ThemeData _build(GtColors c, GtShadows shadows, Brightness brightness) {
+    final scheme = ColorScheme(
+      brightness: brightness,
+      primary: c.action,
+      onPrimary: c.textOnBrand,
+      secondary: c.brandMustard,
+      onSecondary: c.textOnAccent,
+      tertiary: c.brandMint,
+      onTertiary: c.textOnAccent,
+      error: c.dangerText,
+      onError: c.textOnBrand,
+      surface: c.surfacePage,
+      onSurface: c.textPrimary,
+      onSurfaceVariant: c.textSecondary,
+      surfaceContainerLowest: c.surfaceCard,
+      surfaceContainerHighest: c.surfaceSunken,
+      outline: c.borderStrong,
+      outlineVariant: c.borderHairline,
+      inverseSurface: c.surfaceInverse,
+      onInverseSurface: c.textOnInverse,
+      scrim: c.surfaceScrim,
+      shadow: c.brandInk,
     );
     return ThemeData(
       useMaterial3: true,
+      brightness: brightness,
       colorScheme: scheme,
-      scaffoldBackgroundColor: GtColors.cream,
-      textTheme: GtTypography.textTheme(),
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: GtColors.paper,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(GtRadius.input),
-          borderSide: const BorderSide(color: GtColors.line, width: 2),
-        ),
+      extensions: [c, shadows],
+      fontFamily: GtFonts.body,
+      scaffoldBackgroundColor: c.surfacePage,
+      textTheme: _textTheme(c),
+      // Tắt ripple tím mặc định; nhấn dùng action-pressed nhạt (design system · Flutter)
+      splashColor: c.actionPressed.withValues(alpha: 0.12),
+      highlightColor: Colors.transparent,
+      dividerTheme: DividerThemeData(color: c.borderHairline, thickness: 1, space: 1),
+      appBarTheme: AppBarTheme(
+        backgroundColor: c.surfacePage,
+        foregroundColor: c.textPrimary,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        centerTitle: false,
+        toolbarHeight: GtSize.appbar,
+        titleTextStyle: GtTextStyles.displaySm.copyWith(color: c.textPrimary),
       ),
+      tabBarTheme: TabBarThemeData(
+        labelColor: c.textPrimary,
+        unselectedLabelColor: c.textSecondary,
+        labelStyle: GtTextStyles.labelMd.copyWith(fontSize: 15, fontWeight: FontWeight.w800),
+        unselectedLabelStyle: GtTextStyles.labelMd.copyWith(
+          fontSize: 15,
+          fontWeight: FontWeight.w800,
+        ),
+        indicator: UnderlineTabIndicator(borderSide: BorderSide(color: c.action, width: 3)),
+        dividerColor: c.borderHairline,
+        tabAlignment: TabAlignment.start,
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: c.action,
+        linearTrackColor: c.surfaceSunken,
+        circularTrackColor: c.surfaceSunken,
+      ),
+      tooltipTheme: TooltipThemeData(
+        decoration: BoxDecoration(
+          color: c.surfaceInverse,
+          borderRadius: BorderRadius.circular(GtRadius.xs),
+        ),
+        textStyle: GtTextStyles.caption.copyWith(color: c.textOnInverse),
+      ),
+    );
+  }
+
+  /// Ánh xạ kiểu chữ của hệ vào TextTheme để widget Material mặc định cũng đúng font.
+  static TextTheme _textTheme(GtColors c) {
+    TextStyle s(TextStyle base) => base.copyWith(color: c.textPrimary);
+    return TextTheme(
+      displayLarge: s(GtTextStyles.numeralXl),
+      displayMedium: s(GtTextStyles.displayXl),
+      displaySmall: s(GtTextStyles.displayLg),
+      headlineLarge: s(GtTextStyles.displayLg),
+      headlineMedium: s(GtTextStyles.displayMd),
+      headlineSmall: s(GtTextStyles.displaySm),
+      titleLarge: s(GtTextStyles.displayMd),
+      titleMedium: s(GtTextStyles.displaySm),
+      titleSmall: s(GtTextStyles.labelMd),
+      bodyLarge: s(GtTextStyles.bodyLg),
+      bodyMedium: s(GtTextStyles.bodyMd),
+      bodySmall: s(GtTextStyles.bodySm).copyWith(color: c.textSecondary),
+      labelLarge: s(GtTextStyles.labelLg),
+      labelMedium: s(GtTextStyles.caption),
+      labelSmall: s(GtTextStyles.overline),
     );
   }
 }

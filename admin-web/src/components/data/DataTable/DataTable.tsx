@@ -1,0 +1,187 @@
+"use client";
+
+import { Banner, Button, Checkbox, EmptyState, Skeleton } from "@/components/ui";
+import styles from "./DataTable.module.css";
+
+export interface Column<T> {
+  key: string;
+  header: string;
+  cell: (row: T) => React.ReactNode;
+  /** Cột số: căn phải + tabular-nums. */
+  numeric?: boolean;
+  /** Cột mã / ID: admin-mono. */
+  mono?: boolean;
+  width?: number | string;
+}
+
+export interface DataTableProps<T> {
+  /** Tên bảng cho trình đọc màn hình. */
+  label: string;
+  columns: Column<T>[];
+  rows: T[] | undefined;
+  getRowId: (row: T) => string;
+  loading?: boolean;
+  /** Lỗi tải: banner danger + Thử lại (không dùng EmptyState). */
+  error?: { message: React.ReactNode; onRetry: () => void };
+  /** Chưa có dữ liệu – nên có nút tạo. */
+  empty: { title: string; description: React.ReactNode; action?: React.ReactNode };
+  /** Bộ lọc đang bật (nhãn) – để phân biệt "không có kết quả" với "chưa có dữ liệu". */
+  activeFilters?: string[];
+  onClearFilters?: () => void;
+  /** Chọn nhiều: checkbox cột đầu + thanh hành động "Đã chọn N". */
+  selectedIds?: ReadonlySet<string>;
+  onSelectionChange?: (ids: Set<string>) => void;
+  bulkActions?: React.ReactNode;
+  /** Mở chi tiết (chuột hoặc Enter). */
+  onRowClick?: (row: T) => void;
+}
+
+const LOADING_ROWS = 6;
+
+/**
+ * Bảng dữ liệu Web admin (design system · DataTable): header dính nền surface-sunken, hàng cao 44,
+ * chữ admin-table, không xuống dòng. Đủ 5 trạng thái: data · loading · empty · no-result · error.
+ * Sắp xếp / lọc / phân trang làm ở API (giữ bộ lọc trên URL); phân trang dùng `<Pagination>`.
+ */
+export function DataTable<T>(props: DataTableProps<T>) {
+  const { label, columns, rows, getRowId, loading, error, empty, activeFilters = [] } = props;
+  const { onClearFilters, selectedIds, onSelectionChange, bulkActions, onRowClick } = props;
+  const selectable = Boolean(selectedIds && onSelectionChange);
+  const ids = rows?.map(getRowId) ?? [];
+  const allSelected = selectable && ids.length > 0 && ids.every((id) => selectedIds!.has(id));
+
+  if (error) {
+    return (
+      <Banner
+        tone="danger"
+        action={
+          <Button variant="secondary" onClick={error.onRetry}>
+            Thử lại
+          </Button>
+        }
+      >
+        {error.message}
+      </Banner>
+    );
+  }
+  if (!loading && rows && rows.length === 0) {
+    return activeFilters.length > 0 ? (
+      <EmptyState
+        icon="search"
+        title="Không có kết quả phù hợp"
+        description={`Đang lọc theo: ${activeFilters.join(", ")}.`}
+        action={
+          onClearFilters && (
+            <Button variant="secondary" onClick={onClearFilters}>
+              Xóa lọc
+            </Button>
+          )
+        }
+      />
+    ) : (
+      <EmptyState title={empty.title} description={empty.description} action={empty.action} />
+    );
+  }
+
+  const toggle = (id: string) => {
+    const next = new Set(selectedIds);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    onSelectionChange!(next);
+  };
+
+  return (
+    <div className={styles.wrap}>
+      <table className={styles.table} aria-label={label} aria-busy={loading || undefined}>
+        <thead>
+          <tr>
+            {selectable && (
+              <th className={styles.select}>
+                <Checkbox
+                  aria-label="Chọn tất cả"
+                  checked={allSelected}
+                  onCheckedChange={(v) => onSelectionChange!(new Set(v ? ids : []))}
+                />
+              </th>
+            )}
+            {columns.map((c) => (
+              <th
+                key={c.key}
+                style={{ width: c.width }}
+                className={c.numeric ? styles.num : undefined}
+              >
+                {c.header}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {loading
+            ? Array.from({ length: LOADING_ROWS }, (_, i) => (
+                <tr key={i}>
+                  {selectable && <td className={styles.select} />}
+                  {columns.map((c) => (
+                    <td key={c.key}>
+                      <Skeleton width={c.numeric ? 48 : "70%"} height={12} />
+                    </td>
+                  ))}
+                </tr>
+              ))
+            : rows?.map((row) => {
+                const id = getRowId(row);
+                const selected = selectedIds?.has(id) ?? false;
+                return (
+                  <tr
+                    key={id}
+                    className={[
+                      onRowClick ? styles.clickable : "",
+                      selected ? styles.selected : "",
+                    ].join(" ")}
+                    tabIndex={onRowClick ? 0 : undefined}
+                    aria-selected={selectable ? selected : undefined}
+                    onClick={onRowClick ? () => onRowClick(row) : undefined}
+                    onKeyDown={(e) => {
+                      if (e.target !== e.currentTarget) return;
+                      if (e.key === "Enter" && onRowClick) onRowClick(row);
+                      if (e.key === " " && selectable) {
+                        e.preventDefault();
+                        toggle(id);
+                      }
+                    }}
+                  >
+                    {selectable && (
+                      <td className={styles.select} onClick={(e) => e.stopPropagation()}>
+                        <Checkbox
+                          aria-label="Chọn hàng"
+                          checked={selected}
+                          onCheckedChange={() => toggle(id)}
+                        />
+                      </td>
+                    )}
+                    {columns.map((c) => (
+                      <td
+                        key={c.key}
+                        className={[c.numeric ? styles.num : "", c.mono ? styles.mono : ""].join(
+                          " ",
+                        )}
+                      >
+                        {c.cell(row)}
+                      </td>
+                    ))}
+                  </tr>
+                );
+              })}
+        </tbody>
+      </table>
+      {selectable && selectedIds!.size > 0 && (
+        <div className={styles.bulkBar} role="region" aria-label="Thao tác hàng loạt">
+          <strong>Đã chọn {selectedIds!.size}</strong>
+          <div className={styles.bulkActions}>{bulkActions}</div>
+          <Button variant="ghost" size="sm" onClick={() => onSelectionChange!(new Set())}>
+            Bỏ chọn
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}

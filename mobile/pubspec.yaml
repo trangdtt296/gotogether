@@ -23,8 +23,9 @@ dependencies:
   freezed_annotation: ^3.1.0
   json_annotation: ^4.12.0
   flutter_secure_storage: ^11.2.0
-  google_fonts: ^9.0.0
   intl: any
+  # Icon và logo SVG của design system (assets/design/, sinh từ contracts/design)
+  flutter_svg: ^2.5.1
   # Thêm khi làm tính năng tương ứng:
   # google_mlkit_face_detection, camera (APP-18) · geolocator, flutter_map (APP-17) · firebase_messaging (KAN-16)
 
@@ -43,6 +44,34 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  # Icon + logo sinh từ contracts/design bằng node scripts/gen-design-tokens.mjs
+  assets:
+    - assets/design/icons/
+    - assets/design/logos/
+    - assets/fonts/OFL-Nunito.txt
+    - assets/fonts/OFL-BeVietnamPro.txt
+  # Font nhúng sẵn (không tải lúc chạy) để app hiển thị đúng khi offline – APP-01 chạy không cần mạng
+  fonts:
+    - family: Nunito
+      fonts:
+        - asset: assets/fonts/Nunito-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Nunito-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Nunito-ExtraBold.ttf
+          weight: 800
+        - asset: assets/fonts/Nunito-Black.ttf
+          weight: 900
+    - family: Be Vietnam Pro
+      fonts:
+        - asset: assets/fonts/BeVietnamPro-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/BeVietnamPro-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/BeVietnamPro-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/BeVietnamPro-Bold.ttf
+          weight: 700
 
 # Cấu hình 2 flavor dev / prod. Chạy một lần: dart run flutter_flavorizr
 # Chỉ sinh phần Android / iOS – không ghi đè code trong lib/.

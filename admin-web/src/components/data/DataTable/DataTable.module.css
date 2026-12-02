@@ -1,0 +1,83 @@
+.wrap {
+  position: relative;
+  overflow-x: auto;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font: var(--type-admin-table);
+  color: var(--text-primary);
+}
+
+.table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: 40px;
+  padding: 0 var(--space-3);
+  background: var(--surface-sunken);
+  color: var(--text-secondary);
+  font: var(--type-admin-label);
+  letter-spacing: var(--type-admin-label-tracking);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table td {
+  height: 44px;
+  padding: 0 var(--space-3);
+  border-top: 1px solid var(--border-hairline);
+  /* Không xuống dòng: cắt bằng … (nội dung dài nên kèm Tooltip) */
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.table tbody tr:hover {
+  background: var(--surface-sunken);
+}
+.clickable {
+  cursor: pointer;
+}
+.selected,
+.selected:hover {
+  background: var(--action-tint);
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.table th.num {
+  text-align: right;
+}
+.mono {
+  font: var(--type-admin-mono);
+}
+.select {
+  width: 44px;
+}
+
+/* Thanh hành động hàng loạt nổi ở đáy */
+.bulkBar {
+  position: sticky;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  background: var(--surface-inverse);
+  color: var(--text-on-inverse);
+  box-shadow: var(--shadow-raised);
+}
+.bulkActions {
+  display: flex;
+  gap: var(--space-2);
+  margin-left: auto;
+}
