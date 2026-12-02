@@ -6,12 +6,15 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:gotogether/core/version/app_version.dart';
-import 'package:gotogether/design_system/tokens/gt_colors.dart';
+import 'package:gotogether/design_system/tokens/gt_tokens.g.dart';
 import 'package:gotogether/design_system/widgets/gt_loading_dots.dart';
 import 'package:gotogether/features/onboarding/presentation/controllers/app01_splash_controller.dart';
 import 'package:gotogether/features/onboarding/presentation/widgets/splash_logo.dart';
 import 'package:gotogether/features/system_status/presentation/controllers/system_overlay_controller.dart';
 import 'package:material_ui/material_ui.dart';
+
+/// APP-01 BR-09: màn chờ luôn dùng bảng màu sáng (nền kem), không đổi theo dark mode.
+const GtColors _c = GtColors.light;
 
 class App01SplashScreen extends ConsumerStatefulWidget {
   const App01SplashScreen({super.key});
@@ -65,7 +68,7 @@ class _App01SplashScreenState extends ConsumerState<App01SplashScreen> with Widg
     // APP-01 AC-03: màn đầu tiên nên bấm Back (Android) thoát app bình thường.
     return Scaffold(
       // APP-01 BR-09: luôn dùng nền kem sáng #FFF8EE, không đổi theo dark mode.
-      backgroundColor: GtColors.cream,
+      backgroundColor: _c.surfacePage,
       body: SafeArea(
         child: SizedBox.expand(
           child: Padding(
@@ -83,8 +86,8 @@ class _App01SplashScreenState extends ConsumerState<App01SplashScreen> with Widg
                   padding: const EdgeInsets.only(bottom: 16),
                   child: Text(
                     'Phiên bản $version',
-                    style: const TextStyle(
-                      color: GtColors.sub,
+                    style: TextStyle(
+                      color: _c.textSecondary,
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                     ),
@@ -113,9 +116,9 @@ class _BrandTitle extends StatelessWidget {
         children: [
           RichText(
             textAlign: TextAlign.center,
-            text: const TextSpan(
-              style: TextStyle(
-                fontFamily: 'Nunito',
+            text: TextSpan(
+              style: const TextStyle(
+                fontFamily: GtFonts.display,
                 fontSize: 42,
                 fontWeight: FontWeight.w900,
                 letterSpacing: -0.84,
@@ -124,20 +127,20 @@ class _BrandTitle extends StatelessWidget {
               children: [
                 TextSpan(
                   text: 'Go',
-                  style: TextStyle(color: GtColors.red),
+                  style: TextStyle(color: _c.action),
                 ),
                 TextSpan(
                   text: 'Together',
-                  style: TextStyle(color: GtColors.ink),
+                  style: TextStyle(color: _c.textPrimary),
                 ),
               ],
             ),
           ),
           const SizedBox(height: 10),
-          const Text(
+          Text(
             'Tuần này mình đi đâu?',
             textAlign: TextAlign.center,
-            style: TextStyle(color: GtColors.sub, fontSize: 18, fontWeight: FontWeight.w700),
+            style: TextStyle(color: _c.textSecondary, fontSize: 18, fontWeight: FontWeight.w700),
           ),
         ],
       ),

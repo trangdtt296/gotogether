@@ -1,7 +1,10 @@
 import 'dart:math' as math;
 
-import 'package:gotogether/design_system/tokens/gt_colors.dart';
+import 'package:gotogether/design_system/tokens/gt_tokens.g.dart';
 import 'package:material_ui/material_ui.dart';
+
+/// Màu thương hiệu cố định (APP-01 BR-09: màn chờ không đổi theo dark mode).
+const GtColors _brand = GtColors.light;
 
 /// Biểu tượng tem thư GoTogether nghiêng -6° kèm họa tiết trang trí xung quanh (APP-01 §5.1).
 class SplashLogo extends StatelessWidget {
@@ -37,19 +40,19 @@ class _SplashDecorationsPainter extends CustomPainter {
     Offset p(double x, double y) => Offset(x * sx, y * sy);
 
     canvas
-      ..drawCircle(p(70, 40), 11 * sx, Paint()..color = GtColors.mint)
-      ..drawPath(_starPath(p(316, 48), 16 * sx), Paint()..color = GtColors.mustard)
+      ..drawCircle(p(70, 40), 11 * sx, Paint()..color = _brand.brandMint)
+      ..drawPath(_starPath(p(316, 48), 16 * sx), Paint()..color = _brand.brandMustard)
       ..drawCircle(
         p(318, 200),
         10 * sx,
         Paint()
-          ..color = GtColors.red
+          ..color = _brand.brandCoral
           ..style = PaintingStyle.stroke
           ..strokeWidth = 4.5 * sx,
       )
-      ..drawCircle(p(96, 118), 4 * sx, Paint()..color = GtColors.red)
-      ..drawCircle(p(290, 128), 4.5 * sx, Paint()..color = GtColors.sky)
-      ..drawCircle(p(272, 236), 3.5 * sx, Paint()..color = GtColors.ink.withValues(alpha: 0.5));
+      ..drawCircle(p(96, 118), 4 * sx, Paint()..color = _brand.brandCoral)
+      ..drawCircle(p(290, 128), 4.5 * sx, Paint()..color = _brand.brandSky)
+      ..drawCircle(p(272, 236), 3.5 * sx, Paint()..color = _brand.brandInk.withValues(alpha: 0.5));
 
     final wave = Path()
       ..moveTo(40 * sx, 196 * sy)
@@ -58,7 +61,7 @@ class _SplashDecorationsPainter extends CustomPainter {
     canvas.drawPath(
       wave,
       Paint()
-        ..color = GtColors.sky
+        ..color = _brand.brandSky
         ..style = PaintingStyle.stroke
         ..strokeWidth = 4.5 * sx
         ..strokeCap = StrokeCap.round,
@@ -107,7 +110,7 @@ class _SplashStampPainter extends CustomPainter {
         ..addOval(Rect.fromCircle(center: Offset(94 * s, pos * s), radius: 3.4 * s));
     }
     stampPath = Path.combine(PathOperation.difference, stampPath, holePaint);
-    canvas.drawPath(stampPath, Paint()..color = GtColors.red);
+    canvas.drawPath(stampPath, Paint()..color = _brand.brandCoral);
 
     _drawDashedFrame(canvas, s);
     _drawRoutes(canvas, s);
@@ -149,11 +152,11 @@ class _SplashStampPainter extends CustomPainter {
       Offset(74 * s, 79 * s),
       Offset(72 * s, 61 * s),
       Offset(50 * s, 59 * s),
-      GtColors.mustard,
+      _brand.brandMustard,
     );
     canvas
       ..drawCircle(Offset(26 * s, 79 * s), 6.5 * s, Paint()..color = Colors.white)
-      ..drawCircle(Offset(74 * s, 79 * s), 6.5 * s, Paint()..color = GtColors.mustard);
+      ..drawCircle(Offset(74 * s, 79 * s), 6.5 * s, Paint()..color = _brand.brandMustard);
   }
 
   static void _drawDottedArc(
@@ -189,7 +192,7 @@ class _SplashStampPainter extends CustomPainter {
       ..close();
     canvas
       ..drawPath(pin, Paint()..color = Colors.white)
-      ..drawCircle(Offset.zero, 6.5, Paint()..color = GtColors.red)
+      ..drawCircle(Offset.zero, 6.5, Paint()..color = _brand.brandCoral)
       ..restore();
   }
 

@@ -1,0 +1,17 @@
+.skeleton {
+  display: block;
+  background: var(--surface-sunken);
+  animation: pulse 1200ms ease-in-out infinite alternate;
+}
+
+@keyframes pulse {
+  to {
+    opacity: var(--opacity-skeleton);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}

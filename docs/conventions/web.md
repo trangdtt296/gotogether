@@ -7,7 +7,9 @@ src/
 │   ├── (auth)/login/          ADM-01
 │   ├── (admin)/…              ADM-02 → ADM-26 (layout = AdminShell)
 │   └── (public)/delete-account ADM-24
-├── components/ui/             Button, Input, StatusPill, Card… (không gọi API)
+├── components/ui/             Button, Input, Select, Badge, Card, Dialog, ConfirmDialog, Drawer, Toast, Icon… (không gọi API)
+│   └── Badge/                 mỗi component 1 thư mục: Badge.tsx, Badge.module.css, Badge.test.tsx
+├── components/data/           DataTable, Pagination, KpiTile (cùng cách chia thư mục)
 ├── components/layout/         AdminShell, Sidebar, Topbar, PageHeader
 ├── features/<feature>/
 │   ├── api.ts                 hook TanStack Query
@@ -16,7 +18,7 @@ src/
 │   └── types.ts
 ├── lib/                       env, http (ApiError), api/ (client + schema sinh tự động), query/ (QueryClient), auth, messages (sinh tự động), format
 ├── components/feedback/       NetworkBanner (banner "Mất kết nối" chung)
-└── styles/tokens.css          token màu, font, bo góc GT
+└── styles/tokens.css          import tokens.generated.css (sinh từ contracts/design/tokens.json, không sửa tay)
 ```
 
 ## Công nghệ (KAN-13 nâng cấp)
@@ -58,5 +60,6 @@ export function useMission(id: number) {
 - Quyền: menu và nút ẩn theo vai trò (`lib/auth/permissions.ts`), backend vẫn kiểm tra lại. Bảng vai trò / quyền
   (`lib/auth/roles.generated.ts`) sinh từ `contracts/permissions/admin-roles.json` bằng `node scripts/gen-permissions.mjs`, không sửa tay.
 - Màu, bo góc, đổ bóng chỉ dùng biến trong `styles/tokens.css`; cần màu mới thì thêm token, không ghi mã màu trong CSS module / TSX.
+  Token, icon, logo sửa ở `contracts/design/` rồi chạy `node scripts/gen-design-tokens.mjs`; giao diện tối dùng `data-theme="dark"`.
 - File ≤ 250 dòng; component ≤ ~80 dòng.
 - Đầu file trang: `// ADM-04 Tạo / sửa nhiệm vụ – docs/srs/ADM-04.md`.

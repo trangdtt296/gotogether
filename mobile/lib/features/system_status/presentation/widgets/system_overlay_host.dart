@@ -4,9 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gotogether/app/router/routes.dart';
 import 'package:gotogether/core/messages/msg_catalog.g.dart';
 import 'package:gotogether/core/version/app_version.dart';
-import 'package:gotogether/design_system/tokens/gt_colors.dart';
-import 'package:gotogether/design_system/tokens/gt_radius.dart';
+import 'package:gotogether/design_system/theme/gt_theme.dart';
+import 'package:gotogether/design_system/tokens/gt_tokens.g.dart';
+import 'package:gotogether/design_system/widgets/gt_badge.dart';
 import 'package:gotogether/design_system/widgets/gt_button.dart';
+import 'package:gotogether/design_system/widgets/gt_dialog.dart';
 import 'package:gotogether/design_system/widgets/gt_network_banner.dart';
 import 'package:gotogether/features/system_status/presentation/controllers/system_overlay_controller.dart';
 import 'package:material_ui/material_ui.dart';
@@ -61,7 +63,6 @@ class _BannerOverlay extends StatelessWidget {
     return GtNetworkBanner(
       title: msg.title,
       message: msg.body,
-      icon: code == MsgCode.MSG_47_01 ? Icons.wifi_off_rounded : Icons.error_outline_rounded,
       retryErrorText: state.bannerRetryFailed ? msgCatalog[MsgCode.MSG_47_06]!.body : null,
       onRetry: controller.retryBanner,
       onDismiss: controller.dismissBanner,
@@ -92,26 +93,22 @@ class _BlockingDialogOverlay extends StatelessWidget {
         children: [
           GestureDetector(
             onTap: isOptional ? controller.snoozeOptionalUpdate : null,
-            child: ColoredBox(color: GtColors.ink.withValues(alpha: 0.55)),
+            child: ColoredBox(color: context.gt.surfaceScrim),
           ),
-          Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: _SystemDialogCard(
-                icon: isMaintenance ? Icons.build_outlined : Icons.arrow_upward_rounded,
-                title: msg.title,
-                body: body,
-                primaryLabel: isMaintenance ? 'Thử lại' : 'Cập nhật',
-                onPrimary: isMaintenance
-                    ? () => unawaited(controller.refreshConfig(userInitiated: true))
-                    : controller.openStore,
-                secondaryLabel: isOptional ? 'Để sau' : null,
-                onSecondary: isOptional ? controller.snoozeOptionalUpdate : null,
-                footerText: isMaintenance && state.maintenanceRetryFailed
-                    ? msgCatalog[MsgCode.MSG_47_06]!.body
-                    : null,
-              ),
-            ),
+          _SystemDialogCard(
+            icon: isMaintenance ? GtIconName.settings : GtIconName.bell,
+            tone: isMaintenance ? GtTone.warning : GtTone.info,
+            title: msg.title,
+            body: body,
+            primaryLabel: isMaintenance ? 'Thử lại' : 'Cập nhật',
+            onPrimary: isMaintenance
+                ? () => unawaited(controller.refreshConfig(userInitiated: true))
+                : controller.openStore,
+            secondaryLabel: isOptional ? 'Để sau' : null,
+            onSecondary: isOptional ? controller.snoozeOptionalUpdate : null,
+            footerText: isMaintenance && state.maintenanceRetryFailed
+                ? msgCatalog[MsgCode.MSG_47_06]!.body
+                : null,
           ),
         ],
       ),
@@ -129,27 +126,25 @@ class _StoreErrorDialog extends StatelessWidget {
     final msg = msgCatalog[MsgCode.MSG_47_07]!;
     return Stack(
       children: [
-        ColoredBox(color: GtColors.ink.withValues(alpha: 0.55)),
-        Center(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: _SystemDialogCard(
-              icon: Icons.storefront_outlined,
-              title: msg.title,
-              body: msg.body,
-              primaryLabel: msg.buttons,
-              onPrimary: onClose,
-            ),
-          ),
+        ColoredBox(color: context.gt.surfaceScrim),
+        _SystemDialogCard(
+          icon: GtIconName.warning,
+          tone: GtTone.danger,
+          title: msg.title,
+          body: msg.body,
+          primaryLabel: msg.buttons,
+          onPrimary: onClose,
         ),
       ],
     );
   }
 }
 
+/// Hộp thoại APP-47 dựng trên GtDialogCard chung (nút chính ở trên, nút phụ ở dưới).
 class _SystemDialogCard extends StatelessWidget {
   const _SystemDialogCard({
     required this.icon,
+    required this.tone,
     required this.title,
     required this.body,
     required this.primaryLabel,
@@ -159,7 +154,8 @@ class _SystemDialogCard extends StatelessWidget {
     this.footerText,
   });
 
-  final IconData icon;
+  final GtIconName icon;
+  final GtTone tone;
   final String title;
   final String body;
   final String primaryLabel;
@@ -170,70 +166,16 @@ class _SystemDialogCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: GtColors.paper,
-      borderRadius: BorderRadius.circular(GtRadius.dialog),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 64,
-              height: 64,
-              decoration: const BoxDecoration(color: GtColors.dialogIconBg, shape: BoxShape.circle),
-              child: Icon(icon, color: GtColors.red, size: 30),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.w900,
-                color: GtColors.ink,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              body,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: GtColors.sub,
-              ),
-            ),
-            const SizedBox(height: 24),
-            if (secondaryLabel != null)
-              Row(
-                children: [
-                  Expanded(
-                    child: GtButton.secondary(label: secondaryLabel!, onPressed: onSecondary),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: GtButton(label: primaryLabel, onPressed: onPrimary),
-                  ),
-                ],
-              )
-            else
-              GtButton(label: primaryLabel, onPressed: onPrimary),
-            if (footerText != null) ...[
-              const SizedBox(height: 10),
-              Text(
-                footerText!,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
-                  color: GtColors.sub,
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
+    return GtDialogCard.centered(
+      icon: icon,
+      tone: tone,
+      title: title,
+      body: Text(body),
+      primary: GtButton(label: primaryLabel, onPressed: onPrimary),
+      secondary: secondaryLabel == null
+          ? null
+          : GtButton.secondary(label: secondaryLabel!, onPressed: onSecondary),
+      footer: footerText == null ? null : Text(footerText!),
     );
   }
 }

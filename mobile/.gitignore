@@ -53,3 +53,4 @@ app.*.map.json
 *.freezed.dart
 # Danh mục MSG sinh bởi scripts/gen-messages.mjs: vẫn commit
 !lib/core/messages/msg_catalog.g.dart
+!lib/design_system/tokens/gt_tokens.g.dart

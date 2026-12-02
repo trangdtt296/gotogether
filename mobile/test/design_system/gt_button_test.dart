@@ -20,7 +20,9 @@ void main() {
 
   testWidgets('GtButton loading không bấm được', (tester) async {
     var tapped = 0;
-    await tester.pumpWidget(wrap(GtButton(label: 'Gửi', loading: true, onPressed: () => tapped++)));
+    await tester.pumpWidget(
+      wrap(GtButton(label: 'Gửi', isLoading: true, onPressed: () => tapped++)),
+    );
     await tester.tap(find.byType(GtButton));
     expect(tapped, 0);
   });

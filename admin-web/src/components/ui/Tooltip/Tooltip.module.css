@@ -1,0 +1,13 @@
+.tooltip {
+  z-index: 120;
+  max-width: 280px;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-xs);
+  background: var(--surface-inverse);
+  color: var(--text-on-inverse);
+  font: var(--type-admin-table);
+  box-shadow: var(--shadow-raised);
+}
+.arrow {
+  fill: var(--surface-inverse);
+}

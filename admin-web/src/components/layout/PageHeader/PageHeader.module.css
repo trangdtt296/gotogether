@@ -1,0 +1,21 @@
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.text {
+  min-width: 0;
+}
+.title {
+  font: var(--type-admin-h1);
+  color: var(--text-primary);
+}
+.description {
+  margin: var(--space-1) 0 0;
+  color: var(--text-secondary);
+}
+.actions {
+  margin-left: auto;
+  display: flex;
+  gap: var(--space-2);
+}

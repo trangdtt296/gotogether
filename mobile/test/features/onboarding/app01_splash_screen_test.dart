@@ -7,7 +7,7 @@ import 'package:gotogether/core/messages/msg_catalog.g.dart';
 import 'package:gotogether/core/state/provider_retry.dart';
 import 'package:gotogether/core/storage/local_prefs_storage.dart';
 import 'package:gotogether/core/storage/token_storage.dart';
-import 'package:gotogether/design_system/tokens/gt_colors.dart';
+import 'package:gotogether/design_system/tokens/gt_tokens.g.dart';
 import 'package:gotogether/design_system/widgets/gt_loading_dots.dart';
 import 'package:gotogether/features/onboarding/presentation/controllers/app01_splash_controller.dart';
 import 'package:gotogether/features/system_status/data/system_status_api.dart';
@@ -106,7 +106,7 @@ void main() {
       await tester.pump();
 
       final scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
-      expect(scaffold.backgroundColor, GtColors.cream);
+      expect(scaffold.backgroundColor, GtColors.light.surfacePage);
       expect(find.text('Tuần này mình đi đâu?'), findsOneWidget);
       expect(find.text('Phiên bản 0.1.0'), findsOneWidget);
       expect(find.byType(GtLoadingDots), findsOneWidget);

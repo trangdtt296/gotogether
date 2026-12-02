@@ -1,7 +1,7 @@
 name: CI Contracts
 
-# Kiểm tra file sinh từ contracts/ (MSG, vai trò / quyền admin) đã được sinh lại và commit.
-# Lệch thì chạy ở máy local: node scripts/gen-messages.mjs ; node scripts/gen-permissions.mjs
+# Kiểm tra file sinh từ contracts/ (MSG, vai trò / quyền admin, token giao diện) đã được sinh lại và commit.
+# Lệch thì chạy ở máy local: node scripts/gen-messages.mjs ; node scripts/gen-permissions.mjs ; node scripts/gen-design-tokens.mjs
 # (OpenAPI do backend kiểm tra bằng OpenApiContractTest trong CI Backend.)
 on:
   push:
@@ -20,9 +20,10 @@ jobs:
         run: |
           node scripts/gen-messages.mjs
           node scripts/gen-permissions.mjs
+          node scripts/gen-design-tokens.mjs
       - name: File sinh phải khớp bản đã commit
         run: |
           if ! git diff --exit-code; then
-            echo "::error::File sinh từ contracts/ chưa cập nhật. Chạy node scripts/gen-messages.mjs và node scripts/gen-permissions.mjs rồi commit."
+            echo "::error::File sinh từ contracts/ chưa cập nhật. Chạy node scripts/gen-messages.mjs, gen-permissions.mjs, gen-design-tokens.mjs rồi commit."
             exit 1
           fi

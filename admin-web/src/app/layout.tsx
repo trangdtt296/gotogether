@@ -6,7 +6,7 @@ import "@/styles/globals.css";
 const nunito = Nunito({ subsets: ["latin", "vietnamese"], variable: "--font-nunito" });
 const beVietnamPro = Be_Vietnam_Pro({
   subsets: ["latin", "vietnamese"],
-  weight: ["400", "600", "700", "800"],
+  weight: ["400", "500", "600", "700", "800"],
   variable: "--font-be-vietnam-pro",
 });
 

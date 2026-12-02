@@ -1,0 +1,79 @@
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-card);
+}
+.ok {
+  border-color: var(--success-text);
+}
+.warn {
+  border-color: var(--warning-text);
+}
+.label {
+  font: var(--type-admin-label);
+  letter-spacing: var(--type-admin-label-tracking);
+  color: var(--text-secondary);
+  text-transform: uppercase;
+}
+.value {
+  font: var(--type-display-xl);
+  letter-spacing: var(--type-display-xl-tracking);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+.na {
+  font: var(--type-admin-h2);
+  color: var(--text-secondary);
+}
+.delta {
+  display: inline-flex;
+  gap: var(--space-1);
+  font: var(--type-admin-table);
+  color: var(--text-secondary);
+}
+.threshold {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.bar {
+  position: relative;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-sunken);
+}
+.fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: var(--warning);
+}
+.ok .fill {
+  background: var(--success);
+}
+/* Vạch mốc ngưỡng go/kill */
+.mark {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  background: var(--text-primary);
+}
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font: var(--type-admin-table);
+  font-weight: 700;
+}
+.ok .status {
+  color: var(--success-text);
+}
+.warn .status {
+  color: var(--warning-text);
+}

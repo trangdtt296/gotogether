@@ -1,0 +1,77 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--surface-scrim);
+  animation: fade var(--duration-base) var(--easing-decelerate);
+}
+.panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 101;
+  display: flex;
+  flex-direction: column;
+  width: min(440px, 100vw);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-sheet);
+  animation: slide var(--duration-base) var(--easing-decelerate);
+}
+.header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-4) var(--space-3) var(--space-6);
+  border-bottom: 1px solid var(--border-hairline);
+}
+.header > div {
+  flex: 1;
+  min-width: 0;
+}
+.title {
+  font: var(--type-admin-h2);
+  color: var(--text-primary);
+}
+.description {
+  margin: var(--space-1) 0 0;
+  color: var(--text-secondary);
+}
+.close {
+  display: grid;
+  place-items: center;
+  width: var(--size-admin-control-sm);
+  height: var(--size-admin-control-sm);
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.close:hover {
+  background: var(--surface-sunken);
+}
+.body {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-4) var(--space-6);
+}
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-6);
+  border-top: 1px solid var(--border-hairline);
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes slide {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}

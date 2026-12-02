@@ -1,0 +1,80 @@
+/* Vùng data-theme="dark": surface-card = mực #1E2A4A, chữ kem – khớp sidebar của design system */
+.sidebar {
+  width: var(--size-admin-sidebar);
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-card);
+  color: var(--text-primary);
+}
+.logo {
+  padding: var(--space-4);
+}
+.groups {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 var(--space-3) var(--space-4);
+}
+.group + .group {
+  margin-top: var(--space-2);
+}
+.groupLabel {
+  padding: var(--space-3) var(--space-3) var(--space-1);
+  font: var(--type-admin-label);
+  letter-spacing: var(--type-admin-label-tracking);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 36px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  font: var(--type-admin-body);
+  color: var(--text-primary);
+  transition: background-color var(--duration-micro) var(--easing-standard);
+}
+.item:hover {
+  background: var(--surface-sunken);
+}
+.itemLabel {
+  flex: 1;
+}
+.active,
+.active:hover {
+  background: var(--action-strong);
+  color: var(--text-on-brand);
+  font-weight: 700;
+}
+/* Tín hiệu thứ hai ngoài màu: thanh 3px bên trái */
+.active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--brand-cream);
+}
+.mark {
+  flex: none;
+  display: grid;
+  color: var(--text-muted);
+}
+.active .mark {
+  color: inherit;
+}
+.legend {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3) var(--space-6);
+  border-top: 1px solid var(--border-hairline);
+  font: var(--type-admin-table);
+  color: var(--text-muted);
+}

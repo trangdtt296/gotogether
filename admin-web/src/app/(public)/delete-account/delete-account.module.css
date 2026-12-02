@@ -1,23 +1,24 @@
 .page {
   max-width: 520px;
-  margin: 48px auto;
-  padding: 28px;
-  background: var(--gt-paper);
-  border-radius: var(--radius-xl);
-  box-shadow: 0 0 0 1px var(--aw-border);
+  margin: var(--space-12) auto;
+  padding: var(--space-8) var(--space-6);
+  background: var(--surface-card);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
 }
 .title {
-  margin: 0 0 8px;
-  font: 900 22px var(--font-heading);
-  color: var(--gt-ink);
+  margin: 0 0 var(--space-2);
+  font: var(--type-display-md);
+  color: var(--text-primary);
 }
 .muted {
   margin: 0;
-  color: var(--aw-muted);
+  color: var(--text-secondary);
 }
 
 @media (max-width: 560px) {
   .page {
-    margin: 16px;
+    margin: var(--space-4);
   }
 }

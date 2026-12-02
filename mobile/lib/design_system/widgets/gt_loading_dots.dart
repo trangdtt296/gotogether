@@ -1,20 +1,24 @@
-import 'package:gotogether/design_system/tokens/gt_colors.dart';
+import 'package:gotogether/design_system/theme/gt_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// 3 chấm nhảy khi đang tải (spin-w / spin-d của wireframe).
+/// 3 chấm màn chờ (APP-01 BR-03, design system · Motion): nhịp 1200ms, mỗi chấm lệch 150ms.
+/// Mặc định màu action. Giảm chuyển động: đứng yên, độ đậm tăng dần.
 class GtLoadingDots extends StatefulWidget {
-  const GtLoadingDots({super.key, this.color = GtColors.red});
+  const GtLoadingDots({super.key, this.color});
 
-  final Color color;
+  final Color? color;
 
   @override
   State<GtLoadingDots> createState() => _GtLoadingDotsState();
 }
 
 class _GtLoadingDotsState extends State<GtLoadingDots> with SingleTickerProviderStateMixin {
+  static const _period = 1200;
+  static const _stagger = 150;
+
   late final AnimationController _c = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 900),
+    duration: const Duration(milliseconds: _period),
   )..repeat();
 
   @override
@@ -25,16 +29,18 @@ class _GtLoadingDotsState extends State<GtLoadingDots> with SingleTickerProvider
 
   @override
   Widget build(BuildContext context) {
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = context.gtReduceMotion;
+    final color = widget.color ?? context.gt.action;
     return AnimatedBuilder(
       animation: _c,
       builder: (context, _) => Row(
         mainAxisSize: MainAxisSize.min,
         children: List.generate(3, (i) {
-          // NFR-03: tắt chuyển động khi người dùng bật "giảm chuyển động"
-          final t = reduceMotion ? 0.5 : ((_c.value * 3) - i).clamp(0.0, 1.0);
-          final scale = reduceMotion ? 1.0 : 0.6 + 0.4 * (1 - (2 * t - 1).abs());
-          final opacity = reduceMotion ? 0.4 + 0.25 * i : 0.25 + 0.75 * (1 - (2 * t - 1).abs());
+          // Pha của chấm i: lệch 150ms; 0→1→0 trong nửa đầu chu kỳ (ease-in-out)
+          final phase = (_c.value - i * _stagger / _period) % 1.0;
+          final wave = phase < 0.5 ? Curves.easeInOut.transform(1 - (4 * phase - 1).abs()) : 0.0;
+          final scale = reduceMotion ? 1.0 : 0.6 + 0.4 * wave;
+          final opacity = reduceMotion ? 0.4 + 0.25 * i : 0.3 + 0.7 * wave;
           return Padding(
             padding: const EdgeInsets.symmetric(horizontal: 5),
             child: Opacity(
@@ -44,7 +50,7 @@ class _GtLoadingDotsState extends State<GtLoadingDots> with SingleTickerProvider
                 child: Container(
                   width: 11,
                   height: 11,
-                  decoration: BoxDecoration(color: widget.color, shape: BoxShape.circle),
+                  decoration: BoxDecoration(color: color, shape: BoxShape.circle),
                 ),
               ),
             ),

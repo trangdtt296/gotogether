@@ -2,7 +2,8 @@
 
 import { QueryClientProvider } from "@tanstack/react-query";
 import { useState } from "react";
-import { NetworkBanner } from "@/components/feedback/NetworkBanner";
+import { NetworkBanner } from "@/components/feedback/NetworkBanner/NetworkBanner";
+import { ToastProvider, TooltipProvider } from "@/components/ui";
 import { createQueryClient } from "@/lib/query/query-client";
 
 export function Providers({ children }: { children: React.ReactNode }) {
@@ -27,8 +28,12 @@ export function Providers({ children }: { children: React.ReactNode }) {
 
   return (
     <QueryClientProvider client={client}>
-      {offline ? <NetworkBanner onRetry={retry} /> : null}
-      {children}
+      <TooltipProvider delayDuration={300}>
+        <ToastProvider>
+          {offline ? <NetworkBanner onRetry={retry} /> : null}
+          {children}
+        </ToastProvider>
+      </TooltipProvider>
     </QueryClientProvider>
   );
 }
