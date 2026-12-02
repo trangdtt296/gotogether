@@ -32,6 +32,7 @@ databaseChangeLog:
   # --- Dữ liệu nền (mọi môi trường) ---
   - include: { file: db/changelog/settings/202612011300-seed-reference-data.sql }
   - include: { file: db/changelog/settings/202612011500-add-config-resume-param.sql }
+  - include: { file: db/changelog/settings/202612021248-update-splash-min-display-ms.sql }
   # --- Dữ liệu mẫu (chỉ chạy ở context dev) ---
   - include: { file: db/changelog/dev-seed/202612011000-seed-cities.yaml }
   - include: { file: db/changelog/dev-seed/202612011310-seed-dev-data.sql }

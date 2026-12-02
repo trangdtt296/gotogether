@@ -13,4 +13,5 @@ abstract final class GtColors {
   static const sub = Color(0xFF6A7390);
   static const line = Color(0xFFF0E4D2);
   static const dialogIconBg = Color(0xFFFFE5E1);
+  static const bannerAlert = Color(0xFFC2410C);
 }

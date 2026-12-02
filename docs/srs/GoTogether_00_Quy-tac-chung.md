@@ -1,6 +1,6 @@
 # GoTogether – Quy tắc chung cho lập trình (FE + BE)
 
-> Xuất từ SRS GoTogether (Baseline v1.2, ngày 01/12/2026). Gửi file này **kèm** file màn hình (`APP-xx.md` / `ADM-xx.md`) mỗi khi nhờ AI hoặc lập trình viên code một chức năng.
+> Xuất từ SRS GoTogether (Baseline v1.2, ngày 02/12/2026). Gửi file này **kèm** file màn hình (`APP-xx.md` / `ADM-xx.md`) mỗi khi nhờ AI hoặc lập trình viên code một chức năng.
 
 ## 1. Cách dùng bộ tài liệu
 
@@ -234,7 +234,7 @@ HTML wireframe trong file màn hình dùng các class dưới đây. Khi code (R
 
 | Mã | Tên | Làm gì | Trạng thái |
 | --- | --- | --- | --- |
-| APP-01 | Màn hình chờ | Hiện logo khi mở app, đọc phiên đăng nhập và chuyển tới đúng màn hình. | Có SRS |
+| APP-01 | Màn hình chờ | Hiện logo tối thiểu 1 giây, đọc dữ liệu trên máy (phiên, cờ đã xem giới thiệu, link đang chờ) và chuyển tới đúng màn hình. | Có SRS |
 | APP-02 | Giới thiệu cách chơi | Giải thích vòng chơi cho người mới trong 3 trang trượt. | Có SRS |
 | APP-03 | Đăng nhập | Đăng nhập bằng Tên đăng nhập hoặc Email và Mật khẩu, hoặc đăng nhập / đăng ký nhanh bằng Google, Apple (iOS). | Có SRS |
 | APP-49 | Đăng ký – Bước 1: Xác thực email | Bắt đầu tạo tài khoản bằng email: nhận mã OTP xác nhận email. | Có SRS |
@@ -391,11 +391,12 @@ HTML wireframe trong file màn hình dùng các class dưới đây. Khi code (R
 
 Người dùng mới mở app, xem giới thiệu, xác thực email bằng mã OTP, tạo tên đăng nhập và mật khẩu (QĐ-42), tạo hồ sơ và vào Trang chủ.
 
-- Luồng chính: APP-01 Màn hình chờ –(Tự chuyển sau 1,5 giây)→ APP-02 Giới thiệu, trang 1 –(Vuốt trái hoặc bấm Tiếp)→ APP-02 Giới thiệu, trang 2 –(Vuốt trái hoặc bấm Tiếp)→ APP-02 Giới thiệu, trang 3 –(Bấm Bắt đầu)→ APP-03 Đăng nhập –(Bấm Đăng ký ngay)→ APP-49 Đăng ký – Bước 1: Email –(Nhập email, tích 2 ô đồng ý, bấm Gửi mã xác nhận)→ APP-04 Nhập mã OTP (xác thực email) –(Nhập đủ 6 số từ email)→ APP-52 Đăng ký – Bước 2: Tên đăng nhập, mật khẩu –(Điền đủ, bấm Hoàn tất đăng ký)→ APP-05 Tạo hồ sơ –(Điền đủ, bấm Tiếp tục)→ APP-06 Xin quyền –(Bấm Bắt đầu chơi)→ APP-07 Trang chủ
+- Luồng chính: APP-01 Màn hình chờ –(Tự chuyển sau tối thiểu 1 giây (không gọi API))→ APP-02 Giới thiệu, trang 1 –(Vuốt trái hoặc bấm Tiếp)→ APP-02 Giới thiệu, trang 2 –(Vuốt trái hoặc bấm Tiếp)→ APP-02 Giới thiệu, trang 3 –(Bấm Bắt đầu)→ APP-03 Đăng nhập –(Bấm Đăng ký ngay)→ APP-49 Đăng ký – Bước 1: Email –(Nhập email, tích 2 ô đồng ý, bấm Gửi mã xác nhận)→ APP-04 Nhập mã OTP (xác thực email) –(Nhập đủ 6 số từ email)→ APP-52 Đăng ký – Bước 2: Tên đăng nhập, mật khẩu –(Điền đủ, bấm Hoàn tất đăng ký)→ APP-05 Tạo hồ sơ –(Điền đủ, bấm Tiếp tục)→ APP-06 Xin quyền –(Bấm Bắt đầu chơi)→ APP-07 Trang chủ
 - Đăng ký nhanh bằng Google / Apple: APP-03 Đăng nhập –(Bấm Google hoặc Apple (iOS))→ APP-03 Bảng đồng ý điều khoản –(Tích 2 ô, bấm Đồng ý và tiếp tục)→ APP-05 Tạo hồ sơ
 - Tài khoản đang chờ xóa: APP-03 Đăng nhập –(Đăng nhập đúng thông tin)→ APP-03 MSG-03-12 Khôi phục tài khoản
 - Người dùng đã có tài khoản: APP-03 Đăng nhập –(Nhập tên đăng nhập / email, mật khẩu, bấm Đăng nhập)→ APP-07 Trang chủ
-- Người dùng đã đăng nhập: APP-01 Màn hình chờ –(Mở app)→ APP-07 Trang chủ
+- Người dùng đã đăng nhập: APP-01 Màn hình chờ –(Có phiên trên máy, tối thiểu 1 giây)→ APP-07 Trang chủ (kiểm tra phiên, QĐ-71)
+- Phiên hết hạn hoặc tài khoản bị khóa khi mở app: APP-01 Màn hình chờ –(Có phiên trên máy)→ APP-07 Trang chủ –(Kiểm tra phiên trả 401 / LOCKED)→ APP-03 Đăng nhập, kèm MSG-01-04 / MSG-01-05
 - Sai mật khẩu quá số lần (mặc định 5): APP-03 Báo sai thông tin –(Sai lần thứ 5)→ APP-03 MSG-03-04 Tạm khóa 15 phút
 - Quên mật khẩu: APP-03 Đăng nhập –(Bấm Quên mật khẩu?)→ APP-48 Quên mật khẩu –(Bấm Gửi mã xác nhận)→ APP-04 Nhập mã OTP (đặt lại) –(Nhập đủ 6 số)→ APP-50 Đặt mật khẩu mới –(Bấm Lưu mật khẩu)→ APP-03 Đăng nhập lại
 - Nhập sai mã OTP: APP-04 Nhập mã OTP –(Nhập sai)→ APP-04 Báo mã chưa đúng
@@ -559,6 +560,7 @@ Các màn hình quản lý tài khoản và thông báo.
 
 | Mã | Ngày | Quyết định | Nội dung | Ảnh hưởng |
 | --- | --- | --- | --- | --- |
+| QĐ-71 | 02/12/2026 | Màn hình chờ APP-01 theo hướng Local-first, không gọi API trên Splash (CR-01) | Theo quy trình Change Request (QĐ-64). (1) APP-01 chỉ hiển thị nền kem #FFF8EE, họa tiết, logo, tên app, khẩu hiệu, chỉ báo 3 chấm và số phiên bản trong tối thiểu 1 giây (minDisplayMs, cố định trong bản app), không gọi bất kỳ API nào kể cả khi đã có phiên. (2) APP-01 chỉ đọc TokenStorage, hasSeenOnboarding, pendingDeepLink; Bảng điều hướng còn 4 dòng: chưa có phiên + chưa xem giới thiệu → APP-02; chưa có phiên + đã xem → APP-03; có phiên + có link đang chờ → màn hình đích; có phiên → APP-07. (3) Xác nhận phiên (GET /app/auth/session), tài khoản LOCKED / PENDING_DELETION, điều khoản mới (consentRequired), hồ sơ chưa hoàn tất (profileCompleted) và lỗi mạng / 5xx chuyển sang APP-07 hoặc màn hình đích ngay khi vào (BR-14, BR-15 của APP-07); 401 / LOCKED ở mọi API sau đó do AuthInterceptor xử lý. (4) /public/app-config vẫn gọi ngầm sau khi rời APP-01 (BR-11, APP-47). Lý do: mở app nhanh và ổn định, không phụ thuộc mạng ở màn chờ; chấp nhận người dùng có phiên đã hết hạn thấy Trang chủ (khung chờ) một thoáng rồi mới về APP-03. Mã đổi theo QĐ-07: APP-01 E2–E5, BR-10, V-05, V-06, splash_error (đã chuyển sang APP-07); V-07 (đã bỏ); sửa BR-02, BR-03, BR-05, BR-11, BR-12, MSG-01-04, MSG-01-05; thêm APP-01 BR-13, E6, AT-01–04; APP-07 A7–A9, E4, E5, BR-14, BR-15, V-04–V-07, AT-01–07, session_check_error. | APP-01, APP-03, APP-05, APP-07, ADM-26; QĐ-45 (nơi kiểm tra đồng ý lại) |
 | QĐ-01 | 26/11/2026 | Một nhóm gắn với đúng một thành phố | Bỏ mô hình cũ cho phép một nhóm hoạt động ở nhiều thành phố và bỏ loại nhóm “câu lạc bộ”. Câu lạc bộ chỉ là một cách đặt tên nhóm. Mỗi người tham gia tối đa một nhóm trong mỗi thành phố; muốn sang nhóm khác thì phải rời nhóm hiện tại trước. Mỗi thành phố có hộ chiếu và bảng xếp hạng riêng. | Ảnh hưởng APP-05, 07, 08, 09, 11, 12, 14, 15, 16, 19, 22, 25, 27, 34, 36 |
 | QĐ-02 | 26/11/2026 | Một mùa kéo dài 12 tuần (đã sửa đổi bởi QĐ-56) | Ban đầu ghi “3 tháng = 1 quý = 12 tuần”; QĐ-56 chốt lại 1 mùa = 12 tuần liên tiếp (84 ngày), 6–8 ngày giữa 2 mùa cho chốt bảng và chung kết. Mỗi tuần 3 nhiệm vụ thường nên một mùa có 36 ô thường, cộng tối đa 12 ô tem hiếm (QĐ-57). | Ảnh hưởng APP-22, 25, 27, 34, 36 |
 | QĐ-03 | (đã thay thế) | Không xác minh nhiều người cùng có mặt | Quyết định cũ chấp nhận rủi ro một người đi một mình. Đã được thay bằng QĐ-18 ngày 27/11/2026. | Xem QĐ-18. |

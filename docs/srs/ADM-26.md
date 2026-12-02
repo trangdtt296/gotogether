@@ -1,6 +1,6 @@
 # ADM-26 – Điều khoản và chính sách
 
-> Tài liệu đặc tả cho lập trình FE + BE, xuất từ SRS GoTogether (Baseline v1.2, xuất ngày 30/11/2026).
+> Tài liệu đặc tả cho lập trình FE + BE, xuất từ SRS GoTogether (Baseline v1.2, xuất ngày 02/12/2026).
 > **Đọc kèm file `GoTogether_00_Quy-tac-chung.md`** (bộ nhận diện, CSS wireframe, quy ước mã, yêu cầu phi chức năng, quyết định QĐ). Khi hai file mâu thuẫn: file màn hình này thắng cho phạm vi màn hình; quyết định QĐ mới hơn thắng quyết định cũ.
 
 - **Nền tảng:** Web admin
@@ -8,7 +8,7 @@
 - **Màn hình làm gì:** Quản lý phiên bản Điều khoản, Chính sách quyền riêng tư và Chính sách dữ liệu nhạy cảm.
 - **Thành phần chính:** Danh sách phiên bản, tạo phiên bản mới (nội dung, tóm tắt thay đổi, ngày hiệu lực, bắt đồng ý lại), xem trước.
 - **Ghi chú từ danh sách màn hình:** Phiên bản bắt đồng ý lại thì app hiện bảng đồng ý (QĐ-45, QĐ-67).
-- **Phiên bản SRS:** 1.2 · Hoàn thiện theo SRS v1.2 (màn hình mới, QĐ-67) · cập nhật 30/11/2026
+- **Phiên bản SRS:** 1.2 · Hoàn thiện theo SRS v1.2 (màn hình mới, QĐ-67); CR-01 (QĐ-71): app kiểm tra điều khoản ở APP-07 · cập nhật 02/12/2026
 
 ## 0. Checklist cho lập trình
 
@@ -38,7 +38,7 @@
 | Vai trò được phép truy cập | Quản trị |
 | Màn hình trước | Menu Cấu hình |
 | Màn hình tiếp theo | — |
-| Màn hình liên quan | APP-01 (dòng 5 bảng điều hướng), APP-03 (A10, BR-10), APP-49 (BR-09), ADM-24 |
+| Màn hình liên quan | APP-07 (A8, BR-14: kiểm tra điều khoản khi vào app, QĐ-71), APP-03 (A10, BR-10), APP-49 (BR-09), ADM-24 |
 | Thiết kế | Web admin cho team vận hành; mockup ở mục Thiết kế màn hình, team design hoàn thiện sau |
 
 ## 2. Mô tả nghiệp vụ
@@ -59,7 +59,7 @@ ADM-26 quản lý phiên bản của 2 văn bản người dùng phải đồng 
 
 1. Mỗi văn bản có danh sách phiên bản: số phiên bản, ngày hiệu lực, trạng thái (Nháp / Đã đăng / Hết hiệu lực), số người đã đồng ý.
 2. Bấm “Tạo phiên bản mới”: nhập nội dung đầy đủ (trình soạn thảo có định dạng), tóm tắt thay đổi (≤ 300 ký tự, hiện trong bảng đồng ý), ngày giờ hiệu lực, chọn có bắt đồng ý lại hay không.
-3. Bấm “Đăng”: xác nhận MSG-A26-01. Tới giờ hiệu lực, trang điều khoản trong app (liên kết ở APP-49, APP-42) hiện bản mới; nếu bắt đồng ý lại thì APP-01 / APP-03 hiện bảng đồng ý theo A10 của APP-03.
+3. Bấm “Đăng”: xác nhận MSG-A26-01. Tới giờ hiệu lực, trang điều khoản trong app (liên kết ở APP-49, APP-42) hiện bản mới; nếu bắt đồng ý lại thì APP-07 (hoặc màn hình đích của link, A8 của APP-07) / APP-03 hiện bảng đồng ý theo A10 của APP-03; APP-01 không gọi máy chủ nên không kiểm tra điều khoản (QĐ-71).
 
 ### Luồng thay thế – A1. Sửa lỗi chính tả
 
@@ -147,8 +147,9 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 
 ## 13. Màn hình liên quan
 
-- APP-01 – Màn hình chờ (file `APP-01.md`)
+- APP-07 – Trang chủ (Tuần này) (file `APP-07.md`)
 - APP-03 – Đăng nhập (file `APP-03.md`)
 - APP-49 – Đăng ký – Bước 1: Xác thực email (file `APP-49.md`)
 - ADM-24 – Yêu cầu xóa tài khoản và dữ liệu (file `ADM-24.md`)
 - APP-42 – Cài đặt (file `APP-42.md`)
+- APP-01 – Màn hình chờ (file `APP-01.md`)

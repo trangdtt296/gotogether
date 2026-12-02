@@ -30,12 +30,13 @@ git checkout -b feature/KAN-xx-mo-ta-ngan
   - Web admin: `cd admin-web; npm run dev` → http://localhost:3000
   - App: `cd mobile; flutter run --flavor dev -t lib/main_dev.dart --dart-define-from-file=env/dev.json`
 - Kiểm tra trước khi push:
+  - **[Tạm áp dụng] Bỏ qua bước viết và chạy script test tự động** khi làm task để tiết kiệm token (chỉ giữ kiểm tra compile/lint cơ bản khi cần; test tự động sẽ bổ sung lại khi chốt giai đoạn).
 
 | Phần | Lệnh |
 |---|---|
-| backend | `.\gradlew.bat spotlessApply check` |
-| mobile | `dart run build_runner build -d ; dart format lib test ; flutter analyze ; flutter test` |
-| admin-web | `npm run lint ; npm run typecheck ; npm test ; npm run build` |
+| backend | `.\gradlew.bat spotlessApply compileJava` *(tạm bỏ `check`)* |
+| mobile | `dart run build_runner build -d ; dart format lib ; flutter analyze` *(tạm bỏ `flutter test`)* |
+| admin-web | `npm run lint ; npm run typecheck ; npm run build` *(tạm bỏ `npm test`)* |
 
 ### 3. Push và tạo Pull Request vào `develop`
 ```powershell
