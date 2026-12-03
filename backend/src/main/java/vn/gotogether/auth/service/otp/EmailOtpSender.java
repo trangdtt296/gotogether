@@ -46,8 +46,10 @@ public class EmailOtpSender {
   /** Đồng ý điều khoản đi kèm mã đăng ký (BR-09, BR-10 của APP-49). */
   public record Consent(long termsVersionId, long sensitiveVersionId, Instant consentedAt) {}
 
-  /** Kết quả gửi mã: thời điểm mã hết hạn và lúc được gửi lại (BR-01, BR-02 của APP-04). */
-  public record SentOtp(Instant expiresAt, Instant resendAvailableAt) {}
+  /**
+   * Kết quả gửi mã: lúc gửi, thời điểm mã hết hạn và lúc được gửi lại (BR-01, BR-02 của APP-04).
+   */
+  public record SentOtp(Instant sentAt, Instant expiresAt, Instant resendAvailableAt) {}
 
   /**
    * Kiểm tra giới hạn gửi mã (V-09 của APP-49, V-05 của APP-04) mà không gửi.
@@ -130,7 +132,7 @@ public class EmailOtpSender {
       throw new OtpDeliveryException(e);
     }
     return new SentOtp(
-        otp.getExpiresAt(), now.plusSeconds(params.getInt(ParamKey.AUTH_OTP_RESEND_SECONDS)));
+        now, otp.getExpiresAt(), now.plusSeconds(params.getInt(ParamKey.AUTH_OTP_RESEND_SECONDS)));
   }
 
   /** BR-08 của APP-04: tiêu đề theo mục đích, có mã. */
