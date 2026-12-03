@@ -2,6 +2,7 @@ package vn.gotogether.settings.api;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 
 /** Phiên bản điều khoản đang có hiệu lực (ADM-26), dùng khi người dùng đồng ý (QĐ-45). */
 public interface LegalDocumentApi {
@@ -12,6 +13,16 @@ public interface LegalDocumentApi {
    * @throws IllegalStateException nếu một loại văn bản chưa có phiên bản nào (ADM-26 chưa đăng)
    */
   List<LegalDocumentRef> currentVersions();
+
+  /**
+   * Nội dung phiên bản đang hiệu lực của một loại văn bản, để app mở đọc trong app (A5, AC-05 của
+   * APP-49; AC-08 của APP-03).
+   */
+  Optional<LegalDocumentContent> currentContent(LegalDocumentType type);
+
+  /** Nội dung một phiên bản văn bản. */
+  record LegalDocumentContent(
+      long id, LegalDocumentType type, int versionNo, Instant effectiveAt, String content) {}
 
   /** Một phiên bản văn bản. */
   record LegalDocumentRef(

@@ -13,10 +13,6 @@ spring:
       hibernate.jdbc.time_zone: UTC
   liquibase:
     change-log: classpath:db/changelog/master.yaml
-  messages:
-    basename: i18n/errors
-    encoding: UTF-8
-    fallback-to-system-locale: false
   servlet:
     multipart:
       max-file-size: 10MB

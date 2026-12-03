@@ -28,6 +28,37 @@ public interface EmailOtpRepository extends JpaRepository<EmailOtp, Long> {
   Optional<Instant> oldestSentSince(
       @Param("email") String emailNormalized, @Param("since") Instant since);
 
+  /** Số lần gửi mã thành công từ một IP từ {@code since} (BR-03 của APP-04, QĐ-73). */
+  @Query(
+      """
+      select count(o) from EmailOtp o
+       where o.ipAddress = :ip and o.sentAt > :since
+      """)
+  long countSentByIpSince(@Param("ip") String ip, @Param("since") Instant since);
+
+  @Query(
+      """
+      select min(o.sentAt) from EmailOtp o
+       where o.ipAddress = :ip and o.sentAt > :since
+      """)
+  Optional<Instant> oldestSentByIpSince(@Param("ip") String ip, @Param("since") Instant since);
+
+  /** Số lần gửi mã thành công từ một thiết bị từ {@code since} (BR-03 của APP-04, QĐ-73). */
+  @Query(
+      """
+      select count(o) from EmailOtp o
+       where o.deviceId = :deviceId and o.sentAt > :since
+      """)
+  long countSentByDeviceSince(@Param("deviceId") String deviceId, @Param("since") Instant since);
+
+  @Query(
+      """
+      select min(o.sentAt) from EmailOtp o
+       where o.deviceId = :deviceId and o.sentAt > :since
+      """)
+  Optional<Instant> oldestSentByDeviceSince(
+      @Param("deviceId") String deviceId, @Param("since") Instant since);
+
   /** Mã mới làm mã cũ cùng email, cùng mục đích hết hiệu lực (BR-02 của APP-04). */
   @Modifying
   @Query(

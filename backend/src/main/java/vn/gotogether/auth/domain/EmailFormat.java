@@ -2,10 +2,12 @@ package vn.gotogether.auth.domain;
 
 import java.util.regex.Pattern;
 
-/** Kiểm tra định dạng email dạng ten@tenmien.duoi, tối đa 254 ký tự (V-04, BR-03 của APP-49). */
+/**
+ * Kiểm tra định dạng email dạng ten@tenmien.duoi, tối đa 100 ký tự (V-04, BR-03 của APP-49, QĐ-73).
+ */
 public final class EmailFormat {
 
-  public static final int MAX_LENGTH = 254;
+  public static final int MAX_LENGTH = 100;
 
   // Phần trước @: chữ, số và . _ % + - ' ; tên miền: các nhãn chữ số / gạch nối, đuôi ≥ 2 chữ cái
   private static final Pattern PATTERN =

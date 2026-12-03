@@ -2,7 +2,8 @@
 /// bằng cùng quy tắc (`EmailFormat` ở backend).
 library;
 
-const emailMaxLength = 254;
+/// QĐ-73: email tối đa 100 ký tự.
+const emailMaxLength = 100;
 
 final _emailPattern = RegExp(
   r"^[a-z0-9._%+'-]+@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$",
@@ -12,7 +13,7 @@ final _emailPattern = RegExp(
 /// BR-03: bỏ khoảng trắng đầu, cuối và đổi về chữ thường.
 String normalizeEmailInput(String raw) => raw.trim().toLowerCase();
 
-/// V-04: dạng ten@tenmien.duoi, tối đa 254 ký tự.
+/// V-04: dạng ten@tenmien.duoi, tối đa 100 ký tự (QĐ-73).
 bool isValidEmail(String email) =>
     email.length <= emailMaxLength &&
     _emailPattern.hasMatch(email) &&

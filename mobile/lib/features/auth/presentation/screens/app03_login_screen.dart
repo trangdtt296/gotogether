@@ -223,7 +223,7 @@ class _App03LoginScreenState extends ConsumerState<App03LoginScreen> {
                         keyboardType: TextInputType.emailAddress,
                         textInputAction: TextInputAction.next,
                         autofillHints: const [AutofillHints.username, AutofillHints.email],
-                        maxLength: 254,
+                        maxLength: 100, // QĐ-73
                         clearable: true,
                         autocorrect: false,
                         enabled: !busy,

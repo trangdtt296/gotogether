@@ -1,6 +1,8 @@
 /// APP-49 Đăng ký – Bước 1: Xác thực email – docs/srs/APP-49.md
 library;
 
+import 'dart:async';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -13,6 +15,8 @@ import 'package:gotogether/features/auth/presentation/controllers/app49_register
 import 'package:gotogether/features/auth/presentation/screens/app03_login_screen.dart';
 import 'package:gotogether/features/auth/presentation/screens/app04_otp_screen.dart';
 import 'package:gotogether/features/auth/presentation/widgets/register_dialogs.dart';
+import 'package:gotogether/features/legal/domain/legal_document.dart';
+import 'package:gotogether/features/legal/presentation/screens/legal_document_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Nguồn mở APP-49 (sự kiện `register_view`): từ APP-03, quay lại từ APP-04, phiên đăng ký hết hạn
@@ -137,10 +141,11 @@ class _App49RegisterScreenState extends ConsumerState<App49RegisterScreen> {
     context.go(Routes.app03Login, extra: App03LoginArgs(prefillIdentifier: result?.email));
   }
 
-  // A5, AC-05: mở trang điều khoản, không đổi trạng thái tích
-  void _openPolicy(String name) {
-    // TODO(KAN-25): mở trang trong app khi có địa chỉ trang Điều khoản / Chính sách (APP-03 câu hỏi mở 1)
-    debugPrint('[APP-49] mở trang $name');
+  // A5, AC-05: mở văn bản ngay trong app, không đổi trạng thái tích (QĐ-73). "Điều khoản sử dụng"
+  // và "Chính sách quyền riêng tư" là cùng một văn bản (QĐ-45).
+  void _openPolicy(LegalDocumentType type) {
+    FocusScope.of(context).unfocus();
+    unawaited(openLegalDocument(context, type));
   }
 
   @override
@@ -207,9 +212,15 @@ class _App49RegisterScreenState extends ConsumerState<App49RegisterScreen> {
                         onToggle: _controller.toggleTerms,
                         parts: [
                           const _Part('Tôi đồng ý với '),
-                          _Part.link('Điều khoản sử dụng', () => _openPolicy('terms')),
+                          _Part.link(
+                            'Điều khoản sử dụng',
+                            () => _openPolicy(LegalDocumentType.termsPrivacy),
+                          ),
                           const _Part(' và '),
-                          _Part.link('Chính sách quyền riêng tư', () => _openPolicy('privacy')),
+                          _Part.link(
+                            'Chính sách quyền riêng tư',
+                            () => _openPolicy(LegalDocumentType.termsPrivacy),
+                          ),
                           const _Part('.'),
                         ],
                       ),
@@ -227,7 +238,7 @@ class _App49RegisterScreenState extends ConsumerState<App49RegisterScreen> {
                           ),
                           _Part.link(
                             'Chính sách dữ liệu nhạy cảm',
-                            () => _openPolicy('sensitive_data'),
+                            () => _openPolicy(LegalDocumentType.sensitiveData),
                           ),
                           const _Part(').'),
                         ],

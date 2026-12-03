@@ -4,6 +4,7 @@ import java.security.SecureRandom;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -51,18 +52,35 @@ public class EmailOtpSender {
   /**
    * Kiểm tra giới hạn gửi mã (V-09 của APP-49, V-05 của APP-04) mà không gửi.
    *
-   * @throws OtpSendLimitException khi email đã vượt giới hạn
+   * <p>Ba ngưỡng trong cùng cửa sổ {@code auth.otp.send_window_minutes}: theo email ({@code
+   * auth.otp.send_limit}), theo IP ({@code auth.otp.ip_send_limit}) và theo thiết bị ({@code
+   * auth.otp.device_send_limit}) (BR-03 của APP-04, QĐ-73). Vượt ngưỡng nào cũng báo cùng một MSG.
+   *
+   * @throws OtpSendLimitException khi vượt một trong các ngưỡng
    */
-  public void checkSendLimit(String emailNormalized) {
+  public void checkSendLimit(String emailNormalized, DeviceInfo device) {
     Instant now = Instant.now(clock);
     Duration window = Duration.ofMinutes(params.getInt(ParamKey.AUTH_OTP_SEND_WINDOW_MINUTES));
     Instant since = now.minus(window);
-    long sent = otps.countSentSince(emailNormalized, since);
-    if (sent < params.getInt(ParamKey.AUTH_OTP_SEND_LIMIT)) {
+
+    Optional<Instant> oldest = Optional.empty();
+    if (otps.countSentSince(emailNormalized, since)
+        >= params.getInt(ParamKey.AUTH_OTP_SEND_LIMIT)) {
+      oldest = otps.oldestSentSince(emailNormalized, since);
+    } else if (device != null
+        && device.ipAddress() != null
+        && otps.countSentByIpSince(device.ipAddress(), since)
+            >= params.getInt(ParamKey.AUTH_OTP_IP_SEND_LIMIT)) {
+      oldest = otps.oldestSentByIpSince(device.ipAddress(), since);
+    } else if (device != null
+        && device.deviceId() != null
+        && otps.countSentByDeviceSince(device.deviceId(), since)
+            >= params.getInt(ParamKey.AUTH_OTP_DEVICE_SEND_LIMIT)) {
+      oldest = otps.oldestSentByDeviceSince(device.deviceId(), since);
+    } else {
       return;
     }
-    Instant oldest = otps.oldestSentSince(emailNormalized, since).orElse(now);
-    throw new OtpSendLimitException(minutesUntil(oldest.plus(window), now));
+    throw new OtpSendLimitException(minutesUntil(oldest.orElse(now).plus(window), now));
   }
 
   /**
@@ -80,7 +98,7 @@ public class EmailOtpSender {
       OtpPurpose purpose,
       Consent consent,
       DeviceInfo device) {
-    checkSendLimit(emailNormalized);
+    checkSendLimit(emailNormalized, device);
     Instant now = Instant.now(clock);
     int ttlMinutes = params.getInt(ParamKey.AUTH_OTP_TTL_MINUTES);
     String code = newCode();
