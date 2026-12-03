@@ -61,9 +61,11 @@ public record AppProperties(
    * Push notification (KAN-16): {@code log} (dev – chỉ ghi log) hoặc {@code fcm} (Firebase Cloud
    * Messaging; iOS đi qua APNs bằng khóa APNs đã tải lên Firebase).
    *
-   * @param credentialsPath đường dẫn file khóa service account Firebase (không commit)
+   * @param credentialsJson nội dung khóa service account Firebase, dạng JSON thô hoặc base64 (dùng
+   *     cho server / GitHub Secrets); ưu tiên hơn {@code credentialsPath}
+   * @param credentialsPath đường dẫn file khóa service account Firebase (dùng ở máy dev)
    */
-  public record Push(String mode, String credentialsPath) {}
+  public record Push(String mode, String credentialsJson, String credentialsPath) {}
 
   /** Các origin web được gọi API. */
   public record Cors(List<String> allowedOrigins) {}

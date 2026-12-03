@@ -18,7 +18,7 @@ Tài liệu này hướng dẫn đăng ký từng dịch vụ ngoài cho 2 môi 
 | Đăng nhập Google | Token giả, hoặc Client ID dev | Client ID prod | `GOOGLE_CLIENT_IDS` | `GOOGLE_SERVER_CLIENT_ID` | Không |
 | Đăng nhập Apple (iOS) | Token giả | Sign in with Apple | `APPLE_CLIENT_IDS` | `APPLE_SIGN_IN_ENABLED` | Không |
 | Lưu ảnh | Thư mục `./storage-dev` | Kho S3-compatible + CDN | `STORAGE_MODE`, `STORAGE_PUBLIC_BASE_URL`, `STORAGE_MAX_OBJECT_SIZE`, `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_PATH_STYLE` | – | `S3_SECRET_KEY` |
-| Push (FCM, APNs) | Ghi log (`PUSH_MODE=log`) | FCM | `PUSH_MODE`, `FIREBASE_CREDENTIALS_PATH` | `FIREBASE_*` | File service account |
+| Push (FCM, APNs) | Ghi log (`PUSH_MODE=log`) | FCM | `PUSH_MODE`, `FIREBASE_CREDENTIALS_JSON` hoặc `FIREBASE_CREDENTIALS_PATH` | `FIREBASE_*` | File service account |
 | Bản đồ và vị trí | – | – | – | Làm ở APP-17 / ADM-18 | Tùy nhà cung cấp |
 | Đếm khuôn mặt | ML Kit trên máy | ML Kit trên máy | – | – | Không cần đăng ký |
 
@@ -95,7 +95,7 @@ FCM giờ gửi thẳng tới **Firebase Installation ID (FID)**. API token FCM 
    - Trong Xcode, thêm capability **Push Notifications** và **Background Modes → Remote notifications**, rồi commit `Runner.entitlements`.
 5. **Backend:** Firebase → *Project settings* → *Service accounts* → *Generate new private key*.
    - Lưu file JSON **ngoài repo** (vd `D:\secrets\gotogether-dev-firebase-adminsdk.json`, hoặc file secret trên server). `.gitignore` đã chặn `*firebase-adminsdk*.json`.
-   - Đặt `FIREBASE_CREDENTIALS_PATH` trỏ tới file và `PUSH_MODE=fcm`.
+   - Đặt `PUSH_MODE=fcm` và 1 trong 2: `FIREBASE_CREDENTIALS_PATH` (đường dẫn file, dùng ở máy dev) hoặc `FIREBASE_CREDENTIALS_JSON` (nội dung khóa dạng JSON hoặc base64, dùng cho server và GitHub Secrets; ưu tiên hơn path).
 6. Android 13 trở lên phải xin quyền hiện thông báo. Thời điểm xin quyền và banner nhắc bật thông báo làm theo SRS APP-39 / APP-42, không xin ngay lúc mở app.
 
 ## 5. Bản đồ và vị trí

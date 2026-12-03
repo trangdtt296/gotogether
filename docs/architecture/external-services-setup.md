@@ -143,7 +143,7 @@ Phương án khác: Resend hoặc Mailgun cũng có gói miễn phí. Amazon SES
 
 ### A7. GitHub Secrets (~15 phút)
 1. Repo → *Settings → Environments*: tạo `development` và `production`. Với `production`, bật *Required reviewers* để deploy phải có người duyệt.
-2. Chỉ thêm secret khi có pipeline deploy cần dùng. Tên secret trùng tên biến trong `backend/.env.prod.example`, vd `SMTP_PASS`, `S3_SECRET_KEY`. File JSON Firebase thì lưu nội dung dạng base64 vào `FIREBASE_CREDENTIALS_JSON_B64`; lúc deploy giải mã ra file rồi trỏ `FIREBASE_CREDENTIALS_PATH` tới đó.
+2. Chỉ thêm secret khi có pipeline deploy cần dùng. Tên secret trùng tên biến trong `backend/.env.prod.example`, vd `SMTP_PASS`, `S3_SECRET_KEY`. File JSON Firebase thì lưu nội dung (JSON thô hoặc base64) vào secret `FIREBASE_CREDENTIALS_JSON`; backend đọc thẳng biến này, không cần tạo file.
 3. CI hiện tại (build, test) không cần secret nào.
 
 ---

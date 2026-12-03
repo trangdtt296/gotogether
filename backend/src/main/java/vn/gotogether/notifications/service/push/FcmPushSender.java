@@ -13,12 +13,15 @@ import com.google.firebase.messaging.Message;
 import com.google.firebase.messaging.MessagingErrorCode;
 import com.google.firebase.messaging.Notification;
 import com.google.firebase.messaging.SendResponse;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
@@ -32,8 +35,8 @@ import vn.gotogether.shared.config.AppProperties;
 /**
  * Gửi push qua Firebase Cloud Messaging (prod, KAN-16), gửi thẳng tới Firebase Installation ID
  * (FID) app báo lên (firebase_messaging {@code onRegistered}); API token FCM kiểu cũ đã bị đánh dấu
- * deprecated. Khóa service account đọc từ file ở {@code app.push.credentials-path} (biến môi trường
- * {@code FIREBASE_CREDENTIALS_PATH}), không commit.
+ * deprecated. Khóa service account lấy từ biến môi trường {@code FIREBASE_CREDENTIALS_JSON} (JSON
+ * hoặc base64) hoặc file ở {@code FIREBASE_CREDENTIALS_PATH}; không commit.
  */
 @Slf4j
 @Component
@@ -54,12 +57,7 @@ public class FcmPushSender implements PushSender, DisposableBean {
   private final FirebaseMessaging messaging;
 
   public FcmPushSender(AppProperties props) {
-    String path = props.push() == null ? null : props.push().credentialsPath();
-    if (!StringUtils.hasText(path)) {
-      throw new IllegalStateException(
-          "Thiếu cấu hình app.push.credentials-path (FIREBASE_CREDENTIALS_PATH)");
-    }
-    try (InputStream in = Files.newInputStream(Path.of(path))) {
+    try (InputStream in = openCredentials(props.push())) {
       FirebaseOptions options =
           FirebaseOptions.builder()
               .setCredentials(ServiceAccountCredentials.fromStream(in))
@@ -70,6 +68,33 @@ public class FcmPushSender implements PushSender, DisposableBean {
     }
     this.messaging = FirebaseMessaging.getInstance(app);
     log.info("Push FCM: project={}", app.getOptions().getProjectId());
+  }
+
+  /**
+   * Khóa lấy từ {@code app.push.credentials-json} (JSON thô hoặc base64) nếu có, không thì từ file
+   * ở {@code app.push.credentials-path}. Không ghi nội dung khóa vào log.
+   */
+  private static InputStream openCredentials(AppProperties.Push push) throws IOException {
+    if (push != null && StringUtils.hasText(push.credentialsJson())) {
+      String value = push.credentialsJson().strip();
+      byte[] json;
+      if (value.startsWith("{")) {
+        json = value.getBytes(StandardCharsets.UTF_8);
+      } else {
+        try {
+          json = Base64.getMimeDecoder().decode(value);
+        } catch (IllegalArgumentException e) {
+          throw new IllegalStateException(
+              "app.push.credentials-json (FIREBASE_CREDENTIALS_JSON) phải là JSON hoặc base64 của JSON");
+        }
+      }
+      return new ByteArrayInputStream(json);
+    }
+    if (push != null && StringUtils.hasText(push.credentialsPath())) {
+      return Files.newInputStream(Path.of(push.credentialsPath()));
+    }
+    throw new IllegalStateException(
+        "Thiếu khóa Firebase: đặt FIREBASE_CREDENTIALS_JSON hoặc FIREBASE_CREDENTIALS_PATH");
   }
 
   @Override
