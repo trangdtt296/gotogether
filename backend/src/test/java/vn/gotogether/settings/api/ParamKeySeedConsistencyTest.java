@@ -25,6 +25,12 @@ class ParamKeySeedConsistencyTest {
       Pattern.compile(
           "UPDATE\\s+system_parameter\\s+SET\\s+param_value\\s*=\\s*'([^']*)'\\s+WHERE\\s+param_key\\s*=\\s*'([a-z0-9_.]+)'",
           Pattern.CASE_INSENSITIVE);
+  // Changeset bỏ tham số (vd QĐ-72 bỏ system.splash.*): DELETE ... WHERE param_key IN ('a', 'b')
+  private static final Pattern DELETE_ROW =
+      Pattern.compile(
+          "DELETE\\s+FROM\\s+system_parameter\\s+WHERE\\s+param_key\\s*(?:=|IN)\\s*\\(?([^;)]*)\\)?",
+          Pattern.CASE_INSENSITIVE);
+  private static final Pattern QUOTED_KEY = Pattern.compile("'([a-z0-9_.]+)'");
 
   record Seed(String value, String type) {}
 
@@ -47,6 +53,13 @@ class ParamKeySeedConsistencyTest {
           Seed existing = result.get(u.group(2));
           if (existing != null) {
             result.put(u.group(2), new Seed(u.group(1), existing.type()));
+          }
+        }
+        Matcher d = DELETE_ROW.matcher(sql);
+        while (d.find()) {
+          Matcher k = QUOTED_KEY.matcher(d.group(1));
+          while (k.find()) {
+            result.remove(k.group(1));
           }
         }
       }
