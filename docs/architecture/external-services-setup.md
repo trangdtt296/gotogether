@@ -38,7 +38,10 @@
 ## Phần A. Làm ngay (miễn phí)
 
 ### A0. Tài khoản vận hành và kho mật khẩu (~30 phút)
-1. Tạo Gmail mới cho dự án. Bật 2FA, lưu mã khôi phục.
+1. Tạo Gmail mới cho dự án. Google thường bắt xác minh số điện thoại khi tạo tài khoản:
+   - Dùng số của dự án / công ty nếu có. Không có thì dùng tạm số cá nhân, chỉ để xác minh lúc tạo.
+   - Bật 2FA bằng **ứng dụng xác thực** (Google Authenticator, Microsoft Authenticator…), không dùng SMS. Lưu *khóa thiết lập* (secret key) của ứng dụng xác thực và **mã dự phòng** (backup codes) vào kho mật khẩu, để người khác khôi phục được mà không cần điện thoại của bạn.
+   - Sau đó vào *Tài khoản Google → Bảo mật*, gỡ số cá nhân khỏi *Số điện thoại khôi phục* và *Xác minh 2 bước*. Khi bàn giao, người nhận thêm số của họ.
 2. Tạo Bitwarden Organization "GoTogether". Tạo các thư mục: `dev`, `prod`, `accounts`. Mời thành viên.
 3. Lưu thông tin đăng nhập tài khoản vận hành vào `accounts`.
 4. (Nên làm) Tạo GitHub Organization, chuyển repo sang đó: *Settings → General → Danger Zone → Transfer*. Sau khi chuyển, chạy `git remote set-url origin <địa chỉ mới>` ở máy mỗi người.
