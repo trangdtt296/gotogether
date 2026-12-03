@@ -134,7 +134,12 @@ void main() {
       retry: noProviderRetry,
       overrides: [
         appEnvProvider.overrideWithValue(
-          const AppEnv(flavor: AppFlavor.prod, apiBaseUrl: 'http://test', googleServerClientId: ''),
+          const AppEnv(
+            flavor: AppFlavor.prod,
+            apiBaseUrl: 'http://test',
+            googleServerClientId: '',
+            appleSignInEnabled: false,
+          ),
         ),
         systemStatusApiProvider.overrideWithValue(systemApi),
         tokenStorageProvider.overrideWithValue(_MemoryTokens(access: 'a', refresh: 'r')),

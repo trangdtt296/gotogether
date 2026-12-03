@@ -19,6 +19,9 @@ backend/.gradle/
 backend/build/
 backend/out/
 backend/storage-dev/
+# Khóa service account Firebase (FCM, KAN-16) – để ngoài repo, trỏ bằng FIREBASE_CREDENTIALS_PATH
+*firebase-adminsdk*.json
+**/secrets/
 backend/bin/
 
 # ===== Mobile =====

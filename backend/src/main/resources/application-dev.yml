@@ -1,5 +1,9 @@
 # Môi trường dev – chạy ở máy local.
 spring:
+  config:
+    # Khóa dịch vụ ngoài của từng máy dev (KAN-16): copy .env.dev.example thành backend/.env.dev
+    # (không commit). Không có file thì bỏ qua.
+    import: optional:file:.env.dev[.properties]
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/gotogether_dev}
     username: ${DB_USER:gotogether}
@@ -14,7 +18,7 @@ app:
   jwt:
     secret: ${JWT_SECRET:dev-only-secret-change-me-at-least-32-bytes}
   mail:
-    mode: log # email OTP chỉ ghi ra log
+    mode: ${MAIL_MODE:log} # email OTP chỉ ghi ra log; đặt MAIL_MODE=smtp + SMTP_* để thử gửi thật
   auth:
     # Bản giả Google / Apple / xác thực ứng dụng (KAN-24): token dạng dev:<sub>:<email>, mã "valid" / "invalid"
     dev-stubs: true

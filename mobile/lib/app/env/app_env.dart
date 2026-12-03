@@ -10,6 +10,8 @@ class AppEnv {
     required this.flavor,
     required this.apiBaseUrl,
     required this.googleServerClientId,
+    required this.appleSignInEnabled,
+    this.firebase,
   });
 
   factory AppEnv.fromDefines({required AppFlavor expected}) {
@@ -24,10 +26,13 @@ class AppEnv {
       throw StateError('File env ($envName) không khớp flavor ${expected.name}.');
     }
     const googleServerClientId = String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID');
+    const appleSignInEnabled = bool.fromEnvironment('APPLE_SIGN_IN_ENABLED');
     return AppEnv(
       flavor: expected,
       apiBaseUrl: apiBaseUrl,
       googleServerClientId: googleServerClientId,
+      appleSignInEnabled: appleSignInEnabled,
+      firebase: FirebaseEnv.fromDefines(),
     );
   }
 
@@ -38,7 +43,49 @@ class AppEnv {
   /// A1). Trống = chưa cấu hình đăng nhập Google thật.
   final String googleServerClientId;
 
+  /// Đã bật Sign in with Apple cho Bundle ID của flavor này (APP-03 A9, QĐ-46, chỉ iOS). Cần tài
+  /// khoản Apple Developer trả phí và capability "Sign in with Apple" trong Xcode.
+  final bool appleSignInEnabled;
+
+  /// Cấu hình Firebase (push FCM, KAN-16); `null` = chưa cấu hình, app chạy không có push.
+  final FirebaseEnv? firebase;
+
   bool get isDev => flavor == AppFlavor.dev;
+}
+
+/// Thông số Firebase project của flavor (Firebase console → Project settings → Your apps). Không
+/// phải khóa bí mật, nhưng mỗi flavor dùng 1 project riêng: `gotogether-dev`, `gotogether-prod`.
+class FirebaseEnv {
+  const FirebaseEnv({
+    required this.projectId,
+    required this.messagingSenderId,
+    required this.androidApiKey,
+    required this.androidAppId,
+    required this.iosApiKey,
+    required this.iosAppId,
+  });
+
+  final String projectId;
+  final String messagingSenderId;
+  final String androidApiKey;
+  final String androidAppId;
+  final String iosApiKey;
+  final String iosAppId;
+
+  /// `null` khi chưa điền FIREBASE_PROJECT_ID / FIREBASE_MESSAGING_SENDER_ID.
+  static FirebaseEnv? fromDefines() {
+    const projectId = String.fromEnvironment('FIREBASE_PROJECT_ID');
+    const senderId = String.fromEnvironment('FIREBASE_MESSAGING_SENDER_ID');
+    if (projectId.isEmpty || senderId.isEmpty) return null;
+    return const FirebaseEnv(
+      projectId: projectId,
+      messagingSenderId: senderId,
+      androidApiKey: String.fromEnvironment('FIREBASE_ANDROID_API_KEY'),
+      androidAppId: String.fromEnvironment('FIREBASE_ANDROID_APP_ID'),
+      iosApiKey: String.fromEnvironment('FIREBASE_IOS_API_KEY'),
+      iosAppId: String.fromEnvironment('FIREBASE_IOS_APP_ID'),
+    );
+  }
 }
 
 /// Được ghi đè trong bootstrap() bằng giá trị thật: `appEnvProvider.overrideWithValue(env)`.

@@ -17,6 +17,15 @@ spring:
     multipart:
       max-file-size: 10MB
       max-request-size: 25MB
+  # SMTP gửi email OTP, cảnh báo (KAN-16); chỉ dùng khi app.mail.mode=smtp
+  mail:
+    host: ${SMTP_HOST:}
+    port: ${SMTP_PORT:587}
+    username: ${SMTP_USER:}
+    password: ${SMTP_PASS:}
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
 
 server:
   port: ${SERVER_PORT:8088}
@@ -32,21 +41,40 @@ app:
     secret: ${JWT_SECRET:}
     access-ttl: PT15M
     refresh-ttl: P30D
+  # Dịch vụ ngoài (KAN-16). Cách đăng ký và lấy khóa: docs/architecture/external-services.md
   storage:
-    mode: ${STORAGE_MODE:local}
+    mode: ${STORAGE_MODE:local} # local | s3
     local-dir: ${STORAGE_DIR:./storage-dev}
+    public-base-url: ${STORAGE_PUBLIC_BASE_URL:} # địa chỉ CDN trước kho ảnh; trống = chưa có CDN
+    max-object-size: ${STORAGE_MAX_OBJECT_SIZE:10MB} # giới hạn kỹ thuật 1 file
+    s3:
+      endpoint: ${S3_ENDPOINT:} # trống = AWS S3; R2 / MinIO… điền địa chỉ endpoint
+      region: ${S3_REGION:auto}
+      bucket: ${S3_BUCKET:}
+      access-key: ${S3_ACCESS_KEY:}
+      secret-key: ${S3_SECRET_KEY:}
+      path-style: ${S3_PATH_STYLE:false}
   mail:
-    mode: log
+    mode: ${MAIL_MODE:log} # log | smtp
     from: ${MAIL_FROM:no-reply@gotogether.vn}
+  push:
+    mode: ${PUSH_MODE:log} # log | fcm (APNs đi qua FCM)
+    credentials-json: ${FIREBASE_CREDENTIALS_JSON:} # nội dung khóa (JSON hoặc base64); ưu tiên hơn path
+    credentials-path: ${FIREBASE_CREDENTIALS_PATH:} # hoặc đường dẫn file khóa (dev)
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000}
   auth:
-    dev-stubs: false # chỉ bật ở dev / test; prod dùng bản tích hợp thật (KAN-24 TODO)
+    dev-stubs: false # chỉ bật ở dev / test; prod dùng bản tích hợp thật
     google:
       # APP-03 A1: Client ID OAuth của GoTogether (Web client ID mà app dùng làm serverClientId),
       # cách nhau bằng dấu phẩy. Trống = chưa bật đăng nhập Google thật.
       client-ids: ${GOOGLE_CLIENT_IDS:}
       jwk-set-uri: https://www.googleapis.com/oauth2/v3/certs
+    apple:
+      # APP-03 A9 (QĐ-46): Bundle ID của app iOS (audience của ID token Apple), cách nhau bằng dấu
+      # phẩy, vd vn.gotogether.app,vn.gotogether.app.dev. Trống = chưa bật Sign in with Apple thật.
+      client-ids: ${APPLE_CLIENT_IDS:}
+      jwk-set-uri: https://appleid.apple.com/auth/keys
   settings:
     cache-ttl: PT30S # cache tham số hệ thống (KAN-17); ADM-22 lưu xong thì xóa cache ngay
 
@@ -55,6 +83,9 @@ management:
     health:
       probes:
         enabled: true
+  health:
+    mail:
+      enabled: false # SMTP lỗi không làm máy chủ bị coi là DOWN; dev để trống SMTP_HOST
 
 logging:
   pattern:
