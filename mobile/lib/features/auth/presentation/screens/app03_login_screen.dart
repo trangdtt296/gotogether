@@ -14,6 +14,7 @@ import 'package:gotogether/design_system/design_system.dart';
 import 'package:gotogether/features/auth/data/social_sign_in.dart';
 import 'package:gotogether/features/auth/domain/login_notice.dart';
 import 'package:gotogether/features/auth/presentation/controllers/app03_login_controller.dart';
+import 'package:gotogether/features/auth/presentation/screens/app49_register_screen.dart';
 import 'package:gotogether/features/auth/presentation/widgets/login_dialogs.dart';
 import 'package:gotogether/features/auth/presentation/widgets/login_parts.dart';
 import 'package:material_ui/material_ui.dart';
@@ -152,9 +153,16 @@ class _App03LoginScreenState extends ConsumerState<App03LoginScreen> {
   }
 
   // AC-07
-  void _openRegister() {
+  Future<void> _openRegister() async {
     ref.read(analyticsTrackerProvider).track('register_open');
-    unawaited(context.push(Routes.app49Register));
+    final result = await context.push<App49Result>(Routes.app49Register);
+    if (!mounted || result == null) return;
+    // APP-49 E5, E12: về APP-03 điền sẵn email; "Quên mật khẩu?" thì mở APP-48 điền sẵn email
+    _identifier.text = result.email;
+    _password.clear();
+    if (result.forgotPassword) {
+      unawaited(context.push(Routes.app48ForgotPassword, extra: result.email));
+    }
   }
 
   /// Làm theo [LoginEffect] controller trả về; có thể nối tiếp (khôi phục / đồng ý → gửi lại).

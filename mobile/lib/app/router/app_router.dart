@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:gotogether/app/launch/app_launch.dart';
 import 'package:gotogether/app/router/routes.dart';
 import 'package:gotogether/features/auth/presentation/screens/app03_login_screen.dart';
+import 'package:gotogether/features/auth/presentation/screens/app04_otp_screen.dart';
 import 'package:gotogether/features/auth/presentation/screens/app48_forgot_password_screen.dart';
 import 'package:gotogether/features/auth/presentation/screens/app49_register_screen.dart';
 import 'package:gotogether/features/home/presentation/screens/app07_home_screen.dart';
@@ -62,7 +63,12 @@ GoRouter appRouter(Ref ref) {
           ),
           GoRoute(
             path: Routes.app49Register,
-            builder: (context, state) => const App49RegisterScreen(),
+            builder: (context, state) =>
+                App49RegisterScreen(source: RegisterSource.from(state.extra)),
+          ),
+          GoRoute(
+            path: Routes.app04Otp,
+            builder: (context, state) => App04OtpScreen(args: state.extra! as App04OtpArgs),
           ),
           GoRoute(
             path: Routes.app05ProfileSetup,

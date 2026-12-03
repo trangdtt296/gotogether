@@ -153,6 +153,52 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+  /auth/register/email:
+    post:
+      tags: [App – Đăng ký]
+      operationId: registerSendEmailCode
+      summary: "Đăng ký bước 1: gửi mã xác nhận email (APP-49 AC-06)"
+      description: |
+        Kiểm tra lại V-01, V-04, V-12; chuẩn hóa email (BR-03, QĐ-44), kiểm tra email chưa có tài khoản (V-06),
+        không trong 30 ngày chờ xóa (V-13), chưa vượt giới hạn gửi mã (V-09); tạo mã OTP mục đích "đăng ký"
+        kèm phiên bản điều khoản đang hiệu lực và gửi email. Chưa tạo tài khoản (QĐ-42, BR-10).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterEmailRequest"
+      responses:
+        "200":
+          description: Đã gửi mã; app chuyển APP-04 luồng 1
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RegisterEmailResponse"
+        "400":
+          description: Ô trống (MSG-49-01), sai định dạng (MSG-49-04), chưa tích đồng ý (MSG-49-12)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "409":
+          description: Email đã có tài khoản (MSG-49-06) hoặc đang chờ xóa (MSG-49-13, params `ngày xóa vĩnh viễn` dạng dd/MM/yyyy)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "429":
+          description: Vượt giới hạn gửi mã (MSG-49-09, params `số phút`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: Dịch vụ email lỗi, không tính vào giới hạn (MSG-49-11)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /app/auth/logout:
     post:
       tags: [App – Phiên đăng nhập]
@@ -238,6 +284,21 @@ components:
         consentDocuments:
           type: array
           items: { $ref: "#/components/schemas/ConsentDocument" }
+    RegisterEmailRequest:
+      type: object
+      required: [device]
+      properties:
+        email: { type: string, maxLength: 300, description: "Email người dùng nhập (tối đa 254 ký tự sau khi bỏ khoảng trắng, BR-03)" }
+        acceptTerms: { type: boolean, description: "Đã tích Điều khoản sử dụng và Chính sách quyền riêng tư (BR-09)" }
+        acceptSensitiveData: { type: boolean, description: "Đã tích Chính sách dữ liệu nhạy cảm (BR-09)" }
+        device: { $ref: "#/components/schemas/LoginDevice" }
+    RegisterEmailResponse:
+      type: object
+      required: [email, codeExpiresAt, resendAvailableAt]
+      properties:
+        email: { type: string, description: "Email nhận mã" }
+        codeExpiresAt: { type: string, format: date-time, description: "Mã hết hạn (BR-01 của APP-04)" }
+        resendAvailableAt: { type: string, format: date-time, description: "Được gửi lại mã từ lúc này (BR-02 của APP-04)" }
     AppConfigResponse:
       type: object
       required: [maintenance, version, configSchedule]

@@ -36,6 +36,7 @@ databaseChangeLog:
   - include: { file: db/changelog/auth/202612021530-add-security-event-attestation.sql }
   - include: { file: db/changelog/settings/202612021700-add-password-warn-param.sql }
   - include: { file: db/changelog/settings/202612022100-drop-splash-params.sql }
+  - include: { file: db/changelog/auth/202612031000-add-email-otp-consent.sql }
   # --- Dữ liệu mẫu (chỉ chạy ở context dev) ---
   - include: { file: db/changelog/dev-seed/202612011000-seed-cities.yaml }
   - include: { file: db/changelog/dev-seed/202612011310-seed-dev-data.sql }

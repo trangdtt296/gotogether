@@ -1,9 +1,9 @@
 // GENERATED FILE – không sửa tay. Nguồn: contracts/design/. Chạy: node scripts/gen-design-tokens.mjs
 // Bộ icon nền tảng: lưới 24×24, nét 2px, đầu bo tròn; màu theo currentColor.
 
-export type IconName = "bell" | "camera" | "check" | "chevron-right" | "clock" | "close" | "eye-off" | "eye" | "group" | "home" | "leaderboard" | "lock" | "passport" | "pin" | "plus" | "profile" | "qr" | "search" | "settings" | "star" | "ticket" | "warning";
+export type IconName = "bell" | "camera" | "check" | "chevron-right" | "clock" | "close" | "eye-off" | "eye" | "group" | "home" | "leaderboard" | "lock" | "mail" | "passport" | "pin" | "plus" | "profile" | "qr" | "search" | "settings" | "star" | "ticket" | "warning";
 
-export const ICON_NAMES: readonly IconName[] = ["bell", "camera", "check", "chevron-right", "clock", "close", "eye-off", "eye", "group", "home", "leaderboard", "lock", "passport", "pin", "plus", "profile", "qr", "search", "settings", "star", "ticket", "warning"];
+export const ICON_NAMES: readonly IconName[] = ["bell", "camera", "check", "chevron-right", "clock", "close", "eye-off", "eye", "group", "home", "leaderboard", "lock", "mail", "passport", "pin", "plus", "profile", "qr", "search", "settings", "star", "ticket", "warning"];
 
 export const ICON_SHAPES: Record<IconName, React.ReactNode> = {
   "bell": <><path d="M6.5 10a5.5 5.5 0 0 1 11 0c0 4 1.5 5.5 1.5 5.5H5s1.5-1.5 1.5-5.5z" /><path d="M10 19a2.2 2.2 0 0 0 4 0" /></>,
@@ -18,6 +18,7 @@ export const ICON_SHAPES: Record<IconName, React.ReactNode> = {
   "home": <><path d="M3.5 10.5 12 3.5l8.5 7" /><path d="M5.5 9.5V20h13V9.5" /><path d="M9.5 20v-5.5h5V20" /></>,
   "leaderboard": <><path d="M4 20V11h4v9" /><path d="M10 20V5h4v15" /><path d="M16 20v-6h4v6" /></>,
   "lock": <><rect x="5" y="10.5" width="14" height="9.5" rx="2.4" /><path d="M8.5 10.5V7.8a3.5 3.5 0 0 1 7 0v2.7" /><path d="M12 14.5v2" /></>,
+  "mail": <><rect x="3" y="5.5" width="18" height="13" rx="2.5" /><path d="M3.5 7l8.5 6 8.5-6" /></>,
   "passport": <><rect x="5" y="3" width="14" height="18" rx="2.5" /><circle cx="12" cy="10" r="3" /><path d="M9 16.5h6" /></>,
   "pin": <><path d="M12 21s6.5-6.2 6.5-11a6.5 6.5 0 1 0-13 0C5.5 14.8 12 21 12 21z" /><circle cx="12" cy="10" r="2.4" /></>,
   "plus": <><path d="M12 5.5v13M5.5 12h13" /></>,
