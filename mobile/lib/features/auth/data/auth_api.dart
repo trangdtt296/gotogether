@@ -1,12 +1,13 @@
 import 'package:dio/dio.dart';
 import 'package:gotogether/core/network/api_client.dart';
 import 'package:gotogether/features/auth/domain/login_models.dart';
+import 'package:gotogether/features/auth/domain/register_models.dart';
 import 'package:retrofit/retrofit.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'auth_api.g.dart';
 
-/// API đăng nhập (contracts/openapi, tag "App – Đăng nhập").
+/// API đăng nhập, đăng ký (contracts/openapi, tag "App – Đăng nhập", "App – Đăng ký").
 @RestApi()
 abstract class AuthApi {
   factory AuthApi(Dio dio, {String? baseUrl}) = _AuthApi;
@@ -18,6 +19,10 @@ abstract class AuthApi {
   /// Đăng nhập / đăng ký nhanh bằng Google hoặc Apple (APP-03 A1, A9, A10).
   @POST('/auth/login/social')
   Future<LoginResponse> socialLogin(@Body() SocialLoginRequest body);
+
+  /// Đăng ký bước 1: gửi mã xác nhận email (APP-49 AC-06).
+  @POST('/auth/register/email')
+  Future<RegisterEmailResponse> registerSendEmailCode(@Body() RegisterEmailRequest body);
 }
 
 @riverpod

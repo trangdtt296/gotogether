@@ -58,7 +58,7 @@ erDiagram
 | settings | `system_parameter`, `word_list_entry`, `legal_document_version` | ADM-22, ADM-26, QĐ-45, QĐ-47 |
 | auth (admin) | `admin_account`, `admin_session`, `admin_password_token`; `admin_audit_log` (có từ trước) | ADM-01, ADM-23, ADM-25 |
 | users | `app_user`, `user_identity`, `user_device`, `user_notification_setting`, `user_consent`, `account_deletion_request`, `data_export_request` | APP-03, 05, 06, 41, 42, 52, ADM-16, ADM-24 |
-| auth (app) | `email_otp`, `verification_session`, `user_session`, `security_event_log` (KAN-24 thêm `attestation_status`: VALID / UNSUPPORTED / INVALID, BR-13 của APP-03) | APP-03, 04, 48, 49, 50, 51, 52 |
+| auth (app) | `email_otp` (KAN-25 thêm `terms_version_id`, `sensitive_version_id`, `consented_at`: phiên bản điều khoản tích ở APP-49, BR-09, BR-10), `verification_session`, `user_session`, `security_event_log` (KAN-24 thêm `attestation_status`: VALID / UNSUPPORTED / INVALID, BR-13 của APP-03) | APP-03, 04, 48, 49, 50, 51, 52 |
 | cities | `city` (có từ trước) | ADM-18 |
 | seasons | `season`, `season_week` | ADM-19, QĐ-50, QĐ-56 |
 | missions | `mission`, `mission_schedule` | ADM-03, 04, 05, APP-07, 09 |

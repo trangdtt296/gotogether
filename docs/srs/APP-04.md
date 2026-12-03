@@ -132,7 +132,7 @@ Màn hình dùng chung cho 2 luồng: (1) Xác thực email đăng ký từ APP-
 | --- | --- |
 | BR-01 | Mã gồm 6 chữ số, hiệu lực 5 phút kể từ lúc gửi, chỉ dùng được 1 lần. Mỗi mã gắn với một email và một mục đích (đăng ký hoặc đặt lại mật khẩu); mã của luồng này không dùng được cho luồng kia. |
 | BR-02 | Được gửi lại mã sau 60 giây. Mã mới làm mã cũ cùng mục đích hết hiệu lực. |
-| BR-03 | Giới hạn gửi mã: tối đa 5 lần gửi thành công cho mỗi email trong 60 phút gần nhất (cửa sổ trượt), tính chung cho mọi nơi gửi mã (APP-49, APP-48 và “Gửi lại mã” ở APP-04). Lần gửi lỗi do hệ thống không tính. Máy chủ còn giới hạn theo thiết bị và địa chỉ IP, và yêu cầu mã xác thực ứng dụng (App Attest, Play Integrity) như BR-13 của APP-03. |
+| BR-03 | Giới hạn gửi mã: tối đa 5 lần gửi thành công cho mỗi email trong 60 phút gần nhất (cửa sổ trượt), tính chung cho mọi nơi gửi mã (APP-49, APP-48 và “Gửi lại mã” ở APP-04). Lần gửi lỗi do hệ thống không tính. Máy chủ còn giới hạn theo địa chỉ IP (mặc định 20 lần) và theo thiết bị (mặc định 10 lần) trong cùng cửa sổ, tham số ADM-22; vượt ngưỡng nào cũng báo cùng thông báo giới hạn gửi mã (QĐ-73). Yêu cầu mã xác thực ứng dụng (App Attest, Play Integrity) như BR-13 của APP-03 (Áp dụng khi vận hành thật, QĐ-60, QĐ-73). |
 | BR-04 | Mỗi mã được nhập sai tối đa 5 lần; sai lần thứ 5 thì mã bị hủy. |
 | BR-05 | Nhập đủ 6 số thì app tự kiểm tra, không có nút “Xác nhận”. |
 | BR-06 | Sau khi mã đúng: luồng 1 (đăng ký) → APP-52 Tạo tên đăng nhập và mật khẩu, rồi APP-05 Tạo hồ sơ (link đang chờ, nếu có, được mở sau khi tạo hồ sơ xong); luồng 2 (đặt lại mật khẩu) → APP-50 Đặt mật khẩu mới. |

@@ -812,6 +812,7 @@ enum GtIconName {
   home('assets/design/icons/home.svg'),
   leaderboard('assets/design/icons/leaderboard.svg'),
   lock('assets/design/icons/lock.svg'),
+  mail('assets/design/icons/mail.svg'),
   passport('assets/design/icons/passport.svg'),
   pin('assets/design/icons/pin.svg'),
   plus('assets/design/icons/plus.svg'),

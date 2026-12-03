@@ -89,6 +89,7 @@ ADM-22 chỉnh các con số nghiệp vụ và bảo mật mà không cần sử
 | Xác thực | Số lần kiểm tra tên đăng nhập mỗi phút mỗi thiết bị | 5 (3–20) |
 | Xác thực | Email cảnh báo khóa tạm tối đa mỗi giờ | 1 (1–3) |
 | Xác thực | OTP: thời hạn / số lần sai / chờ gửi lại / giới hạn gửi | 5 phút / 5 lần / 60 giây / 5 lần mỗi email mỗi 60 phút |
+| Xác thực | OTP: giới hạn gửi mỗi IP / mỗi thiết bị trong cùng cửa sổ (BR-03 của APP-04, QĐ-73) | 20 lần (5–100) / 10 lần (3–50) |
 | Xác thực | Phiên đặt lại mật khẩu / phiên đăng ký / phiên đăng nhập không hoạt động | 10 phút / 30 phút / 90 ngày |
 | Xác thực | Danh sách tên đăng nhập dành riêng; danh sách từ cấm | admin, gotogether, hotro, support… |
 | Nhiệm vụ | Bán kính check-in mặc định ({ban_kinh}) | 100 m (30–500 m) |

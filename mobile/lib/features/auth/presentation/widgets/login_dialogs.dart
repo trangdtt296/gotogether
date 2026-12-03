@@ -1,8 +1,11 @@
+import 'package:flutter/gestures.dart';
 import 'package:gotogether/core/error/app_failure.dart';
 import 'package:gotogether/core/messages/msg_catalog.g.dart';
 import 'package:gotogether/design_system/design_system.dart';
 import 'package:gotogether/features/auth/data/social_sign_in.dart';
 import 'package:gotogether/features/auth/domain/login_models.dart';
+import 'package:gotogether/features/legal/domain/legal_document.dart';
+import 'package:gotogether/features/legal/presentation/screens/legal_document_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Tách cột "Nút" của bảng Thông báo ("A, B") thành từng nhãn.
@@ -100,6 +103,19 @@ class _ConsentSheetBodyState extends State<_ConsentSheetBody> {
   bool _terms = false;
   bool _sensitive = false;
 
+  // AC-08: cụm gạch chân mở văn bản trong app, không đổi trạng thái tích (QĐ-73)
+  late final _openTerms = TapGestureRecognizer()
+    ..onTap = () => openLegalDocument(context, LegalDocumentType.termsPrivacy);
+  late final _openSensitive = TapGestureRecognizer()
+    ..onTap = () => openLegalDocument(context, LegalDocumentType.sensitiveData);
+
+  @override
+  void dispose() {
+    _openTerms.dispose();
+    _openSensitive.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = context.gt;
@@ -123,7 +139,6 @@ class _ConsentSheetBodyState extends State<_ConsentSheetBody> {
           style: GtTextStyles.bodyMd.copyWith(color: c.textSecondary),
         ),
         const SizedBox(height: GtSpace.s4),
-        // TODO(KAN-24): AC-08 mở trang Điều khoản / Chính sách trong app khi có địa chỉ (câu hỏi mở 1)
         GtCheckbox(
           value: _terms,
           onChanged: (v) => setState(() => _terms = v),
@@ -132,9 +147,9 @@ class _ConsentSheetBodyState extends State<_ConsentSheetBody> {
               style: label,
               children: [
                 const TextSpan(text: 'Tôi đồng ý với '),
-                TextSpan(text: 'Điều khoản sử dụng', style: link),
+                TextSpan(text: 'Điều khoản sử dụng', style: link, recognizer: _openTerms),
                 const TextSpan(text: ' và '),
-                TextSpan(text: 'Chính sách quyền riêng tư', style: link),
+                TextSpan(text: 'Chính sách quyền riêng tư', style: link, recognizer: _openTerms),
                 const TextSpan(text: '.'),
               ],
             ),
@@ -151,7 +166,11 @@ class _ConsentSheetBodyState extends State<_ConsentSheetBody> {
                 const TextSpan(
                   text: 'Tôi đồng ý cho GoTogether xử lý vị trí GPS khi check-in và ảnh có khuôn mặt (',
                 ),
-                TextSpan(text: 'Chính sách dữ liệu nhạy cảm', style: link),
+                TextSpan(
+                  text: 'Chính sách dữ liệu nhạy cảm',
+                  style: link,
+                  recognizer: _openSensitive,
+                ),
                 const TextSpan(text: ').'),
               ],
             ),

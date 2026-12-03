@@ -42,6 +42,10 @@ public enum ParamKey {
   AUTH_OTP_SEND_LIMIT("auth.otp.send_limit", ParamValueType.INT, "5"),
   /** Cửa sổ trượt đếm số lần gửi mã (phút). */
   AUTH_OTP_SEND_WINDOW_MINUTES("auth.otp.send_window_minutes", ParamValueType.INT, "60"),
+  /** Số lần gửi mã tối đa mỗi địa chỉ IP trong cửa sổ (BR-03 của APP-04, QĐ-73). */
+  AUTH_OTP_IP_SEND_LIMIT("auth.otp.ip_send_limit", ParamValueType.INT, "20"),
+  /** Số lần gửi mã tối đa mỗi thiết bị trong cửa sổ (BR-03 của APP-04, QĐ-73). */
+  AUTH_OTP_DEVICE_SEND_LIMIT("auth.otp.device_send_limit", ParamValueType.INT, "10"),
   /** Hiệu lực phiên đặt lại mật khẩu sau khi mã đúng (phút). */
   AUTH_RESET_SESSION_MINUTES("auth.reset_session.minutes", ParamValueType.INT, "10"),
   /** Hiệu lực phiên đăng ký sau khi mã đúng (phút). */

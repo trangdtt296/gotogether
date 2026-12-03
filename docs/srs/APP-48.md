@@ -158,7 +158,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | 1 | Nút quay lại | Nút biểu tượng | Có | Không | Mũi tên quay lại | Về APP-03 (hoặc APP-51 nếu mở từ APP-51). |
 | 2 | Tiêu đề | Text | Có | Không | “Quên mật khẩu?” |  |
 | 3 | Mô tả | Text | Có | Không | “Nhập email đã đăng ký. GoTogether sẽ gửi mã xác nhận 6 số để bạn đặt mật khẩu mới.” |  |
-| 4 | Ô “Email đã đăng ký” | Ô nhập (input) | Có | Có | Trống hoặc email mang theo; gợi ý mờ “ten@email.com” | Bàn phím email, tối đa 254 ký tự, có nút xóa nhanh. Khóa không sửa khi mở từ APP-51 hoặc APP-42 (A4). |
+| 4 | Ô “Email đã đăng ký” | Ô nhập (input) | Có | Có | Trống hoặc email mang theo; gợi ý mờ “ten@email.com” | Bàn phím email, tối đa 100 ký tự (QĐ-73), có nút xóa nhanh. Khóa không sửa khi mở từ APP-51 hoặc APP-42 (A4). |
 | 5 | Dòng báo lỗi | Text | Không | Không | Ẩn | MSG-48-01 tới MSG-48-04, hiện dưới ô. |
 | 6 | Nút “Gửi mã xác nhận” | Nút chính | Có | Không | “Gửi mã xác nhận” | Luôn bấm được (trừ lúc đang xử lý). |
 | 7 | Liên kết “Quay lại đăng nhập” | Nút chữ | Có (ẩn khi mở từ APP-51, APP-42) | Không | “Quay lại đăng nhập” | Về APP-03 (A1). |

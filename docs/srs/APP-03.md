@@ -263,7 +263,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | 1 | Logo | Ảnh | Có | Không | Logo GoTogether | Góc trên bên trái. |
 | 2 | Tiêu đề | Text | Có | Không | “Chào bạn!” |  |
 | 3 | Mô tả | Text | Có | Không | “Đăng nhập để cùng nhóm đi chơi.” |  |
-| 4 | Ô “Tên đăng nhập hoặc Email” | Ô nhập (input) | Có | Có | Trống; gợi ý mờ “minhanh_hn hoặc ban@gmail.com” | Bàn phím email (có phím @). Tối đa 254 ký tự. Tắt tự viết hoa, tự sửa chính tả. Có nút xóa nhanh khi ô có nội dung. Hỗ trợ tự điền tài khoản từ trình quản lý mật khẩu của hệ điều hành. Phím “Tiếp” trên bàn phím chuyển sang ô mật khẩu. |
+| 4 | Ô “Tên đăng nhập hoặc Email” | Ô nhập (input) | Có | Có | Trống; gợi ý mờ “minhanh_hn hoặc ban@gmail.com” | Bàn phím email (có phím @). Tối đa 100 ký tự. Tắt tự viết hoa, tự sửa chính tả. Có nút xóa nhanh khi ô có nội dung. Hỗ trợ tự điền tài khoản từ trình quản lý mật khẩu của hệ điều hành. Phím “Tiếp” trên bàn phím chuyển sang ô mật khẩu. |
 | 5 | Ô “Mật khẩu” | Ô nhập mật khẩu | Có | Có | Trống; gợi ý mờ “Nhập mật khẩu” | Ký tự hiện dạng dấu chấm. Tối đa 20 ký tự (QĐ-70). Theo BR-03. Phím “Xong” trên bàn phím có tác dụng như bấm “Đăng nhập”. |
 | 6 | Nút ẩn / hiện mật khẩu | Nút biểu tượng | Có | Không | Con mắt gạch chéo (đang ẩn) | Nằm bên phải ô mật khẩu. Bấm để hiện mật khẩu dạng chữ, bấm lại để ẩn. Mỗi lần mở APP-03 mặc định ẩn. |
 | 7 | Dòng báo lỗi | Text | Không | Không | Ẩn | Hiện ngay dưới ô tương ứng (MSG-03-01, 02, 03, 05, 10). Ô đổi viền sang màu báo lỗi. Tự ẩn khi người dùng sửa nội dung. |

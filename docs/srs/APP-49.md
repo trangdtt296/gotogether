@@ -96,7 +96,8 @@ Nhận mọi địa chỉ email hợp lệ, không chỉ Gmail (QĐ-43). Ngườ
 
 ### Luồng thay thế – A5. Đọc điều khoản
 
-1. Người dùng bấm cụm gạch chân trong ô tích: app mở trang tương ứng ngay trong app; đóng lại thì về APP-49, giữ nguyên email và trạng thái ô tích.
+1. Người dùng bấm cụm gạch chân trong ô tích: app mở màn hình đọc văn bản ngay trong app, nội dung là phiên bản đang hiệu lực do Admin đăng ở ADM-26 (QĐ-73). “Điều khoản sử dụng” và “Chính sách quyền riêng tư” mở cùng một văn bản (QĐ-45). Đóng lại thì về APP-49, giữ nguyên email và trạng thái ô tích.
+2. Tải văn bản lỗi: màn hình đọc hiện MSG-47-01 (mất mạng) hoặc MSG-47-08 (máy chủ lỗi) kèm nút “Thử lại”.
 
 ### Luồng ngoại lệ – E1. Ô Email trống
 
@@ -152,13 +153,13 @@ Nhận mọi địa chỉ email hợp lệ, không chỉ Gmail (QĐ-43). Ngườ
 | --- | --- |
 | BR-01 | Ô Email và 2 ô tích đồng ý đều bắt buộc. Mỗi email chỉ thuộc một tài khoản GoTogether. |
 | BR-02 | (đã chuyển) Quy tắc Tên đăng nhập chuyển sang BR-02 của APP-52. |
-| BR-03 | Email: nhận mọi địa chỉ email hợp lệ (QĐ-43), tối đa 254 ký tự; app bỏ khoảng trắng đầu, cuối và đổi về chữ thường. Máy chủ chuẩn hóa email trước khi kiểm tra trùng và khi tra tài khoản (QĐ-44): với tên miền gmail.com và googlemail.com, bỏ mọi dấu chấm ở phần trước @, bỏ phần từ dấu + trở đi ở phần trước @, và coi googlemail.com là gmail.com. Ví dụ minh.anh+go@googlemail.com và minhanh@gmail.com là cùng một email. Email khác giữ nguyên, chỉ đổi chữ thường. Email hiển thị và email nhận mã là email người dùng đã nhập. |
+| BR-03 | Email: nhận mọi địa chỉ email hợp lệ (QĐ-43), tối đa 100 ký tự (QĐ-73); app bỏ khoảng trắng đầu, cuối và đổi về chữ thường. Máy chủ chuẩn hóa email trước khi kiểm tra trùng và khi tra tài khoản (QĐ-44): với tên miền gmail.com và googlemail.com, bỏ mọi dấu chấm ở phần trước @, bỏ phần từ dấu + trở đi ở phần trước @, và coi googlemail.com là gmail.com. Ví dụ minh.anh+go@googlemail.com và minhanh@gmail.com là cùng một email. Email khác giữ nguyên, chỉ đổi chữ thường. Email hiển thị và email nhận mã là email người dùng đã nhập. |
 | BR-04 | (đã chuyển) Quy tắc Mật khẩu chuyển sang BR-04 của APP-52. |
 | BR-05 | (đã chuyển) Quy tắc Xác nhận mật khẩu chuyển sang BR-05 của APP-52. |
 | BR-06 | (đã chuyển) Kiểm tra trùng tên đăng nhập chuyển sang BR-06 của APP-52. |
 | BR-07 | (đã bỏ) Trạng thái “Chưa kích hoạt” đã bỏ theo QĐ-42: tài khoản chỉ được tạo khi người dùng hoàn tất APP-52, sau khi email đã được xác thực. |
 | BR-08 | (đã bỏ) Không còn bản đăng ký chưa kích hoạt giữ 24 giờ (QĐ-42). Phiên xác thực email chỉ có hiệu lực theo thời hạn mã (BR-01 của APP-04) và phiên đăng ký 30 phút (BR-12 của APP-04). |
-| BR-09 | Đồng ý chủ động (QĐ-45): 2 ô tích riêng, mặc định chưa chọn, không gộp với nút bấm. Ô 1: “Tôi đồng ý với Điều khoản sử dụng và Chính sách quyền riêng tư”. Ô 2: “Tôi đồng ý cho GoTogether xử lý dữ liệu nhạy cảm: vị trí GPS khi check-in và ảnh có khuôn mặt khi làm nhiệm vụ”. Phiên bản điều khoản và thời điểm tích được gửi kèm yêu cầu và lưu vào tài khoản khi tài khoản được tạo ở APP-52 (BR-10 của APP-03). |
+| BR-09 | Đồng ý chủ động (QĐ-45): 2 ô tích riêng, mặc định chưa chọn, không gộp với nút bấm. Ô 1: “Tôi đồng ý với Điều khoản sử dụng và Chính sách quyền riêng tư”. Ô 2: “Tôi đồng ý cho GoTogether xử lý dữ liệu nhạy cảm: vị trí GPS khi check-in và ảnh có khuôn mặt khi làm nhiệm vụ”. App gửi kèm yêu cầu trạng thái 2 ô tích; máy chủ ghi phiên bản đang hiệu lực của từng văn bản và thời điểm nhận yêu cầu (giờ máy chủ) vào phiên xác thực email (QĐ-73), rồi lưu vào tài khoản khi tài khoản được tạo ở APP-52 (BR-10 của APP-03). |
 | BR-10 | Máy chủ không lưu bất kỳ dữ liệu nào của người đăng ký ngoài phiên xác thực email (email, mã đã mã hóa, phiên bản điều khoản) cho tới khi tài khoản được tạo ở APP-52. Phiên xác thực tự xóa khi hết hạn. |
 | BR-11 | Nút “Gửi mã xác nhận” khóa tạm trong lúc đang xử lý, tránh gửi trùng. |
 | BR-12 | Email của tài khoản đã yêu cầu xóa bị khóa đăng ký mới trong 30 ngày kể từ lúc yêu cầu xóa (thời gian chờ xóa, BR-11 của APP-42). Trong thời gian này chủ tài khoản đăng nhập lại để khôi phục (A8 của APP-03). Hết 30 ngày, tài khoản bị xóa vĩnh viễn và email được đăng ký lại bình thường. |
@@ -195,7 +196,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | 2 | Tiêu đề | Text | Có | Không | “Tạo tài khoản” | Kèm nhãn nhỏ “Bước 1 trên 2”. |
 | 3 | Mô tả | Text | Có | Không | “Nhập email của bạn. GoTogether sẽ gửi mã 6 số để xác nhận email.” |  |
 | 4 | (đã chuyển) Ô “Tên đăng nhập” |  |  |  |  | Chuyển sang mục 4 của APP-52. |
-| 5 | Ô “Email” | Ô nhập (input) | Có | Có | Trống; gợi ý mờ “ten@email.com” | Bắt buộc. Bàn phím email. Tối đa 254 ký tự. Có nút xóa nhanh. Dòng gợi ý dưới ô: “Mã xác nhận sẽ gửi tới email này.” |
+| 5 | Ô “Email” | Ô nhập (input) | Có | Có | Trống; gợi ý mờ “ten@email.com” | Bắt buộc. Bàn phím email. Tối đa 100 ký tự (QĐ-73). Có nút xóa nhanh. Dòng gợi ý dưới ô: “Mã xác nhận sẽ gửi tới email này.” |
 | 6 | Ô tích “Điều khoản sử dụng và Chính sách quyền riêng tư” | Ô tích (checkbox) | Có | Có | Chưa chọn | Bắt buộc (BR-09). 2 cụm gạch chân mở trang tương ứng (A5); bấm vào chữ thường thì đổi trạng thái tích. |
 | 7 | Ô tích “Dữ liệu nhạy cảm” | Ô tích (checkbox) | Có | Có | Chưa chọn | Bắt buộc (BR-09). Nội dung: “Tôi đồng ý cho GoTogether xử lý vị trí GPS khi check-in và ảnh có khuôn mặt khi làm nhiệm vụ (Chính sách dữ liệu nhạy cảm).” |
 | 8 | Dòng báo lỗi | Text | Không | Không | Ẩn | Hiện dưới ô tương ứng (MSG-49-01, 04, 12), thay chỗ dòng gợi ý; ô đổi viền màu báo lỗi. Tự ẩn khi người dùng sửa. |
@@ -225,12 +226,12 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | V-01 | Ô Email không trống | Có ít nhất 1 ký tự sau khi bỏ khoảng trắng đầu, cuối. | MSG-49-01 |
 | V-02 | (đã chuyển) Định dạng tên đăng nhập | Chuyển sang APP-52. |  |
 | V-03 | (đã chuyển) Tên đăng nhập chưa có người dùng | Chuyển sang APP-52. |  |
-| V-04 | Định dạng email | Có dạng ten@tenmien.duoi, tối đa 254 ký tự. | MSG-49-04 |
+| V-04 | Định dạng email | Có dạng ten@tenmien.duoi, tối đa 100 ký tự (QĐ-73). | MSG-49-04 |
 | V-05 | (đã bỏ) Email là Gmail | Bỏ theo QĐ-43. |  |
 | V-06 | Email chưa có tài khoản (máy chủ) | Email chuẩn hóa (BR-03) không thuộc tài khoản nào đang hoạt động hoặc bị khóa. | MSG-49-06 |
 | V-07 | (đã chuyển) Mật khẩu hợp lệ | Chuyển sang APP-52. |  |
 | V-08 | (đã chuyển) Xác nhận mật khẩu khớp | Chuyển sang APP-52. |  |
-| V-09 | Giới hạn gửi mã (máy chủ) | Chưa vượt BR-03 của APP-04. | MSG-49-09 |
+| V-09 | Giới hạn gửi mã (máy chủ) | Chưa vượt BR-03 của APP-04 (theo email, theo IP, theo thiết bị; QĐ-73). | MSG-49-09 |
 | V-10 | Gửi email thành công (máy chủ) | Dịch vụ email nhận yêu cầu. | MSG-49-11 |
 | V-11 | Kết nối mạng | Có mạng khi gửi yêu cầu. | MSG-49-10 |
 | V-12 | Đã tích 2 ô đồng ý | Cả 2 ô tích ở trạng thái đã chọn (BR-09). | MSG-49-12 |
@@ -277,7 +278,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 
 ## 13. Câu hỏi mở (chưa chốt, không tự đoán khi code)
 
-1. Có cần chặn email dùng một lần (disposable email) theo một danh sách đen không?
+1. (Đã chốt – QĐ-73) Không chặn email dùng một lần ở MVP: mã OTP đã xác nhận người dùng có hộp thư, kèm giới hạn gửi mã theo email, IP, thiết bị.
 
 ## 14. Màn hình liên quan
 

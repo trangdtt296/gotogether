@@ -34,6 +34,10 @@ public class LegalDocumentVersion {
   @Column(name = "version_no", nullable = false)
   private int versionNo;
 
+  /** Nội dung văn bản do Admin đăng ở ADM-26 (văn bản thường, xuống dòng bằng ). */
+  @Column(name = "content", nullable = false)
+  private String content;
+
   @Column(name = "change_summary", length = 300)
   private String changeSummary;
 

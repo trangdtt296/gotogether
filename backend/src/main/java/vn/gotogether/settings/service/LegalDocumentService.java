@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,6 +38,21 @@ class LegalDocumentService implements LegalDocumentApi, ReservedUsernameApi {
                     .orElseThrow(
                         () -> new IllegalStateException("Chưa đăng phiên bản văn bản " + type)))
         .toList();
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public Optional<LegalDocumentContent> currentContent(LegalDocumentType type) {
+    return versions
+        .findFirstByDocTypeAndEffectiveAtLessThanEqualOrderByVersionNoDesc(type, Instant.now(clock))
+        .map(
+            v ->
+                new LegalDocumentContent(
+                    v.getId(),
+                    v.getDocType(),
+                    v.getVersionNo(),
+                    v.getEffectiveAt(),
+                    v.getContent()));
   }
 
   @Override

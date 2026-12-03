@@ -126,7 +126,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 
 | STT | Thành phần | Loại | Luôn hiển thị | Người dùng sửa được | Nội dung / giá trị mặc định | Mô tả |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Ô Email | Ô nhập | Có | Có | Trống | Bắt buộc, tối đa 254 ký tự. |
+| 1 | Ô Email | Ô nhập | Có | Có | Trống | Bắt buộc, tối đa 100 ký tự (QĐ-73). |
 | 2 | Ô Mật khẩu | Ô nhập mật khẩu | Có | Có | Trống | Bắt buộc, tối đa 20 ký tự (QĐ-70), có nút ẩn / hiện. |
 | 3 | Nút “Đăng nhập” | Nút chính | Có | Không |  | Khóa trong lúc xử lý. |
 | 4 | Liên kết “Quên mật khẩu?” | Nút chữ | Có | Không |  | A1. |
