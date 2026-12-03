@@ -58,9 +58,11 @@ public class FcmPushSender implements PushSender, DisposableBean {
 
   public FcmPushSender(AppProperties props) {
     try (InputStream in = openCredentials(props.push())) {
+      ServiceAccountCredentials credentials = ServiceAccountCredentials.fromStream(in);
       FirebaseOptions options =
           FirebaseOptions.builder()
-              .setCredentials(ServiceAccountCredentials.fromStream(in))
+              .setCredentials(credentials)
+              .setProjectId(credentials.getProjectId())
               .build();
       this.app = FirebaseApp.initializeApp(options, "gotogether-push");
     } catch (IOException e) {
