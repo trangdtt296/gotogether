@@ -1,5 +1,9 @@
 # Môi trường dev – chạy ở máy local.
 spring:
+  config:
+    # Khóa dịch vụ ngoài của từng máy dev (KAN-16): copy .env.dev.example thành backend/.env.dev
+    # (không commit). Không có file thì bỏ qua.
+    import: optional:file:.env.dev[.properties]
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/gotogether_dev}
     username: ${DB_USER:gotogether}

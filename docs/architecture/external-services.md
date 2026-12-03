@@ -2,9 +2,11 @@
 
 Tài liệu này hướng dẫn đăng ký từng dịch vụ ngoài cho 2 môi trường dev và prod, và chỉ ra giá trị nào đặt vào biến môi trường nào.
 
+**Làm theo thứ tự nào, việc nào miễn phí, cách để bàn giao được:** xem [external-services-setup.md](external-services-setup.md).
+
 **Nguyên tắc chung**
 - Mỗi môi trường dùng tài khoản, project, bucket riêng. Đặt tên theo mẫu `gotogether-dev` / `gotogether-prod`.
-- Không commit khóa bí mật vào repo. Ở prod, khóa đặt trong biến môi trường của server hoặc GitHub Secrets (environment `production`). Ở dev, mỗi người tự đặt trên máy (file `.env.dev` không commit, hoặc `$env:` trong PowerShell).
+- Không commit khóa bí mật vào repo. Ở prod, khóa đặt trong biến môi trường của server hoặc GitHub Secrets (environment `production`). Ở dev, mỗi người copy `backend/.env.dev.example` thành `backend/.env.dev` (không commit); profile dev tự đọc file này.
 - Không có khóa thì dev vẫn chạy được: email ghi ra log, ảnh lưu thư mục local, push ghi ra log, đăng nhập Google / Apple dùng token giả (`app.auth.dev-stubs`).
 - File mẫu biến môi trường: [backend/.env.prod.example](../../backend/.env.prod.example), [backend/.env.dev.example](../../backend/.env.dev.example), [mobile/env/prod.example.json](../../mobile/env/prod.example.json).
 
