@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart' show appFlavor;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'app_env.g.dart';
@@ -5,6 +6,9 @@ part 'app_env.g.dart';
 enum AppFlavor { dev, prod }
 
 /// Cấu hình theo môi trường, đọc từ `--dart-define-from-file=env/<flavor>.json`.
+///
+/// Môi trường lấy từ `APP_ENV` trong file env; phải khớp `--flavor` lúc build (hằng [appFlavor] của
+/// Flutter) để bản cài prod không gọi nhầm server dev và ngược lại.
 class AppEnv {
   const AppEnv({
     required this.flavor,
@@ -14,21 +18,29 @@ class AppEnv {
     this.firebase,
   });
 
-  factory AppEnv.fromDefines({required AppFlavor expected}) {
+  factory AppEnv.fromDefines() {
     const envName = String.fromEnvironment('APP_ENV');
     const apiBaseUrl = String.fromEnvironment('API_BASE_URL');
     if (envName.isEmpty || apiBaseUrl.isEmpty) {
       throw StateError(
-        'Thiếu cấu hình môi trường. Chạy kèm --dart-define-from-file=env/${expected.name}.json',
+        'Thiếu cấu hình môi trường. Chạy kèm --flavor <dev|prod> '
+        '--dart-define-from-file=env/<dev|prod>.json',
       );
     }
-    if (envName != expected.name) {
-      throw StateError('File env ($envName) không khớp flavor ${expected.name}.');
+    final flavor = AppFlavor.values.where((f) => f.name == envName).firstOrNull;
+    if (flavor == null) {
+      throw StateError('APP_ENV "$envName" không hợp lệ, chỉ nhận: dev, prod.');
+    }
+    if (appFlavor == null) {
+      throw StateError('Thiếu --flavor. Chạy kèm --flavor $envName.');
+    }
+    if (appFlavor != envName) {
+      throw StateError('File env ($envName) không khớp --flavor $appFlavor.');
     }
     const googleServerClientId = String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID');
     const appleSignInEnabled = bool.fromEnvironment('APPLE_SIGN_IN_ENABLED');
     return AppEnv(
-      flavor: expected,
+      flavor: flavor,
       apiBaseUrl: apiBaseUrl,
       googleServerClientId: googleServerClientId,
       appleSignInEnabled: appleSignInEnabled,

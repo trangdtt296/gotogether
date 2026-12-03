@@ -20,15 +20,15 @@
 | Phần | dev | prod |
 |---|---|---|
 | backend | `src/main/resources/application-dev.yml`, `.env.dev.example` | `application-prod.yml`, `.env.prod.example` |
-| mobile | `env/dev.json`, `lib/main_dev.dart` | `env/prod.example.json` → copy thành `env/prod.json` (không commit), `lib/main_prod.dart` |
+| mobile | `env/dev.json`, `lib/main.dart` | `env/prod.example.json` → copy thành `env/prod.json` (không commit), `lib/main.dart` |
 | admin-web | `.env.development` | `.env.production.example` → copy thành `.env.production` (không commit) |
 
 ## Lệnh
 | Phần | dev | prod (build) |
 |---|---|---|
 | backend | `./gradlew bootRun --args='--spring.profiles.active=dev'` | `./gradlew bootJar` rồi `SPRING_PROFILES_ACTIVE=prod java -jar build/libs/backend-*.jar` |
-| Android | `flutter run --flavor dev -t lib/main_dev.dart --dart-define-from-file=env/dev.json` | `flutter build appbundle --flavor prod -t lib/main_prod.dart --dart-define-from-file=env/prod.json` |
-| iOS | như Android (Simulator / iPhone, cần Mac) | `flutter build ipa --flavor prod -t lib/main_prod.dart --dart-define-from-file=env/prod.json` |
+| Android | `flutter run --flavor dev --dart-define-from-file=env/dev.json` | `flutter build appbundle --flavor prod --dart-define-from-file=env/prod.json` |
+| iOS | như Android (Simulator / iPhone, cần Mac) | `flutter build ipa --flavor prod --dart-define-from-file=env/prod.json` |
 | web | `npm run dev` | `npm run build && npm start` |
 
 ## Nhánh ↔ môi trường

@@ -28,7 +28,7 @@ git checkout -b feature/KAN-xx-mo-ta-ngan
 - Chạy thử phần đã sửa:
   - Backend: `cd backend; $env:SPRING_PROFILES_ACTIVE="dev"; .\gradlew.bat bootRun` → http://localhost:8088/api/v1/public/health
   - Web admin: `cd admin-web; npm run dev` → http://localhost:3000
-  - App: `cd mobile; flutter run --flavor dev -t lib/main_dev.dart --dart-define-from-file=env/dev.json`
+  - App: `cd mobile; flutter run --flavor dev --dart-define-from-file=env/dev.json`
 - Kiểm tra trước khi push:
   - **[Tạm áp dụng] Bỏ qua bước viết và chạy script test tự động** khi làm task để tiết kiệm token (chỉ giữ kiểm tra compile/lint cơ bản khi cần; test tự động sẽ bổ sung lại khi chốt giai đoạn).
 

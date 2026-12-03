@@ -72,7 +72,7 @@ dart run build_runner build -d      # chạy lại mỗi lần pull
 ```
 Chạy:
 ```powershell
-flutter run --flavor dev -t lib/main_dev.dart --dart-define-from-file=env/dev.json
+flutter run --flavor dev --dart-define-from-file=env/dev.json
 ```
 Máy ảo Android gọi backend qua `http://10.0.2.2:8088` (đã cấu hình trong `env/dev.json`). Chi tiết: [`mobile/README.md`](mobile/README.md).
 

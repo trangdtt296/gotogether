@@ -22,8 +22,8 @@ dart run build_runner watch -d     # tự sinh lại khi đang code
 ## Chạy dev
 | Thiết bị | Lệnh |
 |---|---|
-| Máy ảo Android | `flutter run --flavor dev -t lib/main_dev.dart --dart-define-from-file=env/dev.json` |
-| iOS Simulator (Mac) | `flutter run --flavor dev -t lib/main_dev.dart --dart-define-from-file=env/dev.ios.json` |
+| Máy ảo Android | `flutter run --flavor dev --dart-define-from-file=env/dev.json` |
+| iOS Simulator (Mac) | `flutter run --flavor dev --dart-define-from-file=env/dev.ios.json` |
 | Điện thoại thật | sửa `API_BASE_URL` thành IP máy tính trong mạng LAN, ví dụ `http://192.168.1.10:8088/api/v1` |
 
 Màn APP-01 hiện "Backend UP · dev" khi kết nối được backend.
@@ -31,8 +31,8 @@ Màn APP-01 hiện "Backend UP · dev" khi kết nối được backend.
 ## Build prod
 Copy `env/prod.example.json` thành `env/prod.json` (không commit), rồi:
 ```bash
-flutter build appbundle --flavor prod -t lib/main_prod.dart --dart-define-from-file=env/prod.json
-flutter build ipa --flavor prod -t lib/main_prod.dart --dart-define-from-file=env/prod.json   # cần Mac
+flutter build appbundle --flavor prod --dart-define-from-file=env/prod.json
+flutter build ipa --flavor prod --dart-define-from-file=env/prod.json   # cần Mac
 ```
 
 ## Kiểm tra
