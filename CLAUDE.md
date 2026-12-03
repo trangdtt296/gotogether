@@ -23,7 +23,7 @@ Module backend: auth, users, cities, seasons, missions, groups, checkins, stamps
 | Database | PostgreSQL local, 1 database `gotogether_dev` (user `gotogether` / `gotogether_dev_pw`); test dùng chung | |
 | Backend | `cd backend; $env:SPRING_PROFILES_ACTIVE="dev"; .\gradlew.bat bootRun` | http://localhost:8088/api/v1/public/health → `UP` |
 | Web admin | `cd admin-web; npm install; npm run dev` | http://localhost:3000/login |
-| App | `cd mobile; flutter run --flavor dev -t lib/main_dev.dart --dart-define-from-file=env/dev.json` | Máy ảo Android gọi `10.0.2.2:8088` |
+| App | `cd mobile; flutter run --flavor dev --dart-define-from-file=env/dev.json` | Máy ảo Android gọi `10.0.2.2:8088` |
 | Sinh code | `node scripts/gen-messages.mjs` (MSG → Java/Dart/TS), `node scripts/gen-permissions.mjs` (vai trò / quyền admin → Java/TS), `node scripts/gen-api.mjs` (OpenAPI → kiểu TS cho web; `--fetch` tải lại từ backend), `node scripts/gen-design-tokens.mjs` (`contracts/design/` → token + icon Dart/CSS/TSX) | |
 
 Cổng backend dev là **8088** (8080 trên máy người dùng bị chiếm), đổi tạm bằng `SERVER_PORT`. Context path `/api/v1`.

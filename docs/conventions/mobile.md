@@ -3,7 +3,7 @@
 ## Cấu trúc
 ```
 lib/
-├── main_dev.dart · main_prod.dart      điểm vào theo flavor
+├── main.dart                           điểm vào duy nhất; môi trường theo env/<flavor>.json + --flavor
 ├── app/                                app, router, env, bootstrap
 ├── core/                               network, error, messages, storage, face… (không nghiệp vụ)
 ├── design_system/                      tokens + widget gt_* (chỉ giao diện, không gọi API)
