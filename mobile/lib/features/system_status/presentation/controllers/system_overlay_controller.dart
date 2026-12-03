@@ -65,7 +65,7 @@ Future<bool> Function(String? storeUrl) storeLauncher(Ref ref) =>
 String clientPlatformName(Ref ref) =>
     defaultTargetPlatform == TargetPlatform.iOS ? 'IOS' : 'ANDROID';
 
-/// Quản lý 4 trạng thái dùng chung của APP-47 sau khi đã rời APP-01 (APP-01 BR-11, BR-12).
+/// Quản lý 4 trạng thái dùng chung của APP-47 sau khi màn hình đầu tiên đã hiện (APP-47 BR-11, QĐ-72).
 @Riverpod(keepAlive: true)
 class SystemOverlayController extends _$SystemOverlayController {
   static const _configTimeout = Duration(seconds: 5);
@@ -74,7 +74,7 @@ class SystemOverlayController extends _$SystemOverlayController {
   @override
   SystemOverlayState build() => const SystemOverlayState();
 
-  /// Gọi `/public/app-config` ở chế độ nền (sau khi đã sang màn hình kế tiếp, APP-01 BR-11).
+  /// Gọi `/public/app-config` ở chế độ nền (sau khi màn hình đầu tiên đã hiện, APP-47 BR-11).
   Future<void> refreshConfig({bool userInitiated = false}) async {
     final platform = ref.read(clientPlatformNameProvider);
     final version = ref.read(appVersionProvider);

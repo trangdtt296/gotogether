@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -14,14 +16,15 @@ class LocalPrefsStorage {
   static const _pendingDeepLinkKey = 'pending_deep_link';
   static const _dismissedVersionKey = 'dismissed_update_version';
   static const _dismissedAtKey = 'dismissed_update_at';
+  static const _deviceIdKey = 'device_id';
 
-  /// APP-01 BR-06: cờ "đã xem giới thiệu" lưu trên máy.
+  /// Cờ "đã xem giới thiệu" lưu trên máy.
   Future<bool> hasSeenOnboarding() async =>
       (await _storage.read(key: _seenOnboardingKey)) == 'true';
 
   Future<void> markOnboardingSeen() => _storage.write(key: _seenOnboardingKey, value: 'true');
 
-  /// APP-01 luồng A1: link đang chờ mở sau khi đăng nhập / tạo hồ sơ.
+  /// Link đang chờ mở sau khi đăng nhập / tạo hồ sơ.
   Future<String?> readPendingDeepLink() => _storage.read(key: _pendingDeepLinkKey);
 
   Future<void> savePendingDeepLink(String link) =>
@@ -33,6 +36,21 @@ class LocalPrefsStorage {
       await _storage.delete(key: _pendingDeepLinkKey);
     }
     return link;
+  }
+
+  /// NFR-02 mục (7): mã ngẫu nhiên của bản cài app, gửi kèm đăng nhập để giới hạn theo thiết bị
+  /// (APP-03 BR-13).
+  /// Không lấy từ phần cứng; gỡ app thì tạo mã mới.
+  Future<String> readOrCreateDeviceId() async {
+    final existing = await _storage.read(key: _deviceIdKey);
+    if (existing != null && existing.isNotEmpty) return existing;
+    final random = Random.secure();
+    final id = List.generate(
+      16,
+      (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0'),
+    ).join();
+    await _storage.write(key: _deviceIdKey, value: id);
+    return id;
   }
 
   /// APP-47 BR-06: mốc hoãn gợi ý cập nhật theo số phiên bản (7 ngày).

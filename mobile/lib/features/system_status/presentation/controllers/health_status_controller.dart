@@ -5,7 +5,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'health_status_controller.g.dart';
 
-/// Trạng thái backend cho APP-01. Lỗi trả về `AppFailure` để UI hiện đúng MSG.
+/// Trạng thái backend (kiểm tra sức khỏe máy chủ). Lỗi trả về `AppFailure` để UI hiện đúng MSG.
 @riverpod
 Future<HealthStatus> healthStatus(Ref ref) {
   final api = ref.watch(systemStatusApiProvider);

@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:gotogether/app/router/routes.dart';
 import 'package:gotogether/design_system/design_system.dart';
+import 'package:gotogether/features/auth/presentation/screens/app03_login_screen.dart';
 import 'package:gotogether/features/onboarding/domain/onboarding_page.dart';
 import 'package:gotogether/features/onboarding/presentation/controllers/app02_onboarding_controller.dart';
 import 'package:gotogether/features/onboarding/presentation/widgets/onboarding_page_content.dart';
@@ -16,9 +17,9 @@ import 'package:gotogether/features/onboarding/presentation/widgets/onboarding_p
 import 'package:material_ui/material_ui.dart';
 
 class App02OnboardingScreen extends ConsumerStatefulWidget {
-  const App02OnboardingScreen({super.key, this.source = OnboardingSource.splash});
+  const App02OnboardingScreen({super.key, this.source = OnboardingSource.launch});
 
-  /// Cách mở 1 (splash) hoặc 2 (settings).
+  /// Cách mở 1 (launch) hoặc 2 (settings).
   final OnboardingSource source;
 
   @override
@@ -76,9 +77,9 @@ class _App02OnboardingScreenState extends ConsumerState<App02OnboardingScreen> {
     final notifier = ref.read(_provider.notifier);
     await (skipped ? notifier.skip() : notifier.finish());
     if (!mounted) return;
-    if (widget.source == OnboardingSource.splash) {
+    if (widget.source == OnboardingSource.launch) {
       // Cách mở 1: sang APP-03; link đang chờ mở (A4) vẫn giữ trong bộ nhớ máy.
-      context.go(Routes.app03Login);
+      context.go(Routes.app03Login, extra: const App03LoginArgs(source: LoginSource.onboarding));
     } else {
       _backToSettings();
     }
@@ -101,7 +102,7 @@ class _App02OnboardingScreenState extends ConsumerState<App02OnboardingScreen> {
     } else if (widget.source == OnboardingSource.settings) {
       _backToSettings();
     } else {
-      // BR-07: cách mở 1, trang 1 → thoát app, không quay lại APP-01.
+      // BR-07: cách mở 1, trang 1 → thoát app, thoát app (không còn APP-01, QĐ-72).
       unawaited(SystemNavigator.pop());
     }
   }
@@ -112,7 +113,7 @@ class _App02OnboardingScreenState extends ConsumerState<App02OnboardingScreen> {
     final isLast = page == onboardingPages.length - 1;
     final primaryLabel = !isLast
         ? 'Tiếp'
-        : widget.source == OnboardingSource.splash
+        : widget.source == OnboardingSource.launch
         ? 'Bắt đầu'
         : 'Đã hiểu';
 
@@ -150,7 +151,11 @@ class _App02OnboardingScreenState extends ConsumerState<App02OnboardingScreen> {
                 const SizedBox(height: GtSpace.s8),
                 Semantics(
                   sortKey: const OrdinalSortKey(1),
-                  child: OnboardingPageIndicator(current: page, count: onboardingPages.length),
+                  child: OnboardingPageIndicator(
+                    current: page,
+                    count: onboardingPages.length,
+                    controller: _pageController,
+                  ),
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(

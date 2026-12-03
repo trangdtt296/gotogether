@@ -26,6 +26,7 @@ dependencies:
   intl: any
   # Icon và logo SVG của design system (assets/design/, sinh từ contracts/design)
   flutter_svg: ^2.5.1
+  google_sign_in: ^7.2.0
   # Thêm khi làm tính năng tương ứng:
   # google_mlkit_face_detection, camera (APP-18) · geolocator, flutter_map (APP-17) · firebase_messaging (KAN-16)
 
@@ -50,6 +51,8 @@ flutter:
     - assets/design/logos/
     # APP-02: 3 ảnh minh họa giới thiệu cách chơi (BR-05, đóng gói trong app)
     - assets/onboarding/
+    # APP-03: logo Google / Apple trên nút đăng nhập (giữ đúng màu thương hiệu, không theo token)
+    - assets/auth/
     - assets/fonts/OFL-Nunito.txt
     - assets/fonts/OFL-BeVietnamPro.txt
   # Font nhúng sẵn (không tải lúc chạy) để app hiển thị đúng khi offline – APP-01 chạy không cần mạng
@@ -111,5 +114,5 @@ flavorizr:
     - ios:dummyAssets
     - ios:icons
     - ios:plist
-    - ios:launchScreen
+    # Không dùng ios:launchScreen: dev và prod chung 1 màn khởi động (Base.lproj/LaunchScreen.storyboard).
     - assets:clean

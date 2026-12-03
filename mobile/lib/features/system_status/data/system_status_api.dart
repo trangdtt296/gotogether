@@ -16,7 +16,7 @@ abstract class SystemStatusApi {
   @GET('/public/health')
   Future<HealthStatus> health();
 
-  /// Cấu hình bảo trì, phiên bản và lịch gọi lại cho app (APP-01 BR-11, APP-47).
+  /// Cấu hình bảo trì, phiên bản và lịch gọi lại cho app (APP-47 BR-11).
   @GET('/public/app-config')
   Future<AppConfig> appConfig(@Query('platform') String platform);
 }

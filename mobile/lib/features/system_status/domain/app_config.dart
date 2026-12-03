@@ -3,13 +3,12 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'app_config.freezed.dart';
 part 'app_config.g.dart';
 
-/// Phản hồi cấu hình hệ thống từ `/public/app-config` (APP-01 BR-11, APP-47).
+/// Phản hồi cấu hình hệ thống từ `/public/app-config` (APP-47 BR-11).
 @freezed
 abstract class AppConfig with _$AppConfig {
   const factory AppConfig({
     required MaintenanceConfig maintenance,
     required VersionConfig version,
-    required SplashConfig splash,
     required ConfigScheduleConfig configSchedule,
   }) = _AppConfig;
 
@@ -33,13 +32,6 @@ abstract class VersionConfig with _$VersionConfig {
   }) = _VersionConfig;
 
   factory VersionConfig.fromJson(Map<String, dynamic> json) => _$VersionConfigFromJson(json);
-}
-
-@freezed
-abstract class SplashConfig with _$SplashConfig {
-  const factory SplashConfig({required int minDisplayMs, required int maxWaitMs}) = _SplashConfig;
-
-  factory SplashConfig.fromJson(Map<String, dynamic> json) => _$SplashConfigFromJson(json);
 }
 
 @freezed

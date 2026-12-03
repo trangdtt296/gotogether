@@ -1,6 +1,6 @@
 /// APP-05 Tạo hồ sơ – docs/srs/APP-05.md
 ///
-/// Khung đích điều hướng từ APP-01; giao diện đầy đủ làm ở KAN-30.
+/// Khung đích điều hướng khi mở app; giao diện đầy đủ làm ở KAN-30.
 library;
 
 import 'package:material_ui/material_ui.dart';

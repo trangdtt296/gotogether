@@ -806,6 +806,8 @@ enum GtIconName {
   chevronRight('assets/design/icons/chevron-right.svg'),
   clock('assets/design/icons/clock.svg'),
   close('assets/design/icons/close.svg'),
+  eyeOff('assets/design/icons/eye-off.svg'),
+  eye('assets/design/icons/eye.svg'),
   group('assets/design/icons/group.svg'),
   home('assets/design/icons/home.svg'),
   leaderboard('assets/design/icons/leaderboard.svg'),

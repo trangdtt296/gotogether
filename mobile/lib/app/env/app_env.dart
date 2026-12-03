@@ -6,7 +6,11 @@ enum AppFlavor { dev, prod }
 
 /// Cấu hình theo môi trường, đọc từ `--dart-define-from-file=env/<flavor>.json`.
 class AppEnv {
-  const AppEnv({required this.flavor, required this.apiBaseUrl});
+  const AppEnv({
+    required this.flavor,
+    required this.apiBaseUrl,
+    required this.googleServerClientId,
+  });
 
   factory AppEnv.fromDefines({required AppFlavor expected}) {
     const envName = String.fromEnvironment('APP_ENV');
@@ -19,11 +23,20 @@ class AppEnv {
     if (envName != expected.name) {
       throw StateError('File env ($envName) không khớp flavor ${expected.name}.');
     }
-    return AppEnv(flavor: expected, apiBaseUrl: apiBaseUrl);
+    const googleServerClientId = String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID');
+    return AppEnv(
+      flavor: expected,
+      apiBaseUrl: apiBaseUrl,
+      googleServerClientId: googleServerClientId,
+    );
   }
 
   final AppFlavor flavor;
   final String apiBaseUrl;
+
+  /// Web client ID (OAuth) của GoTogether, để Google cấp ID token cho backend xác minh (APP-03
+  /// A1). Trống = chưa cấu hình đăng nhập Google thật.
+  final String googleServerClientId;
 
   bool get isDev => flavor == AppFlavor.dev;
 }

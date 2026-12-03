@@ -1,24 +1,53 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gotogether/app/app.dart';
 import 'package:gotogether/app/env/app_env.dart';
+import 'package:gotogether/app/launch/app_launch.dart';
+import 'package:gotogether/core/analytics/analytics_tracker.dart';
 import 'package:gotogether/core/state/provider_retry.dart';
+import 'package:gotogether/core/storage/local_prefs_storage.dart';
+import 'package:gotogether/core/storage/token_storage.dart';
+import 'package:gotogether/features/system_status/presentation/controllers/system_overlay_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Khởi tạo chung cho mọi flavor. Firebase, logger… thêm ở đây khi cần (KAN-16).
-void bootstrap(AppEnv env) {
+///
+/// QĐ-72 (bỏ APP-01): màn khởi động của hệ thống (logo, tên app, khẩu hiệu) hiện tới khi Flutter vẽ
+/// khung hình đầu tiên. Trong lúc đó app chọn màn hình đầu tiên từ dữ liệu trên máy rồi mở thẳng
+/// màn đó, không có màn chờ riêng, không chờ thêm.
+Future<void> bootstrap(AppEnv env) async {
   WidgetsFlutterBinding.ensureInitialized();
   _registerFontLicenses();
-  runApp(
-    ProviderScope(
-      // Không tự gọi lại khi lỗi; người dùng bấm "Thử lại" trên banner (APP-47 BR-02)
-      retry: noProviderRetry,
-      overrides: [appEnvProvider.overrideWithValue(env)],
-      child: const GoTogetherApp(),
-    ),
+
+  final container = ProviderContainer(
+    // Không tự gọi lại khi lỗi; người dùng bấm "Thử lại" trên banner (APP-47 BR-02)
+    retry: noProviderRetry,
+    overrides: [appEnvProvider.overrideWithValue(env)],
+  );
+
+  final analytics = container.read(analyticsTrackerProvider)..track('app_open', {'source': 'icon'});
+  final sw = Stopwatch()..start();
+  // Không để màn hình đen: đọc dữ liệu trên máy quá lâu thì vẫn mở màn hình dự phòng.
+  final path = await resolveLaunchPath(
+    tokens: container.read(tokenStorageProvider),
+    prefs: container.read(localPrefsStorageProvider),
+  ).timeout(_launchReadTimeout, onTimeout: () => launchFallbackPath);
+  container.read(launchPathProvider.notifier).set(path);
+  analytics.track('launch_route', {'target': path, 'durationMs': sw.elapsedMilliseconds});
+
+  runApp(UncontrolledProviderScope(container: container, child: const GoTogetherApp()));
+
+  // APP-47 BR-11: gọi ngầm cấu hình hệ thống sau khi màn hình đầu tiên đã hiện
+  WidgetsBinding.instance.addPostFrameCallback(
+    (_) => unawaited(container.read(systemOverlayControllerProvider.notifier).refreshConfig()),
   );
 }
+
+/// Thời gian chờ tối đa khi đọc kho bảo mật lúc mở app (chỉ để chống treo, bình thường vài chục ms).
+const _launchReadTimeout = Duration(seconds: 3);
 
 /// Font Nunito và Be Vietnam Pro nhúng trong app dùng giấy phép SIL OFL 1.1 – hiện trong trang giấy phép.
 void _registerFontLicenses() {

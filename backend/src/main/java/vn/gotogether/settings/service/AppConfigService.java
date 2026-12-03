@@ -27,9 +27,6 @@ public class AppConfigService {
             blankToNull(
                 params.getString(
                     ios ? ParamKey.APP_IOS_STORE_URL : ParamKey.APP_ANDROID_STORE_URL))),
-        new AppConfigResponse.Splash(
-            params.getInt(ParamKey.SYSTEM_SPLASH_MIN_DISPLAY_MS),
-            params.getInt(ParamKey.SYSTEM_SPLASH_MAX_WAIT_MS)),
         new AppConfigResponse.ConfigSchedule(
             params.getInt(ParamKey.SYSTEM_CONFIG_REFRESH_MINUTES),
             params.getInt(ParamKey.SYSTEM_CONFIG_RESUME_MINUTES)));

@@ -76,13 +76,14 @@ ADM-22 chỉnh các con số nghiệp vụ và bảo mật mà không cần sử
 | BR-01 | Chỉ Quản trị sửa; mọi thay đổi ghi nhật ký quản trị (NFR-08). |
 | BR-02 | Không áp dụng ngược cho lượt đang diễn ra. |
 | BR-03 | Email: mọi nơi nhận email chấp nhận mọi định dạng hợp lệ (QĐ-43); không có tham số giới hạn tên miền email. |
-| BR-04 | Phiên bản tối thiểu không được lớn hơn phiên bản mới nhất của cùng nền tảng; so sánh theo BR-04 của APP-01. |
+| BR-04 | Phiên bản tối thiểu không được lớn hơn phiên bản mới nhất của cùng nền tảng; so sánh theo BR-07 của APP-47 (APP-01 đã bỏ, QĐ-72). |
 
 ### Bảng tham số và giá trị mặc định (QĐ-47)
 
 | Nhóm | Tham số | Mặc định (khoảng cho phép) |
 | --- | --- | --- |
 | Xác thực | Số lần sai mật khẩu tối đa / thời gian khóa tạm (app và admin) | 5 lần / 15 phút (3–10 lần / 5–60 phút) |
+| Xác thực | Từ lần sai mật khẩu thứ mấy thì báo số lần thử còn lại (MSG-03-05, APP-03 E2) | 3 (1–10) |
 | Xác thực | Ngưỡng đăng nhập thất bại theo IP | 10 lần / 15 phút (5–50 lần) |
 | Xác thực | Ngưỡng cho thiết bị không hỗ trợ xác thực ứng dụng | 5 lần / 15 phút |
 | Xác thực | Số lần kiểm tra tên đăng nhập mỗi phút mỗi thiết bị | 5 (3–20) |

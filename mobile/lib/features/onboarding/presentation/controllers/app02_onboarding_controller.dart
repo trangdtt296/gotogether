@@ -27,7 +27,7 @@ class App02OnboardingController extends _$App02OnboardingController {
   /// Gọi mỗi khi một trang hiện ra (kể cả trang 1 lúc mở màn hình).
   void onPageShown(int index) {
     state = index;
-    // Sự kiện onboarding_view: số trang 1–3, cách mở splash / settings.
+    // Sự kiện onboarding_view: số trang 1–3, cách mở launch / settings.
     ref.read(analyticsTrackerProvider).track('onboarding_view', {
       'page': index + 1,
       'source': source.name,
@@ -53,7 +53,7 @@ class App02OnboardingController extends _$App02OnboardingController {
   /// Lưu thất bại vẫn cho đi tiếp, không hiện thông báo (lần sau có thể thấy lại APP-02).
   /// Link đang chờ mở (luồng A4) không bị đụng tới, APP-03 / APP-05 mở sau khi đăng nhập.
   Future<void> _markSeenIfFirstRun() async {
-    if (source != OnboardingSource.splash) return;
+    if (source != OnboardingSource.launch) return;
     try {
       await ref.read(localPrefsStorageProvider).markOnboardingSeen();
     } on Object {

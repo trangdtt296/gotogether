@@ -41,7 +41,7 @@
 | Người dùng | Người dùng có phiên đăng nhập trên máy. Khi vào từ APP-01, phiên, tài khoản, điều khoản và hồ sơ được kiểm tra ngay tại APP-07 (BR-14) |
 | Màn hình trước | APP-01 (mở app khi đã có phiên trên máy), APP-06 (xong luồng làm quen), hoặc bấm tab “Tuần này” từ bất kỳ màn hình chính nào |
 | Màn hình tiếp theo | APP-08 Chọn thành phố, APP-09 Chi tiết nhiệm vụ, APP-10 Nhiệm vụ bí mật, APP-11 Nhóm của tôi, APP-12 Tạo nhóm, APP-14 Tham gia nhóm, APP-39 Thông báo, APP-22 Hộ chiếu của tôi, APP-27 Bảng xếp hạng, APP-34 Giới thiệu Premium, APP-36 Chung kết mùa; APP-03 Đăng nhập (phiên hết hạn, chờ xóa, bị khóa), APP-05 Tạo hồ sơ (hồ sơ chưa hoàn tất) theo BR-14 |
-| Màn hình liên quan | APP-01 Màn hình chờ (chuyển trách nhiệm kiểm tra phiên sang APP-07, QĐ-71), APP-47 Trạng thái hệ thống, ADM-05 Lịch phát hành tuần (nhiệm vụ hiển thị ở đây), ADM-19 Mùa chơi, ADM-26 Điều khoản và chính sách |
+| Màn hình liên quan | APP-01 Màn hình chờ (đã bỏ, QĐ-72; chuyển trách nhiệm kiểm tra phiên sang APP-07, QĐ-71), APP-47 Trạng thái hệ thống, ADM-05 Lịch phát hành tuần (nhiệm vụ hiển thị ở đây), ADM-19 Mùa chơi, ADM-26 Điều khoản và chính sách |
 | Thiết kế | Bản mô phỏng theo bộ nhận diện GoTogether để làm prototype; team design hoàn thiện sau |
 
 ## 2. Mô tả nghiệp vụ
@@ -296,7 +296,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 
 ## 15. Màn hình liên quan
 
-- APP-01 – Màn hình chờ (file `APP-01.md`)
+- APP-01 – Màn hình chờ (file `APP-01.md`) – (đã bỏ, QĐ-72)
 - APP-06 – Xin quyền truy cập (file `APP-06.md`)
 - APP-08 – Chọn thành phố (file `APP-08.md`)
 - APP-09 – Chi tiết nhiệm vụ (file `APP-09.md`)

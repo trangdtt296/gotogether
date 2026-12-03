@@ -1,7 +1,7 @@
 import 'package:gotogether/design_system/theme/gt_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// 3 chấm màn chờ (APP-01 BR-03, design system · Motion): nhịp 1200ms, mỗi chấm lệch 150ms.
+/// 3 chấm đang tải (design system · Motion): nhịp 1200ms, mỗi chấm lệch 150ms.
 /// Mặc định màu action. Giảm chuyển động: đứng yên, độ đậm tăng dần.
 class GtLoadingDots extends StatefulWidget {
   const GtLoadingDots({super.key, this.color});

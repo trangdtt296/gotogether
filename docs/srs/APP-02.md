@@ -38,7 +38,7 @@
 | Phân hệ | Bắt đầu và tài khoản |
 | Nền tảng | App iOS, Android (chỉ hướng dọc) |
 | Người dùng | Người dùng mở app lần đầu, chưa đăng nhập; hoặc người dùng mở lại từ Cài đặt |
-| Màn hình trước | APP-01 Màn hình chờ, hoặc APP-42 Cài đặt |
+| Màn hình trước | Mở app (màn khởi động hệ thống, QĐ-72; APP-01 đã bỏ), hoặc APP-42 Cài đặt |
 | Màn hình tiếp theo | APP-03 Đăng nhập (khi mở từ APP-01); APP-42 Cài đặt (khi mở từ Cài đặt) |
 | Màn hình liên quan | APP-01 (Bảng điều hướng BR-05) |
 | Thiết kế | Bản mô phỏng theo bộ nhận diện GoTogether để làm prototype; team design hoàn thiện sau |
@@ -244,7 +244,7 @@ APP-02 không có thông báo lỗi, popup hay toast.
 
 | Tên sự kiện | Khi nào ghi nhận | Thông tin kèm theo |
 | --- | --- | --- |
-| onboarding_view | Mỗi khi một trang hiện ra | Số trang (1–3), cách mở (splash / settings) |
+| onboarding_view | Mỗi khi một trang hiện ra | Số trang (1–3), cách mở (launch / settings; launch = mở app, QĐ-72) |
 | onboarding_skip | Bấm “Bỏ qua” | Trang đang đứng |
 | onboarding_complete | Bấm “Bắt đầu” hoặc “Đã hiểu” | Cách mở, tổng thời gian xem (giây) |
 
@@ -255,6 +255,6 @@ APP-02 không có thông báo lỗi, popup hay toast.
 
 ## 14. Màn hình liên quan
 
-- APP-01 – Màn hình chờ (file `APP-01.md`)
+- APP-01 – Màn hình chờ (file `APP-01.md`) – (đã bỏ, QĐ-72)
 - APP-42 – Cài đặt (file `APP-42.md`)
 - APP-03 – Đăng nhập (file `APP-03.md`)

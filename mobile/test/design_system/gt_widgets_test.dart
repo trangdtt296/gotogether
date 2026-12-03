@@ -61,11 +61,14 @@ void main() {
       );
     });
 
-    testWidgets('Mật khẩu có nút chữ Hiện / Ẩn', (tester) async {
+    testWidgets('Mật khẩu có nút icon con mắt ẩn / hiện', (tester) async {
+      Finder icon(GtIconName name) => find.byWidgetPredicate((w) => w is GtIcon && w.name == name);
       await tester.pumpWidget(wrap(const GtTextField(label: 'Mật khẩu', isPassword: true)));
-      await tester.tap(find.text('Hiện'));
-      await tester.pump();
-      expect(find.text('Ẩn'), findsOneWidget);
+      expect(find.bySemanticsLabel('Hiện mật khẩu'), findsOneWidget);
+      await tester.tap(icon(GtIconName.eye));
+      await tester.pumpAndSettle();
+      expect(icon(GtIconName.eyeOff), findsOneWidget);
+      expect(find.bySemanticsLabel('Ẩn mật khẩu'), findsOneWidget);
     });
   });
 

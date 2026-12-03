@@ -4,14 +4,14 @@
 /// V-02 / BR-08: tiêu đề ≤ 30 ký tự, mô tả ≤ 110 ký tự (kiểm tra khi thiết kế, không kiểm tra lúc chạy).
 library;
 
-/// Cách mở APP-02: 1 = tự mở từ APP-01 (splash), 2 = mở lại từ Cài đặt APP-42 (settings).
+/// Cách mở APP-02: 1 = tự mở khi mở app lần đầu (launch, QĐ-72), 2 = mở lại từ Cài đặt APP-42 (settings).
 enum OnboardingSource {
-  splash,
+  launch,
   settings;
 
   /// Giá trị query `?source=` trên route.
   static OnboardingSource parse(String? raw) =>
-      raw == OnboardingSource.settings.name ? OnboardingSource.settings : OnboardingSource.splash;
+      raw == OnboardingSource.settings.name ? OnboardingSource.settings : OnboardingSource.launch;
 }
 
 class OnboardingPage {

@@ -1,11 +1,15 @@
 import type { InputHTMLAttributes, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
 import { Field, type FieldMeta, fieldStyles } from "@/components/ui/Field/Field";
+import { PasswordInput } from "./PasswordInput";
 
 type Native<T> = Omit<T, "children">;
 
 export interface InputProps extends FieldMeta, Native<InputHTMLAttributes<HTMLInputElement>> {}
 
-/** Ô nhập admin (design system · AdminControls): cao 40, bo radius-sm, nhãn ở trên. */
+/**
+ * Ô nhập admin (design system · AdminControls): cao 40, bo radius-sm, nhãn ở trên.
+ * `type="password"`: tự có nút icon con mắt ẩn / hiện mật khẩu (PasswordInput).
+ */
 export function Input({
   label,
   hint,
@@ -18,15 +22,25 @@ export function Input({
 }: InputProps) {
   return (
     <Field {...{ id: id ?? rest.name, label, hint, error, lockedReason, required }}>
-      {(control) => (
-        <input
-          className={[fieldStyles.control, className ?? ""].join(" ")}
-          required={required}
-          {...control}
-          {...rest}
-          readOnly={control.readOnly ?? rest.readOnly}
-        />
-      )}
+      {(control) =>
+        rest.type === "password" ? (
+          <PasswordInput
+            className={className}
+            required={required}
+            {...control}
+            {...rest}
+            readOnly={control.readOnly ?? rest.readOnly}
+          />
+        ) : (
+          <input
+            className={[fieldStyles.control, className ?? ""].join(" ")}
+            required={required}
+            {...control}
+            {...rest}
+            readOnly={control.readOnly ?? rest.readOnly}
+          />
+        )
+      }
     </Field>
   );
 }
