@@ -46,6 +46,11 @@ dependencies {
     implementation(libs.springdoc.webmvc.ui)
     implementation(libs.mapstruct)
 
+    // Dịch vụ ngoài (KAN-16): kho ảnh S3-compatible (prod), push FCM (APNs đi qua FCM)
+    implementation(platform(libs.aws.sdk.bom))
+    implementation(libs.aws.sdk.s3)
+    implementation(libs.firebase.admin)
+
     compileOnly("org.projectlombok:lombok")
     annotationProcessor("org.projectlombok:lombok")
     annotationProcessor(libs.mapstruct.processor)

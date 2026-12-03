@@ -8,6 +8,9 @@ mapstruct = "1.6.3"
 lombok-mapstruct-binding = "0.2.0"
 shedlock = "7.10.1"
 archunit = "1.4.2"
+# Dịch vụ ngoài (KAN-16): kho ảnh S3-compatible, push FCM
+aws-sdk = "2.59.16"
+firebase-admin = "9.12.0"
 spotless = "8.9.0"
 # Phải chạy được trên JDK 25 (CI chạy Gradle bằng Java 25): google-java-format 1.24 (mặc định Spotless 7) lỗi;
 # 1.37 không tương thích Spotless 8.9. Đổi phiên bản thì chạy thử spotlessApply bằng JDK 25.
@@ -20,6 +23,9 @@ mapstruct-processor = { module = "org.mapstruct:mapstruct-processor", version.re
 lombok-mapstruct-binding = { module = "org.projectlombok:lombok-mapstruct-binding", version.ref = "lombok-mapstruct-binding" }
 shedlock-spring = { module = "net.javacrumbs.shedlock:shedlock-spring", version.ref = "shedlock" }
 shedlock-jdbc = { module = "net.javacrumbs.shedlock:shedlock-provider-jdbc-template", version.ref = "shedlock" }
+aws-sdk-bom = { module = "software.amazon.awssdk:bom", version.ref = "aws-sdk" }
+aws-sdk-s3 = { module = "software.amazon.awssdk:s3" }
+firebase-admin = { module = "com.google.firebase:firebase-admin", version.ref = "firebase-admin" }
 archunit-junit5 = { module = "com.tngtech.archunit:archunit-junit5", version.ref = "archunit" }
 
 [plugins]

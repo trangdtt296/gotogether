@@ -5,9 +5,10 @@
 | Mục đích | Code, test ở máy local | Bản chạy thật (dựng khi lên server) |
 | Backend | profile `dev` – `application-dev.yml` | profile `prod` – `application-prod.yml` |
 | Database | PostgreSQL local, `gotogether_dev` | PostgreSQL server, `gotogether` |
-| Email OTP | Ghi ra log (`app.mail.mode=log`) | SMTP (`app.mail.mode=smtp`) |
-| Lưu ảnh | Thư mục `./storage-dev` | Kho S3-compatible |
-| Push | Firebase project `gotogether-dev` | Firebase project `gotogether-prod` |
+| Email OTP | Ghi ra log (`MAIL_MODE=log`) | SMTP (`app.mail.mode=smtp`) |
+| Lưu ảnh | Thư mục `./storage-dev` | Kho S3-compatible + CDN (`STORAGE_MODE=s3`) |
+| Push | Ghi ra log (`PUSH_MODE=log`); thử thật bằng Firebase project `gotogether-dev` | FCM, Firebase project `gotogether-prod` (APNs qua FCM) |
+| Đăng nhập Google / Apple | Token giả (`app.auth.dev-stubs`) hoặc Client ID dev | `GOOGLE_CLIENT_IDS`, `APPLE_CLIENT_IDS` |
 | Log | Text, DEBUG, log SQL | JSON (ECS), INFO |
 | Swagger / Actuator | Mở | Swagger tắt; Actuator chỉ `health` |
 | Mobile | flavor `dev` – "GoTogether Dev", `vn.gotogether.app.dev` | flavor `prod` – "GoTogether", `vn.gotogether.app` |
@@ -32,3 +33,6 @@
 
 ## Nhánh ↔ môi trường
 - `develop` → bản dev; `main` → bản prod (hoặc tag `v*`).
+
+## Dịch vụ ngoài
+Cách đăng ký Email, Google / Apple, kho ảnh + CDN, push, bản đồ và biến môi trường tương ứng: [architecture/external-services.md](../architecture/external-services.md) (KAN-16).

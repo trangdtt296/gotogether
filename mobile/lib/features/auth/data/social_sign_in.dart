@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:gotogether/app/env/app_env.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 part 'social_sign_in.g.dart';
 
@@ -82,8 +83,36 @@ class GoogleSocialSignIn implements SocialSignIn {
   }
 }
 
+/// Đăng nhập Apple thật (A9, QĐ-46, chỉ iOS): mở hộp Sign in with Apple của hệ thống, lấy ID token
+/// có audience là Bundle ID của app để backend xác minh (`APPLE_CLIENT_IDS`). BR-14: chấp nhận cả
+/// email ẩn …@privaterelay.appleid.com.
+class AppleSocialSignIn implements SocialSignIn {
+  const AppleSocialSignIn();
+
+  @override
+  Future<String?> signIn(SocialProvider provider) async {
+    try {
+      final credential = await SignInWithApple.getAppleIDCredential(
+        scopes: const [AppleIDAuthorizationScopes.email, AppleIDAuthorizationScopes.fullName],
+      );
+      final idToken = credential.identityToken;
+      if (idToken == null || idToken.isEmpty) throw SocialSignInException(provider);
+      return idToken;
+    } on SignInWithAppleAuthorizationException catch (e) {
+      // A9: người dùng đóng hộp đăng nhập thì ở lại APP-03, không báo lỗi
+      if (e.code == AuthorizationErrorCode.canceled) return null;
+      // E7: MSG-03-07 (không ghi token vào log)
+      debugPrint('[sign_in_with_apple] ${e.code}: ${e.message}');
+      throw SocialSignInException(provider);
+    } on SignInWithAppleException catch (e) {
+      debugPrint('[sign_in_with_apple] $e');
+      throw SocialSignInException(provider);
+    }
+  }
+}
+
 /// Chọn cách đăng nhập theo nhà cung cấp: Google thật khi đã có Client ID; bản dev dùng token giả
-/// cho phần chưa cấu hình (Apple, hoặc Google khi chưa điền GOOGLE_SERVER_CLIENT_ID).
+/// cho phần chưa cấu hình (chưa điền GOOGLE_SERVER_CLIENT_ID / chưa bật APPLE_SIGN_IN_ENABLED).
 class ProviderSocialSignIn implements SocialSignIn {
   const ProviderSocialSignIn({required this.google, required this.apple});
 
@@ -105,7 +134,6 @@ SocialSignIn socialSignIn(Ref ref) {
     google: env.googleServerClientId.isNotEmpty
         ? GoogleSocialSignIn(env.googleServerClientId)
         : fallback,
-    // TODO(KAN-24): A9 dùng sign_in_with_apple khi có cấu hình Sign in with Apple
-    apple: fallback,
+    apple: env.appleSignInEnabled ? const AppleSocialSignIn() : fallback,
   );
 }

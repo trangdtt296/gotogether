@@ -11,6 +11,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.util.unit.DataSize;
 import vn.gotogether.shared.config.AppProperties;
 
 class HealthControllerTest {
@@ -22,8 +23,9 @@ class HealthControllerTest {
           "0.1.0",
           zone,
           null,
-          new AppProperties.Storage("local", "./storage-dev"),
+          new AppProperties.Storage("local", "./storage-dev", "", DataSize.ofMegabytes(10), null),
           new AppProperties.Mail("log", "no-reply@gotogether.vn"),
+          new AppProperties.Push("log", ""),
           new AppProperties.Cors(List.of("http://localhost:3000")));
   private final Clock clock = Clock.fixed(Instant.parse("2026-12-01T01:00:00Z"), zone);
   private final MockMvc mvc =

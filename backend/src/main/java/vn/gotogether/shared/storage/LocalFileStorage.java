@@ -6,6 +6,7 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.Optional;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 import vn.gotogether.shared.config.AppProperties;
@@ -15,14 +16,17 @@ import vn.gotogether.shared.config.AppProperties;
 @ConditionalOnProperty(name = "app.storage.mode", havingValue = "local", matchIfMissing = true)
 public class LocalFileStorage implements FileStorage {
 
+  private final AppProperties.Storage props;
   private final Path root;
 
   public LocalFileStorage(AppProperties props) {
-    this.root = Path.of(props.storage().localDir()).toAbsolutePath().normalize();
+    this.props = props.storage();
+    this.root = Path.of(this.props.localDir()).toAbsolutePath().normalize();
   }
 
   @Override
-  public String save(String key, InputStream content) {
+  public String save(String key, InputStream content, long size, String contentType) {
+    StorageKeys.requireWithinLimit(size, props.maxObjectSize());
     Path target = resolve(key);
     try {
       Files.createDirectories(target.getParent());
@@ -51,8 +55,13 @@ public class LocalFileStorage implements FileStorage {
     }
   }
 
+  @Override
+  public Optional<String> publicUrl(String key) {
+    return StorageKeys.publicUrl(props.publicBaseUrl(), key);
+  }
+
   private Path resolve(String key) {
-    Path p = root.resolve(key).normalize();
+    Path p = root.resolve(StorageKeys.requireValid(key)).normalize();
     if (!p.startsWith(root)) {
       throw new IllegalArgumentException("Khóa file không hợp lệ: " + key);
     }

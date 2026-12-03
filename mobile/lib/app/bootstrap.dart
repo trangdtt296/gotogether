@@ -7,13 +7,15 @@ import 'package:gotogether/app/app.dart';
 import 'package:gotogether/app/env/app_env.dart';
 import 'package:gotogether/app/launch/app_launch.dart';
 import 'package:gotogether/core/analytics/analytics_tracker.dart';
+import 'package:gotogether/core/push/push_messaging.dart';
 import 'package:gotogether/core/state/provider_retry.dart';
 import 'package:gotogether/core/storage/local_prefs_storage.dart';
 import 'package:gotogether/core/storage/token_storage.dart';
 import 'package:gotogether/features/system_status/presentation/controllers/system_overlay_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Khởi tạo chung cho mọi flavor. Firebase, logger… thêm ở đây khi cần (KAN-16).
+/// Khởi tạo chung cho mọi flavor. Firebase (push, KAN-16) khởi tạo song song với việc đọc dữ liệu
+/// trên máy, không làm chậm lúc mở app; lỗi hoặc chưa cấu hình thì app chạy không có push.
 ///
 /// QĐ-72 (bỏ APP-01): màn khởi động của hệ thống (logo, tên app, khẩu hiệu) hiện tới khi Flutter vẽ
 /// khung hình đầu tiên. Trong lúc đó app chọn màn hình đầu tiên từ dữ liệu trên máy rồi mở thẳng
@@ -21,6 +23,8 @@ import 'package:material_ui/material_ui.dart';
 Future<void> bootstrap(AppEnv env) async {
   WidgetsFlutterBinding.ensureInitialized();
   _registerFontLicenses();
+  final firebaseReady = initFirebase(env.firebase)
+      .timeout(_launchReadTimeout, onTimeout: () => false);
 
   final container = ProviderContainer(
     // Không tự gọi lại khi lỗi; người dùng bấm "Thử lại" trên banner (APP-47 BR-02)
@@ -36,6 +40,7 @@ Future<void> bootstrap(AppEnv env) async {
     prefs: container.read(localPrefsStorageProvider),
   ).timeout(_launchReadTimeout, onTimeout: () => launchFallbackPath);
   container.read(launchPathProvider.notifier).set(path);
+  await firebaseReady;
   analytics.track('launch_route', {'target': path, 'durationMs': sw.elapsedMilliseconds});
 
   runApp(UncontrolledProviderScope(container: container, child: const GoTogetherApp()));

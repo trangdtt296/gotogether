@@ -4,6 +4,7 @@ import java.time.Duration;
 import java.time.ZoneId;
 import java.util.List;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.util.unit.DataSize;
 
 /**
  * Cấu hình riêng của ứng dụng (tiền tố {@code app.*}), khác nhau theo môi trường dev / prod.
@@ -14,16 +15,55 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  */
 @ConfigurationProperties(prefix = "app")
 public record AppProperties(
-    String env, String version, ZoneId timeZone, Jwt jwt, Storage storage, Mail mail, Cors cors) {
+    String env,
+    String version,
+    ZoneId timeZone,
+    Jwt jwt,
+    Storage storage,
+    Mail mail,
+    Push push,
+    Cors cors) {
 
   /** Khóa ký JWT (HS256, tối thiểu 32 byte) và thời hạn token. */
   public record Jwt(String secret, Duration accessTtl, Duration refreshTtl) {}
 
-  /** Nơi lưu ảnh: {@code local} (dev) hoặc {@code s3} (prod). */
-  public record Storage(String mode, String localDir) {}
+  /**
+   * Nơi lưu ảnh (KAN-16): {@code local} (dev) hoặc {@code s3} (prod, kho S3-compatible).
+   *
+   * @param localDir thư mục lưu ở dev
+   * @param publicBaseUrl địa chỉ CDN (hoặc bucket công khai) đứng trước kho ảnh, vd {@code
+   *     https://cdn.gotogether.vn}; trống = chưa có CDN
+   * @param maxObjectSize dung lượng tối đa một file; giới hạn kỹ thuật chung, giới hạn nghiệp vụ
+   *     của từng màn hình kiểm tra riêng
+   */
+  public record Storage(
+      String mode, String localDir, String publicBaseUrl, DataSize maxObjectSize, S3 s3) {
+
+    /**
+     * Kho S3-compatible (AWS S3, Cloudflare R2, MinIO…).
+     *
+     * @param endpoint trống = AWS S3 theo {@code region}; có giá trị = nhà cung cấp S3-compatible
+     * @param pathStyle bật khi nhà cung cấp không hỗ trợ tên bucket trong tên miền (MinIO)
+     */
+    public record S3(
+        String endpoint,
+        String region,
+        String bucket,
+        String accessKey,
+        String secretKey,
+        boolean pathStyle) {}
+  }
 
   /** Cách gửi email: {@code log} (dev – chỉ ghi log) hoặc {@code smtp} (prod). */
   public record Mail(String mode, String from) {}
+
+  /**
+   * Push notification (KAN-16): {@code log} (dev – chỉ ghi log) hoặc {@code fcm} (Firebase Cloud
+   * Messaging; iOS đi qua APNs bằng khóa APNs đã tải lên Firebase).
+   *
+   * @param credentialsPath đường dẫn file khóa service account Firebase (không commit)
+   */
+  public record Push(String mode, String credentialsPath) {}
 
   /** Các origin web được gọi API. */
   public record Cors(List<String> allowedOrigins) {}

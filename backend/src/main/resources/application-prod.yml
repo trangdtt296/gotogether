@@ -6,19 +6,15 @@ spring:
     password: ${DB_PASS}
   liquibase:
     contexts: prod
-  mail:
-    host: ${SMTP_HOST:}
-    port: ${SMTP_PORT:587}
-    username: ${SMTP_USER:}
-    password: ${SMTP_PASS:}
-    properties:
-      mail.smtp.auth: true
-      mail.smtp.starttls.enable: true
 
 app:
   env: prod
   mail:
     mode: smtp
+  storage:
+    mode: ${STORAGE_MODE:s3}
+  push:
+    mode: ${PUSH_MODE:fcm}
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS}
 

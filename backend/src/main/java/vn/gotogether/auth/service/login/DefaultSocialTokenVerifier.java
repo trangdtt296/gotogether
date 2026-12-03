@@ -14,12 +14,12 @@ import vn.gotogether.users.api.IdentityProvider;
  * <ul>
  *   <li>Google: xác minh ID token thật ({@link GoogleIdTokenVerifier}) khi đã cấu hình {@code
  *       app.auth.google.client-ids} (biến môi trường {@code GOOGLE_CLIENT_IDS}).
+ *   <li>Apple: xác minh ID token thật ({@link AppleIdTokenVerifier}) khi đã cấu hình {@code
+ *       app.auth.apple.client-ids} (biến môi trường {@code APPLE_CLIENT_IDS}, KAN-16).
  *   <li>Bật {@code app.auth.dev-stubs} (dev, test): nhận thêm token giả dạng {@code
  *       dev:<subject>:<email>[:<tên>]}, vd {@code dev:g-123:ban@gmail.com:Minh Anh}.
- *   <li>Còn lại (gồm Apple khi chưa cấu hình Sign in with Apple): từ chối với MSG-03-07.
+ *   <li>Còn lại (nhà cung cấp chưa cấu hình): từ chối với MSG-03-07.
  * </ul>
- *
- * <p>TODO(KAN-24, A9): xác minh ID token Apple (JWKS https://appleid.apple.com/auth/keys).
  */
 @Component
 class DefaultSocialTokenVerifier implements SocialTokenVerifier {
@@ -28,16 +28,26 @@ class DefaultSocialTokenVerifier implements SocialTokenVerifier {
 
   private final boolean devStubs;
   private final GoogleIdTokenVerifier google;
+  private final AppleIdTokenVerifier apple;
 
   DefaultSocialTokenVerifier(
       @Value("${app.auth.dev-stubs:false}") boolean devStubs,
       @Value("${app.auth.google.client-ids:}") List<String> googleClientIds,
       @Value("${app.auth.google.jwk-set-uri:https://www.googleapis.com/oauth2/v3/certs}")
-          String googleJwkSetUri) {
+          String googleJwkSetUri,
+      @Value("${app.auth.apple.client-ids:}") List<String> appleClientIds,
+      @Value("${app.auth.apple.jwk-set-uri:https://appleid.apple.com/auth/keys}")
+          String appleJwkSetUri) {
     this.devStubs = devStubs;
-    List<String> ids =
-        googleClientIds.stream().map(String::trim).filter(s -> !s.isEmpty()).toList();
-    this.google = ids.isEmpty() ? null : new GoogleIdTokenVerifier(googleJwkSetUri, ids);
+    List<String> googleIds = clean(googleClientIds);
+    this.google =
+        googleIds.isEmpty() ? null : new GoogleIdTokenVerifier(googleJwkSetUri, googleIds);
+    List<String> appleIds = clean(appleClientIds);
+    this.apple = appleIds.isEmpty() ? null : new AppleIdTokenVerifier(appleJwkSetUri, appleIds);
+  }
+
+  private static List<String> clean(List<String> ids) {
+    return ids.stream().map(String::trim).filter(s -> !s.isEmpty()).toList();
   }
 
   @Override
@@ -48,13 +58,15 @@ class DefaultSocialTokenVerifier implements SocialTokenVerifier {
     if (idToken.startsWith(DEV_PREFIX)) {
       return verifyDev(provider, idToken);
     }
-    if (provider == IdentityProvider.GOOGLE && google != null) {
-      SocialProfile profile = google.verify(idToken);
-      if (profile != null) {
-        return profile;
-      }
+    SocialProfile profile =
+        switch (provider) {
+          case GOOGLE -> google == null ? null : google.verify(idToken);
+          case APPLE -> apple == null ? null : apple.verify(idToken);
+        };
+    if (profile == null) {
+      throw rejected();
     }
-    throw rejected();
+    return profile;
   }
 
   private SocialProfile verifyDev(IdentityProvider provider, String idToken) {
