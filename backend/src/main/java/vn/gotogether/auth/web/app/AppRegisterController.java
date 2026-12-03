@@ -38,6 +38,9 @@ public class AppRegisterController {
             body.acceptSensitiveData(),
             new DeviceInfo(d.deviceId(), d.deviceName(), d.platform(), request.getRemoteAddr()));
     return new RegisterEmailResponse(
-        result.email(), result.otp().expiresAt(), result.otp().resendAvailableAt());
+        result.email(),
+        result.otp().sentAt(),
+        result.otp().expiresAt(),
+        result.otp().resendAvailableAt());
   }
 }

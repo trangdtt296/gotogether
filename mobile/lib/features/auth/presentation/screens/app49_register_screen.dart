@@ -11,9 +11,11 @@ import 'package:gotogether/core/analytics/analytics_tracker.dart';
 import 'package:gotogether/core/messages/msg_catalog.g.dart';
 import 'package:gotogether/design_system/design_system.dart';
 import 'package:gotogether/features/auth/domain/email_format.dart';
+import 'package:gotogether/features/auth/domain/otp_models.dart';
+import 'package:gotogether/features/auth/presentation/controllers/app04_otp_controller.dart';
 import 'package:gotogether/features/auth/presentation/controllers/app49_register_controller.dart';
 import 'package:gotogether/features/auth/presentation/screens/app03_login_screen.dart';
-import 'package:gotogether/features/auth/presentation/screens/app04_otp_screen.dart';
+import 'package:gotogether/features/auth/presentation/widgets/auth_back_button.dart';
 import 'package:gotogether/features/auth/presentation/widgets/register_dialogs.dart';
 import 'package:gotogether/features/legal/domain/legal_document.dart';
 import 'package:gotogether/features/legal/presentation/screens/legal_document_screen.dart';
@@ -93,12 +95,7 @@ class _App49RegisterScreenState extends ConsumerState<App49RegisterScreen> {
         // Luồng chính bước 6: APP-04 luồng 1. A1: quay lại / "Đổi email" thì về đây, giữ email và ô tích
         await context.push<void>(
           Routes.app04Otp,
-          extra: App04OtpArgs(
-            email: sent.email,
-            flow: OtpFlow.register,
-            codeExpiresAt: sent.codeExpiresAt,
-            resendAvailableAt: sent.resendAvailableAt,
-          ),
+          extra: App04OtpArgs(sent: sent, flow: OtpFlow.register),
         );
         _trackView(RegisterSource.otp);
       case RegisterShowDialog(:final msgCode, :final email, :final params):
@@ -181,7 +178,7 @@ class _App49RegisterScreenState extends ConsumerState<App49RegisterScreen> {
                     children: [
                       Align(
                         alignment: Alignment.centerLeft,
-                        child: _CircleBackButton(onPressed: busy ? null : _leaveTo),
+                        child: AuthBackButton(onPressed: busy ? null : _leaveTo),
                       ),
                       const SizedBox(height: GtSpace.s4),
                       const _RegisterHeader(),
@@ -287,31 +284,6 @@ class _App49RegisterScreenState extends ConsumerState<App49RegisterScreen> {
       message: msg.body,
       onRetry: _submit,
       onDismiss: _controller.dismissBanner,
-    );
-  }
-}
-
-/// STT 1: nút quay lại tròn 48dp, nền trắng, viền mảnh.
-class _CircleBackButton extends StatelessWidget {
-  const _CircleBackButton({required this.onPressed});
-
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.gt;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: c.surfaceCard,
-        shape: BoxShape.circle,
-        border: Border.all(color: c.borderDefault, width: 2),
-      ),
-      child: GtIconButton(
-        icon: GtIconName.chevronRight,
-        tooltip: 'Quay lại',
-        flipX: true,
-        onPressed: onPressed,
-      ),
     );
   }
 }

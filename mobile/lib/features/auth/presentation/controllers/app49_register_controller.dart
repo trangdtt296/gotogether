@@ -6,6 +6,7 @@ import 'package:gotogether/core/network/api_guard.dart';
 import 'package:gotogether/features/auth/data/auth_api.dart';
 import 'package:gotogether/features/auth/data/login_device_provider.dart';
 import 'package:gotogether/features/auth/domain/email_format.dart';
+import 'package:gotogether/features/auth/domain/otp_models.dart';
 import 'package:gotogether/features/auth/domain/register_models.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -52,7 +53,7 @@ class RegisterNoEffect extends RegisterEffect {
 class RegisterGoToOtp extends RegisterEffect {
   const RegisterGoToOtp(this.sent);
 
-  final RegisterEmailResponse sent;
+  final OtpSent sent;
 }
 
 /// Popup MSG-49-06 (E5), MSG-49-11 (E9), MSG-49-13 (E12).

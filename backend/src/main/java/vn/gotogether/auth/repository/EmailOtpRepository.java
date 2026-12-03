@@ -1,8 +1,10 @@
 package vn.gotogether.auth.repository;
 
+import jakarta.persistence.LockModeType;
 import java.time.Instant;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -58,6 +60,18 @@ public interface EmailOtpRepository extends JpaRepository<EmailOtp, Long> {
       """)
   Optional<Instant> oldestSentByDeviceSince(
       @Param("deviceId") String deviceId, @Param("since") Instant since);
+
+  /**
+   * Mã gửi gần nhất của email theo mục đích, khóa dòng để đếm lần nhập sai không bị lệch khi gửi
+   * kiểm tra đồng thời (V-02, V-03 của APP-04).
+   */
+  @Lock(LockModeType.PESSIMISTIC_WRITE)
+  Optional<EmailOtp> findFirstByEmailNormalizedAndPurposeOrderBySentAtDescIdDesc(
+      String emailNormalized, OtpPurpose purpose);
+
+  /** Mã gửi gần nhất của email theo mục đích, không khóa (lấy đồng ý điều khoản khi gửi lại mã). */
+  Optional<EmailOtp> findTopByEmailNormalizedAndPurposeOrderBySentAtDescIdDesc(
+      String emailNormalized, OtpPurpose purpose);
 
   /** Mã mới làm mã cũ cùng email, cùng mục đích hết hiệu lực (BR-02 của APP-04). */
   @Modifying

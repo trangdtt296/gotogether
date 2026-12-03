@@ -1,10 +1,14 @@
 import 'package:go_router/go_router.dart';
 import 'package:gotogether/app/launch/app_launch.dart';
 import 'package:gotogether/app/router/routes.dart';
+import 'package:gotogether/features/auth/domain/otp_models.dart';
+import 'package:gotogether/features/auth/presentation/controllers/app04_otp_controller.dart';
 import 'package:gotogether/features/auth/presentation/screens/app03_login_screen.dart';
 import 'package:gotogether/features/auth/presentation/screens/app04_otp_screen.dart';
 import 'package:gotogether/features/auth/presentation/screens/app48_forgot_password_screen.dart';
 import 'package:gotogether/features/auth/presentation/screens/app49_register_screen.dart';
+import 'package:gotogether/features/auth/presentation/screens/app50_reset_password_screen.dart';
+import 'package:gotogether/features/auth/presentation/screens/app52_register_credentials_screen.dart';
 import 'package:gotogether/features/home/presentation/screens/app07_home_screen.dart';
 import 'package:gotogether/features/onboarding/domain/onboarding_page.dart';
 import 'package:gotogether/features/onboarding/presentation/screens/app02_onboarding_screen.dart';
@@ -69,6 +73,16 @@ GoRouter appRouter(Ref ref) {
           GoRoute(
             path: Routes.app04Otp,
             builder: (context, state) => App04OtpScreen(args: state.extra! as App04OtpArgs),
+          ),
+          GoRoute(
+            path: Routes.app52RegisterCredentials,
+            builder: (context, state) =>
+                App52RegisterCredentialsScreen(session: state.extra! as VerifyOtpResponse),
+          ),
+          GoRoute(
+            path: Routes.app50ResetPassword,
+            builder: (context, state) =>
+                App50ResetPasswordScreen(session: state.extra! as VerifyOtpResponse),
           ),
           GoRoute(
             path: Routes.app05ProfileSetup,

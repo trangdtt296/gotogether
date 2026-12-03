@@ -21,16 +21,3 @@ abstract class RegisterEmailRequest with _$RegisterEmailRequest {
   factory RegisterEmailRequest.fromJson(Map<String, dynamic> json) =>
       _$RegisterEmailRequestFromJson(json);
 }
-
-/// Đã gửi mã: dữ liệu mang sang APP-04 luồng 1.
-@freezed
-abstract class RegisterEmailResponse with _$RegisterEmailResponse {
-  const factory RegisterEmailResponse({
-    required String email,
-    required DateTime codeExpiresAt,
-    required DateTime resendAvailableAt,
-  }) = _RegisterEmailResponse;
-
-  factory RegisterEmailResponse.fromJson(Map<String, dynamic> json) =>
-      _$RegisterEmailResponseFromJson(json);
-}
