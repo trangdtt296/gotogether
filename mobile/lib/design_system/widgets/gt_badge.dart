@@ -50,20 +50,17 @@ class GtBadge extends StatelessWidget {
 }
 
 enum GtDifficulty {
-  easy('Dễ', 1),
-  medium('Vừa', 2),
-  hard('Khó', 3);
+  easy('Dễ'),
+  medium('Vừa'),
+  hard('Khó');
 
-  GtDifficulty(this.label, this.dots);
+  GtDifficulty(this.label);
 
   final String label;
-
-  /// Số chấm = số điểm (Dễ 1 · Vừa 2 · Khó 3).
-  final int dots;
 }
 
-/// Badge độ khó: chấm (1 / 2 / 3) + chữ "Dễ / Vừa / Khó" (+ điểm nếu có). Cách duy nhất được phép
-/// thể hiện độ khó – không bao giờ chỉ đổi màu thẻ.
+/// Badge độ khó: chữ "Dễ / Vừa / Khó" (+ điểm nếu có, vd "Dễ +1"). Cách duy nhất được phép thể
+/// hiện độ khó – không bao giờ chỉ đổi màu thẻ; chữ là tín hiệu không dựa vào màu.
 class GtDifficultyBadge extends StatelessWidget {
   const GtDifficultyBadge({super.key, required this.difficulty, this.points, this.solid = false});
 
@@ -87,21 +84,13 @@ class GtDifficultyBadge extends StatelessWidget {
       GtDifficulty.medium => c.warningTint,
       GtDifficulty.hard => c.actionTint,
     };
-    final label = points == null ? difficulty.label : '${difficulty.label} · $points';
+    final label = points == null ? difficulty.label : '${difficulty.label} $points';
     return Semantics(
       label: 'Độ khó $label',
       child: ExcludeSemantics(
         child: _BadgeShell(
           background: solid ? solidColor : tint,
           children: [
-            for (var i = 0; i < difficulty.dots; i++)
-              Container(
-                width: 6,
-                height: 6,
-                margin: const EdgeInsets.only(right: 2),
-                decoration: BoxDecoration(shape: BoxShape.circle, color: fg),
-              ),
-            const SizedBox(width: GtSpace.s1),
             Text(label, style: GtTextStyles.overline.copyWith(letterSpacing: 0, color: fg)),
           ],
         ),

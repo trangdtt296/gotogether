@@ -100,7 +100,7 @@ void main() {
     expect(tester.getSize(find.byType(GtCheckbox)).height, greaterThanOrEqualTo(44));
   });
 
-  testWidgets('GtDifficultyBadge có chấm + chữ, không chỉ màu', (tester) async {
+  testWidgets('GtDifficultyBadge có chữ độ khó, không chỉ màu', (tester) async {
     await tester.pumpWidget(wrap(const GtDifficultyBadge(difficulty: GtDifficulty.hard)));
     expect(find.bySemanticsLabel('Độ khó Khó'), findsOneWidget);
   });
