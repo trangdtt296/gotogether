@@ -9,6 +9,7 @@ import 'package:gotogether/core/messages/msg_catalog.g.dart';
 import 'package:gotogether/core/state/provider_retry.dart';
 import 'package:gotogether/core/storage/local_prefs_storage.dart';
 import 'package:gotogether/core/storage/token_storage.dart';
+import 'package:gotogether/features/home/presentation/screens/app07_home_screen.dart';
 import 'package:gotogether/features/system_status/data/system_status_api.dart';
 import 'package:gotogether/features/system_status/domain/app_config.dart';
 import 'package:gotogether/features/system_status/presentation/controllers/system_overlay_controller.dart';
@@ -155,7 +156,7 @@ void main() {
     await tester.pump();
 
     // Khung hình đầu tiên đã là APP-07, không có màn chờ, chưa gọi cấu hình.
-    expect(find.text('APP-07 Trang chủ – đang phát triển'), findsOneWidget);
+    expect(find.byType(App07HomeScreen), findsOneWidget);
     verifyNever(() => systemApi.appConfig(any()));
 
     await container.read(systemOverlayControllerProvider.notifier).refreshConfig();

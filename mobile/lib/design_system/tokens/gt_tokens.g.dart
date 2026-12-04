@@ -203,19 +203,19 @@ class GtColors extends ThemeExtension<GtColors> {
   /// Nền nhạt Premium, ô bí mật bị khóa.
   final Color premiumTint;
 
-  /// Nhiệm vụ Dễ (1 điểm). Luôn kèm 1 chấm tròn + chữ 'Dễ'.
+  /// Nhiệm vụ Dễ (1 điểm). Luôn kèm chữ 'Dễ' (vd 'Dễ +1').
   final Color diffEasy;
 
   /// Chữ và viền nhãn Dễ.
   final Color diffEasyText;
 
-  /// Nhiệm vụ Vừa (2 điểm). Luôn kèm 2 chấm + chữ 'Vừa'.
+  /// Nhiệm vụ Vừa (2 điểm). Luôn kèm chữ 'Vừa'.
   final Color diffMedium;
 
   /// Chữ và viền nhãn Vừa.
   final Color diffMediumText;
 
-  /// Nhiệm vụ Khó (3 điểm). Luôn kèm 3 chấm + chữ 'Khó'.
+  /// Nhiệm vụ Khó (3 điểm). Luôn kèm chữ 'Khó'.
   final Color diffHard;
 
   /// Chữ và viền nhãn Khó.
