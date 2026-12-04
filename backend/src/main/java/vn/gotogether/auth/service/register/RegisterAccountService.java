@@ -1,7 +1,6 @@
 package vn.gotogether.auth.service.register;
 
 import java.time.Clock;
-import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
@@ -15,18 +14,13 @@ import org.springframework.transaction.annotation.Transactional;
 import vn.gotogether.auth.domain.LoginMethod;
 import vn.gotogether.auth.domain.OtpPurpose;
 import vn.gotogether.auth.domain.PasswordPolicy;
-import vn.gotogether.auth.domain.SecurityEvent;
-import vn.gotogether.auth.domain.SecurityEventType;
 import vn.gotogether.auth.domain.UsernamePolicy;
 import vn.gotogether.auth.domain.VerificationSession;
-import vn.gotogether.auth.repository.SecurityEventRepository;
 import vn.gotogether.auth.repository.VerificationSessionRepository;
 import vn.gotogether.auth.service.AppSessionService;
 import vn.gotogether.auth.service.DeviceInfo;
 import vn.gotogether.auth.service.IssuedSession;
 import vn.gotogether.auth.service.SecureTokens;
-import vn.gotogether.settings.api.ParamKey;
-import vn.gotogether.settings.api.SystemParameterApi;
 import vn.gotogether.shared.error.BusinessException;
 import vn.gotogether.shared.error.MsgCode;
 import vn.gotogether.users.api.UserAccountApi;
@@ -45,37 +39,17 @@ public class RegisterAccountService {
   /** Số gợi ý tên kèm MSG-52-03 (A1). */
   private static final int SUGGESTION_COUNT = 2;
 
-  private static final Duration CHECK_WINDOW = Duration.ofMinutes(1);
-
   /** Tên chỗ trống trong nội dung MSG-52-01 (msg-catalog). */
   private static final String MSG_52_01_FIELD = "tên đăng nhập / mật khẩu / xác nhận mật khẩu";
 
   private final UserAccountApi users;
   private final VerificationSessionRepository sessions;
-  private final SecurityEventRepository events;
   private final AppSessionService appSessions;
-  private final SystemParameterApi params;
   private final PasswordEncoder passwordEncoder;
   private final Clock clock;
 
   /** Tài khoản vừa tạo kèm phiên đăng nhập (luồng chính bước 6, 7). */
   public record RegisteredAccount(LoginAccount account, IssuedSession session) {}
-
-  /**
-   * Báo sớm tên đăng nhập còn trống (AC-02, BR-06). Lần kiểm tra vượt giới hạn thì báo MSG-52-07
-   * (V-08); máy chủ vẫn kiểm tra khi hoàn tất. Lần kiểm tra được ghi lại dù trả lỗi để đếm giới
-   * hạn, nên giao dịch không rollback khi ném {@link BusinessException}.
-   */
-  @Transactional(noRollbackFor = BusinessException.class)
-  public void checkUsername(String rawUsername, DeviceInfo device) {
-    String username = rawUsername == null ? "" : rawUsername;
-    // V-02, E2
-    if (!UsernamePolicy.isValid(username)) {
-      throw new BusinessException(MsgCode.MSG_52_02);
-    }
-    throttleCheck(device);
-    assertAvailable(username);
-  }
 
   /**
    * Hoàn tất đăng ký (AC-05, luồng chính bước 6). Mọi lỗi kiểm tra ném {@link BusinessException}
@@ -173,29 +147,6 @@ public class RegisterAccountService {
       }
       throw e;
     }
-  }
-
-  /**
-   * BR-06, V-08, E6: tối đa {@code auth.username_check.per_minute} lần mỗi phút mỗi thiết bị (không
-   * có mã thiết bị thì tính theo IP) để chặn dò danh sách tên đăng nhập.
-   */
-  private void throttleCheck(DeviceInfo device) {
-    Instant now = Instant.now(clock);
-    Instant since = now.minus(CHECK_WINDOW);
-    List<SecurityEventType> types = List.of(SecurityEventType.USERNAME_CHECK);
-    long used =
-        device.deviceId() != null
-            ? events.countByDevice(device.deviceId(), types, since)
-            : events.countByIp(device.ipAddress(), types, since);
-    if (used >= params.getInt(ParamKey.AUTH_USERNAME_CHECK_PER_MINUTE)) {
-      throw new BusinessException(MsgCode.MSG_52_07, HttpStatus.TOO_MANY_REQUESTS);
-    }
-    SecurityEvent e = new SecurityEvent();
-    e.setEventType(SecurityEventType.USERNAME_CHECK);
-    e.setIpAddress(device.ipAddress());
-    e.setDeviceId(device.deviceId());
-    e.setOccurredAt(now);
-    events.save(e);
   }
 
   /** BR-10 của APP-03: phiên bản điều khoản đã tích ở APP-49, chép từ phiên đăng ký. */

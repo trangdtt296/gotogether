@@ -60,10 +60,6 @@ class _App52RegisterCredentialsScreenState extends ConsumerState<App52RegisterCr
   void initState() {
     super.initState();
     _usernameFormatter = UsernameInputFormatter(onPasteRejected: () => _pasteRejected = true);
-    // AC-02: rời ô Tên đăng nhập thì kiểm tra
-    _usernameFocus.addListener(() {
-      if (!_usernameFocus.hasFocus) _controller.onUsernameBlur(_username.text);
-    });
     SchedulerBinding.instance.addPostFrameCallback((_) {
       if (mounted) _controller.trackView();
     });
@@ -222,14 +218,10 @@ class _App52RegisterCredentialsScreenState extends ConsumerState<App52RegisterCr
                         controller: _username,
                         focusNode: _usernameFocus,
                         placeholder: 'vd: minhanh_hn',
-                        // MSG-52-07 là dòng chữ xám dưới ô (E6); thường thì hiện dòng gợi ý
                         hint:
-                            state.usernameNotice ??
                             '$usernameMinLength–$usernameMaxLength ký tự: chữ thường không dấu, '
-                                'số, dấu gạch dưới _',
+                            'số, dấu gạch dưới _',
                         errorText: state.usernameError,
-                        showSuccess: state.usernameStatus == UsernameCheckStatus.available,
-                        isChecking: state.usernameStatus == UsernameCheckStatus.checking,
                         keyboardType: TextInputType.text,
                         textInputAction: TextInputAction.next, // AC-08
                         inputFormatters: [_usernameFormatter],

@@ -26,10 +26,6 @@ abstract class AuthApi {
   @POST('/auth/register/email')
   Future<OtpSent> registerSendEmailCode(@Body() RegisterEmailRequest body);
 
-  /// Đăng ký bước 2: báo sớm tên đăng nhập còn trống (APP-52 AC-02).
-  @POST('/auth/register/username/check')
-  Future<CheckUsernameResponse> checkUsername(@Body() CheckUsernameRequest body);
-
   /// Đăng ký bước 2: hoàn tất, tạo tài khoản và đăng nhập (APP-52 AC-05).
   @POST('/auth/register/complete')
   Future<LoginResponse> completeRegister(@Body() CompleteRegisterRequest body);

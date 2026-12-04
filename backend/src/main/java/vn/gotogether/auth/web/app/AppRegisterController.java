@@ -12,11 +12,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import vn.gotogether.auth.dto.request.CancelRegisterRequest;
-import vn.gotogether.auth.dto.request.CheckUsernameRequest;
 import vn.gotogether.auth.dto.request.CompleteRegisterRequest;
 import vn.gotogether.auth.dto.request.LoginDeviceRequest;
 import vn.gotogether.auth.dto.request.RegisterEmailRequest;
-import vn.gotogether.auth.dto.response.CheckUsernameResponse;
 import vn.gotogether.auth.dto.response.LoginResponse;
 import vn.gotogether.auth.dto.response.RegisterEmailResponse;
 import vn.gotogether.auth.dto.response.SessionTokensResponse;
@@ -55,15 +53,6 @@ public class AppRegisterController {
         result.otp().sentAt(),
         result.otp().expiresAt(),
         result.otp().resendAvailableAt());
-  }
-
-  @PublicAccess
-  @Operation(summary = "Đăng ký bước 2: báo sớm tên đăng nhập còn trống (APP-52 AC-02)")
-  @PostMapping(ApiPaths.AUTH + "/register/username/check")
-  public CheckUsernameResponse checkUsername(
-      @Valid @RequestBody CheckUsernameRequest body, HttpServletRequest request) {
-    registerAccount.checkUsername(body.username(), deviceOf(body.device(), request));
-    return new CheckUsernameResponse(body.username(), true);
   }
 
   @PublicAccess

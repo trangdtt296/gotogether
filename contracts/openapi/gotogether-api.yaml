@@ -222,46 +222,6 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
-  /auth/register/username/check:
-    post:
-      tags: [App – Đăng ký]
-      operationId: checkUsername
-      summary: "Đăng ký bước 2: báo sớm tên đăng nhập còn trống (APP-52 AC-02)"
-      description: |
-        Chỉ để báo sớm (BR-06): kiểm tra định dạng (V-02), giới hạn `auth.username_check.per_minute` lần mỗi
-        phút mỗi thiết bị (V-08), rồi tên chưa có người dùng và không dành riêng (V-03). Máy chủ luôn kiểm tra
-        lại khi hoàn tất đăng ký.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/CheckUsernameRequest"
-      responses:
-        "200":
-          description: Tên còn trống
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/CheckUsernameResponse"
-        "400":
-          description: Sai định dạng (MSG-52-02)
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/Problem"
-        "409":
-          description: Tên đã có người dùng (MSG-52-03, params `gợi ý 1`, `gợi ý 2`) hoặc dành riêng (MSG-52-04)
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/Problem"
-        "429":
-          description: Vượt giới hạn kiểm tra tên (MSG-52-07, hiện dòng chữ xám, không chặn đăng ký)
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/Problem"
   /auth/register/complete:
     post:
       tags: [App – Đăng ký]
@@ -512,18 +472,6 @@ components:
         codeSentAt: { type: string, format: date-time, description: "Mã được gửi lúc này (giờ máy chủ), để app tính thời hạn và đếm ngược không lệch đồng hồ máy" }
         codeExpiresAt: { type: string, format: date-time, description: "Mã hết hạn (BR-01 của APP-04)" }
         resendAvailableAt: { type: string, format: date-time, description: "Được gửi lại mã từ lúc này (BR-02 của APP-04)" }
-    CheckUsernameRequest:
-      type: object
-      required: [username, device]
-      properties:
-        username: { type: string, maxLength: 40, description: "Tên đăng nhập người dùng nhập (app đã đổi chữ thường, loại ký tự không hợp lệ, BR-02)" }
-        device: { $ref: "#/components/schemas/LoginDevice" }
-    CheckUsernameResponse:
-      type: object
-      required: [username, available]
-      properties:
-        username: { type: string }
-        available: { type: boolean, description: "Luôn true; tên trùng / dành riêng trả lỗi MSG-52-03 / MSG-52-04" }
     CompleteRegisterRequest:
       type: object
       required: [verificationToken, device]

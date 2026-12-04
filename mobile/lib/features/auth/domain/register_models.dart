@@ -22,26 +22,6 @@ abstract class RegisterEmailRequest with _$RegisterEmailRequest {
       _$RegisterEmailRequestFromJson(json);
 }
 
-/// `POST /auth/register/username/check` (APP-52 AC-02): báo sớm tên đăng nhập còn trống (BR-06).
-@freezed
-abstract class CheckUsernameRequest with _$CheckUsernameRequest {
-  const factory CheckUsernameRequest({required String username, required LoginDevice device}) =
-      _CheckUsernameRequest;
-
-  factory CheckUsernameRequest.fromJson(Map<String, dynamic> json) =>
-      _$CheckUsernameRequestFromJson(json);
-}
-
-/// Tên còn trống. Tên trùng / dành riêng trả lỗi MSG-52-03 / MSG-52-04.
-@freezed
-abstract class CheckUsernameResponse with _$CheckUsernameResponse {
-  const factory CheckUsernameResponse({required String username, required bool available}) =
-      _CheckUsernameResponse;
-
-  factory CheckUsernameResponse.fromJson(Map<String, dynamic> json) =>
-      _$CheckUsernameResponseFromJson(json);
-}
-
 /// `POST /auth/register/complete` (APP-52 AC-05). Xác nhận mật khẩu (V-05) chỉ kiểm tra ở app.
 @freezed
 abstract class CompleteRegisterRequest with _$CompleteRegisterRequest {
