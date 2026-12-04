@@ -1,5 +1,5 @@
 import createClient from "openapi-fetch";
-import { env } from "@/lib/env";
+import { API_PROXY_PATH } from "@/lib/env";
 import { NetworkError, toApiError } from "@/lib/http";
 import type { components, paths } from "./schema";
 
@@ -7,12 +7,13 @@ import type { components, paths } from "./schema";
  * Client gọi backend, kiểu dữ liệu sinh từ contracts/openapi (`npm run gen:api`).
  * Đường dẫn, tham số, body, kết quả đều được kiểm tra kiểu khi build.
  *
- * KAN-32 (ADM-01) sẽ chuyển sang mô hình BFF: gọi `/api/...` của chính web admin, server Next gắn
- * token từ cookie httpOnly. Khi đó chỉ đổi `baseUrl` ở đây.
+ * Mô hình BFF: gọi `/api/...` của chính web admin; server Next gắn access token từ cookie httpOnly
+ * rồi chuyển tiếp tới backend (`lib/bff/forward.ts`). Trình duyệt không giữ token, không gọi thẳng
+ * backend. Chỉ dùng ở Client Component (cần `window` để có địa chỉ tuyệt đối).
  */
 export const api = createClient<paths>({
-  baseUrl: env.apiBaseUrl,
-  credentials: "include",
+  baseUrl: `${typeof window === "undefined" ? "" : window.location.origin}${API_PROXY_PATH}`,
+  credentials: "same-origin",
   // Gọi globalThis.fetch lúc chạy (không giữ bản fetch lúc tạo client) để MSW chặn được khi test
   fetch: (request: Request) => globalThis.fetch(request),
   headers: { Accept: "application/json", "Accept-Language": "vi" },

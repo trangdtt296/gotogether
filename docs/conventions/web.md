@@ -140,10 +140,11 @@ export default async function UsersPage() {
 - Nút nhạy cảm: `const canLock = useCan("ADM-16:LOCK")`. Kiểm tra theo **mã quyền**, không theo tên vai trò.
 - Menu trái lọc theo vai trò (`menuForRole`). Giao diện chỉ ẩn để trải nghiệm tốt hơn, backend luôn kiểm tra lại quyền.
 - Bảng vai trò / quyền (`lib/auth/roles.generated.ts`) sinh từ `contracts/permissions/admin-roles.json` bằng `node scripts/gen-permissions.mjs`, không sửa tay.
-- KAN-32 (ADM-01) làm phần đọc phiên thật trong `getAdminSession()` (cookie HttpOnly, mô hình BFF). Các chỗ khác không phải đổi.
+- **BFF:** trình duyệt gọi `/api/...` của web admin (`app/api/[...path]/route.ts` → `lib/bff/forward.ts`); server Next gắn token từ cookie httpOnly `gt_admin_token` rồi chuyển tiếp tới backend. Chỉ chuyển `/admin/...`, `/public/...`; method ghi dữ liệu phải cùng nguồn (`Origin`, chống CSRF); backend trả 401 thì xóa cookie. Client `api` (openapi-fetch) chỉ dùng ở Client Component.
+- KAN-32 (ADM-01) làm phần đăng nhập (đặt cookie httpOnly, `SameSite=Lax`, `Secure` ở prod) và đọc phiên thật trong `getAdminSession()`. Các chỗ khác không phải đổi.
 
 ## Môi trường
-- `NEXT_PUBLIC_APP_ENV`, `NEXT_PUBLIC_API_BASE_URL` bắt buộc, không có giá trị mặc định. Máy dev lấy từ `.env.development`, test dùng cùng file, CI đặt khi build.
+- `NEXT_PUBLIC_APP_ENV` (trình duyệt) và `API_BASE_URL` (chỉ server, địa chỉ backend cho BFF) bắt buộc, không có giá trị mặc định. Máy dev lấy từ `.env.development`, test dùng cùng file, CI đặt khi build.
 - `AUTH_BYPASS=true` (chỉ đọc ở server, không dùng tiền tố `NEXT_PUBLIC_`): bỏ qua đăng nhập khi dev bằng phiên giả. Vai trò của phiên giả lấy từ `AUTH_BYPASS_ROLE`. Bản build prod luôn bỏ qua biến này.
 
 ## Quy tắc

@@ -14,6 +14,7 @@
 | Reverse proxy | Không có | IP client lấy từ `X-Forwarded-For` của proxy tin cậy (mặc định mạng nội bộ); proxy IP công khai (Cloudflare…) thì đặt `SERVER_TOMCAT_REMOTEIP_INTERNAL_PROXIES` |
 | Mobile | flavor `dev` – "GoTogether Dev", `vn.gotogether.app.dev` | flavor `prod` – "GoTogether", `vn.gotogether.app` |
 | Web | `.env.development`, nhãn DEV trên thanh trên | `.env.production` |
+| Web gọi API | Trình duyệt gọi BFF `/api` của web admin; server Next chuyển tiếp tới `API_BASE_URL` (`http://localhost:8088/api/v1`) | `API_BASE_URL` (có thể là địa chỉ nội bộ) |
 | API URL | `http://localhost:8088/api/v1` (máy ảo Android `http://10.0.2.2:8088/api/v1`) | `https://api.gotogether.vn/api/v1` (khi có server) |
 | Bí mật | Giá trị giả trong file mẫu | Không commit; biến môi trường / GitHub Secrets |
 
