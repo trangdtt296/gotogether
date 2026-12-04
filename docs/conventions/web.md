@@ -4,20 +4,33 @@
 ```
 src/
 ├── app/                       chỉ khai báo route + ghép component
+│   ├── page.tsx               "/" → màn mặc định theo vai trò (ADM-01 BR-06) hoặc /login
 │   ├── (auth)/login/          ADM-01
-│   ├── (admin)/…              ADM-02 → ADM-26 (layout = AdminShell)
+│   ├── (admin)/…              ADM-02 → ADM-26 (layout: requireSession + SessionProvider + AdminShell)
 │   └── (public)/delete-account ADM-24
+├── proxy.ts                   chặn trang khi chưa có cookie phiên (Next 16)
 ├── components/ui/             Button, Input, Select, Badge, Card, Dialog, ConfirmDialog, Drawer, Toast, Icon… (không gọi API)
 │   └── Badge/                 mỗi component 1 thư mục: Badge.tsx, Badge.module.css, Badge.test.tsx
-├── components/data/           DataTable, Pagination, KpiTile (cùng cách chia thư mục)
+├── components/data/           DataTable, Pagination, FilterBar, KpiTile; texts.ts (chữ dùng chung của bảng)
+├── components/form/           FormRootError (lỗi chung của form)
 ├── components/layout/         AdminShell, Sidebar, Topbar, PageHeader
-├── features/<feature>/
-│   ├── api.ts                 hook TanStack Query
-│   ├── schema.ts              Zod – các kiểm tra V-xx của SRS
-│   ├── components/            component của tính năng
-│   └── types.ts
-├── lib/                       env, http (ApiError), api/ (client + schema sinh tự động), query/ (QueryClient), auth, messages (sinh tự động), format
 ├── components/feedback/       NetworkBanner (banner "Mất kết nối" chung)
+├── features/<feature>/
+│   ├── api.ts                 query key factory + hook TanStack Query (chỉ ở đây gọi `api`)
+│   ├── schema.ts              Zod – các kiểm tra V-xx của SRS
+│   └── components/            XxxTable, XxxForm, XxxFilters…
+├── lib/
+│   ├── env.ts                 biến môi trường (bắt buộc, không có giá trị mặc định)
+│   ├── http.ts                ApiError (code MSG, params, fieldErrors), NetworkError, errorMessageOf
+│   ├── api/                   client openapi-fetch + unwrap(); schema.d.ts sinh tự động
+│   ├── query/                 QueryClient + xử lý lỗi chung
+│   ├── messages.ts            getMsg / requireMsg / msgButtons / COMMON_MSG (danh mục sinh tự động)
+│   ├── auth/                  permissions (quyền), session (đọc phiên ở server, requireScreen),
+│   │                          session-context (useSession, useCan), session-config (cookie, AUTH_BYPASS)
+│   ├── navigation.ts          menu trái + màn mặc định theo vai trò
+│   ├── list/                  useListParams (trạng thái màn danh sách trên URL)
+│   ├── form/                  applyApiErrorToForm (lỗi API → form)
+│   └── format.ts              ngày giờ, số theo vi-VN
 └── styles/tokens.css          import tokens.generated.css (sinh từ contracts/design/tokens.json, không sửa tay)
 ```
 
@@ -28,38 +41,120 @@ src/
 | Framework | Next.js 16 (App Router), React 19; chặn trang bằng `src/proxy.ts` | `middleware.ts` (Next 16 đổi tên thành Proxy) |
 | Gọi API | `api` (openapi-fetch) + `unwrap()` trong `lib/api/client.ts`; kiểu sinh từ OpenAPI (`npm run gen:api`) | `fetch` tay, tự khai báo interface cho response |
 | Dữ liệu server | TanStack Query; lỗi chung cấu hình ở `lib/query/query-client.ts` | Tự `useEffect` + `useState` để gọi API |
-| Form | react-hook-form + zod 4 (`z.url()`, `z.email()`…) | |
+| Trạng thái danh sách | `useListParams` (URL) | `useState` cho bộ lọc / trang |
+| Form | react-hook-form + zod 4 (`z.url()`, `z.email()`…) + `applyApiErrorToForm` | |
 | Hộp thoại, menu, tab, select, tooltip | Radix UI (`radix-ui`), bọc trong `components/ui/*` với CSS Modules + `tokens.css` | Tự viết hành vi bàn phím / focus |
 | Test | vitest + Testing Library; giả lập API bằng **MSW** (`src/test/msw/server.ts`) | `vi.spyOn(fetch)` |
 | TypeScript | 5.9 (openapi-typescript, typescript-eslint chưa hỗ trợ 6 / 7) | |
 
-### Mẫu một API
+## Khuôn một tính năng
+
+### API
 ```ts
 // features/missions/api.ts
+export const missionKeys = {
+  all: ["missions"] as const,
+  list: (p: ListParams<MissionFilter>) => [...missionKeys.all, "list", p] as const,
+  detail: (id: number) => [...missionKeys.all, id] as const,
+};
+
 export function useMission(id: number) {
   return useQuery({
-    queryKey: ["missions", id],
+    queryKey: missionKeys.detail(id),
     queryFn: () => unwrap(api.GET("/admin/missions/{id}", { params: { path: { id } } })),
   });
 }
+// Mutation xong: queryClient.invalidateQueries({ queryKey: missionKeys.all })
 ```
+- Kiểu dữ liệu chỉ dùng `Schema<"Xxx">` sinh từ OpenAPI. Kiểu riêng của giao diện đặt cạnh component dùng nó.
+- `ListParams.page` bắt đầu từ 1. Đổi sang chỉ số trang của API (vd Spring bắt đầu từ 0) trong `api.ts`.
 
-### Lỗi chung
-- 401 → về `/login?next=...` (ADM-01). Mất mạng → banner "Mất kết nối" đầu trang có nút "Thử lại". Lỗi 4xx (MSG của SRS) → màn hình tự hiện theo `error.displayMessage`.
+### Màn danh sách
+```tsx
+const FILTERS = ["status", "q"] as const;
+const list = useListParams(FILTERS, { defaultSort: "createdAt,desc" });
+const query = useMissions(list.params);
+
+<FilterBar activeCount={list.activeCount} onClear={list.clearFilters}>
+  <Input label="Từ khóa" defaultValue={list.params.filters.q} onBlur={(e) => list.setFilter("q", e.target.value)} />
+</FilterBar>
+<DataTable
+  rows={query.data?.items} loading={query.isLoading}
+  error={query.isError ? { message: errorMessageOf(query.error), onRetry: query.refetch } : undefined}
+  activeFilters={list.activeFilterLabels(FILTER_LABELS)} onClearFilters={list.clearFilters}
+  noResultMessage={requireMsg("MSG-A16-03").body} …
+/>
+<Pagination page={list.params.page} pageSize={list.params.pageSize} total={query.data?.total ?? 0}
+  onPageChange={list.setPage} onPageSizeChange={list.setPageSize} />
+```
+- Bộ lọc, sắp xếp, phân trang làm ở API. Trạng thái nằm trên URL nên F5, chia sẻ link, bấm Back đều giữ nguyên.
+- Đổi bộ lọc, sắp xếp hoặc cỡ trang thì tự về trang 1.
+
+### Form
+```tsx
+const { register, handleSubmit, setError, formState } = useForm<Values>({ resolver: zodResolver(schema) });
+const save = useSaveMission();
+const onSubmit = handleSubmit((values) =>
+  save.mutate(values, {
+    onError: (error) => applyApiErrorToForm(error, setError, { fields: FIELDS, codeToField: { "MSG-A04-02": "title" } }),
+  }),
+);
+
+<Input label="Tên" {...register("title")} error={formState.errors.title?.message} />
+<FormRootError errors={formState.errors} />
+<Button type="submit" loading={save.isPending}>Lưu</Button>
+```
+- Mỗi rule zod ghi comment mã V-xx.
+- Lỗi theo ô của backend (`errors[].field`) và mã MSG khai báo trong `codeToField` hiện dưới đúng ô. Lỗi còn lại hiện ở `FormRootError`.
+- Hành động phá hủy / nhạy cảm dùng `ConfirmDialog`.
+
+### Trang
+```tsx
+// ADM-16 Người dùng – docs/srs/ADM-16.md
+export default async function UsersPage() {
+  await requireScreen("ADM-16");
+  return (<><PageHeader title="Người dùng" /><UsersTable /></>);
+}
+```
+- `page.tsx` khoảng 40 dòng: gọi `requireScreen`, rồi ghép component của feature.
+
+## Lỗi chung
+| Lỗi | Xử lý | Màn hình làm gì |
+|---|---|---|
+| 401 | Về `/login?next=...` (ADM-01) | Không |
+| Mất mạng | Banner "Mất kết nối" (MSG-A01-05) có nút "Thử lại" | Không |
+| 403 | Toast nội dung backend trả ("Bạn không có quyền…") | Không |
+| 5xx của mutation | Toast "Hệ thống đang bận" (MSG-A01-06) hoặc MSG riêng nếu có mã | Không |
+| 5xx của query | Không xử lý chung | Hiện tại chỗ bằng `errorMessageOf(error)` (trạng thái lỗi của `DataTable`…) |
+| 4xx khác (MSG của SRS) | Không xử lý chung | Form: `applyApiErrorToForm`; còn lại: `errorMessageOf(error)` |
+
 - Không tự gọi lại lỗi 4xx và mất mạng; lỗi 5xx thử lại 1 lần.
-- Query / mutation tự hiện lỗi riêng thì đặt `meta: { silentError: true }`.
-- Biến bỏ qua đăng nhập khi dev là `AUTH_BYPASS` (chỉ đọc ở server), không dùng tiền tố `NEXT_PUBLIC_`.
+- Query / mutation tự hiện mọi lỗi của nó thì đặt `meta: { silentError: true }`.
+- Không hiện `error.message` cho người dùng (có thể là chữ kỹ thuật kiểu "HTTP 500"); dùng `errorMessageOf`.
+- Toast: gọi `toast({ title, tone })` ở bất kỳ đâu (không cần hook). `useToast()` vẫn dùng được.
+
+## Phiên và quyền
+- `(admin)/layout.tsx` gọi `requireSession()`: chưa có phiên thì về `/login`. Phiên được đưa xuống qua `SessionProvider`.
+- Mỗi trang gọi `await requireScreen("ADM-xx")`. Vai trò không được xem màn thì chuyển về màn mặc định của vai trò (ADM-01 BR-06, `DEFAULT_SCREEN_HREF`).
+- Nút nhạy cảm: `const canLock = useCan("ADM-16:LOCK")`. Kiểm tra theo **mã quyền**, không theo tên vai trò.
+- Menu trái lọc theo vai trò (`menuForRole`). Giao diện chỉ ẩn để trải nghiệm tốt hơn, backend luôn kiểm tra lại quyền.
+- Bảng vai trò / quyền (`lib/auth/roles.generated.ts`) sinh từ `contracts/permissions/admin-roles.json` bằng `node scripts/gen-permissions.mjs`, không sửa tay.
+- KAN-32 (ADM-01) làm phần đọc phiên thật trong `getAdminSession()` (cookie HttpOnly, mô hình BFF). Các chỗ khác không phải đổi.
+
+## Môi trường
+- `NEXT_PUBLIC_APP_ENV`, `NEXT_PUBLIC_API_BASE_URL` bắt buộc, không có giá trị mặc định. Máy dev lấy từ `.env.development`, test dùng cùng file, CI đặt khi build.
+- `AUTH_BYPASS=true` (chỉ đọc ở server, không dùng tiền tố `NEXT_PUBLIC_`): bỏ qua đăng nhập khi dev bằng phiên giả. Vai trò của phiên giả lấy từ `AUTH_BYPASS_ROLE`. Bản build prod luôn bỏ qua biến này.
 
 ## Quy tắc
 - Tên thư mục, file, route đặt bằng tiếng Anh ([naming.md](naming.md)): `(public)/delete-account`, không dùng `xoa-tai-khoan`.
 - Import khác thư mục dùng alias `@/` (= `src/`), vd `import { api } from "@/lib/api/client"`; không dùng `../` (ESLint báo lỗi). File cùng thư mục và CSS module vẫn dùng `./`.
-- Giao diện làm **giống mockup** trong `docs/srs/ADM-xx.md`; dùng biến CSS trong `tokens.css`.
-- `page.tsx` chỉ ghép component; logic gọi API nằm trong `features/<feature>/api.ts`.
-- Form: React Hook Form + Zod; mỗi rule ghi comment mã V-xx.
-- Lỗi API: `ProblemDetail.code` → tra `messages.ts` để hiện đúng MSG-Axx-yy.
-- Quyền: menu và nút ẩn theo vai trò (`lib/auth/permissions.ts`), backend vẫn kiểm tra lại. Bảng vai trò / quyền
-  (`lib/auth/roles.generated.ts`) sinh từ `contracts/permissions/admin-roles.json` bằng `node scripts/gen-permissions.mjs`, không sửa tay.
+- Giao diện làm **giống mockup** trong `docs/srs/ADM-xx.md`; chỉ dùng component trong `components/` và biến trong `tokens.css`. Cần component dùng chung mới thì thêm vào `components/`, không viết riêng trong feature rồi copy sang màn khác.
+- Chữ hiển thị lấy từ MSG:
+  - Mã ghi sẵn trong code dùng `requireMsg` (thiếu mã thì báo lỗi ngay).
+  - Mã do backend trả dùng `getMsg` / `errorMessageOf`.
+  - Không ghi chữ dự phòng kiểu `?? "Mất kết nối"`.
 - Màu, bo góc, đổ bóng chỉ dùng biến trong `styles/tokens.css`; cần màu mới thì thêm token, không ghi mã màu trong CSS module / TSX.
   Token, icon, logo sửa ở `contracts/design/` rồi chạy `node scripts/gen-design-tokens.mjs`; giao diện tối dùng `data-theme="dark"`.
 - File ≤ 250 dòng; component ≤ ~80 dòng.
-- Đầu file trang: `// ADM-04 Tạo / sửa nhiệm vụ – docs/srs/ADM-04.md`.
+- Đầu file trang ghi `// ADM-04 Tạo / sửa nhiệm vụ – docs/srs/ADM-04.md`. Chỗ xử lý ghi `// ADM-xx BR-yy`. Tên test bắt đầu bằng mã AT.
+- Trước khi code một màn, đọc `docs/ba-notes.md`: quyết định đã chốt ở đó được ưu tiên hơn SRS.

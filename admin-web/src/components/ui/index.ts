@@ -14,5 +14,5 @@ export { Logo } from "./Logo/Logo";
 export { Checkbox, RadioGroup, Switch } from "./SelectionControls/SelectionControls";
 export { Skeleton } from "./Skeleton/Skeleton";
 export { Spinner } from "./Spinner/Spinner";
-export { ToastProvider, useToast, type ToastOptions } from "./Toast/Toast";
+export { clearToasts, toast, ToastProvider, useToast, type ToastOptions } from "./Toast/Toast";
 export { Tooltip, TooltipProvider } from "./Tooltip/Tooltip";

@@ -29,4 +29,3 @@ jobs:
         env:
           NEXT_PUBLIC_APP_ENV: prod
           NEXT_PUBLIC_API_BASE_URL: https://api.gotogether.vn/api/v1
-          AUTH_BYPASS: "false"

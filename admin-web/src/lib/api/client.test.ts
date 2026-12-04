@@ -1,5 +1,5 @@
 import { http, HttpResponse } from "msw/http";
-import { ApiError, NetworkError } from "@/lib/http";
+import { ApiError, errorMessageOf, NetworkError } from "@/lib/http";
 import { apiUrl, server } from "@/test/msw/server";
 import { api, unwrap } from "./client";
 
@@ -49,5 +49,28 @@ describe("api + unwrap", () => {
   it("mất kết nối thì ném NetworkError", async () => {
     server.use(http.get(apiUrl("/public/health"), () => HttpResponse.error()));
     await expect(unwrap(api.GET("/public/health"))).rejects.toBeInstanceOf(NetworkError);
+  });
+});
+
+describe("errorMessageOf", () => {
+  it("không bao giờ hiện chữ kỹ thuật", () => {
+    expect(errorMessageOf(new NetworkError())).toBe(
+      "Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại.",
+    );
+    expect(errorMessageOf(new ApiError(500, undefined, undefined, undefined))).toBe(
+      "Máy chủ chưa phản hồi. Bạn thử lại sau ít phút.",
+    );
+    expect(errorMessageOf(new Error("boom"))).toBe(
+      "Máy chủ chưa phản hồi. Bạn thử lại sau ít phút.",
+    );
+  });
+
+  it("có mã MSG thì hiện MSG, 4xx không mã thì hiện detail backend", () => {
+    expect(errorMessageOf(new ApiError(503, "MSG-A01-06", undefined, undefined))).toBe(
+      "Máy chủ chưa phản hồi. Bạn thử lại sau ít phút.",
+    );
+    expect(
+      errorMessageOf(new ApiError(404, undefined, "Không tìm thấy đường dẫn.", undefined)),
+    ).toBe("Không tìm thấy đường dẫn.");
   });
 });

@@ -16,7 +16,7 @@ describe("shouldRetry", () => {
 
 describe("createQueryClient", () => {
   const setup = () => {
-    const handlers = { onUnauthorized: vi.fn(), onNetworkError: vi.fn() };
+    const handlers = { onUnauthorized: vi.fn(), onNetworkError: vi.fn(), onErrorNotice: vi.fn() };
     return { client: createQueryClient(handlers), handlers };
   };
 
@@ -39,5 +39,50 @@ describe("createQueryClient", () => {
       .fetchQuery({ queryKey: ["b"], queryFn: fail, meta: { silentError: true } })
       .catch(() => undefined);
     expect(handlers.onNetworkError).toHaveBeenCalledOnce();
+  });
+
+  it("403 thì toast nội dung backend trả", async () => {
+    const { client, handlers } = setup();
+    const err = new ApiError(
+      403,
+      undefined,
+      "Bạn không có quyền thực hiện thao tác này.",
+      undefined,
+    );
+    await client
+      .fetchQuery({ queryKey: ["c"], queryFn: () => Promise.reject(err) })
+      .catch(() => undefined);
+    expect(handlers.onErrorNotice).toHaveBeenCalledWith({
+      title: "Bạn không có quyền thực hiện thao tác này.",
+    });
+  });
+
+  it("5xx của mutation thì toast MSG-A01-06; 5xx của query để màn hình tự hiện", async () => {
+    const { client, handlers } = setup();
+    const err = new ApiError(500, undefined, undefined, undefined);
+    await client
+      .fetchQuery({ queryKey: ["d"], queryFn: () => Promise.reject(err), retry: false })
+      .catch(() => undefined);
+    expect(handlers.onErrorNotice).not.toHaveBeenCalled();
+
+    await client
+      .getMutationCache()
+      .build(client, { mutationFn: () => Promise.reject(err) })
+      .execute(undefined)
+      .catch(() => undefined);
+    expect(handlers.onErrorNotice).toHaveBeenCalledWith({
+      title: "Hệ thống đang bận",
+      description: "Máy chủ chưa phản hồi. Bạn thử lại sau ít phút.",
+    });
+  });
+
+  it("lỗi nghiệp vụ 4xx không xử lý chung", async () => {
+    const { client, handlers } = setup();
+    const err = new ApiError(409, "MSG-A04-01", undefined, undefined);
+    await client
+      .fetchQuery({ queryKey: ["e"], queryFn: () => Promise.reject(err) })
+      .catch(() => undefined);
+    expect(handlers.onErrorNotice).not.toHaveBeenCalled();
+    expect(handlers.onUnauthorized).not.toHaveBeenCalled();
   });
 });

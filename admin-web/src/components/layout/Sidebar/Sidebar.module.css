@@ -43,6 +43,13 @@
 .itemLabel {
   flex: 1;
 }
+/* Mục phát triển sau: chưa có trang nên không bấm được; vẫn hiện để biết sẽ có */
+.deferred,
+.deferred:hover {
+  background: none;
+  color: var(--text-muted);
+  cursor: default;
+}
 .active,
 .active:hover {
   background: var(--action-strong);

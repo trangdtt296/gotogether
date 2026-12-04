@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useMemo, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { Toast as RadixToast } from "radix-ui";
 import { Icon, type IconName } from "@/components/ui/Icon/Icon";
 import styles from "./Toast.module.css";
@@ -26,59 +26,82 @@ const ICON: Record<ToastTone, IconName> = {
   danger: "warning",
 };
 
-const ToastContext = createContext<((t: ToastOptions) => void) | null>(null);
+// Danh sách toast dùng chung cả app: gọi được ngoài component (vd lỗi chung trong QueryClient).
+let items: ToastItem[] = [];
+let nextId = 0;
+const listeners = new Set<() => void>();
 
-/** Gọi `toast({ title, tone })` để hiện snackbar tự tắt sau 4 giây (xếp hàng, không chồng). */
-export function useToast() {
-  const show = useContext(ToastContext);
-  if (!show) throw new Error("useToast cần <ToastProvider> (đã đặt trong app/providers.tsx)");
-  return show;
+function setItems(next: ToastItem[]) {
+  items = next;
+  listeners.forEach((l) => l());
 }
 
-/** Vùng hiện toast góc dưới phải; chữ lấy nguyên văn từ bảng MSG. */
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+const EMPTY: ToastItem[] = [];
+
+/**
+ * Hiện snackbar góc dưới phải, tự tắt sau 4 giây (xếp hàng, không chồng); chữ lấy nguyên văn từ
+ * bảng MSG. Gọi được ở bất kỳ đâu, không cần hook; cần `<ToastProvider>` (đặt ở app/providers.tsx).
+ */
+export function toast(options: ToastOptions) {
+  setItems([...items, { ...options, id: nextId++ }]);
+}
+
+/** Ẩn mọi toast (test, đăng xuất). */
+export function clearToasts() {
+  setItems([]);
+}
+
+/** Giữ để dùng trong component cho quen tay: `const toast = useToast(); toast({ title })`. */
+export function useToast() {
+  return toast;
+}
+
+/** Vùng hiện toast góc dưới phải. */
 export function ToastProvider({ children }: { children: React.ReactNode }) {
-  const [items, setItems] = useState<ToastItem[]>([]);
-  const show = useCallback(
-    (t: ToastOptions) => setItems((list) => [...list, { ...t, id: Date.now() + Math.random() }]),
-    [],
+  const list = useSyncExternalStore(
+    subscribe,
+    () => items,
+    () => EMPTY,
   );
-  const remove = (id: number) => setItems((list) => list.filter((t) => t.id !== id));
-  const value = useMemo(() => show, [show]);
+  const remove = (id: number) => setItems(items.filter((t) => t.id !== id));
 
   return (
-    <ToastContext.Provider value={value}>
-      <RadixToast.Provider duration={4000} label="Thông báo">
-        {children}
-        {items.map(({ id, tone = "success", title, description, action }) => (
-          <RadixToast.Root
-            key={id}
-            className={[styles.toast, styles[tone]].join(" ")}
-            type={tone === "warning" || tone === "danger" ? "foreground" : "background"}
-            onOpenChange={(open) => !open && remove(id)}
-          >
-            <span className={styles.icon}>
-              <Icon name={ICON[tone]} size={20} />
-            </span>
-            <div className={styles.text}>
-              <RadixToast.Title className={styles.title}>{title}</RadixToast.Title>
-              {description && <RadixToast.Description>{description}</RadixToast.Description>}
-            </div>
-            {action && (
-              <RadixToast.Action
-                altText={action.label}
-                className={styles.action}
-                onClick={action.onClick}
-              >
-                {action.label}
-              </RadixToast.Action>
-            )}
-            <RadixToast.Close className={styles.close} aria-label="Đóng thông báo">
-              <Icon name="close" size={16} />
-            </RadixToast.Close>
-          </RadixToast.Root>
-        ))}
-        <RadixToast.Viewport className={styles.viewport} />
-      </RadixToast.Provider>
-    </ToastContext.Provider>
+    <RadixToast.Provider duration={4000} label="Thông báo">
+      {children}
+      {list.map(({ id, tone = "success", title, description, action }) => (
+        <RadixToast.Root
+          key={id}
+          className={[styles.toast, styles[tone]].join(" ")}
+          type={tone === "warning" || tone === "danger" ? "foreground" : "background"}
+          onOpenChange={(open) => !open && remove(id)}
+        >
+          <span className={styles.icon}>
+            <Icon name={ICON[tone]} size={20} />
+          </span>
+          <div className={styles.text}>
+            <RadixToast.Title className={styles.title}>{title}</RadixToast.Title>
+            {description && <RadixToast.Description>{description}</RadixToast.Description>}
+          </div>
+          {action && (
+            <RadixToast.Action
+              altText={action.label}
+              className={styles.action}
+              onClick={action.onClick}
+            >
+              {action.label}
+            </RadixToast.Action>
+          )}
+          <RadixToast.Close className={styles.close} aria-label="Đóng thông báo">
+            <Icon name="close" size={16} />
+          </RadixToast.Close>
+        </RadixToast.Root>
+      ))}
+      <RadixToast.Viewport className={styles.viewport} />
+    </RadixToast.Provider>
   );
 }

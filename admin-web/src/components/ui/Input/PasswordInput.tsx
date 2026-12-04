@@ -5,7 +5,9 @@ import { Icon } from "@/components/ui/Icon/Icon";
 import { fieldStyles } from "@/components/ui/Field/Field";
 import styles from "./PasswordInput.module.css";
 
-type ControlProps = Omit<InputHTMLAttributes<HTMLInputElement>, "children" | "type">;
+type ControlProps = Omit<InputHTMLAttributes<HTMLInputElement>, "children" | "type"> & {
+  ref?: React.Ref<HTMLInputElement>;
+};
 
 /**
  * Ô mật khẩu: nút icon con mắt bên phải để ẩn / hiện (mặc định ẩn). Đang ẩn hiện mắt mở

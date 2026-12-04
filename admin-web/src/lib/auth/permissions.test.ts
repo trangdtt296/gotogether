@@ -1,4 +1,5 @@
-import { hasPermission, isLimitedRole, menuForRole } from "./permissions";
+import { menuForRole } from "@/lib/navigation";
+import { hasPermission, isLimitedRole } from "./permissions";
 
 const codes = (role: Parameters<typeof menuForRole>[0]) =>
   menuForRole(role).flatMap((g) => g.items.map((i) => i.code));
@@ -28,6 +29,19 @@ describe("Phân quyền Web admin (ADM-23, QĐ-63)", () => {
     expect(hasPermission("SHOP_STAFF", "ADM-09")).toBe(false);
     expect(codes("SHOP_STAFF")).toEqual(["ADM-09"]);
     expect(menuForRole("SHOP_STAFF")).toHaveLength(1);
+  });
+
+  it("Nhà tài trợ, Voucher, Báo cáo nhà tài trợ là phát triển sau (quyết định 04/12/2026)", () => {
+    const sponsorItems = menuForRole("ADMIN")
+      .flatMap((g) => g.items)
+      .filter((i) => ["ADM-08", "ADM-09", "ADM-10"].includes(i.code));
+    expect(sponsorItems.map((i) => i.deferred)).toEqual([true, true, true]);
+  });
+
+  it("Nhân viên soát vé chỉ thấy Soát vé", () => {
+    expect(hasPermission("TICKET_STAFF", "ADM-14:SCAN")).toBe(true);
+    expect(hasPermission("TICKET_STAFF", "ADM-14")).toBe(false);
+    expect(codes("TICKET_STAFF")).toEqual(["ADM-14"]);
   });
 
   it("Kiểm duyệt chỉ thấy nhóm Cộng đồng", () => {

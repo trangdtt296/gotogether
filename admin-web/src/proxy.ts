@@ -1,22 +1,35 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { ADMIN_TOKEN_COOKIE } from "@/lib/auth/session";
+import { ADMIN_TOKEN_COOKIE, isAuthBypassed } from "@/lib/auth/session-config";
+
+/** Trang không cần đăng nhập: ADM-01 Đăng nhập, ADM-24 Xóa tài khoản (công khai). */
+const PUBLIC_PATHS = ["/login", "/delete-account"];
+
+/** File tĩnh trong `public/` (chỉ các đuôi file thật, không bỏ qua mọi đường dẫn có dấu chấm). */
+const STATIC_FILE = /\.(?:ico|png|jpe?g|gif|svg|webp|avif|txt|xml|webmanifest|woff2?)$/i;
+
+/** Đường dẫn không cần phiên: trang công khai (đúng đường dẫn hoặc trang con) và file tĩnh. */
+export function isPublicPath(pathname: string): boolean {
+  if (STATIC_FILE.test(pathname)) return true;
+  return PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+}
 
 /**
  * Next.js 16 Proxy (trước đây là middleware): chặn trang quản trị khi chưa đăng nhập.
- * Chỉ kiểm tra có cookie phiên; token thật được backend kiểm tra ở mỗi lời gọi.
- * Dev có thể bỏ qua bằng biến server `AUTH_BYPASS=true` (không có tiền tố NEXT_PUBLIC_
- * nên không bị đóng gói vào code chạy trên trình duyệt).
+ * Chỉ kiểm tra có cookie phiên; token thật được backend kiểm tra ở mỗi lời gọi, quyền theo màn
+ * hình kiểm tra ở `(admin)/layout.tsx` + `requireScreen()`.
  */
 export function proxy(req: NextRequest) {
-  if (process.env.AUTH_BYPASS === "true") return NextResponse.next();
+  const { pathname } = req.nextUrl;
+  if (isPublicPath(pathname) || isAuthBypassed()) return NextResponse.next();
   if (req.cookies.get(ADMIN_TOKEN_COOKIE)) return NextResponse.next();
   const url = req.nextUrl.clone();
   url.pathname = "/login";
-  url.searchParams.set("next", req.nextUrl.pathname);
+  url.search = "";
+  url.searchParams.set("next", pathname);
   return NextResponse.redirect(url);
 }
 
-// Mọi trang trừ đăng nhập, trang công khai, file tĩnh.
+// Mọi đường dẫn trừ file build của Next; trang công khai và file tĩnh lọc ở `isPublicPath`.
 export const config = {
-  matcher: ["/((?!login|delete-account|_next|favicon.ico|.*\\..*).*)"],
+  matcher: ["/((?!_next/).*)"],
 };
