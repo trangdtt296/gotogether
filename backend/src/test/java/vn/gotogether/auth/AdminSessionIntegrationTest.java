@@ -99,9 +99,10 @@ class AdminSessionIntegrationTest {
   void thaoTacLienTiepTrong1PhutKhongGhiLaiDb() {
     Instant recent = Instant.now().minusSeconds(20);
     long id = session(recent, recent.plusSeconds(3600), null);
+    // So với giá trị đọc lại từ DB (PostgreSQL làm tròn tới micro giây), không so với `recent`
+    Instant before = lastActivity(id);
     assertThat(service.checkAndTouch(id)).isTrue();
-    assertThat(lastActivity(id))
-        .isEqualTo(recent.truncatedTo(java.time.temporal.ChronoUnit.MICROS));
+    assertThat(lastActivity(id)).isEqualTo(before);
   }
 
   @Test

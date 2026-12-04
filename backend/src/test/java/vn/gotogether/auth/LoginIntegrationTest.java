@@ -339,4 +339,21 @@ class LoginIntegrationTest {
                 id))
         .isEqualTo(1);
   }
+
+  @Test
+  void BR13_thieuMaThietBiThiTuChoi_khongNeDuocNguongTheoThietBi() throws Exception {
+    for (String device : new String[] {"{\"platform\":\"ANDROID\"}", "{\"deviceId\":\"  \"}"}) {
+      mvc.perform(
+              post("/auth/login")
+                  .contentType(MediaType.APPLICATION_JSON)
+                  .content(
+                      """
+                      {"identifier":"kan24br13","password":"sai","device":%s,
+                       "attestationToken":"valid"}
+                      """
+                          .formatted(device)))
+          .andExpect(status().isBadRequest())
+          .andExpect(jsonPath("$.code").value("ERR_VALIDATION"));
+    }
+  }
 }

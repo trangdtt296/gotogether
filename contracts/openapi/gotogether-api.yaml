@@ -437,8 +437,9 @@ components:
         refreshTokenExpiresAt: { type: string, format: date-time }
     LoginDevice:
       type: object
+      required: [deviceId]
       properties:
-        deviceId: { type: string, maxLength: 100 }
+        deviceId: { type: string, minLength: 1, maxLength: 100, description: "Mã thiết bị app tự tạo; bắt buộc để tính ngưỡng thất bại theo thiết bị (APP-03 BR-13)" }
         deviceName: { type: string, maxLength: 100 }
         platform: { type: string, enum: [IOS, ANDROID] }
     PasswordLoginRequest:
