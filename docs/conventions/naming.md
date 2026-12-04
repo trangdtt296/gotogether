@@ -22,6 +22,8 @@
 ## Quy tắc từng phần
 
 - **Thư mục, file, URL:** chữ thường, nối bằng `-` (web, URL) hoặc `_` (Dart, SQL), theo thói quen của từng ngôn ngữ.
+  - Ngoại lệ ở web: thư mục và file **component React** dùng PascalCase theo thói quen React (`components/ui/Badge/Badge.tsx`, `DataTable.module.css`). Các file khác vẫn kebab-case (`lib/list/list-params.ts`); file chứa hook bắt đầu bằng `use-` (`use-list-params.ts`).
+  - Thư mục `features/<feature>` (web) và `features/<feature>` (mobile) đặt **trùng tên module backend** (`missions`, `groups`, `proposals`, `moderation`, `users`, `settings`…), số nhiều, kebab-case.
 - **Mã màn hình** được giữ làm tiền tố để truy vết: `app17_checkin_screen.dart`, `Routes.app17Checkin`, comment `// ADM-04`.
 - **Thuật ngữ nghiệp vụ** dùng thống nhất một từ tiếng Anh:
 

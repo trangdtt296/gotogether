@@ -2,7 +2,7 @@
 
 import { QueryClientProvider } from "@tanstack/react-query";
 import { useState } from "react";
-import { NetworkBanner } from "@/components/feedback/NetworkBanner/NetworkBanner";
+import { NetworkBanner } from "@/components/feedback";
 import { toast, ToastProvider, TooltipProvider } from "@/components/ui";
 import { createQueryClient } from "@/lib/query/query-client";
 

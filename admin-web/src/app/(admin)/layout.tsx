@@ -1,4 +1,4 @@
-import { AdminShell } from "@/components/layout/AdminShell/AdminShell";
+import { AdminShell } from "@/components/layout";
 import { requireSession } from "@/lib/auth/session";
 import { SessionProvider } from "@/lib/auth/session-context";
 

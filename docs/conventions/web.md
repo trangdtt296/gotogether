@@ -15,9 +15,10 @@ src/
 ├── components/form/           FormRootError (lỗi chung của form)
 ├── components/layout/         AdminShell, Sidebar, Topbar, PageHeader
 ├── components/feedback/       NetworkBanner (banner "Mất kết nối" chung)
-├── features/<feature>/
+├── features/<feature>/        tên trùng module backend: missions, groups, proposals, moderation, users…
 │   ├── api.ts                 query key factory + hook TanStack Query (chỉ ở đây gọi `api`)
 │   ├── schema.ts              Zod – các kiểm tra V-xx của SRS
+│   ├── mocks.ts               handler MSW + dữ liệu mẫu dùng chung cho test của feature (khi cần)
 │   └── components/            XxxTable, XxxForm, XxxFilters…
 ├── lib/
 │   ├── env.ts                 biến môi trường (bắt buộc, không có giá trị mặc định)
@@ -148,6 +149,9 @@ export default async function UsersPage() {
 ## Quy tắc
 - Tên thư mục, file, route đặt bằng tiếng Anh ([naming.md](naming.md)): `(public)/delete-account`, không dùng `xoa-tai-khoan`.
 - Import khác thư mục dùng alias `@/` (= `src/`), vd `import { api } from "@/lib/api/client"`; không dùng `../` (ESLint báo lỗi). File cùng thư mục và CSS module vẫn dùng `./`.
+- Component dùng chung import qua `index.ts` của nhóm: `@/components/ui`, `@/components/data`, `@/components/form`, `@/components/layout`, `@/components/feedback`. Bên trong cùng một nhóm thì import file trực tiếp (vd `@/components/ui/Button/Button`) để tránh import vòng.
+- Tên file: component React PascalCase (`Badge/Badge.tsx`), còn lại kebab-case, hook bắt đầu bằng `use-` (xem [naming.md](naming.md)).
+- Một feature gồm mọi màn của cùng module backend: ADM-03, ADM-04, ADM-05 đều ở `features/missions/`.
 - Giao diện làm **giống mockup** trong `docs/srs/ADM-xx.md`; chỉ dùng component trong `components/` và biến trong `tokens.css`. Cần component dùng chung mới thì thêm vào `components/`, không viết riêng trong feature rồi copy sang màn khác.
 - Chữ hiển thị lấy từ MSG:
   - Mã ghi sẵn trong code dùng `requireMsg` (thiếu mã thì báo lỗi ngay).

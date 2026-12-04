@@ -37,7 +37,7 @@ src/
 ├── app/            (auth)/login · (admin)/… · (public)/delete-account
 ├── proxy.ts        chặn trang khi chưa đăng nhập (Next 16)
 ├── components/     ui/ (Button, Input, Badge, Card, Dialog, Toast…) · data/ (DataTable, Pagination, FilterBar) · form/ (FormRootError) · layout/ (AdminShell, Sidebar, Topbar, PageHeader) · feedback/ (NetworkBanner)
-├── features/       <tính năng>/api.ts · schema.ts · components/
+├── features/       <module backend>/api.ts · schema.ts · mocks.ts · components/
 ├── lib/            env · http · api/ (client, schema sinh tự động) · query/ · messages · auth/ (quyền, phiên) · navigation · list/ (useListParams) · form/ (applyApiErrorToForm) · format
 ├── test/           msw/ (máy chủ giả cho test)
 └── styles/         tokens.css · globals.css
