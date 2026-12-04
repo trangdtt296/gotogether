@@ -32,7 +32,7 @@ public class AppSessionController {
   @PostMapping(ApiPaths.AUTH + "/refresh")
   public SessionTokensResponse refresh(
       @Valid @RequestBody RefreshTokenRequest body, HttpServletRequest request) {
-    return toResponse(sessions.refresh(body.refreshToken(), request.getRemoteAddr()));
+    return toResponse(sessions.refresh(body.refreshToken(), ClientRequests.ipAddress(request)));
   }
 
   @AuthenticatedAccess

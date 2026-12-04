@@ -34,6 +34,10 @@ vn.gotogether
 | DTO | `record`, có Bean Validation |
 | Danh sách | Luôn phân trang (`PageResponse`) |
 | Lỗi nghiệp vụ | `throw new BusinessException(MsgCode.MSG_17_03, HttpStatus.UNPROCESSABLE_ENTITY)` |
+| Lỗi kỹ thuật (không có MSG) | `throw new ApiException(ErrorCode.CONFLICT, "mô tả")`. Mọi phản hồi lỗi đều có `code` (MSG-xx-yy hoặc `ERR_…`); **không** dùng `ResponseStatusException` (ArchitectureTest chặn) |
+| Gọi dịch vụ ngoài | Email, push, S3… gửi **sau commit**: phát event, xử lý bằng `@Async @TransactionalEventListener`, bắt lỗi và ghi log. Chỉ gọi trong giao dịch khi cố ý cần rollback (vd gửi OTP lỗi thì không tính lượt) và ghi comment lý do |
+| Đồng thời | "Đọc rồi sửa" bộ đếm, token / phiên dùng 1 lần: khóa dòng (`@Lock(PESSIMISTIC_WRITE)`, hàm tên `lockByXxx`) hoặc `UPDATE … WHERE` có điều kiện |
+| IP client | Lấy qua `request.getRemoteAddr()` ở một helper (vd `auth.web.app.ClientRequests`); sau proxy Tomcat đã thay bằng IP trong `X-Forwarded-For` (`server.forward-headers-strategy: native`). Không tự đọc header `X-Forwarded-For` |
 | Thời gian | `Instant` / `OffsetDateTime`; lấy giờ qua bean `Clock`, không gọi `now()` trực tiếp |
 | Tham số vận hành | Đọc qua `settings.api.SystemParameterApi` với khóa `ParamKey` (ADM-22), không ghi cứng. Thêm tham số mới: thêm changeset dữ liệu nền + 1 dòng trong `ParamKey` (test `ParamKeySeedConsistencyTest` kiểm tra khớp) |
 | Truy vết | Comment `// APP-17 BR-01` tại chỗ xử lý quy tắc |
@@ -55,6 +59,9 @@ vn.gotogether
 - Unit: JUnit 5 + Mockito. Tên test chứa mã AT: `AT_04_APP17_ngoaiBanKinh_hienMsg17_03()`.
 - `ModularityTest`, `ArchitectureTest`, `OpenApiContractTest` (OpenAPI trong `contracts/` khớp backend) luôn phải xanh.
 - Test tích hợp dùng chung database `gotogether_dev` với dev (`application-test.yml`, đổi bằng `TEST_DB_URL`); test ghi dữ liệu phải tự rollback (`@Transactional`).
+  Test cần commit thật (listener sau commit, nhiều luồng đồng thời, lần lỗi được rollback) thì bỏ `@Transactional`,
+  dùng email / tên / IP riêng có tiền tố của test và dọn bằng `support.CommittedTestData` ở `@AfterEach`.
+  Đừng dựa vào dữ liệu `dev-seed` (CI không có): thiếu thì test tự thêm rồi tự xóa.
 - `./gradlew check` báo lỗi khi code chưa format: chạy `./gradlew spotlessApply` trước khi push.
 - Vai trò / quyền admin (`shared.security.AdminRole`) sinh từ `contracts/permissions/admin-roles.json`
   bằng `node scripts/gen-permissions.mjs`, không sửa tay.

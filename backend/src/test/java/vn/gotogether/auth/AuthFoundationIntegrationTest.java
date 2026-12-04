@@ -113,13 +113,15 @@ class AuthFoundationIntegrationTest {
   void ADM01_BR01_tokenNguoiChoiKhongGoiDuocApiAdmin() throws Exception {
     IssuedSession s = login();
     mvc.perform(get("/admin/anything").header("Authorization", "Bearer " + s.accessToken()))
-        .andExpect(status().isForbidden());
+        .andExpect(status().isForbidden())
+        .andExpect(jsonPath("$.code").value("ERR_FORBIDDEN"));
   }
 
   @Test
   void tokenAdminKhongGoiDuocApiApp() throws Exception {
     String admin = jwtService.issueAdminToken(1L, 1L, AdminRole.ADMIN, null).value();
     mvc.perform(post("/app/auth/logout").header("Authorization", "Bearer " + admin))
-        .andExpect(status().isForbidden());
+        .andExpect(status().isForbidden())
+        .andExpect(jsonPath("$.code").value("ERR_FORBIDDEN"));
   }
 }

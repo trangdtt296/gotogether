@@ -9,13 +9,11 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
-import vn.gotogether.auth.dto.request.LoginDeviceRequest;
 import vn.gotogether.auth.dto.request.OtpFlow;
 import vn.gotogether.auth.dto.request.ResendOtpRequest;
 import vn.gotogether.auth.dto.request.VerifyOtpRequest;
 import vn.gotogether.auth.dto.response.ResendOtpResponse;
 import vn.gotogether.auth.dto.response.VerifyOtpResponse;
-import vn.gotogether.auth.service.DeviceInfo;
 import vn.gotogether.auth.service.otp.EmailOtpSender.SentOtp;
 import vn.gotogether.auth.service.otp.OtpVerificationService;
 import vn.gotogether.auth.service.otp.OtpVerificationService.IssuedVerification;
@@ -45,14 +43,11 @@ public class AppOtpController {
   @PostMapping(ApiPaths.AUTH + "/otp/resend")
   public ResendOtpResponse resend(
       @Valid @RequestBody ResendOtpRequest body, HttpServletRequest request) {
-    LoginDeviceRequest d = body.device();
     OtpFlow flow = body.flow();
     String email = body.email().strip().toLowerCase(Locale.ROOT);
     SentOtp sent =
         otpVerification.resend(
-            email,
-            flow.purpose(),
-            new DeviceInfo(d.deviceId(), d.deviceName(), d.platform(), request.getRemoteAddr()));
+            email, flow.purpose(), ClientRequests.device(body.device(), request));
     return new ResendOtpResponse(email, sent.sentAt(), sent.expiresAt(), sent.resendAvailableAt());
   }
 }

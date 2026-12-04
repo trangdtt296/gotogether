@@ -13,12 +13,10 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import vn.gotogether.auth.dto.request.CancelRegisterRequest;
 import vn.gotogether.auth.dto.request.CompleteRegisterRequest;
-import vn.gotogether.auth.dto.request.LoginDeviceRequest;
 import vn.gotogether.auth.dto.request.RegisterEmailRequest;
 import vn.gotogether.auth.dto.response.LoginResponse;
 import vn.gotogether.auth.dto.response.RegisterEmailResponse;
 import vn.gotogether.auth.dto.response.SessionTokensResponse;
-import vn.gotogether.auth.service.DeviceInfo;
 import vn.gotogether.auth.service.IssuedSession;
 import vn.gotogether.auth.service.register.RegisterAccountService;
 import vn.gotogether.auth.service.register.RegisterAccountService.RegisteredAccount;
@@ -41,13 +39,12 @@ public class AppRegisterController {
   @PostMapping(ApiPaths.AUTH + "/register/email")
   public RegisterEmailResponse sendEmailCode(
       @Valid @RequestBody RegisterEmailRequest body, HttpServletRequest request) {
-    LoginDeviceRequest d = body.device();
     RegisterEmailResult result =
         registerEmail.sendCode(
             body.email(),
             body.acceptTerms(),
             body.acceptSensitiveData(),
-            new DeviceInfo(d.deviceId(), d.deviceName(), d.platform(), request.getRemoteAddr()));
+            ClientRequests.device(body.device(), request));
     return new RegisterEmailResponse(
         result.email(),
         result.otp().sentAt(),
@@ -65,7 +62,7 @@ public class AppRegisterController {
             body.verificationToken(),
             body.username(),
             body.password(),
-            deviceOf(body.device(), request));
+            ClientRequests.device(body.device(), request));
     IssuedSession s = registered.session();
     // Tài khoản mới chưa có hồ sơ: app chuyển APP-05 (BR-08 của APP-03)
     return new LoginResponse(
@@ -85,9 +82,5 @@ public class AppRegisterController {
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public void cancel(@Valid @RequestBody CancelRegisterRequest body) {
     registerAccount.cancel(body.verificationToken());
-  }
-
-  private static DeviceInfo deviceOf(LoginDeviceRequest d, HttpServletRequest request) {
-    return new DeviceInfo(d.deviceId(), d.deviceName(), d.platform(), request.getRemoteAddr());
   }
 }

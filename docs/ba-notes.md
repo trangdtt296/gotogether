@@ -4,6 +4,8 @@ Các quyết định đã chốt nhưng **chưa có trong SRS** (`docs/srs/`). K
 
 | Ngày | Màn hình | Quyết định | Cần sửa trong SRS | Trạng thái |
 |---|---|---|---|---|
+| 04/12/2026 | Quy tắc chung (lỗi) | Lỗi kỹ thuật không có MSG trong SRS (dữ liệu sai định dạng, không có quyền, không tìm thấy, lỗi hệ thống) trả mã `ERR_BAD_REQUEST`, `ERR_VALIDATION`, `ERR_FORBIDDEN`, `ERR_NOT_FOUND`, `ERR_CONFLICT`, `ERR_INTERNAL`; app / web hiện nội dung `detail` của máy chủ. | Chốt câu chữ / cách hiện cho từng mã, hoặc gán vào MSG chung (vd MSG-47-08) | Đã code, chờ BA |
+| 04/12/2026 | APP-49 | SRS chưa có mục "Tiêu chí nghiệm thu"; test tự động đang dựa theo V-06, V-12, BR-10. | Bổ sung mục Tiêu chí nghiệm thu (AT-xx) | Chờ BA |
 | 04/12/2026 | APP-52 | Bỏ kiểm tra tên đăng nhập đã có người dùng khi rời ô. Tên trùng do máy chủ báo khi bấm "Hoàn tất". | Xóa BR-06, AC-02, E6, V-08, MSG-52-07 | Đã code, chờ sửa SRS |
 | 04/12/2026 | APP-49 | Máy chủ báo thiếu đồng ý trong khi cả 2 ô đã tích (trạng thái lệch): hiện banner lỗi máy chủ chung MSG-47-08. | Ghi cách xử lý MSG-49-12 khi trạng thái lệch | Đã code, chờ sửa SRS |
 | 04/12/2026 | APP-47 | Banner lỗi chung tự ẩn khi chuyển sang màn khác. | Bổ sung vào APP-47 | Đã code, chờ BA xác nhận |

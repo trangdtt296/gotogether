@@ -87,7 +87,7 @@ class AppSessionServiceTest {
   @Test
   void APP03_BR09_lamMoiThiDoiTokenVaGiaHanPhien() {
     UserSession s = session("old", NOW.plus(Duration.ofDays(1)), null);
-    when(repository.findByTokenHash(SecureTokens.hash("old"))).thenReturn(Optional.of(s));
+    when(repository.lockByTokenHash(SecureTokens.hash("old"))).thenReturn(Optional.of(s));
 
     IssuedSession issued = service.refresh("old", "10.0.0.2");
 
@@ -101,7 +101,7 @@ class AppSessionServiceTest {
   @Test
   void APP03_BR09_quaHanKhongHoatDongThiMsg01_04() {
     UserSession s = session("old", NOW.minusSeconds(1), null);
-    when(repository.findByTokenHash(SecureTokens.hash("old"))).thenReturn(Optional.of(s));
+    when(repository.lockByTokenHash(SecureTokens.hash("old"))).thenReturn(Optional.of(s));
 
     assertSessionExpired(() -> service.refresh("old", null));
   }
@@ -109,14 +109,14 @@ class AppSessionServiceTest {
   @Test
   void APP50_BR06_phienDaHuyThiKhongLamMoiDuoc() {
     UserSession s = session("old", NOW.plus(Duration.ofDays(5)), NOW.minusSeconds(60));
-    when(repository.findByTokenHash(SecureTokens.hash("old"))).thenReturn(Optional.of(s));
+    when(repository.lockByTokenHash(SecureTokens.hash("old"))).thenReturn(Optional.of(s));
 
     assertSessionExpired(() -> service.refresh("old", null));
   }
 
   @Test
   void refreshTokenKhongTonTaiThiMsg01_04() {
-    when(repository.findByTokenHash(any())).thenReturn(Optional.empty());
+    when(repository.lockByTokenHash(any())).thenReturn(Optional.empty());
 
     assertSessionExpired(() -> service.refresh("khong-co", null));
   }

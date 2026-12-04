@@ -563,14 +563,23 @@ components:
         gameTimeZone: { type: string, example: Asia/Ho_Chi_Minh }
     Problem:
       type: object
-      description: Lỗi theo RFC 9457, thêm `code` là mã thông báo MSG của SRS.
+      description: Lỗi theo RFC 9457, luôn có `code`.
+      required: [status, code]
       properties:
         type: { type: string }
         title: { type: string }
         status: { type: integer }
         detail: { type: string }
         instance: { type: string }
-        code: { type: string, example: MSG-17-03 }
+        code:
+          type: string
+          example: MSG-17-03
+          description: |
+            Mã MSG của SRS (lỗi nghiệp vụ, hiện theo msg-catalog) hoặc mã kỹ thuật khi không có MSG
+            (hiện `detail` hoặc thông báo lỗi chung):
+            `ERR_BAD_REQUEST` (400, yêu cầu sai cú pháp), `ERR_VALIDATION` (400, xem `errors`),
+            `ERR_FORBIDDEN` (403), `ERR_NOT_FOUND` (404), `ERR_CONFLICT` (409, sai trạng thái / thứ tự
+            bước), `ERR_INTERNAL` (500).
         requestId: { type: string }
         params:
           type: object
