@@ -1,12 +1,12 @@
 import 'package:gotogether/app/router/routes.dart';
 import 'package:gotogether/core/analytics/analytics_tracker.dart';
+import 'package:gotogether/core/auth/session_repository.dart';
 import 'package:gotogether/core/error/app_failure.dart';
 import 'package:gotogether/core/error/error_banner.dart';
 import 'package:gotogether/core/messages/msg.dart';
 import 'package:gotogether/core/messages/msg_catalog.g.dart';
 import 'package:gotogether/core/network/api_guard.dart';
 import 'package:gotogether/core/storage/local_prefs_storage.dart';
-import 'package:gotogether/core/storage/token_storage.dart';
 import 'package:gotogether/features/auth/data/app_attestation.dart';
 import 'package:gotogether/features/auth/data/auth_api.dart';
 import 'package:gotogether/features/auth/data/login_device_provider.dart';
@@ -115,7 +115,7 @@ class App03LoginController extends _$App03LoginController {
     }
     try {
       _lastSocial = SocialLoginRequest(
-        provider: provider.apiValue,
+        provider: provider,
         idToken: idToken,
         device: await ref.read(loginDeviceProvider.future),
         attestationToken: await ref.read(appAttestationProvider).token(),
@@ -156,7 +156,7 @@ class App03LoginController extends _$App03LoginController {
     }
     _analytics.track('consent_accept', {
       'reason': 'new_account',
-      'versions': accepted.map((d) => '${d.type}:${d.versionNo}').join(','),
+      'versions': accepted.map((d) => '${d.type.apiValue}:${d.versionNo}').join(','),
     });
     return await _sendSocial(
       social.copyWith(consentDocumentIds: accepted.map((d) => d.id).toList()),
@@ -192,11 +192,11 @@ class App03LoginController extends _$App03LoginController {
   }
 
   Future<LoginEffect> _sendSocial(SocialLoginRequest request) async {
-    final provider = SocialProvider.values.firstWhere((p) => p.apiValue == request.provider);
+    final provider = request.provider;
     state = state.copyWith(socialInProgress: provider, banner: null);
     try {
       final res = await guardApi(() => ref.read(authApiProvider).socialLogin(request));
-      if (res.result == LoginResponse.success) {
+      if (res.result == LoginResult.success) {
         _trackSocial(
           provider,
           'success',
@@ -217,11 +217,13 @@ class App03LoginController extends _$App03LoginController {
 
   Future<LoginEffect> _handleResponse(LoginResponse res) async {
     switch (res.result) {
-      case LoginResponse.pendingDeletion:
+      case LoginResult.pendingDeletion:
         _purgeAfter = res.purgeAfter;
         return LoginAskRestore(res.purgeAfter);
-      case LoginResponse.consentRequired:
+      case LoginResult.consentRequired:
         return LoginAskConsent(res.consentDocuments);
+      case LoginResult.success:
+        break;
     }
     final tokens = res.tokens;
     if (tokens == null) {
@@ -231,8 +233,8 @@ class App03LoginController extends _$App03LoginController {
     }
     // BR-09: lưu phiên trên máy
     await ref
-        .read(tokenStorageProvider)
-        .save(access: tokens.accessToken, refresh: tokens.refreshToken);
+        .read(sessionRepositoryProvider)
+        .start(accessToken: tokens.accessToken, refreshToken: tokens.refreshToken);
     _forgetRequests();
     return LoginNavigate(
       await _nextPath(profileCompleted: res.profileCompleted),
@@ -276,8 +278,8 @@ class App03LoginController extends _$App03LoginController {
       case MsgCode.MSG_03_07:
         return LoginShowDialog(MsgCode.MSG_03_07, provider: provider ?? SocialProvider.google);
     }
-    // E8: máy chủ lỗi → banner MSG-47-08
-    state = state.copyWith(banner: ErrorBanner.server);
+    // E8: máy chủ lỗi → banner MSG-47-08 (4xx không có MSG: toast nội dung máy chủ trả)
+    state = state.copyWith(banner: ErrorBanner.forUnhandled(f));
     return const LoginNoEffect();
   }
 

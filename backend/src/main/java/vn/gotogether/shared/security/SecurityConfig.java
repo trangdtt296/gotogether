@@ -33,6 +33,7 @@ import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -77,6 +78,9 @@ public class SecurityConfig {
                 response,
                 null,
                 new BusinessException(MsgCode.MSG_01_04, HttpStatus.UNAUTHORIZED));
+    // Token đúng nhưng sai loại tài khoản (token app gọi /admin…): 403 ERR_FORBIDDEN cùng định dạng
+    AccessDeniedHandler forbidden =
+        (request, response, ex) -> exceptionResolver.resolveException(request, response, null, ex);
     http.csrf(csrf -> csrf.disable())
         .cors(Customizer.withDefaults())
         .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -94,7 +98,8 @@ public class SecurityConfig {
             o ->
                 o.authenticationEntryPoint(sessionExpired)
                     .jwt(j -> j.jwtAuthenticationConverter(jwtAuthenticationConverter())))
-        .exceptionHandling(e -> e.authenticationEntryPoint(sessionExpired));
+        .exceptionHandling(
+            e -> e.authenticationEntryPoint(sessionExpired).accessDeniedHandler(forbidden));
     return http.build();
   }
 

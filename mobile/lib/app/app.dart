@@ -1,8 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gotogether/app/env/app_env.dart';
 import 'package:gotogether/app/router/app_router.dart';
+import 'package:gotogether/app/router/routes.dart';
+import 'package:gotogether/core/auth/session_repository.dart';
 import 'package:gotogether/design_system/theme/gt_theme.dart';
 import 'package:gotogether/design_system/tokens/gt_tokens.g.dart';
+import 'package:gotogether/features/auth/domain/login_notice.dart';
+import 'package:gotogether/features/auth/presentation/auth_route_args.dart';
 import 'package:material_ui/material_ui.dart';
 
 class GoTogetherApp extends ConsumerWidget {
@@ -12,6 +16,10 @@ class GoTogetherApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final env = ref.watch(appEnvProvider);
     final router = ref.watch(appRouterProvider);
+    // APP-07 BR-14: phiên hết hạn / bị hủy (làm mới token bị từ chối) → APP-03, toast MSG-01-04
+    ref.listen(sessionExpiryProvider, (_, _) {
+      router.go(Routes.app03Login, extra: const App03LoginArgs(notice: LoginNotice.sessionExpired));
+    });
     return MaterialApp.router(
       title: env.isDev ? 'GoTogether Dev' : 'GoTogether',
       theme: GtTheme.light(),

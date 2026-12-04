@@ -26,7 +26,8 @@ class HealthControllerTest {
           new AppProperties.Storage("local", "./storage-dev", "", DataSize.ofMegabytes(10), null),
           new AppProperties.Mail("log", "no-reply@gotogether.vn"),
           new AppProperties.Push("log", "", ""),
-          new AppProperties.Cors(List.of("http://localhost:3000")));
+          new AppProperties.Cors(List.of("http://localhost:3000")),
+          null);
   private final Clock clock = Clock.fixed(Instant.parse("2026-12-01T01:00:00Z"), zone);
   private final MockMvc mvc =
       MockMvcBuilders.standaloneSetup(new HealthController(props, clock)).build();

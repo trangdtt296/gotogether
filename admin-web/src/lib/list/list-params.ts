@@ -5,7 +5,7 @@ import { PAGE_SIZES, type PageSize } from "@/components/data/Pagination/Paginati
  * để F5, chia sẻ link, bấm Back đều giữ nguyên bộ lọc.
  */
 export interface ListParams<F extends string = string> {
-  /** Trang hiện tại, bắt đầu từ 1 (đổi sang chỉ số của API ở `features/<feature>/api.ts`). */
+  /** Trang hiện tại, bắt đầu từ 1 – giống tham số `page` và `PageResponse.page` của API. */
   page: number;
   pageSize: PageSize;
   /** Dạng `field,asc` / `field,desc`; không có thì theo mặc định của màn. */
@@ -55,4 +55,9 @@ export function toListSearch<F extends string>(
   if (params.pageSize !== defaultPageSize) search.set("size", String(params.pageSize));
   if (params.page > 1) search.set("page", String(params.page));
   return search;
+}
+
+/** Tham số phân trang gửi API (`?page=1&size=20&sort=createdAt,desc`); trang bắt đầu từ 1 như backend. */
+export function toPageQuery(params: ListParams): { page: number; size: number; sort?: string } {
+  return { page: params.page, size: params.pageSize, ...(params.sort ? { sort: params.sort } : {}) };
 }

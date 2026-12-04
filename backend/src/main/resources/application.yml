@@ -13,6 +13,13 @@ spring:
       hibernate.jdbc.time_zone: UTC
   liquibase:
     change-log: classpath:db/changelog/master.yaml
+  # Phân trang: ?page=1&size=20&sort=createdAt,desc; trang bắt đầu từ 1 ở cả backend, web, app
+  # (docs/conventions/backend.md). PageResponse.page cũng bắt đầu từ 1.
+  data:
+    web:
+      pageable:
+        one-indexed-parameters: true
+        max-page-size: 100
   servlet:
     multipart:
       max-file-size: 10MB
@@ -26,12 +33,21 @@ spring:
     properties:
       mail.smtp.auth: true
       mail.smtp.starttls.enable: true
+      # JavaMail mặc định chờ vô hạn: SMTP treo sẽ giữ request (và kết nối DB của luồng gửi OTP)
+      mail.smtp.connectiontimeout: ${SMTP_CONNECT_TIMEOUT_MS:5000}
+      mail.smtp.timeout: ${SMTP_READ_TIMEOUT_MS:10000}
+      mail.smtp.writetimeout: ${SMTP_WRITE_TIMEOUT_MS:10000}
 
 server:
   port: ${SERVER_PORT:8088}
   servlet:
     context-path: /api/v1
   shutdown: graceful
+  # Chạy sau reverse proxy / load balancer: lấy IP thật của client từ X-Forwarded-For để giới hạn
+  # theo IP (APP-03 BR-13, APP-04 BR-03) không coi mọi người dùng là một IP. Tomcat chỉ tin header
+  # này khi request đến từ proxy tin cậy (mặc định: mạng nội bộ 10.x, 172.16–31.x, 192.168.x,
+  # 127.x). Proxy có IP công khai (Cloudflare…): đặt SERVER_TOMCAT_REMOTEIP_INTERNAL_PROXIES (regex).
+  forward-headers-strategy: native
 
 app:
   env: ${SPRING_PROFILES_ACTIVE:dev}
@@ -61,6 +77,11 @@ app:
     mode: ${PUSH_MODE:log} # log | fcm (APNs đi qua FCM)
     credentials-json: ${FIREBASE_CREDENTIALS_JSON:} # nội dung khóa (JSON hoặc base64); ưu tiên hơn path
     credentials-path: ${FIREBASE_CREDENTIALS_PATH:} # hoặc đường dẫn file khóa (dev)
+  # ADM-01 BR-05: phiên Web admin hết hạn sau 8 giờ hoặc 30 phút không thao tác. ADM-22 chưa có
+  # tham số này nên cấu hình ở đây (docs/ba-notes.md)
+  admin-session:
+    absolute-timeout: PT8H
+    idle-timeout: PT30M
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000}
   auth:

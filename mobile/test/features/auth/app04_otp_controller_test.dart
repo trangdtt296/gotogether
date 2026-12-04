@@ -6,6 +6,7 @@ import 'package:gotogether/core/analytics/analytics_tracker.dart';
 import 'package:gotogether/core/error/app_failure.dart';
 import 'package:gotogether/core/error/error_banner.dart';
 import 'package:gotogether/core/messages/msg_catalog.g.dart';
+import 'package:gotogether/core/platform/client_platform.dart';
 import 'package:gotogether/core/state/provider_retry.dart';
 import 'package:gotogether/features/auth/data/auth_api.dart';
 import 'package:gotogether/features/auth/data/login_device_provider.dart';
@@ -32,7 +33,11 @@ class _FakeAnalytics implements AnalyticsTracker {
 }
 
 const _email = 'minhanh@example.com';
-const _device = LoginDevice(deviceId: 'device-1', deviceName: 'Pixel 8', platform: 'ANDROID');
+const _device = LoginDevice(
+  deviceId: 'device-1',
+  deviceName: 'Pixel 8',
+  platform: ClientPlatform.android,
+);
 
 /// Giờ máy chủ cố ý lệch xa giờ máy để kiểm tra app chỉ dùng độ lệch.
 final _serverSentAt = DateTime.utc(2020, 1, 1, 10);

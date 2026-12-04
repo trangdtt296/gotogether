@@ -52,6 +52,17 @@ class AppFailure implements Exception {
     return fillMsgParams(body, params);
   }
 
+  /// Lỗi 4xx không có MSG trong danh mục nhưng có `detail` (mã `ERR_*`: dữ liệu sai, không có quyền,
+  /// không tìm thấy…): trả `detail` của máy chủ (đã là tiếng Việt) để hiện cho người dùng, giống
+  /// `errorMessageOf` của web admin. Trường hợp khác trả `null`.
+  String? get clientErrorDetail {
+    final status = statusCode;
+    if (status == null || status < 400 || status >= 500 || status == 401) return null;
+    if (msg != null) return null;
+    final text = detail?.trim();
+    return text == null || text.isEmpty ? null : text;
+  }
+
   @override
   String toString() => 'AppFailure($kind, $msgCode, $statusCode)';
 }

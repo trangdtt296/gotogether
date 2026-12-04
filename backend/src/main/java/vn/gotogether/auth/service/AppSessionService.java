@@ -58,12 +58,16 @@ public class AppSessionService {
   /**
    * Đổi refresh token lấy access token mới. Token không đúng, đã dùng, phiên đã hủy hoặc hết hạn
    * thì trả MSG-01-04 (app về APP-03 với toast phiên hết hạn).
+   *
+   * <p>Khóa dòng phiên: hai yêu cầu cùng token chạy đồng thời thì chỉ yêu cầu đầu được đổi token,
+   * yêu cầu sau nhận MSG-01-04 (token cũ không còn dùng lại được). App gom các lần làm mới thành
+   * một ({@code AuthInterceptor} là {@code QueuedInterceptor}).
    */
   @Transactional
   public IssuedSession refresh(String refreshToken, String ipAddress) {
     Instant now = Instant.now(clock);
     UserSession s =
-        repository.findByTokenHash(SecureTokens.hash(refreshToken)).orElseThrow(this::expired);
+        repository.lockByTokenHash(SecureTokens.hash(refreshToken)).orElseThrow(this::expired);
     if (!s.isActive(now)) {
       throw expired();
     }

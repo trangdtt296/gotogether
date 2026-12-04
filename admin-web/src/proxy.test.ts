@@ -14,12 +14,14 @@ describe("proxy (chặn trang quản trị khi chưa đăng nhập)", () => {
     expect(isPublicPath("/delete-account")).toBe(true);
     expect(isPublicPath("/favicon.ico")).toBe(true);
     expect(isPublicPath("/logo.svg")).toBe(true);
+    expect(isPublicPath("/api/public/health")).toBe(true);
   });
 
   it("không bỏ qua đường dẫn chỉ trùng tiền tố hoặc có dấu chấm", () => {
     expect(isPublicPath("/login-history")).toBe(false);
     expect(isPublicPath("/users/an.nguyen@example.com")).toBe(false);
     expect(isPublicPath("/admins")).toBe(false);
+    expect(isPublicPath("/apis")).toBe(false);
   });
 
   it("chưa có cookie phiên thì về /login kèm trang đang mở", () => {

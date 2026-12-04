@@ -36,13 +36,13 @@ describe("api + unwrap", () => {
 
   it("QĐ-47: đọc params để điền vào nội dung MSG", async () => {
     server.use(
-      http.post(apiUrl("/auth/refresh"), () =>
+      http.get(apiUrl("/public/app-config"), () =>
         HttpResponse.json({ code: "MSG-03-10", params: { "số phút": 15 } }, { status: 429 }),
       ),
     );
-    const err = (await unwrap(api.POST("/auth/refresh", { body: { refreshToken: "x" } })).catch(
-      (e: unknown) => e,
-    )) as ApiError;
+    const err = (await unwrap(
+      api.GET("/public/app-config", { params: { query: { platform: "IOS" } } }),
+    ).catch((e: unknown) => e)) as ApiError;
     expect(err.params).toEqual({ "số phút": 15 });
   });
 

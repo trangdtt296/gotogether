@@ -3,23 +3,13 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:gotogether/app/env/app_env.dart';
+import 'package:gotogether/features/auth/domain/social_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
+export 'package:gotogether/features/auth/domain/social_provider.dart';
+
 part 'social_sign_in.g.dart';
-
-enum SocialProvider {
-  google('GOOGLE', 'Google'),
-  apple('APPLE', 'Apple');
-
-  SocialProvider(this.apiValue, this.label);
-
-  /// Giá trị `provider` gửi lên `/auth/login/social`.
-  final String apiValue;
-
-  /// Tên hiển thị (MSG-03-07 đổi "Google" thành "Apple", A9 bước 4).
-  final String label;
-}
 
 /// Apple ID token có dùng email ẩn (…@privaterelay.appleid.com) không, đọc claim `is_private_email`
 /// (chỉ cho sự kiện `login_apple`, APP-03 mục 13; backend vẫn tự xác minh token). Token không phải

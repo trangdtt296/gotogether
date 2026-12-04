@@ -59,6 +59,8 @@ Future<MissionDetail> missionDetail(Ref ref, int id) =>
     guardApi(() => ref.watch(missionsApiProvider).detail(id));
 ```
 
+- **API danh sách** phân trang `@Query('page') int page` (bắt đầu từ **1**, giống backend và web), `@Query('size')`; response có `items`, `page`, `size`, `totalItems`, `totalPages` (`PageResponse` ở backend).
+
 ### Lưu ý Riverpod 3
 - **Tắt tự gọi lại khi lỗi** (`retry: noProviderRetry` đã đặt ở `bootstrap`): lỗi mạng hiện banner MSG-47-01, người dùng bấm "Thử lại" (APP-47 BR-02).
 - **Không dùng offline persistence** của Riverpod: app không lưu dữ liệu nghiệp vụ trên máy (QĐ-15, APP-47 BR-13).
@@ -93,6 +95,7 @@ Future<MissionDetail> missionDetail(Ref ref, int id) =>
 
 ### Điều hướng
 - Chỉ go_router + `Routes.*`. Route nhận `extra` phải có `redirect: _requireExtra<T>(fallback)` (mở bằng link / app được khôi phục thì về màn bắt đầu luồng, không crash).
+- **Phiên đăng nhập:** lưu / xóa phiên qua `sessionRepositoryProvider` (`start`, `clear`), không gọi `TokenStorage` trực tiếp. Phiên hết hạn (làm mới token bị từ chối) thì `AuthInterceptor` báo `sessionExpiryProvider`, `GoTogetherApp` chuyển về APP-03 kèm toast MSG-01-04; màn hình không tự xử lý 401.
 - Ngoại lệ có chủ đích được dùng `Navigator`: mở văn bản pháp lý trên navigator gốc (`openLegalDocument`, để mở được từ bottom sheet), đóng popup / bottom sheet. Ngoại lệ mới phải ghi lý do bằng comment.
 
 ### Kích thước, dùng lại
@@ -102,3 +105,5 @@ Future<MissionDetail> missionDetail(Ref ref, int id) =>
 ### Test
 - Controller nào có `switch` trên mã MSG thì có unit test cho từng nhánh (`test/features/<feature>/`), override API bằng mocktail.
 - Widget test / unit test tên bắt đầu bằng mã AT (không có AT thì mã E / V / BR).
+- Model gọi API khai báo tay theo contract: thêm model mới vào `test/core/openapi_contract_test.dart` (so tên trường, giá trị enum với `contracts/openapi`). Trường enum dùng `enum` Dart có `@JsonValue`, không dùng `String`.
+- Lỗi 4xx không có MSG (mã `ERR_*`): nhánh cuối của `switch (f.msgCode)` dùng `ErrorBanner.forUnhandled(f)` (toast nội dung `detail` của máy chủ), giống web admin.

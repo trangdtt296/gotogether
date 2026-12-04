@@ -22,13 +22,23 @@ public final class EmailNormalizer {
   private EmailNormalizer() {}
 
   /**
+   * Bỏ khoảng trắng đầu, cuối và đổi chữ thường (APP-49 BR-03, APP-03 BR-02, BR-03). Đây là email
+   * hiển thị / nhận mã; tra trùng dùng {@link #normalize}.
+   *
+   * @return chuỗi đã làm sạch; đầu vào {@code null} thì trả chuỗi rỗng
+   */
+  public static String clean(String raw) {
+    return raw == null ? "" : raw.strip().toLowerCase(Locale.ROOT);
+  }
+
+  /**
    * @return email đã chuẩn hóa, hoặc {@code null} nếu đầu vào {@code null}
    */
   public static String normalize(String email) {
     if (email == null) {
       return null;
     }
-    String value = email.strip().toLowerCase(Locale.ROOT);
+    String value = clean(email);
     int at = value.lastIndexOf('@');
     if (at <= 0 || at == value.length() - 1) {
       return value; // Không đúng định dạng: để phần kiểm tra định dạng báo lỗi

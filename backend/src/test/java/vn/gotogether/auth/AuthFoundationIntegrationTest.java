@@ -113,13 +113,31 @@ class AuthFoundationIntegrationTest {
   void ADM01_BR01_tokenNguoiChoiKhongGoiDuocApiAdmin() throws Exception {
     IssuedSession s = login();
     mvc.perform(get("/admin/anything").header("Authorization", "Bearer " + s.accessToken()))
-        .andExpect(status().isForbidden());
+        .andExpect(status().isForbidden())
+        .andExpect(jsonPath("$.code").value("ERR_FORBIDDEN"));
   }
 
   @Test
   void tokenAdminKhongGoiDuocApiApp() throws Exception {
-    String admin = jwtService.issueAdminToken(1L, 1L, AdminRole.ADMIN, null).value();
+    // Phiên admin thật (ADM-01 BR-05 kiểm tra admin_session), rollback sau test
+    long adminId =
+        jdbc.queryForObject(
+            """
+            INSERT INTO admin_account (email, full_name, role, status)
+            VALUES ('zt-foundation@test.invalid', 'Test', 'ADMIN', 'ACTIVE') RETURNING id
+            """,
+            Long.class);
+    long sessionId =
+        jdbc.queryForObject(
+            """
+            INSERT INTO admin_session (admin_id, token_hash, expires_at)
+            VALUES (?, 'zt-foundation', now() + interval '1 hour') RETURNING id
+            """,
+            Long.class,
+            adminId);
+    String admin = jwtService.issueAdminToken(adminId, sessionId, AdminRole.ADMIN, null).value();
     mvc.perform(post("/app/auth/logout").header("Authorization", "Bearer " + admin))
-        .andExpect(status().isForbidden());
+        .andExpect(status().isForbidden())
+        .andExpect(jsonPath("$.code").value("ERR_FORBIDDEN"));
   }
 }

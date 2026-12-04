@@ -190,7 +190,7 @@ class App04OtpController extends _$App04OtpController {
         _trackVerify('locked');
         return const OtpShowDialog(MsgCode.MSG_01_05);
     }
-    state = state.copyWith(banner: ErrorBanner.server);
+    state = state.copyWith(banner: ErrorBanner.forUnhandled(f));
     return const OtpNoEffect();
   }
 

@@ -1,8 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { ADMIN_TOKEN_COOKIE, isAuthBypassed } from "@/lib/auth/session-config";
 
-/** Trang không cần đăng nhập: ADM-01 Đăng nhập, ADM-24 Xóa tài khoản (công khai). */
-const PUBLIC_PATHS = ["/login", "/delete-account"];
+/**
+ * Không cần cookie phiên: ADM-01 Đăng nhập, ADM-24 Xóa tài khoản (công khai), và BFF `/api` (backend
+ * tự kiểm tra token, trả 401 dạng JSON thay vì chuyển trang).
+ */
+const PUBLIC_PATHS = ["/login", "/delete-account", "/api"];
 
 /** File tĩnh trong `public/` (chỉ các đuôi file thật, không bỏ qua mọi đường dẫn có dấu chấm). */
 const STATIC_FILE = /\.(?:ico|png|jpe?g|gif|svg|webp|avif|txt|xml|webmanifest|woff2?)$/i;

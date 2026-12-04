@@ -3,14 +3,12 @@ package vn.gotogether.auth.service.otp;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Locale;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 import vn.gotogether.auth.domain.EmailFormat;
 import vn.gotogether.auth.domain.EmailNormalizer;
 import vn.gotogether.auth.domain.EmailOtp;
@@ -24,7 +22,9 @@ import vn.gotogether.auth.service.otp.EmailOtpSender.Consent;
 import vn.gotogether.auth.service.otp.EmailOtpSender.SentOtp;
 import vn.gotogether.settings.api.ParamKey;
 import vn.gotogether.settings.api.SystemParameterApi;
+import vn.gotogether.shared.error.ApiException;
 import vn.gotogether.shared.error.BusinessException;
+import vn.gotogether.shared.error.ErrorCode;
 import vn.gotogether.shared.error.MsgCode;
 import vn.gotogether.users.api.AccountStatus;
 import vn.gotogether.users.api.UserAccountApi;
@@ -139,9 +139,7 @@ public class OtpVerificationService {
           otps.findTopByEmailNormalizedAndPurposeOrderBySentAtDescIdDesc(emailNormalized, purpose)
               .filter(o -> o.getTermsVersionId() != null && o.getSensitiveVersionId() != null)
               .orElseThrow(
-                  () ->
-                      new ResponseStatusException(
-                          HttpStatus.CONFLICT, "Chưa xác thực email ở APP-49"));
+                  () -> new ApiException(ErrorCode.CONFLICT, "Chưa gửi mã đăng ký ở APP-49"));
       consent =
           new Consent(
               previous.getTermsVersionId(),
@@ -185,9 +183,10 @@ public class OtpVerificationService {
   }
 
   private static String cleanEmail(String rawEmail) {
-    String email = rawEmail == null ? "" : rawEmail.strip().toLowerCase(Locale.ROOT);
+    String email = EmailNormalizer.clean(rawEmail);
     if (!EmailFormat.isValid(email)) {
-      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Email không hợp lệ");
+      // Email đến từ màn trước (APP-49 / APP-48) nên không có MSG riêng ở APP-04
+      throw new ApiException(ErrorCode.VALIDATION, "Email không hợp lệ.");
     }
     return email;
   }

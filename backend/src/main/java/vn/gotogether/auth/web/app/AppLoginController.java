@@ -15,7 +15,6 @@ import vn.gotogether.auth.dto.request.SocialLoginRequest;
 import vn.gotogether.auth.dto.response.ConsentDocumentResponse;
 import vn.gotogether.auth.dto.response.LoginResponse;
 import vn.gotogether.auth.dto.response.SessionTokensResponse;
-import vn.gotogether.auth.service.DeviceInfo;
 import vn.gotogether.auth.service.IssuedSession;
 import vn.gotogether.auth.service.login.LoginContext;
 import vn.gotogether.auth.service.login.LoginOutcome;
@@ -65,8 +64,7 @@ public class AppLoginController {
   private static LoginContext context(
       LoginDeviceRequest device, String attestationToken, HttpServletRequest request) {
     return new LoginContext(
-        new DeviceInfo(
-            device.deviceId(), device.deviceName(), device.platform(), request.getRemoteAddr()),
+        ClientRequests.device(device, request),
         request.getHeader(HttpHeaders.USER_AGENT),
         attestationToken);
   }
@@ -82,7 +80,7 @@ public class AppLoginController {
                 s.refreshToken(),
                 s.refreshTokenExpiresAt());
     return new LoginResponse(
-        o.result().name(),
+        o.result(),
         tokens,
         o.profileCompleted(),
         o.newAccount(),

@@ -1,4 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:gotogether/core/platform/client_platform.dart';
+import 'package:gotogether/features/auth/domain/social_provider.dart';
+import 'package:gotogether/features/legal/domain/legal_document.dart';
 
 part 'login_models.freezed.dart';
 part 'login_models.g.dart';
@@ -9,9 +12,7 @@ abstract class LoginDevice with _$LoginDevice {
   const factory LoginDevice({
     required String deviceId,
     required String deviceName,
-
-    /// IOS | ANDROID
-    required String platform,
+    required ClientPlatform platform,
   }) = _LoginDevice;
 
   factory LoginDevice.fromJson(Map<String, dynamic> json) => _$LoginDeviceFromJson(json);
@@ -36,8 +37,7 @@ abstract class PasswordLoginRequest with _$PasswordLoginRequest {
 @freezed
 abstract class SocialLoginRequest with _$SocialLoginRequest {
   const factory SocialLoginRequest({
-    /// GOOGLE | APPLE
-    required String provider,
+    required SocialProvider provider,
     required String idToken,
     required LoginDevice device,
     List<int>? consentDocumentIds,
@@ -62,9 +62,7 @@ abstract class SessionTokens with _$SessionTokens {
 abstract class ConsentDocument with _$ConsentDocument {
   const factory ConsentDocument({
     required int id,
-
-    /// TERMS_PRIVACY | SENSITIVE_DATA
-    required String type,
+    required LegalDocumentType type,
     required int versionNo,
     required DateTime effectiveAt,
   }) = _ConsentDocument;
@@ -72,11 +70,26 @@ abstract class ConsentDocument with _$ConsentDocument {
   factory ConsentDocument.fromJson(Map<String, dynamic> json) => _$ConsentDocumentFromJson(json);
 }
 
-/// Kết quả đăng nhập: SUCCESS, PENDING_DELETION (A8), CONSENT_REQUIRED (A10).
+/// Kết quả đăng nhập không phải lỗi (APP-03).
+enum LoginResult {
+  /// Đăng nhập xong, có `tokens`.
+  @JsonValue('SUCCESS')
+  success,
+
+  /// A8: tài khoản đang chờ xóa, hỏi khôi phục (MSG-03-12).
+  @JsonValue('PENDING_DELETION')
+  pendingDeletion,
+
+  /// A10: tài khoản mới qua Google / Apple, cần đồng ý điều khoản (MSG-03-13).
+  @JsonValue('CONSENT_REQUIRED')
+  consentRequired,
+}
+
+/// Kết quả đăng nhập: [LoginResult] kèm phiên hoặc dữ liệu cho bước tiếp theo.
 @freezed
 abstract class LoginResponse with _$LoginResponse {
   const factory LoginResponse({
-    required String result,
+    required LoginResult result,
     SessionTokens? tokens,
     @Default(false) bool profileCompleted,
     @Default(false) bool newAccount,
@@ -86,8 +99,4 @@ abstract class LoginResponse with _$LoginResponse {
   }) = _LoginResponse;
 
   factory LoginResponse.fromJson(Map<String, dynamic> json) => _$LoginResponseFromJson(json);
-
-  static const success = 'SUCCESS';
-  static const pendingDeletion = 'PENDING_DELETION';
-  static const consentRequired = 'CONSENT_REQUIRED';
 }

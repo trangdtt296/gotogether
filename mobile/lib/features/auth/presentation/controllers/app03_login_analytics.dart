@@ -8,7 +8,7 @@ import 'package:gotogether/features/auth/domain/login_models.dart';
 import 'package:gotogether/features/auth/presentation/auth_route_args.dart';
 
 String loginResultName(LoginResponse res) => switch (res.result) {
-  LoginResponse.pendingDeletion => 'pending_deletion',
+  LoginResult.pendingDeletion => 'pending_deletion',
   _ => 'success',
 };
 

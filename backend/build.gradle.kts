@@ -39,12 +39,11 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-liquibase")
     runtimeOnly("org.postgresql:postgresql")
 
-    // Chia module, job định kỳ, tài liệu API, mapping
+    // Chia module, job định kỳ, tài liệu API
     implementation("org.springframework.modulith:spring-modulith-starter-core")
     implementation(libs.shedlock.spring)
     implementation(libs.shedlock.jdbc)
     implementation(libs.springdoc.webmvc.ui)
-    implementation(libs.mapstruct)
 
     // Dịch vụ ngoài (KAN-16): kho ảnh S3-compatible (prod), push FCM (APNs đi qua FCM)
     implementation(platform(libs.aws.sdk.bom))
@@ -53,8 +52,6 @@ dependencies {
 
     compileOnly("org.projectlombok:lombok")
     annotationProcessor("org.projectlombok:lombok")
-    annotationProcessor(libs.mapstruct.processor)
-    annotationProcessor(libs.lombok.mapstruct.binding)
     annotationProcessor("org.springframework.boot:spring-boot-configuration-processor")
 
     developmentOnly("org.springframework.boot:spring-boot-devtools")
@@ -71,7 +68,7 @@ dependencies {
 
 tasks.withType<JavaCompile> {
     options.encoding = "UTF-8"
-    options.compilerArgs.addAll(listOf("-parameters", "-Amapstruct.defaultComponentModel=spring"))
+    options.compilerArgs.addAll(listOf("-parameters"))
 }
 
 tasks.test {

@@ -10,5 +10,5 @@ part 'login_device_provider.g.dart';
 Future<LoginDevice> loginDevice(Ref ref) async {
   final id = await ref.read(localPrefsStorageProvider).readOrCreateDeviceId();
   final platform = ref.read(clientPlatformProvider);
-  return LoginDevice(deviceId: id, deviceName: platform.deviceName, platform: platform.apiValue);
+  return LoginDevice(deviceId: id, deviceName: platform.deviceName, platform: platform);
 }

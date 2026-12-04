@@ -22,7 +22,8 @@ public record AppProperties(
     Storage storage,
     Mail mail,
     Push push,
-    Cors cors) {
+    Cors cors,
+    AdminSession adminSession) {
 
   /** Khóa ký JWT (HS256, tối thiểu 32 byte) và thời hạn token. */
   public record Jwt(String secret, Duration accessTtl, Duration refreshTtl) {}
@@ -66,6 +67,14 @@ public record AppProperties(
    * @param credentialsPath đường dẫn file khóa service account Firebase (dùng ở máy dev)
    */
   public record Push(String mode, String credentialsJson, String credentialsPath) {}
+
+  /**
+   * Phiên Web admin (ADM-01 BR-05). Cấu hình ở đây vì ADM-22 chưa có tham số (docs/ba-notes.md).
+   *
+   * @param absoluteTimeout hết hạn sau khoảng này tính từ lúc đăng nhập (8 giờ)
+   * @param idleTimeout hết hạn khi không thao tác quá khoảng này (30 phút)
+   */
+  public record AdminSession(Duration absoluteTimeout, Duration idleTimeout) {}
 
   /** Các origin web được gọi API. */
   public record Cors(List<String> allowedOrigins) {}

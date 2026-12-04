@@ -1,6 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:gotogether/app/env/app_env.dart';
+import 'package:gotogether/core/auth/session_repository.dart';
 import 'package:gotogether/core/network/auth_interceptor.dart';
+import 'package:gotogether/core/network/safe_log_interceptor.dart';
 import 'package:gotogether/core/storage/token_storage.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -19,9 +21,16 @@ Dio dio(Ref ref) {
       headers: {'Accept': 'application/json', 'Accept-Language': 'vi'},
     ),
   );
-  dio.interceptors.add(AuthInterceptor(ref.watch(tokenStorageProvider), dio));
+  dio.interceptors.add(
+    AuthInterceptor(
+      ref.watch(tokenStorageProvider),
+      dio,
+      onSessionExpired: () => ref.read(sessionExpiryProvider.notifier).expired(),
+    ),
+  );
   if (env.isDev) {
-    dio.interceptors.add(LogInterceptor(requestBody: true, responseBody: true));
+    // Không dùng LogInterceptor của Dio: ghi cả body đăng nhập (mật khẩu, OTP, token)
+    dio.interceptors.add(SafeLogInterceptor());
   }
   return dio;
 }

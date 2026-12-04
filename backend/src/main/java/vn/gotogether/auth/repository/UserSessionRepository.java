@@ -1,8 +1,10 @@
 package vn.gotogether.auth.repository;
 
+import jakarta.persistence.LockModeType;
 import java.time.Instant;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -11,7 +13,14 @@ import vn.gotogether.auth.domain.UserSession;
 
 public interface UserSessionRepository extends JpaRepository<UserSession, Long> {
 
-  Optional<UserSession> findByTokenHash(String tokenHash);
+  /**
+   * Phiên theo refresh token, khóa dòng ({@code SELECT … FOR UPDATE}) để hai lần làm mới cùng lúc
+   * bằng cùng một token chỉ một lần thành công; lần sau chờ lần trước commit rồi không còn khớp
+   * token cũ nữa (APP-03 BR-09).
+   */
+  @Lock(LockModeType.PESSIMISTIC_WRITE)
+  @Query("select s from UserSession s where s.tokenHash = :hash")
+  Optional<UserSession> lockByTokenHash(@Param("hash") String tokenHash);
 
   /** Hủy mọi phiên còn hiệu lực của người dùng. */
   @Modifying

@@ -1,10 +1,6 @@
 package vn.gotogether.auth;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -158,7 +154,18 @@ class LoginIntegrationTest {
       login("kan24at01", "sai", "valid");
     }
     login("kan24at01", PASSWORD, "valid").andExpect(jsonPath("$.code").value("MSG-03-04"));
-    verify(mailSender, times(1)).send(eq("kan24at01@example.com"), anyString(), anyString());
+    em.flush();
+    // Email gửi sau khi giao dịch commit (test này rollback nên không gửi thật, xem
+    // LockAlertAfterCommitIntegrationTest); giới hạn mỗi giờ tính theo nhật ký yêu cầu gửi.
+    assertThat(
+            jdbc.queryForObject(
+                """
+                SELECT count(*) FROM security_event_log
+                 WHERE user_id = ? AND event_type = 'LOCK_ALERT_EMAIL_SENT'
+                """,
+                Integer.class,
+                id))
+        .isEqualTo(1);
   }
 
   @Test
@@ -331,5 +338,22 @@ class LoginIntegrationTest {
                 Integer.class,
                 id))
         .isEqualTo(1);
+  }
+
+  @Test
+  void BR13_thieuMaThietBiThiTuChoi_khongNeDuocNguongTheoThietBi() throws Exception {
+    for (String device : new String[] {"{\"platform\":\"ANDROID\"}", "{\"deviceId\":\"  \"}"}) {
+      mvc.perform(
+              post("/auth/login")
+                  .contentType(MediaType.APPLICATION_JSON)
+                  .content(
+                      """
+                      {"identifier":"kan24br13","password":"sai","device":%s,
+                       "attestationToken":"valid"}
+                      """
+                          .formatted(device)))
+          .andExpect(status().isBadRequest())
+          .andExpect(jsonPath("$.code").value("ERR_VALIDATION"));
+    }
   }
 }

@@ -10,6 +10,7 @@ import jakarta.persistence.Entity;
 import org.junit.jupiter.api.Test;
 import org.springframework.modulith.core.ApplicationModules;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 import vn.gotogether.GoTogetherApplication;
 
 /** Luật kiến trúc theo docs/conventions/backend.md. */
@@ -76,6 +77,17 @@ class ArchitectureTest {
         .should()
         .resideInAPackage("..web..")
         .allowEmptyShould(true)
+        .check(classes);
+  }
+
+  /** Lỗi trả về phải có {@code code}: dùng BusinessException (MSG) hoặc ApiException (ERR_…). */
+  @Test
+  void khongDungResponseStatusException() {
+    noClasses()
+        .should()
+        .dependOnClassesThat()
+        .areAssignableTo(ResponseStatusException.class)
+        .because("lỗi không có code; dùng BusinessException hoặc ApiException")
         .check(classes);
   }
 

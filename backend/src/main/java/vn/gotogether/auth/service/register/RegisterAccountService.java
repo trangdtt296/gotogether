@@ -39,6 +39,9 @@ public class RegisterAccountService {
   /** Số gợi ý tên kèm MSG-52-03 (A1). */
   private static final int SUGGESTION_COUNT = 2;
 
+  /** Chỉ mục duy nhất của email (changeset users/202612011130-create-users.sql). */
+  static final String EMAIL_UNIQUE_CONSTRAINT = "uq_app_user_email_normalized";
+
   /** Tên chỗ trống trong nội dung MSG-52-01 (msg-catalog). */
   private static final String MSG_52_01_FIELD = "tên đăng nhập / mật khẩu / xác nhận mật khẩu";
 
@@ -106,7 +109,7 @@ public class RegisterAccountService {
                   device.ipAddress()));
     } catch (DataIntegrityViolationException e) {
       // Người khác vừa lấy tên / email giữa lúc kiểm tra và lúc tạo (ràng buộc duy nhất)
-      if (String.valueOf(e.getMostSpecificCause().getMessage()).contains("email_normalized")) {
+      if (String.valueOf(e.getMostSpecificCause().getMessage()).contains(EMAIL_UNIQUE_CONSTRAINT)) {
         throw new BusinessException(MsgCode.MSG_49_06, HttpStatus.CONFLICT);
       }
       throw new BusinessException(MsgCode.MSG_52_03, HttpStatus.CONFLICT)
