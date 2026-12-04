@@ -17,7 +17,15 @@ const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 // x-forwarded-for: chuyển tiếp chuỗi IP do reverse proxy phía trước thêm vào, để backend giới hạn theo
 // IP client thật. Proxy đứng trước web admin phải ghi IP client vào cuối chuỗi (mặc định của nginx).
 const REQUEST_HEADERS = ["accept", "accept-language", "content-type", "x-forwarded-for"];
-const RESPONSE_HEADERS = ["content-type", "cache-control", "retry-after", "x-request-id"];
+// Không chuyển content-length / content-encoding: fetch đã giải nén body nên hai header này không
+// còn đúng; Next tự tính lại.
+const RESPONSE_HEADERS = [
+  "content-type",
+  "content-disposition",
+  "cache-control",
+  "retry-after",
+  "x-request-id",
+];
 
 function problem(status: number, code: string, detail: string): NextResponse {
   return NextResponse.json(

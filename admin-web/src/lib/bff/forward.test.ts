@@ -28,7 +28,15 @@ describe("BFF forward", () => {
       http.get(backendUrl("/admin/users"), ({ request: r }) => {
         auth = r.headers.get("authorization");
         query = new URL(r.url).search;
-        return HttpResponse.json({ items: [] }, { headers: { "x-request-id": "req-1" } });
+        return HttpResponse.json(
+          { items: [] },
+          {
+            headers: {
+              "x-request-id": "req-1",
+              "content-disposition": "attachment; filename=a.csv",
+            },
+          },
+        );
       }),
     );
 
@@ -42,6 +50,7 @@ describe("BFF forward", () => {
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ items: [] });
     expect(res.headers.get("x-request-id")).toBe("req-1");
+    expect(res.headers.get("content-disposition")).toBe("attachment; filename=a.csv");
     expect(auth).toBe("Bearer tok-1");
     expect(query).toBe("?page=2&size=20");
   });
