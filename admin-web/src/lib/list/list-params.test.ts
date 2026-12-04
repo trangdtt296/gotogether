@@ -1,5 +1,5 @@
 import { act, renderHook } from "@testing-library/react";
-import { parseListParams, toListSearch } from "./list-params";
+import { parseListParams, toListSearch, toPageQuery } from "./list-params";
 import { useListParams } from "./use-list-params";
 
 const replace = vi.fn();
@@ -68,5 +68,16 @@ describe("useListParams", () => {
         v === "ACTIVE" ? "Đang chạy" : v,
       ),
     ).toEqual(["Trạng thái: Đang chạy"]);
+  });
+});
+
+describe("toPageQuery", () => {
+  it("trang gửi API bắt đầu từ 1, không đổi chỉ số; không có sort thì bỏ khóa", () => {
+    expect(toPageQuery({ page: 1, pageSize: 20, filters: {} })).toEqual({ page: 1, size: 20 });
+    expect(toPageQuery({ page: 3, pageSize: 50, sort: "createdAt,desc", filters: {} })).toEqual({
+      page: 3,
+      size: 50,
+      sort: "createdAt,desc",
+    });
   });
 });

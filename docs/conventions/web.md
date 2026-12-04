@@ -68,7 +68,7 @@ export function useMission(id: number) {
 // Mutation xong: queryClient.invalidateQueries({ queryKey: missionKeys.all })
 ```
 - Kiểu dữ liệu chỉ dùng `Schema<"Xxx">` sinh từ OpenAPI. Kiểu riêng của giao diện đặt cạnh component dùng nó.
-- `ListParams.page` bắt đầu từ 1. Đổi sang chỉ số trang của API (vd Spring bắt đầu từ 0) trong `api.ts`.
+- `ListParams.page` bắt đầu từ 1, giống API (`PageResponse.page` cũng từ 1). Gửi lên API bằng `toPageQuery(list.params)` → `{ page, size, sort }`.
 
 ### Màn danh sách
 ```tsx
@@ -85,7 +85,7 @@ const query = useMissions(list.params);
   activeFilters={list.activeFilterLabels(FILTER_LABELS)} onClearFilters={list.clearFilters}
   noResultMessage={requireMsg("MSG-A16-03").body} …
 />
-<Pagination page={list.params.page} pageSize={list.params.pageSize} total={query.data?.total ?? 0}
+<Pagination page={list.params.page} pageSize={list.params.pageSize} total={query.data?.totalItems ?? 0}
   onPageChange={list.setPage} onPageSizeChange={list.setPageSize} />
 ```
 - Bộ lọc, sắp xếp, phân trang làm ở API. Trạng thái nằm trên URL nên F5, chia sẻ link, bấm Back đều giữ nguyên.

@@ -59,6 +59,8 @@ Future<MissionDetail> missionDetail(Ref ref, int id) =>
     guardApi(() => ref.watch(missionsApiProvider).detail(id));
 ```
 
+- **API danh sách** phân trang `@Query('page') int page` (bắt đầu từ **1**, giống backend và web), `@Query('size')`; response có `items`, `page`, `size`, `totalItems`, `totalPages` (`PageResponse` ở backend).
+
 ### Lưu ý Riverpod 3
 - **Tắt tự gọi lại khi lỗi** (`retry: noProviderRetry` đã đặt ở `bootstrap`): lỗi mạng hiện banner MSG-47-01, người dùng bấm "Thử lại" (APP-47 BR-02).
 - **Không dùng offline persistence** của Riverpod: app không lưu dữ liệu nghiệp vụ trên máy (QĐ-15, APP-47 BR-13).

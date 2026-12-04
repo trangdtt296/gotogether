@@ -32,7 +32,7 @@ vn.gotogether
 | Service | Class cụ thể `@Service`; chỉ tạo interface khi có ≥ 2 cài đặt hoặc là biên tích hợp |
 | Entity | Kế thừa `BaseEntity`; `@Getter @Setter`; không `@Data`; quan hệ `@ManyToOne(fetch = LAZY)` |
 | DTO | `record`, có Bean Validation |
-| Danh sách | Luôn phân trang (`PageResponse`) |
+| Danh sách | Luôn phân trang: tham số `Pageable` (`?page=1&size=20&sort=createdAt,desc`), trả `PageResponse.of(page)`. **Trang bắt đầu từ 1** ở request và response (cả web, app); cỡ trang tối đa 100 (`spring.data.web.pageable`) |
 | Lỗi nghiệp vụ | `throw new BusinessException(MsgCode.MSG_17_03, HttpStatus.UNPROCESSABLE_ENTITY)` |
 | Lỗi kỹ thuật (không có MSG) | `throw new ApiException(ErrorCode.CONFLICT, "mô tả")`. Mọi phản hồi lỗi đều có `code` (MSG-xx-yy hoặc `ERR_…`); **không** dùng `ResponseStatusException` (ArchitectureTest chặn) |
 | Gọi dịch vụ ngoài | Email, push, S3… gửi **sau commit**: phát event, xử lý bằng `@Async @TransactionalEventListener`, bắt lỗi và ghi log. Chỉ gọi trong giao dịch khi cố ý cần rollback (vd gửi OTP lỗi thì không tính lượt) và ghi comment lý do |

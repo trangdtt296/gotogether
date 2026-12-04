@@ -389,7 +389,39 @@ components:
       type: http
       scheme: bearer
       bearerFormat: JWT
+  # Phân trang dùng chung cho mọi API danh sách: trang bắt đầu từ 1 ở request và response
+  # (docs/conventions/backend.md). Thao tác danh sách tham chiếu 3 tham số này và trả schema
+  # <Xxx>Page có cùng trường như PageResponse, với items là mảng phần tử của màn đó.
+  parameters:
+    PageParam:
+      name: page
+      in: query
+      required: false
+      description: Trang, bắt đầu từ 1
+      schema: { type: integer, minimum: 1, default: 1 }
+    SizeParam:
+      name: size
+      in: query
+      required: false
+      description: Số dòng mỗi trang, tối đa 100
+      schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+    SortParam:
+      name: sort
+      in: query
+      required: false
+      description: "Sắp xếp dạng field,asc hoặc field,desc; lặp lại để sắp theo nhiều cột"
+      schema: { type: string }
   schemas:
+    PageResponse:
+      type: object
+      description: Khuôn kết quả danh sách có phân trang (PageResponse ở backend)
+      required: [items, page, size, totalItems, totalPages]
+      properties:
+        items: { type: array, items: {} }
+        page: { type: integer, minimum: 1, description: Trang hiện tại, bắt đầu từ 1 }
+        size: { type: integer }
+        totalItems: { type: integer, format: int64 }
+        totalPages: { type: integer }
     RefreshTokenRequest:
       type: object
       required: [refreshToken]

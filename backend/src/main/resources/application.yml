@@ -13,6 +13,13 @@ spring:
       hibernate.jdbc.time_zone: UTC
   liquibase:
     change-log: classpath:db/changelog/master.yaml
+  # Phân trang: ?page=1&size=20&sort=createdAt,desc; trang bắt đầu từ 1 ở cả backend, web, app
+  # (docs/conventions/backend.md). PageResponse.page cũng bắt đầu từ 1.
+  data:
+    web:
+      pageable:
+        one-indexed-parameters: true
+        max-page-size: 100
   servlet:
     multipart:
       max-file-size: 10MB
