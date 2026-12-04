@@ -3,9 +3,9 @@ name: CI Mobile
 on:
   push:
     branches: [main, develop]
-    paths: ["mobile/**", ".github/workflows/ci-mobile.yml"]
+    paths: ["mobile/**", "contracts/**", ".github/workflows/ci-mobile.yml"]
   pull_request:
-    paths: ["mobile/**", ".github/workflows/ci-mobile.yml"]
+    paths: ["mobile/**", "contracts/**", ".github/workflows/ci-mobile.yml"]
 
 jobs:
   check:

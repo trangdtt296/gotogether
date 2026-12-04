@@ -9,7 +9,7 @@ import 'package:gotogether/core/storage/token_storage.dart';
 /// lỗi 401 (mã MSG-01-04) để màn hình đưa người dùng về APP-03.
 class AuthInterceptor extends QueuedInterceptor {
   AuthInterceptor(this._tokens, this._dio, {Dio? refreshDio})
-    : _refreshDio = refreshDio ?? Dio(BaseOptions(baseUrl: _dio.options.baseUrl));
+    : _refreshDio = refreshDio ?? Dio(refreshOptions(_dio.options));
 
   final TokenStorage _tokens;
 
@@ -18,6 +18,10 @@ class AuthInterceptor extends QueuedInterceptor {
 
   /// Dio riêng, không gắn interceptor này, để gọi `/auth/refresh`.
   final Dio _refreshDio;
+
+  /// Cấu hình của Dio làm mới: cùng địa chỉ, timeout, header với Dio chính. Bắt buộc có timeout:
+  /// interceptor này xếp hàng mọi lỗi 401, một lần làm mới treo sẽ làm treo mọi yêu cầu khác.
+  static BaseOptions refreshOptions(BaseOptions main) => main.copyWith();
 
   static const refreshPath = '/auth/refresh';
   static const _retriedKey = 'auth_retried';

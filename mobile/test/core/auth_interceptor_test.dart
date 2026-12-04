@@ -135,4 +135,16 @@ void main() {
     await expectLater(dio.post<dynamic>('/auth/login'), throwsA(isA<DioException>()));
     expect((refreshDio.httpClientAdapter as _FakeAdapter).requests, isEmpty);
   });
+
+  test('Dio làm mới mặc định có timeout và địa chỉ như Dio chính', () {
+    final main = BaseOptions(
+      baseUrl: 'http://test',
+      connectTimeout: const Duration(seconds: 10),
+      receiveTimeout: const Duration(seconds: 20),
+    );
+    final options = AuthInterceptor.refreshOptions(main);
+    expect(options.baseUrl, 'http://test');
+    expect(options.connectTimeout, const Duration(seconds: 10));
+    expect(options.receiveTimeout, const Duration(seconds: 20));
+  });
 }
