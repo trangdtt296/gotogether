@@ -2,6 +2,7 @@ package vn.gotogether.users.service;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -114,6 +115,51 @@ class UserAccountService implements UserAccountApi {
       c.setUserId(u.getId());
       c.setDocumentVersionId(docId);
       c.setSource(UserConsent.Source.SOCIAL_SIGNUP);
+      c.setConsentedAt(account.consentedAt());
+      c.setIpAddress(account.ipAddress());
+      c.setCreatedAt(account.consentedAt());
+      consents.save(c);
+    }
+    return toAccount(u);
+  }
+
+  @Override
+  public UsernameAvailability checkUsername(String username) {
+    // BR-02: tên dành riêng báo riêng (MSG-52-04), không kèm gợi ý
+    if (reservedUsernames.isReserved(username)) {
+      return UsernameAvailability.RESERVED;
+    }
+    return users.existsByUsername(username)
+        ? UsernameAvailability.TAKEN
+        : UsernameAvailability.AVAILABLE;
+  }
+
+  @Override
+  public List<String> suggestUsernames(String username, int count) {
+    return usernameGenerator.suggest(
+        username,
+        count,
+        name -> users.existsByUsername(name) || reservedUsernames.isReserved(name));
+  }
+
+  @Override
+  public LoginAccount createEmailAccount(NewEmailAccount account) {
+    AppUser u = new AppUser();
+    u.setUsername(account.username());
+    u.setEmail(account.email());
+    u.setEmailNormalized(account.emailNormalized());
+    u.setPasswordHash(account.passwordHash());
+    // BR-07: luôn "Đang hoạt động", không có trạng thái "Chưa kích hoạt"
+    u.setStatus(AccountStatus.ACTIVE);
+    // Ném lỗi ràng buộc duy nhất ngay tại đây nếu có người vừa lấy tên / email (V-03, V-07)
+    users.saveAndFlush(u);
+
+    // BR-10 của APP-03: lưu phiên bản từng văn bản, thời điểm đồng ý
+    for (Long docId : account.consentDocumentIds()) {
+      UserConsent c = new UserConsent();
+      c.setUserId(u.getId());
+      c.setDocumentVersionId(docId);
+      c.setSource(UserConsent.Source.REGISTER);
       c.setConsentedAt(account.consentedAt());
       c.setIpAddress(account.ipAddress());
       c.setCreatedAt(account.consentedAt());

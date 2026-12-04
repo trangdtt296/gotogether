@@ -9,7 +9,8 @@ import 'package:material_ui/material_ui.dart';
 /// cảnh báo + chữ lỗi (lấy từ mã MSG). Chỉ đọc: nền surface-sunken + icon khóa.
 /// Mật khẩu: nút icon con mắt 44×44 bên phải (trình đọc màn hình: "Hiện mật khẩu" / "Ẩn mật
 /// khẩu"), tắt tự sửa chính tả và gợi ý. [clearable]: nút xóa nhanh khi ô có nội dung (cần
-/// [controller]).
+/// [controller]). [showSuccess]: viền success + dấu tích khi nội dung đã được xác nhận hợp lệ (vd
+/// tên đăng nhập còn trống, APP-52); [isChecking]: vòng quay nhỏ trong lúc đang kiểm tra.
 class GtTextField extends StatefulWidget {
   const GtTextField({
     super.key,
@@ -31,6 +32,8 @@ class GtTextField extends StatefulWidget {
     this.onSubmitted,
     this.clearable = false,
     this.autocorrect = true,
+    this.showSuccess = false,
+    this.isChecking = false,
   });
 
   final String label;
@@ -59,6 +62,12 @@ class GtTextField extends StatefulWidget {
 
   /// Tự sửa chính tả và gợi ý từ (luôn tắt với ô mật khẩu).
   final bool autocorrect;
+
+  /// Nội dung đã hợp lệ: viền success + dấu tích (bị bỏ qua khi có lỗi).
+  final bool showSuccess;
+
+  /// Đang kiểm tra nội dung (vd hỏi máy chủ): vòng quay nhỏ ở cuối ô.
+  final bool isChecking;
 
   @override
   State<GtTextField> createState() => _GtTextFieldState();
@@ -108,6 +117,8 @@ class _GtTextFieldState extends State<GtTextField> {
     final hasError = widget.errorText != null && widget.errorText!.isNotEmpty;
     final idle = widget.readOnly ? _border(c.borderHairline, 1) : _border(c.borderStrong, 1);
     final error = _border(c.dangerText, 2);
+    final success = widget.showSuccess && !hasError;
+    final ok = _border(c.success, 2);
 
     Widget? suffix;
     if (widget.isPassword) {
@@ -139,6 +150,31 @@ class _GtTextFieldState extends State<GtTextField> {
         tooltip: 'Xóa nội dung',
         constraints: const BoxConstraints(minWidth: GtSize.touchMin, minHeight: GtSize.touchMin),
         icon: GtIcon(GtIconName.close, size: GtSize.iconSm, color: c.textSecondary),
+      );
+    } else if (widget.isChecking && !hasError) {
+      suffix = Padding(
+        padding: const EdgeInsets.only(right: GtSpace.s4),
+        child: Semantics(
+          label: 'Đang kiểm tra',
+          child: SizedBox.square(
+            dimension: GtSize.iconSm,
+            child: CircularProgressIndicator(strokeWidth: 2.5, color: c.textSecondary),
+          ),
+        ),
+      );
+    } else if (success) {
+      suffix = Padding(
+        padding: const EdgeInsets.only(right: GtSpace.s4),
+        child: Semantics(
+          label: 'Hợp lệ',
+          child: Container(
+            width: GtSize.iconSm,
+            height: GtSize.iconSm,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(color: c.success, shape: BoxShape.circle),
+            child: GtIcon(GtIconName.check, size: 14, color: c.textOnAccent),
+          ),
+        ),
       );
     } else if (widget.readOnly) {
       suffix = Padding(
@@ -190,7 +226,7 @@ class _GtTextFieldState extends State<GtTextField> {
               ),
               suffixIcon: suffix,
               suffixIconConstraints: const BoxConstraints(minWidth: GtSize.touchMin),
-              enabledBorder: hasError ? error : idle,
+              enabledBorder: hasError ? error : (success ? ok : idle),
               disabledBorder: idle,
               focusedBorder: hasError
                   ? error

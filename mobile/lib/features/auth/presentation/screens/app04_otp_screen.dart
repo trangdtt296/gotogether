@@ -14,6 +14,7 @@ import 'package:gotogether/core/messages/msg_catalog.g.dart';
 import 'package:gotogether/design_system/design_system.dart';
 import 'package:gotogether/features/auth/domain/otp_models.dart';
 import 'package:gotogether/features/auth/presentation/controllers/app04_otp_controller.dart';
+import 'package:gotogether/features/auth/presentation/screens/app52_register_credentials_screen.dart';
 import 'package:gotogether/features/auth/presentation/widgets/auth_back_button.dart';
 import 'package:gotogether/features/auth/presentation/widgets/login_dialogs.dart';
 import 'package:gotogether/features/auth/presentation/widgets/otp_dialogs.dart';
@@ -94,10 +95,15 @@ class _App04OtpScreenState extends ConsumerState<App04OtpScreen> {
       case OtpVerified(:final session):
         // BR-06: luồng 1 → APP-52, luồng 2 → APP-50. Thay APP-04 trong ngăn xếp: thoát APP-52 /
         // APP-50 thì về APP-49 / APP-48 để xác thực lại (BR-07, BR-12)
-        final route = session.flow == OtpFlow.register
-            ? Routes.app52RegisterCredentials
-            : Routes.app50ResetPassword;
-        context.pushReplacement(route, extra: session);
+        if (session.flow == OtpFlow.register) {
+          // APP-52 hiển thị email đã xác thực (BR-03)
+          context.pushReplacement(
+            Routes.app52RegisterCredentials,
+            extra: App52Args(email: ref.read(_provider).email, session: session),
+          );
+        } else {
+          context.pushReplacement(Routes.app50ResetPassword, extra: session);
+        }
       case OtpResent(:final email):
         // A1 bước 2: xóa các ô, toast MSG-04-04
         _code.clear();

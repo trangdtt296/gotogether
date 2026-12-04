@@ -34,8 +34,45 @@ public interface UserAccountApi {
   /** Tạo tài khoản mới qua Google / Apple kèm đồng ý điều khoản (A1, A9, A10, BR-07, BR-10). */
   LoginAccount createSocialAccount(NewSocialAccount account);
 
+  /**
+   * Tên đăng nhập (đã đúng định dạng BR-02, chữ thường) còn trống không (V-03 của APP-52): đã có
+   * người dùng, nằm trong danh sách dành riêng (ADM-22) hoặc còn trống.
+   */
+  UsernameAvailability checkUsername(String username);
+
+  /** Gợi ý tối đa {@code count} tên còn trống, dựa trên tên người dùng vừa nhập (A1 của APP-52). */
+  List<String> suggestUsernames(String username, int count);
+
+  /**
+   * Tạo tài khoản qua email ở APP-52: trạng thái "Đang hoạt động", kênh đăng ký "email" kèm đồng ý
+   * điều khoản đã tích ở APP-49 (BR-07, QĐ-42).
+   */
+  LoginAccount createEmailAccount(NewEmailAccount account);
+
   /** Khôi phục tài khoản đang chờ xóa: hủy yêu cầu xóa (A8 của APP-03). */
   void cancelDeletion(long userId, Instant now);
+
+  /** Kết quả kiểm tra tên đăng nhập (V-03 của APP-52). */
+  enum UsernameAvailability {
+    AVAILABLE,
+    TAKEN,
+    RESERVED
+  }
+
+  /**
+   * Tài khoản mới tạo qua email (APP-52).
+   *
+   * @param passwordHash mật khẩu đã băm ở module auth (BR-08)
+   * @param consentDocumentIds phiên bản văn bản đã tích ở APP-49 (BR-10 của APP-03)
+   */
+  record NewEmailAccount(
+      String username,
+      String email,
+      String emailNormalized,
+      String passwordHash,
+      List<Long> consentDocumentIds,
+      Instant consentedAt,
+      String ipAddress) {}
 
   /** Thông tin tài khoản dùng khi đăng nhập. Không có dữ liệu hồ sơ. */
   record LoginAccount(

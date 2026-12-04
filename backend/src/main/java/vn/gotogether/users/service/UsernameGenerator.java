@@ -1,7 +1,10 @@
 package vn.gotogether.users.service;
 
 import java.security.SecureRandom;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.function.Predicate;
 import java.util.random.RandomGenerator;
 
@@ -20,6 +23,7 @@ final class UsernameGenerator {
 
   static final String APPLE_RELAY_DOMAIN = "privaterelay.appleid.com";
   private static final int BASE_MAX = 16;
+  private static final int SUGGEST_BASE_MAX = 15;
   private static final int MIN_LENGTH = 4;
   private static final int MAX_ATTEMPTS = 20;
 
@@ -50,6 +54,24 @@ final class UsernameGenerator {
       }
     }
     throw new IllegalStateException("Không tạo được tên đăng nhập");
+  }
+
+  /**
+   * Gợi ý tên còn trống khi tên người dùng nhập bị trùng (A1 của APP-52): giữ phần đầu tên, thêm
+   * "_" và 2–4 số ngẫu nhiên (vd minhanh → minhanh_2005).
+   */
+  List<String> suggest(String username, int count, Predicate<String> isTaken) {
+    String base =
+        username.length() > SUGGEST_BASE_MAX ? username.substring(0, SUGGEST_BASE_MAX) : username;
+    Set<String> result = new LinkedHashSet<>();
+    for (int i = 0; i < MAX_ATTEMPTS * count && result.size() < count; i++) {
+      // Phần gốc tối đa 15 ký tự + "_" + 4 số = tối đa 20 ký tự (BR-02 của APP-52)
+      String candidate = base + "_" + digits(2 + random.nextInt(3));
+      if (candidate.length() >= MIN_LENGTH && !isTaken.test(candidate)) {
+        result.add(candidate);
+      }
+    }
+    return List.copyOf(result);
   }
 
   /** Phần trước @ đã làm sạch; null nếu là email ẩn Apple hoặc quá ngắn. */
