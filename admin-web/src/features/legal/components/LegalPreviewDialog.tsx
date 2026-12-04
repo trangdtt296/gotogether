@@ -26,7 +26,8 @@ const SHEET_PRIMARY = SHEET.buttons.split(" (")[0];
 const SHEET_LOGOUT = /\+\s*([^)]+?)\s+khi/.exec(SHEET.buttons)?.[1] ?? "";
 
 /**
- * AC-02 Xem trước: trang điều khoản trong app (liên kết ở APP-49, APP-42) và, nếu bắt đồng ý lại,
+ * AC-02 Xem trước: trang điều khoản công khai `/terms`, `/sensitive-data-policy` (app mở bằng trình
+ * duyệt trong app từ APP-49, APP-03, APP-42) và, nếu bắt đồng ý lại,
  * bảng đồng ý A10 của APP-03 (MSG-03-13) với tóm tắt thay đổi. Chỉ để xem, không bấm được.
  */
 export function LegalPreviewDialog({
@@ -48,7 +49,7 @@ export function LegalPreviewDialog({
     >
       <div className={styles.preview}>
         <div className={styles.device}>
-          <span className={styles.deviceLabel}>Trang điều khoản trong app</span>
+          <span className={styles.deviceLabel}>Trang điều khoản (app mở trang web này)</span>
           <div className={styles.screen}>
             <div className={styles.appbar}>{preview.documentLabel}</div>
             <div className={styles.screenBody}>

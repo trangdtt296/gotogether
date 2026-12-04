@@ -13,6 +13,7 @@ class AppEnv {
   const AppEnv({
     required this.flavor,
     required this.apiBaseUrl,
+    required this.webBaseUrl,
     required this.googleServerClientId,
     required this.appleSignInEnabled,
     this.firebase,
@@ -37,11 +38,16 @@ class AppEnv {
     if (appFlavor != envName) {
       throw StateError('File env ($envName) không khớp --flavor $appFlavor.');
     }
+    const webBaseUrl = String.fromEnvironment('WEB_BASE_URL');
+    if (webBaseUrl.isEmpty) {
+      throw StateError('Thiếu WEB_BASE_URL trong env/$envName.json (trang Điều khoản, ADM-26).');
+    }
     const googleServerClientId = String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID');
     const appleSignInEnabled = bool.fromEnvironment('APPLE_SIGN_IN_ENABLED');
     return AppEnv(
       flavor: flavor,
       apiBaseUrl: apiBaseUrl,
+      webBaseUrl: webBaseUrl,
       googleServerClientId: googleServerClientId,
       appleSignInEnabled: appleSignInEnabled,
       firebase: FirebaseEnv.fromDefines(),
@@ -50,6 +56,9 @@ class AppEnv {
 
   final AppFlavor flavor;
   final String apiBaseUrl;
+
+  /// Địa chỉ web công khai (trang Điều khoản / Chính sách của ADM-26), vd `https://gotogether.vn`.
+  final String webBaseUrl;
 
   /// Web client ID (OAuth) của GoTogether, để Google cấp ID token cho backend xác minh (APP-03
   /// A1). Trống = chưa cấu hình đăng nhập Google thật.

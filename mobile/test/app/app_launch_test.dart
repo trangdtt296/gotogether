@@ -138,6 +138,7 @@ void main() {
           const AppEnv(
             flavor: AppFlavor.prod,
             apiBaseUrl: 'http://test',
+            webBaseUrl: 'http://web.test',
             googleServerClientId: '',
             appleSignInEnabled: false,
           ),
