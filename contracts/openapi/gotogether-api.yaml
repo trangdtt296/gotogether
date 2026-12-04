@@ -222,6 +222,64 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+  /auth/register/complete:
+    post:
+      tags: [App – Đăng ký]
+      operationId: completeRegister
+      summary: "Đăng ký bước 2: hoàn tất, tạo tài khoản và đăng nhập (APP-52 AC-05)"
+      description: |
+        Kiểm tra phiên đăng ký còn hiệu lực, chưa dùng (V-06), email chưa thuộc tài khoản nào (V-07), tên đăng
+        nhập (V-02, V-03), mật khẩu (V-04, QĐ-70). Hợp lệ thì tạo tài khoản "Đang hoạt động" (BR-07), băm mật khẩu
+        (BR-08), lưu đồng ý điều khoản đã tích ở APP-49, hủy phiên đăng ký và trả phiên đăng nhập. Tài khoản mới
+        chưa có hồ sơ (`profileCompleted = false`): app chuyển APP-05.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CompleteRegisterRequest"
+      responses:
+        "200":
+          description: Đã tạo tài khoản; `result = SUCCESS`, `newAccount = true`
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+        "400":
+          description: Ô trống (MSG-52-01), tên sai định dạng (MSG-52-02), mật khẩu chưa đạt (MSG-52-05)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "409":
+          description: Tên đã có người dùng (MSG-52-03, params `gợi ý 1`, `gợi ý 2`), dành riêng (MSG-52-04) hoặc email vừa được dùng cho tài khoản khác (MSG-49-06)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "410":
+          description: Phiên đăng ký hết hạn hoặc đã dùng (MSG-52-09)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /auth/register/cancel:
+    post:
+      tags: [App – Đăng ký]
+      operationId: cancelRegister
+      summary: "Đăng ký bước 2: thoát, hủy phiên đăng ký (APP-52 A2)"
+      description: |
+        Người dùng chọn "Thoát" ở MSG-52-10: hủy phiên đăng ký, không có tài khoản nào được tạo. Phiên không có,
+        hết hạn hoặc đã dùng thì bỏ qua, vẫn trả 204.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CancelRegisterRequest"
+      responses:
+        "204":
+          description: Đã hủy (hoặc phiên không còn)
   /auth/otp/verify:
     post:
       tags: [App – Mã OTP]
@@ -414,6 +472,19 @@ components:
         codeSentAt: { type: string, format: date-time, description: "Mã được gửi lúc này (giờ máy chủ), để app tính thời hạn và đếm ngược không lệch đồng hồ máy" }
         codeExpiresAt: { type: string, format: date-time, description: "Mã hết hạn (BR-01 của APP-04)" }
         resendAvailableAt: { type: string, format: date-time, description: "Được gửi lại mã từ lúc này (BR-02 của APP-04)" }
+    CompleteRegisterRequest:
+      type: object
+      required: [verificationToken, device]
+      properties:
+        verificationToken: { type: string, maxLength: 200, description: "Mã phiên đăng ký nhận ở APP-04 (BR-12), dùng 1 lần" }
+        username: { type: string, maxLength: 40, description: "Tên đăng nhập (BR-02)" }
+        password: { type: string, maxLength: 100, description: "Mật khẩu gốc, chỉ gửi qua HTTPS, máy chủ băm ngay (BR-04, BR-08)" }
+        device: { $ref: "#/components/schemas/LoginDevice" }
+    CancelRegisterRequest:
+      type: object
+      required: [verificationToken]
+      properties:
+        verificationToken: { type: string, maxLength: 200, description: "Mã phiên đăng ký nhận ở APP-04" }
     OtpFlow:
       type: string
       enum: [REGISTER, RESET_PASSWORD]

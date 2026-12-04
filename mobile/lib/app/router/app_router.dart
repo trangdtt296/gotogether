@@ -77,7 +77,7 @@ GoRouter appRouter(Ref ref) {
           GoRoute(
             path: Routes.app52RegisterCredentials,
             builder: (context, state) =>
-                App52RegisterCredentialsScreen(session: state.extra! as VerifyOtpResponse),
+                App52RegisterCredentialsScreen(args: state.extra! as App52Args),
           ),
           GoRoute(
             path: Routes.app50ResetPassword,
