@@ -125,6 +125,10 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | MSG-A26-01 | Xác nhận | Popup | Đăng phiên bản {x}? | Có hiệu lực lúc {thời điểm}. {Nếu bắt đồng ý lại: Khoảng {n} người dùng sẽ được hỏi đồng ý lại khi mở app.} | Hủy, Đăng |
 | MSG-A26-02 | Lỗi | Dòng lỗi |  | Bạn nhập nội dung và tóm tắt thay đổi (10–300 ký tự). |  |
 | MSG-A26-03 | Lỗi | Dòng lỗi |  | Thời điểm hiệu lực phải ở tương lai. |  |
+| MSG-A26-04 | Lỗi | Dòng lỗi |  | Thời điểm hiệu lực phải sau thời điểm hiệu lực của phiên bản {x} ({thời điểm}). |  |
+| MSG-A26-05 | Thành công | Toast |  | Đã đăng phiên bản {x}, có hiệu lực lúc {thời điểm}. |  |
+
+> MSG-A26-04, MSG-A26-05 thêm khi code KAN-34 (xem `docs/ba-notes.md`), chờ BA đưa vào SRS gốc.
 
 ## 10. Tiêu chí nghiệm thu (Given / When / Then)
 
@@ -153,3 +157,11 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 - ADM-24 – Yêu cầu xóa tài khoản và dữ liệu (file `ADM-24.md`)
 - APP-42 – Cài đặt (file `APP-42.md`)
 - APP-01 – Màn hình chờ (file `APP-01.md`)
+
+## Ghi chú triển khai (KAN-34, chờ BA xác nhận)
+
+- Số phiên bản do máy chủ cấp: bắt đồng ý lại thì tăng số chính (vd 2.1 → 3.0), không thì tăng số phụ (2.1 → 2.2). Phiên bản đầu tiên là 1.0.
+- Trạng thái: Đã lên lịch / Đang hiệu lực / Hết hiệu lực (không có Nháp).
+- Thời điểm hiệu lực phải ở tương lai (MSG-A26-03) và sau thời điểm hiệu lực của phiên bản mới nhất (MSG-A26-04).
+- Nội dung là văn bản thường; tóm tắt bắt buộc 10–300 ký tự khi bắt đồng ý lại, còn lại tùy chọn (≤ 300).
+- Giao diện so với wireframe: bảng có thêm cột "Đã đồng ý"; cột phải hiện chi tiết phiên bản đang chọn (bấm một dòng để xem), bấm "Tạo phiên bản mới" thì đổi thành biểu mẫu; biểu mẫu hiện trước số phiên bản sẽ đăng và bộ đếm ký tự của tóm tắt; "Xem trước" mở hộp thoại gồm trang điều khoản trong app và bảng đồng ý MSG-03-13.

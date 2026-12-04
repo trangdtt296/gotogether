@@ -33,7 +33,8 @@ class LegalDocumentService implements LegalDocumentApi, ReservedUsernameApi {
         .map(
             type ->
                 versions
-                    .findFirstByDocTypeAndEffectiveAtLessThanEqualOrderByVersionNoDesc(type, now)
+                    .findFirstByDocTypeAndEffectiveAtLessThanEqualOrderByVersionNoDescVersionMinorDesc(
+                        type, now)
                     .map(LegalDocumentService::toRef)
                     .orElseThrow(
                         () -> new IllegalStateException("Chưa đăng phiên bản văn bản " + type)))
@@ -44,13 +45,15 @@ class LegalDocumentService implements LegalDocumentApi, ReservedUsernameApi {
   @Transactional(readOnly = true)
   public Optional<LegalDocumentContent> currentContent(LegalDocumentType type) {
     return versions
-        .findFirstByDocTypeAndEffectiveAtLessThanEqualOrderByVersionNoDesc(type, Instant.now(clock))
+        .findFirstByDocTypeAndEffectiveAtLessThanEqualOrderByVersionNoDescVersionMinorDesc(
+            type, Instant.now(clock))
         .map(
             v ->
                 new LegalDocumentContent(
                     v.getId(),
                     v.getDocType(),
                     v.getVersionNo(),
+                    v.label(),
                     v.getEffectiveAt(),
                     v.getContent()));
   }

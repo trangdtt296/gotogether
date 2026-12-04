@@ -400,4 +400,6 @@ export const MSG_CATALOG: Record<string, MsgInfo> = {
   "MSG-A26-01": {"code":"MSG-A26-01","screen":"ADM-26","type":"Xác nhận","display":"Popup","title":"Đăng phiên bản {x}?","body":"Có hiệu lực lúc {thời điểm}. {Nếu bắt đồng ý lại: Khoảng {n} người dùng sẽ được hỏi đồng ý lại khi mở app.}","buttons":"Hủy, Đăng"},
   "MSG-A26-02": {"code":"MSG-A26-02","screen":"ADM-26","type":"Lỗi","display":"Dòng lỗi","title":"","body":"Bạn nhập nội dung và tóm tắt thay đổi (10–300 ký tự).","buttons":""},
   "MSG-A26-03": {"code":"MSG-A26-03","screen":"ADM-26","type":"Lỗi","display":"Dòng lỗi","title":"","body":"Thời điểm hiệu lực phải ở tương lai.","buttons":""},
+  "MSG-A26-04": {"code":"MSG-A26-04","screen":"ADM-26","type":"Lỗi","display":"Dòng lỗi","title":"","body":"Thời điểm hiệu lực phải sau thời điểm hiệu lực của phiên bản {x} ({thời điểm}).","buttons":""},
+  "MSG-A26-05": {"code":"MSG-A26-05","screen":"ADM-26","type":"Thành công","display":"Toast","title":"","body":"Đã đăng phiên bản {x}, có hiệu lực lúc {thời điểm}.","buttons":""},
 };

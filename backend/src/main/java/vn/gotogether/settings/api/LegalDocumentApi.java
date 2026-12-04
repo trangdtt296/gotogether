@@ -20,9 +20,18 @@ public interface LegalDocumentApi {
    */
   Optional<LegalDocumentContent> currentContent(LegalDocumentType type);
 
-  /** Nội dung một phiên bản văn bản. */
+  /**
+   * Nội dung một phiên bản văn bản.
+   *
+   * @param versionLabel số phiên bản hiển thị, vd {@code 3.1} (ADM-26 A1)
+   */
   record LegalDocumentContent(
-      long id, LegalDocumentType type, int versionNo, Instant effectiveAt, String content) {}
+      long id,
+      LegalDocumentType type,
+      int versionNo,
+      String versionLabel,
+      Instant effectiveAt,
+      String content) {}
 
   /** Một phiên bản văn bản. */
   record LegalDocumentRef(

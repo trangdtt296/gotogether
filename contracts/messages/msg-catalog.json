@@ -3901,6 +3901,26 @@
       "body": "Thời điểm hiệu lực phải ở tương lai.",
       "buttons": "",
       "deferred": false
+    },
+    {
+      "code": "MSG-A26-04",
+      "screen": "ADM-26",
+      "type": "Lỗi",
+      "display": "Dòng lỗi",
+      "title": "",
+      "body": "Thời điểm hiệu lực phải sau thời điểm hiệu lực của phiên bản {x} ({thời điểm}).",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A26-05",
+      "screen": "ADM-26",
+      "type": "Thành công",
+      "display": "Toast",
+      "title": "",
+      "body": "Đã đăng phiên bản {x}, có hiệu lực lúc {thời điểm}.",
+      "buttons": "",
+      "deferred": false
     }
   ]
 }

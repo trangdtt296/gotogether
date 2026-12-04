@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import vn.gotogether.users.api.AccountStatus;
 import vn.gotogether.users.domain.AppUser;
 
 public interface AppUserRepository extends JpaRepository<AppUser, Long> {
@@ -23,4 +24,7 @@ public interface AppUserRepository extends JpaRepository<AppUser, Long> {
   Optional<AppUser> findActiveByEmailNormalized(@Param("email") String emailNormalized);
 
   boolean existsByUsername(String username);
+
+  /** Số tài khoản theo trạng thái (ADM-26 MSG-A26-01: số người sẽ được hỏi đồng ý lại). */
+  long countByStatus(AccountStatus status);
 }
