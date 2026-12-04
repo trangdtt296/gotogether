@@ -74,7 +74,7 @@
   bottom: 6px;
   width: 4px;
   border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
-  background: var(--action);
+  background: var(--brand-cream);
 }
 .mark {
   flex: none;
