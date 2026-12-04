@@ -31,15 +31,20 @@ public class JwtService {
     return issue(claims(String.valueOf(userId), AccountType.APP, sessionId));
   }
 
-  /** Access token của admin, gắn với phiên {@code admin_session.id} (ADM-01). */
-  public AccessToken issueAdminToken(long adminId, long sessionId, AdminRole role, Long sponsorId) {
+  /**
+   * Access token của admin, gắn với phiên {@code admin_session.id} (ADM-01). Web admin không có
+   * refresh token: token sống tới hết hạn tuyệt đối của phiên ({@code expiresAt}, 8 giờ); 30 phút
+   * không thao tác do {@code SessionStatusChecker} kiểm tra ở mỗi request (BR-05).
+   */
+  public AccessToken issueAdminToken(
+      long adminId, long sessionId, AdminRole role, Long sponsorId, Instant expiresAt) {
     JwtClaimsSet.Builder claims =
         claims(String.valueOf(adminId), AccountType.ADMIN, sessionId)
             .claim(CurrentPrincipal.CLAIM_ROLE, role.name());
     if (sponsorId != null) {
       claims.claim(CurrentPrincipal.CLAIM_SPONSOR, sponsorId);
     }
-    return issue(claims);
+    return issue(claims, expiresAt);
   }
 
   private JwtClaimsSet.Builder claims(String subject, AccountType type, long sessionId) {
@@ -51,8 +56,11 @@ public class JwtService {
   }
 
   private AccessToken issue(JwtClaimsSet.Builder builder) {
+    return issue(builder, Instant.now(clock).plus(props.jwt().accessTtl()));
+  }
+
+  private AccessToken issue(JwtClaimsSet.Builder builder, Instant expiresAt) {
     Instant now = Instant.now(clock);
-    Instant expiresAt = now.plus(props.jwt().accessTtl());
     JwtClaimsSet claims = builder.issuedAt(now).expiresAt(expiresAt).build();
     JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
     String value = jwtEncoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();

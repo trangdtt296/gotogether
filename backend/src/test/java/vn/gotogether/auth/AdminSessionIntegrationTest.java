@@ -109,7 +109,10 @@ class AdminSessionIntegrationTest {
   void BR05_tokenAdminCuaPhienHetHanBiTuChoi401() throws Exception {
     Instant now = Instant.now();
     long id = session(now.minusSeconds(31 * 60), now.plusSeconds(3600), null);
-    String token = jwtService.issueAdminToken(adminId, id, AdminRole.ADMIN, null).value();
+    String token =
+        jwtService
+            .issueAdminToken(adminId, id, AdminRole.ADMIN, null, Instant.now().plusSeconds(3600))
+            .value();
     MockMvc mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
     mvc.perform(post("/app/auth/logout").header("Authorization", "Bearer " + token))
         .andExpect(status().isUnauthorized());

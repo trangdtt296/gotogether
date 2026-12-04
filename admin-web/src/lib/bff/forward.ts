@@ -9,7 +9,7 @@ import { serverEnv } from "@/lib/server-env";
  *
  * - Chỉ chuyển tiếp `/admin/...` và `/public/...` (API của web admin), đường dẫn khác trả 404.
  * - Chống CSRF: method thay đổi dữ liệu phải đến từ chính trang web (header `Origin` cùng host, hoặc
- *   `Sec-Fetch-Site: same-origin`). Cookie còn đặt `SameSite=Lax` khi đăng nhập (KAN-32).
+ *   `Sec-Fetch-Site: same-origin`). Cookie phiên còn đặt `SameSite=Strict` (ADM-01 mục 12).
  * - Backend trả 401 (phiên hết hạn ADM-01 BR-05, bị hủy) thì xóa cookie.
  */
 const ALLOWED_ROOTS = new Set(["admin", "public"]);

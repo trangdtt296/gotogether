@@ -1,11 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { ADMIN_TOKEN_COOKIE, isAuthBypassed } from "@/lib/auth/session-config";
+import { ADMIN_TOKEN_COOKIE, isAuthBypassed, PATHNAME_HEADER } from "@/lib/auth/session-config";
 
 /**
- * Không cần cookie phiên: ADM-01 Đăng nhập, ADM-24 Xóa tài khoản (công khai), và BFF `/api` (backend
- * tự kiểm tra token, trả 401 dạng JSON thay vì chuyển trang).
+ * Không cần cookie phiên: ADM-01 Đăng nhập, Quên / đặt lại mật khẩu (A1, A2), ADM-24 Xóa tài khoản
+ * (công khai), và BFF `/api` (backend tự kiểm tra token, trả 401 dạng JSON thay vì chuyển trang).
  */
-const PUBLIC_PATHS = ["/login", "/delete-account", "/api"];
+const PUBLIC_PATHS = ["/login", "/forgot-password", "/reset-password", "/delete-account", "/api"];
 
 /** File tĩnh trong `public/` (chỉ các đuôi file thật, không bỏ qua mọi đường dẫn có dấu chấm). */
 const STATIC_FILE = /\.(?:ico|png|jpe?g|gif|svg|webp|avif|txt|xml|webmanifest|woff2?)$/i;
@@ -19,12 +19,17 @@ export function isPublicPath(pathname: string): boolean {
 /**
  * Next.js 16 Proxy (trước đây là middleware): chặn trang quản trị khi chưa đăng nhập.
  * Chỉ kiểm tra có cookie phiên; token thật được backend kiểm tra ở mỗi lời gọi, quyền theo màn
- * hình kiểm tra ở `(admin)/layout.tsx` + `requireScreen()`.
+ * hình kiểm tra ở `(admin)/layout.tsx` + `requireScreen()`. Gắn đường dẫn đang mở vào header để
+ * khi phiên hết hạn ở server vẫn quay lại được đúng trang sau khi đăng nhập (ADM-01 BR-05).
  */
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
   if (isPublicPath(pathname) || isAuthBypassed()) return NextResponse.next();
-  if (req.cookies.get(ADMIN_TOKEN_COOKIE)) return NextResponse.next();
+  if (req.cookies.get(ADMIN_TOKEN_COOKIE)) {
+    const headers = new Headers(req.headers);
+    headers.set(PATHNAME_HEADER, pathname + req.nextUrl.search);
+    return NextResponse.next({ request: { headers } });
+  }
   const url = req.nextUrl.clone();
   url.pathname = "/login";
   url.search = "";

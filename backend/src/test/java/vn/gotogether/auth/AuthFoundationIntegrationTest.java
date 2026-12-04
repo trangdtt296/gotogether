@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.time.Instant;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -135,7 +136,11 @@ class AuthFoundationIntegrationTest {
             """,
             Long.class,
             adminId);
-    String admin = jwtService.issueAdminToken(adminId, sessionId, AdminRole.ADMIN, null).value();
+    String admin =
+        jwtService
+            .issueAdminToken(
+                adminId, sessionId, AdminRole.ADMIN, null, Instant.now().plusSeconds(3600))
+            .value();
     mvc.perform(post("/app/auth/logout").header("Authorization", "Bearer " + admin))
         .andExpect(status().isForbidden())
         .andExpect(jsonPath("$.code").value("ERR_FORBIDDEN"));

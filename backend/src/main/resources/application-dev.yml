@@ -17,6 +17,9 @@ app:
   env: dev
   jwt:
     secret: ${JWT_SECRET:dev-only-secret-change-me-at-least-32-bytes}
+  admin-auth:
+    # Khóa chỉ dùng ở máy dev (ADM-01 BR-04); prod đặt ADMIN_TOTP_KEY
+    totp-encryption-key: ${ADMIN_TOTP_KEY:ZGV2LW9ubHktYWRtaW4tdG90cC1rZXktMzItYnl0ZXM=}
   mail:
     mode: ${MAIL_MODE:log} # email OTP chỉ ghi ra log; đặt MAIL_MODE=smtp + SMTP_* để thử gửi thật
   auth:

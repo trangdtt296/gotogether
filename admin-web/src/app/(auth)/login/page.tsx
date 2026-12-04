@@ -1,23 +1,21 @@
 // ADM-01 Đăng nhập Web admin – docs/srs/ADM-01.md
-// Khung source base: giao diện + trạng thái backend. Đăng nhập thật làm ở task ADM-01 (KAN-32).
-import { Button, Input, Logo } from "@/components/ui";
-import { isDev } from "@/lib/env";
+import { redirect } from "next/navigation";
 import { BackendStatus } from "@/features/system-status/components/BackendStatus";
-import styles from "./login.module.css";
+import { LoginForm } from "@/features/auth/components/LoginForm";
+import { getAdminSession } from "@/lib/auth/session";
+import { safeNextPath } from "@/lib/auth/session-config";
+import { isDev } from "@/lib/env";
+import { DEFAULT_SCREEN_HREF } from "@/lib/navigation";
 
-export default function LoginPage() {
-  return (
-    <div className={styles.page}>
-      <div className={styles.card}>
-        <Logo size={40} suffix="Admin" />
-        <p className={styles.muted}>Đăng nhập bằng tài khoản quản trị được cấp.</p>
-        <Input label="Email" name="email" type="email" autoComplete="username" />
-        <Input label="Mật khẩu" name="password" type="password" autoComplete="current-password" />
-        <Button block disabled>
-          Đăng nhập
-        </Button>
-        {isDev && <BackendStatus />}
-      </div>
-    </div>
-  );
+export const metadata = { title: "Đăng nhập – GoTogether Admin" };
+
+type Props = { searchParams: Promise<{ next?: string | string[] }> };
+
+export default async function LoginPage({ searchParams }: Props) {
+  const raw = (await searchParams).next;
+  const next = safeNextPath(Array.isArray(raw) ? raw[0] : raw) ?? undefined;
+  // Đã có phiên còn hiệu lực thì vào thẳng trang đang mở / màn mặc định (BR-06)
+  const session = await getAdminSession();
+  if (session) redirect(next ?? DEFAULT_SCREEN_HREF[session.role]);
+  return <LoginForm next={next}>{isDev && <BackendStatus />}</LoginForm>;
 }

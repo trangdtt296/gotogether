@@ -82,6 +82,12 @@ app:
   admin-session:
     absolute-timeout: PT8H
     idle-timeout: PT30M
+  # ADM-01: link đặt lại mật khẩu trong email trỏ về Web admin; khóa AES-256 (base64 32 byte) mã hóa
+  # khóa xác thực 2 bước trong DB. Sinh khóa: openssl rand -base64 32
+  admin-auth:
+    web-base-url: ${ADMIN_WEB_BASE_URL:http://localhost:3000}
+    totp-encryption-key: ${ADMIN_TOTP_KEY:}
+    totp-issuer: GoTogether Admin
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000}
   auth:

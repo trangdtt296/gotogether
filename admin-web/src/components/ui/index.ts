@@ -11,6 +11,7 @@ export { Field } from "./Field/Field";
 export { Icon, type IconName } from "./Icon/Icon";
 export { Input, Select, Textarea, type SelectOption } from "./Input/Input";
 export { Logo } from "./Logo/Logo";
+export { OtpInput, type OtpInputProps } from "./OtpInput/OtpInput";
 export { Checkbox, RadioGroup, Switch } from "./SelectionControls/SelectionControls";
 export { Skeleton } from "./Skeleton/Skeleton";
 export { Spinner } from "./Spinner/Spinner";

@@ -1,6 +1,7 @@
 "use client";
 
 import { Badge } from "@/components/ui";
+import { AccountMenu } from "@/features/auth/components/AccountMenu";
 import { ROLE_LABEL } from "@/lib/auth/permissions";
 import { useSession } from "@/lib/auth/session-context";
 import { isDev } from "@/lib/env";
@@ -17,7 +18,10 @@ export function initialsOf(name: string): string {
   return letters.toUpperCase();
 }
 
-/** Thanh trên (cao 56): nhãn môi trường, vai trò, tài khoản của phiên đang đăng nhập. */
+/**
+ * Thanh trên (cao 56): nhãn môi trường, vai trò, tài khoản của phiên đang đăng nhập; bấm vào tài
+ * khoản mở menu "Đổi mật khẩu" / "Đăng xuất" (ADM-01 A3).
+ */
 export function Topbar() {
   const { email, role, displayName } = useSession();
   return (
@@ -31,10 +35,12 @@ export function Topbar() {
         <Badge tone="neutral" icon="profile">
           {ROLE_LABEL[role]}
         </Badge>
-        <span>{email}</span>
-        <span className={styles.avatar} aria-hidden>
-          {initialsOf(displayName ?? email)}
-        </span>
+        <AccountMenu label={`Tài khoản ${email}`}>
+          <span>{email}</span>
+          <span className={styles.avatar} aria-hidden>
+            {initialsOf(displayName ?? email)}
+          </span>
+        </AccountMenu>
       </div>
     </header>
   );
