@@ -34,11 +34,19 @@
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-sm);
   font: var(--type-admin-body);
-  color: var(--text-primary);
-  transition: background-color var(--duration-micro) var(--easing-standard);
+  color: var(--text-secondary);
+  transition:
+    background-color var(--duration-micro) var(--easing-standard),
+    color var(--duration-micro) var(--easing-standard);
 }
 .item:hover {
-  background: var(--surface-sunken);
+  /* Pha từ token action, không thêm mã màu mới */
+  background: color-mix(in srgb, var(--action) 8%, transparent);
+  color: var(--text-primary);
+}
+.item:focus-visible {
+  outline: var(--size-focus-ring) solid var(--border-focus);
+  outline-offset: -2px;
 }
 .itemLabel {
   flex: 1;
@@ -50,21 +58,22 @@
   color: var(--text-muted);
   cursor: default;
 }
+/* Mục đang mở: nền san hô đậm, chữ mực đậm; thanh san hô sát mép trái sidebar (tín hiệu thứ hai
+   ngoài màu nền) */
 .active,
 .active:hover {
   background: var(--action-strong);
   color: var(--text-on-brand);
   font-weight: 700;
 }
-/* Tín hiệu thứ hai ngoài màu: thanh 3px bên trái */
 .active::before {
   content: "";
   position: absolute;
-  left: 0;
+  left: calc(-1 * var(--space-3));
   top: 6px;
   bottom: 6px;
-  width: 3px;
-  border-radius: 0 3px 3px 0;
+  width: 4px;
+  border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
   background: var(--brand-cream);
 }
 .mark {

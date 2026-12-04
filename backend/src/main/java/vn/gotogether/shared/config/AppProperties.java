@@ -23,7 +23,8 @@ public record AppProperties(
     Mail mail,
     Push push,
     Cors cors,
-    AdminSession adminSession) {
+    AdminSession adminSession,
+    AdminAuth adminAuth) {
 
   /** Khóa ký JWT (HS256, tối thiểu 32 byte) và thời hạn token. */
   public record Jwt(String secret, Duration accessTtl, Duration refreshTtl) {}
@@ -75,6 +76,18 @@ public record AppProperties(
    * @param idleTimeout hết hạn khi không thao tác quá khoảng này (30 phút)
    */
   public record AdminSession(Duration absoluteTimeout, Duration idleTimeout) {}
+
+  /**
+   * Đăng nhập Web admin (ADM-01).
+   *
+   * @param webBaseUrl địa chỉ Web admin, dùng tạo link đặt lại mật khẩu trong email (A1)
+   * @param totpEncryptionKey khóa AES-256 (base64, 32 byte) mã hóa khóa xác thực 2 bước lưu trong
+   *     DB (BR-04)
+   * @param totpIssuer tên hiện trong ứng dụng xác thực
+   * @param twoFactorEnabled bật xác thực 2 bước (BR-04); MVP tắt (quyết định ngày 04/12/2026)
+   */
+  public record AdminAuth(
+      String webBaseUrl, String totpEncryptionKey, String totpIssuer, boolean twoFactorEnabled) {}
 
   /** Các origin web được gọi API. */
   public record Cors(List<String> allowedOrigins) {}

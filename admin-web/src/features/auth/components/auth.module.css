@@ -1,0 +1,133 @@
+/* Trang đăng nhập / quên / đặt lại mật khẩu (ADM-01): thẻ giữa trang trên nền chuyển màu ấm. */
+.page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: var(--space-6) var(--space-4);
+  background:
+    radial-gradient(circle at 12% 10%, var(--action-tint), transparent 45%),
+    radial-gradient(circle at 90% 92%, var(--warning-tint), transparent 40%), var(--surface-page);
+}
+
+.card {
+  width: min(420px, 100%);
+  background: var(--surface-card);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-raised);
+  padding: var(--space-8) var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.title {
+  margin: 0;
+  font: var(--type-admin-h1);
+  letter-spacing: var(--type-admin-h1-tracking);
+  color: var(--text-primary);
+}
+.muted {
+  margin: 0;
+  font: var(--type-admin-body);
+  color: var(--text-secondary);
+}
+
+/* Liên kết chữ dưới nút chính ("Quên mật khẩu?", "Quay lại đăng nhập") – vùng bấm đủ 40px */
+.link {
+  align-self: center;
+  min-height: var(--size-admin-control);
+  display: inline-flex;
+  align-items: center;
+  padding: 0 var(--space-2);
+  border: 0;
+  background: none;
+  color: var(--action-text);
+  font: var(--type-admin-label);
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+.link:hover {
+  text-decoration: underline;
+}
+.link:focus-visible {
+  outline: var(--size-focus-ring) solid var(--border-focus);
+  outline-offset: var(--size-focus-ring);
+}
+
+.alertLink {
+  color: var(--text-primary);
+  font: var(--type-admin-label);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* A2: cài xác thực 2 bước */
+.setup {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+}
+.steps {
+  margin: 0;
+  padding-left: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font: var(--type-admin-table);
+  color: var(--text-primary);
+}
+.qr {
+  display: grid;
+  place-items: center;
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--surface-card);
+}
+.qr img {
+  display: block;
+  width: 136px;
+  height: 136px;
+}
+.secret {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.secretLabel {
+  font: var(--type-admin-label);
+  color: var(--text-secondary);
+}
+.secretValue {
+  font: var(--type-admin-mono);
+  letter-spacing: var(--type-admin-mono-tracking);
+  color: var(--text-primary);
+  word-break: break-all;
+  user-select: all;
+}
+
+@media (max-width: 420px) {
+  .setup {
+    grid-template-columns: 1fr;
+  }
+  .qr {
+    justify-self: center;
+  }
+}

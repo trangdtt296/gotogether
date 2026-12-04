@@ -8,7 +8,7 @@
 - **Màn hình làm gì:** Cho team vận hành vào trang quản trị.
 - **Thành phần chính:** Email, mật khẩu, nút Đăng nhập.
 - **Ghi chú từ danh sách màn hình:** Chỉ tài khoản quản trị được tạo trong ADM-23.
-- **Phiên bản SRS:** 1.2 · Hoàn thiện theo SRS v1.2 · cập nhật 01/12/2026
+- **Phiên bản SRS:** 1.2 · Hoàn thiện theo SRS v1.2 · cập nhật 01/12/2026; bổ sung 04/12/2026 (MSG-A01-08 tới MSG-A01-17, xác thực 2 bước chuyển sang phát triển sau – docs/ba-notes.md)
 
 ## 0. Checklist cho lập trình
 
@@ -64,7 +64,7 @@ ADM-01 cho team vận hành và đối tác đăng nhập Web admin bằng Email
 1. Hiển thị ô Email, ô Mật khẩu (có ẩn / hiện), nút “Đăng nhập”, liên kết “Quên mật khẩu?”.
 2. Người dùng nhập email (mọi định dạng email hợp lệ, QĐ-43) và mật khẩu, bấm “Đăng nhập”.
 3. Máy chủ kiểm tra tài khoản tồn tại, chưa bị khóa, chưa bị khóa tạm, mật khẩu đúng (V-01 tới V-04).
-4. Vai trò Quản trị, Nội dung, Kiểm duyệt, Tài trợ: nhập mã xác thực 2 bước 6 số từ ứng dụng xác thực (BR-04).
+4. Vai trò Quản trị, Nội dung, Kiểm duyệt, Tài trợ: nhập mã xác thực 2 bước 6 số từ ứng dụng xác thực (BR-04). **(Phát triển sau – quyết định ngày 04/12/2026: MVP chưa bật xác thực 2 bước, đúng mật khẩu thì vào thẳng bước 5.)**
 5. Đăng nhập thành công, chuyển tới màn hình mặc định theo vai trò (BR-06), ghi nhật ký đăng nhập.
 
 ### Luồng thay thế – A1. Quên mật khẩu
@@ -77,7 +77,7 @@ ADM-01 cho team vận hành và đối tác đăng nhập Web admin bằng Email
 
 ### Luồng thay thế – A2. Lần đăng nhập đầu
 
-1. Tài khoản vừa tạo đặt mật khẩu từ email mời (hạn 24 giờ) và cài xác thực 2 bước (với vai trò bắt buộc) trước khi vào trang.
+1. Tài khoản vừa tạo đặt mật khẩu từ email mời (hạn 24 giờ) và cài xác thực 2 bước (với vai trò bắt buộc) trước khi vào trang. Trang đặt mật khẩu dùng chung với link quên mật khẩu (A1). Phần cài xác thực 2 bước: phát triển sau (quyết định ngày 04/12/2026).
 
 ### Luồng ngoại lệ – E1. Sai thông tin
 
@@ -100,9 +100,9 @@ ADM-01 cho team vận hành và đối tác đăng nhập Web admin bằng Email
 | Mã | Quy tắc |
 | --- | --- |
 | BR-01 | Không có đăng ký tự do. Chỉ tài khoản tạo ở ADM-23 đăng nhập được; tài khoản người chơi (APP) không đăng nhập Web admin được. |
-| BR-02 | Email nhận mọi định dạng hợp lệ (QĐ-43), không phân biệt hoa thường. Mật khẩu quản trị dùng cùng quy tắc với mật khẩu app (BR-04 của APP-52): 8–20 ký tự, có ít nhất 1 chữ hoa, 1 chữ thường, 1 chữ số và 1 ký tự đặc biệt (ký tự không phải chữ cái, chữ số, ví dụ ! @ # $ % & *; chữ có dấu tính là chữ cái), không chứa dấu cách, phân biệt hoa thường (QĐ-70). Mọi ô nhập mật khẩu quản trị (đăng nhập, đặt mật khẩu qua link mời, quên mật khẩu, đổi mật khẩu) nhận tối đa 20 ký tự. |
-| BR-03 | Khóa tạm: sai mật khẩu 5 lần liên tiếp thì khóa 15 phút (cùng tham số với app ở ADM-22); hết 15 phút hoặc đặt lại mật khẩu thì mở khóa. |
-| BR-04 | Xác thực 2 bước bắt buộc với Quản trị, Nội dung, Kiểm duyệt, Tài trợ; hai vai trò Nhân viên quán, Nhân viên soát vé dùng tại quầy nên không bắt buộc (BR-02 của ADM-23). |
+| BR-02 | Ô trống: MSG-A01-08 (Email), MSG-A01-09 (mật khẩu); email sai định dạng: MSG-A01-10; mật khẩu mới sai quy tắc: MSG-A01-14; trùng mật khẩu hiện tại: MSG-A01-13; nhập lại không khớp: MSG-A01-15. Email nhận mọi định dạng hợp lệ (QĐ-43), không phân biệt hoa thường. Mật khẩu quản trị dùng cùng quy tắc với mật khẩu app (BR-04 của APP-52): 8–20 ký tự, có ít nhất 1 chữ hoa, 1 chữ thường, 1 chữ số và 1 ký tự đặc biệt (ký tự không phải chữ cái, chữ số, ví dụ ! @ # $ % & *; chữ có dấu tính là chữ cái), không chứa dấu cách, phân biệt hoa thường (QĐ-70). Mọi ô nhập mật khẩu quản trị (đăng nhập, đặt mật khẩu qua link mời, quên mật khẩu, đổi mật khẩu) nhận tối đa 20 ký tự. |
+| BR-03 | Khóa tạm: sai mật khẩu 5 lần liên tiếp thì khóa 15 phút (cùng tham số với app ở ADM-22); hết 15 phút hoặc đặt lại mật khẩu thì mở khóa. Sai mật khẩu và sai mã 2 bước (khi bật) dùng chung bộ đếm; nhập đúng mật khẩu thì bộ đếm về 0. Thứ tự kiểm tra: khóa tạm (V-02) → mật khẩu (V-01) → tài khoản bị khóa ở ADM-23 (V-03, chỉ báo khi mật khẩu đúng để không lộ email nào có tài khoản). |
+| BR-04 | **(Phát triển sau – quyết định ngày 04/12/2026; MVP tắt bằng cấu hình `app.admin-auth.two-factor-enabled`.)** Xác thực 2 bước bắt buộc với Quản trị, Nội dung, Kiểm duyệt, Tài trợ; hai vai trò Nhân viên quán, Nhân viên soát vé dùng tại quầy nên không bắt buộc (BR-02 của ADM-23). |
 | BR-05 | Phiên quản trị hết hạn sau 8 giờ hoặc 30 phút không thao tác; hết phiên thì về ADM-01, giữ trang đang mở để quay lại sau khi đăng nhập. |
 | BR-06 | Màn hình mặc định: Quản trị → ADM-02; Nội dung → ADM-03; Kiểm duyệt → ADM-15; Tài trợ → ADM-08; Nhân viên quán → trang Quét voucher (ADM-09); Nhân viên soát vé → ADM-14 (phát triển sau, QĐ-65). |
 
@@ -146,7 +146,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | V-01 | Thông tin đăng nhập | Email tồn tại và mật khẩu khớp. | MSG-A01-01 |
 | V-02 | Khóa tạm | Chưa sai 5 lần liên tiếp hoặc đã hết 15 phút. | MSG-A01-02 |
 | V-03 | Trạng thái tài khoản | Không bị khóa ở ADM-23. | MSG-A01-03 |
-| V-04 | Mã 2 bước | Đúng mã hiện hành (sai 5 lần thì khóa tạm như V-02). | MSG-A01-07 |
+| V-04 | Mã 2 bước (phát triển sau) | Đúng mã hiện hành (sai 5 lần thì khóa tạm như V-02). | MSG-A01-07 |
 
 ## 9. Thông báo
 
@@ -158,7 +158,17 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | MSG-A01-04 | Thông báo | Khung thông tin |  | Nếu email có tài khoản quản trị, link đặt lại mật khẩu đã được gửi. |  |
 | MSG-A01-05 | Lỗi | Banner đầu trang | Mất kết nối | Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại. | Thử lại |
 | MSG-A01-06 | Lỗi | Banner đầu trang | Hệ thống đang bận | Máy chủ chưa phản hồi. Bạn thử lại sau ít phút. | Thử lại |
-| MSG-A01-07 | Lỗi | Dòng lỗi |  | Mã xác thực chưa đúng. |  |
+| MSG-A01-07 | Lỗi | Dòng lỗi |  | Mã xác thực chưa đúng. (phát triển sau) |  |
+| MSG-A01-08 | Lỗi | Dòng lỗi dưới ô Email |  | Bạn nhập Email. |  |
+| MSG-A01-09 | Lỗi | Dòng lỗi dưới ô mật khẩu |  | Bạn nhập mật khẩu. |  |
+| MSG-A01-10 | Lỗi | Dòng lỗi dưới ô Email |  | Email chưa đúng định dạng. |  |
+| MSG-A01-11 | Lỗi | Khung cảnh báo | Link đã hết hạn | Link đặt mật khẩu đã hết hạn hoặc đã được dùng. Bạn yêu cầu link mới. | Gửi link mới |
+| MSG-A01-12 | Lỗi | Dòng lỗi dưới ô mật khẩu hiện tại |  | Mật khẩu hiện tại chưa đúng. |  |
+| MSG-A01-13 | Lỗi | Dòng lỗi dưới ô mật khẩu mới |  | Mật khẩu mới phải khác mật khẩu hiện tại. |  |
+| MSG-A01-14 | Lỗi | Dòng lỗi dưới ô mật khẩu mới |  | Mật khẩu 8–20 ký tự, có chữ hoa, chữ thường, chữ số và ký tự đặc biệt, không chứa dấu cách. |  |
+| MSG-A01-15 | Lỗi | Dòng lỗi dưới ô nhập lại mật khẩu |  | Mật khẩu nhập lại chưa khớp. |  |
+| MSG-A01-16 | Thành công | Toast | Đã đổi mật khẩu | Các phiên đăng nhập khác đã được đăng xuất. |  |
+| MSG-A01-17 | Thành công | Khung thông tin |  | Đã đặt mật khẩu. Bạn đăng nhập bằng mật khẩu mới. | Đến trang đăng nhập |
 
 ## 10. Tiêu chí nghiệm thu (Given / When / Then)
 
@@ -179,11 +189,19 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 - Chỉ chạy qua HTTPS; cookie phiên HttpOnly, Secure, SameSite=Strict.
 - Kết quả đăng nhập ≤ 2 giây.
 
+### Email bảo mật (chốt ngày 04/12/2026)
+
+| Email | Khi nào | Tiêu đề | Nội dung chính |
+| --- | --- | --- | --- |
+| Cảnh báo khóa tạm | E2: sai 5 lần liên tiếp | GoTogether Admin: tạm khóa đăng nhập | Tài khoản bị nhập sai {n} lần liên tiếp, tạm khóa {số phút} phút; nếu không phải bạn, đặt lại mật khẩu và báo Quản trị viên. |
+| Link đặt lại mật khẩu | A1 | GoTogether Admin: đặt lại mật khẩu | Link đặt lại mật khẩu, hết hạn sau 30 phút, dùng 1 lần; không yêu cầu thì bỏ qua. |
+| Đã đổi mật khẩu | A1, A3 thành công | GoTogether Admin: mật khẩu đã được đổi | Mật khẩu vừa được đổi, các phiên khác đã đăng xuất; nếu không phải bạn, liên hệ Quản trị viên. |
+
 ## 13. Sự kiện đo lường
 
 | Tên sự kiện | Khi nào ghi nhận | Thông tin kèm theo |
 | --- | --- | --- |
-| admin_login | Đăng nhập | Vai trò, kết quả |
+| admin_login | Đăng nhập | Vai trò, kết quả. Ở MVP (quyết định ngày 04/12/2026): nguồn đo là `admin_audit_log` (ADMIN_LOGIN_SUCCESS / ADMIN_LOGIN_FAILED / ADMIN_LOGIN_LOCK_STARTED) và log máy chủ `event=admin_login`. |
 
 ## 14. Màn hình liên quan
 

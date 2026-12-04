@@ -13,6 +13,8 @@ app:
   env: test
   jwt:
     secret: test-only-secret-at-least-32-bytes-long
+  admin-auth:
+    totp-encryption-key: dGVzdC1vbmx5LWFkbWluLXRvdHAta2V5LTMyLWJ5dGU=
   auth:
     # Bản giả Google / Apple / xác thực ứng dụng (KAN-24): token dạng dev:<sub>:<email>, mã "valid" / "invalid"
     dev-stubs: true

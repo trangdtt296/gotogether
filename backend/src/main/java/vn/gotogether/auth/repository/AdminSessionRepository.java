@@ -20,4 +20,22 @@ public interface AdminSessionRepository extends JpaRepository<AdminSession, Long
        where s.id = :id and s.lastActivityAt < :before
       """)
   int touch(@Param("id") long id, @Param("now") Instant now, @Param("before") Instant before);
+
+  /** Hủy một phiên (đăng xuất). */
+  @Modifying
+  @Query("update AdminSession s set s.revokedAt = :now where s.id = :id and s.revokedAt is null")
+  int revoke(@Param("id") long id, @Param("now") Instant now);
+
+  /**
+   * Hủy mọi phiên còn mở của tài khoản trừ {@code keepId} ({@code -1} = hủy hết): đặt lại / đổi mật
+   * khẩu (A1, A3 của ADM-01).
+   */
+  @Modifying
+  @Query(
+      """
+      update AdminSession s set s.revokedAt = :now
+       where s.adminId = :adminId and s.revokedAt is null and s.id <> :keepId
+      """)
+  int revokeAllExcept(
+      @Param("adminId") long adminId, @Param("keepId") long keepId, @Param("now") Instant now);
 }

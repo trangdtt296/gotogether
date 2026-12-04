@@ -311,6 +311,16 @@ abstract final class MsgCode {
   static const MSG_A01_05 = "MSG-A01-05";
   static const MSG_A01_06 = "MSG-A01-06";
   static const MSG_A01_07 = "MSG-A01-07";
+  static const MSG_A01_08 = "MSG-A01-08";
+  static const MSG_A01_09 = "MSG-A01-09";
+  static const MSG_A01_10 = "MSG-A01-10";
+  static const MSG_A01_11 = "MSG-A01-11";
+  static const MSG_A01_12 = "MSG-A01-12";
+  static const MSG_A01_13 = "MSG-A01-13";
+  static const MSG_A01_14 = "MSG-A01-14";
+  static const MSG_A01_15 = "MSG-A01-15";
+  static const MSG_A01_16 = "MSG-A01-16";
+  static const MSG_A01_17 = "MSG-A01-17";
   static const MSG_A02_01 = "MSG-A02-01";
   static const MSG_A02_02 = "MSG-A02-02";
   static const MSG_A02_03 = "MSG-A02-03";
@@ -694,6 +704,16 @@ const Map<String, MsgInfo> msgCatalog = {
   "MSG-A01-05": MsgInfo(code: "MSG-A01-05", screen: "ADM-01", type: "Lỗi", display: "Banner đầu trang", title: "Mất kết nối", body: "Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại.", buttons: "Thử lại"),
   "MSG-A01-06": MsgInfo(code: "MSG-A01-06", screen: "ADM-01", type: "Lỗi", display: "Banner đầu trang", title: "Hệ thống đang bận", body: "Máy chủ chưa phản hồi. Bạn thử lại sau ít phút.", buttons: "Thử lại"),
   "MSG-A01-07": MsgInfo(code: "MSG-A01-07", screen: "ADM-01", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Mã xác thực chưa đúng.", buttons: ""),
+  "MSG-A01-08": MsgInfo(code: "MSG-A01-08", screen: "ADM-01", type: "Lỗi", display: "Dòng lỗi dưới ô Email", title: "", body: "Bạn nhập Email.", buttons: ""),
+  "MSG-A01-09": MsgInfo(code: "MSG-A01-09", screen: "ADM-01", type: "Lỗi", display: "Dòng lỗi dưới ô mật khẩu", title: "", body: "Bạn nhập mật khẩu.", buttons: ""),
+  "MSG-A01-10": MsgInfo(code: "MSG-A01-10", screen: "ADM-01", type: "Lỗi", display: "Dòng lỗi dưới ô Email", title: "", body: "Email chưa đúng định dạng.", buttons: ""),
+  "MSG-A01-11": MsgInfo(code: "MSG-A01-11", screen: "ADM-01", type: "Lỗi", display: "Khung cảnh báo", title: "Link đã hết hạn", body: "Link đặt mật khẩu đã hết hạn hoặc đã được dùng. Bạn yêu cầu link mới.", buttons: "Gửi link mới"),
+  "MSG-A01-12": MsgInfo(code: "MSG-A01-12", screen: "ADM-01", type: "Lỗi", display: "Dòng lỗi dưới ô mật khẩu hiện tại", title: "", body: "Mật khẩu hiện tại chưa đúng.", buttons: ""),
+  "MSG-A01-13": MsgInfo(code: "MSG-A01-13", screen: "ADM-01", type: "Lỗi", display: "Dòng lỗi dưới ô mật khẩu mới", title: "", body: "Mật khẩu mới phải khác mật khẩu hiện tại.", buttons: ""),
+  "MSG-A01-14": MsgInfo(code: "MSG-A01-14", screen: "ADM-01", type: "Lỗi", display: "Dòng lỗi dưới ô mật khẩu mới", title: "", body: "Mật khẩu 8–20 ký tự, có chữ hoa, chữ thường, chữ số và ký tự đặc biệt, không chứa dấu cách.", buttons: ""),
+  "MSG-A01-15": MsgInfo(code: "MSG-A01-15", screen: "ADM-01", type: "Lỗi", display: "Dòng lỗi dưới ô nhập lại mật khẩu", title: "", body: "Mật khẩu nhập lại chưa khớp.", buttons: ""),
+  "MSG-A01-16": MsgInfo(code: "MSG-A01-16", screen: "ADM-01", type: "Thành công", display: "Toast", title: "Đã đổi mật khẩu", body: "Các phiên đăng nhập khác đã được đăng xuất.", buttons: ""),
+  "MSG-A01-17": MsgInfo(code: "MSG-A01-17", screen: "ADM-01", type: "Thành công", display: "Khung thông tin", title: "", body: "Đã đặt mật khẩu. Bạn đăng nhập bằng mật khẩu mới.", buttons: "Đến trang đăng nhập"),
   "MSG-A02-01": MsgInfo(code: "MSG-A02-01", screen: "ADM-02", type: "Thông báo", display: "Trong thẻ", title: "", body: "Chưa có dữ liệu cho bộ lọc này.", buttons: ""),
   "MSG-A02-02": MsgInfo(code: "MSG-A02-02", screen: "ADM-02", type: "Lỗi", display: "Banner đầu trang", title: "Mất kết nối", body: "Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại.", buttons: "Thử lại"),
   "MSG-A02-03": MsgInfo(code: "MSG-A02-03", screen: "ADM-02", type: "Lỗi", display: "Banner đầu trang", title: "Hệ thống đang bận", body: "Máy chủ chưa phản hồi. Bạn thử lại sau ít phút.", buttons: "Thử lại"),
