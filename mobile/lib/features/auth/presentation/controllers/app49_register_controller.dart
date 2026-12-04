@@ -185,8 +185,8 @@ class App49RegisterController extends _$App49RegisterController {
         _track('send_failed');
         return RegisterShowDialog(MsgCode.MSG_49_11, email: email);
     }
-    // E10: máy chủ lỗi → banner MSG-47-08
-    state = state.copyWith(banner: ErrorBanner.server);
+    // E10: máy chủ lỗi → banner MSG-47-08 (4xx không có MSG: toast nội dung máy chủ trả)
+    state = state.copyWith(banner: ErrorBanner.forUnhandled(f));
     _track('server_error');
     return const RegisterNoEffect();
   }

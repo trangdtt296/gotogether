@@ -105,3 +105,5 @@ Future<MissionDetail> missionDetail(Ref ref, int id) =>
 ### Test
 - Controller nào có `switch` trên mã MSG thì có unit test cho từng nhánh (`test/features/<feature>/`), override API bằng mocktail.
 - Widget test / unit test tên bắt đầu bằng mã AT (không có AT thì mã E / V / BR).
+- Model gọi API khai báo tay theo contract: thêm model mới vào `test/core/openapi_contract_test.dart` (so tên trường, giá trị enum với `contracts/openapi`). Trường enum dùng `enum` Dart có `@JsonValue`, không dùng `String`.
+- Lỗi 4xx không có MSG (mã `ERR_*`): nhánh cuối của `switch (f.msgCode)` dùng `ErrorBanner.forUnhandled(f)` (toast nội dung `detail` của máy chủ), giống web admin.

@@ -260,8 +260,8 @@ class App52RegisterCredentialsController extends _$App52RegisterCredentialsContr
       _trackComplete('validation_error');
       return const CredentialsFieldError(CredentialsField.username);
     }
-    // E9: máy chủ lỗi → banner MSG-47-08
-    state = state.copyWith(banner: ErrorBanner.server);
+    // E9: máy chủ lỗi → banner MSG-47-08 (4xx không có MSG: toast nội dung máy chủ trả)
+    state = state.copyWith(banner: ErrorBanner.forUnhandled(f));
     _trackComplete('server_error');
     return const CredentialsNoEffect();
   }

@@ -7,6 +7,7 @@ import 'package:gotogether/core/error/app_failure.dart';
 import 'package:gotogether/core/error/error_banner.dart';
 import 'package:gotogether/core/messages/msg.dart';
 import 'package:gotogether/core/messages/msg_catalog.g.dart';
+import 'package:gotogether/core/platform/client_platform.dart';
 import 'package:gotogether/core/state/provider_retry.dart';
 import 'package:gotogether/features/auth/data/auth_api.dart';
 import 'package:gotogether/features/auth/data/login_device_provider.dart';
@@ -33,7 +34,11 @@ class _RecordingAnalytics implements AnalyticsTracker {
   ];
 }
 
-const _device = LoginDevice(deviceId: 'device-1', deviceName: 'Android', platform: 'ANDROID');
+const _device = LoginDevice(
+  deviceId: 'device-1',
+  deviceName: 'Android',
+  platform: ClientPlatform.android,
+);
 const _email = 'minhanh@gmail.com';
 
 final _sent = OtpSent(

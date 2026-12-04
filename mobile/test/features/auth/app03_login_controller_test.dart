@@ -10,6 +10,7 @@ import 'package:gotogether/core/error/app_failure.dart';
 import 'package:gotogether/core/error/error_banner.dart';
 import 'package:gotogether/core/messages/msg.dart';
 import 'package:gotogether/core/messages/msg_catalog.g.dart';
+import 'package:gotogether/core/platform/client_platform.dart';
 import 'package:gotogether/core/state/provider_retry.dart';
 import 'package:gotogether/core/storage/local_prefs_storage.dart';
 import 'package:gotogether/core/storage/token_storage.dart';
@@ -20,6 +21,7 @@ import 'package:gotogether/features/auth/data/social_sign_in.dart';
 import 'package:gotogether/features/auth/domain/login_models.dart';
 import 'package:gotogether/features/auth/presentation/auth_route_args.dart';
 import 'package:gotogether/features/auth/presentation/controllers/app03_login_controller.dart';
+import 'package:gotogether/features/legal/domain/legal_document.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockAuthApi extends Mock implements AuthApi;
@@ -78,7 +80,11 @@ class _MemoryPrefs extends LocalPrefsStorage {
   }
 }
 
-const _device = LoginDevice(deviceId: 'device-1', deviceName: 'Android', platform: 'ANDROID');
+const _device = LoginDevice(
+  deviceId: 'device-1',
+  deviceName: 'Android',
+  platform: ClientPlatform.android,
+);
 const _sessionTokens = SessionTokens(accessToken: 'access-1', refreshToken: 'refresh-1');
 
 LoginResponse _success({
@@ -86,7 +92,7 @@ LoginResponse _success({
   bool newAccount = false,
   bool restored = false,
 }) => LoginResponse(
-  result: LoginResponse.success,
+  result: LoginResult.success,
   tokens: _sessionTokens,
   profileCompleted: profileCompleted,
   newAccount: newAccount,
@@ -96,10 +102,15 @@ LoginResponse _success({
 final _purgeAfter = DateTime.utc(2026, 12, 24);
 
 final _consentDocs = [
-  ConsentDocument(id: 11, type: 'TERMS_PRIVACY', versionNo: 3, effectiveAt: DateTime.utc(2026, 11)),
+  ConsentDocument(
+    id: 11,
+    type: LegalDocumentType.termsPrivacy,
+    versionNo: 3,
+    effectiveAt: DateTime.utc(2026, 11),
+  ),
   ConsentDocument(
     id: 12,
-    type: 'SENSITIVE_DATA',
+    type: LegalDocumentType.sensitiveData,
     versionNo: 2,
     effectiveAt: DateTime.utc(2026, 11),
   ),
@@ -135,7 +146,9 @@ void main() {
     registerFallbackValue(
       const PasswordLoginRequest(identifier: '', password: '', device: _device),
     );
-    registerFallbackValue(const SocialLoginRequest(provider: '', idToken: '', device: _device));
+    registerFallbackValue(
+      const SocialLoginRequest(provider: SocialProvider.google, idToken: '', device: _device),
+    );
   });
 
   setUp(() {
@@ -334,7 +347,7 @@ void main() {
       'E8: máy chủ báo thành công nhưng thiếu token thì banner máy chủ lỗi, không lưu phiên',
       () async {
         when(() => api.login(any())).thenAnswer(
-          (_) async => const LoginResponse(result: LoginResponse.success, profileCompleted: true),
+          (_) async => const LoginResponse(result: LoginResult.success, profileCompleted: true),
         );
         final c = createContainer();
 
@@ -571,7 +584,7 @@ void main() {
         final request = inv.positionalArguments.first as PasswordLoginRequest;
         return request.restoreAccount
             ? _success(restored: true)
-            : LoginResponse(result: LoginResponse.pendingDeletion, purgeAfter: _purgeAfter);
+            : LoginResponse(result: LoginResult.pendingDeletion, purgeAfter: _purgeAfter);
       });
     }
 
@@ -621,7 +634,7 @@ void main() {
         final request = inv.positionalArguments.first as SocialLoginRequest;
         return request.restoreAccount
             ? _success(restored: true)
-            : LoginResponse(result: LoginResponse.pendingDeletion, purgeAfter: _purgeAfter);
+            : LoginResponse(result: LoginResult.pendingDeletion, purgeAfter: _purgeAfter);
       });
       final c = createContainer();
 
@@ -650,7 +663,7 @@ void main() {
       expect(tokens.access, 'access-1');
       expect(stateOf(c).socialInProgress, isNull);
       final request = capturedSocial().single;
-      expect(request.provider, 'GOOGLE');
+      expect(request.provider, SocialProvider.google);
       expect(request.idToken, 'google-id');
       expect(request.device, _device);
       expect(request.attestationToken, 'attest-1');
@@ -710,7 +723,7 @@ void main() {
       final effect = await controllerOf(c).signInWith(SocialProvider.apple);
 
       expect(effect, _dialog(MsgCode.MSG_03_07, provider: SocialProvider.apple));
-      expect(capturedSocial().single.provider, 'APPLE');
+      expect(capturedSocial().single.provider, SocialProvider.apple);
       expect(stateOf(c).socialInProgress, isNull);
       expect(analytics.of('login_apple'), [
         {'result': 'error'},
@@ -792,7 +805,7 @@ void main() {
       when(() => api.socialLogin(any())).thenAnswer((inv) async {
         final request = inv.positionalArguments.first as SocialLoginRequest;
         return request.consentDocumentIds == null
-            ? LoginResponse(result: LoginResponse.consentRequired, consentDocuments: _consentDocs)
+            ? LoginResponse(result: LoginResult.consentRequired, consentDocuments: _consentDocs)
             : _success(profileCompleted: false, newAccount: true);
       });
     }

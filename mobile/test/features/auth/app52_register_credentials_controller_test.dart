@@ -8,6 +8,7 @@ import 'package:gotogether/core/analytics/analytics_tracker.dart';
 import 'package:gotogether/core/error/app_failure.dart';
 import 'package:gotogether/core/error/error_banner.dart';
 import 'package:gotogether/core/messages/msg_catalog.g.dart';
+import 'package:gotogether/core/platform/client_platform.dart';
 import 'package:gotogether/core/state/provider_retry.dart';
 import 'package:gotogether/core/storage/token_storage.dart';
 import 'package:gotogether/features/auth/data/auth_api.dart';
@@ -52,13 +53,17 @@ class _FakeAnalytics implements AnalyticsTracker {
   ];
 }
 
-const _device = LoginDevice(deviceId: 'device-1', deviceName: 'Pixel 8', platform: 'ANDROID');
+const _device = LoginDevice(
+  deviceId: 'device-1',
+  deviceName: 'Pixel 8',
+  platform: ClientPlatform.android,
+);
 const _token = 'verification-token';
 const _username = 'minhanh';
 const _password = 'Abc@1234';
 
 const _success = LoginResponse(
-  result: LoginResponse.success,
+  result: LoginResult.success,
   tokens: SessionTokens(accessToken: 'access-1', refreshToken: 'refresh-1'),
   newAccount: true,
 );
@@ -435,7 +440,7 @@ void main() {
       'E9 máy chủ báo thành công nhưng thiếu token: banner máy chủ lỗi, không lưu phiên',
       () async {
         when(() => api.completeRegister(any()))
-            .thenAnswer((_) async => const LoginResponse(result: LoginResponse.success));
+            .thenAnswer((_) async => const LoginResponse(result: LoginResult.success));
 
         final effect = await submit();
 
