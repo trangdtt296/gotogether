@@ -1,0 +1,36 @@
+import 'package:gotogether/core/storage/token_storage.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'session_repository.g.dart';
+
+/// Một chỗ duy nhất bắt đầu / kết thúc phiên đăng nhập trên máy. Màn hình và controller không
+/// đọc / ghi [TokenStorage] trực tiếp (trừ `AuthInterceptor` làm mới token).
+class SessionRepository {
+  SessionRepository(this._tokens);
+
+  final TokenStorage _tokens;
+
+  /// Lưu phiên sau khi đăng nhập (APP-03 BR-09) hoặc đăng ký xong (APP-52 bước 7).
+  Future<void> start({required String accessToken, required String refreshToken}) =>
+      _tokens.save(access: accessToken, refresh: refreshToken);
+
+  /// Máy đang giữ phiên (còn refresh token); phiên có còn hiệu lực hay không do máy chủ quyết định.
+  Future<bool> hasSession() async => await _tokens.readRefreshToken() != null;
+
+  /// Xóa phiên trên máy. Gọi API hủy phiên khi đăng xuất làm cùng APP-42.
+  Future<void> clear() => _tokens.clear();
+}
+
+@Riverpod(keepAlive: true)
+SessionRepository sessionRepository(Ref ref) => SessionRepository(ref.watch(tokenStorageProvider));
+
+/// Tín hiệu phiên hết hạn / bị hủy: `AuthInterceptor` làm mới token bị máy chủ từ chối thì gọi
+/// [expired]; `GoTogetherApp` nghe và đưa người dùng về APP-03 kèm toast MSG-01-04 (APP-07 BR-14).
+/// Giá trị là số lần đã hết hạn, chỉ để báo thay đổi.
+@Riverpod(keepAlive: true)
+class SessionExpiry extends _$SessionExpiry {
+  @override
+  int build() => 0;
+
+  void expired() => state++;
+}

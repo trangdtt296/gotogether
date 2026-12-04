@@ -65,15 +65,19 @@ void main() {
   late _MemoryTokens tokens;
   late Dio dio;
   late Dio refreshDio;
+  late int expiredCount;
 
   void setUpDio({
     required ResponseBody Function(RequestOptions) api,
     required ResponseBody Function(RequestOptions) refresh,
   }) {
+    expiredCount = 0;
     dio = Dio(BaseOptions(baseUrl: 'http://test'))..httpClientAdapter = _FakeAdapter(api);
     refreshDio = Dio(BaseOptions(baseUrl: 'http://test'))
       ..httpClientAdapter = _FakeAdapter(refresh);
-    dio.interceptors.add(AuthInterceptor(tokens, dio, refreshDio: refreshDio));
+    dio.interceptors.add(
+      AuthInterceptor(tokens, dio, refreshDio: refreshDio, onSessionExpired: () => expiredCount++),
+    );
   }
 
   test('APP-03 BR-09: access token hết hạn thì làm mới rồi gửi lại yêu cầu', () async {
@@ -109,6 +113,34 @@ void main() {
     expect(err, isA<DioException>().having((e) => e.response?.statusCode, 'statusCode', 401));
     expect(tokens.access, isNull);
     expect(tokens.refresh, isNull);
+    expect(expiredCount, 1);
+  });
+
+  test('APP-07 BR-14: nhiều yêu cầu cùng gặp phiên hết hạn chỉ báo hết phiên một lần', () async {
+    tokens = _MemoryTokens(access: 'old-access', refresh: 'revoked');
+    setUpDio(
+      api: (o) => _json(401, {'code': 'MSG-01-04'}),
+      refresh: (o) => _json(401, {'code': 'MSG-01-04'}),
+    );
+
+    await Future.wait([
+      dio.get<dynamic>('/app/a').then<Object?>((_) => null, onError: (Object e) => e),
+      dio.get<dynamic>('/app/b').then<Object?>((_) => null, onError: (Object e) => e),
+    ]);
+
+    expect(expiredCount, 1);
+  });
+
+  test('Lỗi mạng khi làm mới thì giữ token, không báo hết phiên', () async {
+    tokens = _MemoryTokens(access: 'old-access', refresh: 'old-refresh');
+    setUpDio(
+      api: (o) => _json(401, {'code': 'MSG-01-04'}),
+      refresh: (o) => throw DioException.connectionError(requestOptions: o, reason: 'offline'),
+    );
+
+    await expectLater(dio.get<dynamic>('/app/me'), throwsA(isA<DioException>()));
+    expect(tokens.refresh, 'old-refresh');
+    expect(expiredCount, 0);
   });
 
   test('Nhiều yêu cầu cùng gặp 401 chỉ làm mới một lần', () async {

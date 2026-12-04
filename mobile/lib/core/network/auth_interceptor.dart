@@ -6,12 +6,16 @@ import 'package:gotogether/core/storage/token_storage.dart';
 ///
 /// Là [QueuedInterceptor] nên nhiều yêu cầu cùng gặp 401 chỉ làm mới một lần: yêu cầu
 /// đến sau thấy token đã đổi thì gửi lại luôn. Làm mới thất bại thì xóa token và trả
-/// lỗi 401 (mã MSG-01-04) để màn hình đưa người dùng về APP-03.
+/// lỗi 401 (mã MSG-01-04) và gọi `onSessionExpired` để app đưa người dùng về APP-03.
 class AuthInterceptor extends QueuedInterceptor {
-  AuthInterceptor(this._tokens, this._dio, {Dio? refreshDio})
+  AuthInterceptor(this._tokens, this._dio, {Dio? refreshDio, this.onSessionExpired})
     : _refreshDio = refreshDio ?? Dio(refreshOptions(_dio.options));
 
   final TokenStorage _tokens;
+
+  /// Gọi một lần khi máy chủ từ chối refresh token (phiên hết hạn / bị hủy). Các yêu cầu xếp hàng
+  /// sau đó thấy token đã xóa nên không gọi lại.
+  final void Function()? onSessionExpired;
 
   /// Dio chính, dùng để gửi lại yêu cầu sau khi làm mới.
   final Dio _dio;
@@ -77,7 +81,10 @@ class AuthInterceptor extends QueuedInterceptor {
       return true;
     } on DioException catch (e) {
       // Phiên hết hạn / bị hủy: xóa token. Lỗi mạng: giữ token để thử lại sau.
-      if (e.response?.statusCode == 401) await _tokens.clear();
+      if (e.response?.statusCode == 401) {
+        await _tokens.clear();
+        onSessionExpired?.call();
+      }
       return false;
     }
   }

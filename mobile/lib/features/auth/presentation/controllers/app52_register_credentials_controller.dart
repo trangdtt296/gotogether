@@ -3,12 +3,12 @@ import 'dart:async';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:gotogether/app/router/routes.dart';
 import 'package:gotogether/core/analytics/analytics_tracker.dart';
+import 'package:gotogether/core/auth/session_repository.dart';
 import 'package:gotogether/core/error/app_failure.dart';
 import 'package:gotogether/core/error/error_banner.dart';
 import 'package:gotogether/core/messages/msg.dart';
 import 'package:gotogether/core/messages/msg_catalog.g.dart';
 import 'package:gotogether/core/network/api_guard.dart';
-import 'package:gotogether/core/storage/token_storage.dart';
 import 'package:gotogether/features/auth/data/auth_api.dart';
 import 'package:gotogether/features/auth/data/login_device_provider.dart';
 import 'package:gotogether/features/auth/domain/credential_rules.dart';
@@ -225,8 +225,8 @@ class App52RegisterCredentialsController extends _$App52RegisterCredentialsContr
       }
       // Luồng chính bước 7: lưu phiên trên máy (mục 11)
       await ref
-          .read(tokenStorageProvider)
-          .save(access: tokens.accessToken, refresh: tokens.refreshToken);
+          .read(sessionRepositoryProvider)
+          .start(accessToken: tokens.accessToken, refreshToken: tokens.refreshToken);
       _trackComplete('success');
       // Tài khoản mới chưa có hồ sơ → APP-05; link đang chờ mở được giữ tới sau APP-05 (A3)
       return const CredentialsRegistered(Routes.app05ProfileSetup, toastMsgCode: MsgCode.MSG_52_08);

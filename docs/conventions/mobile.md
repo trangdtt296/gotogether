@@ -95,6 +95,7 @@ Future<MissionDetail> missionDetail(Ref ref, int id) =>
 
 ### Điều hướng
 - Chỉ go_router + `Routes.*`. Route nhận `extra` phải có `redirect: _requireExtra<T>(fallback)` (mở bằng link / app được khôi phục thì về màn bắt đầu luồng, không crash).
+- **Phiên đăng nhập:** lưu / xóa phiên qua `sessionRepositoryProvider` (`start`, `clear`), không gọi `TokenStorage` trực tiếp. Phiên hết hạn (làm mới token bị từ chối) thì `AuthInterceptor` báo `sessionExpiryProvider`, `GoTogetherApp` chuyển về APP-03 kèm toast MSG-01-04; màn hình không tự xử lý 401.
 - Ngoại lệ có chủ đích được dùng `Navigator`: mở văn bản pháp lý trên navigator gốc (`openLegalDocument`, để mở được từ bottom sheet), đóng popup / bottom sheet. Ngoại lệ mới phải ghi lý do bằng comment.
 
 ### Kích thước, dùng lại
