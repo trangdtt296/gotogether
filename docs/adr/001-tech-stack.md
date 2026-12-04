@@ -25,7 +25,7 @@ MVP do 1 người làm, chạy local trước, không dùng Docker. Tham chiếu
 | Kiến trúc | Modular monolith, package theo tính năng, Spring Modulith |
 | Build | Gradle wrapper + version catalog |
 | ORM / migration | Spring Data JPA (`ddl-auto: validate`, `open-in-view=false`) + Liquibase |
-| Validate / mapping | Bean Validation, MapStruct, Lombok; DTO dùng `record` |
+| Validate / mapping | Bean Validation, Lombok; DTO dùng `record`, đổi entity ↔ DTO viết tay (bỏ MapStruct ngày 04/12/2026: chưa dùng, thêm bước sinh code) |
 | Xác thực | Spring Security + OAuth2 Resource Server, backend tự cấp JWT (access + refresh) |
 | Phân quyền | Mặc định là cấm; `@PublicAccess` / `@AuthenticatedAccess` / `@RequiresPermission` |
 | Lỗi | RFC 9457 `ProblemDetail` + thuộc tính `code` = mã MSG của SRS |

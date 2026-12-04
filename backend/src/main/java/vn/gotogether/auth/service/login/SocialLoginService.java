@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import vn.gotogether.auth.domain.AttestationStatus;
 import vn.gotogether.auth.domain.EmailNormalizer;
 import vn.gotogether.auth.domain.LoginMethod;
+import vn.gotogether.auth.domain.LoginResult;
 import vn.gotogether.auth.domain.SecurityEventType;
 import vn.gotogether.auth.service.login.LoginFinisher.LoginTrace;
 import vn.gotogether.auth.service.login.SocialTokenVerifier.SocialProfile;
@@ -83,7 +84,7 @@ public class SocialLoginService {
       LoginAccount account = sameEmail.get();
       LoginOutcome outcome = finisher.finish(account, method, restore, false, false, trace);
       // Chỉ liên kết khi tài khoản đang hoạt động hoặc vừa khôi phục (BR-06)
-      if (outcome.result() == LoginOutcome.Result.SUCCESS) {
+      if (outcome.result() == LoginResult.SUCCESS) {
         users.linkIdentity(account.id(), provider, profile.subject(), profile.email());
         trace.log(SecurityEventType.SOCIAL_IDENTITY_LINKED, account.id());
       }

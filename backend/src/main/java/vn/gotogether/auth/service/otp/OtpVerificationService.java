@@ -3,7 +3,6 @@ package vn.gotogether.auth.service.otp;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Locale;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -184,7 +183,7 @@ public class OtpVerificationService {
   }
 
   private static String cleanEmail(String rawEmail) {
-    String email = rawEmail == null ? "" : rawEmail.strip().toLowerCase(Locale.ROOT);
+    String email = EmailNormalizer.clean(rawEmail);
     if (!EmailFormat.isValid(email)) {
       // Email đến từ màn trước (APP-49 / APP-48) nên không có MSG riêng ở APP-04
       throw new ApiException(ErrorCode.VALIDATION, "Email không hợp lệ.");

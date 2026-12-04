@@ -2,6 +2,7 @@ package vn.gotogether.auth.dto.response;
 
 import java.time.Instant;
 import java.util.List;
+import vn.gotogether.auth.domain.LoginResult;
 
 /**
  * Kết quả đăng nhập (APP-03).
@@ -15,7 +16,7 @@ import java.util.List;
  * @param purgeAfter ngày xóa vĩnh viễn (MSG-03-12)
  */
 public record LoginResponse(
-    String result,
+    LoginResult result,
     SessionTokensResponse tokens,
     boolean profileCompleted,
     boolean newAccount,

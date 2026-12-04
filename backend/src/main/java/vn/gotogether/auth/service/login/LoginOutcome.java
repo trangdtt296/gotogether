@@ -2,6 +2,7 @@ package vn.gotogether.auth.service.login;
 
 import java.time.Instant;
 import java.util.List;
+import vn.gotogether.auth.domain.LoginResult;
 import vn.gotogether.auth.service.IssuedSession;
 import vn.gotogether.settings.api.LegalDocumentApi.LegalDocumentRef;
 
@@ -10,7 +11,7 @@ import vn.gotogether.settings.api.LegalDocumentApi.LegalDocumentRef;
  * BusinessException}.
  */
 public record LoginOutcome(
-    Result result,
+    LoginResult result,
     IssuedSession session,
     boolean profileCompleted,
     boolean newAccount,
@@ -18,27 +19,19 @@ public record LoginOutcome(
     Instant purgeAfter,
     List<LegalDocumentRef> consentDocuments) {
 
-  public enum Result {
-    /** Đăng nhập xong, có phiên. */
-    SUCCESS,
-    /** A8: tài khoản đang chờ xóa, hỏi khôi phục (MSG-03-12). Chưa có phiên. */
-    PENDING_DELETION,
-    /** A10: tạo tài khoản mới qua Google / Apple, cần đồng ý điều khoản (MSG-03-13). */
-    CONSENT_REQUIRED
-  }
-
   static LoginOutcome success(
       IssuedSession session, boolean profileCompleted, boolean newAccount, boolean restored) {
     return new LoginOutcome(
-        Result.SUCCESS, session, profileCompleted, newAccount, restored, null, List.of());
+        LoginResult.SUCCESS, session, profileCompleted, newAccount, restored, null, List.of());
   }
 
   static LoginOutcome pendingDeletion(Instant purgeAfter) {
     return new LoginOutcome(
-        Result.PENDING_DELETION, null, false, false, false, purgeAfter, List.of());
+        LoginResult.PENDING_DELETION, null, false, false, false, purgeAfter, List.of());
   }
 
   static LoginOutcome consentRequired(List<LegalDocumentRef> documents) {
-    return new LoginOutcome(Result.CONSENT_REQUIRED, null, false, true, false, null, documents);
+    return new LoginOutcome(
+        LoginResult.CONSENT_REQUIRED, null, false, true, false, null, documents);
   }
 }

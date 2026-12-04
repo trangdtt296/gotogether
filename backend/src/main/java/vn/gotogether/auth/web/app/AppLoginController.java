@@ -80,7 +80,7 @@ public class AppLoginController {
                 s.refreshToken(),
                 s.refreshTokenExpiresAt());
     return new LoginResponse(
-        o.result().name(),
+        o.result(),
         tokens,
         o.profileCompleted(),
         o.newAccount(),

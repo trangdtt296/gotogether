@@ -3,7 +3,6 @@ package vn.gotogether.auth.service.login;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Locale;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -121,7 +120,7 @@ public class PasswordLoginService {
    * BR-02, BR-03: bỏ khoảng trắng đầu, cuối và đổi chữ thường; có @ thì chuẩn hóa email (QĐ-44).
    */
   static String normalizeIdentifier(String raw) {
-    String value = raw == null ? "" : raw.strip().toLowerCase(Locale.ROOT);
+    String value = EmailNormalizer.clean(raw);
     return value.indexOf('@') >= 0 ? EmailNormalizer.normalize(value) : value;
   }
 

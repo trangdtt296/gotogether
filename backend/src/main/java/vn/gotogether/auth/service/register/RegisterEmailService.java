@@ -2,10 +2,8 @@ package vn.gotogether.auth.service.register;
 
 import java.time.Clock;
 import java.time.Instant;
-import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -37,9 +35,8 @@ import vn.gotogether.users.api.UserAccountApi.LoginAccount;
 @RequiredArgsConstructor
 public class RegisterEmailService {
 
-  /** Ngày hiển thị trong MSG-49-13 theo giờ Việt Nam (QĐ-50). */
-  private static final DateTimeFormatter DATE =
-      DateTimeFormatter.ofPattern("dd/MM/yyyy").withZone(ZoneId.of("Asia/Ho_Chi_Minh"));
+  /** Ngày hiển thị trong MSG-49-13, theo múi giờ của {@code Clock} (app.time-zone, QĐ-50). */
+  private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
   private final UserAccountApi users;
   private final LegalDocumentApi legalDocuments;
@@ -58,7 +55,7 @@ public class RegisterEmailService {
   public RegisterEmailResult sendCode(
       String rawEmail, boolean acceptTerms, boolean acceptSensitiveData, DeviceInfo device) {
     // BR-03: bỏ khoảng trắng đầu, cuối và đổi chữ thường; email nhận mã là email đã nhập
-    String email = rawEmail == null ? "" : rawEmail.strip().toLowerCase(Locale.ROOT);
+    String email = EmailNormalizer.clean(rawEmail);
     // V-01, E1 (kiểm tra lại ở máy chủ)
     if (email.isEmpty()) {
       throw new BusinessException(MsgCode.MSG_49_01);
@@ -81,7 +78,9 @@ public class RegisterEmailService {
         // V-13, BR-12, E12: email đang trong 30 ngày chờ xóa
         BusinessException e = new BusinessException(MsgCode.MSG_49_13, HttpStatus.CONFLICT);
         if (account.deletionPurgeAfter() != null) {
-          e.param("ngày xóa vĩnh viễn", DATE.format(account.deletionPurgeAfter()));
+          e.param(
+              "ngày xóa vĩnh viễn",
+              DATE.withZone(clock.getZone()).format(account.deletionPurgeAfter()));
         }
         throw e;
       }

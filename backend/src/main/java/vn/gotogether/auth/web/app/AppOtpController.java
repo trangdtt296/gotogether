@@ -4,11 +4,11 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
-import java.util.Locale;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+import vn.gotogether.auth.domain.EmailNormalizer;
 import vn.gotogether.auth.dto.request.OtpFlow;
 import vn.gotogether.auth.dto.request.ResendOtpRequest;
 import vn.gotogether.auth.dto.request.VerifyOtpRequest;
@@ -44,7 +44,7 @@ public class AppOtpController {
   public ResendOtpResponse resend(
       @Valid @RequestBody ResendOtpRequest body, HttpServletRequest request) {
     OtpFlow flow = body.flow();
-    String email = body.email().strip().toLowerCase(Locale.ROOT);
+    String email = EmailNormalizer.clean(body.email());
     SentOtp sent =
         otpVerification.resend(
             email, flow.purpose(), ClientRequests.device(body.device(), request));

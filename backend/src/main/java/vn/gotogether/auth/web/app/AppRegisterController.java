@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import vn.gotogether.auth.domain.LoginResult;
 import vn.gotogether.auth.dto.request.CancelRegisterRequest;
 import vn.gotogether.auth.dto.request.CompleteRegisterRequest;
 import vn.gotogether.auth.dto.request.RegisterEmailRequest;
@@ -66,7 +67,7 @@ public class AppRegisterController {
     IssuedSession s = registered.session();
     // Tài khoản mới chưa có hồ sơ: app chuyển APP-05 (BR-08 của APP-03)
     return new LoginResponse(
-        "SUCCESS",
+        LoginResult.SUCCESS,
         new SessionTokensResponse(
             s.accessToken(), s.accessTokenExpiresAt(), s.refreshToken(), s.refreshTokenExpiresAt()),
         registered.account().profileCompleted(),
