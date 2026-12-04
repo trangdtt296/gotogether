@@ -1,5 +1,13 @@
-import { AdminShell } from "@/components/layout/AdminShell/AdminShell";
+import { AdminShell } from "@/components/layout";
+import { requireSession } from "@/lib/auth/session";
+import { SessionProvider } from "@/lib/auth/session-context";
 
-export default function AdminLayout({ children }: { children: React.ReactNode }) {
-  return <AdminShell>{children}</AdminShell>;
+/** Mọi trang quản trị: có phiên mới vào được; quyền từng màn kiểm tra bằng `requireScreen`. */
+export default async function AdminLayout({ children }: { children: React.ReactNode }) {
+  const session = await requireSession();
+  return (
+    <SessionProvider session={session}>
+      <AdminShell>{children}</AdminShell>
+    </SessionProvider>
+  );
 }

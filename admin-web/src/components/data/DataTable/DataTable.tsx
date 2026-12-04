@@ -1,6 +1,7 @@
 "use client";
 
 import { Banner, Button, Checkbox, EmptyState, Skeleton } from "@/components/ui";
+import { DATA_TEXT } from "@/components/data/texts";
 import styles from "./DataTable.module.css";
 
 export interface Column<T> {
@@ -27,6 +28,8 @@ export interface DataTableProps<T> {
   empty: { title: string; description: React.ReactNode; action?: React.ReactNode };
   /** Bộ lọc đang bật (nhãn) – để phân biệt "không có kết quả" với "chưa có dữ liệu". */
   activeFilters?: string[];
+  /** Câu "không có kết quả" riêng của màn (MSG, vd MSG-A16-03); không có thì dùng câu chung. */
+  noResultMessage?: string;
   onClearFilters?: () => void;
   /** Chọn nhiều: checkbox cột đầu + thanh hành động "Đã chọn N". */
   selectedIds?: ReadonlySet<string>;
@@ -45,7 +48,8 @@ const LOADING_ROWS = 6;
  */
 export function DataTable<T>(props: DataTableProps<T>) {
   const { label, columns, rows, getRowId, loading, error, empty, activeFilters = [] } = props;
-  const { onClearFilters, selectedIds, onSelectionChange, bulkActions, onRowClick } = props;
+  const { noResultMessage, onClearFilters, selectedIds, onSelectionChange, bulkActions } = props;
+  const { onRowClick } = props;
   const selectable = Boolean(selectedIds && onSelectionChange);
   const ids = rows?.map(getRowId) ?? [];
   const allSelected = selectable && ids.length > 0 && ids.every((id) => selectedIds!.has(id));
@@ -56,7 +60,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
         tone="danger"
         action={
           <Button variant="secondary" onClick={error.onRetry}>
-            Thử lại
+            {DATA_TEXT.retry}
           </Button>
         }
       >
@@ -68,12 +72,12 @@ export function DataTable<T>(props: DataTableProps<T>) {
     return activeFilters.length > 0 ? (
       <EmptyState
         icon="search"
-        title="Không có kết quả phù hợp"
-        description={`Đang lọc theo: ${activeFilters.join(", ")}.`}
+        title={noResultMessage ?? DATA_TEXT.noResultTitle}
+        description={DATA_TEXT.filteringBy(activeFilters)}
         action={
           onClearFilters && (
             <Button variant="secondary" onClick={onClearFilters}>
-              Xóa lọc
+              {DATA_TEXT.clearFilters}
             </Button>
           )
         }
@@ -98,7 +102,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
             {selectable && (
               <th className={styles.select}>
                 <Checkbox
-                  aria-label="Chọn tất cả"
+                  aria-label={DATA_TEXT.selectAll}
                   checked={allSelected}
                   onCheckedChange={(v) => onSelectionChange!(new Set(v ? ids : []))}
                 />
@@ -152,7 +156,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
                     {selectable && (
                       <td className={styles.select} onClick={(e) => e.stopPropagation()}>
                         <Checkbox
-                          aria-label="Chọn hàng"
+                          aria-label={DATA_TEXT.selectRow}
                           checked={selected}
                           onCheckedChange={() => toggle(id)}
                         />
@@ -174,11 +178,11 @@ export function DataTable<T>(props: DataTableProps<T>) {
         </tbody>
       </table>
       {selectable && selectedIds!.size > 0 && (
-        <div className={styles.bulkBar} role="region" aria-label="Thao tác hàng loạt">
-          <strong>Đã chọn {selectedIds!.size}</strong>
+        <div className={styles.bulkBar} role="region" aria-label={DATA_TEXT.bulkActions}>
+          <strong>{DATA_TEXT.selected(selectedIds!.size)}</strong>
           <div className={styles.bulkActions}>{bulkActions}</div>
           <Button variant="ghost" size="sm" onClick={() => onSelectionChange!(new Set())}>
-            Bỏ chọn
+            {DATA_TEXT.clearSelection}
           </Button>
         </div>
       )}

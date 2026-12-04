@@ -4,7 +4,10 @@ import { PasswordInput } from "./PasswordInput";
 
 type Native<T> = Omit<T, "children">;
 
-export interface InputProps extends FieldMeta, Native<InputHTMLAttributes<HTMLInputElement>> {}
+export interface InputProps extends FieldMeta, Native<InputHTMLAttributes<HTMLInputElement>> {
+  /** React 19: ref là prop thường; react-hook-form `register()` cần ref để focus ô lỗi. */
+  ref?: React.Ref<HTMLInputElement>;
+}
 
 /**
  * Ô nhập admin (design system · AdminControls): cao 40, bo radius-sm, nhãn ở trên.
@@ -46,7 +49,9 @@ export function Input({
 }
 
 export interface TextareaProps
-  extends FieldMeta, Native<TextareaHTMLAttributes<HTMLTextAreaElement>> {}
+  extends FieldMeta, Native<TextareaHTMLAttributes<HTMLTextAreaElement>> {
+  ref?: React.Ref<HTMLTextAreaElement>;
+}
 
 /** Ô nhập nhiều dòng, cao tối thiểu 96. */
 export function Textarea({
@@ -81,6 +86,7 @@ export interface SelectOption {
 
 export interface SelectProps extends FieldMeta, Native<SelectHTMLAttributes<HTMLSelectElement>> {
   options: SelectOption[];
+  ref?: React.Ref<HTMLSelectElement>;
   /** Dòng đầu chưa chọn, vd "Chọn thành phố". */
   placeholder?: string;
 }

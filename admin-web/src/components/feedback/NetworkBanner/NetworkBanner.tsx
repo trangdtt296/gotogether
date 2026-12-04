@@ -1,11 +1,11 @@
 "use client";
 
 import { Banner, Button } from "@/components/ui";
-import { getMsg } from "@/lib/messages";
+import { COMMON_MSG, msgButtons, requireMsg } from "@/lib/messages";
 import styles from "./NetworkBanner.module.css";
 
-/** Mọi màn ADM dùng cùng nội dung "Mất kết nối" (vd MSG-A01-05, MSG-A04-03); lấy từ danh mục MSG. */
-const NETWORK_MSG = getMsg("MSG-A01-05");
+/** Mọi màn ADM dùng cùng nội dung "Mất kết nối" (vd MSG-A01-05, MSG-A04-03). */
+const NETWORK_MSG = requireMsg(COMMON_MSG.network);
 
 /** Banner "Mất kết nối" đầu trang, không khóa trang; bấm "Thử lại" để gọi lại các yêu cầu lỗi. */
 export function NetworkBanner({ onRetry }: { onRetry: () => void }) {
@@ -13,14 +13,14 @@ export function NetworkBanner({ onRetry }: { onRetry: () => void }) {
     <div className={styles.sticky}>
       <Banner
         tone="danger"
-        title={NETWORK_MSG?.title ?? "Mất kết nối"}
+        title={NETWORK_MSG.title}
         action={
           <Button variant="secondary" size="sm" onClick={onRetry}>
-            {NETWORK_MSG?.buttons || "Thử lại"}
+            {msgButtons(NETWORK_MSG)[0]}
           </Button>
         }
       >
-        {NETWORK_MSG?.body}
+        {NETWORK_MSG.body}
       </Banner>
     </div>
   );

@@ -14,7 +14,7 @@ Trả lời người dùng bằng **tiếng Việt**. Người dùng dùng **Win
 | `docs/srs/` | SRS từng màn hình `APP-xx.md`, `ADM-xx.md` + `GoTogether_00_Quy-tac-chung.md` | **Đọc trước khi code** |
 | `docs/` | `architecture/` (tổng quan, `database-v1.md`), `conventions/` (naming, backend, mobile, web, git, environments), `adr/` | |
 
-Module backend: auth, users, cities, seasons, missions, groups, checkins, stamps, leaderboard, proposals, sponsors, notifications, moderation, settings, payments (payments = phát triển sau, QĐ-65).
+Module backend: auth, users, cities, seasons, missions, groups, checkins, stamps, leaderboard, proposals, sponsors, notifications, moderation, settings, payments (payments = phát triển sau, QĐ-65; sponsors = phát triển sau, quyết định ngày 04/12/2026).
 
 ## Chạy ở máy dev
 
@@ -40,9 +40,10 @@ Cổng backend dev là **8088** (8080 trên máy người dùng bị chiếm), �
 
 - **Đặt tên bằng tiếng Anh:** thư mục, file, route / URL, package, class, hàm, biến, bảng, cột, nhánh git. Tiếng Việt chỉ cho chữ hiển thị, comment, tài liệu. Ví dụ đúng: `(public)/delete-account`, sai: `(public)/xoa-tai-khoan`. Xem `docs/conventions/naming.md` (có bảng thuật ngữ).
 - **Web và mobile không import code trực tiếp** từ thư mục của nhau hay của backend, chỉ dùng chung qua `contracts/`. **Mọi địa chỉ và cấu hình lấy từ biến môi trường**, không ghi cứng đường dẫn repo.
-- **Làm theo SRS, không tự thêm nghiệp vụ.** Quy trình chi tiết: skill `gotogether-code-from-srs`. Chỗ SRS chưa rõ thì hỏi, ghi lại để BA sửa SRS.
+- **Làm theo SRS, không tự thêm nghiệp vụ.** Quy trình chi tiết: skill `gotogether-code-from-srs`. Chỗ SRS chưa rõ thì hỏi, ghi lại để BA sửa SRS vào `docs/ba-notes.md`. Quyết định đã chốt trong `docs/ba-notes.md` được ưu tiên hơn SRS: đọc file này cùng SRS trước khi code.
 - Ưu tiên khi mâu thuẫn: file màn hình > quy tắc chung; QĐ mới > QĐ cũ. Bỏ qua mục ghi "(đã bỏ)", "(đã thay thế)".
 - **Phát triển sau (QĐ-65):** không code Premium, nhiệm vụ bí mật, tem hiếm, bán vé, hoàn tiền. Bảng DB cho phần này đã chừa sẵn, chưa dùng.
+- **Phát triển sau (quyết định ngày 04/12/2026):** MVP chưa làm nhà tài trợ và voucher (ADM-08, ADM-09, ADM-10, APP-32, APP-33, vai trò Tài trợ / Nhân viên quán) vì chưa chốt cách quán quét QR voucher để cập nhật DB. Bảng DB, vai trò trong `contracts/permissions` giữ nguyên, chưa dùng.
 - Mọi kiểm tra nghiệp vụ làm ở backend; app / web kiểm tra chỉ để trải nghiệm tốt hơn.
 - Lỗi API trả `ProblemDetail` có trường `code` = mã MSG (vd `MSG-17-03`); app / web hiển thị theo `msg-catalog`.
 - Tham số (giới hạn, thời gian, bán kính, điểm) đọc từ bảng `system_parameter` (ADM-22), **không ghi cứng**.

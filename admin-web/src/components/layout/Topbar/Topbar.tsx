@@ -1,9 +1,25 @@
+"use client";
+
 import { Badge } from "@/components/ui";
+import { ROLE_LABEL } from "@/lib/auth/permissions";
+import { useSession } from "@/lib/auth/session-context";
 import { isDev } from "@/lib/env";
 import styles from "./Topbar.module.css";
 
-/** Thanh trên (cao 56): nhãn môi trường, vai trò, tài khoản (dữ liệu thật làm ở KAN-15 / ADM-01). */
+/** Chữ viết tắt trên avatar: 2 chữ đầu của tên hiển thị, không có thì của phần trước `@` email. */
+export function initialsOf(name: string): string {
+  const local = name.split("@")[0] ?? "";
+  const words = local
+    .trim()
+    .split(/[\s._-]+/)
+    .filter(Boolean);
+  const letters = words.length > 1 ? words[0]![0]! + words[1]![0]! : (words[0] ?? "").slice(0, 2);
+  return letters.toUpperCase();
+}
+
+/** Thanh trên (cao 56): nhãn môi trường, vai trò, tài khoản của phiên đang đăng nhập. */
 export function Topbar() {
+  const { email, role, displayName } = useSession();
   return (
     <header className={styles.topbar}>
       {isDev && (
@@ -13,11 +29,11 @@ export function Topbar() {
       )}
       <div className={styles.user}>
         <Badge tone="neutral" icon="profile">
-          Quản trị
+          {ROLE_LABEL[role]}
         </Badge>
-        <span>admin@gotogether.vn</span>
+        <span>{email}</span>
         <span className={styles.avatar} aria-hidden>
-          AD
+          {initialsOf(displayName ?? email)}
         </span>
       </div>
     </header>
