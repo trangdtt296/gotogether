@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:gotogether/app/launch/app_launch.dart';
 import 'package:gotogether/app/router/routes.dart';
+import 'package:gotogether/app/shell/main_tab_shell.dart';
 import 'package:gotogether/features/auth/domain/otp_models.dart';
 import 'package:gotogether/features/auth/presentation/auth_route_args.dart';
 import 'package:gotogether/features/auth/presentation/screens/app03_login_screen.dart';
@@ -35,6 +36,10 @@ CustomTransitionPage<void> _fadePage(BuildContext context, GoRouterState state, 
 /// hot restart) thì chuyển về [fallback] – màn hình bắt đầu luồng – thay vì lỗi ép kiểu.
 GoRouterRedirect _requireExtra<T>(String fallback) =>
     (context, state) => state.extra is T ? null : fallback;
+
+/// Tab đang chọn theo đường dẫn của màn hình chính. Thêm nhánh khi có route của APP-11, APP-22,
+/// APP-27, APP-40.
+MainTab _tabOf(String path) => MainTab.thisWeek;
 
 @Riverpod(keepAlive: true)
 GoRouter appRouter(Ref ref) {
@@ -98,9 +103,17 @@ GoRouter appRouter(Ref ref) {
             pageBuilder: (context, state) =>
                 _fadePage(context, state, const App05ProfileSetupScreen()),
           ),
-          GoRoute(
-            path: Routes.app07Home,
-            pageBuilder: (context, state) => _fadePage(context, state, const App07HomeScreen()),
+          // 5 màn hình chính dùng chung thanh điều hướng dưới (APP-07 BR-10). Tab chưa có màn hình
+          // thì chưa thêm route.
+          ShellRoute(
+            pageBuilder: (context, state, child) => _fadePage(
+              context,
+              state,
+              MainTabShell(current: _tabOf(state.uri.path), child: child),
+            ),
+            routes: [
+              GoRoute(path: Routes.app07Home, builder: (context, state) => const App07HomeScreen()),
+            ],
           ),
         ],
       ),
