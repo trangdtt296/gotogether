@@ -6,7 +6,7 @@ import { useMemo, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { FormRootError } from "@/components/form";
-import { Button, Card, Checkbox, ConfirmDialog, Input, Textarea, toast } from "@/components/ui";
+import { Button, Checkbox, ConfirmDialog, Dialog, Input, Textarea, toast } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
 import { formatNumber } from "@/lib/format";
 import { applyApiErrorToForm } from "@/lib/form/api-error-to-form";
@@ -27,6 +27,8 @@ import styles from "./legal.module.css";
 /** V-01: tóm tắt ≤ 300 ký tự, 10–300 khi bắt đồng ý lại (máy chủ kiểm tra lại). */
 const SUMMARY_MIN = 10;
 const SUMMARY_MAX = 300;
+
+const FORM_ID = "publish-legal-version-form";
 
 const FIELDS = ["content", "changeSummary", "effectiveAt", "requireReconsent"] as const;
 
@@ -70,7 +72,7 @@ function buildSchema(latest: LegalDocumentVersion | undefined) {
 type Values = z.infer<ReturnType<typeof buildSchema>>;
 
 /**
- * Biểu mẫu phiên bản mới (STT 3, ADM-26 luồng chính bước 2–3): nội dung, tóm tắt thay đổi, ngày giờ
+ * Hộp thoại biểu mẫu phiên bản mới (STT 3, ADM-26 luồng chính bước 2–3): nội dung, tóm tắt thay đổi, ngày giờ
  * hiệu lực, ô "Bắt đồng ý lại". Số phiên bản do máy chủ cấp: bắt đồng ý lại thì tăng số chính, không
  * thì tăng số phụ (A1).
  */
@@ -158,8 +160,30 @@ export function PublishVersionForm({
     });
 
   return (
-    <Card title="Phiên bản mới">
+    <Dialog
+      open
+      size="lg"
+      // Không đóng khi bấm ra ngoài / Esc: tránh mất nội dung đang soạn
+      dismissible={false}
+      onOpenChange={(open) => !open && !publish.isPending && onCancel()}
+      title={`Phiên bản mới – ${documentLabel}`}
+      actions={
+        <>
+          <Button variant="ghost" onClick={onCancel} disabled={publish.isPending}>
+            Hủy
+          </Button>
+          {/* AC-02 */}
+          <Button variant="secondary" icon="eye" onClick={() => setPreviewing(true)}>
+            Xem trước
+          </Button>
+          <Button type="submit" form={FORM_ID} loading={publish.isPending}>
+            Đăng phiên bản
+          </Button>
+        </>
+      }
+    >
       <form
+        id={FORM_ID}
         className={styles.form}
         noValidate
         // AC-01: hợp lệ thì hỏi lại bằng MSG-A26-01
@@ -222,17 +246,6 @@ export function PublishVersionForm({
             ? "· người dùng được hỏi đồng ý lại khi mở app."
             : "· sửa nhỏ, người dùng không bị hỏi lại."}
         </div>
-        <div className={styles.actions}>
-          <Button variant="ghost" onClick={onCancel} disabled={publish.isPending}>
-            Hủy
-          </Button>
-          <Button variant="secondary" icon="eye" onClick={() => setPreviewing(true)}>
-            Xem trước
-          </Button>
-          <Button type="submit" loading={publish.isPending}>
-            Đăng phiên bản
-          </Button>
-        </div>
       </form>
 
       {previewing && (
@@ -261,6 +274,6 @@ export function PublishVersionForm({
           onConfirm={() => publish.mutate(confirming!)}
         />
       )}
-    </Card>
+    </Dialog>
   );
 }

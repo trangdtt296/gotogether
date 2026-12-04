@@ -46,18 +46,6 @@
   background: var(--action-strong);
 }
 
-.layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-  gap: var(--space-5);
-  align-items: start;
-}
-
-.panel {
-  position: sticky;
-  top: var(--space-4);
-}
-
 .form {
   display: flex;
   flex-direction: column;
@@ -111,11 +99,17 @@
   min-height: var(--size-admin-control);
 }
 
-.actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--space-3);
-  padding-top: var(--space-2);
+/* Ô tóm tắt trong bảng: 1 dòng, cắt bằng dấu …, di chuột xem đủ */
+.summaryCell {
+  display: block;
+  max-width: 420px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.detailStatus {
+  margin-bottom: var(--space-4);
 }
 
 .meta {
