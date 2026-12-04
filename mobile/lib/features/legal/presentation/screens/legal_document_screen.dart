@@ -55,14 +55,16 @@ class _Content extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.gt;
-    final d = doc.effectiveAt.toLocal();
+    // Như các trang điều khoản thông dụng: hiện ngày cập nhật (= ngày hiệu lực, giờ Việt Nam),
+    // không hiện số phiên bản; cùng cách MSG-03-13 ghi "Điều khoản đã cập nhật ngày {ngày}".
+    final d = toVietnamTime(doc.effectiveAt);
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(GtSpace.s5, GtSpace.s3, GtSpace.s5, GtSpace.s8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Phiên bản ${doc.versionNo} · hiệu lực từ ${formatDayMonthYear(d)}',
+            'Cập nhật ngày ${formatDayMonthYear(d)}',
             style: GtTextStyles.caption.copyWith(color: c.textSecondary),
           ),
           const SizedBox(height: GtSpace.s4),

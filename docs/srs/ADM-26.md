@@ -161,6 +161,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 ## Ghi chú triển khai (KAN-34, chờ BA xác nhận)
 
 - Số phiên bản do máy chủ cấp: bắt đồng ý lại thì tăng số chính (vd 2.1 → 3.0), không thì tăng số phụ (2.1 → 2.2). Phiên bản đầu tiên là 1.0.
+- App (trang điều khoản mở từ APP-49, APP-03, APP-42) hiện "Cập nhật ngày dd/mm/yyyy" (ngày hiệu lực) thay cho số phiên bản, như các trang điều khoản thông dụng và như MSG-03-13. Số phiên bản chỉ dùng trên Web admin.
 - Trạng thái: Đã lên lịch / Đang hiệu lực / Hết hiệu lực (không có Nháp).
 - Thời điểm hiệu lực phải ở tương lai (MSG-A26-03) và sau thời điểm hiệu lực của phiên bản mới nhất (MSG-A26-04).
 - Nội dung là văn bản thường; tóm tắt bắt buộc 10–300 ký tự khi bắt đồng ý lại, còn lại tùy chọn (≤ 300).

@@ -52,9 +52,8 @@ export function LegalPreviewDialog({
           <div className={styles.screen}>
             <div className={styles.appbar}>{preview.documentLabel}</div>
             <div className={styles.screenBody}>
-              <p className={styles.caption}>
-                Phiên bản {preview.versionLabel} · hiệu lực từ {date}
-              </p>
+              {/* Giống app: chỉ hiện ngày cập nhật (= ngày hiệu lực), không hiện số phiên bản */}
+              <p className={styles.caption}>Cập nhật ngày {date}</p>
               <p className={styles.appText}>{preview.content || "…"}</p>
             </div>
           </div>
