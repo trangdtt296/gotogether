@@ -47,7 +47,7 @@ type Alert = { code: string; params?: Record<string, string | number> } | { text
  * (BR-04) hoặc cài 2 bước lần đầu (A2). Lỗi mạng / máy chủ hiện banner đầu trang, giữ nội dung đã
  * nhập (E4).
  */
-export function LoginForm({ next, children }: { next?: string; children?: React.ReactNode }) {
+export function LoginForm({ next }: { next?: string }) {
   const router = useRouter();
   const [step, setStep] = useState<"credentials" | "totp" | "totp-setup">("credentials");
   const [setup, setSetup] = useState<{ secret: string; uri: string } | null>(null);
@@ -253,7 +253,6 @@ export function LoginForm({ next, children }: { next?: string; children?: React.
               </button>
             </form>
           )}
-          {children}
         </div>
       </div>
     </>
