@@ -1,5 +1,4 @@
-import 'dart:io';
-
+import 'package:gotogether/core/platform/client_platform.dart';
 import 'package:gotogether/core/storage/local_prefs_storage.dart';
 import 'package:gotogether/features/auth/domain/login_models.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -10,10 +9,6 @@ part 'login_device_provider.g.dart';
 @Riverpod(keepAlive: true)
 Future<LoginDevice> loginDevice(Ref ref) async {
   final id = await ref.read(localPrefsStorageProvider).readOrCreateDeviceId();
-  final isIos = Platform.isIOS;
-  return LoginDevice(
-    deviceId: id,
-    deviceName: isIos ? 'iOS' : 'Android',
-    platform: isIos ? 'IOS' : 'ANDROID',
-  );
+  final platform = ref.read(clientPlatformProvider);
+  return LoginDevice(deviceId: id, deviceName: platform.deviceName, platform: platform.apiValue);
 }

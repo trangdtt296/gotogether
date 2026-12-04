@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:gotogether/app/env/app_env.dart';
@@ -17,6 +19,25 @@ enum SocialProvider {
 
   /// Tên hiển thị (MSG-03-07 đổi "Google" thành "Apple", A9 bước 4).
   final String label;
+}
+
+/// Apple ID token có dùng email ẩn (…@privaterelay.appleid.com) không, đọc claim `is_private_email`
+/// (chỉ cho sự kiện `login_apple`, APP-03 mục 13; backend vẫn tự xác minh token). Token không phải
+/// JWT (bản dev) hoặc không có claim thì trả `null`.
+bool? appleUsesHiddenEmail(String idToken) {
+  final parts = idToken.split('.');
+  if (parts.length != 3) return null;
+  try {
+    final payload = jsonDecode(utf8.decode(base64Url.decode(base64Url.normalize(parts[1]))));
+    if (payload is! Map<String, dynamic>) return null;
+    return switch (payload['is_private_email']) {
+      final bool v => v,
+      final String v => v == 'true',
+      _ => null,
+    };
+  } on FormatException {
+    return null;
+  }
 }
 
 /// Lỗi từ hộp đăng nhập Google / Apple của hệ thống (E7 → MSG-03-07).

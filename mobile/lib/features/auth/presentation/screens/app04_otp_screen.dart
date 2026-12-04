@@ -9,15 +9,18 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:gotogether/app/router/routes.dart';
-import 'package:gotogether/core/error/app_failure.dart';
+import 'package:gotogether/core/messages/msg.dart';
 import 'package:gotogether/core/messages/msg_catalog.g.dart';
 import 'package:gotogether/design_system/design_system.dart';
 import 'package:gotogether/features/auth/domain/otp_models.dart';
+import 'package:gotogether/features/auth/presentation/auth_route_args.dart';
 import 'package:gotogether/features/auth/presentation/controllers/app04_otp_controller.dart';
-import 'package:gotogether/features/auth/presentation/screens/app52_register_credentials_screen.dart';
 import 'package:gotogether/features/auth/presentation/widgets/auth_back_button.dart';
+import 'package:gotogether/features/auth/presentation/widgets/auth_form_scaffold.dart';
 import 'package:gotogether/features/auth/presentation/widgets/login_dialogs.dart';
 import 'package:gotogether/features/auth/presentation/widgets/otp_dialogs.dart';
+import 'package:gotogether/features/auth/presentation/widgets/otp_status_line.dart';
+import 'package:gotogether/features/system_status/presentation/controllers/system_overlay_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
 class App04OtpScreen extends ConsumerStatefulWidget {
@@ -32,11 +35,6 @@ class App04OtpScreen extends ConsumerStatefulWidget {
 class _App04OtpScreenState extends ConsumerState<App04OtpScreen> {
   final _code = TextEditingController();
   final _codeFocus = FocusNode();
-  Timer? _ticker;
-  Timer? _toastTimer;
-
-  /// MSG-04-04: toast đầu màn hình, tự ẩn sau 3 giây.
-  String? _toast;
 
   App04OtpControllerProvider get _provider => app04OtpControllerProvider(widget.args);
 
@@ -45,10 +43,6 @@ class _App04OtpScreenState extends ConsumerState<App04OtpScreen> {
   @override
   void initState() {
     super.initState();
-    // Mục 8 STT 8: đếm ngược từng giây
-    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted) setState(() {});
-    });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _controller.trackView();
     });
@@ -56,8 +50,6 @@ class _App04OtpScreenState extends ConsumerState<App04OtpScreen> {
 
   @override
   void dispose() {
-    _ticker?.cancel();
-    _toastTimer?.cancel();
     _code.dispose();
     _codeFocus.dispose();
     super.dispose();
@@ -108,7 +100,7 @@ class _App04OtpScreenState extends ConsumerState<App04OtpScreen> {
         // A1 bước 2: xóa các ô, toast MSG-04-04
         _code.clear();
         _codeFocus.requestFocus();
-        _showToast(fillMsgParams(msgCatalog[MsgCode.MSG_04_04]!.body, {'email': email}));
+        showGtToast(msgBody(MsgCode.MSG_04_04, {'email': email}), icon: GtIconName.mail);
       case OtpShowDialog(:final msgCode):
         await _showDialog(msgCode);
     }
@@ -125,14 +117,6 @@ class _App04OtpScreenState extends ConsumerState<App04OtpScreen> {
         final retry = await showOtpSendFailedDialog(context);
         if (mounted && retry) await _resend();
     }
-  }
-
-  void _showToast(String message) {
-    _toastTimer?.cancel();
-    setState(() => _toast = message);
-    _toastTimer = Timer(const Duration(seconds: 3), () {
-      if (mounted) setState(() => _toast = null);
-    });
   }
 
   /// AC-05, AC-06, A2: về APP-49 (luồng 1) hoặc APP-48 (luồng 2); màn trước giữ nội dung đã nhập.
@@ -153,95 +137,65 @@ class _App04OtpScreenState extends ConsumerState<App04OtpScreen> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(_provider);
-    final c = context.gt;
+    // E8: banner chung đầu màn hình (APP-47), đóng được, không khóa app (QĐ-22)
+    ref.listenErrorBanner(_provider.select((s) => s.banner), onRetry: _retryFromBanner);
     final busy = state.isVerifying || state.isResending;
 
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _leave(); // AC-06
+        // AC-06; BR-11: đang kiểm tra / gửi lại mã thì nút quay lại của hệ thống không làm gì
+        if (!didPop && !busy) _leave();
       },
-      child: Scaffold(
-        backgroundColor: c.surfacePage,
-        body: SafeArea(
-          child: Stack(
-            children: [
-              SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(GtSpace.s5, GtSpace.s2, GtSpace.s5, GtSpace.s5),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: AuthBackButton(onPressed: _leave),
-                    ),
-                    const SizedBox(height: GtSpace.s4),
-                    _OtpHeader(
-                      flow: widget.args.flow,
-                      email: state.email,
-                      onChangeEmail: widget.args.canChangeEmail ? _leave : null,
-                    ),
-                    const SizedBox(height: GtSpace.s8),
-                    GtOtpField(
-                      controller: _code,
-                      focusNode: _codeFocus,
-                      errorText: state.error,
-                      enabled: !state.isVerifying,
-                      restartOnInput: state.restartOnInput,
-                      onChanged: _onCodeChanged,
-                      onCompleted: (_) => _verify(),
-                    ),
-                    const SizedBox(height: GtSpace.s4),
-                    _StatusLine(state: state, onResend: busy ? null : _resend),
-                    const SizedBox(height: GtSpace.s8),
-                    _SpamHint(ttlMinutes: state.codeTtlMinutes),
-                  ],
-                ),
-              ),
-              if (state.banner != null)
-                Positioned(
-                  top: GtSpace.s2,
-                  left: GtSpace.s4,
-                  right: GtSpace.s4,
-                  child: _errorBanner(
-                    state.banner == OtpBanner.network ? MsgCode.MSG_47_01 : MsgCode.MSG_47_08,
-                  ),
-                )
-              else if (_toast != null)
-                Positioned(
-                  top: GtSpace.s2,
-                  left: GtSpace.s4,
-                  right: GtSpace.s4,
-                  child: Semantics(
-                    liveRegion: true,
-                    child: GtBanner(message: _toast!, tone: GtTone.success, icon: GtIconName.mail),
-                  ),
-                ),
-            ],
+      child: AuthFormScaffold(
+        children: [
+          Align(
+            alignment: Alignment.centerLeft,
+            child: AuthBackButton(onPressed: busy ? null : _leave),
           ),
-        ),
+          const SizedBox(height: GtSpace.s4),
+          _OtpHeader(
+            flow: widget.args.flow,
+            email: state.email,
+            showChangeEmail: widget.args.canChangeEmail,
+            onChangeEmail: busy ? null : _leave,
+          ),
+          const SizedBox(height: GtSpace.s8),
+          GtOtpField(
+            controller: _code,
+            focusNode: _codeFocus,
+            errorText: state.error,
+            enabled: !state.isVerifying,
+            restartOnInput: state.restartOnInput,
+            onChanged: _onCodeChanged,
+            onCompleted: (_) => _verify(),
+          ),
+          const SizedBox(height: GtSpace.s4),
+          OtpStatusLine(state: state, onResend: busy ? null : _resend),
+          const SizedBox(height: GtSpace.s8),
+          OtpSpamHint(ttlMinutes: state.codeTtlMinutes),
+        ],
       ),
-    );
-  }
-
-  /// E8: banner đầu màn hình, đóng được, không khóa app (QĐ-22).
-  Widget _errorBanner(String msgCode) {
-    final msg = msgCatalog[msgCode]!;
-    return GtNetworkBanner(
-      title: msg.title,
-      message: msg.body,
-      onRetry: _retryFromBanner,
-      onDismiss: _controller.dismissBanner,
     );
   }
 }
 
 /// STT 2, 3, 4, 5: nhãn luồng, tiêu đề, mô tả kèm email, "Đổi email".
 class _OtpHeader extends StatelessWidget {
-  const _OtpHeader({required this.flow, required this.email, required this.onChangeEmail});
+  const _OtpHeader({
+    required this.flow,
+    required this.email,
+    required this.showChangeEmail,
+    required this.onChangeEmail,
+  });
 
   final OtpFlow flow;
   final String email;
+
+  /// Mục 6 STT 5: ẩn "Đổi email" khi mở từ APP-48 lúc đang đăng nhập.
+  final bool showChangeEmail;
+
+  /// `null` khi đang xử lý (mờ đi, không bấm được).
   final VoidCallback? onChangeEmail;
 
   @override
@@ -280,138 +234,10 @@ class _OtpHeader extends StatelessWidget {
           children: [
             // STT 4: email đầy đủ, in đậm
             Text(email, style: GtTextStyles.labelLg.copyWith(color: c.textPrimary)),
-            if (onChangeEmail != null) _TextAction(label: 'Đổi email', onTap: onChangeEmail),
+            if (showChangeEmail) GtTextLink(label: 'Đổi email', onTap: onChangeEmail),
           ],
         ),
       ],
-    );
-  }
-}
-
-/// STT 7, 8, 10: đang kiểm tra / dòng lỗi (đã hiện trong ô mã) / đếm ngược / nút "Gửi lại mã".
-class _StatusLine extends StatelessWidget {
-  const _StatusLine({required this.state, required this.onResend});
-
-  final App04OtpState state;
-  final VoidCallback? onResend;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.gt;
-    if (state.isVerifying) {
-      // STT 10
-      return Semantics(
-        liveRegion: true,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            GtLoadingDots(color: c.actionText),
-            const SizedBox(width: GtSpace.s2),
-            Text('Đang kiểm tra mã…', style: GtTextStyles.bodyMd.copyWith(color: c.textSecondary)),
-          ],
-        ),
-      );
-    }
-    final remaining = state.resendAt.difference(DateTime.now());
-    final canResend = state.resendUnlocked || remaining <= Duration.zero;
-    if (state.isResending || canResend) {
-      // A1 bước 1, E2, E3: nút chữ "Gửi lại mã"
-      return Center(
-        child: state.isResending
-            ? SizedBox(
-                height: GtSize.touchMin,
-                child: Center(child: GtLoadingDots(color: c.actionText)),
-              )
-            : _TextAction(label: 'Gửi lại mã', onTap: onResend),
-      );
-    }
-    // STT 7: dòng báo lỗi thay chỗ dòng đếm ngược
-    if (state.error != null) return const SizedBox.shrink();
-    final seconds = (remaining.inMilliseconds / 1000).ceil();
-    final text = 'Gửi lại mã sau ${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
-    return SizedBox(
-      height: GtSize.touchMin,
-      child: Center(
-        child: Text(text, style: GtTextStyles.bodyMd.copyWith(color: c.textSecondary)),
-      ),
-    );
-  }
-}
-
-/// STT 9: gợi ý khi không nhận được mã; thời hạn mã theo ADM-22.
-class _SpamHint extends StatelessWidget {
-  const _SpamHint({required this.ttlMinutes});
-
-  final int ttlMinutes;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.gt;
-    return Container(
-      padding: const EdgeInsets.all(GtSpace.s4),
-      decoration: BoxDecoration(
-        color: c.surfaceSunken,
-        borderRadius: BorderRadius.circular(GtRadius.md),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          GtIcon(GtIconName.mail, color: c.textSecondary),
-          const SizedBox(width: GtSpace.s3),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Không nhận được mã?',
-                  style: GtTextStyles.labelMd.copyWith(color: c.textPrimary),
-                ),
-                const SizedBox(height: GtSpace.s1),
-                Text(
-                  'Kiểm tra thư mục Spam, Quảng cáo hoặc Cập nhật trong hộp thư. '
-                  'Mã có hiệu lực $ttlMinutes phút.',
-                  style: GtTextStyles.bodySm.copyWith(color: c.textSecondary),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Nút chữ (liên kết) với vùng chạm tối thiểu 48dp.
-class _TextAction extends StatelessWidget {
-  const _TextAction({required this.label, required this.onTap});
-
-  final String label;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.gt;
-    return Semantics(
-      button: true,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(GtRadius.xs),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: GtSize.touchMin),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: GtSpace.s1),
-            child: Center(
-              widthFactor: 1,
-              child: Text(
-                label,
-                style: GtTextStyles.labelMd.copyWith(
-                  color: onTap == null ? c.textDisabled : c.actionText,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:gotogether/core/messages/msg.dart';
 import 'package:gotogether/core/messages/msg_catalog.g.dart';
 
 /// Lỗi chuẩn hóa để UI hiện đúng thông báo MSG của SRS.
@@ -56,10 +57,3 @@ class AppFailure implements Exception {
 }
 
 enum FailureKind { network, unauthorized, server }
-
-/// Thay `{tên}` trong nội dung MSG bằng giá trị tương ứng (QĐ-47: không ghi cứng con số).
-String fillMsgParams(String body, Map<String, dynamic> params) {
-  var result = body;
-  params.forEach((name, value) => result = result.replaceAll('{$name}', '$value'));
-  return result;
-}

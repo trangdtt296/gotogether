@@ -1,6 +1,8 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:gotogether/core/analytics/analytics_tracker.dart';
 import 'package:gotogether/core/error/app_failure.dart';
+import 'package:gotogether/core/error/error_banner.dart';
+import 'package:gotogether/core/messages/msg.dart';
 import 'package:gotogether/core/messages/msg_catalog.g.dart';
 import 'package:gotogether/core/network/api_guard.dart';
 import 'package:gotogether/features/auth/data/auth_api.dart';
@@ -8,13 +10,11 @@ import 'package:gotogether/features/auth/data/login_device_provider.dart';
 import 'package:gotogether/features/auth/domain/email_format.dart';
 import 'package:gotogether/features/auth/domain/otp_models.dart';
 import 'package:gotogether/features/auth/domain/register_models.dart';
+import 'package:gotogether/features/auth/presentation/auth_route_args.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'app49_register_controller.freezed.dart';
 part 'app49_register_controller.g.dart';
-
-/// Banner đầu màn hình APP-49 (E10): mất mạng (MSG-49-10 dùng MSG-47-01) hoặc máy chủ lỗi (MSG-47-08).
-enum RegisterBanner { network, server }
 
 @freezed
 abstract class App49RegisterState with _$App49RegisterState {
@@ -35,7 +35,9 @@ abstract class App49RegisterState with _$App49RegisterState {
 
     /// Đang gửi yêu cầu (BR-11).
     @Default(false) bool isSubmitting,
-    RegisterBanner? banner,
+
+    /// Banner đầu màn hình (E10): mất mạng (MSG-49-10 dùng MSG-47-01) hoặc máy chủ lỗi (MSG-47-08).
+    ErrorBanner? banner,
   }) = _App49RegisterState;
 }
 
@@ -76,6 +78,10 @@ class App49RegisterController extends _$App49RegisterController {
 
   AnalyticsTracker get _analytics => ref.read(analyticsTrackerProvider);
 
+  /// Sự kiện `register_view` (mục 12): mở lần đầu hoặc quay lại từ APP-04.
+  void trackView(RegisterSource source) =>
+      _analytics.track('register_view', {'source': source.analyticsValue});
+
   /// AC-04: bấm ô tích thì đổi trạng thái và ẩn MSG-49-12 của ô đó.
   void toggleTerms() => state = state.copyWith(acceptTerms: !state.acceptTerms, termsError: false);
 
@@ -91,14 +97,12 @@ class App49RegisterController extends _$App49RegisterController {
     }
   }
 
-  void dismissBanner() => state = state.copyWith(banner: null);
-
   /// AC-03: rời ô Email khi ô có nội dung thì kiểm tra định dạng (V-04).
   void validateEmailOnBlur(String raw) {
     final email = normalizeEmailInput(raw);
     if (email.isEmpty) return;
     if (!isValidEmail(email)) {
-      state = state.copyWith(emailError: msgCatalog[MsgCode.MSG_49_04]!.body);
+      state = state.copyWith(emailError: msgBody(MsgCode.MSG_49_04));
     }
   }
 
@@ -109,8 +113,8 @@ class App49RegisterController extends _$App49RegisterController {
     final email = normalizeEmailInput(rawEmail);
     // V-01, E1 / V-04, E4
     final emailError = email.isEmpty
-        ? msgCatalog[MsgCode.MSG_49_01]!.body
-        : (isValidEmail(email) ? null : msgCatalog[MsgCode.MSG_49_04]!.body);
+        ? msgBody(MsgCode.MSG_49_01)
+        : (isValidEmail(email) ? null : msgBody(MsgCode.MSG_49_04));
     // V-12, E11
     final termsError = !state.acceptTerms;
     final sensitiveError = !state.acceptSensitiveData;
@@ -146,7 +150,7 @@ class App49RegisterController extends _$App49RegisterController {
   RegisterEffect _handleFailure(AppFailure f, String email) {
     if (f.kind == FailureKind.network) {
       // E10, V-11: banner, giữ nguyên nội dung đã nhập
-      state = state.copyWith(banner: RegisterBanner.network);
+      state = state.copyWith(banner: ErrorBanner.network);
       _track('network_error');
       return const RegisterNoEffect();
     }
@@ -157,6 +161,9 @@ class App49RegisterController extends _$App49RegisterController {
         _track('validation_error');
         return const RegisterNoEffect();
       case MsgCode.MSG_49_12:
+        // App đã chặn khi chưa tích (V-12), nên máy chủ chỉ trả mã này khi yêu cầu bất thường (vd
+        // app và máy chủ lệch tên trường). Đã tích đủ 2 ô thì báo máy chủ lỗi thay vì im lặng.
+        if (state.acceptTerms && state.acceptSensitiveData) break;
         state = state.copyWith(
           termsError: !state.acceptTerms,
           sensitiveError: !state.acceptSensitiveData,
@@ -179,7 +186,7 @@ class App49RegisterController extends _$App49RegisterController {
         return RegisterShowDialog(MsgCode.MSG_49_11, email: email);
     }
     // E10: máy chủ lỗi → banner MSG-47-08
-    state = state.copyWith(banner: RegisterBanner.server);
+    state = state.copyWith(banner: ErrorBanner.server);
     _track('server_error');
     return const RegisterNoEffect();
   }

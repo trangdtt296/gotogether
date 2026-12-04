@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gotogether/core/error/app_failure.dart';
+import 'package:gotogether/core/messages/msg.dart';
 
 void main() {
   test('ProblemDetail có code MSG được chuyển thành AppFailure', () {
