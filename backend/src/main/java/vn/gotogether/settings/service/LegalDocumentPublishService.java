@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.gotogether.settings.api.LegalDocumentAdminApi;
@@ -16,6 +17,7 @@ import vn.gotogether.settings.repository.LegalDocumentVersionRepository;
 import vn.gotogether.shared.audit.AdminAuditLogger;
 import vn.gotogether.shared.error.BusinessException;
 import vn.gotogether.shared.error.MsgCode;
+import vn.gotogether.shared.error.NotFoundException;
 
 /** Cài đặt {@link LegalDocumentAdminApi} (ADM-26). */
 @Slf4j
@@ -24,6 +26,7 @@ import vn.gotogether.shared.error.MsgCode;
 class LegalDocumentPublishService implements LegalDocumentAdminApi {
 
   static final String ACTION_PUBLISH = "LEGAL_DOCUMENT_PUBLISH";
+  static final String ACTION_CANCEL = "LEGAL_DOCUMENT_CANCEL";
   static final String TARGET_TYPE = "LEGAL_DOCUMENT_VERSION";
 
   /** V-01: tóm tắt thay đổi 10–300 ký tự khi bắt đồng ý lại (300 = độ dài cột). */
@@ -118,6 +121,43 @@ class LegalDocumentPublishService implements LegalDocumentAdminApi {
     log.info("event=terms_publish doc={} reconsent={}", input.type(), v.isRequireReconsent());
 
     return toView(v, VersionStatus.SCHEDULED);
+  }
+
+  @Override
+  @Transactional
+  public String cancel(LegalDocumentType type, long versionId, Actor actor) {
+    Instant now = Instant.now(clock);
+    LegalDocumentVersion v =
+        versions
+            .findById(versionId)
+            .filter(found -> found.getDocType() == type)
+            .orElseThrow(() -> new NotFoundException("Không có phiên bản " + versionId));
+    // Khóa phiên bản mới nhất: chặn đăng / hủy cùng lúc
+    LegalDocumentVersion latest =
+        versions.findFirstByDocTypeOrderByVersionNoDescVersionMinorDesc(type).orElseThrow();
+    // Chỉ hủy bản mới nhất chưa tới giờ hiệu lực: chưa ai đồng ý, và không để lại bản phụ dựa trên
+    // bản đã hủy (vd hủy 2.0 mà giữ 2.1 thì 2.1 có hiệu lực mà không hỏi đồng ý lại)
+    if (!latest.getId().equals(v.getId()) || !v.getEffectiveAt().isAfter(now)) {
+      throw new BusinessException(MsgCode.MSG_A26_07, HttpStatus.CONFLICT);
+    }
+    versions.delete(v);
+    versions.flush();
+
+    // BR-04: nhật ký quản trị (ADM-25)
+    auditLogger.log(
+        String.valueOf(actor.accountId()),
+        actor.role(),
+        actor.ipAddress(),
+        ACTION_CANCEL,
+        TARGET_TYPE,
+        String.valueOf(v.getId()),
+        "%s %s, hiệu lực dự kiến %s, bắt đồng ý lại: %s"
+            .formatted(
+                type,
+                v.label(),
+                format(v.getEffectiveAt()),
+                v.isRequireReconsent() ? "có" : "không"));
+    return v.label();
   }
 
   private String format(Instant instant) {

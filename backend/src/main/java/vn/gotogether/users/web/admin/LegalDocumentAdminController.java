@@ -6,6 +6,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -22,7 +23,7 @@ import vn.gotogether.users.dto.response.LegalDocumentAdminResponse;
 import vn.gotogether.users.dto.response.LegalDocumentVersionAdminResponse;
 import vn.gotogether.users.service.LegalDocumentAdminService;
 
-/** ADM-26 Điều khoản và chính sách: danh sách phiên bản, đăng phiên bản mới. */
+/** ADM-26 Điều khoản và chính sách: danh sách phiên bản, đăng phiên bản mới, hủy lịch. */
 @Tag(name = "Admin – Điều khoản và chính sách")
 @RestController
 @RequiredArgsConstructor
@@ -44,11 +45,23 @@ public class LegalDocumentAdminController {
       @PathVariable LegalDocumentType type,
       @Valid @RequestBody PublishLegalDocumentRequest body,
       HttpServletRequest request) {
-    Actor actor =
-        new Actor(
-            CurrentPrincipal.accountId(),
-            CurrentPrincipal.adminRole().map(Enum::name).orElse(null),
-            request.getRemoteAddr());
-    return service.publish(type, body, actor);
+    return service.publish(type, body, actor(request));
+  }
+
+  @Operation(summary = "Hủy lịch phiên bản mới nhất chưa tới giờ hiệu lực (MSG-A26-07, BR-04)")
+  @DeleteMapping(ApiPaths.ADMIN + "/legal-documents/{type}/versions/{versionId}")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  public void cancel(
+      @PathVariable LegalDocumentType type,
+      @PathVariable long versionId,
+      HttpServletRequest request) {
+    service.cancel(type, versionId, actor(request));
+  }
+
+  private static Actor actor(HttpServletRequest request) {
+    return new Actor(
+        CurrentPrincipal.accountId(),
+        CurrentPrincipal.adminRole().map(Enum::name).orElse(null),
+        request.getRemoteAddr());
   }
 }

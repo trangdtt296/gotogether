@@ -402,4 +402,7 @@ export const MSG_CATALOG: Record<string, MsgInfo> = {
   "MSG-A26-03": {"code":"MSG-A26-03","screen":"ADM-26","type":"Lỗi","display":"Dòng lỗi","title":"","body":"Thời điểm hiệu lực phải ở tương lai.","buttons":""},
   "MSG-A26-04": {"code":"MSG-A26-04","screen":"ADM-26","type":"Lỗi","display":"Dòng lỗi","title":"","body":"Thời điểm hiệu lực phải sau thời điểm hiệu lực của phiên bản {x} ({thời điểm}).","buttons":""},
   "MSG-A26-05": {"code":"MSG-A26-05","screen":"ADM-26","type":"Thành công","display":"Toast","title":"","body":"Đã đăng phiên bản {x}, có hiệu lực lúc {thời điểm}.","buttons":""},
+  "MSG-A26-06": {"code":"MSG-A26-06","screen":"ADM-26","type":"Xác nhận","display":"Popup","title":"Hủy lịch phiên bản {x}?","body":"Phiên bản này sẽ không có hiệu lực lúc {thời điểm} và bị xóa khỏi danh sách. Văn bản tiếp tục dùng phiên bản đang hiệu lực.","buttons":"Không, Hủy lịch"},
+  "MSG-A26-07": {"code":"MSG-A26-07","screen":"ADM-26","type":"Lỗi","display":"Toast","title":"","body":"Chỉ hủy được phiên bản mới nhất khi chưa tới giờ hiệu lực.","buttons":""},
+  "MSG-A26-08": {"code":"MSG-A26-08","screen":"ADM-26","type":"Thành công","display":"Toast","title":"","body":"Đã hủy lịch phiên bản {x}.","buttons":""},
 };

@@ -139,7 +139,16 @@ export function LegalDocumentsScreen() {
                 }}
               />
             ) : selected ? (
-              <VersionDetail key={selected.id} version={selected} documentLabel={document.label} />
+              <VersionDetail
+                key={selected.id}
+                version={selected}
+                documentLabel={document.label}
+                cancellable={selected.status === "SCHEDULED" && selected.id === versions?.[0]?.id}
+                onCancelled={() => {
+                  setSelectedId(null);
+                  void queryClient.invalidateQueries({ queryKey: legalQueryKey(type) });
+                }}
+              />
             ) : (
               !query.isPending &&
               !loadError && (

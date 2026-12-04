@@ -16,6 +16,15 @@ public interface LegalDocumentAdminApi {
   VersionView publish(NewVersion version, Actor actor);
 
   /**
+   * Hủy lịch một phiên bản: chỉ phiên bản mới nhất của văn bản và chưa tới giờ hiệu lực
+   * (MSG-A26-07), vì chưa ai đồng ý nên xóa hẳn, số phiên bản được dùng lại; ghi nhật ký quản trị
+   * (BR-04).
+   *
+   * @return số phiên bản đã hủy, vd {@code 2.0}
+   */
+  String cancel(LegalDocumentType type, long versionId, Actor actor);
+
+  /**
    * Số phiên bản kế tiếp: bắt đồng ý lại thì tăng số chính (vd 2.1 → 3.0), không thì tăng số phụ
    * (vd 2.1 → 2.2, A1). Văn bản chưa có phiên bản nào thì là 1.0.
    *

@@ -127,8 +127,11 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | MSG-A26-03 | Lỗi | Dòng lỗi |  | Thời điểm hiệu lực phải ở tương lai. |  |
 | MSG-A26-04 | Lỗi | Dòng lỗi |  | Thời điểm hiệu lực phải sau thời điểm hiệu lực của phiên bản {x} ({thời điểm}). |  |
 | MSG-A26-05 | Thành công | Toast |  | Đã đăng phiên bản {x}, có hiệu lực lúc {thời điểm}. |  |
+| MSG-A26-06 | Xác nhận | Popup | Hủy lịch phiên bản {x}? | Phiên bản này sẽ không có hiệu lực lúc {thời điểm} và bị xóa khỏi danh sách. Văn bản tiếp tục dùng phiên bản đang hiệu lực. | Không, Hủy lịch |
+| MSG-A26-07 | Lỗi | Toast |  | Chỉ hủy được phiên bản mới nhất khi chưa tới giờ hiệu lực. |  |
+| MSG-A26-08 | Thành công | Toast |  | Đã hủy lịch phiên bản {x}. |  |
 
-> MSG-A26-04, MSG-A26-05 thêm khi code KAN-34 (xem `docs/ba-notes.md`), chờ BA đưa vào SRS gốc.
+> MSG-A26-04 tới MSG-A26-08 thêm khi code KAN-34 (xem `docs/ba-notes.md`), chờ BA đưa vào SRS gốc.
 
 ## 10. Tiêu chí nghiệm thu (Given / When / Then)
 
@@ -163,6 +166,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 - Số phiên bản do máy chủ cấp: bắt đồng ý lại thì tăng số chính (vd 2.1 → 3.0), không thì tăng số phụ (2.1 → 2.2). Phiên bản đầu tiên là 1.0.
 - App (trang điều khoản mở từ APP-49, APP-03, APP-42) hiện "Cập nhật ngày dd/mm/yyyy" (ngày hiệu lực) thay cho số phiên bản, như các trang điều khoản thông dụng và như MSG-03-13. Số phiên bản chỉ dùng trên Web admin.
 - Trạng thái: Đã lên lịch / Đang hiệu lực / Hết hiệu lực (không có Nháp).
+- Hủy lịch (thêm khi code KAN-34): nút "Hủy lịch" ở chi tiết phiên bản mới nhất còn "Đã lên lịch"; xác nhận MSG-A26-06, xóa phiên bản, ghi nhật ký quản trị; không hủy được thì MSG-A26-07; xong thì MSG-A26-08.
 - Thời điểm hiệu lực phải ở tương lai (MSG-A26-03) và sau thời điểm hiệu lực của phiên bản mới nhất (MSG-A26-04).
 - Nội dung là văn bản thường; tóm tắt bắt buộc 10–300 ký tự khi bắt đồng ý lại, còn lại tùy chọn (≤ 300).
 - Giao diện so với wireframe: bảng có thêm cột "Đã đồng ý"; cột phải hiện chi tiết phiên bản đang chọn (bấm một dòng để xem), bấm "Tạo phiên bản mới" thì đổi thành biểu mẫu; biểu mẫu hiện trước số phiên bản sẽ đăng và bộ đếm ký tự của tóm tắt; "Xem trước" mở hộp thoại gồm trang điều khoản trong app và bảng đồng ý MSG-03-13.

@@ -70,6 +70,11 @@ public class LegalDocumentAdminService {
     return toResponse(v, 0);
   }
 
+  /** Hủy lịch phiên bản mới nhất chưa tới giờ hiệu lực. */
+  public void cancel(LegalDocumentType type, long versionId, Actor actor) {
+    legalDocuments.cancel(type, versionId, actor);
+  }
+
   private static String label(int[] version) {
     return version[0] + "." + version[1];
   }

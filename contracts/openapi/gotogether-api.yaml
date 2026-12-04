@@ -612,6 +612,34 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+  /admin/legal-documents/{type}/versions/{versionId}:
+    delete:
+      tags: [Admin – Điều khoản và chính sách]
+      operationId: cancelLegalDocumentVersion
+      summary: Hủy lịch phiên bản mới nhất chưa tới giờ hiệu lực (ADM-26, BR-04). Phiên bản bị xóa, số phiên bản được dùng lại.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LegalDocumentTypeParam"
+        - name: versionId
+          in: path
+          required: true
+          schema: { type: integer, format: int64 }
+      responses:
+        "204":
+          description: Đã hủy lịch
+        "404":
+          description: Không có phiên bản này
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "409":
+          description: Không phải bản mới nhất hoặc đã tới giờ hiệu lực (MSG-A26-07)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
 components:
   securitySchemes:
     bearerAuth:
