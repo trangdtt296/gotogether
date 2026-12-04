@@ -58,12 +58,12 @@
   color: var(--text-muted);
   cursor: default;
 }
-/* Mục đang mở: nền san hô nhạt, chữ kem đậm, thanh san hô sát mép trái sidebar (tín hiệu thứ hai
+/* Mục đang mở: nền san hô đậm, chữ mực đậm; thanh san hô sát mép trái sidebar (tín hiệu thứ hai
    ngoài màu nền) */
 .active,
 .active:hover {
-  background: color-mix(in srgb, var(--action) 16%, transparent);
-  color: var(--text-primary);
+  background: var(--action-strong);
+  color: var(--text-on-brand);
   font-weight: 700;
 }
 .active::before {
