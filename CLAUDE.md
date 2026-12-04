@@ -44,6 +44,7 @@ Cổng backend dev là **8088** (8080 trên máy người dùng bị chiếm), �
 - Ưu tiên khi mâu thuẫn: file màn hình > quy tắc chung; QĐ mới > QĐ cũ. Bỏ qua mục ghi "(đã bỏ)", "(đã thay thế)".
 - **Phát triển sau (QĐ-65):** không code Premium, nhiệm vụ bí mật, tem hiếm, bán vé, hoàn tiền. Bảng DB cho phần này đã chừa sẵn, chưa dùng.
 - **Phát triển sau (quyết định ngày 04/12/2026):** MVP chưa làm nhà tài trợ và voucher (ADM-08, ADM-09, ADM-10, APP-32, APP-33, vai trò Tài trợ / Nhân viên quán) vì chưa chốt cách quán quét QR voucher để cập nhật DB. Bảng DB, vai trò trong `contracts/permissions` giữ nguyên, chưa dùng.
+- **Phát triển sau (quyết định ngày 04/12/2026):** MVP chưa bật xác thực 2 bước Web admin (ADM-01 BR-04, V-04; ADM-23 BR-02). Code TOTP giữ sẵn, tắt bằng `app.admin-auth.two-factor-enabled`.
 - Mọi kiểm tra nghiệp vụ làm ở backend; app / web kiểm tra chỉ để trải nghiệm tốt hơn.
 - Lỗi API trả `ProblemDetail` có trường `code` = mã MSG (vd `MSG-17-03`); app / web hiển thị theo `msg-catalog`.
 - Tham số (giới hạn, thời gian, bán kính, điểm) đọc từ bảng `system_parameter` (ADM-22), **không ghi cứng**.

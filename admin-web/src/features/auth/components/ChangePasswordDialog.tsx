@@ -8,29 +8,33 @@ import { FormRootError } from "@/components/form";
 import { Button, Dialog, Input, toast } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
 import { applyApiErrorToForm } from "@/lib/form/api-error-to-form";
+import { requireMsg } from "@/lib/messages";
 import {
   newPasswordSchema,
   PASSWORD_MAX_LENGTH,
   PASSWORD_RULE_HINT,
 } from "@/features/auth/password-rule";
+import { AUTH_MSG, authMsg } from "@/features/auth/messages";
 import styles from "./auth.module.css";
 
 const schema = z
   .object({
-    currentPassword: z.string().min(1, "Bạn nhập mật khẩu hiện tại."),
+    currentPassword: z.string().min(1, authMsg("passwordRequired")),
     newPassword: newPasswordSchema,
-    confirmPassword: z.string().min(1, "Bạn nhập lại mật khẩu mới."),
+    confirmPassword: z.string().min(1, authMsg("confirmMismatch")),
   })
   .refine((v) => v.newPassword === v.confirmPassword, {
     path: ["confirmPassword"],
-    message: "Mật khẩu nhập lại chưa khớp.",
+    message: authMsg("confirmMismatch"), // MSG-A01-15
   })
   // A3: mật khẩu mới khác mật khẩu cũ (máy chủ kiểm tra lại)
   .refine((v) => v.newPassword !== v.currentPassword, {
     path: ["newPassword"],
-    message: "Mật khẩu mới phải khác mật khẩu hiện tại.",
+    message: authMsg("samePassword"), // MSG-A01-13
   });
 type Values = z.infer<typeof schema>;
+
+const CHANGED_MSG = requireMsg(AUTH_MSG.passwordChanged);
 
 const FIELDS = ["currentPassword", "newPassword", "confirmPassword"] as const;
 
@@ -53,13 +57,20 @@ export function ChangePasswordDialog({ onClose }: { onClose: () => void }) {
     onSuccess: () => {
       toast({
         tone: "success",
-        title: "Đã đổi mật khẩu",
-        description: "Các phiên đăng nhập khác đã được đăng xuất.",
+        title: CHANGED_MSG.title, // MSG-A01-16
+        description: CHANGED_MSG.body,
       });
       onClose();
     },
     onError: (error) => {
-      applyApiErrorToForm(error, form.setError, { fields: FIELDS });
+      applyApiErrorToForm(error, form.setError, {
+        fields: FIELDS,
+        codeToField: {
+          [AUTH_MSG.currentPasswordWrong]: "currentPassword",
+          [AUTH_MSG.samePassword]: "newPassword",
+          [AUTH_MSG.passwordRule]: "newPassword",
+        },
+      });
     },
   });
   const errors = form.formState.errors;

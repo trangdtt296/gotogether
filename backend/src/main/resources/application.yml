@@ -88,6 +88,9 @@ app:
     web-base-url: ${ADMIN_WEB_BASE_URL:http://localhost:3000}
     totp-encryption-key: ${ADMIN_TOTP_KEY:}
     totp-issuer: GoTogether Admin
+    # BR-04 xác thực 2 bước: MVP tắt (quyết định ngày 04/12/2026, docs/ba-notes.md). Bật lại thì
+    # đặt ADMIN_2FA_ENABLED=true và ADMIN_TOTP_KEY
+    two-factor-enabled: ${ADMIN_2FA_ENABLED:false}
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000}
   auth:

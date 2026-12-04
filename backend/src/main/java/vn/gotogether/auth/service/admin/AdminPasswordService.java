@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,7 +22,9 @@ import vn.gotogether.auth.service.SecureTokens;
 import vn.gotogether.shared.audit.AdminAuditLogger;
 import vn.gotogether.shared.config.AppProperties;
 import vn.gotogether.shared.error.ApiException;
+import vn.gotogether.shared.error.BusinessException;
 import vn.gotogether.shared.error.ErrorCode;
+import vn.gotogether.shared.error.MsgCode;
 
 /**
  * Mật khẩu quản trị: quên mật khẩu (A1), đặt mật khẩu qua link (A1, A2), đổi mật khẩu của tôi (A3)
@@ -54,8 +57,11 @@ public class AdminPasswordService {
   @Transactional
   public void requestReset(String rawEmail, AdminClient client) {
     String email = EmailNormalizer.clean(rawEmail);
+    if (email.isEmpty()) {
+      throw new BusinessException(MsgCode.MSG_A01_08);
+    }
     if (!EmailFormat.isValid(email)) {
-      throw new ApiException(ErrorCode.VALIDATION, "Email chưa đúng định dạng.");
+      throw new BusinessException(MsgCode.MSG_A01_10); // BR-02, QĐ-43
     }
     AdminAccount account = accounts.findByEmailForUpdate(email).orElse(null);
     if (account == null || account.getStatus() != AdminAccountStatus.ACTIVE) {
@@ -94,23 +100,18 @@ public class AdminPasswordService {
             ? null
             : tokens.findByTokenHash(SecureTokens.hash(rawToken)).orElse(null);
     if (token == null || !token.isUsable(now)) {
-      throw new ApiException(
-          ErrorCode.CONFLICT,
-          "Link đặt mật khẩu đã hết hạn hoặc đã được dùng. Bạn yêu cầu link mới.");
+      throw linkExpired();
     }
     requireValidPassword(newPassword);
     AdminAccount account =
         accounts
             .findByIdForUpdate(token.getAdminId())
-            .orElseThrow(
-                () -> new ApiException(ErrorCode.CONFLICT, "Tài khoản không còn tồn tại."));
+            .orElseThrow(AdminPasswordService::linkExpired);
     boolean invite = token.getPurpose() == AdminPasswordTokenPurpose.INVITE;
     if (invite
         ? account.getStatus() != AdminAccountStatus.INVITED
         : account.getStatus() != AdminAccountStatus.ACTIVE) {
-      throw new ApiException(
-          ErrorCode.CONFLICT,
-          "Link đặt mật khẩu đã hết hạn hoặc đã được dùng. Bạn yêu cầu link mới.");
+      throw linkExpired();
     }
     token.setUsedAt(now);
     setPassword(account, newPassword, now);
@@ -152,12 +153,12 @@ public class AdminPasswordService {
     if (currentPassword == null
         || account.getPasswordHash() == null
         || !passwordEncoder.matches(currentPassword, account.getPasswordHash())) {
-      throw new ApiException(ErrorCode.VALIDATION, "Mật khẩu hiện tại chưa đúng.");
+      throw new BusinessException(MsgCode.MSG_A01_12); // A3
     }
     requireValidPassword(newPassword);
     // A3: mật khẩu mới khác mật khẩu cũ
     if (passwordEncoder.matches(newPassword, account.getPasswordHash())) {
-      throw new ApiException(ErrorCode.VALIDATION, "Mật khẩu mới phải khác mật khẩu hiện tại.");
+      throw new BusinessException(MsgCode.MSG_A01_13);
     }
     Instant now = Instant.now(clock);
     setPassword(account, newPassword, now);
@@ -181,11 +182,13 @@ public class AdminPasswordService {
   /** BR-02 (QĐ-70): cùng quy tắc với mật khẩu app. */
   private static void requireValidPassword(String password) {
     if (!PasswordPolicy.isValid(password)) {
-      throw new ApiException(
-          ErrorCode.VALIDATION,
-          "Mật khẩu 8–20 ký tự, có chữ hoa, chữ thường, chữ số và ký tự đặc biệt, không chứa dấu"
-              + " cách.");
+      throw new BusinessException(MsgCode.MSG_A01_14);
     }
+  }
+
+  /** Link hết hạn, đã dùng, hoặc tài khoản không còn ở trạng thái đặt mật khẩu được. */
+  private static BusinessException linkExpired() {
+    return new BusinessException(MsgCode.MSG_A01_11, HttpStatus.CONFLICT);
   }
 
   private String resetLink(String rawToken) {

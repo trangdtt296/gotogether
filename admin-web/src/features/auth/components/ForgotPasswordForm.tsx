@@ -11,18 +11,19 @@ import { Banner, Button, Input, Logo } from "@/components/ui";
 import { ApiError, NetworkError } from "@/lib/http";
 import { requireMsg } from "@/lib/messages";
 import { requestPasswordReset } from "@/features/auth/api";
+import { AUTH_MSG, authMsg } from "@/features/auth/messages";
 import styles from "./auth.module.css";
 
 /** A1: luôn báo cùng một câu, không lộ email có tài khoản hay không. */
-const MSG_RESET_SENT = "MSG-A01-04";
+const MSG_RESET_SENT = AUTH_MSG.resetSent;
 
 const schema = z.object({
   email: z
     .string()
     .trim()
-    .min(1, "Bạn nhập Email.")
+    .min(1, authMsg("emailRequired")) // MSG-A01-08
     .max(100)
-    .pipe(z.email("Email chưa đúng định dạng.")),
+    .pipe(z.email(authMsg("emailInvalid"))), // MSG-A01-10,
 });
 type Values = z.infer<typeof schema>;
 

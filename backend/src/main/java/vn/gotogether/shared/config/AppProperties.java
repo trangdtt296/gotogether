@@ -84,8 +84,10 @@ public record AppProperties(
    * @param totpEncryptionKey khóa AES-256 (base64, 32 byte) mã hóa khóa xác thực 2 bước lưu trong
    *     DB (BR-04)
    * @param totpIssuer tên hiện trong ứng dụng xác thực
+   * @param twoFactorEnabled bật xác thực 2 bước (BR-04); MVP tắt (quyết định ngày 04/12/2026)
    */
-  public record AdminAuth(String webBaseUrl, String totpEncryptionKey, String totpIssuer) {}
+  public record AdminAuth(
+      String webBaseUrl, String totpEncryptionKey, String totpIssuer, boolean twoFactorEnabled) {}
 
   /** Các origin web được gọi API. */
   public record Cors(List<String> allowedOrigins) {}

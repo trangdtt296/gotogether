@@ -1,11 +1,11 @@
 import { z } from "zod";
+import { authMsg } from "@/features/auth/messages";
 
 /** BR-02 (QĐ-70): mọi ô mật khẩu quản trị nhận tối đa 20 ký tự. */
 export const PASSWORD_MAX_LENGTH = 20;
 
-/** BR-02: hướng dẫn quy tắc mật khẩu dưới ô mật khẩu mới. */
-export const PASSWORD_RULE_HINT =
-  "8–20 ký tự, có chữ hoa, chữ thường, chữ số và ký tự đặc biệt, không chứa dấu cách.";
+/** BR-02: hướng dẫn quy tắc mật khẩu dưới ô mật khẩu mới (cùng nội dung MSG-A01-14). */
+export const PASSWORD_RULE_HINT = authMsg("passwordRule");
 
 /**
  * BR-02 của ADM-01 (cùng quy tắc BR-04 của APP-52, QĐ-70): 8–20 ký tự, ít nhất 1 chữ hoa, 1 chữ
@@ -26,5 +26,5 @@ export function isValidAdminPassword(value: string): boolean {
 
 export const newPasswordSchema = z
   .string()
-  .min(1, "Bạn nhập mật khẩu mới.")
-  .refine(isValidAdminPassword, PASSWORD_RULE_HINT);
+  .min(1, authMsg("passwordRequired")) // MSG-A01-09
+  .refine(isValidAdminPassword, authMsg("passwordRule")); // MSG-A01-14

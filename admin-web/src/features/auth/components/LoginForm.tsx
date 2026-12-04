@@ -17,12 +17,13 @@ import { loginWithPassword, verifyTotp } from "@/features/auth/api";
 import { PASSWORD_MAX_LENGTH } from "@/features/auth/password-rule";
 import type { LoginStep } from "@/features/auth/types";
 import { TotpSetupGuide } from "./TotpSetupGuide";
+import { AUTH_MSG, authMsg } from "@/features/auth/messages";
 import styles from "./auth.module.css";
 
-const MSG_WRONG_CREDENTIALS = "MSG-A01-01";
-const MSG_TEMP_LOCKED = "MSG-A01-02";
-const MSG_ACCOUNT_LOCKED = "MSG-A01-03";
-const MSG_WRONG_CODE = "MSG-A01-07";
+const MSG_WRONG_CREDENTIALS = AUTH_MSG.wrongCredentials;
+const MSG_TEMP_LOCKED = AUTH_MSG.tempLocked;
+const MSG_ACCOUNT_LOCKED = AUTH_MSG.accountLocked;
+const MSG_WRONG_CODE = AUTH_MSG.wrongCode;
 const OTP_LENGTH = 6;
 
 const credentialsSchema = z.object({
@@ -30,11 +31,11 @@ const credentialsSchema = z.object({
   email: z
     .string()
     .trim()
-    .min(1, "Bạn nhập Email.")
+    .min(1, authMsg("emailRequired")) // MSG-A01-08
     .max(100)
-    .pipe(z.email("Email chưa đúng định dạng.")),
+    .pipe(z.email(authMsg("emailInvalid"))), // MSG-A01-10,
   // BR-02, QĐ-70: ô mật khẩu nhận tối đa 20 ký tự (chặn ở ô nhập)
-  password: z.string().min(1, "Bạn nhập Mật khẩu."),
+  password: z.string().min(1, authMsg("passwordRequired")), // MSG-A01-09
 });
 type Credentials = z.infer<typeof credentialsSchema>;
 

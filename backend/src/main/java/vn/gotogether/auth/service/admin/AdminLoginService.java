@@ -66,8 +66,11 @@ public class AdminLoginService {
   @Transactional(noRollbackFor = BusinessException.class)
   public AdminLoginResult login(String rawEmail, String password, AdminClient client) {
     String email = EmailNormalizer.clean(rawEmail);
-    if (email.isEmpty() || password == null || password.isEmpty()) {
-      throw new ApiException(ErrorCode.VALIDATION, "Bạn nhập Email và Mật khẩu.");
+    if (email.isEmpty()) {
+      throw new BusinessException(MsgCode.MSG_A01_08); // ô Email trống
+    }
+    if (password == null || password.isEmpty()) {
+      throw new BusinessException(MsgCode.MSG_A01_09); // ô Mật khẩu trống
     }
     Instant now = Instant.now(clock);
     AdminAccount account = accounts.findByEmailForUpdate(email).orElse(null);
@@ -95,7 +98,8 @@ public class AdminLoginService {
     // tài khoản
     checkAccountUsable(account, client);
 
-    if (!account.requiresTotp()) {
+    if (!twoFactorEnabled() || !account.requiresTotp()) {
+      // Quyết định ngày 04/12/2026: MVP chưa bật xác thực 2 bước (BR-04, V-04, A2 phát triển sau).
       // BR-04: Nhân viên quán, Nhân viên soát vé không bắt buộc 2 bước
       return finish(account, now, client);
     }
@@ -115,6 +119,9 @@ public class AdminLoginService {
   /** Bước 4 của luồng chính / A2: nhập mã xác thực 6 số. */
   @Transactional(noRollbackFor = BusinessException.class)
   public AdminLoginResult verifyTotp(String challengeToken, String code, AdminClient client) {
+    if (!twoFactorEnabled()) {
+      throw new ApiException(ErrorCode.NOT_FOUND, "Xác thực 2 bước chưa được bật.");
+    }
     long adminId =
         challenge
             .verify(challengeToken)
@@ -291,6 +298,15 @@ public class AdminLoginService {
             ? (local.isEmpty() ? "" : local.charAt(0)) + "***"
             : local.substring(0, 2) + "***" + local.substring(local.length() - 2);
     return masked + domain;
+  }
+
+  /**
+   * Xác thực 2 bước (BR-04) bật / tắt bằng {@code app.admin-auth.two-factor-enabled}. MVP tắt
+   * (quyết định ngày 04/12/2026, docs/ba-notes.md); code giữ sẵn để bật lại.
+   */
+  private boolean twoFactorEnabled() {
+    var auth = props.adminAuth();
+    return auth != null && auth.twoFactorEnabled();
   }
 
   private String issuer() {

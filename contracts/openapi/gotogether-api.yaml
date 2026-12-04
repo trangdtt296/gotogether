@@ -389,8 +389,9 @@ paths:
       operationId: adminLogin
       summary: Đăng nhập Web admin bằng Email và Mật khẩu (ADM-01 AC-01)
       description: |
-        Web admin gọi qua BFF (server Next), access token giữ trong cookie HttpOnly. Vai trò bắt buộc
-        2 bước (BR-04) trả `step = TOTP_REQUIRED`, hoặc `TOTP_SETUP_REQUIRED` khi chưa cài (A2).
+        Web admin gọi qua BFF (server Next), access token giữ trong cookie HttpOnly. MVP tắt xác
+        thực 2 bước nên luôn trả `step = AUTHENTICATED`; khi bật (`app.admin-auth.two-factor-enabled`)
+        vai trò bắt buộc 2 bước (BR-04) trả `TOTP_REQUIRED`, hoặc `TOTP_SETUP_REQUIRED` khi chưa cài (A2).
       requestBody:
         required: true
         content:
@@ -405,7 +406,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/AdminLoginResponse"
         "400":
-          description: Ô trống (ERR_VALIDATION)
+          description: Ô trống (MSG-A01-08, MSG-A01-09)
           content:
             application/problem+json:
               schema:
@@ -432,7 +433,7 @@ paths:
     post:
       tags: [Admin – Đăng nhập]
       operationId: adminLoginTotp
-      summary: Nhập mã xác thực 2 bước (ADM-01 BR-04, V-04, A2)
+      summary: Nhập mã xác thực 2 bước (ADM-01 BR-04, V-04, A2) – phát triển sau, MVP trả 404
       requestBody:
         required: true
         content:
@@ -486,7 +487,7 @@ paths:
         "204":
           description: Đã nhận yêu cầu
         "400":
-          description: Email sai định dạng (ERR_VALIDATION)
+          description: Email trống / sai định dạng (MSG-A01-08, MSG-A01-10)
           content:
             application/problem+json:
               schema:
@@ -506,13 +507,13 @@ paths:
         "204":
           description: Đã đặt mật khẩu, mọi phiên cũ bị đăng xuất
         "400":
-          description: Mật khẩu sai quy tắc BR-02 (ERR_VALIDATION)
+          description: Mật khẩu sai quy tắc BR-02 (MSG-A01-14)
           content:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
         "409":
-          description: Link hết hạn hoặc đã dùng (ERR_CONFLICT)
+          description: Link hết hạn hoặc đã dùng (MSG-A01-11)
           content:
             application/problem+json:
               schema:
@@ -550,7 +551,7 @@ paths:
         "204":
           description: Đã đổi mật khẩu
         "400":
-          description: Mật khẩu hiện tại sai, mật khẩu mới sai quy tắc hoặc trùng mật khẩu cũ (ERR_VALIDATION)
+          description: Mật khẩu hiện tại sai (MSG-A01-12), trùng mật khẩu cũ (MSG-A01-13), sai quy tắc (MSG-A01-14)
           content:
             application/problem+json:
               schema:

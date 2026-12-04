@@ -9,24 +9,29 @@ import { z } from "zod";
 import { NetworkBanner } from "@/components/feedback";
 import { Banner, Button, Input, Logo } from "@/components/ui";
 import { ApiError, NetworkError } from "@/lib/http";
+import { requireMsg } from "@/lib/messages";
 import { resetPassword } from "@/features/auth/api";
 import {
   newPasswordSchema,
   PASSWORD_MAX_LENGTH,
   PASSWORD_RULE_HINT,
 } from "@/features/auth/password-rule";
+import { AUTH_MSG, authMsg } from "@/features/auth/messages";
 import styles from "./auth.module.css";
 
 const schema = z
   .object({
     newPassword: newPasswordSchema,
-    confirmPassword: z.string().min(1, "Bạn nhập lại mật khẩu mới."),
+    confirmPassword: z.string().min(1, authMsg("confirmMismatch")),
   })
   .refine((v) => v.newPassword === v.confirmPassword, {
     path: ["confirmPassword"],
-    message: "Mật khẩu nhập lại chưa khớp.",
+    message: authMsg("confirmMismatch"), // MSG-A01-15
   });
 type Values = z.infer<typeof schema>;
+
+const EXPIRED_MSG = requireMsg(AUTH_MSG.linkExpired);
+const SET_MSG = requireMsg(AUTH_MSG.passwordSet);
 
 /**
  * ADM-01 A1 (link quên mật khẩu) và A2 (link mời của ADM-23): đặt mật khẩu mới theo BR-02. Xong thì
@@ -34,9 +39,8 @@ type Values = z.infer<typeof schema>;
  */
 export function ResetPasswordForm({ token }: { token: string | null }) {
   const [done, setDone] = useState(false);
-  const [linkError, setLinkError] = useState<string | null>(
-    token ? null : "Link đặt mật khẩu không hợp lệ. Bạn yêu cầu link mới.",
-  );
+  // Thiếu mã trong link cũng coi như link hết hạn (MSG-A01-11)
+  const [linkExpired, setLinkExpired] = useState(!token);
   const [connection, setConnection] = useState<"network" | "serverBusy" | null>(null);
   const form = useForm<Values>({
     resolver: zodResolver(schema),
@@ -54,8 +58,8 @@ export function ResetPasswordForm({ token }: { token: string | null }) {
       if (error instanceof NetworkError) return setConnection("network");
       if (!(error instanceof ApiError) || error.status >= 500) return setConnection("serverBusy");
       setConnection(null);
-      // 409: link hết hạn / đã dùng; 400: mật khẩu sai quy tắc
-      if (error.status === 409) setLinkError(error.displayMessage ?? null);
+      // MSG-A01-11: link hết hạn / đã dùng; còn lại (MSG-A01-14…) dưới ô mật khẩu mới
+      if (error.code === AUTH_MSG.linkExpired) setLinkExpired(true);
       else form.setError("newPassword", { message: error.displayMessage });
     },
   });
@@ -78,23 +82,25 @@ export function ResetPasswordForm({ token }: { token: string | null }) {
           <Logo size={40} suffix="Admin" />
           <div className={styles.heading}>
             <h1 className={styles.title}>Đặt mật khẩu mới</h1>
-            {!done && !linkError && (
+            {!done && !linkExpired && (
               <p className={styles.muted}>Mật khẩu dùng để đăng nhập trang quản trị GoTogether.</p>
             )}
           </div>
 
           {done ? (
             <div className={styles.form}>
-              <Banner tone="success">Đã đặt mật khẩu. Bạn đăng nhập bằng mật khẩu mới.</Banner>
+              <Banner tone="success">{SET_MSG.body}</Banner>
               <Link href="/login" className={styles.link}>
-                Đến trang đăng nhập
+                {SET_MSG.buttons}
               </Link>
             </div>
-          ) : linkError ? (
+          ) : linkExpired ? (
             <div className={styles.form}>
-              <Banner tone="danger">{linkError}</Banner>
+              <Banner tone="warning" title={EXPIRED_MSG.title}>
+                {EXPIRED_MSG.body}
+              </Banner>
               <Link href="/forgot-password" className={styles.link}>
-                Gửi link mới
+                {EXPIRED_MSG.buttons}
               </Link>
             </div>
           ) : (
