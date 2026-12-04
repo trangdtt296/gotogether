@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gotogether/core/messages/msg.dart';
 import 'package:gotogether/core/messages/msg_catalog.g.dart';
 import 'package:gotogether/core/version/app_version.dart';
 import 'package:gotogether/design_system/theme/gt_theme.dart';
@@ -9,18 +10,36 @@ import 'package:gotogether/design_system/widgets/gt_badge.dart';
 import 'package:gotogether/design_system/widgets/gt_button.dart';
 import 'package:gotogether/design_system/widgets/gt_dialog.dart';
 import 'package:gotogether/design_system/widgets/gt_network_banner.dart';
+import 'package:gotogether/design_system/widgets/gt_toast.dart';
 import 'package:gotogether/features/system_status/presentation/controllers/system_overlay_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Hiển thị banner hoặc hộp thoại APP-47 đè lên các màn hình của app.
-class SystemOverlayHost extends ConsumerWidget {
+/// Hiển thị banner chung hoặc hộp thoại APP-47 đè lên các màn hình của app.
+class SystemOverlayHost extends ConsumerStatefulWidget {
   const SystemOverlayHost({super.key, required this.currentPath, required this.child});
 
   final String currentPath;
   final Widget child;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SystemOverlayHost> createState() => _SystemOverlayHostState();
+}
+
+class _SystemOverlayHostState extends ConsumerState<SystemOverlayHost> {
+  @override
+  void didUpdateWidget(SystemOverlayHost oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Banner mạng / máy chủ thuộc màn hình vừa rời: chuyển màn thì ẩn, để "Thử lại" không chạy
+    // thao tác của màn hình đã đóng.
+    if (oldWidget.currentPath != widget.currentPath) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) ref.read(systemOverlayControllerProvider.notifier).dismissBanner();
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final state = ref.watch(systemOverlayControllerProvider);
     final controller = ref.read(systemOverlayControllerProvider.notifier);
     final version = ref.watch(appVersionProvider);
@@ -28,14 +47,24 @@ class SystemOverlayHost extends ConsumerWidget {
 
     return Stack(
       children: [
-        child,
-        if (activeCode == MsgCode.MSG_47_01 || activeCode == MsgCode.MSG_47_08)
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: _BannerOverlay(code: activeCode!, state: state, controller: controller),
+        widget.child,
+        // Đầu màn hình: banner chung (nếu có) rồi tới các toast, toast không che banner
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          child: SafeArea(
+            bottom: false,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (activeCode == MsgCode.MSG_47_01 || activeCode == MsgCode.MSG_47_08)
+                  _BannerOverlay(code: activeCode!, state: state, controller: controller),
+                const GtToastStack(),
+              ],
+            ),
           ),
+        ),
         if (activeCode == MsgCode.MSG_47_02 ||
             activeCode == MsgCode.MSG_47_03 ||
             activeCode == MsgCode.MSG_47_04)
@@ -55,11 +84,11 @@ class _BannerOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final msg = msgCatalog[code]!;
+    final msg = msgInfo(code);
     return GtNetworkBanner(
       title: msg.title,
       message: msg.body,
-      retryErrorText: state.bannerRetryFailed ? msgCatalog[MsgCode.MSG_47_06]!.body : null,
+      retryErrorText: state.bannerRetryFailed ? msgBody(MsgCode.MSG_47_06) : null,
       onRetry: controller.retryBanner,
       onDismiss: controller.dismissBanner,
     );
@@ -75,7 +104,7 @@ class _BlockingDialogOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final msg = msgCatalog[code]!;
+    final msg = msgInfo(code);
     final isMaintenance = code == MsgCode.MSG_47_02;
     final isOptional = code == MsgCode.MSG_47_04;
     final body = isMaintenance ? controller.formatMaintenanceBody() : msg.body;
@@ -103,7 +132,7 @@ class _BlockingDialogOverlay extends StatelessWidget {
             secondaryLabel: isOptional ? 'Để sau' : null,
             onSecondary: isOptional ? controller.snoozeOptionalUpdate : null,
             footerText: isMaintenance && state.maintenanceRetryFailed
-                ? msgCatalog[MsgCode.MSG_47_06]!.body
+                ? msgBody(MsgCode.MSG_47_06)
                 : null,
           ),
         ],
@@ -119,7 +148,7 @@ class _StoreErrorDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final msg = msgCatalog[MsgCode.MSG_47_07]!;
+    final msg = msgInfo(MsgCode.MSG_47_07);
     return Stack(
       children: [
         ColoredBox(color: context.gt.surfaceScrim),

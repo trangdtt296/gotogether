@@ -1,7 +1,8 @@
-import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:gotogether/app/router/routes.dart';
 import 'package:gotogether/core/analytics/analytics_tracker.dart';
 import 'package:gotogether/core/error/app_failure.dart';
+import 'package:gotogether/core/error/error_banner.dart';
+import 'package:gotogether/core/messages/msg.dart';
 import 'package:gotogether/core/messages/msg_catalog.g.dart';
 import 'package:gotogether/core/network/api_guard.dart';
 import 'package:gotogether/core/storage/local_prefs_storage.dart';
@@ -11,81 +12,16 @@ import 'package:gotogether/features/auth/data/auth_api.dart';
 import 'package:gotogether/features/auth/data/login_device_provider.dart';
 import 'package:gotogether/features/auth/data/social_sign_in.dart';
 import 'package:gotogether/features/auth/domain/login_models.dart';
+import 'package:gotogether/features/auth/presentation/auth_route_args.dart';
+import 'package:gotogether/features/auth/presentation/controllers/app03_login_analytics.dart';
+import 'package:gotogether/features/auth/presentation/controllers/app03_login_effects.dart';
+import 'package:gotogether/features/auth/presentation/controllers/app03_login_state.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-part 'app03_login_controller.freezed.dart';
+export 'package:gotogether/features/auth/presentation/controllers/app03_login_effects.dart';
+export 'package:gotogether/features/auth/presentation/controllers/app03_login_state.dart';
+
 part 'app03_login_controller.g.dart';
-
-/// Banner đầu màn hình APP-03: mất mạng (MSG-47-01, E6) hoặc máy chủ lỗi (MSG-47-08, E8).
-enum LoginBanner { network, server }
-
-@freezed
-abstract class App03LoginState with _$App03LoginState {
-  const factory App03LoginState({
-    /// Dòng báo lỗi dưới ô thứ nhất (MSG-03-01).
-    String? identifierError,
-
-    /// Dòng báo lỗi dưới ô mật khẩu (MSG-03-02, 03, 05, 10).
-    String? passwordError,
-
-    /// Đang gửi đăng nhập bằng mật khẩu (BR-11).
-    @Default(false) bool isSubmitting,
-
-    /// Đang đăng nhập Google / Apple (BR-11).
-    SocialProvider? socialInProgress,
-    LoginBanner? banner,
-  }) = _App03LoginState;
-
-  const App03LoginState._();
-
-  bool get isBusy => isSubmitting || socialInProgress != null;
-}
-
-/// Việc màn hình phải làm sau một lần gọi controller (hộp thoại, chuyển màn hình).
-sealed class LoginEffect {
-  const LoginEffect();
-}
-
-/// Không cần làm gì thêm (lỗi đã hiện trong state, hoặc người dùng hủy).
-class LoginNoEffect extends LoginEffect {
-  const LoginNoEffect({this.clearPassword = false});
-
-  /// E2: xóa trống ô mật khẩu sau khi sai thông tin.
-  final bool clearPassword;
-}
-
-/// Đăng nhập xong: chuyển màn hình theo BR-08, kèm toast (MSG-03-14) nếu có.
-class LoginNavigate extends LoginEffect {
-  const LoginNavigate(this.path, {this.toastMsgCode});
-
-  final String path;
-  final String? toastMsgCode;
-}
-
-/// Popup MSG-01-05, MSG-03-04, MSG-03-07, MSG-03-11.
-class LoginShowDialog extends LoginEffect {
-  const LoginShowDialog(this.msgCode, {this.params = const {}, this.provider});
-
-  final String msgCode;
-  final Map<String, dynamic> params;
-
-  /// MSG-03-07 của Apple đổi chữ "Google" thành "Apple" (A9 bước 4).
-  final SocialProvider? provider;
-}
-
-/// A8: hỏi khôi phục tài khoản đang chờ xóa (MSG-03-12).
-class LoginAskRestore extends LoginEffect {
-  const LoginAskRestore(this.purgeAfter);
-
-  final DateTime? purgeAfter;
-}
-
-/// A10: bảng đồng ý điều khoản khi tạo tài khoản qua Google / Apple (MSG-03-13).
-class LoginAskConsent extends LoginEffect {
-  const LoginAskConsent(this.documents);
-
-  final List<ConsentDocument> documents;
-}
 
 /// Điều phối APP-03: gọi API đăng nhập, đổi kết quả / mã lỗi thành state và [LoginEffect].
 @riverpod
@@ -94,6 +30,9 @@ class App03LoginController extends _$App03LoginController {
   /// Không lưu xuống máy (mục 11: app không tự lưu mật khẩu).
   PasswordLoginRequest? _lastPassword;
   SocialLoginRequest? _lastSocial;
+
+  /// Ngày tài khoản bị xóa hẳn ở MSG-03-12 gần nhất (sự kiện `account_restore`).
+  DateTime? _purgeAfter;
 
   @override
   App03LoginState build() {
@@ -106,6 +45,18 @@ class App03LoginController extends _$App03LoginController {
 
   AnalyticsTracker get _analytics => ref.read(analyticsTrackerProvider);
 
+  /// Sự kiện `login_view`: nguồn mở và có link đang chờ hay không.
+  Future<void> trackView(LoginSource source) async {
+    final pendingLink = await ref.read(localPrefsStorageProvider).readPendingDeepLink();
+    _analytics.track('login_view', loginViewParams(source, pendingLink));
+  }
+
+  /// Sự kiện `forgot_open` (AC-05): [source] là `link` hoặc `lock_popup`.
+  void trackForgotOpen(String source) => _analytics.track('forgot_open', {'source': source});
+
+  /// Sự kiện `register_open` (AC-07).
+  void trackRegisterOpen() => _analytics.track('register_open');
+
   /// AC-01: gõ vào ô thì ẩn dòng báo lỗi của ô đó.
   void clearIdentifierError() {
     if (state.identifierError != null) state = state.copyWith(identifierError: null);
@@ -115,26 +66,31 @@ class App03LoginController extends _$App03LoginController {
     if (state.passwordError != null) state = state.copyWith(passwordError: null);
   }
 
-  void dismissBanner() => state = state.copyWith(banner: null);
-
   /// AC-04: bấm "Đăng nhập" hoặc phím "Xong".
   Future<LoginEffect> submit(String identifier, String password) async {
     if (state.isBusy) return const LoginNoEffect();
     // BR-03: bỏ khoảng trắng đầu, cuối và đổi chữ thường ô thứ nhất; mật khẩu giữ nguyên
     final id = identifier.trim().toLowerCase();
-    final identifierError = id.isEmpty ? msgCatalog[MsgCode.MSG_03_01]!.body : null;
-    final passwordError = password.isEmpty ? msgCatalog[MsgCode.MSG_03_02]!.body : null;
+    final identifierError = id.isEmpty ? msgBody(MsgCode.MSG_03_01) : null;
+    final passwordError = password.isEmpty ? msgBody(MsgCode.MSG_03_02) : null;
     if (identifierError != null || passwordError != null) {
       // V-01, V-02, E1: không gửi lên máy chủ
       state = state.copyWith(identifierError: identifierError, passwordError: passwordError);
       return const LoginNoEffect();
     }
-    _lastPassword = PasswordLoginRequest(
-      identifier: id,
-      password: password,
-      device: await ref.read(loginDeviceProvider.future),
-      attestationToken: await ref.read(appAttestationProvider).token(),
-    );
+    // BR-11: khóa ngay, trước khi đọc thiết bị / mã xác thực, để bấm lặp không gửi 2 lần
+    state = state.copyWith(isSubmitting: true, banner: null, passwordError: null);
+    try {
+      _lastPassword = PasswordLoginRequest(
+        identifier: id,
+        password: password,
+        device: await ref.read(loginDeviceProvider.future),
+        attestationToken: await ref.read(appAttestationProvider).token(),
+      );
+    } on Object {
+      if (ref.mounted) state = state.copyWith(isSubmitting: false);
+      rethrow;
+    }
     _lastSocial = null;
     return await _sendPassword(_lastPassword!);
   }
@@ -157,19 +113,28 @@ class App03LoginController extends _$App03LoginController {
       _trackSocial(provider, 'cancel');
       return const LoginNoEffect();
     }
-    _lastSocial = SocialLoginRequest(
-      provider: provider.apiValue,
-      idToken: idToken,
-      device: await ref.read(loginDeviceProvider.future),
-      attestationToken: await ref.read(appAttestationProvider).token(),
-    );
+    try {
+      _lastSocial = SocialLoginRequest(
+        provider: provider.apiValue,
+        idToken: idToken,
+        device: await ref.read(loginDeviceProvider.future),
+        attestationToken: await ref.read(appAttestationProvider).token(),
+      );
+    } on Object {
+      if (ref.mounted) state = state.copyWith(socialInProgress: null);
+      rethrow;
+    }
     _lastPassword = null;
     return await _sendSocial(_lastSocial!);
   }
 
   /// AC-13 / "Để sau" ở MSG-03-12.
   Future<LoginEffect> answerRestore({required bool restore}) async {
-    _analytics.track('account_restore', {'choice': restore ? 'restore' : 'later'});
+    if (state.isBusy) return const LoginNoEffect(); // BR-11
+    _analytics.track('account_restore', {
+      'choice': restore ? 'restore' : 'later',
+      'daysLeft': daysLeftUntil(_purgeAfter),
+    });
     if (!restore) {
       _forgetRequests();
       return const LoginNoEffect();
@@ -183,6 +148,7 @@ class App03LoginController extends _$App03LoginController {
 
   /// AC-12: "Đồng ý và tiếp tục" ở bảng đồng ý; `null` khi người dùng đóng bảng (không tạo tài khoản).
   Future<LoginEffect> answerConsent(List<ConsentDocument>? accepted) async {
+    if (state.isBusy) return const LoginNoEffect(); // BR-11
     final social = _lastSocial;
     if (accepted == null || social == null) {
       _forgetRequests();
@@ -199,6 +165,7 @@ class App03LoginController extends _$App03LoginController {
 
   /// Nút "Thử lại" trên banner mất mạng / lỗi máy chủ.
   Future<LoginEffect> retry() async {
+    if (state.isBusy) return const LoginNoEffect(); // BR-11
     final password = _lastPassword;
     if (password != null) return await _sendPassword(password);
     final social = _lastSocial;
@@ -212,11 +179,11 @@ class App03LoginController extends _$App03LoginController {
     final method = request.identifier.contains('@') ? 'email' : 'username';
     try {
       final res = await guardApi(() => ref.read(authApiProvider).login(request));
-      _analytics.track('login_submit', {'result': _resultName(res), 'method': method});
+      _analytics.track('login_submit', {'result': loginResultName(res), 'method': method});
       return await _handleResponse(res);
     } on AppFailure catch (f) {
       final effect = _handleFailure(f);
-      _analytics.track('login_submit', {'result': _failureName(f), 'method': method});
+      _analytics.track('login_submit', {'result': loginFailureName(f), 'method': method});
       if (f.msgCode == MsgCode.MSG_03_04) _analytics.track('login_lock');
       return effect;
     } finally {
@@ -230,7 +197,14 @@ class App03LoginController extends _$App03LoginController {
     try {
       final res = await guardApi(() => ref.read(authApiProvider).socialLogin(request));
       if (res.result == LoginResponse.success) {
-        _trackSocial(provider, 'success', newAccount: res.newAccount);
+        _trackSocial(
+          provider,
+          'success',
+          newAccount: res.newAccount,
+          hiddenEmail: provider == SocialProvider.apple
+              ? appleUsesHiddenEmail(request.idToken)
+              : null,
+        );
       }
       return await _handleResponse(res);
     } on AppFailure catch (f) {
@@ -244,11 +218,17 @@ class App03LoginController extends _$App03LoginController {
   Future<LoginEffect> _handleResponse(LoginResponse res) async {
     switch (res.result) {
       case LoginResponse.pendingDeletion:
+        _purgeAfter = res.purgeAfter;
         return LoginAskRestore(res.purgeAfter);
       case LoginResponse.consentRequired:
         return LoginAskConsent(res.consentDocuments);
     }
-    final tokens = res.tokens!;
+    final tokens = res.tokens;
+    if (tokens == null) {
+      // Máy chủ báo thành công nhưng thiếu token: coi như máy chủ lỗi (E8), không lưu phiên
+      state = state.copyWith(banner: ErrorBanner.server);
+      return const LoginNoEffect();
+    }
     // BR-09: lưu phiên trên máy
     await ref
         .read(tokenStorageProvider)
@@ -271,7 +251,7 @@ class App03LoginController extends _$App03LoginController {
   LoginEffect _handleFailure(AppFailure f, {SocialProvider? provider}) {
     if (f.kind == FailureKind.network) {
       // E6, V-08: banner MSG-47-01, giữ nội dung đã nhập
-      state = state.copyWith(banner: LoginBanner.network);
+      state = state.copyWith(banner: ErrorBanner.network);
       return const LoginNoEffect();
     }
     switch (f.msgCode) {
@@ -297,35 +277,23 @@ class App03LoginController extends _$App03LoginController {
         return LoginShowDialog(MsgCode.MSG_03_07, provider: provider ?? SocialProvider.google);
     }
     // E8: máy chủ lỗi → banner MSG-47-08
-    state = state.copyWith(banner: LoginBanner.server);
+    state = state.copyWith(banner: ErrorBanner.server);
     return const LoginNoEffect();
   }
 
   void _forgetRequests() {
     _lastPassword = null;
     _lastSocial = null;
+    _purgeAfter = null;
   }
 
-  void _trackSocial(SocialProvider provider, String result, {bool? newAccount}) {
-    final params = <String, Object?>{'result': result};
-    if (newAccount != null) params['newAccount'] = newAccount;
-    _analytics.track(provider == SocialProvider.google ? 'login_google' : 'login_apple', params);
-  }
-
-  static String _resultName(LoginResponse res) => switch (res.result) {
-    LoginResponse.pendingDeletion => 'pending_deletion',
-    _ => 'success',
-  };
-
-  static String _failureName(AppFailure f) {
-    if (f.kind == FailureKind.network) return 'network_error';
-    return switch (f.msgCode) {
-      MsgCode.MSG_03_04 => 'password_locked',
-      MsgCode.MSG_01_05 => 'account_locked',
-      MsgCode.MSG_03_11 => 'device_rejected',
-      MsgCode.MSG_03_10 => 'throttled',
-      MsgCode.MSG_03_03 || MsgCode.MSG_03_05 => 'wrong_credentials',
-      _ => 'server_error',
-    };
-  }
+  void _trackSocial(
+    SocialProvider provider,
+    String result, {
+    bool? newAccount,
+    bool? hiddenEmail,
+  }) => _analytics.track(
+    socialLoginEvent(provider),
+    socialLoginParams(result, newAccount: newAccount, hiddenEmail: hiddenEmail),
+  );
 }

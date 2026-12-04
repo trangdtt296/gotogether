@@ -2,8 +2,8 @@
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:gotogether/core/error/app_failure.dart';
-import 'package:gotogether/core/messages/msg_catalog.g.dart';
+import 'package:gotogether/core/error/error_banner.dart';
+import 'package:gotogether/core/time/vn_time.dart';
 import 'package:gotogether/design_system/design_system.dart';
 import 'package:gotogether/features/legal/data/legal_api.dart';
 import 'package:gotogether/features/legal/domain/legal_document.dart';
@@ -56,14 +56,13 @@ class _Content extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.gt;
     final d = doc.effectiveAt.toLocal();
-    String two(int v) => v.toString().padLeft(2, '0');
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(GtSpace.s5, GtSpace.s3, GtSpace.s5, GtSpace.s8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Phiên bản ${doc.versionNo} · hiệu lực từ ${two(d.day)}/${two(d.month)}/${d.year}',
+            'Phiên bản ${doc.versionNo} · hiệu lực từ ${formatDayMonthYear(d)}',
             style: GtTextStyles.caption.copyWith(color: c.textSecondary),
           ),
           const SizedBox(height: GtSpace.s4),
@@ -83,8 +82,7 @@ class _Error extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final network = error is AppFailure && (error as AppFailure).kind == FailureKind.network;
-    final msg = msgCatalog[network ? MsgCode.MSG_47_01 : MsgCode.MSG_47_08]!;
+    final msg = ErrorBanner.fromError(error).msg;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(GtSpace.s5),

@@ -28,7 +28,7 @@
 2. **3 tầng component**: design system (chỉ giao diện) → component của tính năng (nhận dữ liệu qua tham số) → màn hình / trang (ghép + lấy dữ liệu).
 3. **1 nguồn sự thật**: `contracts/openapi` (API) và `contracts/messages/msg-catalog.json` (thông báo). Code sinh tự động nằm trong thư mục `generated/`, không sửa tay.
 4. **Truy vết SRS**: đầu file màn hình / controller ghi mã `APP-xx` / `ADM-xx`; test chứa mã `AT-xx`; commit chứa mã `KAN-xx`.
-5. **Giới hạn kích thước**: file ≤ 250 dòng; `build()` / component ≤ ~80 dòng.
+5. **Giới hạn kích thước**: file ≤ 250 dòng (mobile ≤ 300, xem conventions/mobile.md); `build()` / component ≤ ~80 dòng.
 6. **Cấu hình theo môi trường**, không ghi cứng URL, khóa, giá, bán kính trong code.
 7. **Web và mobile không import code trực tiếp** từ thư mục của nhau hay của backend, chỉ dùng chung qua `contracts/`.
 8. **Mọi địa chỉ và cấu hình lấy từ biến môi trường**, không ghi cứng đường dẫn repo.

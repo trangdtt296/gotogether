@@ -1,30 +1,17 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:gotogether/core/analytics/analytics_tracker.dart';
 import 'package:gotogether/core/error/app_failure.dart';
+import 'package:gotogether/core/error/error_banner.dart';
 import 'package:gotogether/core/messages/msg_catalog.g.dart';
 import 'package:gotogether/core/network/api_guard.dart';
 import 'package:gotogether/features/auth/data/auth_api.dart';
 import 'package:gotogether/features/auth/data/login_device_provider.dart';
 import 'package:gotogether/features/auth/domain/otp_models.dart';
+import 'package:gotogether/features/auth/presentation/auth_route_args.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'app04_otp_controller.freezed.dart';
 part 'app04_otp_controller.g.dart';
-
-/// Tham số khi mở APP-04 (truyền qua `extra` của go_router).
-class App04OtpArgs {
-  const App04OtpArgs({required this.sent, required this.flow, this.canChangeEmail = true});
-
-  /// Mã vừa gửi ở APP-49 / APP-48.
-  final OtpSent sent;
-  final OtpFlow flow;
-
-  /// Mục 6 STT 5: ẩn "Đổi email" khi mở từ APP-48 lúc đang đăng nhập (A4 của APP-48).
-  final bool canChangeEmail;
-}
-
-/// Banner đầu màn hình (E8): mất mạng (MSG-04-07 dùng MSG-47-01) hoặc máy chủ lỗi (MSG-47-08).
-enum OtpBanner { network, server }
 
 /// Thao tác cần chạy lại khi bấm "Thử lại" trên banner.
 enum OtpAction { verify, resend }
@@ -57,7 +44,9 @@ abstract class App04OtpState with _$App04OtpState {
 
     /// E2, E3: mã đã bị hủy / hết hạn, "Gửi lại mã" bấm được ngay.
     @Default(false) bool resendUnlocked,
-    OtpBanner? banner,
+
+    /// Banner đầu màn hình (E8): mất mạng (MSG-04-07 dùng MSG-47-01) hoặc máy chủ lỗi (MSG-47-08).
+    ErrorBanner? banner,
     OtpAction? lastAction,
 
     /// Số lần đã bấm "Gửi lại mã" thành công (sự kiện `otp_resend`).
@@ -136,8 +125,6 @@ class App04OtpController extends _$App04OtpController {
   /// Sự kiện `otp_change` (mục 13): bấm "Đổi email" hoặc quay lại (AC-05, AC-06).
   void trackChange() => _analytics.track('otp_change', {'purpose': _purpose});
 
-  void dismissBanner() => state = state.copyWith(banner: null);
-
   /// AC-01, AC-02, AC-03: nội dung 6 ô đổi. Nhập lại sau lỗi thì ẩn dòng báo lỗi.
   void onCodeChanged(String code) {
     if (code == state.code) return;
@@ -151,7 +138,10 @@ class App04OtpController extends _$App04OtpController {
   /// BR-05, V-01: đủ 6 số thì tự gửi máy chủ kiểm tra, không có nút "Xác nhận".
   Future<OtpEffect> verify() async {
     final code = state.code;
-    if (code.length != _codeLength || state.isVerifying) return const OtpNoEffect();
+    // Đang gửi lại mã thì mã cũ sắp hết hiệu lực (A1 bước 2): không kiểm tra song song
+    if (code.length != _codeLength || state.isVerifying || state.isResending) {
+      return const OtpNoEffect();
+    }
     state = state.copyWith(isVerifying: true, banner: null, lastAction: OtpAction.verify);
     try {
       final session = await guardApi(
@@ -171,7 +161,7 @@ class App04OtpController extends _$App04OtpController {
   OtpEffect _handleVerifyFailure(AppFailure f) {
     if (f.kind == FailureKind.network) {
       // E8, V-08: banner, giữ nguyên các số đã nhập để thử lại
-      state = state.copyWith(banner: OtpBanner.network);
+      state = state.copyWith(banner: ErrorBanner.network);
       return const OtpNoEffect();
     }
     switch (f.msgCode) {
@@ -200,7 +190,7 @@ class App04OtpController extends _$App04OtpController {
         _trackVerify('locked');
         return const OtpShowDialog(MsgCode.MSG_01_05);
     }
-    state = state.copyWith(banner: OtpBanner.server);
+    state = state.copyWith(banner: ErrorBanner.server);
     return const OtpNoEffect();
   }
 
@@ -231,7 +221,7 @@ class App04OtpController extends _$App04OtpController {
       return OtpResent(sent.email);
     } on AppFailure catch (f) {
       if (f.kind == FailureKind.network) {
-        state = state.copyWith(banner: OtpBanner.network); // E8
+        state = state.copyWith(banner: ErrorBanner.network); // E8
         return const OtpNoEffect();
       }
       switch (f.msgCode) {
@@ -247,7 +237,7 @@ class App04OtpController extends _$App04OtpController {
           _showError(f.message);
           return const OtpNoEffect();
       }
-      state = state.copyWith(banner: OtpBanner.server);
+      state = state.copyWith(banner: ErrorBanner.server);
       return const OtpNoEffect();
     } finally {
       if (ref.mounted) state = state.copyWith(isResending: false);

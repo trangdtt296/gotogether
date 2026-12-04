@@ -4,6 +4,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:gotogether/app/router/routes.dart';
 import 'package:gotogether/core/analytics/analytics_tracker.dart';
 import 'package:gotogether/core/error/app_failure.dart';
+import 'package:gotogether/core/error/error_banner.dart';
+import 'package:gotogether/core/messages/msg.dart';
 import 'package:gotogether/core/messages/msg_catalog.g.dart';
 import 'package:gotogether/core/network/api_guard.dart';
 import 'package:gotogether/core/storage/token_storage.dart';
@@ -15,9 +17,6 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'app52_register_credentials_controller.freezed.dart';
 part 'app52_register_credentials_controller.g.dart';
-
-/// Banner đầu màn hình APP-52 (E9): mất mạng (MSG-47-01) hoặc máy chủ lỗi (MSG-47-08).
-enum CredentialsBanner { network, server }
 
 /// Ô nhập của APP-52, theo thứ tự trên màn hình (để cuộn / focus tới ô lỗi đầu tiên, bước 5).
 enum CredentialsField { username, password, confirm }
@@ -38,7 +37,9 @@ abstract class App52State with _$App52State {
 
     /// Đang gửi "Hoàn tất đăng ký" (BR-09).
     @Default(false) bool isSubmitting,
-    CredentialsBanner? banner,
+
+    /// Banner đầu màn hình (E9): mất mạng (MSG-47-01) hoặc máy chủ lỗi (MSG-47-08).
+    ErrorBanner? banner,
   }) = _App52State;
 }
 
@@ -77,8 +78,28 @@ class CredentialsEmailExists extends CredentialsEffect {
   const CredentialsEmailExists();
 }
 
-/// Điều phối APP-52: kiểm tra định dạng trên máy (V-01 tới V-05), gọi API hoàn tất đăng ký (mọi
-/// kiểm tra cần máy chủ như tên trùng, tên dành riêng chỉ làm khi bấm nút này), đổi mã lỗi thành state và [CredentialsEffect]. Mật khẩu không nằm trong state (BR-08).
+const _suggestionKeys = ['gợi ý 1', 'gợi ý 2'];
+
+/// Nội dung MSG-52-03 theo số tên gợi ý máy chủ trả (A1): đủ 2 tên thì điền nguyên văn; 1 tên thì
+/// bỏ chỗ trống thứ hai; không có tên nào (va chạm tức thời) thì bỏ cả cụm "Thử: …".
+String usernameTakenMessage(List<String> suggestions) {
+  final body = msgInfo(MsgCode.MSG_52_03).body;
+  if (suggestions.isEmpty) return body.split(' Thử:').first;
+  var template = body;
+  for (var i = suggestions.length; i < _suggestionKeys.length; i++) {
+    template = template.replaceAll(', {${_suggestionKeys[i]}}', '');
+  }
+  return fillMsgParams(template, {
+    for (var i = 0; i < suggestions.length; i++) _suggestionKeys[i]: suggestions[i],
+  });
+}
+
+/// Điều phối APP-52: kiểm tra định dạng trên máy (V-01 tới V-05), gọi API hoàn tất đăng ký, đổi mã
+/// lỗi thành state và [CredentialsEffect]. Mật khẩu không nằm trong state (BR-08).
+///
+/// Tên trùng / tên dành riêng (V-03) chỉ kiểm tra khi bấm "Hoàn tất đăng ký": đã bỏ kiểm tra sớm khi
+/// rời ô Tên đăng nhập (BR-06, AC-02, E6, V-08, MSG-52-07) theo quyết định ngày 04/12/2026 – BA cập nhật
+/// SRS APP-52.
 @riverpod
 class App52RegisterCredentialsController extends _$App52RegisterCredentialsController {
   @override
@@ -88,6 +109,10 @@ class App52RegisterCredentialsController extends _$App52RegisterCredentialsContr
 
   AnalyticsTracker get _analytics => ref.read(analyticsTrackerProvider);
 
+  /// Tên máy chủ vừa từ chối (trùng / dành riêng, V-03). Bấm lại với đúng tên này thì giữ lỗi,
+  /// không gửi lại; tên khác (kể cả tên vừa dán bị lọc ký tự) thì kiểm tra lại từ đầu.
+  String? _serverRejectedUsername;
+
   /// Mở màn hình (sự kiện `register_cred_view`).
   void trackView() => _analytics.track('register_cred_view');
 
@@ -95,7 +120,7 @@ class App52RegisterCredentialsController extends _$App52RegisterCredentialsContr
   /// [pasteRejected]: chuỗi dán có ký tự không hợp lệ đã bị loại bỏ (E2, MSG-52-02).
   void onUsernameChanged(String username, {bool pasteRejected = false}) {
     state = state.copyWith(
-      usernameError: pasteRejected ? msgCatalog[MsgCode.MSG_52_02]!.body : null,
+      usernameError: pasteRejected ? msgBody(MsgCode.MSG_52_02) : null,
       suggestions: const [],
     );
   }
@@ -110,8 +135,6 @@ class App52RegisterCredentialsController extends _$App52RegisterCredentialsContr
     if (state.confirmError != null) state = state.copyWith(confirmError: null);
   }
 
-  void dismissBanner() => state = state.copyWith(banner: null);
-
   /// AC-06: bấm tên gợi ý. Trả tên để màn hình điền vào ô; lỗi và gợi ý tự ẩn (A1).
   String pickSuggestion(String name) {
     _analytics.track('register_username_taken', {'suggestionSelected': true});
@@ -121,23 +144,24 @@ class App52RegisterCredentialsController extends _$App52RegisterCredentialsContr
 
   /// Lỗi liên quan tới tên đăng nhập do máy chủ trả khi bấm "Hoàn tất đăng ký" (V-03).
   /// Trả `true` nếu mã lỗi thuộc ô Tên đăng nhập.
-  bool _applyUsernameFailure(AppFailure f) {
+  bool _applyUsernameFailure(AppFailure f, String username) {
     switch (f.msgCode) {
       case MsgCode.MSG_52_01:
       case MsgCode.MSG_52_02:
       case MsgCode.MSG_52_04:
+        _serverRejectedUsername = username;
         state = state.copyWith(usernameError: f.message, suggestions: const []);
         return true;
       case MsgCode.MSG_52_03:
         final suggestions = [
-          for (final key in const ['gợi ý 1', 'gợi ý 2'])
+          for (final key in _suggestionKeys)
             if ('${f.params[key] ?? ''}'.isNotEmpty) '${f.params[key]}',
         ];
-        // Va chạm tức thời không kịp gợi ý: bỏ cụm "Thử: …" khỏi nội dung
-        final message = suggestions.isEmpty
-            ? msgCatalog[MsgCode.MSG_52_03]!.body.split(' Thử:').first
-            : fillMsgParams(msgCatalog[MsgCode.MSG_52_03]!.body, f.params);
-        state = state.copyWith(usernameError: message, suggestions: suggestions);
+        _serverRejectedUsername = username;
+        state = state.copyWith(
+          usernameError: usernameTakenMessage(suggestions),
+          suggestions: suggestions,
+        );
         _analytics.track('register_username_taken', {'suggestionSelected': false});
         return true;
     }
@@ -157,15 +181,15 @@ class App52RegisterCredentialsController extends _$App52RegisterCredentialsContr
     final usernameError = username.isEmpty
         ? _missing('tên đăng nhập')
         : (!isValidUsername(username)
-              ? msgCatalog[MsgCode.MSG_52_02]!.body
-              // Tên đã được báo trùng / dành riêng và chưa sửa: giữ nguyên lỗi
-              : state.usernameError);
+              ? msgBody(MsgCode.MSG_52_02)
+              // Tên đã được máy chủ báo trùng / dành riêng và chưa sửa: giữ nguyên lỗi
+              : (username == _serverRejectedUsername ? state.usernameError : null));
     final passwordError = password.isEmpty
         ? _missing('mật khẩu')
-        : (PasswordRules.of(password).isValid ? null : msgCatalog[MsgCode.MSG_52_05]!.body);
+        : (PasswordRules.of(password).isValid ? null : msgBody(MsgCode.MSG_52_05));
     final confirmError = confirm.isEmpty
         ? _missing('xác nhận mật khẩu')
-        : (confirm == password ? null : msgCatalog[MsgCode.MSG_52_06]!.body);
+        : (confirm == password ? null : msgBody(MsgCode.MSG_52_06));
     final first = usernameError != null
         ? CredentialsField.username
         : passwordError != null
@@ -192,7 +216,13 @@ class App52RegisterCredentialsController extends _$App52RegisterCredentialsContr
         device: await ref.read(loginDeviceProvider.future),
       );
       final res = await guardApi(() => ref.read(authApiProvider).completeRegister(request));
-      final tokens = res.tokens!;
+      final tokens = res.tokens;
+      if (tokens == null) {
+        // Máy chủ báo thành công nhưng thiếu token: coi như máy chủ lỗi (E9), không lưu phiên
+        state = state.copyWith(banner: ErrorBanner.server);
+        _trackComplete('server_error');
+        return const CredentialsNoEffect();
+      }
       // Luồng chính bước 7: lưu phiên trên máy (mục 11)
       await ref
           .read(tokenStorageProvider)
@@ -201,16 +231,16 @@ class App52RegisterCredentialsController extends _$App52RegisterCredentialsContr
       // Tài khoản mới chưa có hồ sơ → APP-05; link đang chờ mở được giữ tới sau APP-05 (A3)
       return const CredentialsRegistered(Routes.app05ProfileSetup, toastMsgCode: MsgCode.MSG_52_08);
     } on AppFailure catch (f) {
-      return _handleSubmitFailure(f);
+      return _handleSubmitFailure(f, username);
     } finally {
       if (ref.mounted) state = state.copyWith(isSubmitting: false);
     }
   }
 
-  CredentialsEffect _handleSubmitFailure(AppFailure f) {
+  CredentialsEffect _handleSubmitFailure(AppFailure f, String username) {
     if (f.kind == FailureKind.network) {
       // E9, V-09: banner, giữ nguyên nội dung đã nhập
-      state = state.copyWith(banner: CredentialsBanner.network);
+      state = state.copyWith(banner: ErrorBanner.network);
       _trackComplete('network_error');
       return const CredentialsNoEffect();
     }
@@ -226,12 +256,12 @@ class App52RegisterCredentialsController extends _$App52RegisterCredentialsContr
         _trackComplete('validation_error');
         return const CredentialsFieldError(CredentialsField.password);
     }
-    if (_applyUsernameFailure(f)) {
+    if (_applyUsernameFailure(f, username)) {
       _trackComplete('validation_error');
       return const CredentialsFieldError(CredentialsField.username);
     }
     // E9: máy chủ lỗi → banner MSG-47-08
-    state = state.copyWith(banner: CredentialsBanner.server);
+    state = state.copyWith(banner: ErrorBanner.server);
     _trackComplete('server_error');
     return const CredentialsNoEffect();
   }
@@ -249,9 +279,8 @@ class App52RegisterCredentialsController extends _$App52RegisterCredentialsContr
   }
 
   /// MSG-52-01 với chỗ trống là tên ô.
-  static String _missing(String field) => fillMsgParams(msgCatalog[MsgCode.MSG_52_01]!.body, {
-    'tên đăng nhập / mật khẩu / xác nhận mật khẩu': field,
-  });
+  static String _missing(String field) =>
+      msgBody(MsgCode.MSG_52_01, {'tên đăng nhập / mật khẩu / xác nhận mật khẩu': field});
 
   /// Sự kiện `register_complete` (mục 13).
   void _trackComplete(String result) => _analytics.track('register_complete', {'result': result});

@@ -3,48 +3,23 @@ library;
 
 import 'dart:async';
 
-import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:gotogether/app/router/routes.dart';
-import 'package:gotogether/core/analytics/analytics_tracker.dart';
+import 'package:gotogether/core/messages/msg.dart';
 import 'package:gotogether/core/messages/msg_catalog.g.dart';
 import 'package:gotogether/design_system/design_system.dart';
 import 'package:gotogether/features/auth/domain/email_format.dart';
 import 'package:gotogether/features/auth/domain/otp_models.dart';
-import 'package:gotogether/features/auth/presentation/controllers/app04_otp_controller.dart';
+import 'package:gotogether/features/auth/presentation/auth_route_args.dart';
 import 'package:gotogether/features/auth/presentation/controllers/app49_register_controller.dart';
-import 'package:gotogether/features/auth/presentation/screens/app03_login_screen.dart';
 import 'package:gotogether/features/auth/presentation/widgets/auth_back_button.dart';
+import 'package:gotogether/features/auth/presentation/widgets/auth_form_scaffold.dart';
 import 'package:gotogether/features/auth/presentation/widgets/register_dialogs.dart';
 import 'package:gotogether/features/legal/domain/legal_document.dart';
 import 'package:gotogether/features/legal/presentation/screens/legal_document_screen.dart';
+import 'package:gotogether/features/system_status/presentation/controllers/system_overlay_controller.dart';
 import 'package:material_ui/material_ui.dart';
-
-/// Nguồn mở APP-49 (sự kiện `register_view`): từ APP-03, quay lại từ APP-04, phiên đăng ký hết hạn
-/// ở APP-52 (MSG-52-09).
-enum RegisterSource {
-  login('login'),
-  otp('otp'),
-  registerExpired('register_expired');
-
-  RegisterSource(this.analyticsValue);
-
-  final String analyticsValue;
-
-  static RegisterSource from(Object? extra) => extra is RegisterSource ? extra : login;
-}
-
-/// Kết quả APP-49 trả về APP-03 khi người dùng chọn đăng nhập / quên mật khẩu ở popup (E5, E12),
-/// để APP-03 điền sẵn email.
-class App49Result {
-  const App49Result({required this.email, this.forgotPassword = false});
-
-  final String email;
-
-  /// `true`: mở APP-48 điền sẵn email (nút "Quên mật khẩu?" ở MSG-49-06).
-  final bool forgotPassword;
-}
 
 class App49RegisterScreen extends ConsumerStatefulWidget {
   const App49RegisterScreen({super.key, this.source = RegisterSource.login});
@@ -79,8 +54,7 @@ class _App49RegisterScreenState extends ConsumerState<App49RegisterScreen> {
   App49RegisterController get _controller => ref.read(app49RegisterControllerProvider.notifier);
 
   void _trackView(RegisterSource source) {
-    if (!mounted) return;
-    ref.read(analyticsTrackerProvider).track('register_view', {'source': source.analyticsValue});
+    if (mounted) _controller.trackView(source);
   }
 
   // AC-06
@@ -148,142 +122,112 @@ class _App49RegisterScreenState extends ConsumerState<App49RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(app49RegisterControllerProvider);
-    final c = context.gt;
+    // E10: banner chung đầu màn hình (APP-47), đóng được, không khóa app (QĐ-22)
+    ref.listenErrorBanner(
+      app49RegisterControllerProvider.select((s) => s.banner),
+      onRetry: _submit,
+    );
     final busy = state.isSubmitting;
-    final consentError = msgCatalog[MsgCode.MSG_49_12]!.body;
+    final consentError = msgBody(MsgCode.MSG_49_12);
 
     return PopScope(
       // AC-08: nút quay lại của hệ thống về APP-03 (kể cả khi không có trang trước)
-      canPop: context.canPop(),
+      // BR-11: đang gửi thì nút quay lại của hệ thống không làm gì
+      canPop: !busy && context.canPop(),
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _leaveTo();
+        if (!didPop && !busy) _leaveTo();
       },
-      child: Scaffold(
-        backgroundColor: c.surfacePage,
-        body: GestureDetector(
-          behavior: HitTestBehavior.translucent,
-          onTap: () => FocusScope.of(context).unfocus(),
-          child: SafeArea(
-            child: Stack(
-              children: [
-                SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(
-                    GtSpace.s5,
-                    GtSpace.s2,
-                    GtSpace.s5,
-                    GtSpace.s5,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: AuthBackButton(onPressed: busy ? null : _leaveTo),
-                      ),
-                      const SizedBox(height: GtSpace.s4),
-                      const _RegisterHeader(),
-                      const SizedBox(height: GtSpace.s6),
-                      GtTextField(
-                        label: 'Email',
-                        controller: _email,
-                        focusNode: _emailFocus,
-                        placeholder: 'ten@email.com',
-                        hint: 'Mã xác nhận sẽ gửi tới email này.',
-                        errorText: state.emailError,
-                        keyboardType: TextInputType.emailAddress,
-                        textInputAction: TextInputAction.done, // AC-09
-                        autofillHints: const [AutofillHints.email],
-                        maxLength: emailMaxLength,
-                        clearable: true,
-                        autocorrect: false,
-                        enabled: !busy,
-                        onChanged: (_) => _controller.clearEmailError(),
-                        onSubmitted: (_) => FocusScope.of(context).unfocus(),
-                      ),
-                      const SizedBox(height: GtSpace.s5),
-                      // STT 6: ô tích Điều khoản sử dụng và Chính sách quyền riêng tư
-                      _ConsentCheckbox(
-                        value: state.acceptTerms,
-                        errorText: state.termsError ? consentError : null,
-                        enabled: !busy,
-                        onToggle: _controller.toggleTerms,
-                        parts: [
-                          const _Part('Tôi đồng ý với '),
-                          _Part.link(
-                            'Điều khoản sử dụng',
-                            () => _openPolicy(LegalDocumentType.termsPrivacy),
-                          ),
-                          const _Part(' và '),
-                          _Part.link(
-                            'Chính sách quyền riêng tư',
-                            () => _openPolicy(LegalDocumentType.termsPrivacy),
-                          ),
-                          const _Part('.'),
-                        ],
-                      ),
-                      const SizedBox(height: GtSpace.s3),
-                      // STT 7: ô tích Dữ liệu nhạy cảm
-                      _ConsentCheckbox(
-                        value: state.acceptSensitiveData,
-                        errorText: state.sensitiveError ? consentError : null,
-                        enabled: !busy,
-                        onToggle: _controller.toggleSensitiveData,
-                        parts: [
-                          const _Part(
-                            'Tôi đồng ý cho GoTogether xử lý vị trí GPS khi check-in và ảnh có '
-                            'khuôn mặt khi làm nhiệm vụ (',
-                          ),
-                          _Part.link(
-                            'Chính sách dữ liệu nhạy cảm',
-                            () => _openPolicy(LegalDocumentType.sensitiveData),
-                          ),
-                          const _Part(').'),
-                        ],
-                      ),
-                      const SizedBox(height: GtSpace.s6),
-                      if (state.limitError != null) ...[
-                        // MSG-49-09: phía trên nút "Gửi mã xác nhận"
-                        _InlineError(message: state.limitError!),
-                        const SizedBox(height: GtSpace.s3),
-                      ],
-                      GtButton(
-                        label: 'Gửi mã xác nhận',
-                        isLoading: busy,
-                        // BR-11: khóa tạm khi đang xử lý
-                        onPressed: busy ? null : _submit,
-                      ),
-                      const SizedBox(height: GtSpace.s4),
-                      _LoginLink(onTap: busy ? null : _leaveTo),
-                    ],
-                  ),
+      child: AuthFormScaffold(
+        children: [
+          Align(
+            alignment: Alignment.centerLeft,
+            child: AuthBackButton(onPressed: busy ? null : _leaveTo),
+          ),
+          const SizedBox(height: GtSpace.s4),
+          const _RegisterHeader(),
+          const SizedBox(height: GtSpace.s6),
+          GtTextField(
+            label: 'Email',
+            controller: _email,
+            focusNode: _emailFocus,
+            placeholder: 'ten@email.com',
+            hint: 'Mã xác nhận sẽ gửi tới email này.',
+            errorText: state.emailError,
+            keyboardType: TextInputType.emailAddress,
+            textInputAction: TextInputAction.done, // AC-09
+            autofillHints: const [AutofillHints.email],
+            maxLength: emailMaxLength,
+            clearable: true,
+            autocorrect: false,
+            enabled: !busy,
+            onChanged: (_) => _controller.clearEmailError(),
+            onSubmitted: (_) => FocusScope.of(context).unfocus(),
+          ),
+          const SizedBox(height: GtSpace.s5),
+          // STT 6: ô tích Điều khoản sử dụng và Chính sách quyền riêng tư. Bấm chữ thường thì đổi
+          // trạng thái (AC-04), bấm cụm gạch chân thì mở văn bản, không đổi trạng thái (AC-05).
+          GtCheckbox(
+            value: state.acceptTerms,
+            errorText: state.termsError ? consentError : null,
+            onChanged: busy ? null : (_) => _controller.toggleTerms(),
+            label: GtLinkedText(
+              parts: [
+                const GtTextPart('Tôi đồng ý với '),
+                GtTextPart.link(
+                  'Điều khoản sử dụng',
+                  () => _openPolicy(LegalDocumentType.termsPrivacy),
                 ),
-                if (state.banner != null)
-                  Positioned(
-                    top: GtSpace.s2,
-                    left: GtSpace.s4,
-                    right: GtSpace.s4,
-                    child: _errorBanner(
-                      state.banner == RegisterBanner.network
-                          ? MsgCode.MSG_47_01
-                          : MsgCode.MSG_47_08,
-                    ),
-                  ),
+                const GtTextPart(' và '),
+                GtTextPart.link(
+                  'Chính sách quyền riêng tư',
+                  () => _openPolicy(LegalDocumentType.termsPrivacy),
+                ),
+                const GtTextPart('.'),
               ],
             ),
           ),
-        ),
+          const SizedBox(height: GtSpace.s3),
+          // STT 7: ô tích Dữ liệu nhạy cảm
+          GtCheckbox(
+            value: state.acceptSensitiveData,
+            errorText: state.sensitiveError ? consentError : null,
+            onChanged: busy ? null : (_) => _controller.toggleSensitiveData(),
+            label: GtLinkedText(
+              parts: [
+                const GtTextPart(
+                  'Tôi đồng ý cho GoTogether xử lý vị trí GPS khi check-in và ảnh có '
+                  'khuôn mặt khi làm nhiệm vụ (',
+                ),
+                GtTextPart.link(
+                  'Chính sách dữ liệu nhạy cảm',
+                  () => _openPolicy(LegalDocumentType.sensitiveData),
+                ),
+                const GtTextPart(').'),
+              ],
+            ),
+          ),
+          const SizedBox(height: GtSpace.s6),
+          if (state.limitError case final limitError?) ...[
+            // MSG-49-09: phía trên nút "Gửi mã xác nhận"
+            GtInlineError(message: limitError),
+            const SizedBox(height: GtSpace.s3),
+          ],
+          GtButton(
+            label: 'Gửi mã xác nhận',
+            isLoading: busy,
+            // BR-11: khóa tạm khi đang xử lý
+            onPressed: busy ? null : _submit,
+          ),
+          const SizedBox(height: GtSpace.s4),
+          // STT 11: "Đã có tài khoản? Đăng nhập" (A2)
+          GtTextLink(
+            prefix: 'Đã có tài khoản? ',
+            label: 'Đăng nhập',
+            expand: true,
+            onTap: busy ? null : _leaveTo,
+          ),
+        ],
       ),
-    );
-  }
-
-  /// E10: banner đầu màn hình, đóng được, không khóa app (QĐ-22).
-  Widget _errorBanner(String msgCode) {
-    final msg = msgCatalog[msgCode]!;
-    return GtNetworkBanner(
-      title: msg.title,
-      message: msg.body,
-      onRetry: _submit,
-      onDismiss: _controller.dismissBanner,
     );
   }
 }
@@ -313,142 +257,6 @@ class _RegisterHeader extends StatelessWidget {
           style: GtTextStyles.bodyMd.copyWith(color: c.textSecondary),
         ),
       ],
-    );
-  }
-}
-
-/// Một đoạn chữ của nội dung ô tích; [onTap] khác `null` là cụm gạch chân (A5).
-class _Part {
-  const _Part(this.text) : onTap = null;
-  const _Part.link(this.text, this.onTap);
-
-  final String text;
-  final VoidCallback? onTap;
-}
-
-/// Ô tích đồng ý (BR-09): bấm chữ thường thì đổi trạng thái (AC-04), bấm cụm gạch chân thì mở trang
-/// tương ứng và không đổi trạng thái (AC-05).
-class _ConsentCheckbox extends StatefulWidget {
-  const _ConsentCheckbox({
-    required this.value,
-    required this.errorText,
-    required this.enabled,
-    required this.onToggle,
-    required this.parts,
-  });
-
-  final bool value;
-  final String? errorText;
-  final bool enabled;
-  final VoidCallback onToggle;
-  final List<_Part> parts;
-
-  @override
-  State<_ConsentCheckbox> createState() => _ConsentCheckboxState();
-}
-
-class _ConsentCheckboxState extends State<_ConsentCheckbox> {
-  final _recognizers = <TapGestureRecognizer>[];
-
-  @override
-  void dispose() {
-    _disposeRecognizers();
-    super.dispose();
-  }
-
-  void _disposeRecognizers() {
-    for (final r in _recognizers) {
-      r.dispose();
-    }
-    _recognizers.clear();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.gt;
-    final style = GtTextStyles.bodySm.copyWith(color: c.textPrimary);
-    final link = style.copyWith(fontWeight: FontWeight.w800, decoration: TextDecoration.underline);
-    _disposeRecognizers();
-    final spans = <TextSpan>[];
-    for (final p in widget.parts) {
-      if (p.onTap == null) {
-        spans.add(TextSpan(text: p.text));
-        continue;
-      }
-      final recognizer = TapGestureRecognizer()..onTap = p.onTap;
-      _recognizers.add(recognizer);
-      spans.add(TextSpan(text: p.text, style: link, recognizer: recognizer));
-    }
-    return GtCheckbox(
-      value: widget.value,
-      errorText: widget.errorText,
-      onChanged: widget.enabled ? (_) => widget.onToggle() : null,
-      label: Text.rich(TextSpan(style: style, children: spans)),
-    );
-  }
-}
-
-/// Dòng báo lỗi có icon (MSG-49-09), cùng kiểu dòng báo lỗi dưới ô nhập.
-class _InlineError extends StatelessWidget {
-  const _InlineError({required this.message});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.gt;
-    return Semantics(
-      liveRegion: true,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 1),
-            child: GtIcon(GtIconName.warning, size: GtSize.iconSm, color: c.dangerText),
-          ),
-          const SizedBox(width: GtSpace.s2),
-          Expanded(
-            child: Text(message, style: GtTextStyles.bodySm.copyWith(color: c.dangerText)),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// STT 11: "Đã có tài khoản? Đăng nhập" (A2).
-class _LoginLink extends StatelessWidget {
-  const _LoginLink({required this.onTap});
-
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.gt;
-    return Semantics(
-      button: true,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(GtRadius.xs),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: GtSize.touchMin),
-          child: Center(
-            child: Text.rich(
-              TextSpan(
-                text: 'Đã có tài khoản? ',
-                style: GtTextStyles.bodyMd.copyWith(color: c.textSecondary),
-                children: [
-                  TextSpan(
-                    text: 'Đăng nhập',
-                    style: GtTextStyles.labelMd.copyWith(color: c.actionText),
-                  ),
-                ],
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

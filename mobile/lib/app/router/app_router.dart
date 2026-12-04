@@ -2,7 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:gotogether/app/launch/app_launch.dart';
 import 'package:gotogether/app/router/routes.dart';
 import 'package:gotogether/features/auth/domain/otp_models.dart';
-import 'package:gotogether/features/auth/presentation/controllers/app04_otp_controller.dart';
+import 'package:gotogether/features/auth/presentation/auth_route_args.dart';
 import 'package:gotogether/features/auth/presentation/screens/app03_login_screen.dart';
 import 'package:gotogether/features/auth/presentation/screens/app04_otp_screen.dart';
 import 'package:gotogether/features/auth/presentation/screens/app48_forgot_password_screen.dart';
@@ -30,6 +30,11 @@ CustomTransitionPage<void> _fadePage(BuildContext context, GoRouterState state, 
         reduceMotion ? child : FadeTransition(opacity: animation, child: child),
   );
 }
+
+/// Route cần `extra` đúng kiểu [T]: thiếu hoặc sai kiểu (mở bằng link, app được hệ thống khôi phục,
+/// hot restart) thì chuyển về [fallback] – màn hình bắt đầu luồng – thay vì lỗi ép kiểu.
+GoRouterRedirect _requireExtra<T>(String fallback) =>
+    (context, state) => state.extra is T ? null : fallback;
 
 @Riverpod(keepAlive: true)
 GoRouter appRouter(Ref ref) {
@@ -62,8 +67,9 @@ GoRouter appRouter(Ref ref) {
           ),
           GoRoute(
             path: Routes.app48ForgotPassword,
-            builder: (context, state) =>
-                App48ForgotPasswordScreen(prefillEmail: state.extra as String?),
+            builder: (context, state) => App48ForgotPasswordScreen(
+              prefillEmail: state.extra is String ? state.extra! as String : null,
+            ),
           ),
           GoRoute(
             path: Routes.app49Register,
@@ -72,15 +78,18 @@ GoRouter appRouter(Ref ref) {
           ),
           GoRoute(
             path: Routes.app04Otp,
+            redirect: _requireExtra<App04OtpArgs>(Routes.app03Login),
             builder: (context, state) => App04OtpScreen(args: state.extra! as App04OtpArgs),
           ),
           GoRoute(
             path: Routes.app52RegisterCredentials,
+            redirect: _requireExtra<App52Args>(Routes.app49Register),
             builder: (context, state) =>
                 App52RegisterCredentialsScreen(args: state.extra! as App52Args),
           ),
           GoRoute(
             path: Routes.app50ResetPassword,
+            redirect: _requireExtra<VerifyOtpResponse>(Routes.app48ForgotPassword),
             builder: (context, state) =>
                 App50ResetPasswordScreen(session: state.extra! as VerifyOtpResponse),
           ),
