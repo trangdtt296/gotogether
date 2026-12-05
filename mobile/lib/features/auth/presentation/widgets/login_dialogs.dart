@@ -7,7 +7,7 @@ import 'package:gotogether/design_system/design_system.dart';
 import 'package:gotogether/features/auth/data/social_sign_in.dart';
 import 'package:gotogether/features/auth/domain/login_models.dart';
 import 'package:gotogether/features/legal/domain/legal_document.dart';
-import 'package:gotogether/features/legal/presentation/screens/legal_document_screen.dart';
+import 'package:gotogether/features/legal/presentation/open_legal_document.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Popup MSG-01-05, MSG-03-07, MSG-03-11 (một nút "Đã hiểu").
@@ -96,7 +96,8 @@ class _ConsentSheetBodyState extends State<_ConsentSheetBody> {
   bool _terms = false;
   bool _sensitive = false;
 
-  // AC-08: cụm gạch chân mở văn bản trong app, không đổi trạng thái tích (QĐ-73)
+  // AC-08: cụm gạch chân mở trang web của văn bản bằng trình duyệt trong app, không đổi trạng thái
+  // tích (thay QĐ-73, docs/ba-notes.md)
   void _open(LegalDocumentType type) => unawaited(openLegalDocument(context, type));
 
   @override

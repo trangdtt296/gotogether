@@ -49,6 +49,7 @@ dependencies {
     implementation(platform(libs.aws.sdk.bom))
     implementation(libs.aws.sdk.s3)
     implementation(libs.firebase.admin)
+    implementation(libs.jsoup)
 
     compileOnly("org.projectlombok:lombok")
     annotationProcessor("org.projectlombok:lombok")

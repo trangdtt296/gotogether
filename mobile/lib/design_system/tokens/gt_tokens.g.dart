@@ -800,17 +800,26 @@ abstract final class GtTextStyles {
 
 /// Bộ icon nền tảng (lưới 24, nét 2px). Vẽ bằng `GtIcon(GtIconName.home)`.
 enum GtIconName {
+  arrowLeft('assets/design/icons/arrow-left.svg'),
   bell('assets/design/icons/bell.svg'),
+  bold('assets/design/icons/bold.svg'),
   camera('assets/design/icons/camera.svg'),
   check('assets/design/icons/check.svg'),
   chevronRight('assets/design/icons/chevron-right.svg'),
   clock('assets/design/icons/clock.svg'),
   close('assets/design/icons/close.svg'),
+  divider('assets/design/icons/divider.svg'),
+  edit('assets/design/icons/edit.svg'),
+  externalLink('assets/design/icons/external-link.svg'),
   eyeOff('assets/design/icons/eye-off.svg'),
   eye('assets/design/icons/eye.svg'),
   group('assets/design/icons/group.svg'),
   home('assets/design/icons/home.svg'),
+  italic('assets/design/icons/italic.svg'),
   leaderboard('assets/design/icons/leaderboard.svg'),
+  link('assets/design/icons/link.svg'),
+  listBullet('assets/design/icons/list-bullet.svg'),
+  listNumber('assets/design/icons/list-number.svg'),
   lock('assets/design/icons/lock.svg'),
   mail('assets/design/icons/mail.svg'),
   passport('assets/design/icons/passport.svg'),
@@ -818,10 +827,16 @@ enum GtIconName {
   plus('assets/design/icons/plus.svg'),
   profile('assets/design/icons/profile.svg'),
   qr('assets/design/icons/qr.svg'),
+  quote('assets/design/icons/quote.svg'),
+  redo('assets/design/icons/redo.svg'),
   search('assets/design/icons/search.svg'),
   settings('assets/design/icons/settings.svg'),
   star('assets/design/icons/star.svg'),
+  strikethrough('assets/design/icons/strikethrough.svg'),
   ticket('assets/design/icons/ticket.svg'),
+  trash('assets/design/icons/trash.svg'),
+  underline('assets/design/icons/underline.svg'),
+  undo('assets/design/icons/undo.svg'),
   warning('assets/design/icons/warning.svg');
 
   const GtIconName(this.asset);

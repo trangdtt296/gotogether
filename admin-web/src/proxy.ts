@@ -3,9 +3,17 @@ import { ADMIN_TOKEN_COOKIE, isAuthBypassed, PATHNAME_HEADER } from "@/lib/auth/
 
 /**
  * Không cần cookie phiên: ADM-01 Đăng nhập, Quên / đặt lại mật khẩu (A1, A2), ADM-24 Xóa tài khoản
- * (công khai), và BFF `/api` (backend tự kiểm tra token, trả 401 dạng JSON thay vì chuyển trang).
+ * (công khai), ADM-26 Điều khoản / Chính sách (công khai, app mở bằng trình duyệt), và BFF `/api` (backend tự kiểm tra token, trả 401 dạng JSON thay vì chuyển trang).
  */
-const PUBLIC_PATHS = ["/login", "/forgot-password", "/reset-password", "/delete-account", "/api"];
+const PUBLIC_PATHS = [
+  "/login",
+  "/forgot-password",
+  "/reset-password",
+  "/delete-account",
+  "/terms",
+  "/sensitive-data-policy",
+  "/api",
+];
 
 /** File tĩnh trong `public/` (chỉ các đuôi file thật, không bỏ qua mọi đường dẫn có dấu chấm). */
 const STATIC_FILE = /\.(?:ico|png|jpe?g|gif|svg|webp|avif|txt|xml|webmanifest|woff2?)$/i;

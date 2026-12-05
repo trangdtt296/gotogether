@@ -1,0 +1,439 @@
+/* ADM-26 Điều khoản và chính sách */
+
+.tabs {
+  display: flex;
+  gap: var(--space-1);
+  border-bottom: var(--size-hairline) solid var(--border-hairline);
+  margin-bottom: var(--space-5);
+}
+
+.tab {
+  position: relative;
+  padding: var(--space-3) var(--space-4);
+  background: none;
+  border: 0;
+  font: var(--type-admin-body);
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  transition: color var(--duration-micro) var(--easing-standard);
+}
+
+.tab:hover {
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--action) 6%, transparent);
+}
+
+.tab:focus-visible {
+  outline: var(--size-focus-ring) solid var(--border-focus);
+  outline-offset: -2px;
+}
+
+.tab[data-state="active"] {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.tab[data-state="active"]::after {
+  content: "";
+  position: absolute;
+  left: var(--space-3);
+  right: var(--space-3);
+  bottom: -1px;
+  height: 3px;
+  border-radius: var(--radius-xs) var(--radius-xs) 0 0;
+  background: var(--action-strong);
+}
+
+/* Ô tóm tắt trong bảng: 1 dòng, cắt bằng dấu …, di chuột xem đủ */
+.summaryCell {
+  display: block;
+  max-width: 420px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.detailStatus {
+  margin-bottom: var(--space-4);
+}
+
+.meta {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-2) var(--space-5);
+  margin: 0 0 var(--space-4);
+  font: var(--type-admin-body);
+}
+
+.meta dt {
+  color: var(--text-secondary);
+}
+
+.meta dd {
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.sectionLabel {
+  margin: 0 0 var(--space-2);
+  font: var(--type-admin-label);
+  color: var(--text-secondary);
+}
+
+.document {
+  padding: var(--space-5);
+  border: var(--size-hairline) solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  background: var(--surface-card);
+}
+
+.summary {
+  margin: 0 0 var(--space-4);
+  font: var(--type-admin-body);
+  color: var(--text-primary);
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+/* Bản xem trước như trên app (AC-02) */
+
+.preview {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-6);
+}
+
+.device {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 320px;
+}
+
+.deviceLabel {
+  font: var(--type-admin-label);
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 560px;
+  overflow: hidden;
+  border: 6px solid var(--brand-ink);
+  border-radius: var(--radius-xl);
+  background: var(--brand-cream);
+  font-family: var(--font-body);
+}
+
+.appbar {
+  padding: var(--space-4) var(--space-4) var(--space-2);
+  font: var(--type-label-lg);
+  font-family: var(--font-display);
+  color: var(--text-primary);
+}
+
+.screenBody {
+  flex: 1;
+  overflow: auto;
+  padding: 0 var(--space-4) var(--space-5);
+}
+
+.caption {
+  margin: 0 0 var(--space-3);
+  font: var(--type-caption);
+  color: var(--text-secondary);
+}
+
+.screenBody .appText {
+  font: var(--type-body-sm);
+}
+
+.scrim {
+  flex: 1;
+  background: var(--surface-scrim);
+}
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-4);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  background: var(--surface-card);
+  box-shadow: var(--shadow-sheet);
+}
+
+.sheetTitle {
+  margin: 0;
+  font: var(--type-display-sm);
+  font-family: var(--font-display);
+  color: var(--text-primary);
+}
+
+.sheetText {
+  margin: 0;
+  font: var(--type-body-sm);
+  color: var(--text-secondary);
+}
+
+.sheetChange {
+  margin: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--info-tint);
+  font: var(--type-body-sm);
+  color: var(--info-text);
+}
+
+.sheetCheck {
+  display: flex;
+  gap: var(--space-2);
+  font: var(--type-body-sm);
+  color: var(--text-primary);
+}
+
+.sheetCheck::before {
+  content: "";
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-xs);
+}
+
+.sheetCheck u {
+  color: var(--action-text);
+}
+
+.sheetPrimary,
+.sheetSecondary {
+  display: grid;
+  place-items: center;
+  height: var(--size-control-md);
+  border-radius: var(--radius-pill);
+  font: var(--type-label-lg);
+}
+
+.sheetPrimary {
+  background: var(--action);
+  color: var(--text-on-brand);
+  opacity: var(--opacity-disabled);
+}
+
+.sheetSecondary {
+  color: var(--text-secondary);
+}
+
+.noReconsent {
+  max-width: 280px;
+  align-self: center;
+}
+
+/* Danh sách: dải trạng thái hiện tại phía trên bảng */
+
+.tabContent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.statusBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-8);
+  padding: var(--space-4) var(--space-5);
+  border: var(--size-hairline) solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+}
+
+.statusItem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.statusItem + .statusItem {
+  padding-left: var(--space-8);
+  border-left: var(--size-hairline) solid var(--border-hairline);
+}
+
+.statusLabel {
+  font: var(--type-admin-label);
+  letter-spacing: var(--type-admin-label-tracking);
+  color: var(--text-secondary);
+}
+
+.statusValue {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  font: var(--type-admin-body);
+  color: var(--text-primary);
+}
+
+.statusValue strong {
+  font: var(--type-admin-mono);
+  font-weight: 700;
+}
+
+.statusLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-left: var(--space-2);
+  color: var(--action-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.statusLink:hover {
+  text-decoration: underline;
+}
+
+/* Trang soạn thảo: thanh nút dính trên cùng, nội dung trái, thiết lập phát hành phải */
+
+.editorPage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.editorHeader {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: calc(-1 * var(--space-6)) calc(-1 * var(--space-6)) 0;
+  padding: var(--space-3) var(--space-6);
+  border-bottom: var(--size-hairline) solid var(--border-hairline);
+  background: color-mix(in srgb, var(--surface-app) 92%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+.editorTitle {
+  flex: 1;
+  min-width: 0;
+}
+
+.editorTitle h1 {
+  margin: 0;
+  font: var(--type-admin-h1);
+  color: var(--text-primary);
+}
+
+.editorTitle p {
+  margin: 2px 0 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: var(--type-admin-table);
+  color: var(--text-secondary);
+}
+
+.unsaved {
+  color: var(--warning-text);
+  font-weight: 600;
+}
+
+.editorActions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.editorGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.editorMain {
+  min-width: 0;
+}
+
+.editorAside {
+  position: sticky;
+  top: calc(72px + var(--space-4));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.versionBadge {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+  font: var(--type-admin-table);
+  color: var(--text-secondary);
+}
+
+.versionBadge strong {
+  font: var(--type-admin-mono);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.versionBadge small {
+  grid-column: 1 / -1;
+  font: var(--type-admin-table);
+  color: var(--text-secondary);
+}
+
+.counter {
+  display: block;
+  margin-top: var(--space-1);
+  text-align: right;
+  font: var(--type-admin-table);
+  color: var(--text-muted);
+}
+
+.counterOver {
+  color: var(--danger-text);
+}
+
+.asideNote {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0 var(--space-1);
+  font: var(--type-admin-table);
+  color: var(--text-secondary);
+}
+
+.asideNote svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+@media (max-width: 1100px) {
+  .editorGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .editorAside {
+    position: static;
+  }
+}

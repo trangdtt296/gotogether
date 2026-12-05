@@ -1,0 +1,76 @@
+/* Trang công khai Điều khoản / Chính sách: đọc tốt trên điện thoại (mở từ app) và máy tính */
+
+.page {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-6) var(--space-12);
+}
+
+.brand {
+  margin-bottom: var(--space-6);
+}
+
+.card {
+  padding: var(--space-8);
+  background: var(--surface-card);
+  border: var(--size-hairline) solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+
+.title {
+  margin: 0 0 var(--space-2);
+  font: var(--type-display-md);
+  font-family: var(--font-display);
+  color: var(--text-primary);
+}
+
+.updated {
+  margin: 0 0 var(--space-6);
+  padding-bottom: var(--space-4);
+  border-bottom: var(--size-hairline) solid var(--border-hairline);
+  font: var(--type-body-sm);
+  color: var(--text-secondary);
+}
+
+/* Chữ trang công khai: cỡ chữ đọc trên điện thoại (định dạng đoạn / tiêu đề lấy từ RichText) */
+.card .content {
+  font: var(--type-body-md);
+  line-height: 1.7;
+}
+
+.notice {
+  margin: var(--space-4) 0 0;
+  font: var(--type-body-md);
+  color: var(--text-secondary);
+}
+
+.related {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+  font: var(--type-body-sm);
+}
+
+.related a {
+  color: var(--action-text);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 560px) {
+  .page {
+    padding: var(--space-5) var(--space-4) var(--space-8);
+  }
+
+  .card {
+    padding: var(--space-5);
+  }
+
+  .title {
+    font: var(--type-display-sm);
+    font-family: var(--font-display);
+  }
+}

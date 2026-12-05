@@ -16,4 +16,5 @@ export const DATA_TEXT = {
   clearSelection: "Bỏ chọn",
   bulkActions: "Thao tác hàng loạt",
   filters: "Bộ lọc",
+  actions: "Thao tác",
 } as const;

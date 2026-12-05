@@ -37,6 +37,12 @@ public class LegalDocumentController {
         .cacheControl(CacheControl.noCache())
         .body(
             new LegalDocumentResponse(
-                d.id(), d.type(), d.versionNo(), d.effectiveAt(), d.content()));
+                d.id(),
+                d.type(),
+                d.versionNo(),
+                d.versionLabel(),
+                d.effectiveAt(),
+                d.content(),
+                d.contentFormat()));
   }
 }

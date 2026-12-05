@@ -17,7 +17,7 @@ import 'package:gotogether/features/auth/presentation/widgets/auth_back_button.d
 import 'package:gotogether/features/auth/presentation/widgets/auth_form_scaffold.dart';
 import 'package:gotogether/features/auth/presentation/widgets/register_dialogs.dart';
 import 'package:gotogether/features/legal/domain/legal_document.dart';
-import 'package:gotogether/features/legal/presentation/screens/legal_document_screen.dart';
+import 'package:gotogether/features/legal/presentation/open_legal_document.dart';
 import 'package:gotogether/features/system_status/presentation/controllers/system_overlay_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -112,7 +112,8 @@ class _App49RegisterScreenState extends ConsumerState<App49RegisterScreen> {
     context.go(Routes.app03Login, extra: App03LoginArgs(prefillIdentifier: result?.email));
   }
 
-  // A5, AC-05: mở văn bản ngay trong app, không đổi trạng thái tích (QĐ-73). "Điều khoản sử dụng"
+  // A5, AC-05: mở trang web của văn bản bằng trình duyệt trong app, không đổi trạng thái tích
+  // (thay QĐ-73, docs/ba-notes.md). "Điều khoản sử dụng"
   // và "Chính sách quyền riêng tư" là cùng một văn bản (QĐ-45).
   void _openPolicy(LegalDocumentType type) {
     FocusScope.of(context).unfocus();

@@ -1,6 +1,7 @@
 {
   "APP_ENV": "dev",
   "API_BASE_URL": "http://10.0.2.2:8088/api/v1",
+  "WEB_BASE_URL": "http://10.0.2.2:3000",
   "GOOGLE_SERVER_CLIENT_ID": "758053938219-7a8mg953kk8aga5pfl4h78k0p1l0f1vp.apps.googleusercontent.com",
   "APPLE_SIGN_IN_ENABLED": false,
   "FIREBASE_PROJECT_ID": "gotogether-dev-8065e",

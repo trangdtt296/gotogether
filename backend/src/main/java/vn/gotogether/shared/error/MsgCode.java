@@ -392,7 +392,16 @@ public enum MsgCode {
   MSG_A25_03("MSG-A25-03"),
   MSG_A26_01("MSG-A26-01"),
   MSG_A26_02("MSG-A26-02"),
-  MSG_A26_03("MSG-A26-03");
+  MSG_A26_03("MSG-A26-03"),
+  MSG_A26_04("MSG-A26-04"),
+  MSG_A26_05("MSG-A26-05"),
+  MSG_A26_06("MSG-A26-06"),
+  MSG_A26_07("MSG-A26-07"),
+  MSG_A26_08("MSG-A26-08"),
+  MSG_A26_09("MSG-A26-09"),
+  MSG_A26_10("MSG-A26-10"),
+  MSG_A26_11("MSG-A26-11"),
+  MSG_A26_12("MSG-A26-12");
 
   private final String code;
 

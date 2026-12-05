@@ -125,6 +125,17 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | MSG-A26-01 | Xác nhận | Popup | Đăng phiên bản {x}? | Có hiệu lực lúc {thời điểm}. {Nếu bắt đồng ý lại: Khoảng {n} người dùng sẽ được hỏi đồng ý lại khi mở app.} | Hủy, Đăng |
 | MSG-A26-02 | Lỗi | Dòng lỗi |  | Bạn nhập nội dung và tóm tắt thay đổi (10–300 ký tự). |  |
 | MSG-A26-03 | Lỗi | Dòng lỗi |  | Thời điểm hiệu lực phải ở tương lai. |  |
+| MSG-A26-04 | Lỗi | Dòng lỗi |  | Thời điểm hiệu lực phải sau thời điểm hiệu lực của phiên bản {x} ({thời điểm}). |  |
+| MSG-A26-05 | Thành công | Toast |  | Đã đăng phiên bản {x}, có hiệu lực lúc {thời điểm}. |  |
+| MSG-A26-06 | Xác nhận | Popup | Hủy lịch phiên bản {x}? | Phiên bản này sẽ không có hiệu lực lúc {thời điểm}. Nội dung được giữ lại thành bản nháp để sửa và đăng lại. Văn bản tiếp tục dùng phiên bản đang hiệu lực. | Không, Hủy lịch |
+| MSG-A26-07 | Lỗi | Toast |  | Chỉ hủy được phiên bản mới nhất khi chưa tới giờ hiệu lực. |  |
+| MSG-A26-08 | Thành công | Toast |  | Đã hủy lịch phiên bản {x}. Nội dung đã chuyển về bản nháp. |  |
+| MSG-A26-09 | Thành công | Toast |  | Đã lưu bản nháp. |  |
+| MSG-A26-10 | Xác nhận | Popup | Xóa bản nháp? | Nội dung bản nháp sẽ bị xóa và không khôi phục được. | Không, Xóa |
+| MSG-A26-11 | Thành công | Toast |  | Đã xóa bản nháp. |  |
+| MSG-A26-12 | Xác nhận | Popup | Bỏ thay đổi? | Các thay đổi chưa lưu sẽ mất. | Ở lại, Bỏ |
+
+> MSG-A26-04 tới MSG-A26-12 thêm khi code KAN-34 (xem `docs/ba-notes.md`), chờ BA đưa vào SRS gốc.
 
 ## 10. Tiêu chí nghiệm thu (Given / When / Then)
 
@@ -153,3 +164,17 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 - ADM-24 – Yêu cầu xóa tài khoản và dữ liệu (file `ADM-24.md`)
 - APP-42 – Cài đặt (file `APP-42.md`)
 - APP-01 – Màn hình chờ (file `APP-01.md`)
+
+## Ghi chú triển khai (KAN-34, chờ BA xác nhận)
+
+- Số phiên bản do máy chủ cấp: bắt đồng ý lại thì tăng số chính (vd 2.1 → 3.0), không thì tăng số phụ (2.1 → 2.2). Phiên bản đầu tiên là 1.0.
+- Trang công khai (đổi QĐ-73): `/terms` (Điều khoản và Chính sách quyền riêng tư), `/sensitive-data-policy` (Chính sách dữ liệu nhạy cảm) trên web, không cần đăng nhập, hiện phiên bản đang hiệu lực với dòng "Cập nhật ngày dd/mm/yyyy" (ngày hiệu lực), không hiện số phiên bản. App (APP-49, APP-03, APP-42) mở các trang này bằng trình duyệt trong app. Số phiên bản chỉ dùng trên Web admin.
+- Trạng thái: Bản nháp / Đã lên lịch / Đang hiệu lực / Hết hiệu lực.
+- Bản nháp: lưu dở được nhiều bản nháp cho mỗi văn bản (chưa kiểm tra V-01, V-02, chỉ chặn tóm tắt quá 300 ký tự), chưa có số phiên bản (cấp khi đăng). Lưu xong hiện MSG-A26-09. Đăng từ bản nháp thì bản nháp mất. Xóa bản nháp: xác nhận MSG-A26-10, xong MSG-A26-11. Rời trang soạn khi còn thay đổi chưa lưu: MSG-A26-12.
+- Hủy lịch (thêm khi code KAN-34): chỉ phiên bản mới nhất còn "Đã lên lịch"; xác nhận MSG-A26-06, xóa phiên bản, nội dung chuyển thành bản nháp, ghi nhật ký quản trị; không hủy được thì MSG-A26-07; xong thì MSG-A26-08 (toast có nút "Sửa bản nháp").
+- Thời điểm hiệu lực phải ở tương lai (MSG-A26-03) và sau thời điểm hiệu lực của phiên bản mới nhất (MSG-A26-04).
+- Nội dung soạn bằng trình soạn thảo có định dạng (luồng chính bước 2): đoạn văn, tiêu đề mục, tiêu đề nhỏ, đậm, nghiêng, gạch chân, gạch ngang, danh sách, trích dẫn, đường kẻ, liên kết. Lưu HTML, máy chủ lọc chỉ giữ các thẻ này (liên kết chỉ http / https / mailto). Phiên bản đăng trước đó là văn bản thường, vẫn hiện đúng; mở để soạn bản mới thì tự chuyển thành đoạn văn.
+- Tóm tắt bắt buộc 10–300 ký tự khi bắt đồng ý lại, còn lại tùy chọn (≤ 300).
+- Giao diện so với wireframe:
+  - Danh sách: bỏ cột biểu mẫu bên phải; trên bảng có dải trạng thái (đang hiệu lực + link trang công khai, sắp hiệu lực, số bản nháp); 1 bảng rộng hết trang gồm bản nháp (lên đầu) và phiên bản, thêm cột "Tóm tắt thay đổi", "Đã đồng ý", "Cập nhật" và cột "Thao tác" cuối bảng theo trạng thái: Bản nháp (Sửa, Xóa) · Đã lên lịch (Xem; Hủy lịch chỉ ở bản mới nhất) · Đang hiệu lực (Xem, Trang công khai) · Hết hiệu lực (Xem). Bấm dòng phiên bản mở ngăn kéo xem nội dung (chỉ đọc), bấm dòng bản nháp mở trang soạn.
+  - Soạn thảo: trang riêng `/legal/{văn bản}/new` và `/legal/{văn bản}/drafts/{id}` thay hộp thoại. Thanh nút dính trên cùng (Quay lại, trạng thái lưu, Xem trước theo AC-02, Lưu nháp, Đăng phiên bản; Ctrl+S lưu nháp); trình soạn thảo chiếm phần lớn trang; cột phải "Phát hành": số phiên bản sẽ đăng, hiệu lực từ, ô bắt đồng ý lại, tóm tắt thay đổi có bộ đếm ký tự.

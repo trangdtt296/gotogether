@@ -81,3 +81,37 @@
   gap: var(--space-2);
   margin-left: auto;
 }
+
+/* Cột "Thao tác": dính bên phải khi bảng cuộn ngang, nút ghost theo trạng thái dòng */
+.table th.actions,
+.table td.actions {
+  position: sticky;
+  right: 0;
+  width: 1%;
+  max-width: none;
+  padding: 0 var(--space-2);
+  background: var(--surface-card);
+  box-shadow: inset 1px 0 0 var(--border-hairline);
+  text-align: right;
+}
+.table th.actions {
+  z-index: 2;
+  background: var(--surface-sunken);
+}
+.table tbody tr:hover td.actions {
+  background: var(--surface-sunken);
+}
+.table tbody tr.selected td.actions {
+  background: var(--action-tint);
+}
+.actionsHeader {
+  padding-right: var(--space-2);
+}
+.actionList {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-1);
+}
+.dangerAction {
+  color: var(--danger-text);
+}
