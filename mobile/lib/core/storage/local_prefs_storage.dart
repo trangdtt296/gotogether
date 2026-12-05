@@ -17,12 +17,18 @@ class LocalPrefsStorage {
   static const _dismissedVersionKey = 'dismissed_update_version';
   static const _dismissedAtKey = 'dismissed_update_at';
   static const _deviceIdKey = 'device_id';
+  static const _onboardingDoneKey = 'onboarding_done';
 
   /// Cờ "đã xem giới thiệu" lưu trên máy.
   Future<bool> hasSeenOnboarding() async =>
       (await _storage.read(key: _seenOnboardingKey)) == 'true';
 
   Future<void> markOnboardingSeen() => _storage.write(key: _seenOnboardingKey, value: 'true');
+
+  /// APP-06 mục 10, AC-04: cờ "đã hoàn tất luồng làm quen" (APP-05 → APP-06) lưu trên máy.
+  Future<bool> isOnboardingDone() async => (await _storage.read(key: _onboardingDoneKey)) == 'true';
+
+  Future<void> markOnboardingDone() => _storage.write(key: _onboardingDoneKey, value: 'true');
 
   /// Link đang chờ mở sau khi đăng nhập / tạo hồ sơ.
   Future<String?> readPendingDeepLink() => _storage.read(key: _pendingDeepLinkKey);

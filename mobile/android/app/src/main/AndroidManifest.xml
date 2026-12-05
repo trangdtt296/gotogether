@@ -1,4 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- APP-06: vị trí khi dùng app (check-in), camera (ảnh kép), thông báo (Android 13+) -->
+  <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+  <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+  <uses-permission android:name="android.permission.CAMERA" />
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
   <!-- Tắt sao lưu tự động: token trong kho bảo mật khôi phục sang máy / bản cài mới không giải mã được
        (khóa Keystore không đi theo bản sao lưu), làm app lỗi khi mở. NFR-06. -->
   <application android:label="@string/app_name" android:name="${applicationName}" android:icon="@mipmap/ic_launcher" android:allowBackup="false" android:fullBackupContent="false">

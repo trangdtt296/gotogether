@@ -9,9 +9,11 @@ import 'package:go_router/go_router.dart';
 import 'package:gotogether/app/router/routes.dart';
 import 'package:gotogether/core/messages/msg.dart';
 import 'package:gotogether/core/messages/msg_catalog.g.dart';
+import 'package:gotogether/core/permissions/app_permissions.dart';
 import 'package:gotogether/core/time/vn_time.dart';
 import 'package:gotogether/design_system/design_system.dart';
 import 'package:gotogether/features/onboarding/presentation/controllers/app05_profile_setup_controller.dart';
+import 'package:gotogether/features/onboarding/presentation/controllers/onboarding_flow.dart';
 import 'package:gotogether/features/onboarding/presentation/widgets/birth_date_picker_sheet.dart';
 import 'package:gotogether/features/onboarding/presentation/widgets/onboarding_step_header.dart';
 import 'package:gotogether/features/profile/data/avatar_picker.dart';
@@ -19,7 +21,6 @@ import 'package:gotogether/features/profile/domain/profile_models.dart';
 import 'package:gotogether/features/profile/domain/profile_rules.dart';
 import 'package:gotogether/features/system_status/presentation/controllers/system_overlay_controller.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 class App05ProfileSetupScreen extends ConsumerStatefulWidget {
   const App05ProfileSetupScreen({super.key});
@@ -34,6 +35,13 @@ class _App05ProfileSetupScreenState extends ConsumerState<App05ProfileSetupScree
   final Map<ProfileField, GlobalKey> _keys = {for (final f in ProfileField.values) f: GlobalKey()};
   bool _prefilled = false;
   bool _datePickerOpen = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Mốc bắt đầu luồng làm quen cho sự kiện onboarding_done (APP-06)
+    unawaited(Future.microtask(() => ref.read(onboardingFlowProvider.notifier).markStarted()));
+  }
 
   @override
   void dispose() {
@@ -106,8 +114,7 @@ class _App05ProfileSetupScreenState extends ConsumerState<App05ProfileSetupScree
       confirmLabel: buttons.last,
     );
     if (openSettings ?? false) {
-      // Trang cài đặt của app (iOS). Android chọn ảnh qua trình chọn của hệ thống, không cần quyền.
-      unawaited(launchUrl(Uri.parse('app-settings:')));
+      unawaited(ref.read(appPermissionsProvider).openSettings());
     }
   }
 
@@ -140,10 +147,22 @@ class _App05ProfileSetupScreenState extends ConsumerState<App05ProfileSetupScree
       case ProfileSaved(:final photoFailed):
         // E5: hồ sơ đã lưu không kèm ảnh
         if (photoFailed) showMsgToast(MsgCode.MSG_05_11);
-        context.go(Routes.app06Permissions); // Luồng chính bước 9
+        await _goNext(); // Luồng chính bước 9
       case ProfileAlreadyCompleted():
-        context.go(Routes.app06Permissions);
+        await _goNext();
     }
+  }
+
+  /// Sang APP-06; A4 (APP-06): đã đủ 3 quyền thì bỏ qua APP-06, hoàn tất luồng làm quen luôn.
+  Future<void> _goNext() async {
+    final permissions = ref.read(appPermissionsProvider);
+    final flow = ref.read(onboardingFlowProvider.notifier);
+    if (await permissions.allGranted()) {
+      final next = await flow.finish(grantedCount: AppPermission.values.length);
+      if (mounted) context.go(next);
+      return;
+    }
+    if (mounted) context.go(Routes.app06Permissions);
   }
 
   /// E7: MSG-05-13. MVP chỉ có nút "Sửa ngày sinh" (bỏ nhánh "Đúng, ngày sinh này" khóa và xóa tài

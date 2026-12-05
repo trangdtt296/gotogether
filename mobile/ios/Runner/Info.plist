@@ -5,7 +5,9 @@
     <key>CADisableMinimumFrameDurationOnPhone</key>
     <true/>
     <key>NSCameraUsageDescription</key>
-    <string>GoTogether dùng camera để bạn chụp ảnh đại diện.</string>
+    <string>Camera dùng để chụp ảnh kép làm bằng chứng hoàn thành nhiệm vụ.</string>
+    <key>NSLocationWhenInUseUsageDescription</key>
+    <string>Vị trí chỉ được lấy lúc check-in để xác nhận nhóm đã tới địa điểm nhiệm vụ.</string>
     <key>NSPhotoLibraryUsageDescription</key>
     <string>GoTogether dùng thư viện ảnh để bạn chọn ảnh đại diện.</string>
     <key>CFBundleDevelopmentRegion</key>
