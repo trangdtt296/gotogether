@@ -14,6 +14,7 @@ import 'package:gotogether/features/home/presentation/screens/app07_home_screen.
 import 'package:gotogether/features/onboarding/domain/onboarding_page.dart';
 import 'package:gotogether/features/onboarding/presentation/screens/app02_onboarding_screen.dart';
 import 'package:gotogether/features/onboarding/presentation/screens/app05_profile_setup_screen.dart';
+import 'package:gotogether/features/onboarding/presentation/screens/app06_permissions_screen.dart';
 import 'package:gotogether/features/system_status/presentation/widgets/system_overlay_host.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -102,6 +103,11 @@ GoRouter appRouter(Ref ref) {
             path: Routes.app05ProfileSetup,
             pageBuilder: (context, state) =>
                 _fadePage(context, state, const App05ProfileSetupScreen()),
+          ),
+          GoRoute(
+            path: Routes.app06Permissions,
+            pageBuilder: (context, state) =>
+                _fadePage(context, state, const App06PermissionsScreen()),
           ),
           // 5 màn hình chính dùng chung thanh điều hướng dưới (APP-07 BR-10). Tab chưa có màn hình
           // thì chưa thêm route.

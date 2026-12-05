@@ -7,6 +7,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:gotogether/app/router/routes.dart';
+import 'package:gotogether/core/messages/msg.dart';
 import 'package:gotogether/design_system/design_system.dart';
 import 'package:gotogether/features/auth/domain/credential_rules.dart';
 import 'package:gotogether/features/auth/presentation/auth_route_args.dart';
@@ -104,8 +105,9 @@ class _App52RegisterCredentialsScreenState extends ConsumerState<App52RegisterCr
       case CredentialsFieldError(:final field):
         _focusField(field);
       case CredentialsRegistered(:final path, :final toastMsgCode):
-        // TODO(KAN-30): hiện toast MSG-52-08 ở đầu APP-05 khi APP-05 / toast toàn cục có sẵn
-        context.go(path, extra: toastMsgCode);
+        // MSG-52-08: toast toàn cục, gọi trước khi chuyển để còn hiện ở đầu APP-05
+        showGtToast(msgBody(toastMsgCode));
+        context.go(path);
       case CredentialsSessionExpired():
         // E7: "Đăng ký lại" về APP-49 với email điền sẵn
         await showRegisterSessionExpiredDialog(context);
