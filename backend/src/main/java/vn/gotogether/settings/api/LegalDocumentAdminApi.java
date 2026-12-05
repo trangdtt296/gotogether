@@ -3,26 +3,36 @@ package vn.gotogether.settings.api;
 import java.time.Instant;
 import java.util.List;
 
-/** Quản lý phiên bản Điều khoản / Chính sách cho Web admin (ADM-26). */
+/** Quản lý phiên bản và bản nháp Điều khoản / Chính sách cho Web admin (ADM-26). */
 public interface LegalDocumentAdminApi {
 
   /** Mọi phiên bản của một văn bản, mới nhất trước, kèm trạng thái tại thời điểm gọi. */
   List<VersionView> versions(LegalDocumentType type);
 
+  /** Bản nháp của một văn bản, sửa gần nhất trước. */
+  List<DraftView> drafts(LegalDocumentType type);
+
+  /**
+   * Lưu bản nháp: {@code draftId} null thì tạo mới, có thì cập nhật. Chưa kiểm tra V-01, V-02 (lưu
+   * dở được); chỉ chặn tóm tắt quá 300 ký tự (MSG-A26-02). Nội dung HTML được lọc trước khi lưu.
+   */
+  DraftView saveDraft(Long draftId, DraftInput draft);
+
+  /** Xóa hẳn bản nháp. */
+  void deleteDraft(LegalDocumentType type, long draftId);
+
   /**
    * Đăng phiên bản mới (AC-01): kiểm tra V-01, V-02, cấp số phiên bản, ghi nhật ký quản trị
-   * (BR-04).
+   * (BR-04). Đăng từ bản nháp ({@code draftId} khác null) thì xóa bản nháp đó.
    */
   VersionView publish(NewVersion version, Actor actor);
 
   /**
    * Hủy lịch một phiên bản: chỉ phiên bản mới nhất của văn bản và chưa tới giờ hiệu lực
-   * (MSG-A26-07), vì chưa ai đồng ý nên xóa hẳn, số phiên bản được dùng lại; ghi nhật ký quản trị
-   * (BR-04).
-   *
-   * @return số phiên bản đã hủy, vd {@code 2.0}
+   * (MSG-A26-07). Chưa ai đồng ý nên xóa phiên bản, số phiên bản được dùng lại; nội dung chuyển
+   * thành bản nháp để sửa và đăng lại. Ghi nhật ký quản trị (BR-04).
    */
-  String cancel(LegalDocumentType type, long versionId, Actor actor);
+  CancelResult cancel(LegalDocumentType type, long versionId, Actor actor);
 
   /**
    * Số phiên bản kế tiếp: bắt đồng ý lại thì tăng số chính (vd 2.1 → 3.0), không thì tăng số phụ
@@ -59,20 +69,56 @@ public interface LegalDocumentAdminApi {
       boolean requireReconsent,
       String changeSummary,
       String content,
+      LegalContentFormat contentFormat,
       VersionStatus status,
       Instant publishedAt) {}
 
   /**
-   * @param content văn bản thường, xuống dòng bằng {@code \n}
+   * Bản nháp phiên bản mới.
+   *
+   * @param content HTML đã lọc
+   * @param effectiveAt thời điểm hiệu lực dự kiến, null khi chưa đặt
+   */
+  record DraftView(
+      long id,
+      LegalDocumentType type,
+      String content,
+      String changeSummary,
+      Instant effectiveAt,
+      boolean requireReconsent,
+      Instant updatedAt) {}
+
+  /**
+   * Nội dung bản nháp cần lưu.
+   *
+   * @param content HTML từ trình soạn thảo, máy chủ lọc lại
+   */
+  record DraftInput(
+      LegalDocumentType type,
+      String content,
+      String changeSummary,
+      Instant effectiveAt,
+      boolean requireReconsent) {}
+
+  /**
+   * @param content HTML từ trình soạn thảo, máy chủ lọc lại
    * @param changeSummary tóm tắt thay đổi, hiện trong bảng đồng ý MSG-03-13
    * @param requireReconsent bắt người dùng đồng ý lại (BR-02)
+   * @param draftId bản nháp được đăng, null khi đăng thẳng không qua bản nháp
    */
   record NewVersion(
       LegalDocumentType type,
       String content,
       String changeSummary,
       Instant effectiveAt,
-      boolean requireReconsent) {}
+      boolean requireReconsent,
+      Long draftId) {}
+
+  /**
+   * @param versionLabel số phiên bản đã hủy, vd {@code 2.0}
+   * @param draftId bản nháp giữ nội dung phiên bản đã hủy
+   */
+  record CancelResult(String versionLabel, long draftId) {}
 
   /** Admin thực hiện, để ghi nhật ký quản trị (ADM-25). */
   record Actor(long accountId, String role, String ipAddress) {}

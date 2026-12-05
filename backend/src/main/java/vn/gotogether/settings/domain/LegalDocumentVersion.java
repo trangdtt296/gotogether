@@ -11,6 +11,7 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 import lombok.Getter;
 import lombok.Setter;
+import vn.gotogether.settings.api.LegalContentFormat;
 import vn.gotogether.settings.api.LegalDocumentType;
 
 /**
@@ -42,9 +43,13 @@ public class LegalDocumentVersion {
   @Column(name = "version_minor", nullable = false)
   private int versionMinor;
 
-  /** Nội dung văn bản do Admin đăng ở ADM-26 (văn bản thường, xuống dòng bằng \n). */
+  /** Nội dung văn bản do Admin đăng ở ADM-26, định dạng theo {@link #contentFormat}. */
   @Column(name = "content", nullable = false)
   private String content;
+
+  @Enumerated(EnumType.STRING)
+  @Column(name = "content_format", nullable = false, length = 10)
+  private LegalContentFormat contentFormat = LegalContentFormat.HTML;
 
   @Column(name = "change_summary", length = 300)
   private String changeSummary;

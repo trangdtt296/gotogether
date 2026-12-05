@@ -1,4 +1,4 @@
-export { DataTable, type Column, type DataTableProps } from "./DataTable/DataTable";
+export { DataTable, type Column, type DataTableProps, type RowAction } from "./DataTable/DataTable";
 export {
   Pagination,
   PAGE_SIZES,

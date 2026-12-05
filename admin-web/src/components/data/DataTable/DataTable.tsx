@@ -1,6 +1,6 @@
 "use client";
 
-import { Banner, Button, Checkbox, EmptyState, Skeleton } from "@/components/ui";
+import { Banner, Button, Checkbox, EmptyState, Skeleton, type IconName } from "@/components/ui";
 import { DATA_TEXT } from "@/components/data/texts";
 import styles from "./DataTable.module.css";
 
@@ -13,6 +13,17 @@ export interface Column<T> {
   /** Cột mã / ID: admin-mono. */
   mono?: boolean;
   width?: number | string;
+}
+
+/** Một thao tác trên dòng (cột "Thao tác" cuối bảng). */
+export interface RowAction {
+  key: string;
+  label: string;
+  icon?: IconName;
+  /** danger: thao tác xóa / hủy (vẫn phải qua ConfirmDialog). */
+  tone?: "default" | "danger";
+  disabled?: boolean;
+  onSelect: () => void;
 }
 
 export interface DataTableProps<T> {
@@ -37,6 +48,11 @@ export interface DataTableProps<T> {
   bulkActions?: React.ReactNode;
   /** Mở chi tiết (chuột hoặc Enter). */
   onRowClick?: (row: T) => void;
+  /**
+   * Thao tác của từng dòng, theo trạng thái của dòng: hiện thành cột "Thao tác" dính bên phải.
+   * Bấm thao tác không mở chi tiết dòng.
+   */
+  rowActions?: (row: T) => RowAction[];
 }
 
 const LOADING_ROWS = 6;
@@ -49,7 +65,7 @@ const LOADING_ROWS = 6;
 export function DataTable<T>(props: DataTableProps<T>) {
   const { label, columns, rows, getRowId, loading, error, empty, activeFilters = [] } = props;
   const { noResultMessage, onClearFilters, selectedIds, onSelectionChange, bulkActions } = props;
-  const { onRowClick } = props;
+  const { onRowClick, rowActions } = props;
   const selectable = Boolean(selectedIds && onSelectionChange);
   const ids = rows?.map(getRowId) ?? [];
   const allSelected = selectable && ids.length > 0 && ids.every((id) => selectedIds!.has(id));
@@ -117,6 +133,11 @@ export function DataTable<T>(props: DataTableProps<T>) {
                 {c.header}
               </th>
             ))}
+            {rowActions && (
+              <th className={styles.actions}>
+                <span className={styles.actionsHeader}>{DATA_TEXT.actions}</span>
+              </th>
+            )}
           </tr>
         </thead>
         <tbody>
@@ -129,6 +150,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
                       <Skeleton width={c.numeric ? 48 : "70%"} height={12} />
                     </td>
                   ))}
+                  {rowActions && <td className={styles.actions} />}
                 </tr>
               ))
             : rows?.map((row) => {
@@ -172,6 +194,30 @@ export function DataTable<T>(props: DataTableProps<T>) {
                         {c.cell(row)}
                       </td>
                     ))}
+                    {rowActions && (
+                      <td
+                        className={styles.actions}
+                        // Bấm thao tác không mở chi tiết dòng (kể cả sự kiện từ hộp thoại qua portal)
+                        onClick={(e) => e.stopPropagation()}
+                        onKeyDown={(e) => e.stopPropagation()}
+                      >
+                        <div className={styles.actionList}>
+                          {rowActions(row).map((a) => (
+                            <Button
+                              key={a.key}
+                              variant="ghost"
+                              size="sm"
+                              icon={a.icon}
+                              disabled={a.disabled}
+                              className={a.tone === "danger" ? styles.dangerAction : undefined}
+                              onClick={a.onSelect}
+                            >
+                              {a.label}
+                            </Button>
+                          ))}
+                        </div>
+                      </td>
+                    )}
                   </tr>
                 );
               })}

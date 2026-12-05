@@ -15,8 +15,8 @@ public interface LegalDocumentApi {
   List<LegalDocumentRef> currentVersions();
 
   /**
-   * Nội dung phiên bản đang hiệu lực của một loại văn bản, để app mở đọc trong app (A5, AC-05 của
-   * APP-49; AC-08 của APP-03).
+   * Nội dung phiên bản đang hiệu lực của một loại văn bản, cho trang công khai (ADM-26) mà app mở
+   * (A5, AC-05 của APP-49; AC-08 của APP-03; QĐ-73 đã đổi).
    */
   Optional<LegalDocumentContent> currentContent(LegalDocumentType type);
 
@@ -31,7 +31,8 @@ public interface LegalDocumentApi {
       int versionNo,
       String versionLabel,
       Instant effectiveAt,
-      String content) {}
+      String content,
+      LegalContentFormat contentFormat) {}
 
   /** Một phiên bản văn bản. */
   record LegalDocumentRef(

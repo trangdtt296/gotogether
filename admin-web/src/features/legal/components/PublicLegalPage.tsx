@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Logo } from "@/components/ui";
+import { Logo, RichText } from "@/components/ui";
 import { COMMON_MSG, requireMsg } from "@/lib/messages";
 import { formatVnDate } from "@/features/legal/effective-time";
 import { PUBLIC_LEGAL_DOCUMENTS } from "@/features/legal/public-documents";
@@ -30,7 +30,11 @@ export async function PublicLegalPage({ type }: { type: LegalDocumentType }) {
             <p className={styles.updated}>
               Cập nhật ngày {formatVnDate(result.document.effectiveAt)}
             </p>
-            <div className={styles.content}>{result.document.content}</div>
+            <RichText
+              className={styles.content}
+              content={result.document.content}
+              format={result.document.contentFormat}
+            />
           </>
         )}
         {result.kind === "missing" && (

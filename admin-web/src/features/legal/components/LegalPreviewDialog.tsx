@@ -1,6 +1,6 @@
 "use client";
 
-import { Banner, Button, Dialog } from "@/components/ui";
+import { Banner, Button, Dialog, RichText } from "@/components/ui";
 import { fillMsgParams, requireMsg } from "@/lib/messages";
 import { formatVnDate } from "@/features/legal/effective-time";
 import { LEGAL_MSG } from "@/features/legal/messages";
@@ -55,7 +55,7 @@ export function LegalPreviewDialog({
             <div className={styles.screenBody}>
               {/* Giống app: chỉ hiện ngày cập nhật (= ngày hiệu lực), không hiện số phiên bản */}
               <p className={styles.caption}>Cập nhật ngày {date}</p>
-              <p className={styles.appText}>{preview.content || "…"}</p>
+              <RichText content={preview.content || "<p>…</p>"} className={styles.appText} />
             </div>
           </div>
         </div>

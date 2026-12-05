@@ -570,7 +570,7 @@ paths:
     get:
       tags: [Admin – Điều khoản và chính sách]
       operationId: getLegalDocumentAdmin
-      summary: Phiên bản của một văn bản và số người đã đồng ý (ADM-26 luồng chính)
+      summary: Bản nháp, phiên bản và số người đã đồng ý của một văn bản (ADM-26)
       security:
         - bearerAuth: []
       parameters:
@@ -584,11 +584,92 @@ paths:
                 $ref: "#/components/schemas/LegalDocumentAdminResponse"
         "403":
           description: Vai trò không có quyền ADM-26
+  /admin/legal-documents/{type}/drafts:
+    post:
+      tags: [Admin – Điều khoản và chính sách]
+      operationId: createLegalDocumentDraft
+      summary: Tạo bản nháp phiên bản mới (ADM-26). Chưa kiểm tra V-01, V-02; nội dung HTML được lọc.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LegalDocumentTypeParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveLegalDocumentDraftRequest"
+      responses:
+        "201":
+          description: Đã lưu bản nháp (MSG-A26-09)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LegalDocumentDraftAdminResponse"
+        "400":
+          description: Tóm tắt quá 300 ký tự (MSG-A26-02)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /admin/legal-documents/{type}/drafts/{draftId}:
+    put:
+      tags: [Admin – Điều khoản và chính sách]
+      operationId: updateLegalDocumentDraft
+      summary: Lưu bản nháp (ADM-26)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LegalDocumentTypeParam"
+        - $ref: "#/components/parameters/LegalDocumentDraftIdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveLegalDocumentDraftRequest"
+      responses:
+        "200":
+          description: Đã lưu bản nháp (MSG-A26-09)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LegalDocumentDraftAdminResponse"
+        "400":
+          description: Tóm tắt quá 300 ký tự (MSG-A26-02)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "404":
+          description: Không có bản nháp này
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+    delete:
+      tags: [Admin – Điều khoản và chính sách]
+      operationId: deleteLegalDocumentDraft
+      summary: Xóa bản nháp (ADM-26, MSG-A26-10)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LegalDocumentTypeParam"
+        - $ref: "#/components/parameters/LegalDocumentDraftIdParam"
+      responses:
+        "204":
+          description: Đã xóa (MSG-A26-11)
+        "404":
+          description: Không có bản nháp này
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /admin/legal-documents/{type}/versions:
     post:
       tags: [Admin – Điều khoản và chính sách]
       operationId: publishLegalDocumentVersion
-      summary: Đăng phiên bản mới (ADM-26 AC-01, V-01, V-02, BR-04). Số phiên bản do máy chủ cấp.
+      summary: Đăng phiên bản mới (ADM-26 AC-01, V-01, V-02, BR-04). Số phiên bản do máy chủ cấp; đăng từ bản nháp thì xóa bản nháp.
       security:
         - bearerAuth: []
       parameters:
@@ -616,7 +697,7 @@ paths:
     delete:
       tags: [Admin – Điều khoản và chính sách]
       operationId: cancelLegalDocumentVersion
-      summary: Hủy lịch phiên bản mới nhất chưa tới giờ hiệu lực (ADM-26, BR-04). Phiên bản bị xóa, số phiên bản được dùng lại.
+      summary: Hủy lịch phiên bản mới nhất chưa tới giờ hiệu lực (ADM-26, BR-04). Phiên bản bị xóa, số phiên bản được dùng lại, nội dung chuyển về bản nháp.
       security:
         - bearerAuth: []
       parameters:
@@ -626,8 +707,12 @@ paths:
           required: true
           schema: { type: integer, format: int64 }
       responses:
-        "204":
-          description: Đã hủy lịch
+        "200":
+          description: Đã hủy lịch (MSG-A26-08)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CancelLegalDocumentResponse"
         "404":
           description: Không có phiên bản này
           content:
@@ -655,6 +740,11 @@ components:
       in: path
       required: true
       schema: { type: string, enum: [TERMS_PRIVACY, SENSITIVE_DATA] }
+    LegalDocumentDraftIdParam:
+      name: draftId
+      in: path
+      required: true
+      schema: { type: integer, format: int64 }
     PageParam:
       name: page
       in: query
@@ -866,9 +956,14 @@ components:
         sponsorId: { type: [integer, "null"], format: int64, description: "Nhà tài trợ gắn với Nhân viên quán (QĐ-63)" }
     LegalDocumentAdminResponse:
       type: object
-      required: [type, versions, nextVersionReconsent, nextVersionMinor, reconsentUserCount]
+      required: [type, drafts, versions, nextVersionReconsent, nextVersionMinor, reconsentUserCount]
       properties:
         type: { type: string, enum: [TERMS_PRIVACY, SENSITIVE_DATA] }
+        drafts:
+          type: array
+          description: Bản nháp, sửa gần nhất trước
+          items:
+            $ref: "#/components/schemas/LegalDocumentDraftAdminResponse"
         versions:
           type: array
           description: Mới nhất trước
@@ -880,7 +975,7 @@ components:
         reconsentUserCount: { type: integer, format: int64, description: "Số tài khoản đang hoạt động, {n} của MSG-A26-01" }
     LegalDocumentVersionAdminResponse:
       type: object
-      required: [id, type, versionLabel, effectiveAt, requireReconsent, content, status, consentCount, publishedAt]
+      required: [id, type, versionLabel, effectiveAt, requireReconsent, content, contentFormat, status, consentCount, publishedAt]
       properties:
         id: { type: integer, format: int64 }
         type: { type: string, enum: [TERMS_PRIVACY, SENSITIVE_DATA] }
@@ -888,8 +983,8 @@ components:
         effectiveAt: { type: string, format: date-time }
         requireReconsent: { type: boolean }
         changeSummary: { type: [string, "null"] }
-        content: { type: string, description: "Văn bản thường, xuống dòng bằng 
-" }
+        content: { type: string, description: "Theo contentFormat: HTML đã lọc, hoặc văn bản thường xuống dòng bằng \\n" }
+        contentFormat: { type: string, enum: [TEXT, HTML], description: "HTML (trình soạn thảo) hoặc TEXT (phiên bản cũ)" }
         status: { type: string, enum: [SCHEDULED, ACTIVE, EXPIRED], description: "Đã lên lịch / Đang hiệu lực / Hết hiệu lực" }
         consentCount: { type: integer, format: int64, description: "Số lượt người dùng đã đồng ý" }
         publishedAt: { type: string, format: date-time }
@@ -897,20 +992,47 @@ components:
       type: object
       required: [requireReconsent]
       properties:
-        content: { type: string, maxLength: 200000, description: "Bắt buộc (V-01, MSG-A26-02)" }
+        content: { type: string, maxLength: 500000, description: "HTML từ trình soạn thảo, máy chủ lọc lại. Bắt buộc có chữ (V-01, MSG-A26-02)" }
         changeSummary: { type: [string, "null"], maxLength: 1000, description: "≤ 300 ký tự; 10–300 khi bắt đồng ý lại (V-01, MSG-A26-02)" }
         effectiveAt: { type: string, format: date-time, description: "Ở tương lai (V-02, MSG-A26-03) và sau hiệu lực của phiên bản mới nhất (MSG-A26-04)" }
         requireReconsent: { type: boolean }
+        draftId: { type: [integer, "null"], format: int64, description: "Bản nháp được đăng (xóa sau khi đăng); null khi đăng thẳng" }
+    SaveLegalDocumentDraftRequest:
+      type: object
+      required: [requireReconsent]
+      properties:
+        content: { type: string, maxLength: 500000, description: "HTML từ trình soạn thảo, máy chủ lọc lại; được để trống" }
+        changeSummary: { type: [string, "null"], maxLength: 1000, description: "≤ 300 ký tự (MSG-A26-02)" }
+        effectiveAt: { type: [string, "null"], format: date-time, description: "Thời điểm hiệu lực dự kiến, được để trống" }
+        requireReconsent: { type: boolean }
+    LegalDocumentDraftAdminResponse:
+      type: object
+      required: [id, type, content, requireReconsent, updatedAt]
+      properties:
+        id: { type: integer, format: int64 }
+        type: { type: string, enum: [TERMS_PRIVACY, SENSITIVE_DATA] }
+        content: { type: string, description: "HTML đã lọc" }
+        changeSummary: { type: [string, "null"] }
+        effectiveAt: { type: [string, "null"], format: date-time, description: "Thời điểm hiệu lực dự kiến" }
+        requireReconsent: { type: boolean }
+        updatedAt: { type: string, format: date-time, description: "Lần lưu gần nhất" }
+    CancelLegalDocumentResponse:
+      type: object
+      required: [versionLabel, draftId]
+      properties:
+        versionLabel: { type: string, description: "Số phiên bản đã hủy, {x} của MSG-A26-08" }
+        draftId: { type: integer, format: int64, description: "Bản nháp giữ nội dung phiên bản đã hủy" }
     LegalDocumentResponse:
       type: object
-      required: [id, type, versionNo, versionLabel, effectiveAt, content]
+      required: [id, type, versionNo, versionLabel, effectiveAt, content, contentFormat]
       properties:
         id: { type: integer, format: int64 }
         type: { type: string, enum: [TERMS_PRIVACY, SENSITIVE_DATA] }
         versionNo: { type: integer, description: "Số chính của phiên bản" }
         versionLabel: { type: string, description: "Số phiên bản hiển thị, vd 3.1 (ADM-26 A1)" }
         effectiveAt: { type: string, format: date-time }
-        content: { type: string, description: "Văn bản thường, xuống dòng bằng \n" }
+        content: { type: string, description: "Theo contentFormat: HTML đã lọc, hoặc văn bản thường xuống dòng bằng \\n" }
+        contentFormat: { type: string, enum: [TEXT, HTML], description: "HTML (trình soạn thảo) hoặc TEXT (phiên bản cũ)" }
     AppConfigResponse:
       type: object
       required: [maintenance, version, configSchedule]

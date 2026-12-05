@@ -408,6 +408,10 @@ abstract final class MsgCode {
   static const MSG_A26_06 = "MSG-A26-06";
   static const MSG_A26_07 = "MSG-A26-07";
   static const MSG_A26_08 = "MSG-A26-08";
+  static const MSG_A26_09 = "MSG-A26-09";
+  static const MSG_A26_10 = "MSG-A26-10";
+  static const MSG_A26_11 = "MSG-A26-11";
+  static const MSG_A26_12 = "MSG-A26-12";
 }
 
 const Map<String, MsgInfo> msgCatalog = {
@@ -803,7 +807,11 @@ const Map<String, MsgInfo> msgCatalog = {
   "MSG-A26-03": MsgInfo(code: "MSG-A26-03", screen: "ADM-26", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Thời điểm hiệu lực phải ở tương lai.", buttons: ""),
   "MSG-A26-04": MsgInfo(code: "MSG-A26-04", screen: "ADM-26", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Thời điểm hiệu lực phải sau thời điểm hiệu lực của phiên bản {x} ({thời điểm}).", buttons: ""),
   "MSG-A26-05": MsgInfo(code: "MSG-A26-05", screen: "ADM-26", type: "Thành công", display: "Toast", title: "", body: "Đã đăng phiên bản {x}, có hiệu lực lúc {thời điểm}.", buttons: ""),
-  "MSG-A26-06": MsgInfo(code: "MSG-A26-06", screen: "ADM-26", type: "Xác nhận", display: "Popup", title: "Hủy lịch phiên bản {x}?", body: "Phiên bản này sẽ không có hiệu lực lúc {thời điểm} và bị xóa khỏi danh sách. Văn bản tiếp tục dùng phiên bản đang hiệu lực.", buttons: "Không, Hủy lịch"),
+  "MSG-A26-06": MsgInfo(code: "MSG-A26-06", screen: "ADM-26", type: "Xác nhận", display: "Popup", title: "Hủy lịch phiên bản {x}?", body: "Phiên bản này sẽ không có hiệu lực lúc {thời điểm}. Nội dung được giữ lại thành bản nháp để sửa và đăng lại. Văn bản tiếp tục dùng phiên bản đang hiệu lực.", buttons: "Không, Hủy lịch"),
   "MSG-A26-07": MsgInfo(code: "MSG-A26-07", screen: "ADM-26", type: "Lỗi", display: "Toast", title: "", body: "Chỉ hủy được phiên bản mới nhất khi chưa tới giờ hiệu lực.", buttons: ""),
-  "MSG-A26-08": MsgInfo(code: "MSG-A26-08", screen: "ADM-26", type: "Thành công", display: "Toast", title: "", body: "Đã hủy lịch phiên bản {x}.", buttons: ""),
+  "MSG-A26-08": MsgInfo(code: "MSG-A26-08", screen: "ADM-26", type: "Thành công", display: "Toast", title: "", body: "Đã hủy lịch phiên bản {x}. Nội dung đã chuyển về bản nháp.", buttons: ""),
+  "MSG-A26-09": MsgInfo(code: "MSG-A26-09", screen: "ADM-26", type: "Thành công", display: "Toast", title: "", body: "Đã lưu bản nháp.", buttons: ""),
+  "MSG-A26-10": MsgInfo(code: "MSG-A26-10", screen: "ADM-26", type: "Xác nhận", display: "Popup", title: "Xóa bản nháp?", body: "Nội dung bản nháp sẽ bị xóa và không khôi phục được.", buttons: "Không, Xóa"),
+  "MSG-A26-11": MsgInfo(code: "MSG-A26-11", screen: "ADM-26", type: "Thành công", display: "Toast", title: "", body: "Đã xóa bản nháp.", buttons: ""),
+  "MSG-A26-12": MsgInfo(code: "MSG-A26-12", screen: "ADM-26", type: "Xác nhận", display: "Popup", title: "Bỏ thay đổi?", body: "Các thay đổi chưa lưu sẽ mất.", buttons: "Ở lại, Bỏ"),
 };

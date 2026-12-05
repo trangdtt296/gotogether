@@ -55,7 +55,8 @@ class LegalDocumentService implements LegalDocumentApi, ReservedUsernameApi {
                     v.getVersionNo(),
                     v.label(),
                     v.getEffectiveAt(),
-                    v.getContent()));
+                    v.getContent(),
+                    v.getContentFormat()));
   }
 
   @Override

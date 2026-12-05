@@ -1,0 +1,84 @@
+/* Chữ có định dạng (HTML đã lọc ở máy chủ): dùng chung cho trình soạn thảo, ngăn kéo chi tiết và
+   trang công khai, để nội dung soạn ra trông giống hệt lúc hiện */
+
+.prose {
+  font: var(--type-admin-body);
+  line-height: 1.7;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.prose > :first-child {
+  margin-top: 0;
+}
+
+.prose > :last-child {
+  margin-bottom: 0;
+}
+
+.prose :global(p) {
+  margin: 0 0 var(--space-3);
+}
+
+.prose :global(h2) {
+  margin: var(--space-6) 0 var(--space-2);
+  font: var(--type-display-sm);
+  font-family: var(--font-display);
+  color: var(--text-primary);
+}
+
+.prose :global(h3) {
+  margin: var(--space-5) 0 var(--space-2);
+  font: var(--type-label-lg);
+  font-family: var(--font-display);
+  color: var(--text-primary);
+}
+
+.prose :global(ul),
+.prose :global(ol) {
+  margin: 0 0 var(--space-3);
+  padding-left: var(--space-6);
+}
+
+.prose :global(li) {
+  margin: var(--space-1) 0;
+}
+
+.prose :global(li > p) {
+  margin: 0;
+}
+
+.prose :global(blockquote) {
+  margin: var(--space-4) 0;
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--action);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--surface-sunken);
+  color: var(--text-secondary);
+}
+
+.prose :global(blockquote > p:last-child) {
+  margin-bottom: 0;
+}
+
+.prose :global(hr) {
+  margin: var(--space-6) 0;
+  border: 0;
+  border-top: var(--size-hairline) solid var(--border-hairline);
+}
+
+.prose :global(a) {
+  color: var(--action-text);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.prose :global(strong) {
+  font-weight: 700;
+}
+
+/* Văn bản thường (phiên bản cũ): giữ xuống dòng */
+.plain {
+  white-space: pre-wrap;
+}

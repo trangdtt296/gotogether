@@ -1,95 +1,248 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Tabs } from "radix-ui";
 import { useState } from "react";
-import { DataTable, type Column } from "@/components/data";
+import { DataTable, type Column, type RowAction } from "@/components/data";
 import { PageHeader } from "@/components/layout";
-import { Badge, Button } from "@/components/ui";
+import { Badge, Button, ConfirmDialog, Icon, Skeleton, toast } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
 import { formatNumber } from "@/lib/format";
 import { ApiError } from "@/lib/http";
 import { COMMON_MSG, requireMsg } from "@/lib/messages";
 import { formatVnDateTime } from "@/features/legal/effective-time";
+import { legalConfirm, legalMsg } from "@/features/legal/messages";
+import { PUBLIC_LEGAL_DOCUMENTS } from "@/features/legal/public-documents";
 import {
   LEGAL_DOCUMENTS,
+  legalDocumentByType,
+  legalPaths,
+  legalQueryKey,
   VERSION_STATUS,
+  type LegalDocumentDraft,
+  type LegalDocumentOverview,
   type LegalDocumentType,
   type LegalDocumentVersion,
 } from "@/features/legal/types";
-import { CancelScheduleButton } from "./CancelScheduleButton";
-import { PublishVersionForm } from "./PublishVersionForm";
 import { VersionDetail } from "./VersionDetail";
 import styles from "./legal.module.css";
 
-const legalQueryKey = (type: LegalDocumentType) => ["admin", "legal-documents", type] as const;
+/** Một dòng của bảng: bản nháp (chưa có số phiên bản) hoặc phiên bản đã đăng. */
+type LegalRow =
+  | { kind: "draft"; id: string; draft: LegalDocumentDraft }
+  | { kind: "version"; id: string; version: LegalDocumentVersion };
+
+type PendingAction =
+  | { kind: "cancel"; version: LegalDocumentVersion }
+  | { kind: "deleteDraft"; draft: LegalDocumentDraft };
+
+/** Lỗi nghiệp vụ (4xx trừ 401 / 403): mất mạng, 5xx, hết phiên, thiếu quyền đã báo chung. */
+const isBusinessError = (error: unknown): error is ApiError =>
+  error instanceof ApiError && error.status < 500 && ![401, 403].includes(error.status);
 
 /**
- * ADM-26 Điều khoản và chính sách: chọn văn bản (tab), bảng phiên bản (bấm dòng xem nội dung, hủy
- * lịch bản mới nhất chưa hiệu lực), tạo và đăng phiên bản mới trong hộp thoại (AC-01, AC-02).
+ * ADM-26 Điều khoản và chính sách: chọn văn bản (tab), trạng thái hiện tại, 1 bảng gồm bản nháp và
+ * phiên bản. Cột "Thao tác" theo trạng thái: Bản nháp (Sửa, Xóa) · Đã lên lịch (Xem, Hủy lịch –
+ * chỉ bản mới nhất) · Đang hiệu lực (Xem, Trang công khai) · Hết hiệu lực (Xem). Soạn và đăng ở
+ * trang soạn thảo riêng (AC-01, AC-02).
  */
-export function LegalDocumentsScreen() {
+export function LegalDocumentsScreen({ initialType }: { initialType: LegalDocumentType }) {
+  const router = useRouter();
   const queryClient = useQueryClient();
-  const [type, setType] = useState<LegalDocumentType>("TERMS_PRIVACY");
-  const [creating, setCreating] = useState(false);
+  const [type, setType] = useState<LegalDocumentType>(initialType);
   const [viewing, setViewing] = useState<LegalDocumentVersion | null>(null);
-  const document = LEGAL_DOCUMENTS.find((d) => d.type === type)!;
+  const [pending, setPending] = useState<PendingAction | null>(null);
+  const document = legalDocumentByType(type);
 
   const query = useQuery({
     queryKey: legalQueryKey(type),
     queryFn: () => unwrap(api.GET("/admin/legal-documents/{type}", { params: { path: { type } } })),
   });
   const overview = query.data;
-  const versions = overview?.versions;
   const refresh = () => void queryClient.invalidateQueries({ queryKey: legalQueryKey(type) });
 
-  const columns: Column<LegalDocumentVersion>[] = [
-    { key: "version", header: "Phiên bản", mono: true, cell: (v) => v.versionLabel, width: 96 },
-    {
-      key: "effectiveAt",
-      header: "Hiệu lực",
-      cell: (v) => formatVnDateTime(v.effectiveAt),
-      width: 160,
-    },
-    {
-      key: "summary",
-      header: "Tóm tắt thay đổi",
-      cell: (v) => (
-        <span className={styles.summaryCell} title={v.changeSummary ?? undefined}>
-          {v.changeSummary ?? "—"}
-        </span>
+  const rows: LegalRow[] | undefined = overview && [
+    ...overview.drafts.map((d) => ({ kind: "draft" as const, id: `draft-${d.id}`, draft: d })),
+    ...overview.versions.map((v) => ({ kind: "version" as const, id: `v-${v.id}`, version: v })),
+  ];
+  const latestId = overview?.versions[0]?.id;
+
+  const editDraft = (d: LegalDocumentDraft) => router.push(legalPaths.draft(document.slug, d.id));
+
+  const cancel = useMutation({
+    mutationFn: (v: LegalDocumentVersion) =>
+      unwrap(
+        api.DELETE("/admin/legal-documents/{type}/versions/{versionId}", {
+          params: { path: { type: v.type, versionId: v.id } },
+        }),
       ),
+    onSuccess: (result) => {
+      setPending(null);
+      // MSG-A26-08: nội dung đã chuyển về bản nháp → mời sửa tiếp
+      toast({
+        tone: "success",
+        title: legalMsg("cancelled", { x: result.versionLabel }),
+        action: {
+          label: "Sửa bản nháp",
+          onClick: () => router.push(legalPaths.draft(document.slug, result.draftId)),
+        },
+      });
+      refresh();
     },
+    onError: (error) => {
+      setPending(null);
+      // MSG-A26-07 (409): bản đã tới giờ hiệu lực hoặc có bản mới hơn
+      if (isBusinessError(error)) {
+        toast({ tone: "danger", title: error.displayMessage ?? legalMsg("cannotCancel") });
+        refresh();
+      }
+    },
+  });
+
+  const deleteDraft = useMutation({
+    mutationFn: (d: LegalDocumentDraft) =>
+      unwrap(
+        api.DELETE("/admin/legal-documents/{type}/drafts/{draftId}", {
+          params: { path: { type: d.type, draftId: d.id } },
+        }),
+      ),
+    onSuccess: () => {
+      setPending(null);
+      toast({ tone: "success", title: legalMsg("draftDeleted") }); // MSG-A26-11
+      refresh();
+    },
+    onError: (error) => {
+      setPending(null);
+      if (isBusinessError(error)) refresh(); // bản nháp đã bị xóa ở nơi khác
+    },
+  });
+
+  const rowActions = (row: LegalRow): RowAction[] => {
+    if (row.kind === "draft") {
+      return [
+        { key: "edit", label: "Sửa", icon: "edit", onSelect: () => editDraft(row.draft) },
+        {
+          key: "delete",
+          label: "Xóa",
+          icon: "trash",
+          tone: "danger",
+          onSelect: () => setPending({ kind: "deleteDraft", draft: row.draft }),
+        },
+      ];
+    }
+    const v = row.version;
+    const view: RowAction = {
+      key: "view",
+      label: "Xem",
+      icon: "eye",
+      onSelect: () => setViewing(v),
+    };
+    switch (v.status) {
+      case "SCHEDULED":
+        // Chỉ bản mới nhất còn "Đã lên lịch" hủy được (máy chủ kiểm tra lại, MSG-A26-07)
+        return v.id === latestId
+          ? [
+              view,
+              {
+                key: "cancel",
+                label: "Hủy lịch",
+                icon: "close",
+                tone: "danger",
+                onSelect: () => setPending({ kind: "cancel", version: v }),
+              },
+            ]
+          : [view];
+      case "ACTIVE":
+        return [
+          view,
+          {
+            key: "public",
+            label: "Trang công khai",
+            icon: "external-link",
+            onSelect: () =>
+              window.open(PUBLIC_LEGAL_DOCUMENTS[v.type].path, "_blank", "noopener,noreferrer"),
+          },
+        ];
+      default:
+        return [view];
+    }
+  };
+
+  const columns: Column<LegalRow>[] = [
     {
-      key: "reconsent",
-      header: "Bắt đồng ý lại",
-      cell: (v) => (v.requireReconsent ? "Có" : "Không"),
-      width: 130,
+      key: "version",
+      header: "Phiên bản",
+      mono: true,
+      width: 96,
+      cell: (r) =>
+        r.kind === "version" ? r.version.versionLabel : <span className={styles.muted}>—</span>,
     },
     {
       key: "status",
       header: "Trạng thái",
-      cell: (v) => (
-        <Badge tone={VERSION_STATUS[v.status].tone}>{VERSION_STATUS[v.status].label}</Badge>
-      ),
-      width: 160,
+      width: 140,
+      cell: (r) => {
+        const s = VERSION_STATUS[r.kind === "draft" ? "DRAFT" : r.version.status];
+        return <Badge tone={s.tone}>{s.label}</Badge>;
+      },
+    },
+    {
+      key: "effectiveAt",
+      header: "Hiệu lực từ",
+      width: 150,
+      cell: (r) => {
+        if (r.kind === "version") return formatVnDateTime(r.version.effectiveAt);
+        return r.draft.effectiveAt ? (
+          <span className={styles.muted} title="Dự kiến">
+            {formatVnDateTime(r.draft.effectiveAt)}
+          </span>
+        ) : (
+          <span className={styles.muted}>Chưa đặt</span>
+        );
+      },
+    },
+    {
+      key: "summary",
+      header: "Tóm tắt thay đổi",
+      cell: (r) => {
+        const summary = r.kind === "draft" ? r.draft.changeSummary : r.version.changeSummary;
+        return summary ? (
+          <span className={styles.summaryCell} title={summary}>
+            {summary}
+          </span>
+        ) : (
+          <span className={styles.muted}>—</span>
+        );
+      },
+    },
+    {
+      key: "reconsent",
+      header: "Bắt đồng ý lại",
+      width: 120,
+      cell: (r) =>
+        (r.kind === "draft" ? r.draft.requireReconsent : r.version.requireReconsent)
+          ? "Có"
+          : "Không",
     },
     {
       key: "consent",
       header: "Đã đồng ý",
       numeric: true,
-      cell: (v) => formatNumber(v.consentCount),
-      width: 110,
+      width: 100,
+      cell: (r) =>
+        r.kind === "version" ? (
+          formatNumber(r.version.consentCount)
+        ) : (
+          <span className={styles.muted}>—</span>
+        ),
     },
     {
-      key: "actions",
-      header: "",
-      width: 110,
-      // Chỉ bản mới nhất còn "Đã lên lịch" hủy được (máy chủ kiểm tra lại, MSG-A26-07)
-      cell: (v) =>
-        v.status === "SCHEDULED" && v.id === versions?.[0]?.id ? (
-          <CancelScheduleButton version={v} onDone={refresh} />
-        ) : null,
+      key: "updatedAt",
+      header: "Cập nhật",
+      width: 150,
+      cell: (r) => formatVnDateTime(r.kind === "draft" ? r.draft.updatedAt : r.version.publishedAt),
     },
   ];
 
@@ -99,22 +252,37 @@ export function LegalDocumentsScreen() {
       ? query.error.displayMessage
       : requireMsg(COMMON_MSG.serverBusy).body);
 
+  const createButton = (
+    <Button icon="plus" onClick={() => router.push(legalPaths.newDraft(document.slug))}>
+      Tạo phiên bản mới
+    </Button>
+  );
+
+  const confirm =
+    pending?.kind === "cancel"
+      ? legalConfirm("confirmCancel", {
+          x: pending.version.versionLabel,
+          "thời điểm": formatVnDateTime(pending.version.effectiveAt),
+        })
+      : pending?.kind === "deleteDraft"
+        ? legalConfirm("confirmDeleteDraft")
+        : null;
+
   return (
     <>
       <PageHeader
         title="Điều khoản và chính sách"
-        description="Mỗi văn bản luôn có đúng 1 phiên bản đang hiệu lực. Phiên bản đã đăng không sửa được, chỉ tạo phiên bản mới."
-        actions={
-          <Button icon="plus" onClick={() => setCreating(true)} disabled={!overview}>
-            Tạo phiên bản mới
-          </Button>
-        }
+        description="Mỗi văn bản luôn có đúng 1 phiên bản đang hiệu lực. Phiên bản đã đăng không sửa được: soạn bản nháp rồi đăng thành phiên bản mới."
+        actions={createButton}
       />
       <Tabs.Root
         value={type}
         onValueChange={(next) => {
-          setType(next as LegalDocumentType);
+          const t = next as LegalDocumentType;
+          setType(t);
           setViewing(null);
+          // Giữ văn bản đang chọn trên URL: quay lại từ trang soạn thảo đúng tab
+          router.replace(legalPaths.list(legalDocumentByType(t).slug), { scroll: false });
         }}
       >
         <Tabs.List className={styles.tabs} aria-label="Chọn văn bản">
@@ -124,24 +292,22 @@ export function LegalDocumentsScreen() {
             </Tabs.Trigger>
           ))}
         </Tabs.List>
-        <Tabs.Content value={type}>
+        <Tabs.Content value={type} className={styles.tabContent}>
+          <StatusSummary overview={overview} loading={query.isPending} />
           <DataTable
-            label={`Phiên bản – ${document.label}`}
+            label={`Bản nháp và phiên bản – ${document.label}`}
             columns={columns}
-            rows={versions}
-            getRowId={(v) => String(v.id)}
+            rows={rows}
+            getRowId={(r) => r.id}
             loading={query.isPending}
             error={loadError ? { message: loadError, onRetry: () => query.refetch() } : undefined}
             empty={{
               title: "Chưa có phiên bản nào",
-              description: "Đăng phiên bản đầu tiên để app hiện văn bản này khi đăng ký.",
-              action: overview && (
-                <Button icon="plus" onClick={() => setCreating(true)}>
-                  Tạo phiên bản mới
-                </Button>
-              ),
+              description: "Soạn và đăng phiên bản đầu tiên để app hiện văn bản này khi đăng ký.",
+              action: createButton,
             }}
-            onRowClick={setViewing}
+            onRowClick={(r) => (r.kind === "draft" ? editDraft(r.draft) : setViewing(r.version))}
+            rowActions={rowActions}
           />
         </Tabs.Content>
       </Tabs.Root>
@@ -153,19 +319,82 @@ export function LegalDocumentsScreen() {
           onClose={() => setViewing(null)}
         />
       )}
-      {creating && overview && (
-        <PublishVersionForm
-          key={type}
-          type={type}
-          documentLabel={document.label}
-          overview={overview}
-          onCancel={() => setCreating(false)}
-          onPublished={() => {
-            setCreating(false);
-            refresh();
-          }}
+
+      {pending && confirm && (
+        <ConfirmDialog
+          open
+          destructive
+          onOpenChange={(open) =>
+            !open && !cancel.isPending && !deleteDraft.isPending && setPending(null)
+          }
+          title={confirm.title}
+          description={confirm.body}
+          cancelLabel={confirm.cancel}
+          confirmLabel={confirm.confirm}
+          loading={cancel.isPending || deleteDraft.isPending}
+          onConfirm={() =>
+            pending.kind === "cancel"
+              ? cancel.mutate(pending.version)
+              : deleteDraft.mutate(pending.draft)
+          }
         />
       )}
     </>
+  );
+}
+
+/**
+ * Trạng thái hiện tại của văn bản, đọc nhanh không cần dò bảng: phiên bản đang hiệu lực (kèm link
+ * trang công khai), phiên bản sắp hiệu lực, số bản nháp.
+ */
+function StatusSummary({
+  overview,
+  loading,
+}: {
+  overview: LegalDocumentOverview | undefined;
+  loading: boolean;
+}) {
+  if (loading || !overview) {
+    return (
+      <div className={styles.statusBar} aria-busy>
+        <Skeleton width={240} height={14} />
+        <Skeleton width={200} height={14} />
+      </div>
+    );
+  }
+  const active = overview.versions.find((v) => v.status === "ACTIVE");
+  const scheduled = overview.versions.find((v) => v.status === "SCHEDULED");
+  const publicPath = PUBLIC_LEGAL_DOCUMENTS[overview.type].path;
+  return (
+    <div className={styles.statusBar}>
+      <div className={styles.statusItem}>
+        <span className={styles.statusLabel}>Đang hiệu lực</span>
+        {active ? (
+          <span className={styles.statusValue}>
+            <strong>{active.versionLabel}</strong> từ {formatVnDateTime(active.effectiveAt)}
+            <Link href={publicPath} target="_blank" rel="noopener" className={styles.statusLink}>
+              Xem trang công khai
+              <Icon name="external-link" size={16} />
+            </Link>
+          </span>
+        ) : (
+          <span className={styles.muted}>Chưa có</span>
+        )}
+      </div>
+      <div className={styles.statusItem}>
+        <span className={styles.statusLabel}>Sắp hiệu lực</span>
+        {scheduled ? (
+          <span className={styles.statusValue}>
+            <strong>{scheduled.versionLabel}</strong> lúc {formatVnDateTime(scheduled.effectiveAt)}
+          </span>
+        ) : (
+          <span className={styles.muted}>Không có</span>
+        )}
+      </div>
+      <div className={styles.statusItem}>
+        <span className={styles.statusLabel}>Bản nháp</span>
+        <span className={styles.statusValue}>{formatNumber(overview.drafts.length)}</span>
+      </div>
+    </div>
   );
 }

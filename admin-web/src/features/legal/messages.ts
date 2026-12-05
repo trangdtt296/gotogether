@@ -10,6 +10,10 @@ export const LEGAL_MSG = {
   confirmCancel: "MSG-A26-06",
   cannotCancel: "MSG-A26-07",
   cancelled: "MSG-A26-08",
+  draftSaved: "MSG-A26-09",
+  confirmDeleteDraft: "MSG-A26-10",
+  draftDeleted: "MSG-A26-11",
+  confirmLeave: "MSG-A26-12",
   /** Bảng đồng ý trong app (APP-03 A10), dùng cho bản xem trước. */
   consentSheet: "MSG-03-13",
 } as const;
@@ -38,5 +42,20 @@ export function confirmPublishMsg(p: {
     title: fillMsgParams(msg.title, { x: p.version }),
     body: fillMsgParams(body, { "thời điểm": p.effectiveAt, n: p.userCount }),
     buttons: msg.buttons.split(",").map((b) => b.trim()),
+  };
+}
+
+/** MSG xác nhận (popup) của ADM-26: tiêu đề, nội dung đã điền tham số, 2 nút [hủy, đồng ý]. */
+export function legalConfirm(
+  key: "confirmCancel" | "confirmDeleteDraft" | "confirmLeave",
+  params: MsgParams = {},
+) {
+  const msg = requireMsg(LEGAL_MSG[key]);
+  const [cancel = "", confirm = ""] = msg.buttons.split(",").map((b) => b.trim());
+  return {
+    title: fillMsgParams(msg.title, params),
+    body: fillMsgParams(msg.body, params),
+    cancel,
+    confirm,
   };
 }

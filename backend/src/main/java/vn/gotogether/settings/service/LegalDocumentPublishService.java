@@ -10,9 +10,12 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import vn.gotogether.settings.api.LegalContentFormat;
 import vn.gotogether.settings.api.LegalDocumentAdminApi;
 import vn.gotogether.settings.api.LegalDocumentType;
+import vn.gotogether.settings.domain.LegalDocumentDraft;
 import vn.gotogether.settings.domain.LegalDocumentVersion;
+import vn.gotogether.settings.repository.LegalDocumentDraftRepository;
 import vn.gotogether.settings.repository.LegalDocumentVersionRepository;
 import vn.gotogether.shared.audit.AdminAuditLogger;
 import vn.gotogether.shared.error.BusinessException;
@@ -38,6 +41,7 @@ class LegalDocumentPublishService implements LegalDocumentAdminApi {
       DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
   private final LegalDocumentVersionRepository versions;
+  private final LegalDocumentDraftRepository drafts;
   private final AdminAuditLogger auditLogger;
   private final Clock clock;
 
@@ -58,17 +62,51 @@ class LegalDocumentPublishService implements LegalDocumentAdminApi {
   }
 
   @Override
+  @Transactional(readOnly = true)
+  public List<DraftView> drafts(LegalDocumentType type) {
+    return drafts.findByDocTypeOrderByUpdatedAtDescIdDesc(type).stream()
+        .map(LegalDocumentPublishService::toView)
+        .toList();
+  }
+
+  @Override
+  @Transactional
+  public DraftView saveDraft(Long draftId, DraftInput input) {
+    String summary = strip(input.changeSummary());
+    // Bản nháp lưu dở được; chỉ chặn tóm tắt quá độ dài cột (V-01)
+    if (summary.length() > SUMMARY_MAX) {
+      throw new BusinessException(MsgCode.MSG_A26_02);
+    }
+    LegalDocumentDraft draft =
+        draftId == null ? new LegalDocumentDraft() : findDraft(input.type(), draftId);
+    draft.setDocType(input.type());
+    draft.setContent(LegalHtml.sanitize(input.content()));
+    draft.setChangeSummary(summary.isEmpty() ? null : summary);
+    draft.setEffectiveAt(input.effectiveAt());
+    draft.setRequireReconsent(input.requireReconsent());
+    return toView(drafts.saveAndFlush(draft));
+  }
+
+  @Override
+  @Transactional
+  public void deleteDraft(LegalDocumentType type, long draftId) {
+    drafts.delete(findDraft(type, draftId));
+  }
+
+  @Override
   @Transactional
   public VersionView publish(NewVersion input, Actor actor) {
     Instant now = Instant.now(clock);
-    String content = input.content() == null ? "" : input.content().strip();
-    String summary = input.changeSummary() == null ? "" : input.changeSummary().strip();
+    String content = LegalHtml.sanitize(input.content());
+    String summary = strip(input.changeSummary());
+    Optional<LegalDocumentDraft> draft =
+        Optional.ofNullable(input.draftId()).map(id -> findDraft(input.type(), id));
 
     // V-01: có nội dung; tóm tắt 10–300 ký tự khi bắt đồng ý lại (hiện trong MSG-03-13)
     boolean summaryInvalid =
         summary.length() > SUMMARY_MAX
             || (input.requireReconsent() && summary.length() < SUMMARY_MIN);
-    if (content.isEmpty() || summaryInvalid) {
+    if (LegalHtml.isBlank(content) || summaryInvalid) {
       throw new BusinessException(MsgCode.MSG_A26_02);
     }
     // V-02 (E2): thời điểm hiệu lực ở tương lai
@@ -96,12 +134,15 @@ class LegalDocumentPublishService implements LegalDocumentAdminApi {
     v.setVersionNo(next[0]);
     v.setVersionMinor(next[1]);
     v.setContent(content);
+    v.setContentFormat(LegalContentFormat.HTML);
     v.setChangeSummary(summary.isEmpty() ? null : summary);
     v.setEffectiveAt(input.effectiveAt());
     v.setRequireReconsent(input.requireReconsent());
     v.setPublishedAt(now);
     v.setPublishedBy(String.valueOf(actor.accountId()));
     versions.saveAndFlush(v);
+    // Đăng xong thì bản nháp không còn
+    draft.ifPresent(drafts::delete);
 
     // BR-04: nhật ký quản trị (ADM-25)
     auditLogger.log(
@@ -125,7 +166,7 @@ class LegalDocumentPublishService implements LegalDocumentAdminApi {
 
   @Override
   @Transactional
-  public String cancel(LegalDocumentType type, long versionId, Actor actor) {
+  public CancelResult cancel(LegalDocumentType type, long versionId, Actor actor) {
     Instant now = Instant.now(clock);
     LegalDocumentVersion v =
         versions
@@ -140,6 +181,18 @@ class LegalDocumentPublishService implements LegalDocumentAdminApi {
     if (!latest.getId().equals(v.getId()) || !v.getEffectiveAt().isAfter(now)) {
       throw new BusinessException(MsgCode.MSG_A26_07, HttpStatus.CONFLICT);
     }
+
+    // Giữ nội dung thành bản nháp để sửa và đăng lại
+    LegalDocumentDraft draft = new LegalDocumentDraft();
+    draft.setDocType(type);
+    draft.setContent(
+        v.getContentFormat() == LegalContentFormat.HTML
+            ? v.getContent()
+            : LegalHtml.fromText(v.getContent()));
+    draft.setChangeSummary(v.getChangeSummary());
+    draft.setEffectiveAt(v.getEffectiveAt());
+    draft.setRequireReconsent(v.isRequireReconsent());
+    drafts.save(draft);
     versions.delete(v);
     versions.flush();
 
@@ -151,17 +204,28 @@ class LegalDocumentPublishService implements LegalDocumentAdminApi {
         ACTION_CANCEL,
         TARGET_TYPE,
         String.valueOf(v.getId()),
-        "%s %s, hiệu lực dự kiến %s, bắt đồng ý lại: %s"
+        "%s %s, hiệu lực dự kiến %s, bắt đồng ý lại: %s; chuyển về bản nháp %d"
             .formatted(
                 type,
                 v.label(),
                 format(v.getEffectiveAt()),
-                v.isRequireReconsent() ? "có" : "không"));
-    return v.label();
+                v.isRequireReconsent() ? "có" : "không",
+                draft.getId()));
+    return new CancelResult(v.label(), draft.getId());
+  }
+
+  private LegalDocumentDraft findDraft(LegalDocumentType type, long draftId) {
+    return drafts
+        .findByIdAndDocType(draftId, type)
+        .orElseThrow(() -> new NotFoundException("Không có bản nháp " + draftId));
   }
 
   private String format(Instant instant) {
     return DATE_TIME.withZone(clock.getZone()).format(instant);
+  }
+
+  private static String strip(String value) {
+    return value == null ? "" : value.strip();
   }
 
   private static VersionStatus statusOf(LegalDocumentVersion v, Instant now, Long activeId) {
@@ -182,7 +246,19 @@ class LegalDocumentPublishService implements LegalDocumentAdminApi {
         v.isRequireReconsent(),
         v.getChangeSummary(),
         v.getContent(),
+        v.getContentFormat(),
         status,
         v.getPublishedAt());
+  }
+
+  private static DraftView toView(LegalDocumentDraft d) {
+    return new DraftView(
+        d.getId(),
+        d.getDocType(),
+        d.getContent(),
+        d.getChangeSummary(),
+        d.getEffectiveAt(),
+        d.isRequireReconsent(),
+        d.getUpdatedAt() != null ? d.getUpdatedAt() : d.getCreatedAt());
   }
 }

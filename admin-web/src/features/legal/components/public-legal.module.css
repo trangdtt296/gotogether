@@ -33,12 +33,10 @@
   color: var(--text-secondary);
 }
 
-.content {
+/* Chữ trang công khai: cỡ chữ đọc trên điện thoại (định dạng đoạn / tiêu đề lấy từ RichText) */
+.card .content {
   font: var(--type-body-md);
   line-height: 1.7;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  color: var(--text-primary);
 }
 
 .notice {

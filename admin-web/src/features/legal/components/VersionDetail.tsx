@@ -1,6 +1,6 @@
 "use client";
 
-import { Badge, Drawer } from "@/components/ui";
+import { Badge, Drawer, RichText } from "@/components/ui";
 import { formatNumber } from "@/lib/format";
 import { formatVnDateTime } from "@/features/legal/effective-time";
 import { VERSION_STATUS, type LegalDocumentVersion } from "@/features/legal/types";
@@ -42,7 +42,9 @@ export function VersionDetail({
         {version.changeSummary ?? "Không có"}
       </p>
       <p className={styles.sectionLabel}>Nội dung</p>
-      <pre className={styles.document}>{version.content}</pre>
+      <div className={styles.document}>
+        <RichText content={version.content} format={version.contentFormat} />
+      </div>
     </Drawer>
   );
 }

@@ -8,12 +8,18 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.gotogether.settings.api.LegalDocumentAdminApi;
 import vn.gotogether.settings.api.LegalDocumentAdminApi.Actor;
+import vn.gotogether.settings.api.LegalDocumentAdminApi.CancelResult;
+import vn.gotogether.settings.api.LegalDocumentAdminApi.DraftInput;
+import vn.gotogether.settings.api.LegalDocumentAdminApi.DraftView;
 import vn.gotogether.settings.api.LegalDocumentAdminApi.NewVersion;
 import vn.gotogether.settings.api.LegalDocumentAdminApi.VersionView;
 import vn.gotogether.settings.api.LegalDocumentType;
 import vn.gotogether.users.api.AccountStatus;
 import vn.gotogether.users.dto.request.PublishLegalDocumentRequest;
+import vn.gotogether.users.dto.request.SaveLegalDocumentDraftRequest;
+import vn.gotogether.users.dto.response.CancelLegalDocumentResponse;
 import vn.gotogether.users.dto.response.LegalDocumentAdminResponse;
+import vn.gotogether.users.dto.response.LegalDocumentDraftAdminResponse;
 import vn.gotogether.users.dto.response.LegalDocumentVersionAdminResponse;
 import vn.gotogether.users.repository.AppUserRepository;
 import vn.gotogether.users.repository.UserConsentRepository;
@@ -47,6 +53,7 @@ public class LegalDocumentAdminService {
     Integer minor = latest == null ? null : latest.versionMinor();
     return new LegalDocumentAdminResponse(
         type,
+        legalDocuments.drafts(type).stream().map(LegalDocumentAdminService::toResponse).toList(),
         versions.stream().map(v -> toResponse(v, counts.getOrDefault(v.id(), 0L))).toList(),
         label(LegalDocumentAdminApi.nextVersion(no, minor, true)),
         label(LegalDocumentAdminApi.nextVersion(no, minor, false)),
@@ -55,7 +62,25 @@ public class LegalDocumentAdminService {
         users.countByStatus(AccountStatus.ACTIVE));
   }
 
-  /** AC-01: đăng phiên bản mới. */
+  /** Lưu bản nháp: {@code draftId} null thì tạo mới. */
+  public LegalDocumentDraftAdminResponse saveDraft(
+      LegalDocumentType type, Long draftId, SaveLegalDocumentDraftRequest body) {
+    return toResponse(
+        legalDocuments.saveDraft(
+            draftId,
+            new DraftInput(
+                type,
+                body.content(),
+                body.changeSummary(),
+                body.effectiveAt(),
+                Boolean.TRUE.equals(body.requireReconsent()))));
+  }
+
+  public void deleteDraft(LegalDocumentType type, long draftId) {
+    legalDocuments.deleteDraft(type, draftId);
+  }
+
+  /** AC-01: đăng phiên bản mới (từ bản nháp hoặc đăng thẳng). */
   public LegalDocumentVersionAdminResponse publish(
       LegalDocumentType type, PublishLegalDocumentRequest body, Actor actor) {
     VersionView v =
@@ -65,14 +90,16 @@ public class LegalDocumentAdminService {
                 body.content(),
                 body.changeSummary(),
                 body.effectiveAt(),
-                Boolean.TRUE.equals(body.requireReconsent())),
+                Boolean.TRUE.equals(body.requireReconsent()),
+                body.draftId()),
             actor);
     return toResponse(v, 0);
   }
 
-  /** Hủy lịch phiên bản mới nhất chưa tới giờ hiệu lực. */
-  public void cancel(LegalDocumentType type, long versionId, Actor actor) {
-    legalDocuments.cancel(type, versionId, actor);
+  /** Hủy lịch phiên bản mới nhất chưa tới giờ hiệu lực; nội dung chuyển về bản nháp. */
+  public CancelLegalDocumentResponse cancel(LegalDocumentType type, long versionId, Actor actor) {
+    CancelResult result = legalDocuments.cancel(type, versionId, actor);
+    return new CancelLegalDocumentResponse(result.versionLabel(), result.draftId());
   }
 
   private static String label(int[] version) {
@@ -88,8 +115,20 @@ public class LegalDocumentAdminService {
         v.requireReconsent(),
         v.changeSummary(),
         v.content(),
+        v.contentFormat(),
         v.status(),
         consentCount,
         v.publishedAt());
+  }
+
+  private static LegalDocumentDraftAdminResponse toResponse(DraftView d) {
+    return new LegalDocumentDraftAdminResponse(
+        d.id(),
+        d.type(),
+        d.content(),
+        d.changeSummary(),
+        d.effectiveAt(),
+        d.requireReconsent(),
+        d.updatedAt());
   }
 }
