@@ -8,5 +8,6 @@ abstract final class Routes {
   static const app52RegisterCredentials = '/register/credentials';
   static const app50ResetPassword = '/reset-password';
   static const app05ProfileSetup = '/profile-setup';
+  static const app06Permissions = '/permissions';
   static const app07Home = '/home';
 }

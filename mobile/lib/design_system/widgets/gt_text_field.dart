@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:gotogether/design_system/theme/gt_theme.dart';
 import 'package:gotogether/design_system/tokens/gt_tokens.g.dart';
+import 'package:gotogether/design_system/widgets/gt_field_label.dart';
 import 'package:gotogether/design_system/widgets/gt_icon.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -31,6 +32,9 @@ class GtTextField extends StatefulWidget {
     this.onSubmitted,
     this.clearable = false,
     this.autocorrect = true,
+    this.textCapitalization = TextCapitalization.none,
+    this.showCounter = false,
+    this.required = false,
   });
 
   final String label;
@@ -59,6 +63,15 @@ class GtTextField extends StatefulWidget {
 
   /// Tự sửa chính tả và gợi ý từ (luôn tắt với ô mật khẩu).
   final bool autocorrect;
+
+  /// Tự viết hoa (vd chữ cái đầu mỗi từ ở tên hiển thị APP-05).
+  final TextCapitalization textCapitalization;
+
+  /// Hiện bộ đếm "x/[maxLength]" ở góc phải dưới ô (cần [controller] và [maxLength]).
+  final bool showCounter;
+
+  /// Hiện dấu * đỏ sau nhãn (ô bắt buộc).
+  final bool required;
 
   @override
   State<GtTextField> createState() => _GtTextFieldState();
@@ -153,10 +166,7 @@ class _GtTextFieldState extends State<GtTextField> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            widget.label,
-            style: GtTextStyles.overline.copyWith(letterSpacing: 0, color: c.textSecondary),
-          ),
+          GtFieldLabel(widget.label, required: widget.required),
           const SizedBox(height: GtSpace.s2),
           TextField(
             controller: widget.controller,
@@ -167,6 +177,7 @@ class _GtTextFieldState extends State<GtTextField> {
             autocorrect: widget.autocorrect && !widget.isPassword,
             enableSuggestions: widget.autocorrect && !widget.isPassword,
             keyboardType: widget.keyboardType,
+            textCapitalization: widget.textCapitalization,
             textInputAction: widget.textInputAction,
             autofillHints: widget.autofillHints,
             inputFormatters: widget.inputFormatters,
@@ -197,13 +208,38 @@ class _GtTextFieldState extends State<GtTextField> {
                   : (widget.readOnly ? idle : _border(c.borderFocus, 2)),
             ),
           ),
-          if (hasError)
-            _FieldMessage(text: widget.errorText!, color: c.dangerText, isError: true)
-          else if (widget.hint != null)
-            _FieldMessage(text: widget.hint!, color: c.textSecondary),
+          if (_showCounter)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: _message(hasError, c) ?? const SizedBox.shrink()),
+                Padding(
+                  padding: const EdgeInsets.only(top: GtSpace.s2, left: GtSpace.s2),
+                  child: Text(
+                    '${widget.controller!.text.characters.length}/${widget.maxLength}',
+                    style: GtTextStyles.bodySm.copyWith(color: c.textSecondary),
+                  ),
+                ),
+              ],
+            )
+          else
+            ?_message(hasError, c),
         ],
       ),
     );
+  }
+}
+
+extension on _GtTextFieldState {
+  bool get _showCounter =>
+      widget.showCounter && widget.controller != null && widget.maxLength != null;
+
+  Widget? _message(bool hasError, GtColors c) {
+    if (hasError) {
+      return _FieldMessage(text: widget.errorText!, color: c.dangerText, isError: true);
+    }
+    final hint = widget.hint;
+    return hint == null ? null : _FieldMessage(text: hint, color: c.textSecondary);
   }
 }
 

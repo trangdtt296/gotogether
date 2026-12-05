@@ -4,6 +4,10 @@
   <dict>
     <key>CADisableMinimumFrameDurationOnPhone</key>
     <true/>
+    <key>NSCameraUsageDescription</key>
+    <string>GoTogether dùng camera để bạn chụp ảnh đại diện.</string>
+    <key>NSPhotoLibraryUsageDescription</key>
+    <string>GoTogether dùng thư viện ảnh để bạn chọn ảnh đại diện.</string>
     <key>CFBundleDevelopmentRegion</key>
     <string>$(DEVELOPMENT_LANGUAGE)</string>
     <key>CFBundleDisplayName</key>
