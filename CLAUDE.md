@@ -1,7 +1,7 @@
 # GoTogether – hướng dẫn cho Claude
 
 App khám phá thành phố theo nhóm: mỗi tuần mỗi thành phố có 3 nhiệm vụ (Dễ / Vừa / Khó). Nhóm check-in GPS, chụp ảnh kép, nhận tem vào hộ chiếu, lên bảng xếp hạng mùa (12 tuần).
-Trả lời người dùng bằng **tiếng Việt**. Người dùng dùng **Windows + PowerShell**, source ở `D:\Project\gotogether`.
+Trả lời người dùng bằng **tiếng Việt**. Người dùng dùng cả **Windows (PowerShell**, source ở `D:\Project\gotogether`) và **macOS**: đưa lệnh theo hệ điều hành đang chạy.
 
 ## Monorepo
 
@@ -18,23 +18,31 @@ Module backend: auth, users, cities, seasons, missions, groups, checkins, stamps
 
 ## Chạy ở máy dev
 
-| Phần | Lệnh | Kiểm tra |
-|---|---|---|
-| Database | PostgreSQL local, 1 database `gotogether_dev` (user `gotogether` / `gotogether_dev_pw`); test dùng chung | |
-| Backend | `cd backend; $env:SPRING_PROFILES_ACTIVE="dev"; .\gradlew.bat bootRun` | http://localhost:8088/api/v1/public/health → `UP` |
-| Web admin | `cd admin-web; npm install; npm run dev` | http://localhost:3000/login |
-| App | `cd mobile; flutter run --flavor dev --dart-define-from-file=env/dev.json` | Máy ảo Android gọi `10.0.2.2:8088` |
-| Sinh code | `node scripts/gen-messages.mjs` (MSG → Java/Dart/TS), `node scripts/gen-permissions.mjs` (vai trò / quyền admin → Java/TS), `node scripts/gen-api.mjs` (OpenAPI → kiểu TS cho web; `--fetch` tải lại từ backend), `node scripts/gen-design-tokens.mjs` (`contracts/design/` → token + icon Dart/CSS/TSX) | |
+Database: PostgreSQL local, 1 database `gotogether_dev` (user `gotogether` / `gotogether_dev_pw`); test dùng chung.
+
+| Phần | Windows (PowerShell) | macOS (Terminal) | Kiểm tra |
+|---|---|---|---|
+| Backend | `cd backend; $env:SPRING_PROFILES_ACTIVE="dev"; .\gradlew.bat bootRun` | `cd backend && SPRING_PROFILES_ACTIVE=dev ./gradlew bootRun` | http://localhost:8088/api/v1/public/health → `UP` |
+| Web admin | `cd admin-web; npm install; npm run dev` | `cd admin-web && npm install && npm run dev` | http://localhost:3000/login |
+| App (máy ảo Android) | `cd mobile; flutter run --flavor dev --dart-define-from-file=env/dev.json` | `cd mobile && flutter run --flavor dev --dart-define-from-file=env/dev.json` | Gọi `10.0.2.2:8088` |
+| App (iOS Simulator) | không chạy được | `cd mobile && flutter run --flavor dev --dart-define-from-file=env/dev.ios.json` | Gọi `localhost:8088` |
+
+Sinh code (giống nhau trên 2 hệ điều hành): `node scripts/gen-messages.mjs` (MSG → Java/Dart/TS), `node scripts/gen-permissions.mjs` (vai trò / quyền admin → Java/TS), `node scripts/gen-api.mjs` (OpenAPI → kiểu TS cho web; `--fetch` tải lại từ backend), `node scripts/gen-design-tokens.mjs` (`contracts/design/` → token + icon Dart/CSS/TSX)
 
 Cổng backend dev là **8088** (8080 trên máy người dùng bị chiếm), đổi tạm bằng `SERVER_PORT`. Context path `/api/v1`.
 
 ## Kiểm tra trước khi push
 
-| Phần | Lệnh |
-|---|---|
-| backend | `.\gradlew.bat spotlessApply check` |
-| mobile | `dart run build_runner build -d ; dart format lib test ; flutter analyze ; flutter test` |
-| admin-web | `npm run lint ; npm run typecheck ; npm test ; npm run build` |
+| Phần | Windows (PowerShell) | macOS (Terminal) |
+|---|---|---|
+| backend | `.\gradlew.bat spotlessApply check` | `./gradlew spotlessApply check` |
+| mobile | `dart run build_runner build -d ; dart format lib test ; flutter analyze ; flutter test` | `dart run build_runner build -d && dart format lib test && flutter analyze && flutter test` |
+| admin-web | `npm run lint ; npm run typecheck ; npm test ; npm run build` | `npm run lint && npm run typecheck && npm test && npm run build` |
+
+**macOS:** `spotlessApply` lỗi `NoSuchFieldError … endPositions` khi chạy Gradle bằng JDK mới hơn 25. Đặt JDK 25 (Gradle đã tự tải) trước khi chạy:
+```bash
+export JAVA_HOME=$(find ~/.gradle/jdks -type d -name Home -path '*-25-*' | head -1)
+```
 
 ## Quy tắc khi code
 

@@ -3,21 +3,33 @@
 Modular monolith (Spring Modulith). Quy ước: [`../docs/conventions/backend.md`](../docs/conventions/backend.md).
 
 ## Chạy dev
+Một lần: tạo database (xem README gốc mục 3.1).
+
+Windows (PowerShell):
 ```powershell
-# Một lần: tạo database (xem README gốc mục 3.1)
-.\gradlew.bat bootRun --args='--spring.profiles.active=dev'      # macOS / Linux: ./gradlew ...
+.\gradlew.bat bootRun --args='--spring.profiles.active=dev'
+```
+macOS (Terminal):
+```bash
+./gradlew bootRun --args='--spring.profiles.active=dev'
 ```
 - Health: http://localhost:8088/api/v1/public/health
 - Swagger: http://localhost:8088/api/v1/swagger-ui.html
 - Email OTP ở dev được ghi ra log (tìm dòng `[MAIL dev]`).
 
 ## Lệnh thường dùng
-| Việc | Lệnh |
-|---|---|
-| Format code | `.\gradlew.bat spotlessApply` |
-| Test + kiểm tra | `.\gradlew.bat check` |
-| Build bản prod | `.\gradlew.bat bootJar` → `build/libs/backend.jar` |
-| Chạy bản prod | đặt biến trong `.env.prod.example`, rồi `java -jar build/libs/backend.jar --spring.profiles.active=prod` |
+| Việc | Windows | macOS |
+|---|---|---|
+| Format code | `.\gradlew.bat spotlessApply` | `./gradlew spotlessApply` |
+| Test + kiểm tra | `.\gradlew.bat check` | `./gradlew check` |
+| Build bản prod (ra `build/libs/backend.jar`) | `.\gradlew.bat bootJar` | `./gradlew bootJar` |
+
+Chạy bản prod: đặt biến trong `.env.prod.example`, rồi `java -jar build/libs/backend.jar --spring.profiles.active=prod`.
+
+**macOS:** `spotlessApply` lỗi `NoSuchFieldError … endPositions` khi chạy Gradle bằng JDK mới hơn 25. Đặt JDK 25 (Gradle đã tự tải) trước khi chạy:
+```bash
+export JAVA_HOME=$(find ~/.gradle/jdks -type d -name Home -path '*-25-*' | head -1)
+```
 
 Lần đầu Gradle tự tải Gradle 9.1 và JDK 25 (cần mạng).
 

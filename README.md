@@ -48,15 +48,22 @@ CREATE DATABASE gotogether_dev OWNER gotogether ENCODING 'UTF8';
 ```
 
 ### 3.2 Backend
+Windows (PowerShell):
 ```powershell
 cd backend
-$env:SPRING_PROFILES_ACTIVE="dev"; .\gradlew.bat bootRun        # macOS: SPRING_PROFILES_ACTIVE=dev ./gradlew bootRun
+$env:SPRING_PROFILES_ACTIVE="dev"; .\gradlew.bat bootRun
+```
+macOS (Terminal):
+```bash
+cd backend
+SPRING_PROFILES_ACTIVE=dev ./gradlew bootRun
 ```
 - Health: http://localhost:8088/api/v1/public/health
 - Swagger: http://localhost:8088/api/v1/swagger-ui.html
 
 ### 3.3 Web admin
-```powershell
+Windows và macOS dùng chung lệnh:
+```bash
 cd admin-web
 npm install
 npm run dev
@@ -64,17 +71,20 @@ npm run dev
 Mở http://localhost:3000/login – trang hiện trạng thái kết nối backend.
 
 ### 3.4 Mobile
-Lần đầu (thư mục `android/`, `ios/` và 2 flavor đã có sẵn trong repo):
-```powershell
+Lần đầu (thư mục `android/`, `ios/` và 2 flavor đã có sẵn trong repo), Windows và macOS dùng chung lệnh:
+```bash
 cd mobile
 flutter pub get
 dart run build_runner build -d      # chạy lại mỗi lần pull
 ```
 Chạy:
-```powershell
-flutter run --flavor dev --dart-define-from-file=env/dev.json
-```
-Máy ảo Android gọi backend qua `http://10.0.2.2:8088` (đã cấu hình trong `env/dev.json`). Chi tiết: [`mobile/README.md`](mobile/README.md).
+
+| Thiết bị | Hệ điều hành máy dev | Lệnh |
+|---|---|---|
+| Máy ảo Android | Windows, macOS | `flutter run --flavor dev --dart-define-from-file=env/dev.json` |
+| iOS Simulator | chỉ macOS | `flutter run --flavor dev --dart-define-from-file=env/dev.ios.json` |
+
+Máy ảo Android gọi backend qua `http://10.0.2.2:8088`, iOS Simulator qua `http://localhost:8088`. Chi tiết: [`mobile/README.md`](mobile/README.md).
 
 ## 4. Sinh code từ `contracts/`
 ```powershell
@@ -87,11 +97,16 @@ Mobile không sinh client từ OpenAPI: khai báo retrofit + freezed theo `contr
 CI kiểm tra file sinh đã khớp `contracts/` (workflow `CI Contracts`) và OpenAPI khớp backend (`OpenApiContractTest`).
 
 ## 5. Kiểm tra trước khi tạo Pull Request
-| Phần | Lệnh |
-|---|---|
-| backend | `.\gradlew.bat spotlessApply check` |
-| mobile | `dart run build_runner build -d ; dart format lib test ; flutter analyze ; flutter test` |
-| admin-web | `npm run lint ; npm run typecheck ; npm test ; npm run build` |
+| Phần | Windows (PowerShell) | macOS (Terminal) |
+|---|---|---|
+| backend | `.\gradlew.bat spotlessApply check` | `./gradlew spotlessApply check` |
+| mobile | `dart run build_runner build -d ; dart format lib test ; flutter analyze ; flutter test` | `dart run build_runner build -d && dart format lib test && flutter analyze && flutter test` |
+| admin-web | `npm run lint ; npm run typecheck ; npm test ; npm run build` | `npm run lint && npm run typecheck && npm test && npm run build` |
+
+**macOS:** `spotlessApply` lỗi `NoSuchFieldError … endPositions` khi chạy Gradle bằng JDK mới hơn 25. Đặt JDK 25 (Gradle đã tự tải) trước khi chạy:
+```bash
+export JAVA_HOME=$(find ~/.gradle/jdks -type d -name Home -path '*-25-*' | head -1)
+```
 
 Test backend dùng chung database `gotogether_dev` với dev (test tự rollback); đổi bằng biến `TEST_DB_URL`.
 
