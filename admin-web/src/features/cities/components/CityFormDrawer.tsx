@@ -6,16 +6,7 @@ import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 import { FormRootError } from "@/components/form";
-import {
-  Button,
-  Drawer,
-  Field,
-  Input,
-  RadioGroup,
-  ConfirmDialog,
-  Select,
-  toast,
-} from "@/components/ui";
+import { Button, Drawer, Input, ConfirmDialog, Select, toast } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
 import { applyApiErrorToForm } from "@/lib/form/api-error-to-form";
 import { CITY_MSG, cityConfirm, cityMsg } from "@/features/cities/messages";
@@ -26,11 +17,9 @@ import {
   CITY_NAME_MIN,
   CITY_SHORT_NAME_MAX,
   CITY_SORT_ORDER_MAX,
-  CITY_STATUS,
   cityQueryKeys,
   type City,
   type CityDetail,
-  type CityStatus,
 } from "@/features/cities/types";
 import styles from "./cities.module.css";
 
@@ -49,7 +38,6 @@ const schema = z
       .int("Thứ tự là số nguyên từ 1.")
       .min(1, "Thứ tự là số nguyên từ 1.")
       .max(CITY_SORT_ORDER_MAX, `Thứ tự tối đa ${CITY_SORT_ORDER_MAX}.`),
-    status: z.enum(["ACTIVE", "HIDDEN"]),
     provinceCode: z.string().min(1, "Chọn tỉnh / thành."),
   })
   .superRefine((v, ctx) => {
@@ -60,13 +48,13 @@ const schema = z
 type FormInput = z.input<typeof schema>;
 type Values = z.output<typeof schema>;
 
-const FIELDS = ["code", "name", "shortName", "sortOrder", "status", "provinceCode"] as const;
+const FIELDS = ["code", "name", "shortName", "sortOrder", "provinceCode"] as const;
 
 export type CityFormMode = { kind: "create"; nextSortOrder: number } | { kind: "edit"; city: City };
 
 /**
  * Thêm thành phố (A1) / sửa thông tin thành phố: mã (chỉ khi thêm), tên, tên ngắn, thứ tự, trạng
- * thái, tỉnh / thành. Thành phố mới luôn Tạm ẩn.
+ * tỉnh / thành.
  */
 export function CityFormDrawer({
   mode,
@@ -86,7 +74,6 @@ export function CityFormDrawer({
           name: editing.name,
           shortName: editing.shortName,
           sortOrder: String(editing.sortOrder),
-          status: editing.status,
           provinceCode: editing.provinceCode ?? "",
         }
       : {
@@ -94,7 +81,6 @@ export function CityFormDrawer({
           name: "",
           shortName: "",
           sortOrder: String(mode.kind === "create" ? mode.nextSortOrder : 1),
-          status: "HIDDEN",
           provinceCode: "",
         },
   });
@@ -115,7 +101,6 @@ export function CityFormDrawer({
                 name: v.name,
                 shortName: v.shortName,
                 sortOrder: v.sortOrder,
-                status: v.status,
                 provinceCode: v.provinceCode,
               },
             }),
@@ -150,11 +135,6 @@ export function CityFormDrawer({
   const errors = form.formState.errors;
   const formId = "city-form";
 
-  const statusOptions = (Object.keys(CITY_STATUS) as CityStatus[]).map((s) => ({
-    value: s,
-    label: CITY_STATUS[s].label,
-  }));
-
   // BR-01: mỗi tỉnh chỉ thuộc một thành phố
   const provinceOptions = (provinces.data ?? []).map((p) => {
     const taken = p.cityId != null && p.cityId !== editing?.id;
@@ -173,11 +153,6 @@ export function CityFormDrawer({
       open
       onOpenChange={(open) => !open && !save.isPending && onClose()}
       title={editing ? `Sửa ${editing.name}` : "Thêm thành phố"}
-      description={
-        editing
-          ? undefined
-          : "Thành phố mới ở trạng thái Tạm ẩn. Bật Đang hoạt động ở mục Sửa; tuần chưa có đủ nhiệm vụ, app báo nhiệm vụ đang được cập nhật."
-      }
       footer={
         <>
           <Button variant="secondary" onClick={onClose} disabled={save.isPending}>
@@ -264,33 +239,6 @@ export function CityFormDrawer({
             {...form.register("sortOrder")}
           />
         </div>
-        {editing ? (
-          <Field
-            label="Trạng thái"
-            hint="Tạm ẩn: không hiện ở Tạo hồ sơ, Chọn thành phố, Tạo nhóm trong app."
-            error={errors.status?.message}
-          >
-            {() => (
-              <Controller
-                control={form.control}
-                name="status"
-                render={({ field }) => (
-                  <RadioGroup
-                    aria-label="Trạng thái"
-                    value={field.value}
-                    onValueChange={field.onChange}
-                    options={statusOptions}
-                    orientation="horizontal"
-                  />
-                )}
-              />
-            )}
-          </Field>
-        ) : (
-          <Field label="Trạng thái" lockedReason="Thành phố mới luôn ở trạng thái Tạm ẩn.">
-            {() => <span className={styles.staticValue}>{CITY_STATUS.HIDDEN.label}</span>}
-          </Field>
-        )}
       </form>
       {pendingSave && confirm && (
         <ConfirmDialog

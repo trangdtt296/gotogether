@@ -5,14 +5,14 @@ import dynamic from "next/dynamic";
 import { useState } from "react";
 import { DataTable, type Column, type RowAction } from "@/components/data";
 import { PageHeader } from "@/components/layout";
-import { Badge, Button, Card, ConfirmDialog, EmptyState, Skeleton, toast } from "@/components/ui";
+import { Button, Card, ConfirmDialog, EmptyState, Skeleton, toast } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
 import { useCan } from "@/lib/auth/session-context";
 import { formatNumber } from "@/lib/format";
 import { ApiError } from "@/lib/http";
 import { COMMON_MSG, requireMsg } from "@/lib/messages";
 import { cityConfirm, cityMsg } from "@/features/cities/messages";
-import { CITY_STATUS, cityQueryKeys, type City, type CityDetail } from "@/features/cities/types";
+import { cityQueryKeys, type City, type CityDetail } from "@/features/cities/types";
 import { CityFormDrawer, type CityFormMode } from "./CityFormDrawer";
 import styles from "./cities.module.css";
 
@@ -91,7 +91,7 @@ export function CityCatalogScreen() {
         onSelect: () => setForm({ kind: "edit", city: c }),
       },
     ];
-    // AT-01, BR-02: đã có nhóm / nhiệm vụ / người chơi thì không có nút Xóa, chỉ Tạm ẩn
+    // AT-01, BR-02: đã có nhóm / nhiệm vụ / người chơi thì không có nút Xóa
     if (c.deletable) {
       actions.push({
         key: "delete",
@@ -109,12 +109,6 @@ export function CityCatalogScreen() {
     { key: "province", header: "Tỉnh / thành", cell: (c) => c.provinceName ?? "—" },
     { key: "shortName", header: "Tên ngắn", width: 88, cell: (c) => c.shortName },
     { key: "sortOrder", header: "Thứ tự", numeric: true, width: 72, cell: (c) => c.sortOrder },
-    {
-      key: "status",
-      header: "Trạng thái",
-      width: 140,
-      cell: (c) => <Badge tone={CITY_STATUS[c.status].tone}>{CITY_STATUS[c.status].label}</Badge>,
-    },
     {
       key: "missions",
       header: "Nhiệm vụ",

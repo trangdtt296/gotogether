@@ -23,7 +23,7 @@ public class AppCityController {
   @Operation(summary = "Thành phố đang hoạt động, theo thứ tự hiển thị (APP-05 BR-04)")
   @GetMapping(ApiPaths.APP + "/cities")
   public List<CityResponse> listActive() {
-    return cities.listActive().stream()
+    return cities.list().stream()
         .map(c -> new CityResponse(c.id(), c.code(), c.name(), c.shortName()))
         .toList();
   }

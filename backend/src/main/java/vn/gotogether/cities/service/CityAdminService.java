@@ -11,7 +11,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.gotogether.cities.domain.City;
-import vn.gotogether.cities.domain.CityStatus;
 import vn.gotogether.cities.dto.request.CreateCityRequest;
 import vn.gotogether.cities.dto.request.UpdateCityRequest;
 import vn.gotogether.cities.dto.response.AdminCityDetailResponse;
@@ -71,7 +70,6 @@ public class CityAdminService {
                     c.getName(),
                     c.getShortName(),
                     c.getSortOrder(),
-                    c.getStatus(),
                     c.getProvinceCode(),
                     provinceName(c.getProvinceCode()),
                     missions.getOrDefault(c.getId(), 0L),
@@ -98,7 +96,7 @@ public class CityAdminService {
     return toDetail(find(id));
   }
 
-  /** A1: thêm thành phố, luôn ở trạng thái Tạm ẩn tới khi đủ nhiệm vụ. */
+  /** A1: thêm thành phố, người chơi chọn được ngay. */
   public AdminCityDetailResponse create(CreateCityRequest body, Actor actor) {
     String code = body.code().trim().toUpperCase(Locale.ROOT);
     if (!CODE.matcher(code).matches() || cities.existsByCodeIgnoreCase(code)) {
@@ -111,7 +109,6 @@ public class CityAdminService {
     city.setName(name);
     city.setShortName(body.shortName().trim());
     city.setSortOrder(body.sortOrder());
-    city.setStatus(CityStatus.HIDDEN);
     city.setProvinceCode(body.provinceCode());
     cities.saveAndFlush(city);
     log(
@@ -123,8 +120,8 @@ public class CityAdminService {
   }
 
   /**
-   * Sửa tên, tên ngắn, thứ tự, trạng thái, tỉnh / thành. BR-03: đổi tỉnh (đổi vùng) áp dụng cho
-   * lượt check-in sau thời điểm lưu, ghi nhật ký riêng.
+   * Sửa tên, tên ngắn, thứ tự, tỉnh / thành. BR-03: đổi tỉnh (đổi vùng) áp dụng cho lượt check-in
+   * sau thời điểm lưu, ghi nhật ký riêng.
    */
   public AdminCityDetailResponse update(long id, UpdateCityRequest body, Actor actor) {
     City city = find(id);
@@ -135,7 +132,6 @@ public class CityAdminService {
     city.setName(name);
     city.setShortName(body.shortName().trim());
     city.setSortOrder(body.sortOrder());
-    city.setStatus(body.status());
     city.setProvinceCode(body.provinceCode());
     cities.saveAndFlush(city);
     if (!changes.isEmpty()) {
@@ -147,7 +143,7 @@ public class CityAdminService {
     return toDetail(city);
   }
 
-  /** BR-02: chỉ xóa (mềm) thành phố chưa có nhóm, nhiệm vụ, người chơi; còn lại chỉ Tạm ẩn. */
+  /** BR-02: chỉ xóa (mềm) thành phố chưa có nhóm, nhiệm vụ, người chơi. */
   public void delete(long id, Actor actor) {
     City city = find(id);
     if (cities.isInUse(id)) {
@@ -206,7 +202,6 @@ public class CityAdminService {
         c.getName(),
         c.getShortName(),
         c.getSortOrder(),
-        c.getStatus(),
         c.getProvinceCode(),
         provinceName(c.getProvinceCode()),
         provinces.find(c.getProvinceCode()).map(ProvinceCatalog.Province::coordinates).orElse(null),
@@ -218,7 +213,6 @@ public class CityAdminService {
     appendChange(sb, "tên", city.getName(), name);
     appendChange(sb, "tên ngắn", city.getShortName(), body.shortName().trim());
     appendChange(sb, "thứ tự", city.getSortOrder(), body.sortOrder());
-    appendChange(sb, "trạng thái", city.getStatus(), body.status());
     appendChange(sb, "tỉnh", city.getProvinceCode(), body.provinceCode());
     return sb.toString();
   }

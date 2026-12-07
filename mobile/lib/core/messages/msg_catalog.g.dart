@@ -792,7 +792,7 @@ const Map<String, MsgInfo> msgCatalog = {
   "MSG-A18-04": MsgInfo(code: "MSG-A18-04", screen: "ADM-18", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Tên thành phố 2–40 ký tự và không trùng.", buttons: ""),
   "MSG-A18-05": MsgInfo(code: "MSG-A18-05", screen: "ADM-18", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Mã thành phố 2–10 ký tự, chỉ gồm chữ in hoa không dấu và số, không trùng.", buttons: ""),
   "MSG-A18-07": MsgInfo(code: "MSG-A18-07", screen: "ADM-18", type: "Xác nhận", display: "Popup", title: "Xóa {thành phố}?", body: "Thành phố chưa có nhóm hay nhiệm vụ nào. Không hoàn tác được.", buttons: "Hủy, Xóa"),
-  "MSG-A18-08": MsgInfo(code: "MSG-A18-08", screen: "ADM-18", type: "Lỗi", display: "Toast", title: "", body: "{thành phố} đã có nhóm, nhiệm vụ hoặc người chơi nên không xóa được, chỉ Tạm ẩn.", buttons: ""),
+  "MSG-A18-08": MsgInfo(code: "MSG-A18-08", screen: "ADM-18", type: "Lỗi", display: "Toast", title: "", body: "{thành phố} đã có nhóm, nhiệm vụ hoặc người chơi nên không xóa được.", buttons: ""),
   "MSG-A18-09": MsgInfo(code: "MSG-A18-09", screen: "ADM-18", type: "Thành công", display: "Toast", title: "", body: "Đã lưu {thành phố}.", buttons: ""),
   "MSG-A18-10": MsgInfo(code: "MSG-A18-10", screen: "ADM-18", type: "Thành công", display: "Toast", title: "", body: "Đã xóa {thành phố}.", buttons: ""),
   "MSG-A19-01": MsgInfo(code: "MSG-A19-01", screen: "ADM-19", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Ngày bắt đầu phải là Thứ Hai và cách mùa trước 6–8 ngày.", buttons: ""),

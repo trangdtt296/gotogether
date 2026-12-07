@@ -61,7 +61,7 @@ public class CityAdminController {
     return service.detail(id);
   }
 
-  @Operation(summary = "Thêm thành phố, trạng thái Tạm ẩn (ADM-18 A1, V-02)")
+  @Operation(summary = "Thêm thành phố (ADM-18 A1, V-02)")
   @PostMapping(BASE)
   @ResponseStatus(HttpStatus.CREATED)
   public AdminCityDetailResponse create(

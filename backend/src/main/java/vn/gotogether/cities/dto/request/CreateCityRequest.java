@@ -7,8 +7,8 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 /**
- * Thêm thành phố (ADM-18 A1). Thành phố mới luôn ở trạng thái Tạm ẩn; tên và mã kiểm tra ở service
- * để trả đúng MSG-A18-04, MSG-A18-05.
+ * Thêm thành phố (ADM-18 A1). Thêm xong là người chơi chọn được; tên và mã kiểm tra ở service để
+ * trả đúng MSG-A18-04, MSG-A18-05.
  *
  * @param code mã thành phố do admin nhập, không đổi được sau khi tạo
  */

@@ -3728,7 +3728,7 @@
       "type": "Lỗi",
       "display": "Toast",
       "title": "",
-      "body": "{thành phố} đã có nhóm, nhiệm vụ hoặc người chơi nên không xóa được, chỉ Tạm ẩn.",
+      "body": "{thành phố} đã có nhóm, nhiệm vụ hoặc người chơi nên không xóa được.",
       "buttons": "",
       "deferred": false
     },

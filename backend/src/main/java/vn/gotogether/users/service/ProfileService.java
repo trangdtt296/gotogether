@@ -123,7 +123,7 @@ public class ProfileService {
     if (req.gender() == null) {
       throw new BusinessException(MsgCode.MSG_05_12); // V-09, BR-10
     }
-    if (req.mainCityId() == null || !cities.isActive(req.mainCityId())) {
+    if (req.mainCityId() == null || !cities.exists(req.mainCityId())) {
       throw new BusinessException(MsgCode.MSG_05_07); // V-07, BR-04
     }
 

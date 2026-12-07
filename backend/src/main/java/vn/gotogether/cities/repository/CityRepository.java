@@ -6,13 +6,10 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import vn.gotogether.cities.domain.City;
-import vn.gotogether.cities.domain.CityStatus;
 
 public interface CityRepository extends JpaRepository<City, Long> {
 
-  List<City> findByStatusAndDeletedFalseOrderBySortOrderAscIdAsc(CityStatus status);
-
-  boolean existsByIdAndStatusAndDeletedFalse(Long id, CityStatus status);
+  boolean existsByIdAndDeletedFalse(Long id);
 
   List<City> findByDeletedFalseOrderBySortOrderAscIdAsc();
 
