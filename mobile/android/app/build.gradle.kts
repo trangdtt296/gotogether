@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "vn.gotogether.gotogether"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
