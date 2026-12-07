@@ -176,7 +176,7 @@ export function CityFormDrawer({
       description={
         editing
           ? undefined
-          : "Thành phố mới ở trạng thái Tạm ẩn. Chuẩn bị đủ nhiệm vụ 2 tuần đầu (ADM-05) rồi mới bật Đang hoạt động."
+          : "Thành phố mới ở trạng thái Tạm ẩn. Bật Đang hoạt động ở mục Sửa; tuần chưa có đủ nhiệm vụ, app báo nhiệm vụ đang được cập nhật."
       }
       footer={
         <>
