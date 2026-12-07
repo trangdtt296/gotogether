@@ -383,6 +383,14 @@ abstract final class MsgCode {
   static const MSG_A18_02 = "MSG-A18-02";
   static const MSG_A18_03 = "MSG-A18-03";
   static const MSG_A18_04 = "MSG-A18-04";
+  static const MSG_A18_05 = "MSG-A18-05";
+  static const MSG_A18_06 = "MSG-A18-06";
+  static const MSG_A18_07 = "MSG-A18-07";
+  static const MSG_A18_08 = "MSG-A18-08";
+  static const MSG_A18_09 = "MSG-A18-09";
+  static const MSG_A18_10 = "MSG-A18-10";
+  static const MSG_A18_11 = "MSG-A18-11";
+  static const MSG_A18_12 = "MSG-A18-12";
   static const MSG_A19_01 = "MSG-A19-01";
   static const MSG_A19_02 = "MSG-A19-02";
   static const MSG_A20_01 = "MSG-A20-01";
@@ -785,6 +793,14 @@ const Map<String, MsgInfo> msgCatalog = {
   "MSG-A18-02": MsgInfo(code: "MSG-A18-02", screen: "ADM-18", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Vùng không hợp lệ hoặc chồng lên {thành phố khác}.", buttons: ""),
   "MSG-A18-03": MsgInfo(code: "MSG-A18-03", screen: "ADM-18", type: "Lỗi", display: "Banner đầu trang", title: "Mất kết nối", body: "Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại.", buttons: "Thử lại"),
   "MSG-A18-04": MsgInfo(code: "MSG-A18-04", screen: "ADM-18", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Tên thành phố 2–40 ký tự và không trùng.", buttons: ""),
+  "MSG-A18-05": MsgInfo(code: "MSG-A18-05", screen: "ADM-18", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Mã thành phố 2–10 ký tự, chỉ gồm chữ in hoa không dấu và số, không trùng.", buttons: ""),
+  "MSG-A18-06": MsgInfo(code: "MSG-A18-06", screen: "ADM-18", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Thành phố chưa có vùng địa lý nên chưa bật Đang hoạt động được.", buttons: ""),
+  "MSG-A18-07": MsgInfo(code: "MSG-A18-07", screen: "ADM-18", type: "Xác nhận", display: "Popup", title: "Xóa {thành phố}?", body: "Thành phố chưa có nhóm hay nhiệm vụ nào. Không hoàn tác được.", buttons: "Hủy, Xóa"),
+  "MSG-A18-08": MsgInfo(code: "MSG-A18-08", screen: "ADM-18", type: "Lỗi", display: "Toast", title: "", body: "{thành phố} đã có nhóm, nhiệm vụ hoặc người chơi nên không xóa được, chỉ Tạm ẩn.", buttons: ""),
+  "MSG-A18-09": MsgInfo(code: "MSG-A18-09", screen: "ADM-18", type: "Thành công", display: "Toast", title: "", body: "Đã lưu {thành phố}.", buttons: ""),
+  "MSG-A18-10": MsgInfo(code: "MSG-A18-10", screen: "ADM-18", type: "Thành công", display: "Toast", title: "", body: "Đã xóa {thành phố}.", buttons: ""),
+  "MSG-A18-11": MsgInfo(code: "MSG-A18-11", screen: "ADM-18", type: "Xác nhận", display: "Popup", title: "Bỏ thay đổi?", body: "Vùng mới vẽ của {thành phố} chưa lưu sẽ mất.", buttons: "Ở lại, Bỏ"),
+  "MSG-A18-12": MsgInfo(code: "MSG-A18-12", screen: "ADM-18", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Tệp GeoJSON tối đa 5 MB và phải chứa vùng dạng Polygon hoặc MultiPolygon.", buttons: ""),
   "MSG-A19-01": MsgInfo(code: "MSG-A19-01", screen: "ADM-19", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Ngày bắt đầu phải là Thứ Hai và cách mùa trước 6–8 ngày.", buttons: ""),
   "MSG-A19-02": MsgInfo(code: "MSG-A19-02", screen: "ADM-19", type: "Xác nhận", display: "Popup", title: "Chốt bảng xếp hạng mùa {x}?", body: "Sau khi chốt, điểm và hạng không đổi nữa.", buttons: "Hủy, Chốt"),
   "MSG-A20-01": MsgInfo(code: "MSG-A20-01", screen: "ADM-20", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Tệp chưa đúng định dạng hoặc kích thước khung chuẩn.", buttons: ""),

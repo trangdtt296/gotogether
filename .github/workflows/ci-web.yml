@@ -28,4 +28,6 @@ jobs:
         run: npm run build
         env:
           NEXT_PUBLIC_APP_ENV: prod
+          NEXT_PUBLIC_MAP_TILE_URL: https://tile.openstreetmap.org/{z}/{x}/{y}.png
+          NEXT_PUBLIC_MAP_ATTRIBUTION: © OpenStreetMap contributors
           API_BASE_URL: https://api.gotogether.vn/api/v1

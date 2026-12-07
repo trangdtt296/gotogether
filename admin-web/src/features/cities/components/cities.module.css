@@ -1,0 +1,121 @@
+/* ADM-18 Danh mục thành phố */
+
+/*
+ * Wireframe a18-city: bảng (trái) + vùng địa lý (phải). Màn rộng ≥ 1600 px giữ 2 cột; hẹp hơn (Web
+ * admin từ 1280 px) thì bảng ở trên, bản đồ ở dưới để bảng không bị tràn ngang và bản đồ đủ rộng.
+ */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+@media (min-width: 1600px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  }
+  .boundaryCard {
+    position: sticky;
+    top: var(--space-4);
+  }
+}
+
+.nameCell {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.noBoundary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font: var(--type-caption);
+  color: var(--warning-text);
+}
+
+.boundaryBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.mapFrame {
+  position: relative;
+  height: 420px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  box-shadow: inset 0 0 0 var(--size-hairline) var(--border-default);
+  background: var(--surface-sunken);
+}
+
+.map {
+  width: 100%;
+  height: 100%;
+  /* Lớp Leaflet nằm dưới hộp thoại / drawer của Web admin */
+  z-index: 0;
+}
+
+.mapHint {
+  position: absolute;
+  left: var(--space-3);
+  right: var(--space-3);
+  bottom: var(--space-3);
+  z-index: 500;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-card);
+  font: var(--type-admin-table);
+  color: var(--text-secondary);
+  pointer-events: none;
+}
+
+.boundaryError {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  font: var(--type-admin-table);
+  color: var(--danger-text);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.muted {
+  font: var(--type-admin-table);
+  color: var(--text-muted);
+}
+
+.unsaved {
+  color: var(--warning-text);
+  font-weight: 600;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.formRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.codeInput {
+  font: var(--type-admin-mono);
+  text-transform: uppercase;
+}
+
+.staticValue {
+  font: var(--type-admin-body);
+  color: var(--text-primary);
+}

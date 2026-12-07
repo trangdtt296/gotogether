@@ -144,6 +144,7 @@ export default async function UsersPage() {
 - KAN-32 (ADM-01) làm phần đăng nhập (đặt cookie httpOnly, `SameSite=Lax`, `Secure` ở prod) và đọc phiên thật trong `getAdminSession()`. Các chỗ khác không phải đổi.
 
 ## Môi trường
+- `NEXT_PUBLIC_MAP_TILE_URL`, `NEXT_PUBLIC_MAP_ATTRIBUTION` (trình duyệt): nền bản đồ Leaflet của ADM-18, bắt buộc như `NEXT_PUBLIC_APP_ENV`.
 - `NEXT_PUBLIC_APP_ENV` (trình duyệt) và `API_BASE_URL` (chỉ server, địa chỉ backend cho BFF) bắt buộc, không có giá trị mặc định. Máy dev lấy từ `.env.development`, test dùng cùng file, CI đặt khi build.
 - `AUTH_BYPASS=true` (chỉ đọc ở server, không dùng tiền tố `NEXT_PUBLIC_`): bỏ qua đăng nhập khi dev bằng phiên giả. Vai trò của phiên giả lấy từ `AUTH_BYPASS_ROLE`. Bản build prod luôn bỏ qua biến này.
 

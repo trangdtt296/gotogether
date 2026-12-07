@@ -48,6 +48,8 @@ export interface DataTableProps<T> {
   bulkActions?: React.ReactNode;
   /** Mở chi tiết (chuột hoặc Enter). */
   onRowClick?: (row: T) => void;
+  /** Dòng đang mở chi tiết bên cạnh bảng (bố cục danh sách + chi tiết): tô nền, `aria-current`. */
+  activeRowId?: string;
   /**
    * Thao tác của từng dòng, theo trạng thái của dòng: hiện thành cột "Thao tác" dính bên phải.
    * Bấm thao tác không mở chi tiết dòng.
@@ -65,7 +67,7 @@ const LOADING_ROWS = 6;
 export function DataTable<T>(props: DataTableProps<T>) {
   const { label, columns, rows, getRowId, loading, error, empty, activeFilters = [] } = props;
   const { noResultMessage, onClearFilters, selectedIds, onSelectionChange, bulkActions } = props;
-  const { onRowClick, rowActions } = props;
+  const { onRowClick, rowActions, activeRowId } = props;
   const selectable = Boolean(selectedIds && onSelectionChange);
   const ids = rows?.map(getRowId) ?? [];
   const allSelected = selectable && ids.length > 0 && ids.every((id) => selectedIds!.has(id));
@@ -162,7 +164,9 @@ export function DataTable<T>(props: DataTableProps<T>) {
                     className={[
                       onRowClick ? styles.clickable : "",
                       selected ? styles.selected : "",
+                      id === activeRowId ? styles.active : "",
                     ].join(" ")}
+                    aria-current={id === activeRowId ? "true" : undefined}
                     tabIndex={onRowClick ? 0 : undefined}
                     aria-selected={selectable ? selected : undefined}
                     onClick={onRowClick ? () => onRowClick(row) : undefined}

@@ -48,6 +48,12 @@
 .selected:hover {
   background: var(--action-tint);
 }
+/* Dòng đang mở chi tiết bên cạnh bảng: nền nhạt + vạch màu bên trái */
+.active,
+.active:hover {
+  background: var(--action-tint);
+  box-shadow: inset 3px 0 0 var(--action);
+}
 
 .num {
   text-align: right;
