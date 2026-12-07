@@ -9,13 +9,13 @@ description: "Dùng khi bắt đầu, làm hoặc kết thúc một ticket Jira 
 - Repo: https://github.com/trangdtt296/gotogether (monorepo: `backend/`, `admin-web/`, `mobile/`, `contracts/`, `docs/`)
 - Nhánh chính: `develop` (code hằng ngày), `main` (bản ổn định)
 - Jira: https://gotogether-app.atlassian.net, project `KAN`
-- Trả lời người dùng bằng tiếng Việt. Người dùng dùng Windows + PowerShell, source ở `D:\Project\gotogether`.
+- Trả lời người dùng bằng tiếng Việt. Người dùng dùng Windows (PowerShell, source ở `D:\Project\gotogether`) và macOS: dùng lệnh theo hệ điều hành đang chạy.
 
 ## Các bước
 
 ### 1. Tạo nhánh từ `develop`
-```powershell
-cd D:\Project\gotogether
+```bash
+# đứng ở thư mục gốc repo
 git checkout develop
 git pull
 git checkout -b feature/KAN-xx-mo-ta-ngan
@@ -26,20 +26,32 @@ git checkout -b feature/KAN-xx-mo-ta-ngan
 ### 2. Code và chạy thử trên máy
 - Đọc ticket và SRS liên quan trước khi code (dùng skill `gotogether-code-from-srs` nếu code màn hình APP-xx / ADM-xx).
 - Chạy thử phần đã sửa:
-  - Backend: `cd backend; $env:SPRING_PROFILES_ACTIVE="dev"; .\gradlew.bat bootRun` → http://localhost:8088/api/v1/public/health
-  - Web admin: `cd admin-web; npm run dev` → http://localhost:3000
-  - App: `cd mobile; flutter run --flavor dev --dart-define-from-file=env/dev.json`
+
+| Phần | Windows (PowerShell) | macOS (Terminal) | Kiểm tra |
+|---|---|---|---|
+| Backend | `cd backend; $env:SPRING_PROFILES_ACTIVE="dev"; .\gradlew.bat bootRun` | `cd backend && SPRING_PROFILES_ACTIVE=dev ./gradlew bootRun` | http://localhost:8088/api/v1/public/health → `UP` |
+| Web admin | `cd admin-web; npm install; npm run dev` | `cd admin-web && npm install && npm run dev` | http://localhost:3000/login |
+| App (máy ảo Android) | `cd mobile; flutter run --flavor dev --dart-define-from-file=env/dev.json` | `cd mobile && flutter run --flavor dev --dart-define-from-file=env/dev.json` | Gọi `10.0.2.2:8088` |
+| App (iOS Simulator) | không chạy được | `cd mobile && flutter run --flavor dev --dart-define-from-file=env/dev.ios.json` | Gọi `localhost:8088` |
+
 - Kiểm tra trước khi push:
   - **[Tạm áp dụng] Bỏ qua bước viết và chạy script test tự động** khi làm task để tiết kiệm token (chỉ giữ kiểm tra compile/lint cơ bản khi cần; test tự động sẽ bổ sung lại khi chốt giai đoạn).
 
-| Phần | Lệnh |
-|---|---|
-| backend | `.\gradlew.bat spotlessApply compileJava` *(tạm bỏ `check`)* |
-| mobile | `dart run build_runner build -d ; dart format lib ; flutter analyze` *(tạm bỏ `flutter test`)* |
-| admin-web | `npm run lint ; npm run typecheck ; npm run build` *(tạm bỏ `npm test`)* |
+| Phần | Windows (PowerShell) | macOS (Terminal) |
+|---|---|---|
+| backend | `.\gradlew.bat spotlessApply compileJava` | `./gradlew spotlessApply compileJava` |
+| mobile | `dart run build_runner build -d ; dart format lib ; flutter analyze` | `dart run build_runner build -d && dart format lib && flutter analyze` |
+| admin-web | `npm run lint ; npm run typecheck ; npm run build` | `npm run lint && npm run typecheck && npm run build` |
+
+Tạm bỏ `check`, `flutter test`, `npm test`.
+
+**macOS:** `spotlessApply` lỗi `NoSuchFieldError … endPositions` khi chạy Gradle bằng JDK mới hơn 25. Đặt JDK 25 (Gradle đã tự tải) trước khi chạy:
+```bash
+export JAVA_HOME=$(find ~/.gradle/jdks -type d -name Home -path '*-25-*' | head -1)
+```
 
 ### 3. Push và tạo Pull Request vào `develop`
-```powershell
+```bash
 git add .
 git status            # kiểm tra không có file bí mật (.env.*, env/prod.json, key.properties, *.jks)
 git commit -m "feat: KAN-xx mô tả ngắn"
