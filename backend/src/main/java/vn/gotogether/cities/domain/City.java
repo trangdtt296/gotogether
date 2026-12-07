@@ -7,8 +7,6 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
-import org.hibernate.annotations.JdbcTypeCode;
-import org.hibernate.type.SqlTypes;
 import vn.gotogether.shared.persistence.BaseEntity;
 
 /** Thành phố (bảng {@code city}, ADM-18). */
@@ -35,10 +33,9 @@ public class City extends BaseEntity {
   private CityStatus status;
 
   /**
-   * Vùng địa lý dạng GeoJSON {@code MultiPolygon} (kinh độ, vĩ độ – WGS84), dùng cho APP-08 BR-03
-   * và APP-17 BR-02. Null khi chưa vẽ vùng.
+   * Mã tỉnh / thành (34 đơn vị sau sáp nhập). Vùng địa lý dùng cho APP-08 BR-03, APP-17 BR-02 là
+   * ranh giới của tỉnh này (ProvinceCatalog). Cột {@code boundary_geojson} cũ không còn dùng.
    */
-  @JdbcTypeCode(SqlTypes.JSON)
-  @Column(name = "boundary_geojson", columnDefinition = "jsonb")
-  private String boundaryGeojson;
+  @Column(name = "province_code", length = 2)
+  private String provinceCode;
 }

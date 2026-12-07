@@ -90,6 +90,7 @@ Máy ảo Android gọi backend qua `http://10.0.2.2:8088`, iOS Simulator qua `h
 ```powershell
 node scripts/gen-messages.mjs     # mã MSG → Java, Dart, TypeScript
 node scripts/gen-permissions.mjs  # vai trò / quyền admin (ADM-23) → Java, TypeScript
+node scripts/gen-provinces.mjs    # ranh giới tỉnh (ADM-18), chỉ chạy khi đổi dữ liệu
 node scripts/gen-api.mjs          # OpenAPI → kiểu TypeScript cho web admin (--fetch: tải lại từ backend dev)
 ```
 Mobile không sinh client từ OpenAPI: khai báo retrofit + freezed theo `contracts/openapi` ([`docs/conventions/mobile.md`](docs/conventions/mobile.md)).
@@ -124,6 +125,6 @@ gotogether/
 ├── admin-web/      Next.js – App Router, features/, components/ui
 ├── contracts/      openapi/ · messages/msg-catalog.json · permissions/admin-roles.json
 ├── docs/           srs/ · adr/ · architecture/ · conventions/
-├── scripts/        gen-messages.mjs · gen-permissions.mjs · gen-api.mjs
+├── scripts/        gen-messages.mjs · gen-permissions.mjs · gen-api.mjs · gen-provinces.mjs
 └── .github/        workflows CI · PR template
 ```

@@ -16,10 +16,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import vn.gotogether.cities.dto.request.CreateCityRequest;
-import vn.gotogether.cities.dto.request.SaveCityBoundaryRequest;
 import vn.gotogether.cities.dto.request.UpdateCityRequest;
 import vn.gotogether.cities.dto.response.AdminCityDetailResponse;
 import vn.gotogether.cities.dto.response.AdminCityResponse;
+import vn.gotogether.cities.dto.response.ProvinceResponse;
 import vn.gotogether.cities.service.CityAdminService;
 import vn.gotogether.cities.service.CityAdminService.Actor;
 import vn.gotogether.shared.security.CurrentPrincipal;
@@ -27,7 +27,7 @@ import vn.gotogether.shared.security.RequiresPermission;
 import vn.gotogether.shared.web.ApiPaths;
 
 /**
- * ADM-18 Danh mục: thành phố và vùng địa lý. Vai trò Quản trị sửa được (ADM-18), Nội dung chỉ xem
+ * ADM-18 Danh mục: thành phố và tỉnh / thành. Vai trò Quản trị sửa được (ADM-18), Nội dung chỉ xem
  * (ADM-18:VIEW).
  */
 @Tag(name = "Admin – Danh mục thành phố")
@@ -48,6 +48,13 @@ public class CityAdminController {
   }
 
   @RequiresPermission({"ADM-18", "ADM-18:VIEW"})
+  @Operation(summary = "34 tỉnh / thành để gán cho thành phố (ADM-18)")
+  @GetMapping(ApiPaths.ADMIN + "/provinces")
+  public List<ProvinceResponse> provinces() {
+    return service.listProvinces();
+  }
+
+  @RequiresPermission({"ADM-18", "ADM-18:VIEW"})
   @Operation(summary = "Chi tiết thành phố kèm vùng địa lý (ADM-18)")
   @GetMapping(BASE + "/{id}")
   public AdminCityDetailResponse detail(@PathVariable long id) {
@@ -62,22 +69,13 @@ public class CityAdminController {
     return service.create(body, actor(request));
   }
 
-  @Operation(summary = "Sửa tên, tên ngắn, thứ tự, trạng thái (ADM-18 V-02, BR-02)")
+  @Operation(summary = "Sửa tên, tên ngắn, thứ tự, trạng thái, tỉnh (ADM-18 V-01, V-02, BR-03)")
   @PutMapping(BASE + "/{id}")
   public AdminCityDetailResponse update(
       @PathVariable long id,
       @Valid @RequestBody UpdateCityRequest body,
       HttpServletRequest request) {
     return service.update(id, body, actor(request));
-  }
-
-  @Operation(summary = "Lưu vùng địa lý (ADM-18 AC-01, V-01, BR-01, BR-03)")
-  @PutMapping(BASE + "/{id}/boundary")
-  public AdminCityDetailResponse saveBoundary(
-      @PathVariable long id,
-      @Valid @RequestBody SaveCityBoundaryRequest body,
-      HttpServletRequest request) {
-    return service.saveBoundary(id, body, actor(request));
   }
 
   @Operation(summary = "Xóa thành phố chưa có nhóm, nhiệm vụ, người chơi (ADM-18 BR-02)")

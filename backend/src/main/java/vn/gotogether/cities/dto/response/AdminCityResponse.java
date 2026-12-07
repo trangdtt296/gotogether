@@ -14,7 +14,8 @@ public record AdminCityResponse(
     String shortName,
     int sortOrder,
     CityStatus status,
+    String provinceCode,
+    String provinceName,
     long missionCount,
     long groupCount,
-    boolean hasBoundary,
     boolean deletable) {}

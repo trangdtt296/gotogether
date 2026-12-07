@@ -16,4 +16,5 @@ public record CreateCityRequest(
     @NotNull @Size(max = 100) String code,
     @NotNull @Size(max = 100) String name,
     @NotBlank @Size(max = 20) String shortName,
-    @NotNull @Min(1) @Max(999) Integer sortOrder) {}
+    @NotNull @Min(1) @Max(999) Integer sortOrder,
+    @NotBlank @Size(max = 2) String provinceCode) {}

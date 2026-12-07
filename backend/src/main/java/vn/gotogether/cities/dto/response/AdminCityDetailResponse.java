@@ -7,8 +7,7 @@ import vn.gotogether.cities.domain.CityStatus;
 /**
  * Chi tiết thành phố ADM-18, kèm vùng địa lý.
  *
- * @param boundary tọa độ GeoJSON MultiPolygon; null khi chưa có vùng
- * @param pointCount số đỉnh của vùng
+ * @param boundary ranh giới tỉnh, GeoJSON MultiPolygon; null khi chưa gán tỉnh
  */
 public record AdminCityDetailResponse(
     long id,
@@ -17,6 +16,7 @@ public record AdminCityDetailResponse(
     String shortName,
     int sortOrder,
     CityStatus status,
+    String provinceCode,
+    String provinceName,
     List<List<List<List<Double>>>> boundary,
-    int pointCount,
     Instant updatedAt) {}
