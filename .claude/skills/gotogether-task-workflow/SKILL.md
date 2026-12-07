@@ -1,6 +1,6 @@
 ---
 name: "gotogether-task-workflow"
-description: "Dùng khi bắt đầu, làm hoặc kết thúc một ticket Jira KAN-xx của GoTogether: tạo nhánh, code, chạy thử, push, tạo PR vào develop, merge rồi chuyển ticket sang Done."
+description: "Dùng khi bắt đầu, làm hoặc kết thúc một ticket Jira KAN-xx của GoTogether: tạo nhánh, code, chạy thử, push, tạo PR vào develop rồi chờ người dùng review và merge (không tự merge)."
 ---
 
 # Quy trình làm một task GoTogether
@@ -49,10 +49,10 @@ git push -u origin feature/KAN-xx-mo-ta-ngan
 - Tạo PR trên GitHub: base `develop` ← nhánh feature. Tiêu đề PR có mã KAN-xx, điền theo `.github/PULL_REQUEST_TEMPLATE.md`.
 - Chờ CI (ci-backend / ci-mobile / ci-web) xanh.
 
-### 4. Merge xong thì chuyển ticket sang Done
-- Merge PR vào `develop`, xoá nhánh feature.
-- Trên Jira: chuyển KAN-xx sang **Done**, comment ngắn: link PR + kết quả chạy thử.
-- Về máy: `git checkout develop; git pull`.
+### 4. Dừng ở PR, chờ người dùng review và merge
+- **Không tự merge PR, không tự xoá nhánh feature.** Gửi link PR + kết quả CI + kết quả chạy thử cho người dùng.
+- Trên Jira: giữ KAN-xx ở **In Progress**, comment ngắn: link PR + kết quả chạy thử.
+- Chỉ khi người dùng báo đã merge (và không còn phần chưa làm): chuyển KAN-xx sang **Done**, rồi `git checkout develop; git pull`.
 
 ## Lưu ý
 - Không commit thẳng vào `develop` hay `main` cho task chức năng.
