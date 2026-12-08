@@ -55,7 +55,7 @@ public class SeasonAdminController {
     return service.create(body, actor(request));
   }
 
-  @Operation(summary = "Sửa mùa Sắp tới")
+  @Operation(summary = "Sửa mùa Sắp tới, hoặc rút ngắn mùa Đang chạy (ADM-19 AC-04)")
   @PutMapping(BASE + "/{id}")
   public AdminSeasonResponse update(
       @PathVariable long id,

@@ -81,10 +81,15 @@ public class SeasonAdminService {
     return toResponse(season);
   }
 
-  /** Sửa mùa Sắp tới (docs/ba-notes.md 08/12/2026). */
+  /** AC-04: sửa mùa Sắp tới; mùa Đang chạy chỉ đổi tên hoặc kết thúc sớm hơn (QĐ-74). */
   public AdminSeasonResponse update(long id, SaveSeasonRequest body, Actor actor) {
     weeks.lockCalendar();
-    Season season = findUpcoming(id);
+    Season season = find(id);
+    SeasonStatus status = season.statusAt(Instant.now(clock), clock.getZone());
+    if (status == SeasonStatus.RUNNING) {
+      return updateRunning(season, body, actor);
+    }
+    requireUpcoming(season);
     String before = describe(season);
     boolean moved =
         !Objects.equals(season.getStartDate(), body.startDate()) || season.weeks() != body.weeks();
@@ -104,6 +109,32 @@ public class SeasonAdminService {
     String after = describe(season);
     if (!before.equals(after)) {
       log(actor, "SEASON_UPDATE", season, before, after);
+    }
+    return toResponse(season);
+  }
+
+  private AdminSeasonResponse updateRunning(Season season, SaveSeasonRequest body, Actor actor) {
+    int shortest = season.shortestWeeksAt(Instant.now(clock), clock.getZone());
+    boolean shortened = body.weeks() < season.weeks();
+    if (!season.getStartDate().equals(body.startDate())
+        || body.weeks() > season.weeks()
+        || (shortened && body.weeks() < shortest)) {
+      throw new ApiException(
+          ErrorCode.CONFLICT,
+          "Mùa đang chạy chỉ rút ngắn được, còn ít nhất " + shortest + " tuần.");
+    }
+    String before = describe(season);
+    String removed = "";
+    if (shortened) {
+      int schedules = weeks.deleteWeeksAfter(season.getId(), body.weeks());
+      removed = schedules > 0 ? ", bỏ " + schedules + " lịch nhiệm vụ" : "";
+      season.setEndDate(Season.endDateOf(season.getStartDate(), body.weeks()));
+    }
+    season.setName(normalize(body.name()));
+    seasons.saveAndFlush(season);
+    String after = describe(season);
+    if (!before.equals(after)) {
+      log(actor, "SEASON_UPDATE", season, before, after + removed);
     }
     return toResponse(season);
   }
@@ -190,10 +221,14 @@ public class SeasonAdminService {
 
   private Season findUpcoming(long id) {
     Season season = find(id);
-    if (season.statusAt(Instant.now(clock), clock.getZone()) != SeasonStatus.UPCOMING) {
-      throw new ApiException(ErrorCode.CONFLICT, "Chỉ sửa / xóa được mùa Sắp tới.");
-    }
+    requireUpcoming(season);
     return season;
+  }
+
+  private void requireUpcoming(Season season) {
+    if (season.statusAt(Instant.now(clock), clock.getZone()) != SeasonStatus.UPCOMING) {
+      throw new ApiException(ErrorCode.CONFLICT, "Mùa đã kết thúc không sửa, không xóa được.");
+    }
   }
 
   private void requireNoSchedule(long id) {
@@ -220,6 +255,7 @@ public class SeasonAdminService {
         s.getStartDate(),
         s.getEndDate(),
         s.weeks(),
+        s.shortestWeeksAt(Instant.now(clock), clock.getZone()),
         status,
         s.getFinalizedAt(),
         s.getPosterOpenedAt(),

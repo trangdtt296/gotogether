@@ -12,6 +12,10 @@ public record AdminSeasonResponse(
     @Schema(requiredMode = Schema.RequiredMode.REQUIRED) LocalDate startDate,
     @Schema(requiredMode = Schema.RequiredMode.REQUIRED) LocalDate endDate,
     @Schema(requiredMode = Schema.RequiredMode.REQUIRED) int weeks,
+    @Schema(
+            requiredMode = Schema.RequiredMode.REQUIRED,
+            description = "Mùa đang chạy rút ngắn được tới số tuần này")
+        int shortestWeeks,
     @Schema(requiredMode = Schema.RequiredMode.REQUIRED) SeasonStatus status,
     Instant finalizedAt,
     Instant posterOpenedAt,

@@ -1126,7 +1126,7 @@ paths:
       security:
         - bearerAuth: []
       operationId: updateSeason
-      summary: Sửa mùa Sắp tới (ba-notes 08/12/2026).
+      summary: Sửa mùa Sắp tới, hoặc rút ngắn mùa Đang chạy (ADM-19 AC-04, QĐ-74).
       parameters:
         - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
       requestBody:
@@ -1143,7 +1143,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/AdminSeasonResponse"
         "409":
-          description: Không phải mùa Sắp tới, hoặc đổi ngày khi đã xếp lịch
+          description: Mùa đã kết thúc; mùa đang chạy đổi ngày bắt đầu hoặc rút quá mức; đổi ngày khi đã xếp lịch
           content:
             application/problem+json:
               schema:
@@ -1261,13 +1261,14 @@ components:
   schemas:
     AdminSeasonResponse:
       type: object
-      required: [id, name, startDate, endDate, weeks, status, startDateEditable, deletable]
+      required: [id, name, startDate, endDate, weeks, shortestWeeks, status, startDateEditable, deletable]
       properties:
         id: { type: integer, format: int64 }
         name: { type: string }
         startDate: { type: string, format: date }
         endDate: { type: string, format: date }
         weeks: { type: integer }
+        shortestWeeks: { type: integer, description: "Mùa đang chạy rút ngắn được tới số tuần này" }
         status: { type: string, enum: [UPCOMING, RUNNING, PENDING_FINALIZE, FINALIZED] }
         finalizedAt: { type: string, format: date-time }
         posterOpenedAt: { type: string, format: date-time }

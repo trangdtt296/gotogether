@@ -97,7 +97,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | AC-01 | Tạo mùa | Hợp lệ | Lưu. |
 | AC-02 | Chốt bảng xếp hạng | Chờ chốt | Cố định hạng. |
 | AC-03 | Mở poster | Đã chốt | Gửi thông báo, mở APP-25. |
-| AC-04 | Sửa mùa | Sắp tới (đã xếp lịch nhiệm vụ thì chỉ sửa tên) | Lưu, kiểm tra V-01. |
+| AC-04 | Sửa mùa | Sắp tới (đã xếp lịch nhiệm vụ thì chỉ sửa tên); Đang chạy chỉ đổi tên hoặc kết thúc sớm | Lưu, kiểm tra V-01. Kết thúc sớm (xác nhận trước): giảm số tuần, sớm nhất là Chủ nhật tuần hiện tại và không dưới 4 tuần; xóa lịch nhiệm vụ của các tuần bị bỏ; không kéo dài lại được. Mùa sau giữ nguyên ngày, admin tự sửa. |
 | AC-05 | Xóa mùa | Sắp tới, là mùa cuối cùng, chưa xếp lịch; xác nhận | Xóa. |
 
 ## 8. Kiểm tra dữ liệu

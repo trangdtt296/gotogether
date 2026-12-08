@@ -60,6 +60,12 @@ public class Season extends BaseEntity {
     return endDate.plusDays(1).atStartOfDay(zone).toInstant();
   }
 
+  /** Số tuần ngắn nhất còn rút được: không bỏ tuần đã / đang chơi, không dưới 4 tuần. */
+  public int shortestWeeksAt(Instant now, ZoneId zone) {
+    long days = now.atZone(zone).toLocalDate().toEpochDay() - startDate.toEpochDay();
+    return Math.max(MIN_WEEKS, (int) Math.floorDiv(days, 7) + 1);
+  }
+
   public SeasonStatus statusAt(Instant now, ZoneId zone) {
     if (finalizedAt != null) {
       return SeasonStatus.FINALIZED;

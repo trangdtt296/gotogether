@@ -31,6 +31,20 @@ public class SeasonWeekRepository {
     jdbc.update("DELETE FROM season_week WHERE season_id = ?", seasonId);
   }
 
+  /** Bỏ các tuần cuối chưa tới, kèm lịch nhiệm vụ đã xếp cho các tuần đó. */
+  public int deleteWeeksAfter(long seasonId, int weekNo) {
+    int schedules =
+        jdbc.update(
+            """
+            DELETE FROM mission_schedule WHERE season_week_id IN
+                (SELECT id FROM season_week WHERE season_id = ? AND week_no > ?)
+            """,
+            seasonId,
+            weekNo);
+    jdbc.update("DELETE FROM season_week WHERE season_id = ? AND week_no > ?", seasonId, weekNo);
+    return schedules;
+  }
+
   /** Mùa đã xếp lịch nhiệm vụ (ADM-05) thì không đổi ngày, không xóa. */
   public boolean hasSchedule(long seasonId) {
     return Boolean.TRUE.equals(

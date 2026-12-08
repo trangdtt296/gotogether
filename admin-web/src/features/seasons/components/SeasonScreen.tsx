@@ -83,7 +83,7 @@ export function SeasonScreen() {
 
   const rowActions = (s: Season): RowAction[] => {
     const actions: RowAction[] = [];
-    if (s.status === "UPCOMING") {
+    if (s.status === "UPCOMING" || s.status === "RUNNING") {
       actions.push({
         key: "edit",
         label: "Sửa",
