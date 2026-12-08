@@ -1,51 +1,5 @@
 /* ADM-26 Điều khoản và chính sách */
 
-.tabs {
-  display: flex;
-  gap: var(--space-1);
-  border-bottom: var(--size-hairline) solid var(--border-hairline);
-  margin-bottom: var(--space-5);
-}
-
-.tab {
-  position: relative;
-  padding: var(--space-3) var(--space-4);
-  background: none;
-  border: 0;
-  font: var(--type-admin-body);
-  font-weight: 600;
-  color: var(--text-secondary);
-  cursor: pointer;
-  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
-  transition: color var(--duration-micro) var(--easing-standard);
-}
-
-.tab:hover {
-  color: var(--text-primary);
-  background: color-mix(in srgb, var(--action) 6%, transparent);
-}
-
-.tab:focus-visible {
-  outline: var(--size-focus-ring) solid var(--border-focus);
-  outline-offset: -2px;
-}
-
-.tab[data-state="active"] {
-  color: var(--text-primary);
-  font-weight: 700;
-}
-
-.tab[data-state="active"]::after {
-  content: "";
-  position: absolute;
-  left: var(--space-3);
-  right: var(--space-3);
-  bottom: -1px;
-  height: 3px;
-  border-radius: var(--radius-xs) var(--radius-xs) 0 0;
-  background: var(--action-strong);
-}
-
 /* Ô tóm tắt trong bảng: 1 dòng, cắt bằng dấu …, di chuột xem đủ */
 .summaryCell {
   display: block;

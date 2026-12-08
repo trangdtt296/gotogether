@@ -3,7 +3,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Tabs } from "radix-ui";
 import { useState } from "react";
 import {
   DataTable,
@@ -16,7 +15,16 @@ import {
   type RowAction,
 } from "@/components/data";
 import { PageHeader } from "@/components/layout";
-import { Badge, Button, ConfirmDialog, Icon, toast } from "@/components/ui";
+import {
+  Badge,
+  Button,
+  ConfirmDialog,
+  Icon,
+  TabPanel,
+  Tabs,
+  toast,
+  type IconName,
+} from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
 import { formatNumber } from "@/lib/format";
 import { ApiError } from "@/lib/http";
@@ -37,6 +45,11 @@ import {
 } from "@/features/legal/types";
 import { VersionDetail } from "./VersionDetail";
 import styles from "./legal.module.css";
+
+const TAB_ICONS: Record<LegalDocumentType, IconName> = {
+  TERMS_PRIVACY: "quote",
+  SENSITIVE_DATA: "lock",
+};
 
 /** Một dòng của bảng: bản nháp (chưa có số phiên bản) hoặc phiên bản đã đăng. */
 type LegalRow =
@@ -315,7 +328,13 @@ export function LegalDocumentsScreen({ initialType }: { initialType: LegalDocume
         title="Điều khoản và chính sách"
         description="Mỗi văn bản luôn có đúng 1 phiên bản đang hiệu lực. Phiên bản đã đăng không sửa được: soạn bản nháp rồi đăng thành phiên bản mới."
       />
-      <Tabs.Root
+      <Tabs
+        label="Chọn văn bản"
+        items={LEGAL_DOCUMENTS.map((d) => ({
+          id: d.type,
+          label: d.label,
+          icon: TAB_ICONS[d.type],
+        }))}
         value={type}
         onValueChange={(next) => {
           const t = next as LegalDocumentType;
@@ -325,14 +344,7 @@ export function LegalDocumentsScreen({ initialType }: { initialType: LegalDocume
           router.replace(legalPaths.list(legalDocumentByType(t).slug), { scroll: false });
         }}
       >
-        <Tabs.List className={styles.tabs} aria-label="Chọn văn bản">
-          {LEGAL_DOCUMENTS.map((d) => (
-            <Tabs.Trigger key={d.type} value={d.type} className={styles.tab}>
-              {d.label}
-            </Tabs.Trigger>
-          ))}
-        </Tabs.List>
-        <Tabs.Content value={type} className={styles.tabContent}>
+        <TabPanel value={type} className={styles.tabContent}>
           <StatusSummary overview={overview} loading={query.isPending} />
           <TableToolbar
             {...view.toolbar}
@@ -355,8 +367,8 @@ export function LegalDocumentsScreen({ initialType }: { initialType: LegalDocume
             rowActions={rowActions}
           />
           <Pagination {...view.pagination} />
-        </Tabs.Content>
-      </Tabs.Root>
+        </TabPanel>
+      </Tabs>
 
       {viewing && (
         <VersionDetail
