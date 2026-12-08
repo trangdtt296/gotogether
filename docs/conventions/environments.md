@@ -15,8 +15,8 @@
 | Mobile | flavor `dev` – "GoTogether Dev", `vn.gotogether.app.dev` | flavor `prod` – "GoTogether", `vn.gotogether.app` |
 | Web | `.env.development`, nhãn DEV trên thanh trên | `.env.production` |
 | Web gọi API | Trình duyệt gọi BFF `/api` của web admin; server Next chuyển tiếp tới `API_BASE_URL` (`http://localhost:8088/api/v1`) | `API_BASE_URL` (có thể là địa chỉ nội bộ) |
-| API URL | `http://localhost:8088/api/v1` (máy ảo Android `http://10.0.2.2:8088/api/v1`) | `https://api.gotogether.vn/api/v1` (khi có server) |
-| Web công khai (`WEB_BASE_URL` của app: trang `/terms`, `/sensitive-data-policy` của ADM-26) | `http://localhost:3000` (máy ảo Android `http://10.0.2.2:3000`) | `https://gotogether.vn` (tạm, chốt khi có tên miền) |
+| API URL | `http://localhost:8088/api/v1` (máy ảo Android: app tự đổi `localhost` thành `10.0.2.2`) | `https://api.gotogether.vn/api/v1` (khi có server) |
+| Web công khai (`WEB_BASE_URL` của app: trang `/terms`, `/sensitive-data-policy` của ADM-26) | `http://localhost:3000` (máy ảo Android: tự đổi như trên) | `https://gotogether.vn` (tạm, chốt khi có tên miền) |
 | Bí mật | Giá trị giả trong file mẫu | Không commit; biến môi trường / GitHub Secrets |
 
 ## File môi trường

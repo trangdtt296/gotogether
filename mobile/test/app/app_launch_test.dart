@@ -140,6 +140,7 @@ void main() {
             apiBaseUrl: 'http://test',
             webBaseUrl: 'http://web.test',
             googleServerClientId: '',
+            googleIosClientId: '',
             appleSignInEnabled: false,
           ),
         ),

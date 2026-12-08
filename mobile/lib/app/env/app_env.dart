@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show appFlavor;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -15,6 +16,7 @@ class AppEnv {
     required this.apiBaseUrl,
     required this.webBaseUrl,
     required this.googleServerClientId,
+    required this.googleIosClientId,
     required this.appleSignInEnabled,
     this.firebase,
   });
@@ -43,16 +45,24 @@ class AppEnv {
       throw StateError('Thiếu WEB_BASE_URL trong env/$envName.json (trang Điều khoản, ADM-26).');
     }
     const googleServerClientId = String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID');
+    const googleIosClientId = String.fromEnvironment('GOOGLE_IOS_CLIENT_ID');
     const appleSignInEnabled = bool.fromEnvironment('APPLE_SIGN_IN_ENABLED');
     return AppEnv(
       flavor: flavor,
-      apiBaseUrl: apiBaseUrl,
-      webBaseUrl: webBaseUrl,
+      apiBaseUrl: flavor == AppFlavor.dev ? devHostUrl(apiBaseUrl) : apiBaseUrl,
+      webBaseUrl: flavor == AppFlavor.dev ? devHostUrl(webBaseUrl) : webBaseUrl,
       googleServerClientId: googleServerClientId,
+      googleIosClientId: googleIosClientId,
       appleSignInEnabled: appleSignInEnabled,
       firebase: FirebaseEnv.fromDefines(),
     );
   }
+
+  /// Một file env dev dùng cho cả hai: ghi `localhost`, máy ảo Android gọi máy tính qua `10.0.2.2`.
+  @visibleForTesting
+  static String devHostUrl(String url) => defaultTargetPlatform == TargetPlatform.android
+      ? url.replaceFirst('//localhost', '//10.0.2.2')
+      : url;
 
   final AppFlavor flavor;
   final String apiBaseUrl;
@@ -63,6 +73,10 @@ class AppEnv {
   /// Web client ID (OAuth) của GoTogether, để Google cấp ID token cho backend xác minh (APP-03
   /// A1). Trống = chưa cấu hình đăng nhập Google thật.
   final String googleServerClientId;
+
+  /// iOS client ID (OAuth), chỉ iOS dùng. Đi kèm `GOOGLE_IOS_URL_SCHEME` (ID viết ngược) trong
+  /// `ios/Flutter/<flavor>*.xcconfig`.
+  final String googleIosClientId;
 
   /// Đã bật Sign in with Apple cho Bundle ID của flavor này (APP-03 A9, QĐ-46, chỉ iOS). Cần tài
   /// khoản Apple Developer trả phí và capability "Sign in with Apple" trong Xcode.
