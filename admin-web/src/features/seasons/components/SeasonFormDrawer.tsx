@@ -85,6 +85,7 @@ export function SeasonFormDrawer({
         onSubmit={form.handleSubmit((v) => save.mutate(v))}
       >
         <FormRootError errors={errors} />
+        <p className={styles.summary}>Áp dụng cho tất cả thành phố.</p>
         <Input
           label="Tên mùa"
           required
