@@ -41,7 +41,7 @@ public class Season extends BaseEntity {
   @Column(name = "finalize_reminded_at")
   private Instant finalizeRemindedAt;
 
-  /** BR-01: Chủ nhật của tuần cuối. */
+  /** BR-01, QĐ-75: ngày cuối của tuần cuối, mỗi tuần 7 ngày tính từ ngày bắt đầu. */
   public static LocalDate endDateOf(LocalDate startDate, int weeks) {
     return startDate.plusWeeks(weeks).minusDays(1);
   }
@@ -50,12 +50,12 @@ public class Season extends BaseEntity {
     return (int) ((endDate.toEpochDay() - startDate.toEpochDay() + 1) / 7);
   }
 
-  /** BR-01: 00:00:00 Thứ Hai. */
+  /** BR-01: 00:00:00 ngày bắt đầu. */
   public Instant startsAt(ZoneId zone) {
     return startDate.atStartOfDay(zone).toInstant();
   }
 
-  /** Thời điểm ngay sau 23:59:59 Chủ nhật tuần cuối. */
+  /** Thời điểm ngay sau 23:59:59 ngày kết thúc. */
   public Instant endsAt(ZoneId zone) {
     return endDate.plusDays(1).atStartOfDay(zone).toInstant();
   }

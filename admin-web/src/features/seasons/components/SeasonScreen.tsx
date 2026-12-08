@@ -216,8 +216,8 @@ export function SeasonScreen() {
       <div className={styles.content}>
         {pending.map((s) => (
           <Banner key={s.id} tone="warning">
-            {s.name} đã kết thúc lúc 23:59:59 Chủ nhật {formatDate(s.endDate)}. Chốt bảng xếp hạng
-            trong tối đa 1 ngày.
+            {s.name} đã kết thúc lúc 23:59:59 ngày {formatDate(s.endDate)}. Chốt bảng xếp hạng trong
+            tối đa 1 ngày.
           </Banner>
         ))}
         <FilterPanel
@@ -233,7 +233,7 @@ export function SeasonScreen() {
           error={loadError ? { message: loadError, onRetry: () => list.refetch() } : undefined}
           empty={{
             title: "Chưa có mùa nào",
-            description: "Tạo mùa đầu tiên, bắt đầu vào một ngày Thứ Hai.",
+            description: "Tạo mùa đầu tiên.",
             action: createButton,
           }}
           rowActions={rowActions}

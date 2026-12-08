@@ -7,7 +7,7 @@
 - **Phân hệ:** Nhiệm vụ
 - **Màn hình làm gì:** Xếp nhiệm vụ cho từng tuần và từng thành phố.
 - **Thành phần chính:** Lưới tuần × thành phố, mỗi ô tuần có 3 chỗ dễ/vừa/khó và 1 chỗ nhiệm vụ bí mật, kéo thả từ kho, cảnh báo chỗ còn trống.
-- **Ghi chú từ danh sách màn hình:** 3 nhiệm vụ/tuần/thành phố. Tối đa 1 nhiệm vụ tài trợ/tuần/thành phố. Tự phát hành lúc 00:00:00 Thứ Hai; hạn chót 23:59:59 Chủ nhật (QĐ-50).
+- **Ghi chú từ danh sách màn hình:** 3 nhiệm vụ/tuần/thành phố. Tối đa 1 nhiệm vụ tài trợ/tuần/thành phố. Tự phát hành lúc 00:00:00 ngày đầu tuần; hạn chót 23:59:59 ngày cuối tuần (QĐ-75).
 - **Phiên bản SRS:** 1.2 · Hoàn thiện theo SRS v1.2 · cập nhật 30/11/2026
 
 ## 0. Checklist cho lập trình
@@ -93,9 +93,9 @@ ADM-05 xếp nhiệm vụ cho từng tuần và từng thành phố: lưới cá
 | --- | --- |
 | BR-01 | Mỗi tuần mỗi thành phố đúng 3 nhiệm vụ thường: Dễ (+1), Vừa (+2), Khó (+3). |
 | BR-02 | Tối đa 1 nhiệm vụ tài trợ / tuần / thành phố; đợt voucher (ADM-09) phải còn hiệu lực suốt tuần. |
-| BR-03 | Từ 00:00:00 Thứ Hai, ô tuần đó và các tuần trước bị khóa, chỉ xem. |
+| BR-03 | Từ 00:00:00 ngày đầu tuần, ô tuần đó và các tuần trước bị khóa, chỉ xem. |
 | BR-04 | Một nhiệm vụ không xếp 2 lần trong cùng mùa, cùng thành phố (QĐ-52). |
-| BR-05 | Phát hành tự động theo giờ máy chủ: mở 00:00:00 Thứ Hai, đóng 23:59:59 Chủ nhật (QĐ-50); thông báo 07:00 Thứ Hai do ADM-21 gửi. |
+| BR-05 | Phát hành tự động theo giờ máy chủ: mở 00:00:00 ngày đầu tuần, đóng 23:59:59 ngày cuối tuần (QĐ-75); thông báo 07:00 ngày đầu tuần do ADM-21 gửi. |
 | BR-06 | Mọi thay đổi lịch ghi nhật ký quản trị (người sửa, thời gian, ô, cũ → mới). |
 | BR-07 | Phạm vi MVP (QĐ-65): chỗ “Bí mật” khóa, không xếp được; đặc tả giữ để phát triển sau (tối đa 1 nhiệm vụ bí mật / tuần / thành phố, BR-01 của APP-10). |
 

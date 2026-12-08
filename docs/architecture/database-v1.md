@@ -81,7 +81,7 @@ erDiagram
 | Mỗi người tối đa 1 nhóm mỗi thành phố (QĐ-01) | `uq_group_member_active_city (user_id, city_id) WHERE left_at IS NULL` |
 | Mỗi nhóm đúng 1 trưởng nhóm (APP-16 BR-02) | `uq_group_member_active_leader` |
 | 1 yêu cầu chờ duyệt / người / thành phố (APP-14 BR-08) | `uq_group_join_request_pending` |
-| Mùa bắt đầu Thứ Hai, dài 4–26 tuần trọn (ADM-19) | `CHECK` trên `season` |
+| Mùa dài 4–26 tuần trọn, bắt đầu ngày bất kỳ (ADM-19) | `CHECK` trên `season` |
 | 3 chỗ Dễ / Vừa / Khó + 1 Bí mật mỗi tuần mỗi thành phố; không xếp 1 nhiệm vụ 2 lần trong mùa (ADM-05) | `uq_mission_schedule_slot`, `uq_mission_schedule_mission_season` |
 | Nhóm hoàn thành mỗi nhiệm vụ trong tuần 1 lần (APP-17 BR-08) | `uq_mission_completion_group_schedule WHERE status = 'VALID'` |
 | 1 tem / người / mã nhiệm vụ (QĐ-52) | `uq_stamp_user_mission WHERE status = 'ACTIVE'` |

@@ -7,8 +7,8 @@ import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { FormRootError } from "@/components/form";
 import { Banner, Button, ConfirmDialog, Drawer, Input, toast } from "@/components/ui";
-import { formatDate, isMonday, seasonEndDate } from "@/features/seasons/dates";
-import { invalidStartDateText, SEASON_MSG } from "@/features/seasons/messages";
+import { formatDate, seasonEndDate } from "@/features/seasons/dates";
+import { SEASON_MSG } from "@/features/seasons/messages";
 import { SEASON_NAME_MAX, type Season, type SeasonDefaults } from "@/features/seasons/types";
 import { api, unwrap } from "@/lib/api/client";
 import { applyApiErrorToForm } from "@/lib/form/api-error-to-form";
@@ -17,8 +17,8 @@ import styles from "./seasons.module.css";
 const schema = ({ minWeeks, maxWeeks }: SeasonDefaults) =>
   z.object({
     name: z.string().trim().min(1, "Nhập tên mùa.").max(SEASON_NAME_MAX),
-    // V-01: Thứ Hai (chồng lấn, khoảng cách do máy chủ kiểm tra)
-    startDate: z.string().refine((v) => v !== "" && isMonday(v), invalidStartDateText()),
+    // V-01: chồng lấn, khoảng cách giữa các mùa do máy chủ kiểm tra
+    startDate: z.string().min(1, "Chọn ngày bắt đầu."),
     weeks: z
       .number({ error: `Nhập số tuần từ ${minWeeks} đến ${maxWeeks}.` })
       .int("Số tuần là số nguyên.")
@@ -119,7 +119,7 @@ export function SeasonFormDrawer({
           label="Ngày bắt đầu"
           type="date"
           required
-          hint="Thứ Hai, cách mùa liền kề đúng 1 tuần."
+          hint="Cách mùa liền kề 6–8 ngày. Mỗi tuần tính 7 ngày từ ngày này."
           readOnly={startLocked}
           lockedReason={
             running ? "Mùa đang chạy." : startLocked ? "Mùa đã xếp lịch nhiệm vụ." : undefined
@@ -144,15 +144,12 @@ export function SeasonFormDrawer({
           error={errors.weeks?.message}
           {...form.register("weeks", { valueAsNumber: true })}
         />
-        {startDate &&
-          isMonday(startDate) &&
-          weeks >= limits.minWeeks &&
-          weeks <= limits.maxWeeks && (
-            <p className={styles.summary} aria-live="polite">
-              Kết thúc Chủ nhật {formatDate(seasonEndDate(startDate, weeks))} ({weeks} tuần,{" "}
-              {weeks * 7} ngày).
-            </p>
-          )}
+        {startDate && weeks >= limits.minWeeks && weeks <= limits.maxWeeks && (
+          <p className={styles.summary} aria-live="polite">
+            Kết thúc ngày {formatDate(seasonEndDate(startDate, weeks))} ({weeks} tuần, {weeks * 7}{" "}
+            ngày).
+          </p>
+        )}
         {running && (
           <Banner tone="warning">
             Rút ngắn xong không kéo dài lại được. Mùa sau (nếu có) giữ nguyên ngày, hãy sửa lại để
@@ -166,7 +163,7 @@ export function SeasonFormDrawer({
           destructive
           onOpenChange={(open) => !open && !save.isPending && setPending(null)}
           title={`Kết thúc sớm ${editing.name}?`}
-          description={`Mùa sẽ kết thúc Chủ nhật ${formatDate(seasonEndDate(editing.startDate, pending.weeks))} thay vì ${formatDate(editing.endDate)}. Lịch nhiệm vụ của các tuần bị bỏ sẽ bị xóa. Không kéo dài lại được.`}
+          description={`Mùa sẽ kết thúc ngày ${formatDate(seasonEndDate(editing.startDate, pending.weeks))} thay vì ${formatDate(editing.endDate)}. Lịch nhiệm vụ của các tuần bị bỏ sẽ bị xóa. Không kéo dài lại được.`}
           confirmLabel="Kết thúc sớm"
           loading={save.isPending}
           onConfirm={() => save.mutate(pending)}

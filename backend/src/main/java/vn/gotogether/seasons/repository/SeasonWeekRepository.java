@@ -14,7 +14,7 @@ public class SeasonWeekRepository {
 
   private final JdbcTemplate jdbc;
 
-  /** QĐ-50: mỗi tuần từ 00:00:00 Thứ Hai tới 23:59:59 Chủ nhật. */
+  /** QĐ-75: mỗi tuần 7 ngày tính từ ngày bắt đầu mùa, từ 00:00:00 tới 23:59:59. */
   public void createWeeks(Season season, ZoneId zone) {
     for (int week = 1; week <= season.weeks(); week++) {
       var start = season.getStartDate().plusWeeks(week - 1L).atStartOfDay(zone);

@@ -1,7 +1,6 @@
 package vn.gotogether.seasons.service;
 
 import java.time.Clock;
-import java.time.DayOfWeek;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -182,9 +181,9 @@ public class SeasonAdminService {
     return toResponse(season);
   }
 
-  /** V-01, BR-01, BR-02: Thứ Hai, không chồng lấn, cách mùa liền kề 6–8 ngày (AT-02). */
+  /** V-01, BR-02: không chồng lấn, cách mùa liền kề 6–8 ngày (AT-02). */
   private void checkDates(LocalDate start, int weekCount, Long excludeId) {
-    boolean valid = start.getDayOfWeek() == DayOfWeek.MONDAY;
+    boolean valid = true;
     List<Season> others =
         seasons.findByDeletedFalseOrderByStartDateDesc().stream()
             .filter(s -> !s.getId().equals(excludeId))
