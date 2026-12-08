@@ -7,6 +7,9 @@
   height: 100vh;
   display: flex;
   flex-direction: column;
+  /* Đường kẻ trong menu cùng tông ấm với nền */
+  --border-hairline: var(--border-nav);
+  --border-default: var(--border-nav);
   background: var(--surface-nav);
   color: var(--text-primary);
   border-right: 1px solid var(--border-default);
