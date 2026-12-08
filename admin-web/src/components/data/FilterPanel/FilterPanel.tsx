@@ -84,49 +84,47 @@ export function FilterPanel({ search, fields, values, onApply }: FilterPanelProp
         onApply(draft);
       }}
     >
-      <div className={styles.row}>
-        <div className={[styles.field, styles.search].join(" ")}>
-          <label htmlFor={`${id}-search`} className={styles.label}>
-            {search.label}
-          </label>
-          <div className={styles.searchBox}>
-            <Icon name="search" size={16} />
-            <input
-              id={`${id}-search`}
-              type="search"
-              placeholder={search.placeholder}
-              value={draft[search.key] ?? ""}
-              onChange={(e) => set(search.key, e.target.value)}
-            />
-          </div>
+      <div className={[styles.field, styles.search].join(" ")}>
+        <label htmlFor={`${id}-search`} className={styles.label}>
+          {search.label}
+        </label>
+        <div className={styles.searchBox}>
+          <Icon name="search" size={16} />
+          <input
+            id={`${id}-search`}
+            type="search"
+            placeholder={search.placeholder}
+            value={draft[search.key] ?? ""}
+            onChange={(e) => set(search.key, e.target.value)}
+          />
         </div>
-        {primary.map(control)}
-        <div className={styles.buttons}>
-          {more.length > 0 && (
-            <button
-              type="button"
-              className={styles.toggle}
-              aria-expanded={open}
-              aria-label={open ? DATA_TEXT.fewerFilters : DATA_TEXT.moreFilters}
-              title={open ? DATA_TEXT.fewerFilters : DATA_TEXT.moreFilters}
-              onClick={() => setExpanded(!open)}
-            >
-              <Icon name="chevron-right" size={16} />
-            </button>
-          )}
-          <Button type="submit">{DATA_TEXT.search}</Button>
-          {Object.values(values).some(Boolean) && (
-            <Button
-              variant="ghost"
-              onClick={() => {
-                setState({ applied, draft: {} });
-                onApply({});
-              }}
-            >
-              {DATA_TEXT.clearFilters}
-            </Button>
-          )}
-        </div>
+      </div>
+      {primary.map(control)}
+      <div className={styles.buttons}>
+        {more.length > 0 && (
+          <button
+            type="button"
+            className={styles.toggle}
+            aria-expanded={open}
+            aria-label={open ? DATA_TEXT.fewerFilters : DATA_TEXT.moreFilters}
+            title={open ? DATA_TEXT.fewerFilters : DATA_TEXT.moreFilters}
+            onClick={() => setExpanded(!open)}
+          >
+            <Icon name="chevron-right" size={16} />
+          </button>
+        )}
+        <Button type="submit">{DATA_TEXT.search}</Button>
+        {Object.values(values).some(Boolean) && (
+          <Button
+            variant="ghost"
+            onClick={() => {
+              setState({ applied, draft: {} });
+              onApply({});
+            }}
+          >
+            {DATA_TEXT.clearFilters}
+          </Button>
+        )}
       </div>
       {open && more.length > 0 && <div className={styles.more}>{more.map(control)}</div>}
     </form>

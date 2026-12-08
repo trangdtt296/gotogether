@@ -1,18 +1,14 @@
+/* Một lưới chung cho mọi hàng: 4 cột bằng nhau + cột nút, ô tìm rộng đúng 2 cột */
 .panel {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: var(--space-4) var(--space-3);
   padding: var(--space-4);
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-md);
   background: var(--surface-card);
   box-shadow: var(--shadow-raised);
-}
-.row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--space-3);
 }
 .field {
   display: flex;
@@ -20,13 +16,8 @@
   gap: var(--space-1);
   min-width: 0;
 }
-.row > .field {
-  flex: 1 1 160px;
-  max-width: 260px;
-}
-.row > .search {
-  flex: 3 1 260px;
-  max-width: none;
+.search {
+  grid-column: span 2;
 }
 .label {
   font: var(--type-admin-label);
@@ -57,9 +48,9 @@
   font: var(--type-admin-body);
 }
 .buttons {
+  grid-column: 5;
   display: flex;
   gap: var(--space-2);
-  margin-left: auto;
 }
 .toggle {
   display: grid;
@@ -84,7 +75,21 @@
   transform: rotate(-90deg);
 }
 .more {
+  grid-column: 1 / 5;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: var(--space-3);
+  grid-template-columns: subgrid;
+  gap: var(--space-4) var(--space-3);
+}
+
+@media (max-width: 1100px) {
+  .panel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .buttons,
+  .more {
+    grid-column: 1 / -1;
+  }
+  .buttons {
+    justify-content: flex-end;
+  }
 }
