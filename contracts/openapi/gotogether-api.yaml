@@ -387,7 +387,7 @@ paths:
     get:
       tags: [App – Thành phố]
       operationId: listActiveCities
-      summary: Thành phố đang hoạt động, theo thứ tự hiển thị (APP-05 BR-04, ADM-18)
+      summary: Mọi thành phố, theo thứ tự hiển thị (APP-05 BR-04, ADM-18)
       security:
         - bearerAuth: []
       responses:
@@ -825,6 +825,24 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+  /admin/provinces:
+    get:
+      tags: [Admin – Danh mục thành phố]
+      security:
+        - bearerAuth: []
+      operationId: listProvinces
+      summary: 34 tỉnh / thành sau sáp nhập để gán cho thành phố (ADM-18). Quyền ADM-18 hoặc ADM-18:VIEW.
+      responses:
+        "200":
+          description: OK, theo mã tỉnh
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProvinceResponse"
+        "403":
+          description: Vai trò không có quyền ADM-18 / ADM-18:VIEW
   /admin/cities:
     get:
       tags: [Admin – Danh mục thành phố]
@@ -848,7 +866,7 @@ paths:
       security:
         - bearerAuth: []
       operationId: createCity
-      summary: Thêm thành phố, luôn ở trạng thái Tạm ẩn (ADM-18 A1, V-02). Quyền ADM-18.
+      summary: Thêm thành phố (ADM-18 A1, V-02). Quyền ADM-18.
       requestBody:
         required: true
         content:
@@ -863,7 +881,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/AdminCityDetailResponse"
         "422":
-          description: Tên sai / trùng (MSG-A18-04), mã sai / trùng (MSG-A18-05)
+          description: Tên sai / trùng (MSG-A18-04), mã sai / trùng (MSG-A18-05), tỉnh sai hoặc đã thuộc thành phố khác (MSG-A18-02)
           content:
             application/problem+json:
               schema:
@@ -895,7 +913,7 @@ paths:
       security:
         - bearerAuth: []
       operationId: updateCity
-      summary: Sửa tên, tên ngắn, thứ tự, trạng thái (ADM-18 V-02, BR-02). Quyền ADM-18.
+      summary: Sửa tên, tên ngắn, thứ tự, trạng thái, tỉnh (ADM-18 V-01, V-02, BR-03). Đổi tỉnh áp dụng cho lượt check-in sau thời điểm lưu. Quyền ADM-18.
       parameters:
         - $ref: "#/components/parameters/CityIdParam"
       requestBody:
@@ -912,7 +930,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/AdminCityDetailResponse"
         "422":
-          description: Tên sai / trùng (MSG-A18-04), bật Đang hoạt động khi chưa có vùng (MSG-A18-06)
+          description: Tên sai / trùng (MSG-A18-04), tỉnh sai hoặc đã thuộc thành phố khác (MSG-A18-02)
           content:
             application/problem+json:
               schema:
@@ -929,35 +947,7 @@ paths:
         "204":
           description: Đã xóa (MSG-A18-10)
         "409":
-          description: Đã có nhóm, nhiệm vụ hoặc người chơi, chỉ Tạm ẩn được (MSG-A18-08)
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/Problem"
-  /admin/cities/{id}/boundary:
-    put:
-      tags: [Admin – Danh mục thành phố]
-      security:
-        - bearerAuth: []
-      operationId: saveCityBoundary
-      summary: Lưu vùng địa lý (ADM-18 AC-01, V-01, BR-01, BR-03); áp dụng cho lượt check-in sau thời điểm lưu. Quyền ADM-18.
-      parameters:
-        - $ref: "#/components/parameters/CityIdParam"
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/SaveCityBoundaryRequest"
-      responses:
-        "200":
-          description: Đã lưu (MSG-A18-09)
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/AdminCityDetailResponse"
-        "422":
-          description: Đa giác tự cắt hoặc chồng vùng thành phố khác (MSG-A18-02, params "thành phố khác")
+          description: Đã có nhóm, nhiệm vụ hoặc người chơi (MSG-A18-08)
           content:
             application/problem+json:
               schema:
@@ -1006,10 +996,6 @@ components:
       description: "Sắp xếp dạng field,asc hoặc field,desc; lặp lại để sắp theo nhiều cột"
       schema: { type: string }
   schemas:
-    CityStatus:
-      type: string
-      enum: [ACTIVE, HIDDEN]
-      description: "ACTIVE = Đang hoạt động, HIDDEN = Tạm ẩn (ADM-18 BR-02)"
     MultiPolygonCoordinates:
       type: array
       description: "Tọa độ GeoJSON MultiPolygon: đa giác → vòng (vòng đầu là biên ngoài, sau là lỗ) → điểm [kinh độ, vĩ độ]"
@@ -1023,56 +1009,60 @@ components:
             items: { type: number, format: double }
     AdminCityResponse:
       type: object
-      required: [id, code, name, shortName, sortOrder, status, missionCount, groupCount, hasBoundary, deletable]
+      required: [id, code, name, shortName, sortOrder, missionCount, groupCount, deletable]
       properties:
         id: { type: integer, format: int64 }
         code: { type: string }
         name: { type: string }
         shortName: { type: string }
         sortOrder: { type: integer, format: int32 }
-        status: { $ref: "#/components/schemas/CityStatus" }
+        provinceCode: { type: [string, "null"] }
+        provinceName: { type: [string, "null"] }
         missionCount: { type: integer, format: int64, description: "Nhiệm vụ trong kho, chưa xóa" }
         groupCount: { type: integer, format: int64, description: "Nhóm đang hoạt động" }
-        hasBoundary: { type: boolean }
-        deletable: { type: boolean, description: "BR-02: false khi đã có nhóm, nhiệm vụ hoặc người chơi; chỉ Tạm ẩn được" }
+        deletable: { type: boolean, description: "BR-02: false khi đã có nhóm, nhiệm vụ hoặc người chơi" }
     AdminCityDetailResponse:
       type: object
-      required: [id, code, name, shortName, sortOrder, status, pointCount, updatedAt]
+      required: [id, code, name, shortName, sortOrder, updatedAt]
       properties:
         id: { type: integer, format: int64 }
         code: { type: string }
         name: { type: string }
         shortName: { type: string }
         sortOrder: { type: integer, format: int32 }
-        status: { $ref: "#/components/schemas/CityStatus" }
+        provinceCode: { type: [string, "null"] }
+        provinceName: { type: [string, "null"] }
         boundary:
-          description: Vùng địa lý; null khi chưa vẽ
+          description: Ranh giới tỉnh; null khi chưa gán tỉnh
           oneOf:
             - $ref: "#/components/schemas/MultiPolygonCoordinates"
             - type: "null"
-        pointCount: { type: integer, format: int32, description: "Số đỉnh của vùng" }
         updatedAt: { type: string, format: date-time }
     CreateCityRequest:
       type: object
-      required: [code, name, shortName, sortOrder]
+      required: [code, name, shortName, sortOrder, provinceCode]
       properties:
         code: { type: string, maxLength: 100, description: "2–10 chữ in hoa không dấu / số (MSG-A18-05); không đổi được sau khi tạo" }
         name: { type: string, maxLength: 100, description: "2–40 ký tự, không trùng (V-02, MSG-A18-04)" }
         shortName: { type: string, minLength: 1, maxLength: 20 }
         sortOrder: { type: integer, format: int32, minimum: 1, maximum: 999 }
+        provinceCode: { type: string, maxLength: 2, description: "Mã tỉnh / thành; mỗi tỉnh thuộc tối đa 1 thành phố (MSG-A18-02)" }
     UpdateCityRequest:
       type: object
-      required: [name, shortName, sortOrder, status]
+      required: [name, shortName, sortOrder, provinceCode]
       properties:
         name: { type: string, maxLength: 100, description: "2–40 ký tự, không trùng (V-02, MSG-A18-04)" }
         shortName: { type: string, minLength: 1, maxLength: 20 }
         sortOrder: { type: integer, format: int32, minimum: 1, maximum: 999 }
-        status: { $ref: "#/components/schemas/CityStatus" }
-    SaveCityBoundaryRequest:
+        provinceCode: { type: string, maxLength: 2, description: "Mã tỉnh / thành; mỗi tỉnh thuộc tối đa 1 thành phố (MSG-A18-02)" }
+    ProvinceResponse:
       type: object
-      required: [coordinates]
+      required: [code, name, shortName]
       properties:
-        coordinates: { $ref: "#/components/schemas/MultiPolygonCoordinates" }
+        code: { type: string }
+        name: { type: string, description: "Tên đầy đủ, vd Thành phố Hà Nội" }
+        shortName: { type: string }
+        cityId: { type: [integer, "null"], format: int64, description: "Thành phố đang giữ tỉnh này" }
     PageResponse:
       type: object
       description: Khuôn kết quả danh sách có phân trang (PageResponse ở backend)

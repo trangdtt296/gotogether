@@ -7,20 +7,15 @@ import java.util.Objects;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
-import org.locationtech.jts.geom.Geometry;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import tools.jackson.core.type.TypeReference;
-import tools.jackson.databind.json.JsonMapper;
 import vn.gotogether.cities.domain.City;
-import vn.gotogether.cities.domain.CityBoundary;
-import vn.gotogether.cities.domain.CityStatus;
 import vn.gotogether.cities.dto.request.CreateCityRequest;
-import vn.gotogether.cities.dto.request.SaveCityBoundaryRequest;
 import vn.gotogether.cities.dto.request.UpdateCityRequest;
 import vn.gotogether.cities.dto.response.AdminCityDetailResponse;
 import vn.gotogether.cities.dto.response.AdminCityResponse;
+import vn.gotogether.cities.dto.response.ProvinceResponse;
 import vn.gotogether.cities.repository.CityRepository;
 import vn.gotogether.cities.repository.CityRepository.CityCount;
 import vn.gotogether.shared.audit.AdminAuditLogger;
@@ -28,7 +23,7 @@ import vn.gotogether.shared.error.BusinessException;
 import vn.gotogether.shared.error.MsgCode;
 import vn.gotogether.shared.error.NotFoundException;
 
-/** ADM-18 Danh mục thành phố: xem, thêm, sửa, lưu vùng địa lý, xóa (khi chưa dùng). */
+/** ADM-18 Danh mục thành phố: xem, thêm, sửa, chọn tỉnh / thành, xóa (khi chưa dùng). */
 @Service
 @RequiredArgsConstructor
 @Transactional
@@ -48,22 +43,20 @@ public class CityAdminService {
   /** Mã thành phố: 2–10 chữ in hoa không dấu hoặc số (10 = độ dài cột). */
   private static final Pattern CODE = Pattern.compile("[A-Z0-9]{2,10}");
 
-  /** MSG-A18-02 khi đa giác tự cắt (không chồng thành phố cụ thể nào). */
+  /** MSG-A18-02 khi mã tỉnh không có trong danh mục. */
   private static final String OTHER_CITY_FALLBACK = "thành phố khác";
 
   private static final String PARAM_CITY = "thành phố";
   private static final String PARAM_OTHER_CITY = "thành phố khác";
 
-  private static final TypeReference<BoundaryJson> BOUNDARY_TYPE = new TypeReference<>() {};
-
   private final CityRepository cities;
   private final AdminAuditLogger audit;
-  private final JsonMapper json;
+  private final ProvinceCatalog provinces;
 
   /** Người thao tác, ghi vào nhật ký quản trị (ADM-25). */
   public record Actor(String accountId, String role, String ipAddress) {}
 
-  /** Bảng thành phố (luồng chính bước 1). Danh mục nhỏ (vài chục dòng) nên không phân trang. */
+  /** Bảng thành phố (luồng chính bước 1). Danh mục nhỏ (tối đa 34 dòng) nên không phân trang. */
   @Transactional(readOnly = true)
   public List<AdminCityResponse> list() {
     Map<Long, Long> missions = toMap(cities.countMissions());
@@ -77,12 +70,24 @@ public class CityAdminService {
                     c.getName(),
                     c.getShortName(),
                     c.getSortOrder(),
-                    c.getStatus(),
+                    c.getProvinceCode(),
+                    provinceName(c.getProvinceCode()),
                     missions.getOrDefault(c.getId(), 0L),
                     groups.getOrDefault(c.getId(), 0L),
-                    c.getBoundaryGeojson() != null,
                     // BR-02, AT-01: đã dùng thì không có nút Xóa
                     !cities.isInUse(c.getId())))
+        .toList();
+  }
+
+  /** Danh sách tỉnh / thành để chọn, kèm thành phố đang giữ tỉnh đó. */
+  @Transactional(readOnly = true)
+  public List<ProvinceResponse> listProvinces() {
+    Map<String, Long> taken =
+        cities.findByDeletedFalseOrderBySortOrderAscIdAsc().stream()
+            .filter(c -> c.getProvinceCode() != null)
+            .collect(Collectors.toMap(City::getProvinceCode, City::getId));
+    return provinces.all().stream()
+        .map(p -> new ProvinceResponse(p.code(), p.name(), p.shortName(), taken.get(p.code())))
         .toList();
   }
 
@@ -91,81 +96,54 @@ public class CityAdminService {
     return toDetail(find(id));
   }
 
-  /** A1: thêm thành phố, luôn ở trạng thái Tạm ẩn tới khi có vùng và đủ nhiệm vụ. */
+  /** A1: thêm thành phố, người chơi chọn được ngay. */
   public AdminCityDetailResponse create(CreateCityRequest body, Actor actor) {
     String code = body.code().trim().toUpperCase(Locale.ROOT);
     if (!CODE.matcher(code).matches() || cities.existsByCodeIgnoreCase(code)) {
       throw new BusinessException(MsgCode.MSG_A18_05, HttpStatus.UNPROCESSABLE_CONTENT);
     }
     String name = checkName(body.name(), null);
+    checkProvince(body.provinceCode(), null);
     City city = new City();
     city.setCode(code);
     city.setName(name);
     city.setShortName(body.shortName().trim());
     city.setSortOrder(body.sortOrder());
-    city.setStatus(CityStatus.HIDDEN);
+    city.setProvinceCode(body.provinceCode());
     cities.saveAndFlush(city);
-    log(actor, ACTION_CREATE, city, code + " – " + name);
-    return toDetail(city);
-  }
-
-  /** Sửa tên, tên ngắn, thứ tự, trạng thái. */
-  public AdminCityDetailResponse update(long id, UpdateCityRequest body, Actor actor) {
-    City city = find(id);
-    String name = checkName(body.name(), id);
-    if (body.status() == CityStatus.ACTIVE && city.getBoundaryGeojson() == null) {
-      // Thành phố chưa có vùng thì app không xác định được "Bạn đang ở" (APP-08 BR-03)
-      throw new BusinessException(MsgCode.MSG_A18_06, HttpStatus.UNPROCESSABLE_CONTENT);
-    }
-    String changes = describeChanges(city, name, body);
-    city.setName(name);
-    city.setShortName(body.shortName().trim());
-    city.setSortOrder(body.sortOrder());
-    city.setStatus(body.status());
-    cities.saveAndFlush(city);
-    if (!changes.isEmpty()) {
-      log(actor, ACTION_UPDATE, city, changes);
-    }
+    log(
+        actor,
+        ACTION_CREATE,
+        city,
+        code + " – " + name + " – " + provinceName(body.provinceCode()));
     return toDetail(city);
   }
 
   /**
-   * AC-01: lưu vùng. V-01 / BR-01: đa giác hợp lệ và không chồng vùng thành phố khác (kể cả thành
-   * phố Tạm ẩn). BR-03: vùng mới áp dụng cho lượt check-in sau thời điểm lưu (lượt cũ đã lưu kết
-   * quả, không tính lại); ghi nhật ký quản trị.
+   * Sửa tên, tên ngắn, thứ tự, tỉnh / thành. BR-03: đổi tỉnh (đổi vùng) áp dụng cho lượt check-in
+   * sau thời điểm lưu, ghi nhật ký riêng.
    */
-  public AdminCityDetailResponse saveBoundary(long id, SaveCityBoundaryRequest body, Actor actor) {
-    List<City> all = cities.lockAllActiveRows();
-    City city =
-        all.stream()
-            .filter(c -> c.getId() == id)
-            .findFirst()
-            .orElseThrow(() -> new NotFoundException("Không có thành phố " + id));
-    Geometry geometry = CityBoundary.toGeometry(body.coordinates());
-    if (!CityBoundary.isValid(geometry)) {
-      throw invalidBoundary(OTHER_CITY_FALLBACK);
-    }
-    for (City other : all) {
-      if (other.getId() == id || other.getBoundaryGeojson() == null) {
-        continue;
-      }
-      Geometry otherGeometry = CityBoundary.toGeometry(readBoundary(other));
-      if (otherGeometry != null && CityBoundary.overlaps(geometry, otherGeometry)) {
-        throw invalidBoundary(other.getName());
-      }
-    }
-    List<List<List<List<Double>>>> coordinates = CityBoundary.normalize(body.coordinates());
-    city.setBoundaryGeojson(json.writeValueAsString(new BoundaryJson(coordinates)));
+  public AdminCityDetailResponse update(long id, UpdateCityRequest body, Actor actor) {
+    City city = find(id);
+    String name = checkName(body.name(), id);
+    checkProvince(body.provinceCode(), id);
+    String changes = describeChanges(city, name, body);
+    String previousProvince = city.getProvinceCode();
+    city.setName(name);
+    city.setShortName(body.shortName().trim());
+    city.setSortOrder(body.sortOrder());
+    city.setProvinceCode(body.provinceCode());
     cities.saveAndFlush(city);
-    log(
-        actor,
-        ACTION_BOUNDARY,
-        city,
-        city.getName() + ": " + CityBoundary.pointCount(coordinates) + " điểm");
+    if (!changes.isEmpty()) {
+      log(actor, ACTION_UPDATE, city, changes);
+    }
+    if (!Objects.equals(previousProvince, body.provinceCode())) {
+      log(actor, ACTION_BOUNDARY, city, city.getName() + ": " + provinceName(body.provinceCode()));
+    }
     return toDetail(city);
   }
 
-  /** BR-02: chỉ xóa (mềm) thành phố chưa có nhóm, nhiệm vụ, người chơi; còn lại chỉ Tạm ẩn. */
+  /** BR-02: chỉ xóa (mềm) thành phố chưa có nhóm, nhiệm vụ, người chơi. */
   public void delete(long id, Actor actor) {
     City city = find(id);
     if (cities.isInUse(id)) {
@@ -188,9 +166,27 @@ public class CityAdminService {
     return name;
   }
 
-  private static BusinessException invalidBoundary(String otherCity) {
+  /** V-01, BR-01: tỉnh có trong danh mục và chưa thuộc thành phố khác (MSG-A18-02). */
+  private void checkProvince(String provinceCode, Long cityId) {
+    if (provinces.find(provinceCode).isEmpty()) {
+      throw invalidProvince(OTHER_CITY_FALLBACK);
+    }
+    cities
+        .findFirstByProvinceCodeAndDeletedFalse(provinceCode)
+        .filter(other -> !other.getId().equals(cityId))
+        .ifPresent(
+            other -> {
+              throw invalidProvince(other.getName());
+            });
+  }
+
+  private static BusinessException invalidProvince(String otherCity) {
     return new BusinessException(MsgCode.MSG_A18_02, HttpStatus.UNPROCESSABLE_CONTENT)
         .param(PARAM_OTHER_CITY, otherCity);
+  }
+
+  private String provinceName(String code) {
+    return provinces.find(code).map(ProvinceCatalog.Province::name).orElse(null);
   }
 
   private City find(long id) {
@@ -199,22 +195,16 @@ public class CityAdminService {
         .orElseThrow(() -> new NotFoundException("Không có thành phố " + id));
   }
 
-  private List<List<List<List<Double>>>> readBoundary(City city) {
-    String raw = city.getBoundaryGeojson();
-    return raw == null ? null : json.readValue(raw, BOUNDARY_TYPE).coordinates();
-  }
-
   private AdminCityDetailResponse toDetail(City c) {
-    List<List<List<List<Double>>>> boundary = readBoundary(c);
     return new AdminCityDetailResponse(
         c.getId(),
         c.getCode(),
         c.getName(),
         c.getShortName(),
         c.getSortOrder(),
-        c.getStatus(),
-        boundary,
-        CityBoundary.pointCount(boundary),
+        c.getProvinceCode(),
+        provinceName(c.getProvinceCode()),
+        provinces.find(c.getProvinceCode()).map(ProvinceCatalog.Province::coordinates).orElse(null),
         c.getUpdatedAt() != null ? c.getUpdatedAt() : c.getCreatedAt());
   }
 
@@ -223,7 +213,7 @@ public class CityAdminService {
     appendChange(sb, "tên", city.getName(), name);
     appendChange(sb, "tên ngắn", city.getShortName(), body.shortName().trim());
     appendChange(sb, "thứ tự", city.getSortOrder(), body.sortOrder());
-    appendChange(sb, "trạng thái", city.getStatus(), body.status());
+    appendChange(sb, "tỉnh", city.getProvinceCode(), body.provinceCode());
     return sb.toString();
   }
 
@@ -247,12 +237,5 @@ public class CityAdminService {
 
   private static Map<Long, Long> toMap(List<CityCount> counts) {
     return counts.stream().collect(Collectors.toMap(CityCount::getCityId, CityCount::getTotal));
-  }
-
-  /** Dạng lưu ở cột {@code boundary_geojson}: GeoJSON geometry MultiPolygon. */
-  record BoundaryJson(String type, List<List<List<List<Double>>>> coordinates) {
-    BoundaryJson(List<List<List<List<Double>>>> coordinates) {
-      this("MultiPolygon", coordinates);
-    }
   }
 }

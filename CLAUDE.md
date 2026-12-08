@@ -27,7 +27,7 @@ Database: PostgreSQL local, 1 database `gotogether_dev` (user `gotogether` / `go
 | App (máy ảo Android) | `cd mobile; flutter run --flavor dev --dart-define-from-file=env/dev.json` | `cd mobile && flutter run --flavor dev --dart-define-from-file=env/dev.json` | Gọi `10.0.2.2:8088` |
 | App (iOS Simulator) | không chạy được | `cd mobile && flutter run --flavor dev --dart-define-from-file=env/dev.ios.json` | Gọi `localhost:8088` |
 
-Sinh code (giống nhau trên 2 hệ điều hành): `node scripts/gen-messages.mjs` (MSG → Java/Dart/TS), `node scripts/gen-permissions.mjs` (vai trò / quyền admin → Java/TS), `node scripts/gen-api.mjs` (OpenAPI → kiểu TS cho web; `--fetch` tải lại từ backend), `node scripts/gen-design-tokens.mjs` (`contracts/design/` → token + icon Dart/CSS/TSX)
+Sinh code (giống nhau trên 2 hệ điều hành): `node scripts/gen-messages.mjs` (MSG → Java/Dart/TS), `node scripts/gen-permissions.mjs` (vai trò / quyền admin → Java/TS), `node scripts/gen-api.mjs` (OpenAPI → kiểu TS cho web; `--fetch` tải lại từ backend), `node scripts/gen-design-tokens.mjs` (`contracts/design/` → token + icon Dart/CSS/TSX), `node scripts/gen-provinces.mjs` (tải ranh giới 34 tỉnh → `backend/src/main/resources/geo/`, chỉ chạy khi đổi dữ liệu)
 
 Cổng backend dev là **8088** (8080 trên máy người dùng bị chiếm), đổi tạm bằng `SERVER_PORT`. Context path `/api/v1`.
 

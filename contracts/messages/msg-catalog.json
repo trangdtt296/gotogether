@@ -3713,16 +3713,6 @@
       "deferred": false
     },
     {
-      "code": "MSG-A18-06",
-      "screen": "ADM-18",
-      "type": "Lỗi",
-      "display": "Dòng lỗi",
-      "title": "",
-      "body": "Thành phố chưa có vùng địa lý nên chưa bật Đang hoạt động được.",
-      "buttons": "",
-      "deferred": false
-    },
-    {
       "code": "MSG-A18-07",
       "screen": "ADM-18",
       "type": "Xác nhận",
@@ -3738,7 +3728,7 @@
       "type": "Lỗi",
       "display": "Toast",
       "title": "",
-      "body": "{thành phố} đã có nhóm, nhiệm vụ hoặc người chơi nên không xóa được, chỉ Tạm ẩn.",
+      "body": "{thành phố} đã có nhóm, nhiệm vụ hoặc người chơi nên không xóa được.",
       "buttons": "",
       "deferred": false
     },
@@ -3759,26 +3749,6 @@
       "display": "Toast",
       "title": "",
       "body": "Đã xóa {thành phố}.",
-      "buttons": "",
-      "deferred": false
-    },
-    {
-      "code": "MSG-A18-11",
-      "screen": "ADM-18",
-      "type": "Xác nhận",
-      "display": "Popup",
-      "title": "Bỏ thay đổi?",
-      "body": "Vùng mới vẽ của {thành phố} chưa lưu sẽ mất.",
-      "buttons": "Ở lại, Bỏ",
-      "deferred": false
-    },
-    {
-      "code": "MSG-A18-12",
-      "screen": "ADM-18",
-      "type": "Lỗi",
-      "display": "Dòng lỗi",
-      "title": "",
-      "body": "Tệp GeoJSON tối đa 5 MB và phải chứa vùng dạng Polygon hoặc MultiPolygon.",
       "buttons": "",
       "deferred": false
     },

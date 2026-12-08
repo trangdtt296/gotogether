@@ -1,31 +1,22 @@
 package vn.gotogether.cities.repository;
 
-import jakarta.persistence.LockModeType;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import vn.gotogether.cities.domain.City;
-import vn.gotogether.cities.domain.CityStatus;
 
 public interface CityRepository extends JpaRepository<City, Long> {
 
-  List<City> findByStatusAndDeletedFalseOrderBySortOrderAscIdAsc(CityStatus status);
-
-  boolean existsByIdAndStatusAndDeletedFalse(Long id, CityStatus status);
+  boolean existsByIdAndDeletedFalse(Long id);
 
   List<City> findByDeletedFalseOrderBySortOrderAscIdAsc();
 
   Optional<City> findByIdAndDeletedFalse(Long id);
 
-  /**
-   * Khóa mọi thành phố chưa xóa khi lưu vùng, để 2 admin lưu cùng lúc không tạo vùng chồng nhau.
-   */
-  @Lock(LockModeType.PESSIMISTIC_WRITE)
-  @Query("SELECT c FROM City c WHERE c.deleted = false ORDER BY c.id")
-  List<City> lockAllActiveRows();
+  /** Mỗi tỉnh chỉ thuộc một thành phố (BR-01): thành phố khác đang giữ tỉnh này. */
+  Optional<City> findFirstByProvinceCodeAndDeletedFalse(String provinceCode);
 
   /** V-02: tên trùng (không phân biệt hoa thường) với thành phố khác chưa xóa. */
   @Query(

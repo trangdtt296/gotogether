@@ -21,20 +21,6 @@
   }
 }
 
-.nameCell {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.noBoundary {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  font: var(--type-caption);
-  color: var(--warning-text);
-}
-
 .boundaryBody {
   display: flex;
   flex-direction: column;
@@ -57,45 +43,9 @@
   z-index: 0;
 }
 
-.mapHint {
-  position: absolute;
-  left: var(--space-3);
-  right: var(--space-3);
-  bottom: var(--space-3);
-  z-index: 500;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-sm);
-  background: var(--surface-card);
-  box-shadow: var(--shadow-card);
-  font: var(--type-admin-table);
-  color: var(--text-secondary);
-  pointer-events: none;
-}
-
-.boundaryError {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-  margin: 0;
-  font: var(--type-admin-table);
-  color: var(--danger-text);
-}
-
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-}
-
 .muted {
   font: var(--type-admin-table);
   color: var(--text-muted);
-}
-
-.unsaved {
-  color: var(--warning-text);
-  font-weight: 600;
 }
 
 .form {
