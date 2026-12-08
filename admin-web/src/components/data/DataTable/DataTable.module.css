@@ -8,6 +8,7 @@
 
 .table {
   width: 100%;
+  table-layout: fixed;
   border-collapse: collapse;
   font: var(--type-admin-table);
   color: var(--text-primary);
@@ -17,41 +18,75 @@
   position: sticky;
   top: 0;
   z-index: 1;
-  height: 40px;
-  padding: 0 var(--space-3);
-  background: var(--surface-sunken);
-  color: var(--text-secondary);
-  font: var(--type-admin-label);
-  letter-spacing: var(--type-admin-label-tracking);
+  height: 48px;
+  padding: 0 var(--space-4);
+  background: var(--table-header);
+  color: var(--text-primary);
+  font: var(--type-admin-table);
+  font-weight: 600;
   text-align: left;
   white-space: nowrap;
 }
 
+.sortButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+/* Mũi tên rộng bằng nhau ở cả 3 trạng thái */
+.unsorted,
+.sorted {
+  display: inline-block;
+  width: 1em;
+  text-align: center;
+}
+.unsorted {
+  color: var(--text-muted);
+}
+.sorted {
+  color: var(--text-primary);
+}
+
 .table td {
-  height: 44px;
-  padding: 0 var(--space-3);
+  height: 64px;
+  padding: 0 var(--space-4);
   border-top: 1px solid var(--border-hairline);
   /* Không xuống dòng: cắt bằng … (nội dung dài nên kèm Tooltip) */
-  max-width: 320px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.table thead + tbody tr:first-child td {
+  border-top: 0;
+}
 
 .table tbody tr:hover {
-  background: var(--surface-sunken);
+  background: var(--table-row-hover);
+}
+.table tbody tr.emptyRow:hover {
+  background: none;
+}
+.table tr.emptyRow td {
+  overflow: visible;
+  white-space: normal;
 }
 .clickable {
   cursor: pointer;
 }
 .selected,
 .selected:hover {
-  background: var(--action-tint);
+  background: var(--table-row-selected);
 }
 /* Dòng đang mở chi tiết bên cạnh bảng: nền nhạt + vạch màu bên trái */
 .active,
 .active:hover {
-  background: var(--action-tint);
+  background: var(--table-row-selected);
   box-shadow: inset 3px 0 0 var(--action);
 }
 
@@ -88,36 +123,61 @@
   margin-left: auto;
 }
 
-/* Cột "Thao tác": dính bên phải khi bảng cuộn ngang, nút ghost theo trạng thái dòng */
+/*
+ * Thao tác dòng: không chiếm cột (ô rộng 0), thanh nút nổi sát mép phải, dính khi bảng cuộn ngang.
+ * Ẩn bằng opacity nên vẫn Tab tới được; focus vào là hiện.
+ */
 .table th.actions,
 .table td.actions {
   position: sticky;
   right: 0;
-  width: 1%;
+  width: 0;
   max-width: none;
-  padding: 0 var(--space-2);
-  background: var(--surface-card);
-  box-shadow: inset 1px 0 0 var(--border-hairline);
-  text-align: right;
+  padding: 0;
+  overflow: visible;
 }
 .table th.actions {
   z-index: 2;
-  background: var(--surface-sunken);
-}
-.table tbody tr:hover td.actions {
-  background: var(--surface-sunken);
-}
-.table tbody tr.selected td.actions {
-  background: var(--action-tint);
-}
-.actionsHeader {
-  padding-right: var(--space-2);
 }
 .actionList {
+  position: absolute;
+  top: 50%;
+  right: var(--space-3);
+  transform: translateY(-50%);
   display: flex;
-  justify-content: flex-end;
   gap: var(--space-1);
+  padding: var(--space-1);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-pill);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-raised);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-micro) var(--easing-standard);
 }
-.dangerAction {
+.table tbody tr:hover .actionList,
+.table tbody tr:focus-within .actionList {
+  opacity: 1;
+  pointer-events: auto;
+}
+/* Màn cảm ứng không có hover: luôn hiện */
+@media (hover: none) {
+  .table th.actions,
+  .table td.actions {
+    width: 1%;
+    padding: 0 var(--space-2);
+  }
+  .actionList {
+    position: static;
+    transform: none;
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+/* Nút thao tác trên dòng màu trung tính như bảng mẫu; chỉ thao tác xóa / hủy màu đỏ */
+.actionList > button {
+  color: var(--text-primary);
+}
+.actionList > .dangerAction {
   color: var(--danger-text);
 }

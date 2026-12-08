@@ -5,9 +5,18 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Tabs } from "radix-ui";
 import { useState } from "react";
-import { DataTable, type Column, type RowAction } from "@/components/data";
+import {
+  DataTable,
+  Pagination,
+  StatCard,
+  StatCardGroup,
+  TableToolbar,
+  useClientTable,
+  type Column,
+  type RowAction,
+} from "@/components/data";
 import { PageHeader } from "@/components/layout";
-import { Badge, Button, ConfirmDialog, Icon, Skeleton, toast } from "@/components/ui";
+import { Badge, Button, ConfirmDialog, Icon, toast } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
 import { formatNumber } from "@/lib/format";
 import { ApiError } from "@/lib/http";
@@ -173,16 +182,18 @@ export function LegalDocumentsScreen({ initialType }: { initialType: LegalDocume
   const columns: Column<LegalRow>[] = [
     {
       key: "version",
+      sortValue: (r) => (r.kind === "version" ? r.version.versionLabel : null),
       header: "Phiên bản",
       mono: true,
-      width: 96,
+      width: 130,
       cell: (r) =>
         r.kind === "version" ? r.version.versionLabel : <span className={styles.muted}>—</span>,
     },
     {
       key: "status",
+      sortValue: (r) => VERSION_STATUS[r.kind === "draft" ? "DRAFT" : r.version.status].label,
       header: "Trạng thái",
-      width: 140,
+      width: 160,
       cell: (r) => {
         const s = VERSION_STATUS[r.kind === "draft" ? "DRAFT" : r.version.status];
         return <Badge tone={s.tone}>{s.label}</Badge>;
@@ -190,8 +201,9 @@ export function LegalDocumentsScreen({ initialType }: { initialType: LegalDocume
     },
     {
       key: "effectiveAt",
+      sortValue: (r) => (r.kind === "draft" ? r.draft.effectiveAt : r.version.effectiveAt),
       header: "Hiệu lực từ",
-      width: 150,
+      width: 170,
       cell: (r) => {
         if (r.kind === "version") return formatVnDateTime(r.version.effectiveAt);
         return r.draft.effectiveAt ? (
@@ -220,7 +232,7 @@ export function LegalDocumentsScreen({ initialType }: { initialType: LegalDocume
     {
       key: "reconsent",
       header: "Bắt đồng ý lại",
-      width: 120,
+      width: 150,
       cell: (r) =>
         (r.kind === "draft" ? r.draft.requireReconsent : r.version.requireReconsent)
           ? "Có"
@@ -228,9 +240,10 @@ export function LegalDocumentsScreen({ initialType }: { initialType: LegalDocume
     },
     {
       key: "consent",
+      sortValue: (r) => (r.kind === "version" ? r.version.consentCount : null),
       header: "Đã đồng ý",
       numeric: true,
-      width: 100,
+      width: 130,
       cell: (r) =>
         r.kind === "version" ? (
           formatNumber(r.version.consentCount)
@@ -240,11 +253,39 @@ export function LegalDocumentsScreen({ initialType }: { initialType: LegalDocume
     },
     {
       key: "updatedAt",
+      sortValue: (r) => (r.kind === "draft" ? r.draft.updatedAt : r.version.publishedAt),
       header: "Cập nhật",
-      width: 150,
+      width: 170,
       cell: (r) => formatVnDateTime(r.kind === "draft" ? r.draft.updatedAt : r.version.publishedAt),
     },
   ];
+
+  const view = useClientTable(rows, {
+    columns,
+    searchText: (r) => {
+      const item = r.kind === "draft" ? r.draft : r.version;
+      const label = r.kind === "version" ? r.version.versionLabel : "";
+      return `${label} ${item.changeSummary ?? ""}`;
+    },
+    filters: [
+      {
+        key: "status",
+        label: "Trạng thái",
+        options: Object.entries(VERSION_STATUS).map(([value, s]) => ({ value, label: s.label })),
+        match: (r, v) => (r.kind === "draft" ? "DRAFT" : r.version.status) === v,
+      },
+      {
+        key: "reconsent",
+        label: "Bắt đồng ý lại",
+        options: [
+          { value: "yes", label: "Có" },
+          { value: "no", label: "Không" },
+        ],
+        match: (r, v) =>
+          Boolean((r.kind === "draft" ? r.draft : r.version).requireReconsent) === (v === "yes"),
+      },
+    ],
+  });
 
   const loadError =
     query.error &&
@@ -273,7 +314,6 @@ export function LegalDocumentsScreen({ initialType }: { initialType: LegalDocume
       <PageHeader
         title="Điều khoản và chính sách"
         description="Mỗi văn bản luôn có đúng 1 phiên bản đang hiệu lực. Phiên bản đã đăng không sửa được: soạn bản nháp rồi đăng thành phiên bản mới."
-        actions={createButton}
       />
       <Tabs.Root
         value={type}
@@ -294,10 +334,15 @@ export function LegalDocumentsScreen({ initialType }: { initialType: LegalDocume
         </Tabs.List>
         <Tabs.Content value={type} className={styles.tabContent}>
           <StatusSummary overview={overview} loading={query.isPending} />
+          <TableToolbar
+            {...view.toolbar}
+            searchPlaceholder="Tìm phiên bản, tóm tắt"
+            actions={createButton}
+          />
           <DataTable
+            {...view.table}
             label={`Bản nháp và phiên bản – ${document.label}`}
             columns={columns}
-            rows={rows}
             getRowId={(r) => r.id}
             loading={query.isPending}
             error={loadError ? { message: loadError, onRetry: () => query.refetch() } : undefined}
@@ -309,6 +354,7 @@ export function LegalDocumentsScreen({ initialType }: { initialType: LegalDocume
             onRowClick={(r) => (r.kind === "draft" ? editDraft(r.draft) : setViewing(r.version))}
             rowActions={rowActions}
           />
+          <Pagination {...view.pagination} />
         </Tabs.Content>
       </Tabs.Root>
 
@@ -354,47 +400,44 @@ function StatusSummary({
   overview: LegalDocumentOverview | undefined;
   loading: boolean;
 }) {
-  if (loading || !overview) {
-    return (
-      <div className={styles.statusBar} aria-busy>
-        <Skeleton width={240} height={14} />
-        <Skeleton width={200} height={14} />
-      </div>
-    );
-  }
+  if (loading || !overview) return <StatCardGroup loading />;
   const active = overview.versions.find((v) => v.status === "ACTIVE");
   const scheduled = overview.versions.find((v) => v.status === "SCHEDULED");
   const publicPath = PUBLIC_LEGAL_DOCUMENTS[overview.type].path;
   return (
-    <div className={styles.statusBar}>
-      <div className={styles.statusItem}>
-        <span className={styles.statusLabel}>Đang hiệu lực</span>
-        {active ? (
-          <span className={styles.statusValue}>
-            <strong>{active.versionLabel}</strong> từ {formatVnDateTime(active.effectiveAt)}
-            <Link href={publicPath} target="_blank" rel="noopener" className={styles.statusLink}>
-              Xem trang công khai
-              <Icon name="external-link" size={16} />
-            </Link>
-          </span>
-        ) : (
-          <span className={styles.muted}>Chưa có</span>
-        )}
-      </div>
-      <div className={styles.statusItem}>
-        <span className={styles.statusLabel}>Sắp hiệu lực</span>
-        {scheduled ? (
-          <span className={styles.statusValue}>
-            <strong>{scheduled.versionLabel}</strong> lúc {formatVnDateTime(scheduled.effectiveAt)}
-          </span>
-        ) : (
-          <span className={styles.muted}>Không có</span>
-        )}
-      </div>
-      <div className={styles.statusItem}>
-        <span className={styles.statusLabel}>Bản nháp</span>
-        <span className={styles.statusValue}>{formatNumber(overview.drafts.length)}</span>
-      </div>
-    </div>
+    <StatCardGroup>
+      <StatCard
+        icon="check"
+        tone="success"
+        label="Đang hiệu lực"
+        value={active?.versionLabel ?? null}
+        emptyText="Chưa có"
+        meta={
+          active && (
+            <>
+              <span>từ {formatVnDateTime(active.effectiveAt)}</span>
+              <Link href={publicPath} target="_blank" rel="noopener" className={styles.statusLink}>
+                Xem trang công khai
+                <Icon name="external-link" size={16} />
+              </Link>
+            </>
+          )
+        }
+      />
+      <StatCard
+        icon="clock"
+        tone="info"
+        label="Sắp hiệu lực"
+        value={scheduled?.versionLabel ?? null}
+        emptyText="Không có"
+        meta={scheduled && <span>lúc {formatVnDateTime(scheduled.effectiveAt)}</span>}
+      />
+      <StatCard
+        icon="edit"
+        tone="action"
+        label="Bản nháp"
+        value={formatNumber(overview.drafts.length)}
+      />
+    </StatCardGroup>
   );
 }

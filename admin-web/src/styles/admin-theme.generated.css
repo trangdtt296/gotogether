@@ -1,0 +1,40 @@
+/* GENERATED FILE – không sửa tay. Nguồn: contracts/design/. Chạy: node scripts/gen-design-tokens.mjs */
+:root:not(:has([data-brand="app"])) {
+  --font-display: var(--font-manrope), system-ui, sans-serif;
+  --font-body: var(--font-manrope), system-ui, sans-serif;
+  --surface-page: #ffffff;
+  --surface-app: #ffffff;
+  --surface-nav: #f7f7f8;
+  --surface-card: #ffffff;
+  --surface-sunken: #f6f6f6;
+  --surface-inverse: #1f1f1f;
+  --surface-scrim: #1f1f1f99;
+  --border-hairline: #e8e8ea;
+  --border-default: #e2e2e2;
+  --border-strong: #8c8c8c;
+  --border-focus: #c2480a;
+  --text-primary: #1f1f1f;
+  --text-secondary: #5c5c5c;
+  --text-muted: #6e6e6e;
+  --text-disabled: #a8a8a8;
+  --text-on-inverse: #ffffff;
+  --action: #f6671e;
+  --action-hover: #e35a14;
+  --action-pressed: #c2480a;
+  --action-strong: #c2480a;
+  --action-text: #c2480a;
+  --action-tint: #ffdece;
+  --action-soft: #fff3ed;
+  --table-header: #f4f4f5;
+  --table-row-hover: #fafafa;
+  --table-row-selected: #fff1e9;
+  --data-1: #f6671e;
+  --data-2: #ffb48f;
+  --data-3: #ffdece;
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --shadow-card: 0 1px 2px rgba(31, 31, 31, 0.04);
+  --shadow-raised: 0 8px 24px rgba(31, 31, 31, 0.10);
+}

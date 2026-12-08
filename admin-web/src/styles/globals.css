@@ -1,4 +1,5 @@
 @import "./tokens.css";
+@import "./admin-theme.generated.css";
 
 *,
 *::before,
@@ -30,10 +31,17 @@ a {
   text-decoration: none;
 }
 
-/* Vòng focus luôn thấy khi dùng bàn phím – không bao giờ outline: none (design system · Accessibility) */
+/* Vòng focus cho nút, link khi dùng bàn phím. Ô nhập / chọn thì đổi màu viền thay cho vòng ngoài. */
 :focus-visible {
   outline: var(--size-focus-ring) solid var(--border-focus);
   outline-offset: var(--size-focus-ring);
+}
+
+input:not([type="checkbox"], [type="radio"]):focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--border-focus);
 }
 
 /* Giảm chuyển động: bỏ nảy, rung, nhịp đập; chỉ giữ chuyển cảnh mờ ngắn */

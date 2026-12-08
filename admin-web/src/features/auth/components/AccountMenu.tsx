@@ -8,7 +8,7 @@ import { ChangePasswordDialog } from "./ChangePasswordDialog";
 import styles from "./AccountMenu.module.css";
 
 /**
- * Menu tài khoản góc trên phải (ADM-01 A3): "Đổi mật khẩu", "Đăng xuất". `children` là nút mở
+ * Menu tài khoản ở đáy menu trái (ADM-01 A3): "Đổi mật khẩu", "Đăng xuất". `children` là nút mở
  * menu (email + avatar của phiên).
  */
 export function AccountMenu({ children, label }: { children: React.ReactNode; label: string }) {

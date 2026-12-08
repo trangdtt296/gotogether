@@ -84,6 +84,24 @@ ${cssBlock("dark")}
 `,
 );
 
+// ===================== Web admin: theme riêng =====================
+// Selector mạnh hơn :root; trang công khai đánh dấu data-brand="app" để giữ thương hiệu của app.
+const admin = JSON.parse(readFileSync(join(src, "admin-theme.json"), "utf8"));
+const adminVars = [
+  ...Object.entries(admin.fonts).map(([k, v]) => [`font-${k}`, v]),
+  ...Object.entries(admin.color),
+  ...Object.entries(admin.radius),
+  ...Object.entries(admin.shadow),
+];
+write(
+  "admin-web/src/styles/admin-theme.generated.css",
+  `/* ${HEADER} */
+:root:not(:has([data-brand="app"])) {
+${adminVars.map(([k, v]) => `  --${k}: ${v};`).join("\n")}
+}
+`,
+);
+
 // ===================== Web: icon dạng JSX =====================
 const ATTR = /([\w-]+)="([^"]*)"/g;
 const iconFiles = readdirSync(join(src, "icons")).filter((n) => n.endsWith(".svg")).sort();

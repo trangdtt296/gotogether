@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Logo, RichText } from "@/components/ui";
 import { COMMON_MSG, requireMsg } from "@/lib/messages";
 import { formatVnDate } from "@/features/legal/effective-time";
@@ -14,12 +13,9 @@ import styles from "./public-legal.module.css";
 export async function PublicLegalPage({ type }: { type: LegalDocumentType }) {
   const meta = PUBLIC_LEGAL_DOCUMENTS[type];
   const result = await loadPublicLegalDocument(type);
-  const others = (Object.keys(PUBLIC_LEGAL_DOCUMENTS) as LegalDocumentType[]).filter(
-    (t) => t !== type,
-  );
 
   return (
-    <main className={styles.page}>
+    <main data-brand="app" className={styles.page}>
       <header className={styles.brand}>
         <Logo size={32} />
       </header>
@@ -46,13 +42,6 @@ export async function PublicLegalPage({ type }: { type: LegalDocumentType }) {
           </p>
         )}
       </article>
-      <nav className={styles.related} aria-label="Văn bản liên quan">
-        {others.map((t) => (
-          <Link key={t} href={PUBLIC_LEGAL_DOCUMENTS[t].path}>
-            {PUBLIC_LEGAL_DOCUMENTS[t].title}
-          </Link>
-        ))}
-      </nav>
     </main>
   );
 }

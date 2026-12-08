@@ -1,9 +1,9 @@
 // GENERATED FILE – không sửa tay. Nguồn: contracts/design/. Chạy: node scripts/gen-design-tokens.mjs
 // Bộ icon nền tảng: lưới 24×24, nét 2px, đầu bo tròn; màu theo currentColor.
 
-export type IconName = "arrow-left" | "bell" | "bold" | "calendar" | "camera" | "check" | "chevron-right" | "clock" | "close" | "divider" | "edit" | "external-link" | "eye-off" | "eye" | "group" | "home" | "image" | "italic" | "leaderboard" | "link" | "list-bullet" | "list-number" | "lock" | "mail" | "passport" | "pin" | "plus" | "profile" | "qr" | "quote" | "redo" | "search" | "settings" | "star" | "strikethrough" | "ticket" | "trash" | "underline" | "undo" | "warning";
+export type IconName = "arrow-left" | "bell" | "bold" | "calendar" | "camera" | "check" | "chevron-right" | "clock" | "close" | "divider" | "edit" | "external-link" | "eye-off" | "eye" | "filter" | "group" | "home" | "image" | "italic" | "leaderboard" | "link" | "list-bullet" | "list-number" | "lock" | "mail" | "passport" | "pin" | "plus" | "profile" | "qr" | "quote" | "redo" | "search" | "settings" | "star" | "strikethrough" | "ticket" | "trash" | "underline" | "undo" | "warning";
 
-export const ICON_NAMES: readonly IconName[] = ["arrow-left", "bell", "bold", "calendar", "camera", "check", "chevron-right", "clock", "close", "divider", "edit", "external-link", "eye-off", "eye", "group", "home", "image", "italic", "leaderboard", "link", "list-bullet", "list-number", "lock", "mail", "passport", "pin", "plus", "profile", "qr", "quote", "redo", "search", "settings", "star", "strikethrough", "ticket", "trash", "underline", "undo", "warning"];
+export const ICON_NAMES: readonly IconName[] = ["arrow-left", "bell", "bold", "calendar", "camera", "check", "chevron-right", "clock", "close", "divider", "edit", "external-link", "eye-off", "eye", "filter", "group", "home", "image", "italic", "leaderboard", "link", "list-bullet", "list-number", "lock", "mail", "passport", "pin", "plus", "profile", "qr", "quote", "redo", "search", "settings", "star", "strikethrough", "ticket", "trash", "underline", "undo", "warning"];
 
 export const ICON_SHAPES: Record<IconName, React.ReactNode> = {
   "arrow-left": <><path d="M19.5 12h-15" /><path d="M10.5 6l-6 6 6 6" /></>,
@@ -20,6 +20,7 @@ export const ICON_SHAPES: Record<IconName, React.ReactNode> = {
   "external-link": <><path d="M13.5 4.5h6v6" /><path d="M19.5 4.5l-8 8" /><path d="M17.5 13.5v5a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1h5" /></>,
   "eye-off": <><path d="M10.6 5.6c.46-.07.92-.1 1.4-.1 6 0 9.5 6.5 9.5 6.5a17.4 17.4 0 0 1-2.6 3.4" /><path d="M6.6 6.6C3.9 8.3 2.5 12 2.5 12S6 18.5 12 18.5c2 0 3.8-.7 5.4-1.8" /><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" /><path d="M3 3l18 18" /></>,
   "eye": <><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" /><circle cx="12" cy="12" r="3" /></>,
+  "filter": <><path d="M4 5h16l-6 7.5V19l-4-2v-4.5z" /></>,
   "group": <><circle cx="9" cy="8" r="3.2" /><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5" /><path d="M16 5.3a3.2 3.2 0 0 1 0 5.4" /><path d="M17.5 14.8c2 .7 3.5 2.6 3.5 5.2" /></>,
   "home": <><path d="M3.5 10.5 12 3.5l8.5 7" /><path d="M5.5 9.5V20h13V9.5" /><path d="M9.5 20v-5.5h5V20" /></>,
   "image": <><rect x="3.5" y="4.5" width="17" height="15" rx="3" /><circle cx="9" cy="10" r="1.8" /><path d="M20.5 16l-5-5-9 8.5" /></>,

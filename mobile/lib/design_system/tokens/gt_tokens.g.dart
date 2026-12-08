@@ -814,6 +814,7 @@ enum GtIconName {
   externalLink('assets/design/icons/external-link.svg'),
   eyeOff('assets/design/icons/eye-off.svg'),
   eye('assets/design/icons/eye.svg'),
+  filter('assets/design/icons/filter.svg'),
   group('assets/design/icons/group.svg'),
   home('assets/design/icons/home.svg'),
   image('assets/design/icons/image.svg'),

@@ -29,7 +29,6 @@
 
 .frame:focus-within {
   border-color: var(--border-focus);
-  box-shadow: 0 0 0 var(--size-focus-ring) color-mix(in srgb, var(--border-focus) 25%, transparent);
 }
 
 .invalid {
@@ -51,21 +50,9 @@
   background: var(--surface-sunken);
 }
 
-.blockSelect {
-  height: 32px;
-  padding: 0 var(--space-2);
-  border: var(--size-hairline) solid var(--border-hairline);
-  border-radius: var(--radius-sm);
-  background: var(--surface-card);
-  font: var(--type-admin-table);
-  font-weight: 600;
-  color: var(--text-primary);
-  cursor: pointer;
-}
-
-.blockSelect:focus-visible {
-  outline: var(--size-focus-ring) solid var(--border-focus);
-  outline-offset: 1px;
+.toolbar .blockSelect {
+  width: 150px;
+  height: var(--size-admin-control-sm);
 }
 
 .separator {
@@ -187,9 +174,9 @@
   color: var(--text-primary);
 }
 
-.linkInput:focus-visible {
-  outline: var(--size-focus-ring) solid var(--border-focus);
-  outline-offset: 0;
+.linkInput:focus {
+  outline: none;
+  box-shadow: inset 0 0 0 1px var(--border-focus);
 }
 
 .linkActions {

@@ -6,7 +6,7 @@
   padding: var(--space-6) var(--space-4);
   background:
     radial-gradient(circle at 12% 10%, var(--action-tint), transparent 45%),
-    radial-gradient(circle at 90% 92%, var(--warning-tint), transparent 40%), var(--surface-page);
+    radial-gradient(circle at 90% 92%, var(--action-soft), transparent 40%), var(--surface-page);
 }
 
 .card {
