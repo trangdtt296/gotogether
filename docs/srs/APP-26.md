@@ -75,7 +75,7 @@ Hộ chiếu cá nhân gắn với tài khoản và tách theo từng thành ph�
 | Mã | Quy tắc |
 | --- | --- |
 | BR-01 | Tem cá nhân: mỗi lần nhóm của người dùng hoàn thành nhiệm vụ (mọi thành viên của nhóm lúc đó đều được tính). Rời nhóm hay nhóm giải tán vẫn giữ. |
-| BR-02 | Huy hiệu MVP: Chuyến đi đầu tiên (tem đầu tiên); Người dẫn đường (có 5 đề xuất nhiệm vụ được duyệt); Dân phượt (tem ở 2 thành phố); Săn tem hiếm (1 tem hiếm); Chăm chỉ 4 tuần (có tem 4 tuần liên tiếp); Ba thành phố (tem ở 3 thành phố); Khó mà vẫn đi (5 nhiệm vụ Khó); Đủ mùa (có tem tất cả các tuần của 1 mùa). Danh sách do admin cấu hình được về sau. Huy hiệu “Đủ mùa” tính theo số tuần thật của mùa (QĐ-74). Thành phố mở giữa mùa: tính từ tuần đầu tiên thành phố đó có nhiệm vụ trong mùa tới tuần cuối. |
+| BR-02 | Huy hiệu MVP: Chuyến đi đầu tiên (tem đầu tiên); Người dẫn đường (có 5 đề xuất nhiệm vụ được duyệt); Dân phượt (tem ở 2 thành phố); Săn tem hiếm (1 tem hiếm); Chăm chỉ 4 tuần (có tem 4 tuần liên tiếp); Ba thành phố (tem ở 3 thành phố); Khó mà vẫn đi (5 nhiệm vụ Khó); Đủ mùa (có tem tất cả các tuần của 1 mùa). Danh sách do admin cấu hình được về sau. Huy hiệu “Đủ mùa” tính theo số tuần thật của mùa (QĐ-74). Thành phố mở giữa mùa (tuần 1 của mùa chưa có nhiệm vụ) không cấp huy hiệu “Đủ mùa” trong mùa đó. |
 | BR-03 | Huy hiệu đạt được nhận thông báo “Bạn vừa nhận huy hiệu {tên}”. |
 | BR-04 | Thanh so sánh thành phố tính theo thành phố có nhiều tem nhất là 100%. |
 
