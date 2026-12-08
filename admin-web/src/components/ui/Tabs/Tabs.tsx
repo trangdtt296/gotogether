@@ -19,15 +19,24 @@ export interface TabItem {
 export function Tabs({
   items,
   label,
+  value,
+  onValueChange,
   children,
 }: {
   items: TabItem[];
   /** Tên thanh tab cho trình đọc màn hình. */
   label: string;
+  /** Truyền khi màn hình cần giữ tab đang chọn (vd trên URL); bỏ trống thì mở tab đầu. */
+  value?: string;
+  onValueChange?: (value: string) => void;
   children: React.ReactNode;
 }) {
   return (
-    <RadixTabs.Root defaultValue={items[0]?.id}>
+    <RadixTabs.Root
+      value={value}
+      defaultValue={value === undefined ? items[0]?.id : undefined}
+      onValueChange={onValueChange}
+    >
       <RadixTabs.List className={styles.list} aria-label={label}>
         {items.map((t) => (
           <RadixTabs.Trigger key={t.id} value={t.id} className={styles.tab}>
