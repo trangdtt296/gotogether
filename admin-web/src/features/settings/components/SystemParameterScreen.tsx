@@ -1,7 +1,8 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Fragment, useState } from "react";
+import { Tabs } from "radix-ui";
+import { useState } from "react";
 import { PageHeader } from "@/components/layout";
 import {
   Button,
@@ -153,6 +154,17 @@ function SettingsForm({ data }: { data: SystemParameters }) {
   }));
   const endAt = valueOf(KEY.maintenanceEnd);
 
+  // Chia tab theo nhóm; chấm báo tab có thay đổi chưa lưu, vì một nút "Lưu" dùng cho mọi tab
+  const changedGroups = new Set([
+    ...changes.map((c) => c.param.group),
+    ...(changedWords.length > 0 ? ["WORDS"] : []),
+  ]);
+  const tabs = [
+    ...groups.map((g) => ({ id: g.code, label: g.label })),
+    { id: "WORDS", label: "Danh sách từ" },
+    { id: "APP_VERSION", label: "Bảo trì và phiên bản app" },
+  ];
+
   return (
     <>
       <PageHeader
@@ -181,77 +193,83 @@ function SettingsForm({ data }: { data: SystemParameters }) {
         }
       />
 
-      <div className={styles.layout}>
-        <div className={styles.column}>
-          <Card>
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th>Tham số</th>
-                  <th>Giá trị</th>
-                  <th>Mặc định</th>
-                  <th>Cho phép</th>
-                </tr>
-              </thead>
-              <tbody>
-                {groups.map((g) => (
-                  <Fragment key={g.code}>
-                    <tr className={styles.group}>
-                      <th colSpan={4} scope="colgroup">
-                        {g.label}
-                      </th>
-                    </tr>
-                    {g.items.map((p) => {
-                      const error = errorOf(p);
-                      const label = labelOf(p.description);
-                      return (
-                        <tr key={p.key} data-changed={valueOf(p.key) !== p.value || undefined}>
-                          <td>{label}</td>
-                          <td>
-                            <span className={styles.value}>
-                              <input
-                                className={styles.number}
-                                inputMode="numeric"
-                                aria-label={label}
-                                aria-invalid={!!error}
-                                value={valueOf(p.key)}
-                                onChange={(e) => set(p.key, e.target.value)}
-                              />
-                              <span className={styles.muted}>{unitOf(p.key)}</span>
-                            </span>
-                            {error && (
-                              <span className={styles.error} role="alert">
-                                {error}
-                              </span>
-                            )}
-                          </td>
-                          <td>
-                            <span className={styles.muted}>{p.defaultValue}</span>
-                            {/* A1: về mặc định rồi lưu */}
-                            {valueOf(p.key) !== p.defaultValue && (
-                              <button
-                                type="button"
-                                className={styles.reset}
-                                aria-label={`Về mặc định: ${label}`}
-                                onClick={() => set(p.key, p.defaultValue)}
-                              >
-                                Về mặc định
-                              </button>
-                            )}
-                          </td>
-                          <td className={styles.muted}>
-                            {p.min}–{p.max}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </Fragment>
-                ))}
-              </tbody>
-            </table>
-          </Card>
+      <Tabs.Root defaultValue={tabs[0]!.id}>
+        <Tabs.List className={styles.tabs} aria-label="Nhóm tham số">
+          {tabs.map((t) => (
+            <Tabs.Trigger key={t.id} value={t.id} className={styles.tab}>
+              {t.label}
+              {changedGroups.has(t.id) && (
+                <span className={styles.dot} role="img" aria-label="có thay đổi chưa lưu" />
+              )}
+            </Tabs.Trigger>
+          ))}
+        </Tabs.List>
 
-          <Card title="Danh sách từ">
+        {groups.map((g) => (
+          <Tabs.Content key={g.code} value={g.code}>
+            <Card>
+              <table className={styles.table}>
+                <thead>
+                  <tr>
+                    <th>Tham số</th>
+                    <th className={styles.valueCol}>Giá trị</th>
+                    <th className={styles.defaultCol}>Mặc định</th>
+                    <th className={styles.rangeCol}>Cho phép</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {g.items.map((p) => {
+                    const error = errorOf(p);
+                    const label = labelOf(p.description);
+                    return (
+                      <tr key={p.key} data-changed={valueOf(p.key) !== p.value || undefined}>
+                        <td>{label}</td>
+                        <td>
+                          <span className={styles.value}>
+                            <input
+                              className={styles.number}
+                              inputMode="numeric"
+                              aria-label={label}
+                              aria-invalid={!!error}
+                              value={valueOf(p.key)}
+                              onChange={(e) => set(p.key, e.target.value)}
+                            />
+                            <span className={styles.muted}>{unitOf(p.key)}</span>
+                          </span>
+                          {error && (
+                            <span className={styles.error} role="alert">
+                              {error}
+                            </span>
+                          )}
+                        </td>
+                        <td>
+                          <span className={styles.muted}>{p.defaultValue}</span>
+                          {/* A1: về mặc định rồi lưu */}
+                          {valueOf(p.key) !== p.defaultValue && (
+                            <button
+                              type="button"
+                              className={styles.reset}
+                              aria-label={`Về mặc định: ${label}`}
+                              onClick={() => set(p.key, p.defaultValue)}
+                            >
+                              Về mặc định
+                            </button>
+                          )}
+                        </td>
+                        <td className={styles.muted}>
+                          {p.min}–{p.max}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </Card>
+          </Tabs.Content>
+        ))}
+
+        <Tabs.Content value="WORDS">
+          <Card>
             <div className={styles.pair}>
               {WORD_LISTS.map(({ id, label }) => (
                 <Textarea
@@ -266,55 +284,57 @@ function SettingsForm({ data }: { data: SystemParameters }) {
               ))}
             </div>
           </Card>
-        </div>
+        </Tabs.Content>
 
-        <Card title="Bảo trì và phiên bản app" className={styles.side}>
-          <div className={styles.column}>
-            <Switch
-              label="Chế độ bảo trì"
-              checked={valueOf(KEY.maintenance) === "true"}
-              onCheckedChange={(on) => set(KEY.maintenance, String(on))}
-            />
-            <Input
-              id="maintenance-end"
-              type="datetime-local"
-              label="Giờ kết thúc dự kiến"
-              hint="Giờ Việt Nam. Để trống nếu chưa biết."
-              value={endAt ? toVnLocal(endAt) : ""}
-              onChange={(e) => {
-                const iso = vnLocalToIso(e.target.value);
-                set(KEY.maintenanceEnd, iso ?? "");
-              }}
-            />
-            {PLATFORMS.map(({ id, label, store }) => (
-              <fieldset key={id} className={styles.platform}>
-                <legend>{label}</legend>
-                <div className={styles.pair}>
+        <Tabs.Content value="APP_VERSION">
+          <Card className={styles.narrow}>
+            <div className={styles.column}>
+              <Switch
+                label="Chế độ bảo trì"
+                checked={valueOf(KEY.maintenance) === "true"}
+                onCheckedChange={(on) => set(KEY.maintenance, String(on))}
+              />
+              <Input
+                id="maintenance-end"
+                type="datetime-local"
+                label="Giờ kết thúc dự kiến"
+                hint="Giờ Việt Nam. Để trống nếu chưa biết."
+                value={endAt ? toVnLocal(endAt) : ""}
+                onChange={(e) => {
+                  const iso = vnLocalToIso(e.target.value);
+                  set(KEY.maintenanceEnd, iso ?? "");
+                }}
+              />
+              {PLATFORMS.map(({ id, label, store }) => (
+                <fieldset key={id} className={styles.platform}>
+                  <legend>{label}</legend>
+                  <div className={styles.pair}>
+                    <Input
+                      id={`${id}-min`}
+                      label="Bản tối thiểu"
+                      value={valueOf(`app.${id}.min_version`)}
+                      onChange={(e) => set(`app.${id}.min_version`, e.target.value)}
+                    />
+                    <Input
+                      id={`${id}-latest`}
+                      label="Bản mới nhất"
+                      value={valueOf(`app.${id}.latest_version`)}
+                      onChange={(e) => set(`app.${id}.latest_version`, e.target.value)}
+                    />
+                  </div>
                   <Input
-                    id={`${id}-min`}
-                    label="Bản tối thiểu"
-                    value={valueOf(`app.${id}.min_version`)}
-                    onChange={(e) => set(`app.${id}.min_version`, e.target.value)}
+                    id={`${id}-store`}
+                    type="url"
+                    label={`Đường dẫn ${store}`}
+                    value={valueOf(`app.${id}.store_url`)}
+                    onChange={(e) => set(`app.${id}.store_url`, e.target.value)}
                   />
-                  <Input
-                    id={`${id}-latest`}
-                    label="Bản mới nhất"
-                    value={valueOf(`app.${id}.latest_version`)}
-                    onChange={(e) => set(`app.${id}.latest_version`, e.target.value)}
-                  />
-                </div>
-                <Input
-                  id={`${id}-store`}
-                  type="url"
-                  label={`Đường dẫn ${store}`}
-                  value={valueOf(`app.${id}.store_url`)}
-                  onChange={(e) => set(`app.${id}.store_url`, e.target.value)}
-                />
-              </fieldset>
-            ))}
-          </div>
-        </Card>
-      </div>
+                </fieldset>
+              ))}
+            </div>
+          </Card>
+        </Tabs.Content>
+      </Tabs.Root>
 
       {step === "save" && (
         <ConfirmDialog

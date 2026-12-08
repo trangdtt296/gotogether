@@ -1,11 +1,4 @@
-/* ADM-22 Tham số hệ thống: bảng tham số (trái), bảo trì và phiên bản app (phải) */
-.layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.75fr) minmax(280px, 1fr);
-  gap: var(--space-4);
-  align-items: start;
-}
-
+/* ADM-22 Tham số hệ thống: mỗi nhóm một tab, dùng hết chiều rộng */
 .column {
   display: flex;
   flex-direction: column;
@@ -13,9 +6,54 @@
   min-width: 0;
 }
 
-.side {
-  position: sticky;
-  top: var(--space-4);
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-bottom: var(--space-4);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--text-secondary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.tab[data-state="active"] {
+  border-bottom-color: var(--action-strong);
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--action-strong);
+}
+
+.valueCol {
+  width: 200px;
+}
+
+.defaultCol {
+  width: 150px;
+}
+
+.rangeCol {
+  width: 110px;
+}
+
+.narrow {
+  max-width: 720px;
 }
 
 .table {
@@ -29,11 +67,6 @@
   text-align: left;
   vertical-align: top;
   border-bottom: 1px solid var(--border-hairline);
-}
-
-.group th {
-  padding-top: var(--space-4);
-  color: var(--text-primary);
 }
 
 .table tr[data-changed] td {
