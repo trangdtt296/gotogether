@@ -5,6 +5,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:gotogether/app/env/app_env.dart';
 import 'package:gotogether/app/router/routes.dart';
 import 'package:gotogether/core/messages/msg.dart';
 import 'package:gotogether/core/messages/msg_catalog.g.dart';
@@ -197,7 +198,10 @@ class _App03LoginScreenState extends ConsumerState<App03LoginScreen> {
         const LoginOrDivider(),
         const SizedBox(height: GtSpace.s5),
         SocialLoginButtons(
-          showApple: ref.watch(clientPlatformProvider) == ClientPlatform.ios, // BR-14
+          // BR-14: chỉ iOS. Tạm ẩn (phát triển sau) tới khi bật APPLE_SIGN_IN_ENABLED
+          showApple:
+              ref.watch(clientPlatformProvider) == ClientPlatform.ios &&
+              ref.watch(appEnvProvider).appleSignInEnabled,
           inProgress: state.socialInProgress,
           enabled: !busy,
           onPressed: _signInWith,
