@@ -13,7 +13,7 @@ export interface TabItem {
 }
 
 /**
- * Thanh tab: icon + nhãn, tab đang chọn chữ và gạch chân cam. Nội dung từng tab là
+ * Thanh tab: icon + nhãn, đường kẻ ngang ôm quanh tab đang chọn (chữ cam). Nội dung từng tab là
  * `<TabPanel value={id}>` đặt trong `children` (phím mũi tên chuyển tab – Radix lo hành vi).
  */
 export function Tabs({
