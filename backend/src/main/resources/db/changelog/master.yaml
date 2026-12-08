@@ -55,3 +55,4 @@ databaseChangeLog:
   - include: { file: db/changelog/seasons/202612081700-season-flexible-length.sql }
   - include: { file: db/changelog/settings/202612081701-add-season-default-weeks-param.sql }
   - include: { file: db/changelog/seasons/202612082230-season-any-start-day.sql }
+  - include: { file: db/changelog/seasons/202612082345-season-max-52-weeks.sql }

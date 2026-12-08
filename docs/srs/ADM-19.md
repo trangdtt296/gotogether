@@ -7,7 +7,7 @@
 - **Phân hệ:** Cấu hình
 - **Màn hình làm gì:** Quản lý mùa.
 - **Thành phần chính:** Tạo mùa, ngày bắt đầu và kết thúc, nút Chốt bảng xếp hạng, nút Mở poster cuối mùa.
-- **Ghi chú từ danh sách màn hình:** Một mùa = 4–26 tuần liên tiếp, mặc định 12 (QĐ-74), bắt đầu ngày bất kỳ (QĐ-75); dùng chung cho mọi thành phố; các mùa được sát nhau, không trùng thời gian (QĐ-75). Điểm bảng xếp hạng reset khi sang mùa mới.
+- **Ghi chú từ danh sách màn hình:** Một mùa = 4–52 tuần liên tiếp, mặc định 12 (QĐ-74), bắt đầu ngày bất kỳ (QĐ-75); dùng chung cho mọi thành phố; các mùa được sát nhau, không trùng thời gian (QĐ-75). Điểm bảng xếp hạng reset khi sang mùa mới.
 - **Phiên bản SRS:** 1.2 · Hoàn thiện theo SRS v1.2 · cập nhật 30/11/2026
 
 ## 0. Checklist cho lập trình
@@ -43,7 +43,7 @@
 
 ## 2. Mô tả nghiệp vụ
 
-ADM-19 tạo mùa chơi, chốt bảng xếp hạng cuối mùa và mở poster cuối mùa. 1 mùa = 4–26 tuần liên tiếp (QĐ-74); các mùa được sát nhau, không trùng thời gian (QĐ-75). Mùa dùng chung cho mọi thành phố.
+ADM-19 tạo mùa chơi, chốt bảng xếp hạng cuối mùa và mở poster cuối mùa. 1 mùa = 4–52 tuần liên tiếp (QĐ-74); các mùa được sát nhau, không trùng thời gian (QĐ-75). Mùa dùng chung cho mọi thành phố.
 
 **Sự kiện kích hoạt**
 
@@ -67,7 +67,7 @@ ADM-19 tạo mùa chơi, chốt bảng xếp hạng cuối mùa và mở poster 
 
 | Mã | Quy tắc |
 | --- | --- |
-| BR-01 | Mùa bắt đầu 00:00:00 ngày bắt đầu, kết thúc 23:59:59 ngày cuối; mỗi tuần 7 ngày tính từ ngày bắt đầu; dài 4–26 tuần (QĐ-74, QĐ-75). |
+| BR-01 | Mùa bắt đầu 00:00:00 ngày bắt đầu, kết thúc 23:59:59 ngày cuối; mỗi tuần 7 ngày tính từ ngày bắt đầu; dài 4–52 tuần (QĐ-74, QĐ-75). |
 | BR-02 | Các mùa không trùng thời gian; được sát nhau, không bắt buộc nghỉ giữa 2 mùa (QĐ-75). |
 | BR-03 | Chốt bảng ghi nhật ký quản trị (NFR-08); sau khi chốt không đổi điểm, hạng. |
 | BR-04 | Quá 1 ngày chưa chốt thì email nhắc Quản trị mỗi 6 giờ. |
@@ -87,7 +87,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | STT | Thành phần | Loại | Luôn hiển thị | Người dùng sửa được | Nội dung / giá trị mặc định | Mô tả |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Danh sách mùa | Bảng | Có | Không |  |  |
-| 2 | Biểu mẫu tạo mùa | Biểu mẫu | Khi tạo | Có |  | Tên ≤ 40 ký tự, ngày bắt đầu, số tuần 4–26. Ghi dòng “Áp dụng cho tất cả thành phố.” |
+| 2 | Biểu mẫu tạo mùa | Biểu mẫu | Khi tạo | Có |  | Tên ≤ 40 ký tự, ngày bắt đầu, số tuần 4–52. Ghi dòng “Áp dụng cho tất cả thành phố.” |
 | 3 | Nút Chốt bảng xếp hạng, Mở poster cuối mùa | Nút | Theo trạng thái | Không |  |  |
 
 ## 7. Mô tả hành động

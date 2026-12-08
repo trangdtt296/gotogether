@@ -93,7 +93,7 @@ APP-45 hiện toàn bộ tem cá nhân của người dùng trong một thành p
 | Mã | Quy tắc |
 | --- | --- |
 | BR-01 | Tem cá nhân thuộc về tài khoản, không thuộc về nhóm. Rời nhóm hay nhóm giải tán thì tem vẫn còn. |
-| BR-02 | Một mùa có 4–26 tuần (QĐ-74), mỗi tuần 3 ô thường và 1 ô bí mật. |
+| BR-02 | Một mùa có 4–52 tuần (QĐ-74), mỗi tuần 3 ô thường và 1 ô bí mật. |
 | BR-03 | Ô chưa có tem hiện trạng thái trống. Ô bí mật theo đúng BR-04 của APP-22: cột tem hiếm riêng bên phải mỗi tuần; tài khoản chưa có Premium (và nhóm không có ai mở nhiệm vụ bí mật tuần đó) thấy ổ khóa kèm nhãn “Premium” thay cho ô nét đứt; tuần không có nhiệm vụ bí mật thì ghi “Không có nhiệm vụ bí mật”. |
 | BR-04 | Phạm vi MVP (QĐ-65): không hiện ô bí mật / tem hiếm (theo BR-10 của APP-22). |
 

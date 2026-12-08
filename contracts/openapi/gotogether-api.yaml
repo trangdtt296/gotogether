@@ -1280,7 +1280,7 @@ components:
       properties:
         name: { type: string, maxLength: 40 }
         startDate: { type: string, format: date }
-        weeks: { type: integer, minimum: 4, maximum: 26 }
+        weeks: { type: integer, minimum: 4, maximum: 52 }
     SeasonDefaultsResponse:
       type: object
       required: [defaultWeeks, minWeeks, maxWeeks]

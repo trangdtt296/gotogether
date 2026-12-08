@@ -1,6 +1,6 @@
 # GoTogether – hướng dẫn cho Claude
 
-App khám phá thành phố theo nhóm: mỗi tuần mỗi thành phố có 3 nhiệm vụ (Dễ / Vừa / Khó). Nhóm check-in GPS, chụp ảnh kép, nhận tem vào hộ chiếu, lên bảng xếp hạng mùa (4–26 tuần, mặc định 12 – QĐ-74).
+App khám phá thành phố theo nhóm: mỗi tuần mỗi thành phố có 3 nhiệm vụ (Dễ / Vừa / Khó). Nhóm check-in GPS, chụp ảnh kép, nhận tem vào hộ chiếu, lên bảng xếp hạng mùa (4–52 tuần, mặc định 12 – QĐ-74).
 Trả lời người dùng bằng **tiếng Việt**. Người dùng dùng cả **Windows (PowerShell**, source ở `D:\Project\gotogether`) và **macOS**: đưa lệnh theo hệ điều hành đang chạy.
 
 ## Monorepo

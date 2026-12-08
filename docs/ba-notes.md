@@ -71,3 +71,4 @@ Các quyết định đã chốt nhưng **chưa có trong SRS** (`docs/srs/`). K
 | 08/12/2026 | ADM-19 AC-04 | Mùa Đang chạy được kết thúc sớm: giảm số tuần (không dưới tuần hiện tại, không dưới 4 tuần), xóa lịch nhiệm vụ của tuần bị bỏ, không kéo dài lại. Mùa sau giữ nguyên ngày. | Không còn | Đã sửa SRS (QĐ-74) |
 | 08/12/2026 | ADM-19, QĐ-50 | Mùa bắt đầu ngày nào cũng được; tuần chơi là 7 ngày tính từ ngày bắt đầu mùa. | Khi code APP-07 (KAN-42): đếm ngược lấy hạn tuần từ máy chủ, không tự tính Chủ nhật (`week_countdown.dart`); bỏ / sửa `GameWeekService` | Đã sửa SRS (QĐ-75) |
 | 08/12/2026 | ADM-19 BR-02, V-01, MSG-A19-01 | Bỏ khoảng nghỉ 6–8 ngày: các mùa chỉ không được trùng thời gian. Xóa được mọi mùa Sắp tới chưa xếp lịch. | Không còn (thay các ghi chú cũ về khoảng cách mùa và "chỉ xóa mùa cuối cùng") | Đã sửa SRS (QĐ-75) |
+| 08/12/2026 | ADM-19 BR-01 | Số tuần của mùa 4–52 (tối đa 1 năm), thay mức 26. | Không còn | Đã sửa SRS (QĐ-74) |

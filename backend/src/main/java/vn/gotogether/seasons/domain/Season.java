@@ -10,7 +10,7 @@ import lombok.Getter;
 import lombok.Setter;
 import vn.gotogether.shared.persistence.BaseEntity;
 
-/** Mùa chơi 4–26 tuần (bảng {@code season}, ADM-19; ba-notes 08/12/2026). */
+/** Mùa chơi 4–52 tuần (bảng {@code season}, ADM-19; ba-notes 08/12/2026). */
 @Getter
 @Setter
 @Entity
@@ -18,7 +18,7 @@ import vn.gotogether.shared.persistence.BaseEntity;
 public class Season extends BaseEntity {
 
   public static final int MIN_WEEKS = 4;
-  public static final int MAX_WEEKS = 26;
+  public static final int MAX_WEEKS = 52;
 
   @Column(name = "name", nullable = false, length = 40)
   private String name;
