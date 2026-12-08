@@ -23,12 +23,12 @@ describe("parseListParams / toListSearch", () => {
     const bad = parseListParams(new URLSearchParams("page=-1&size=7"), KEYS, {
       defaultSort: "createdAt,desc",
     });
-    expect(bad).toEqual({ page: 1, pageSize: 20, sort: "createdAt,desc", filters: {} });
+    expect(bad).toEqual({ page: 1, pageSize: 10, sort: "createdAt,desc", filters: {} });
   });
 
   it("ghi ra URL gọn: bỏ giá trị mặc định", () => {
     const qs = toListSearch(
-      { page: 1, pageSize: 20, sort: "createdAt,desc", filters: { status: "ACTIVE" } },
+      { page: 1, pageSize: 10, sort: "createdAt,desc", filters: { status: "ACTIVE" } },
       { defaultSort: "createdAt,desc" },
     );
     expect(qs.toString()).toBe("status=ACTIVE");

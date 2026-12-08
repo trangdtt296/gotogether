@@ -9,7 +9,7 @@ import {
   Pagination,
   StatCard,
   StatCardGroup,
-  TableToolbar,
+  FilterPanel,
   useClientTable,
   type Column,
   type RowAction,
@@ -25,6 +25,7 @@ import {
   toast,
   type IconName,
 } from "@/components/ui";
+import { auditLogHref } from "@/features/audit/link";
 import { api, unwrap } from "@/lib/api/client";
 import { formatNumber } from "@/lib/format";
 import { ApiError } from "@/lib/http";
@@ -141,7 +142,21 @@ export function LegalDocumentsScreen({ initialType }: { initialType: LegalDocume
     },
   });
 
-  const rowActions = (row: LegalRow): RowAction[] => {
+  // ADM-25 A1 (màn này chỉ vai trò Quản trị mở được)
+  const rowActions = (row: LegalRow): RowAction[] =>
+    row.kind === "draft"
+      ? statusActions(row)
+      : [
+          ...statusActions(row),
+          {
+            key: "log",
+            label: "Xem nhật ký",
+            icon: "clock",
+            onSelect: () => router.push(auditLogHref("LEGAL_DOCUMENT_VERSION", row.version.id)),
+          },
+        ];
+
+  const statusActions = (row: LegalRow): RowAction[] => {
     if (row.kind === "draft") {
       return [
         { key: "edit", label: "Sửa", icon: "edit", onSelect: () => editDraft(row.draft) },
@@ -327,6 +342,7 @@ export function LegalDocumentsScreen({ initialType }: { initialType: LegalDocume
       <PageHeader
         title="Điều khoản và chính sách"
         description="Mỗi văn bản luôn có đúng 1 phiên bản đang hiệu lực. Phiên bản đã đăng không sửa được: soạn bản nháp rồi đăng thành phiên bản mới."
+        actions={createButton}
       />
       <Tabs
         label="Chọn văn bản"
@@ -346,10 +362,9 @@ export function LegalDocumentsScreen({ initialType }: { initialType: LegalDocume
       >
         <TabPanel value={type} className={styles.tabContent}>
           <StatusSummary overview={overview} loading={query.isPending} />
-          <TableToolbar
-            {...view.toolbar}
-            searchPlaceholder="Tìm phiên bản, tóm tắt"
-            actions={createButton}
+          <FilterPanel
+            {...view.filterPanel}
+            search={{ key: "q", label: "Tìm kiếm", placeholder: "Tìm phiên bản, tóm tắt" }}
           />
           <DataTable
             {...view.table}

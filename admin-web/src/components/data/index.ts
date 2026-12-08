@@ -12,12 +12,11 @@ export {
   type PaginationProps,
 } from "./Pagination/Pagination";
 export { KpiTile, type KpiTileProps } from "./KpiTile/KpiTile";
-export { FilterBar, type FilterBarProps } from "./FilterBar/FilterBar";
+export { FilterPanel, type FilterField, type FilterPanelProps } from "./FilterPanel/FilterPanel";
 export {
   useClientTable,
   type ClientTableOptions,
   type TableFilter,
 } from "./DataTable/use-client-table";
-export { TableToolbar, type TableToolbarProps } from "./TableToolbar/TableToolbar";
 export { DATA_TEXT } from "./texts";
 export { StatCard, StatCardGroup, type StatCardProps } from "./StatCard/StatCard";

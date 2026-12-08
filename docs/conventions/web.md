@@ -11,7 +11,7 @@ src/
 ├── proxy.ts                   chặn trang khi chưa có cookie phiên (Next 16)
 ├── components/ui/             Button, Input, Select, Badge, Card, Dialog, ConfirmDialog, Drawer, Toast, Icon… (không gọi API)
 │   └── Badge/                 mỗi component 1 thư mục: Badge.tsx, Badge.module.css, Badge.test.tsx
-├── components/data/           DataTable, Pagination, FilterBar, KpiTile, StatCard; texts.ts (chữ dùng chung của bảng)
+├── components/data/           DataTable, Pagination, FilterPanel, KpiTile, StatCard; texts.ts (chữ dùng chung của bảng)
 ├── components/form/           FormRootError (lỗi chung của form)
 ├── components/layout/         AdminShell, Sidebar, PageHeader
 ├── components/feedback/       NetworkBanner (banner "Mất kết nối" chung)
@@ -76,9 +76,11 @@ const FILTERS = ["status", "q"] as const;
 const list = useListParams(FILTERS, { defaultSort: "createdAt,desc" });
 const query = useMissions(list.params);
 
-<FilterBar activeCount={list.activeCount} onClear={list.clearFilters}>
-  <Input label="Từ khóa" defaultValue={list.params.filters.q} onBlur={(e) => list.setFilter("q", e.target.value)} />
-</FilterBar>
+<FilterPanel
+  search={{ key: "q", label: "Tìm kiếm", placeholder: "Tên nhiệm vụ" }}
+  fields={[{ key: "status", label: "Trạng thái", options: STATUS_OPTIONS }]}
+  values={list.params.filters} onApply={list.setFilters}
+/>
 <DataTable
   rows={query.data?.items} loading={query.isLoading}
   error={query.isError ? { message: errorMessageOf(query.error), onRetry: query.refetch } : undefined}
@@ -88,7 +90,7 @@ const query = useMissions(list.params);
 <Pagination page={list.params.page} pageSize={list.params.pageSize} total={query.data?.totalItems ?? 0}
   onPageChange={list.setPage} onPageSizeChange={list.setPageSize} />
 ```
-- Màn có bảng dùng `TableToolbar` (tìm, lọc, nút chính) + `DataTable` + `Pagination`. Danh mục nhỏ, API trả đủ một lần: dùng `useClientTable`.
+- Màn có bảng dùng `FilterPanel` + `DataTable` + `Pagination`; nút chính (Thêm, Xuất CSV) đặt ở `PageHeader.actions`. `FilterPanel`: ô tìm + 2 bộ lọc ở hàng đầu, còn lại trong phần mở rộng; chỉ lọc khi bấm "Tìm kiếm" hoặc Enter. Danh mục nhỏ, API trả đủ một lần: dùng `useClientTable`.
 - Tóm tắt trạng thái / số liệu đầu màn dùng `StatCardGroup` + `StatCard` (ô icon màu, nhãn, giá trị lớn).
 - Danh sách lớn: bộ lọc, sắp xếp, phân trang làm ở API. Trạng thái nằm trên URL nên F5, chia sẻ link, bấm Back đều giữ nguyên.
 - Đổi bộ lọc, sắp xếp hoặc cỡ trang thì tự về trang 1.

@@ -87,7 +87,16 @@ public class SystemParameterAdminService {
       row.setParamValue(value);
       row.setUpdatedAt(clock.instant());
       row.setUpdatedBy(actor.accountId());
-      log(actor, ACTION_UPDATE, TARGET_PARAMETER, key.key(), display(old) + " → " + display(value));
+      audit.logChange(
+          actor.accountId(),
+          actor.role(),
+          actor.ipAddress(),
+          ACTION_UPDATE,
+          TARGET_PARAMETER,
+          key.key(),
+          display(old),
+          display(value),
+          null);
     }
     checkVersions(rows, ParamKey.APP_IOS_MIN_VERSION, ParamKey.APP_IOS_LATEST_VERSION, "iOS");
     checkVersions(
@@ -224,19 +233,18 @@ public class SystemParameterAdminService {
       entries.add(entry);
     }
     words.saveAll(entries);
-    log(
-        actor,
+    audit.logChange(
+        actor.accountId(),
+        actor.role(),
+        actor.ipAddress(),
         ACTION_WORD_LIST,
         TARGET_WORD_LIST,
         listType,
-        "thêm: "
-            + String.join(", ", added)
-            + "; bớt: "
-            + removed.stream().map(WordListEntry::getWord).collect(Collectors.joining(", ")));
-  }
-
-  private void log(Actor actor, String action, String type, String id, String reason) {
-    audit.log(actor.accountId(), actor.role(), actor.ipAddress(), action, type, id, reason);
+        removed.isEmpty()
+            ? null
+            : removed.stream().map(WordListEntry::getWord).collect(Collectors.joining(", ")),
+        added.isEmpty() ? null : String.join(", ", added),
+        null);
   }
 
   private static String display(String value) {

@@ -21,7 +21,7 @@ describe("useClientTable", () => {
     expect(result.current.table.rows).toHaveLength(10);
     act(() => result.current.pagination.onPageChange(2));
     expect(result.current.table.rows).toHaveLength(3);
-    act(() => result.current.toolbar.onQueryChange("da nang"));
+    act(() => result.current.filterPanel.onApply({ q: "da nang" }));
     expect(result.current.pagination.page).toBe(1);
     expect(result.current.table.rows?.map((r) => r.name)).toEqual(["Đà Nẵng"]);
   });
