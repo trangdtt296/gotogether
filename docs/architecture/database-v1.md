@@ -23,7 +23,7 @@ erDiagram
     city ||--o{ mission : "có"
     city ||--o{ player_group : "có"
     city ||--o{ app_user : "thành phố chính"
-    season ||--|{ season_week : "12 tuần"
+    season ||--|{ season_week : "4–52 tuần"
     season_week ||--o{ mission_schedule : "xếp lịch"
     mission ||--o{ mission_schedule : "được xếp"
     app_user ||--o{ group_member : "tham gia"
@@ -60,7 +60,7 @@ erDiagram
 | users | `app_user`, `user_identity`, `user_device`, `user_notification_setting`, `user_consent` (KAN-34 thêm chỉ mục theo `document_version_id`, đếm số người đồng ý ở ADM-26), `account_deletion_request`, `data_export_request` | APP-03, 05, 06, 41, 42, 52, ADM-16, ADM-24 |
 | auth (app) | `email_otp` (KAN-25 thêm `terms_version_id`, `sensitive_version_id`, `consented_at`: phiên bản điều khoản tích ở APP-49, BR-09, BR-10), `verification_session`, `user_session`, `security_event_log` (KAN-24 thêm `attestation_status`: VALID / UNSUPPORTED / INVALID, BR-13 của APP-03) | APP-03, 04, 48, 49, 50, 51, 52 |
 | cities | `city` (có từ trước) | ADM-18 |
-| seasons | `season`, `season_week` | ADM-19, QĐ-50, QĐ-56 |
+| seasons | `season`, `season_week` | ADM-19, QĐ-50, QĐ-74 |
 | missions | `mission`, `mission_schedule` | ADM-03, 04, 05, APP-07, 09 |
 | groups | `player_group`, `group_member`, `group_join_request` | APP-11 tới 16, ADM-17, QĐ-01, QĐ-20, QĐ-52 |
 | checkins | `mission_attempt`, `mission_completion`, `completion_participant` | APP-17, 18, 19, 21, QĐ-50, QĐ-68 |
@@ -81,7 +81,7 @@ erDiagram
 | Mỗi người tối đa 1 nhóm mỗi thành phố (QĐ-01) | `uq_group_member_active_city (user_id, city_id) WHERE left_at IS NULL` |
 | Mỗi nhóm đúng 1 trưởng nhóm (APP-16 BR-02) | `uq_group_member_active_leader` |
 | 1 yêu cầu chờ duyệt / người / thành phố (APP-14 BR-08) | `uq_group_join_request_pending` |
-| Mùa bắt đầu Thứ Hai, dài 84 ngày (ADM-19) | `CHECK` trên `season` |
+| Mùa dài 4–52 tuần trọn, bắt đầu ngày bất kỳ (ADM-19) | `CHECK` trên `season` |
 | 3 chỗ Dễ / Vừa / Khó + 1 Bí mật mỗi tuần mỗi thành phố; không xếp 1 nhiệm vụ 2 lần trong mùa (ADM-05) | `uq_mission_schedule_slot`, `uq_mission_schedule_mission_season` |
 | Nhóm hoàn thành mỗi nhiệm vụ trong tuần 1 lần (APP-17 BR-08) | `uq_mission_completion_group_schedule WHERE status = 'VALID'` |
 | 1 tem / người / mã nhiệm vụ (QĐ-52) | `uq_stamp_user_mission WHERE status = 'ACTIVE'` |

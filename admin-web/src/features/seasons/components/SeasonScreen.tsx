@@ -1,0 +1,294 @@
+"use client";
+
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import {
+  DataTable,
+  FilterPanel,
+  Pagination,
+  useClientTable,
+  type Column,
+  type RowAction,
+} from "@/components/data";
+import { PageHeader } from "@/components/layout";
+import { Badge, Banner, Button, ConfirmDialog, toast, type Tone } from "@/components/ui";
+import { auditLogHref } from "@/features/audit/link";
+import { formatDate, suggestedStartDate } from "@/features/seasons/dates";
+import { finalizeConfirm } from "@/features/seasons/messages";
+import { seasonQueryKeys, type Season } from "@/features/seasons/types";
+import { api, unwrap } from "@/lib/api/client";
+import { useCan } from "@/lib/auth/session-context";
+import { formatDay } from "@/lib/format";
+import { ApiError } from "@/lib/http";
+import { COMMON_MSG, requireMsg } from "@/lib/messages";
+import { SeasonFormDrawer, type SeasonFormMode } from "./SeasonFormDrawer";
+import styles from "./seasons.module.css";
+
+const STATUS: Record<Season["status"], { label: string; tone: Tone }> = {
+  UPCOMING: { label: "Sắp tới", tone: "info" },
+  RUNNING: { label: "Đang chạy", tone: "success" },
+  PENDING_FINALIZE: { label: "Chờ chốt", tone: "warning" },
+  FINALIZED: { label: "Đã chốt", tone: "neutral" },
+};
+
+type Command = { kind: "finalize" | "poster" | "delete"; season: Season };
+
+const run = async ({ kind, season }: Command) => {
+  const params = { path: { id: season.id } };
+  if (kind === "finalize") await unwrap(api.POST("/admin/seasons/{id}/finalize", { params }));
+  else if (kind === "poster") await unwrap(api.POST("/admin/seasons/{id}/open-poster", { params }));
+  else await unwrap(api.DELETE("/admin/seasons/{id}", { params }));
+};
+
+const DONE: Record<Command["kind"], (name: string) => string> = {
+  finalize: (name) => `Đã chốt bảng xếp hạng ${name}.`,
+  poster: (name) => `Đã mở poster cuối mùa ${name}.`,
+  delete: (name) => `Đã xóa ${name}.`,
+};
+
+/** Chữ hộp xác nhận. Chốt bảng dùng MSG-A19-02; mở poster, xóa chưa có MSG trong SRS. */
+function confirmTexts({ kind, season }: Command) {
+  if (kind === "finalize") return finalizeConfirm(season.name);
+  return kind === "poster"
+    ? {
+        title: `Mở poster cuối mùa ${season.name}?`,
+        body: "Người dùng đủ điều kiện sẽ thấy poster mùa của mình. Không đóng lại được.",
+        cancel: undefined,
+        confirm: "Mở poster",
+      }
+    : {
+        title: `Xóa ${season.name}?`,
+        body: `Mùa và ${season.weeks} tuần của mùa sẽ bị xóa.`,
+        cancel: undefined,
+        confirm: "Xóa",
+      };
+}
+
+/** ADM-19 Mùa chơi: danh sách mùa, tạo mùa, chốt bảng xếp hạng, mở poster cuối mùa. */
+export function SeasonScreen() {
+  const queryClient = useQueryClient();
+  const canSeeLog = useCan("ADM-25");
+  const router = useRouter();
+  const [form, setForm] = useState<SeasonFormMode | null>(null);
+  const [confirming, setConfirming] = useState<Command | null>(null);
+
+  const list = useQuery({
+    queryKey: seasonQueryKeys.list,
+    queryFn: () => unwrap(api.GET("/admin/seasons")),
+  });
+  const seasons = list.data;
+  const defaults = useQuery({
+    queryKey: seasonQueryKeys.defaults,
+    queryFn: () => unwrap(api.GET("/admin/seasons/defaults")),
+  });
+  const refresh = () => void queryClient.invalidateQueries({ queryKey: seasonQueryKeys.list });
+
+  const command = useMutation({
+    mutationFn: run,
+    onSuccess: (_, c) => toast({ tone: "success", title: DONE[c.kind](c.season.name) }),
+    onError: (error) => {
+      // Mất mạng, 5xx, hết phiên đã báo chung
+      if (error instanceof ApiError && error.status < 500 && ![401, 403].includes(error.status)) {
+        toast({ tone: "danger", title: error.displayMessage ?? "Không thực hiện được." });
+      }
+    },
+    onSettled: () => {
+      setConfirming(null);
+      refresh();
+    },
+  });
+
+  const rowActions = (s: Season): RowAction[] => {
+    const actions: RowAction[] = [];
+    // AC-02, AC-03: thao tác cuối mùa theo trạng thái
+    if (s.status === "PENDING_FINALIZE") {
+      actions.push({
+        key: "finalize",
+        label: "Chốt bảng xếp hạng",
+        icon: "leaderboard",
+        onSelect: () => setConfirming({ kind: "finalize", season: s }),
+      });
+    }
+    if (s.status === "FINALIZED" && !s.posterOpenedAt) {
+      actions.push({
+        key: "poster",
+        label: "Mở poster cuối mùa",
+        icon: "image",
+        onSelect: () => setConfirming({ kind: "poster", season: s }),
+      });
+    }
+    if (s.status === "UPCOMING" || s.status === "RUNNING") {
+      actions.push({
+        key: "edit",
+        label: "Sửa",
+        icon: "edit",
+        onSelect: () => setForm({ kind: "edit", season: s }),
+      });
+    }
+    if (canSeeLog) {
+      actions.push({
+        key: "log",
+        label: "Xem nhật ký",
+        icon: "clock",
+        onSelect: () => router.push(auditLogHref("SEASON", s.id)),
+      });
+    }
+    if (s.deletable) {
+      actions.push({
+        key: "delete",
+        label: "Xóa",
+        icon: "trash",
+        tone: "danger",
+        onSelect: () => setConfirming({ kind: "delete", season: s }),
+      });
+    }
+    return actions;
+  };
+
+  const columns: Column<Season>[] = [
+    { key: "name", header: "Tên mùa", sortValue: (s) => s.name, cell: (s) => s.name },
+    {
+      key: "start",
+      header: "Bắt đầu",
+      width: 140,
+      sortValue: (s) => s.startDate,
+      cell: (s) => formatDate(s.startDate),
+    },
+    {
+      key: "end",
+      header: "Kết thúc",
+      width: 140,
+      sortValue: (s) => s.endDate,
+      cell: (s) => formatDate(s.endDate),
+    },
+    {
+      key: "weeks",
+      header: "Số tuần",
+      numeric: true,
+      width: 110,
+      sortValue: (s) => s.weeks,
+      cell: (s) => s.weeks,
+    },
+    {
+      key: "status",
+      header: "Trạng thái",
+      width: 150,
+      cell: (s) => <Badge tone={STATUS[s.status].tone}>{STATUS[s.status].label}</Badge>,
+    },
+    {
+      key: "finalizedAt",
+      header: "Ngày chốt",
+      width: 160,
+      sortValue: (s) => s.finalizedAt,
+      cell: (s) => (s.finalizedAt ? formatDay(s.finalizedAt) : "—"),
+    },
+    {
+      key: "posterOpenedAt",
+      header: "Mở poster",
+      width: 160,
+      sortValue: (s) => s.posterOpenedAt,
+      cell: (s) => (s.posterOpenedAt ? formatDay(s.posterOpenedAt) : "—"),
+    },
+  ];
+
+  // Mỗi năm khoảng 4 mùa, API trả đủ một lần nên lọc, phân trang ngay trên trình duyệt
+  const view = useClientTable(seasons, {
+    columns,
+    searchText: (s) => s.name,
+    filters: [
+      {
+        key: "status",
+        label: "Trạng thái",
+        options: Object.entries(STATUS).map(([value, { label }]) => ({ value, label })),
+        match: (s, v) => s.status === v,
+      },
+    ],
+  });
+
+  const loadError =
+    list.error &&
+    (list.error instanceof ApiError && list.error.displayMessage
+      ? list.error.displayMessage
+      : requireMsg(COMMON_MSG.serverBusy).body);
+
+  // Danh sách xếp mới nhất trước
+  const lastEnd = seasons?.[0]?.endDate;
+  const createButton = (
+    <Button
+      icon="plus"
+      disabled={list.isPending || !defaults.data}
+      onClick={() =>
+        setForm({ kind: "create", startDate: lastEnd ? suggestedStartDate(lastEnd) : "" })
+      }
+    >
+      Tạo mùa
+    </Button>
+  );
+
+  const pending = seasons?.filter((s) => s.status === "PENDING_FINALIZE") ?? [];
+  const dialog = confirming && confirmTexts(confirming);
+
+  return (
+    <>
+      <PageHeader
+        title="Mùa chơi"
+        description="Mùa gồm các tuần liên tiếp. Các mùa không được trùng thời gian."
+        actions={createButton}
+      />
+      <div className={styles.content}>
+        {pending.map((s) => (
+          <Banner key={s.id} tone="warning">
+            {s.name} đã kết thúc lúc 23:59:59 ngày {formatDate(s.endDate)}. Chốt bảng xếp hạng trong
+            tối đa 1 ngày.
+          </Banner>
+        ))}
+        <FilterPanel
+          {...view.filterPanel}
+          search={{ key: "q", label: "Tìm kiếm", placeholder: "Tìm tên mùa" }}
+        />
+        <DataTable
+          {...view.table}
+          label="Mùa chơi"
+          columns={columns}
+          getRowId={(s) => String(s.id)}
+          loading={list.isPending}
+          error={loadError ? { message: loadError, onRetry: () => list.refetch() } : undefined}
+          empty={{
+            title: "Chưa có mùa nào",
+            description: "Tạo mùa đầu tiên.",
+            action: createButton,
+          }}
+          rowActions={rowActions}
+        />
+        <Pagination {...view.pagination} />
+      </div>
+
+      {form && defaults.data && (
+        <SeasonFormDrawer
+          mode={form}
+          defaults={defaults.data}
+          onClose={() => setForm(null)}
+          onSaved={() => {
+            setForm(null);
+            refresh();
+          }}
+        />
+      )}
+
+      {confirming && (
+        <ConfirmDialog
+          open
+          destructive={confirming.kind === "delete"}
+          onOpenChange={(open) => !open && !command.isPending && setConfirming(null)}
+          title={dialog!.title}
+          description={dialog!.body}
+          cancelLabel={dialog!.cancel}
+          confirmLabel={dialog!.confirm}
+          loading={command.isPending}
+          onConfirm={() => command.mutate(confirming)}
+        />
+      )}
+    </>
+  );
+}

@@ -1,7 +1,10 @@
-/* Một lưới chung cho mọi hàng: 4 cột bằng nhau + cột nút, ô tìm rộng đúng 2 cột */
+/*
+ * Một lưới chung cho mọi hàng: 4 cột bằng nhau + cột nút, ô tìm rộng đúng 2 cột. Cột nút rộng cố
+ * định (đủ nút mở rộng, tìm, "Xóa lọc") để các ô không co giãn khi "Xóa lọc" hiện ra.
+ */
 .panel {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) 192px;
   align-items: end;
   gap: var(--space-4) var(--space-3);
   padding: var(--space-4);
@@ -33,7 +36,6 @@
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
   background: var(--surface-sunken);
-  color: var(--text-muted);
 }
 .searchBox:focus-within {
   border-color: var(--border-focus);
@@ -50,7 +52,11 @@
 .buttons {
   grid-column: 5;
   display: flex;
+  justify-content: flex-end;
   gap: var(--space-2);
+}
+.buttons > * {
+  flex-shrink: 0;
 }
 .toggle {
   display: grid;
@@ -88,8 +94,5 @@
   .buttons,
   .more {
     grid-column: 1 / -1;
-  }
-  .buttons {
-    justify-content: flex-end;
   }
 }

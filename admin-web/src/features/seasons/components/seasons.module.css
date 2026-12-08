@@ -1,0 +1,17 @@
+/* ADM-19 Mùa chơi */
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.summary {
+  font: var(--type-admin-body);
+  color: var(--text-muted);
+}

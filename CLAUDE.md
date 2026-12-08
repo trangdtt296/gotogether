@@ -1,6 +1,6 @@
 # GoTogether – hướng dẫn cho Claude
 
-App khám phá thành phố theo nhóm: mỗi tuần mỗi thành phố có 3 nhiệm vụ (Dễ / Vừa / Khó). Nhóm check-in GPS, chụp ảnh kép, nhận tem vào hộ chiếu, lên bảng xếp hạng mùa (12 tuần).
+App khám phá thành phố theo nhóm: mỗi tuần mỗi thành phố có 3 nhiệm vụ (Dễ / Vừa / Khó). Nhóm check-in GPS, chụp ảnh kép, nhận tem vào hộ chiếu, lên bảng xếp hạng mùa (4–52 tuần, mặc định 12 – QĐ-74).
 Trả lời người dùng bằng **tiếng Việt**. Người dùng dùng cả **Windows (PowerShell**, source ở `D:\Project\gotogether`) và **macOS**: đưa lệnh theo hệ điều hành đang chạy.
 
 ## Monorepo
@@ -57,7 +57,7 @@ export JAVA_HOME=$(find ~/.gradle/jdks -type d -name Home -path '*-25-*' | head 
 - Mọi kiểm tra nghiệp vụ làm ở backend; app / web kiểm tra chỉ để trải nghiệm tốt hơn.
 - Lỗi API trả `ProblemDetail` có trường `code` = mã MSG (vd `MSG-17-03`); app / web hiển thị theo `msg-catalog`.
 - Tham số (giới hạn, thời gian, bán kính, điểm) đọc từ bảng `system_parameter` (ADM-22), **không ghi cứng**.
-- Thời gian lưu UTC; tuần chơi 00:00:00 Thứ Hai – 23:59:59 Chủ nhật giờ Việt Nam (QĐ-50).
+- Thời gian lưu UTC; tuần chơi là 7 ngày tính từ ngày bắt đầu mùa, giờ Việt Nam (QĐ-75, thay mốc Thứ Hai – Chủ nhật của QĐ-50).
 - Truy vết bằng comment ngắn: `// APP-17 BR-01`, `// QĐ-52`. Test tự động cho mỗi mã AT, tên test bắt đầu bằng mã AT.
 - Thao tác quản trị nhạy cảm ghi `admin_audit_log` (ADM-25). Không ghi mật khẩu, OTP, mã voucher, token vào log.
 - UI: đóng vai senior designer, lấy wireframe SRS làm điểm xuất phát và cải tiến UI/UX cho hợp lý, đẹp hơn; giữ nguyên thành phần, luồng, MSG; ghi lại điểm khác wireframe (xem skill `gotogether-code-from-srs`). Màu và font chỉ lấy từ design token (`mobile/lib/design_system/tokens`, `admin-web/src/styles/tokens.css`).

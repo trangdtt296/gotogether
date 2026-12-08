@@ -77,6 +77,10 @@ public enum ParamKey {
   /** Số lần đổi nhóm mỗi tuần mỗi thành phố. */
   GROUP_SWITCH_PER_WEEK("group.switch_per_week", ParamValueType.INT, "1"),
 
+  // --- Mùa chơi (ADM-19)
+  /** Số tuần điền sẵn khi tạo mùa mới. */
+  SEASON_DEFAULT_WEEKS("season.default_weeks", ParamValueType.INT, "12"),
+
   // --- Cộng đồng (APP-25, APP-29, APP-43)
   /** Số đề xuất nhiệm vụ tối đa mỗi tuần. */
   COMMUNITY_PROPOSALS_PER_WEEK("community.proposals_per_week", ParamValueType.INT, "3"),

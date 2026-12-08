@@ -89,7 +89,6 @@ export function FilterPanel({ search, fields, values, onApply }: FilterPanelProp
           {search.label}
         </label>
         <div className={styles.searchBox}>
-          <Icon name="search" size={16} />
           <input
             id={`${id}-search`}
             type="search"
@@ -113,7 +112,13 @@ export function FilterPanel({ search, fields, values, onApply }: FilterPanelProp
             <Icon name="chevron-right" size={16} />
           </button>
         )}
-        <Button type="submit">{DATA_TEXT.search}</Button>
+        <Button
+          type="submit"
+          icon="search"
+          iconOnly
+          aria-label={DATA_TEXT.search}
+          title={DATA_TEXT.search}
+        />
         {Object.values(values).some(Boolean) && (
           <Button
             variant="ghost"

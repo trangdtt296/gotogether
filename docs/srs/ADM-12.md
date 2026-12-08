@@ -100,7 +100,7 @@ ADM-12 cấu hình sự kiện chung kết theo thành phố và mùa: giá vé,
 | BR-01 | Mỗi thành phố tối đa 1 sự kiện chính thức đang hiệu lực mỗi mùa, cộng tối đa 1 sự kiện thay thế khi sự kiện chính bị hủy (QĐ-61). |
 | BR-02 | Giá vé, số giờ mua sớm, mức giảm là tham số từng sự kiện; app đọc từ máy chủ (QĐ-41). |
 | BR-03 | Khóa giá vé, giờ mua sớm, % giảm kể từ khi mở bán sớm; số vé chỉ được tăng, không giảm dưới số đã bán. |
-| BR-04 | Sự kiện diễn ra trong 6–8 ngày giữa 2 mùa (QĐ-56). |
+| BR-04 | Sự kiện diễn ra sau khi mùa kết thúc (QĐ-56; khoảng nghỉ giữa 2 mùa đã bỏ theo QĐ-75). |
 | BR-05 | Bắt buộc ghi nhật ký quản trị: tạo / sửa giá, giờ mua sớm, % giảm; dời lịch; hủy (NFR-08 mục 7). |
 
 ## 5. Thiết kế màn hình (wireframe)
