@@ -8,7 +8,7 @@
 /* Đường kẻ kéo tiếp từ tab cuối tới hết chiều rộng */
 .list::after {
   flex: 1;
-  border-bottom: 1px solid var(--action-strong);
+  border-bottom: 2px solid var(--action-strong);
   content: "";
 }
 
@@ -22,7 +22,7 @@
   /* Đường kẻ nằm ở đáy từng tab; tab đang chọn bỏ đáy và viền 3 cạnh còn lại */
   /* Chỉ vẽ cạnh cần thấy: viền trong suốt sẽ làm đường kẻ đứt ở mép tab */
   border: solid var(--action-strong);
-  border-width: 0 0 1px;
+  border-width: 0 0 2px;
   background: none;
   color: var(--text-primary);
   font: inherit;
@@ -33,15 +33,14 @@
   color: var(--action-strong);
 }
 
-/* Không vẽ vòng focus (trông như viền thứ hai); dùng bàn phím thì gạch chân nhãn */
+/* Không vẽ vòng focus (trông như viền thứ hai); dùng bàn phím thì đổi nền để biết đang ở tab nào */
 .tab:focus-visible {
   outline: none;
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  background: var(--surface-app);
 }
 
 .tab[data-state="active"] {
-  border-width: 1px 1px 0;
+  border-width: 2px 2px 0;
   border-radius: var(--radius-sm) var(--radius-sm) 0 0;
   color: var(--action-strong);
   font-weight: 700;
