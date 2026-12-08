@@ -4,7 +4,7 @@
  */
 .panel {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr)) 12rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) 192px;
   align-items: end;
   gap: var(--space-4) var(--space-3);
   padding: var(--space-4);
@@ -54,6 +54,9 @@
   display: flex;
   justify-content: flex-end;
   gap: var(--space-2);
+}
+.buttons > * {
+  flex-shrink: 0;
 }
 .toggle {
   display: grid;
