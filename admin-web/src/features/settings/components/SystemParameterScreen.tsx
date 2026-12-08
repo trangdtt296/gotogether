@@ -1,7 +1,6 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Tabs } from "radix-ui";
 import { useState } from "react";
 import { PageHeader } from "@/components/layout";
 import {
@@ -11,6 +10,9 @@ import {
   Input,
   Skeleton,
   Switch,
+  TabPanel,
+  Tabs,
+  type IconName,
   Textarea,
   toast,
 } from "@/components/ui";
@@ -35,6 +37,14 @@ const WORD_LISTS = [
   { id: "reservedUsernames", label: "Tên đăng nhập dành riêng" },
   { id: "bannedWords", label: "Từ cấm" },
 ] as const;
+
+const GROUP_ICONS: Record<string, IconName> = {
+  AUTH: "lock",
+  MISSION: "pin",
+  GROUP: "group",
+  COMMUNITY: "star",
+  SYSTEM: "settings",
+};
 
 type WordListId = (typeof WORD_LISTS)[number]["id"];
 
@@ -160,10 +170,10 @@ function SettingsForm({ data }: { data: SystemParameters }) {
     ...(changedWords.length > 0 ? ["WORDS"] : []),
   ]);
   const tabs = [
-    ...groups.map((g) => ({ id: g.code, label: g.label })),
-    { id: "WORDS", label: "Danh sách từ" },
-    { id: "APP_VERSION", label: "Bảo trì và phiên bản app" },
-  ];
+    ...groups.map((g) => ({ id: g.code, label: g.label, icon: GROUP_ICONS[g.code]! })),
+    { id: "WORDS", label: "Danh sách từ", icon: "list-bullet" as const },
+    { id: "APP_VERSION", label: "Bảo trì và phiên bản", icon: "warning" as const },
+  ].map((t) => ({ ...t, changed: changedGroups.has(t.id) }));
 
   return (
     <>
@@ -193,20 +203,9 @@ function SettingsForm({ data }: { data: SystemParameters }) {
         }
       />
 
-      <Tabs.Root defaultValue={tabs[0]!.id}>
-        <Tabs.List className={styles.tabs} aria-label="Nhóm tham số">
-          {tabs.map((t) => (
-            <Tabs.Trigger key={t.id} value={t.id} className={styles.tab}>
-              {t.label}
-              {changedGroups.has(t.id) && (
-                <span className={styles.dot} role="img" aria-label="có thay đổi chưa lưu" />
-              )}
-            </Tabs.Trigger>
-          ))}
-        </Tabs.List>
-
+      <Tabs label="Nhóm tham số" items={tabs}>
         {groups.map((g) => (
-          <Tabs.Content key={g.code} value={g.code}>
+          <TabPanel key={g.code} value={g.code}>
             <Card>
               <table className={styles.table}>
                 <thead>
@@ -265,10 +264,10 @@ function SettingsForm({ data }: { data: SystemParameters }) {
                 </tbody>
               </table>
             </Card>
-          </Tabs.Content>
+          </TabPanel>
         ))}
 
-        <Tabs.Content value="WORDS">
+        <TabPanel value="WORDS">
           <Card>
             <div className={styles.pair}>
               {WORD_LISTS.map(({ id, label }) => (
@@ -284,9 +283,9 @@ function SettingsForm({ data }: { data: SystemParameters }) {
               ))}
             </div>
           </Card>
-        </Tabs.Content>
+        </TabPanel>
 
-        <Tabs.Content value="APP_VERSION">
+        <TabPanel value="APP_VERSION">
           <Card className={styles.narrow}>
             <div className={styles.column}>
               <Switch
@@ -333,8 +332,8 @@ function SettingsForm({ data }: { data: SystemParameters }) {
               ))}
             </div>
           </Card>
-        </Tabs.Content>
-      </Tabs.Root>
+        </TabPanel>
+      </Tabs>
 
       {step === "save" && (
         <ConfirmDialog
