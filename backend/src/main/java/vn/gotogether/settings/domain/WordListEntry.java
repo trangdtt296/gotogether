@@ -18,6 +18,8 @@ public class WordListEntry {
 
   public static final String RESERVED_USERNAME = "RESERVED_USERNAME";
 
+  public static final String BANNED_WORD = "BANNED_WORD";
+
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;

@@ -1,0 +1,354 @@
+"use client";
+
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Fragment, useState } from "react";
+import { PageHeader } from "@/components/layout";
+import {
+  Button,
+  Card,
+  ConfirmDialog,
+  Input,
+  Skeleton,
+  Switch,
+  Textarea,
+  toast,
+} from "@/components/ui";
+import { toVnLocal, vnLocalToIso, formatVnDateTime } from "@/features/legal/effective-time";
+import { api, unwrap } from "@/lib/api/client";
+import { errorMessageOf } from "@/lib/http";
+import { outOfRangeMsg, settingsConfirm } from "@/features/settings/messages";
+import {
+  GROUP_LABELS,
+  KEY,
+  labelOf,
+  parseWords,
+  PLATFORMS,
+  settingsQueryKey,
+  unitOf,
+  type Parameter,
+  type SystemParameters,
+} from "@/features/settings/types";
+import styles from "./settings.module.css";
+
+const WORD_LISTS = [
+  { id: "reservedUsernames", label: "Tên đăng nhập dành riêng" },
+  { id: "bannedWords", label: "Từ cấm" },
+] as const;
+
+type WordListId = (typeof WORD_LISTS)[number]["id"];
+
+/** ADM-22: sửa trực tiếp trên bảng, một nút "Lưu" cho mọi thay đổi (AC-01). */
+export function SystemParameterScreen() {
+  const query = useQuery({
+    queryKey: settingsQueryKey,
+    queryFn: () => unwrap(api.GET("/admin/system-parameters")),
+  });
+
+  if (query.data) return <SettingsForm data={query.data} />;
+  return (
+    <>
+      <PageHeader title="Tham số hệ thống" />
+      {query.error ? (
+        <Card>
+          <p role="alert">{errorMessageOf(query.error)}</p>
+          <Button variant="secondary" onClick={() => query.refetch()}>
+            Thử lại
+          </Button>
+        </Card>
+      ) : (
+        <Skeleton width="100%" height={420} />
+      )}
+    </>
+  );
+}
+
+function SettingsForm({ data }: { data: SystemParameters }) {
+  const queryClient = useQueryClient();
+  // Chỉ giữ ô đã sửa; chưa sửa thì đọc giá trị đang lưu
+  const [draft, setDraft] = useState<Record<string, string>>({});
+  const [words, setWords] = useState<Partial<Record<WordListId, string>>>({});
+  const [step, setStep] = useState<"save" | "maintenance" | null>(null);
+
+  const byKey = new Map(data.parameters.map((p) => [p.key, p]));
+  const valueOf = (key: string) => draft[key] ?? byKey.get(key)?.value ?? "";
+  const set = (key: string, value: string) => setDraft((d) => ({ ...d, [key]: value }));
+
+  const changes = data.parameters
+    .filter((p) => draft[p.key] !== undefined && draft[p.key]!.trim() !== p.value)
+    .map((p) => ({ param: p, value: draft[p.key]!.trim() }));
+  const changedWords = WORD_LISTS.filter(
+    ({ id }) =>
+      words[id] !== undefined && parseWords(words[id]!).join("\n") !== data[id].join("\n"),
+  );
+  const dirty = changes.length > 0 || changedWords.length > 0;
+
+  // V-01 → MSG-A22-02
+  const errorOf = (p: Parameter) => {
+    if (p.type !== "INT") return undefined;
+    const value = valueOf(p.key).trim();
+    const min = p.min ?? 0;
+    const max = p.max ?? Number.MAX_SAFE_INTEGER;
+    const ok = /^\d+$/.test(value) && Number(value) >= min && Number(value) <= max;
+    return ok ? undefined : outOfRangeMsg(min, max);
+  };
+  const invalid = data.parameters.some((p) => errorOf(p));
+
+  const enablingMaintenance = changes.some(
+    (c) => c.param.key === KEY.maintenance && c.value === "true",
+  );
+  const onlyMaintenance = enablingMaintenance && changes.length === 1 && changedWords.length === 0;
+
+  const save = useMutation({
+    mutationFn: () =>
+      unwrap(
+        api.PUT("/admin/system-parameters", {
+          body: {
+            changes: changes.map((c) => ({ key: c.param.key, value: c.value })),
+            ...Object.fromEntries(changedWords.map(({ id }) => [id, parseWords(words[id]!)])),
+          },
+        }),
+      ),
+    onSuccess: (saved) => {
+      queryClient.setQueryData(settingsQueryKey, saved);
+      setDraft({});
+      setWords({});
+      setStep(null);
+      toast({ tone: "success", title: "Đã lưu tham số." });
+    },
+    onError: (error) => {
+      setStep(null);
+      toast({ tone: "danger", title: errorMessageOf(error) });
+    },
+  });
+
+  const show = (p: Parameter, value: string) => {
+    if (p.type === "BOOLEAN") return value === "true" ? "Bật" : "Tắt";
+    if (value === "") return "(trống)";
+    if (p.type === "TIMESTAMP") return formatVnDateTime(value);
+    const unit = unitOf(p.key);
+    return unit ? `${value} ${unit}` : value;
+  };
+
+  // MSG-A22-01 cho từng thay đổi: "{tham số}: {cũ} → {mới}"
+  const summary = [
+    ...changes.map((c) => ({
+      id: c.param.key,
+      text: `${labelOf(c.param.description)}: ${show(c.param, c.param.value)} → ${show(c.param, c.value)}`,
+    })),
+    ...changedWords.map(({ id, label }) => ({
+      id,
+      text: `${label}: ${data[id].length} từ → ${parseWords(words[id]!).length} từ`,
+    })),
+  ];
+
+  const saveConfirm = settingsConfirm("confirmSave");
+  const maintenanceConfirm = settingsConfirm("confirmMaintenance");
+  // Nội dung MSG-A22-01 gồm dòng thay đổi (liệt kê riêng) và câu hệ quả
+  const consequence = saveConfirm.body.slice(saveConfirm.body.indexOf(". ") + 2);
+
+  const groups = Object.entries(GROUP_LABELS).map(([code, label]) => ({
+    code,
+    label,
+    items: data.parameters.filter((p) => p.group === code),
+  }));
+  const endAt = valueOf(KEY.maintenanceEnd);
+
+  return (
+    <>
+      <PageHeader
+        title="Tham số hệ thống"
+        description="Chỉnh quy tắc mà không cần sửa code. Giá trị mới áp dụng cho lệnh gọi kế tiếp."
+        actions={
+          <>
+            {dirty && (
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setDraft({});
+                  setWords({});
+                }}
+              >
+                Bỏ thay đổi
+              </Button>
+            )}
+            <Button
+              disabled={!dirty || invalid}
+              onClick={() => setStep(onlyMaintenance ? "maintenance" : "save")}
+            >
+              Lưu
+            </Button>
+          </>
+        }
+      />
+
+      <div className={styles.layout}>
+        <div className={styles.column}>
+          <Card>
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th>Tham số</th>
+                  <th>Giá trị</th>
+                  <th>Mặc định</th>
+                  <th>Cho phép</th>
+                </tr>
+              </thead>
+              <tbody>
+                {groups.map((g) => (
+                  <Fragment key={g.code}>
+                    <tr className={styles.group}>
+                      <th colSpan={4} scope="colgroup">
+                        {g.label}
+                      </th>
+                    </tr>
+                    {g.items.map((p) => {
+                      const error = errorOf(p);
+                      const label = labelOf(p.description);
+                      return (
+                        <tr key={p.key} data-changed={valueOf(p.key) !== p.value || undefined}>
+                          <td>{label}</td>
+                          <td>
+                            <span className={styles.value}>
+                              <input
+                                className={styles.number}
+                                inputMode="numeric"
+                                aria-label={label}
+                                aria-invalid={!!error}
+                                value={valueOf(p.key)}
+                                onChange={(e) => set(p.key, e.target.value)}
+                              />
+                              <span className={styles.muted}>{unitOf(p.key)}</span>
+                            </span>
+                            {error && (
+                              <span className={styles.error} role="alert">
+                                {error}
+                              </span>
+                            )}
+                          </td>
+                          <td>
+                            <span className={styles.muted}>{p.defaultValue}</span>
+                            {/* A1: về mặc định rồi lưu */}
+                            {valueOf(p.key) !== p.defaultValue && (
+                              <button
+                                type="button"
+                                className={styles.reset}
+                                aria-label={`Về mặc định: ${label}`}
+                                onClick={() => set(p.key, p.defaultValue)}
+                              >
+                                Về mặc định
+                              </button>
+                            )}
+                          </td>
+                          <td className={styles.muted}>
+                            {p.min}–{p.max}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </Fragment>
+                ))}
+              </tbody>
+            </table>
+          </Card>
+
+          <Card title="Danh sách từ">
+            <div className={styles.pair}>
+              {WORD_LISTS.map(({ id, label }) => (
+                <Textarea
+                  key={id}
+                  id={id}
+                  label={label}
+                  hint="Mỗi dòng một từ, không phân biệt hoa thường."
+                  rows={8}
+                  value={words[id] ?? data[id].join("\n")}
+                  onChange={(e) => setWords((w) => ({ ...w, [id]: e.target.value }))}
+                />
+              ))}
+            </div>
+          </Card>
+        </div>
+
+        <Card title="Bảo trì và phiên bản app" className={styles.side}>
+          <div className={styles.column}>
+            <Switch
+              label="Chế độ bảo trì"
+              checked={valueOf(KEY.maintenance) === "true"}
+              onCheckedChange={(on) => set(KEY.maintenance, String(on))}
+            />
+            <Input
+              id="maintenance-end"
+              type="datetime-local"
+              label="Giờ kết thúc dự kiến"
+              hint="Giờ Việt Nam. Để trống nếu chưa biết."
+              value={endAt ? toVnLocal(endAt) : ""}
+              onChange={(e) => {
+                const iso = vnLocalToIso(e.target.value);
+                set(KEY.maintenanceEnd, iso ?? "");
+              }}
+            />
+            {PLATFORMS.map(({ id, label, store }) => (
+              <fieldset key={id} className={styles.platform}>
+                <legend>{label}</legend>
+                <div className={styles.pair}>
+                  <Input
+                    id={`${id}-min`}
+                    label="Bản tối thiểu"
+                    value={valueOf(`app.${id}.min_version`)}
+                    onChange={(e) => set(`app.${id}.min_version`, e.target.value)}
+                  />
+                  <Input
+                    id={`${id}-latest`}
+                    label="Bản mới nhất"
+                    value={valueOf(`app.${id}.latest_version`)}
+                    onChange={(e) => set(`app.${id}.latest_version`, e.target.value)}
+                  />
+                </div>
+                <Input
+                  id={`${id}-store`}
+                  type="url"
+                  label={`Đường dẫn ${store}`}
+                  value={valueOf(`app.${id}.store_url`)}
+                  onChange={(e) => set(`app.${id}.store_url`, e.target.value)}
+                />
+              </fieldset>
+            ))}
+          </div>
+        </Card>
+      </div>
+
+      {step === "save" && (
+        <ConfirmDialog
+          open
+          onOpenChange={(open) => !open && !save.isPending && setStep(null)}
+          title={saveConfirm.title}
+          description={
+            <span className={styles.summary}>
+              {summary.map((line) => (
+                <span key={line.id}>{line.text}</span>
+              ))}
+              <span className={styles.muted}>{consequence}</span>
+            </span>
+          }
+          cancelLabel={saveConfirm.cancel}
+          confirmLabel={saveConfirm.confirm}
+          loading={save.isPending}
+          // Bật bảo trì phải xác nhận thêm MSG-A22-03
+          onConfirm={() => (enablingMaintenance ? setStep("maintenance") : save.mutate())}
+        />
+      )}
+      {step === "maintenance" && (
+        <ConfirmDialog
+          open
+          destructive
+          onOpenChange={(open) => !open && !save.isPending && setStep(null)}
+          title={maintenanceConfirm.title}
+          description={maintenanceConfirm.body}
+          cancelLabel={maintenanceConfirm.cancel}
+          confirmLabel={maintenanceConfirm.confirm}
+          loading={save.isPending}
+          onConfirm={() => save.mutate()}
+        />
+      )}
+    </>
+  );
+}
