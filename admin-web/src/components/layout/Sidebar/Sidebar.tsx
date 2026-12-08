@@ -13,9 +13,8 @@ import styles from "./Sidebar.module.css";
 
 /**
  * Menu trái Web admin: logo + nút thu gọn, ô tìm mục menu (⌘K / Ctrl+K), 5 nhóm thu gọn được, tài
- * khoản ở đáy. Mục đang mở: nền cam đặc + aria-current. Mục "phát triển sau" (QĐ-65; nhà tài trợ /
- * voucher: 04/12/2026) hiện mờ kèm icon clock, không bấm được. Chỉ hiện các màn vai trò của phiên
- * được xem (`menuForRole`).
+ * khoản ở đáy. Mục đang mở: nền cam đặc + aria-current. Mục "phát triển sau" mở trang giữ chỗ. Chỉ
+ * hiện các màn vai trò của phiên được xem (`menuForRole`).
  */
 export function Sidebar() {
   const pathname = usePathname();
@@ -23,7 +22,6 @@ export function Sidebar() {
   const [collapsed, setCollapsed] = useState(false);
   const [query, setQuery] = useState("");
   const [closed, setClosed] = useState<ReadonlySet<string>>(new Set());
-  const hasDeferred = menu.some((g) => g.items.some((i) => i.deferred));
   const toggle = (label: string) => {
     const next = new Set(closed);
     if (!next.delete(label)) next.add(label);
@@ -62,18 +60,11 @@ export function Sidebar() {
           />
         ))}
       </div>
-      {(isDev || (hasDeferred && !collapsed)) && (
+      {isDev && (
         <div className={styles.footnote}>
-          {hasDeferred && !collapsed && (
-            <p className={styles.legend}>
-              <Icon name="clock" size={16} /> Phát triển sau
-            </p>
-          )}
-          {isDev && (
-            <Badge tone="warning" solid icon="settings">
-              DEV
-            </Badge>
-          )}
+          <Badge tone="warning" solid icon="settings">
+            DEV
+          </Badge>
         </div>
       )}
       <SidebarUser />

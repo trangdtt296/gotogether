@@ -129,13 +129,6 @@
 .itemLabel {
   flex: 1;
 }
-/* Mục phát triển sau: chưa có trang nên không bấm được; vẫn hiện để biết sẽ có */
-.deferred,
-.deferred:hover {
-  background: none;
-  color: var(--text-muted);
-  cursor: default;
-}
 /* Mục đang mở: khối cam đặc, nổi nhẹ */
 .active,
 .active:hover {
@@ -144,11 +137,6 @@
   font-weight: 700;
   box-shadow: var(--shadow-raised);
 }
-.mark {
-  flex: none;
-  display: grid;
-}
-
 .footnote {
   display: flex;
   align-items: center;
@@ -156,15 +144,6 @@
   gap: var(--space-2);
   padding: var(--space-2) var(--space-4);
 }
-.legend {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin: 0;
-  font: var(--type-admin-table);
-  color: var(--text-muted);
-}
-
 .user {
   padding: var(--space-2) var(--space-3);
   border-top: 1px solid var(--border-hairline);
@@ -218,7 +197,6 @@
   justify-content: center;
 }
 .collapsed .itemLabel,
-.collapsed .mark,
 .collapsed .userText,
 .collapsed .user > button > svg {
   position: absolute;
