@@ -75,19 +75,14 @@ export function useClientTable<T>(rows: T[] | undefined, options: ClientTableOpt
       activeFilters,
       onClearFilters: clear,
     },
-    toolbar: {
-      query,
-      onQueryChange: (value: string) => {
-        setQuery(value);
+    filterPanel: {
+      fields: filters.map(({ key, label, options }) => ({ key, label, options })),
+      values: query ? { ...values, q: query } : values,
+      onApply: ({ q: text = "", ...rest }: Record<string, string>) => {
+        setQuery(text);
+        setValues(rest);
         setPage(1);
       },
-      filters,
-      values,
-      onFilterChange: (key: string, value: string) => {
-        setValues({ ...values, [key]: value });
-        setPage(1);
-      },
-      onClear: clear,
     },
     pagination: {
       page: current,

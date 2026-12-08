@@ -20,3 +20,4 @@ export { Spinner } from "./Spinner/Spinner";
 export { clearToasts, toast, ToastProvider, useToast, type ToastOptions } from "./Toast/Toast";
 export { Tooltip, TooltipProvider } from "./Tooltip/Tooltip";
 export { TabPanel, Tabs, type TabItem } from "./Tabs/Tabs";
+export { fieldStyles } from "./Field/Field";

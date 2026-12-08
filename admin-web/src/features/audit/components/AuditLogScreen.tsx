@@ -2,9 +2,9 @@
 
 import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { DataTable, FilterBar, Pagination, type Column } from "@/components/data";
+import { DataTable, FilterPanel, Pagination, type Column } from "@/components/data";
 import { PageHeader } from "@/components/layout";
-import { Button, Drawer, Dropdown, toast } from "@/components/ui";
+import { Button, Drawer, toast } from "@/components/ui";
 import { toVnLocal, formatVnDateTime } from "@/features/legal/effective-time";
 import { actionLabel, targetText, targetTypeLabel } from "@/features/audit/labels";
 import { api, unwrap, type Schema } from "@/lib/api/client";
@@ -46,6 +46,8 @@ function overOneYear(from?: string, to?: string): boolean {
   limit.setUTCFullYear(limit.getUTCFullYear() - 1);
   return new Date(`${from}T00:00:00Z`) < limit;
 }
+
+const isCustom = (draft: Record<string, string>) => draft.range === "custom";
 
 const roleLabel = (role?: string | null) => (role ? (ROLE_LABEL[role as AdminRole] ?? role) : null);
 
@@ -131,22 +133,6 @@ export function AuditLogScreen() {
     { key: "target", header: "Đối tượng", cell: (r) => targetText(r) },
   ];
 
-  const select = (
-    key: "actorId" | "role" | "action" | "targetType",
-    label: string,
-    choices: { value: string; label: string }[],
-  ) => (
-    <Dropdown
-      aria-label={label}
-      className={styles.filter}
-      clearable
-      placeholder={`${label}: Tất cả`}
-      value={filters[key] ?? ""}
-      onValueChange={(v) => list.setFilter(key, v)}
-      options={choices}
-    />
-  );
-
   const total = logs.data?.totalItems ?? 0;
 
   return (
@@ -166,62 +152,42 @@ export function AuditLogScreen() {
         }
       />
       <div className={styles.stack}>
-        <FilterBar activeCount={list.activeCount} onClear={list.clearFilters}>
-          <Dropdown
-            aria-label="Khoảng thời gian"
-            className={styles.filter}
-            value={range}
-            onValueChange={(v) => list.setFilter("range", v)}
-            options={RANGES}
-          />
-          {custom && (
-            <>
-              <input
-                type="date"
-                aria-label="Từ ngày"
-                className={styles.input}
-                value={filters.from ?? ""}
-                onChange={(e) => list.setFilter("from", e.target.value)}
-              />
-              <input
-                type="date"
-                aria-label="Đến ngày"
-                className={styles.input}
-                value={filters.to ?? ""}
-                onChange={(e) => list.setFilter("to", e.target.value)}
-              />
-            </>
-          )}
-          {select(
-            "actorId",
-            "Tài khoản",
-            (options.data?.accounts ?? []).map((a) => ({ value: a.id, label: a.email })),
-          )}
-          {select(
-            "role",
-            "Vai trò",
-            ADMIN_ROLES.map((r) => ({ value: r, label: ROLE_LABEL[r] })),
-          )}
-          {select(
-            "action",
-            "Thao tác",
-            (options.data?.actions ?? []).map((a) => ({ value: a, label: actionLabel(a) })),
-          )}
-          {select(
-            "targetType",
-            "Đối tượng",
-            (options.data?.targetTypes ?? []).map((t) => ({
-              value: t,
-              label: targetTypeLabel(t),
-            })),
-          )}
-          <TargetIdInput
-            // Đổi bộ lọc từ ngoài (Xóa lọc, mở từ đối tượng) thì ô nhận giá trị mới
-            key={filters.targetId ?? ""}
-            value={filters.targetId ?? ""}
-            onChange={(v) => list.setFilter("targetId", v)}
-          />
-        </FilterBar>
+        <FilterPanel
+          search={{ key: "targetId", label: "Mã đối tượng", placeholder: "Nhập mã đối tượng" }}
+          values={filters as Record<string, string>}
+          onApply={(next) => list.setFilters(next)}
+          fields={[
+            { key: "range", label: "Khoảng thời gian", options: RANGES, defaultValue: range },
+            {
+              key: "action",
+              label: "Thao tác",
+              options: (options.data?.actions ?? []).map((a) => ({
+                value: a,
+                label: actionLabel(a),
+              })),
+            },
+            { key: "from", label: "Từ ngày", type: "date", visibleWhen: isCustom },
+            { key: "to", label: "Đến ngày", type: "date", visibleWhen: isCustom },
+            {
+              key: "actorId",
+              label: "Tài khoản",
+              options: (options.data?.accounts ?? []).map((a) => ({ value: a.id, label: a.email })),
+            },
+            {
+              key: "role",
+              label: "Vai trò",
+              options: ADMIN_ROLES.map((r) => ({ value: r, label: ROLE_LABEL[r] })),
+            },
+            {
+              key: "targetType",
+              label: "Đối tượng",
+              options: (options.data?.targetTypes ?? []).map((t) => ({
+                value: t,
+                label: targetTypeLabel(t),
+              })),
+            },
+          ]}
+        />
         {rangeError && (
           <p className={styles.error} role="alert">
             {rangeError}
@@ -261,23 +227,6 @@ export function AuditLogScreen() {
 
       {viewing && <EntryDetail entry={viewing} onClose={() => setViewing(null)} />}
     </>
-  );
-}
-
-/** Ô "Mã đối tượng": lọc khi gõ xong (Enter hoặc rời ô). */
-function TargetIdInput({ value, onChange }: { value: string; onChange: (v: string) => void }) {
-  const [text, setText] = useState(value);
-  const apply = () => text.trim() !== value && onChange(text.trim());
-  return (
-    <input
-      aria-label="Mã đối tượng"
-      placeholder="Mã đối tượng"
-      className={styles.input}
-      value={text}
-      onChange={(e) => setText(e.target.value)}
-      onBlur={apply}
-      onKeyDown={(e) => e.key === "Enter" && apply()}
-    />
   );
 }
 

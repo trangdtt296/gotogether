@@ -60,6 +60,15 @@ export function useListParams<F extends string>(
         filters: { ...params.filters, [name]: value?.trim() || undefined },
         page: 1,
       }),
+    /** Thay toàn bộ bộ lọc một lần (`FilterPanel`); khóa không khai báo thì bỏ. */
+    setFilters: (next: Record<string, string>) =>
+      replace({
+        ...params,
+        filters: Object.fromEntries(
+          filterKeys.flatMap((k) => (next[k]?.trim() ? [[k, next[k].trim()]] : [])),
+        ) as ListParams<F>["filters"],
+        page: 1,
+      }),
     clearFilters: () => replace({ ...params, filters: {}, page: 1 }),
     /** Nhãn các bộ lọc đang bật cho `DataTable.activeFilters`, vd `["Trạng thái: Đang chạy"]`. */
     activeFilterLabels: (labels: Record<F, string>, format?: (name: F, value: string) => string) =>

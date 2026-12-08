@@ -7,7 +7,7 @@ import { useState } from "react";
 import {
   DataTable,
   Pagination,
-  TableToolbar,
+  FilterPanel,
   useClientTable,
   type Column,
   type RowAction,
@@ -208,13 +208,13 @@ export function CityCatalogScreen() {
       <PageHeader
         title="Danh mục thành phố"
         description="Thành phố và ranh giới tỉnh dùng để xác định thành phố người chơi đang ở và check-in nhiệm vụ Tự do trong thành phố."
+        actions={addButton}
       />
       <div className={styles.layout}>
         <div className={styles.tableArea}>
-          <TableToolbar
-            {...view.toolbar}
-            searchPlaceholder="Tìm thành phố, tỉnh"
-            actions={addButton}
+          <FilterPanel
+            {...view.filterPanel}
+            search={{ key: "q", label: "Tìm kiếm", placeholder: "Tìm thành phố, tỉnh" }}
           />
           <DataTable
             {...view.table}
