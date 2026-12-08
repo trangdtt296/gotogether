@@ -68,16 +68,22 @@ class UnconfiguredSocialSignIn implements SocialSignIn {
 /// Đăng nhập Google thật (A1): mở hộp chọn tài khoản Google của hệ thống, lấy ID token có
 /// audience là Web client ID của GoTogether để backend xác minh.
 class GoogleSocialSignIn implements SocialSignIn {
-  GoogleSocialSignIn(this.serverClientId);
+  GoogleSocialSignIn(this.serverClientId, {this.clientId});
 
   final String serverClientId;
+
+  /// iOS client ID; Android không cần.
+  final String? clientId;
   Future<void>? _initialized;
 
   @override
   Future<String?> signIn(SocialProvider provider) async {
     final google = GoogleSignIn.instance;
     try {
-      await (_initialized ??= google.initialize(serverClientId: serverClientId));
+      await (_initialized ??= google.initialize(
+        clientId: clientId,
+        serverClientId: serverClientId,
+      ));
       // Đăng xuất phiên Google cũ trong app để lần nào cũng được chọn tài khoản
       await google.signOut();
       final account = await google.authenticate();
@@ -141,9 +147,16 @@ class ProviderSocialSignIn implements SocialSignIn {
 SocialSignIn socialSignIn(Ref ref) {
   final env = ref.watch(appEnvProvider);
   final fallback = env.isDev ? const DevSocialSignIn() : const UnconfiguredSocialSignIn();
+  // iOS cần thêm iOS client ID; gọi Google khi thiếu sẽ làm app văng
+  final isIos = defaultTargetPlatform == TargetPlatform.iOS;
+  final hasGoogle =
+      env.googleServerClientId.isNotEmpty && (!isIos || env.googleIosClientId.isNotEmpty);
   return ProviderSocialSignIn(
-    google: env.googleServerClientId.isNotEmpty
-        ? GoogleSocialSignIn(env.googleServerClientId)
+    google: hasGoogle
+        ? GoogleSocialSignIn(
+            env.googleServerClientId,
+            clientId: isIos ? env.googleIosClientId : null,
+          )
         : fallback,
     apple: env.appleSignInEnabled ? const AppleSocialSignIn() : fallback,
   );

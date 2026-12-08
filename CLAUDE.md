@@ -25,7 +25,7 @@ Database: PostgreSQL local, 1 database `gotogether_dev` (user `gotogether` / `go
 | Backend | `cd backend; $env:SPRING_PROFILES_ACTIVE="dev"; .\gradlew.bat bootRun` | `cd backend && SPRING_PROFILES_ACTIVE=dev ./gradlew bootRun` | http://localhost:8088/api/v1/public/health → `UP` |
 | Web admin | `cd admin-web; npm install; npm run dev` | `cd admin-web && npm install && npm run dev` | http://localhost:3000/login |
 | App (máy ảo Android) | `cd mobile; flutter run --flavor dev --dart-define-from-file=env/dev.json` | `cd mobile && flutter run --flavor dev --dart-define-from-file=env/dev.json` | Gọi `10.0.2.2:8088` |
-| App (iOS Simulator) | không chạy được | `cd mobile && flutter run --flavor dev --dart-define-from-file=env/dev.ios.json` | Gọi `localhost:8088` |
+| App (iOS Simulator) | không chạy được | `cd mobile && flutter run --flavor dev --dart-define-from-file=env/dev.json` | Gọi `localhost:8088` |
 
 Sinh code (giống nhau trên 2 hệ điều hành): `node scripts/gen-messages.mjs` (MSG → Java/Dart/TS), `node scripts/gen-permissions.mjs` (vai trò / quyền admin → Java/TS), `node scripts/gen-api.mjs` (OpenAPI → kiểu TS cho web; `--fetch` tải lại từ backend), `node scripts/gen-design-tokens.mjs` (`contracts/design/` → token + icon Dart/CSS/TSX), `node scripts/gen-provinces.mjs` (tải ranh giới 34 tỉnh → `backend/src/main/resources/geo/`, chỉ chạy khi đổi dữ liệu)
 

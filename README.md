@@ -82,9 +82,9 @@ Chạy:
 | Thiết bị | Hệ điều hành máy dev | Lệnh |
 |---|---|---|
 | Máy ảo Android | Windows, macOS | `flutter run --flavor dev --dart-define-from-file=env/dev.json` |
-| iOS Simulator | chỉ macOS | `flutter run --flavor dev --dart-define-from-file=env/dev.ios.json` |
+| iOS Simulator | chỉ macOS | `flutter run --flavor dev --dart-define-from-file=env/dev.json` |
 
-Máy ảo Android gọi backend qua `http://10.0.2.2:8088`, iOS Simulator qua `http://localhost:8088`. Chi tiết: [`mobile/README.md`](mobile/README.md).
+Cả hai dùng chung `env/dev.json` ghi `localhost`; trên máy ảo Android app tự đổi thành `10.0.2.2`. Chi tiết: [`mobile/README.md`](mobile/README.md).
 
 ## 4. Sinh code từ `contracts/`
 ```powershell

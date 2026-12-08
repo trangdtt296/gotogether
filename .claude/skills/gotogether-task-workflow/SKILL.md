@@ -32,7 +32,7 @@ git checkout -b feature/KAN-xx-mo-ta-ngan
 | Backend | `cd backend; $env:SPRING_PROFILES_ACTIVE="dev"; .\gradlew.bat bootRun` | `cd backend && SPRING_PROFILES_ACTIVE=dev ./gradlew bootRun` | http://localhost:8088/api/v1/public/health → `UP` |
 | Web admin | `cd admin-web; npm install; npm run dev` | `cd admin-web && npm install && npm run dev` | http://localhost:3000/login |
 | App (máy ảo Android) | `cd mobile; flutter run --flavor dev --dart-define-from-file=env/dev.json` | `cd mobile && flutter run --flavor dev --dart-define-from-file=env/dev.json` | Gọi `10.0.2.2:8088` |
-| App (iOS Simulator) | không chạy được | `cd mobile && flutter run --flavor dev --dart-define-from-file=env/dev.ios.json` | Gọi `localhost:8088` |
+| App (iOS Simulator) | không chạy được | `cd mobile && flutter run --flavor dev --dart-define-from-file=env/dev.json` | Gọi `localhost:8088` |
 
 - Kiểm tra trước khi push:
   - **[Tạm áp dụng] Bỏ qua bước viết và chạy script test tự động** khi làm task để tiết kiệm token (chỉ giữ kiểm tra compile/lint cơ bản khi cần; test tự động sẽ bổ sung lại khi chốt giai đoạn).

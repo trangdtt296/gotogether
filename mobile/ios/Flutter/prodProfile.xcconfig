@@ -4,3 +4,5 @@
 ASSET_PREFIX=prod
 BUNDLE_NAME=GoTogether
 BUNDLE_DISPLAY_NAME=GoTogether
+// Google Sign-In: iOS client ID viết ngược (com.googleusercontent.apps.xxx)
+GOOGLE_IOS_URL_SCHEME=
