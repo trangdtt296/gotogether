@@ -19,7 +19,7 @@ import { finalizeConfirm } from "@/features/seasons/messages";
 import { seasonQueryKeys, type Season } from "@/features/seasons/types";
 import { api, unwrap } from "@/lib/api/client";
 import { useCan } from "@/lib/auth/session-context";
-import { formatDateTime } from "@/lib/format";
+import { formatDay } from "@/lib/format";
 import { ApiError } from "@/lib/http";
 import { COMMON_MSG, requireMsg } from "@/lib/messages";
 import { SeasonFormDrawer, type SeasonFormMode } from "./SeasonFormDrawer";
@@ -46,6 +46,24 @@ const DONE: Record<Command["kind"], (name: string) => string> = {
   poster: (name) => `Đã mở poster cuối mùa ${name}.`,
   delete: (name) => `Đã xóa ${name}.`,
 };
+
+/** Chữ hộp xác nhận. Chốt bảng dùng MSG-A19-02; mở poster, xóa chưa có MSG trong SRS. */
+function confirmTexts({ kind, season }: Command) {
+  if (kind === "finalize") return finalizeConfirm(season.name);
+  return kind === "poster"
+    ? {
+        title: `Mở poster cuối mùa ${season.name}?`,
+        body: "Người dùng đủ điều kiện sẽ thấy poster mùa của mình. Không đóng lại được.",
+        cancel: undefined,
+        confirm: "Mở poster",
+      }
+    : {
+        title: `Xóa ${season.name}?`,
+        body: `Mùa và ${season.weeks} tuần của mùa sẽ bị xóa.`,
+        cancel: undefined,
+        confirm: "Xóa",
+      };
+}
 
 /** ADM-19 Mùa chơi: danh sách mùa, tạo mùa, chốt bảng xếp hạng, mở poster cuối mùa. */
 export function SeasonScreen() {
@@ -83,6 +101,23 @@ export function SeasonScreen() {
 
   const rowActions = (s: Season): RowAction[] => {
     const actions: RowAction[] = [];
+    // AC-02, AC-03: thao tác cuối mùa theo trạng thái
+    if (s.status === "PENDING_FINALIZE") {
+      actions.push({
+        key: "finalize",
+        label: "Chốt bảng xếp hạng",
+        icon: "leaderboard",
+        onSelect: () => setConfirming({ kind: "finalize", season: s }),
+      });
+    }
+    if (s.status === "FINALIZED" && !s.posterOpenedAt) {
+      actions.push({
+        key: "poster",
+        label: "Mở poster cuối mùa",
+        icon: "image",
+        onSelect: () => setConfirming({ kind: "poster", season: s }),
+      });
+    }
     if (s.status === "UPCOMING" || s.status === "RUNNING") {
       actions.push({
         key: "edit",
@@ -142,30 +177,18 @@ export function SeasonScreen() {
       cell: (s) => <Badge tone={STATUS[s.status].tone}>{STATUS[s.status].label}</Badge>,
     },
     {
-      key: "ranking",
-      header: "Cuối mùa",
-      width: 320,
-      cell: (s) => (
-        <div className={styles.actions}>
-          {s.status === "PENDING_FINALIZE" && (
-            <Button onClick={() => setConfirming({ kind: "finalize", season: s })}>
-              Chốt bảng xếp hạng
-            </Button>
-          )}
-          {s.status === "FINALIZED" && !s.posterOpenedAt && (
-            <Button
-              variant="secondary"
-              loading={command.isPending && command.variables?.season.id === s.id}
-              onClick={() => command.mutate({ kind: "poster", season: s })}
-            >
-              Mở poster cuối mùa
-            </Button>
-          )}
-          {s.posterOpenedAt && (
-            <span className={styles.muted}>Đã mở poster {formatDateTime(s.posterOpenedAt)}</span>
-          )}
-        </div>
-      ),
+      key: "finalizedAt",
+      header: "Ngày chốt",
+      width: 160,
+      sortValue: (s) => s.finalizedAt,
+      cell: (s) => (s.finalizedAt ? formatDay(s.finalizedAt) : "—"),
+    },
+    {
+      key: "posterOpenedAt",
+      header: "Mở poster",
+      width: 160,
+      sortValue: (s) => s.posterOpenedAt,
+      cell: (s) => (s.posterOpenedAt ? formatDay(s.posterOpenedAt) : "—"),
     },
   ];
 
@@ -204,7 +227,7 @@ export function SeasonScreen() {
   );
 
   const pending = seasons?.filter((s) => s.status === "PENDING_FINALIZE") ?? [];
-  const finalize = confirming?.kind === "finalize" ? finalizeConfirm(confirming.season.name) : null;
+  const dialog = confirming && confirmTexts(confirming);
 
   return (
     <>
@@ -258,12 +281,10 @@ export function SeasonScreen() {
           open
           destructive={confirming.kind === "delete"}
           onOpenChange={(open) => !open && !command.isPending && setConfirming(null)}
-          title={finalize?.title ?? `Xóa ${confirming.season.name}?`}
-          description={
-            finalize?.body ?? `Mùa và ${confirming.season.weeks} tuần của mùa sẽ bị xóa.`
-          }
-          cancelLabel={finalize?.cancel}
-          confirmLabel={finalize?.confirm ?? "Xóa"}
+          title={dialog!.title}
+          description={dialog!.body}
+          cancelLabel={dialog!.cancel}
+          confirmLabel={dialog!.confirm}
           loading={command.isPending}
           onConfirm={() => command.mutate(confirming)}
         />

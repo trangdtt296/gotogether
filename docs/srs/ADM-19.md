@@ -88,7 +88,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Danh sách mùa | Bảng | Có | Không |  |  |
 | 2 | Biểu mẫu tạo mùa | Biểu mẫu | Khi tạo | Có |  | Tên ≤ 40 ký tự, ngày bắt đầu, số tuần 4–52. Ghi dòng “Áp dụng cho tất cả thành phố.” |
-| 3 | Nút Chốt bảng xếp hạng, Mở poster cuối mùa | Nút | Theo trạng thái | Không |  |  |
+| 3 | Nút Chốt bảng xếp hạng, Mở poster cuối mùa | Thao tác trên dòng (hiện khi trỏ vào) | Theo trạng thái | Không |  | Mở poster có xác nhận. Bảng có thêm cột Ngày chốt, Mở poster. |
 
 ## 7. Mô tả hành động
 
