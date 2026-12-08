@@ -3,7 +3,14 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { DataTable, type Column, type RowAction } from "@/components/data";
+import {
+  DataTable,
+  FilterPanel,
+  Pagination,
+  useClientTable,
+  type Column,
+  type RowAction,
+} from "@/components/data";
 import { PageHeader } from "@/components/layout";
 import { Badge, Banner, Button, ConfirmDialog, toast, type Tone } from "@/components/ui";
 import { auditLogHref } from "@/features/audit/link";
@@ -101,9 +108,21 @@ export function SeasonScreen() {
   };
 
   const columns: Column<Season>[] = [
-    { key: "name", header: "Tên mùa", cell: (s) => s.name },
-    { key: "start", header: "Bắt đầu", width: 140, cell: (s) => formatDate(s.startDate) },
-    { key: "end", header: "Kết thúc", width: 140, cell: (s) => formatDate(s.endDate) },
+    { key: "name", header: "Tên mùa", sortValue: (s) => s.name, cell: (s) => s.name },
+    {
+      key: "start",
+      header: "Bắt đầu",
+      width: 140,
+      sortValue: (s) => s.startDate,
+      cell: (s) => formatDate(s.startDate),
+    },
+    {
+      key: "end",
+      header: "Kết thúc",
+      width: 140,
+      sortValue: (s) => s.endDate,
+      cell: (s) => formatDate(s.endDate),
+    },
     {
       key: "status",
       header: "Trạng thái",
@@ -137,6 +156,20 @@ export function SeasonScreen() {
       ),
     },
   ];
+
+  // Mỗi năm khoảng 4 mùa, API trả đủ một lần nên lọc, phân trang ngay trên trình duyệt
+  const view = useClientTable(seasons, {
+    columns,
+    searchText: (s) => s.name,
+    filters: [
+      {
+        key: "status",
+        label: "Trạng thái",
+        options: Object.entries(STATUS).map(([value, { label }]) => ({ value, label })),
+        match: (s, v) => s.status === v,
+      },
+    ],
+  });
 
   const loadError =
     list.error &&
@@ -175,10 +208,14 @@ export function SeasonScreen() {
             trong tối đa 1 ngày.
           </Banner>
         ))}
+        <FilterPanel
+          {...view.filterPanel}
+          search={{ key: "q", label: "Tìm kiếm", placeholder: "Tìm tên mùa" }}
+        />
         <DataTable
+          {...view.table}
           label="Mùa chơi"
           columns={columns}
-          rows={seasons}
           getRowId={(s) => String(s.id)}
           loading={list.isPending}
           error={loadError ? { message: loadError, onRetry: () => list.refetch() } : undefined}
@@ -189,6 +226,7 @@ export function SeasonScreen() {
           }}
           rowActions={rowActions}
         />
+        <Pagination {...view.pagination} />
       </div>
 
       {form && (
