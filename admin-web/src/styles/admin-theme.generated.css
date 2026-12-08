@@ -4,12 +4,13 @@
   --font-body: var(--font-manrope), system-ui, sans-serif;
   --surface-page: #ffffff;
   --surface-app: #ffffff;
-  --surface-nav: #f7f7f8;
+  --surface-nav: #fbf7f4;
   --surface-card: #ffffff;
   --surface-sunken: #f6f6f6;
   --surface-inverse: #1f1f1f;
   --surface-scrim: #1f1f1f99;
   --border-hairline: #e8e8ea;
+  --border-nav: #efe8e3;
   --border-default: #e2e2e2;
   --border-strong: #8c8c8c;
   --border-focus: #c2480a;
