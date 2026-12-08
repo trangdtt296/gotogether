@@ -25,6 +25,7 @@ import {
   toast,
   type IconName,
 } from "@/components/ui";
+import { auditLogHref } from "@/features/audit/link";
 import { api, unwrap } from "@/lib/api/client";
 import { formatNumber } from "@/lib/format";
 import { ApiError } from "@/lib/http";
@@ -141,7 +142,21 @@ export function LegalDocumentsScreen({ initialType }: { initialType: LegalDocume
     },
   });
 
-  const rowActions = (row: LegalRow): RowAction[] => {
+  // ADM-25 A1 (màn này chỉ vai trò Quản trị mở được)
+  const rowActions = (row: LegalRow): RowAction[] =>
+    row.kind === "draft"
+      ? statusActions(row)
+      : [
+          ...statusActions(row),
+          {
+            key: "log",
+            label: "Xem nhật ký",
+            icon: "clock",
+            onSelect: () => router.push(auditLogHref("LEGAL_DOCUMENT_VERSION", row.version.id)),
+          },
+        ];
+
+  const statusActions = (row: LegalRow): RowAction[] => {
     if (row.kind === "draft") {
       return [
         { key: "edit", label: "Sửa", icon: "edit", onSelect: () => editDraft(row.draft) },

@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import dynamic from "next/dynamic";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import {
   DataTable,
@@ -13,6 +14,7 @@ import {
 } from "@/components/data";
 import { PageHeader } from "@/components/layout";
 import { Button, Card, ConfirmDialog, EmptyState, Skeleton, toast } from "@/components/ui";
+import { auditLogHref } from "@/features/audit/link";
 import { api, unwrap } from "@/lib/api/client";
 import { useCan } from "@/lib/auth/session-context";
 import { formatNumber } from "@/lib/format";
@@ -40,6 +42,8 @@ const isBusinessError = (error: unknown): error is ApiError =>
 export function CityCatalogScreen() {
   const queryClient = useQueryClient();
   const canEdit = useCan("ADM-18");
+  const canSeeLog = useCan("ADM-25");
+  const router = useRouter();
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [form, setForm] = useState<CityFormMode | null>(null);
   const [deleting, setDeleting] = useState<City | null>(null);
@@ -98,6 +102,15 @@ export function CityCatalogScreen() {
         onSelect: () => setForm({ kind: "edit", city: c }),
       },
     ];
+    // ADM-25 A1
+    if (canSeeLog) {
+      actions.push({
+        key: "log",
+        label: "Xem nhật ký",
+        icon: "clock",
+        onSelect: () => router.push(auditLogHref("CITY", c.id)),
+      });
+    }
     // AT-01, BR-02: đã có nhóm / nhiệm vụ / người chơi thì không có nút Xóa
     if (c.deletable) {
       actions.push({

@@ -3,6 +3,7 @@ package vn.gotogether.shared.audit;
 import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.regex.Pattern;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
@@ -17,6 +18,9 @@ public class AdminAuditLogger {
 
   private static final int ACTOR_MAX = 100;
   private static final int REASON_MAX = 500;
+
+  private static final Pattern EMAIL =
+      Pattern.compile("([A-Za-z0-9])[A-Za-z0-9._%+-]*@([A-Za-z0-9.-]+\\.[A-Za-z]{2,})");
 
   private final JdbcTemplate jdbc;
   private final Clock clock;
@@ -35,11 +39,26 @@ public class AdminAuditLogger {
       String targetType,
       String targetId,
       String reason) {
+    logChange(actorId, actorRole, ipAddress, action, targetType, targetId, null, null, reason);
+  }
+
+  /** Như {@link #log} kèm giá trị cũ → mới (ADM-25 luồng chính bước 1). */
+  public void logChange(
+      String actorId,
+      String actorRole,
+      String ipAddress,
+      String action,
+      String targetType,
+      String targetId,
+      String before,
+      String after,
+      String reason) {
     jdbc.update(
         """
         INSERT INTO admin_audit_log
-            (occurred_at, actor_id, actor_role, ip_address, action, target_type, target_id, reason)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            (occurred_at, actor_id, actor_role, ip_address, action, target_type, target_id,
+             before_value, after_value, reason)
+        VALUES (?, ?, ?, ?, ?, ?, ?, to_jsonb(CAST(? AS text)), to_jsonb(CAST(? AS text)), ?)
         """,
         Timestamp.from(Instant.now(clock)),
         truncate(actorId, ACTOR_MAX),
@@ -48,7 +67,14 @@ public class AdminAuditLogger {
         action,
         targetType,
         targetId,
-        truncate(reason, REASON_MAX));
+        maskEmails(before),
+        maskEmails(after),
+        truncate(maskEmails(reason), REASON_MAX));
+  }
+
+  /** ADM-25 BR-03: email trong giá trị cũ / mới, ghi chú chỉ lưu dạng che một phần. */
+  static String maskEmails(String value) {
+    return value == null ? null : EMAIL.matcher(value).replaceAll("$1***@$2");
   }
 
   private static String truncate(String value, int max) {

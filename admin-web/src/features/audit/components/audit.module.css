@@ -1,0 +1,58 @@
+/* ADM-25 Nhật ký quản trị */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.filter {
+  width: 150px;
+}
+
+.input {
+  width: 150px;
+  height: 40px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.line {
+  display: block;
+}
+
+.muted {
+  color: var(--text-secondary);
+}
+
+.error {
+  margin: 0;
+  color: var(--danger-text);
+}
+
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+}
+
+.detail dt {
+  color: var(--text-secondary);
+}
+
+.detail dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.old {
+  color: var(--danger-text);
+}
+
+.new {
+  color: var(--success-text);
+}

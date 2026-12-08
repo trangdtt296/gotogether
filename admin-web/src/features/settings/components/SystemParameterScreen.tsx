@@ -1,12 +1,14 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import Link from "next/link";
 import { useState } from "react";
 import { PageHeader } from "@/components/layout";
 import {
   Button,
   Card,
   ConfirmDialog,
+  Icon,
   Input,
   Skeleton,
   Switch,
@@ -17,6 +19,7 @@ import {
   toast,
 } from "@/components/ui";
 import { toVnLocal, vnLocalToIso, formatVnDateTime } from "@/features/legal/effective-time";
+import { auditLogHref } from "@/features/audit/link";
 import { api, unwrap } from "@/lib/api/client";
 import { errorMessageOf } from "@/lib/http";
 import { outOfRangeMsg, settingsConfirm } from "@/features/settings/messages";
@@ -222,7 +225,17 @@ function SettingsForm({ data }: { data: SystemParameters }) {
                     const label = labelOf(p.description);
                     return (
                       <tr key={p.key} data-changed={valueOf(p.key) !== p.value || undefined}>
-                        <td>{label}</td>
+                        <td>
+                          {label}
+                          <Link
+                            href={auditLogHref("SYSTEM_PARAMETER", p.key)}
+                            className={styles.history}
+                            aria-label={`Xem nhật ký: ${label}`}
+                            title="Xem nhật ký"
+                          >
+                            <Icon name="clock" size={16} />
+                          </Link>
+                        </td>
                         <td>
                           <span className={styles.value}>
                             <input
