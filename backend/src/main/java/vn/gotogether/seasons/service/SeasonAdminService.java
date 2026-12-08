@@ -1,0 +1,237 @@
+package vn.gotogether.seasons.service;
+
+import java.time.Clock;
+import java.time.DayOfWeek;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+import java.util.Objects;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import vn.gotogether.leaderboard.api.LeaderboardSnapshotApi;
+import vn.gotogether.seasons.domain.Season;
+import vn.gotogether.seasons.domain.SeasonStatus;
+import vn.gotogether.seasons.dto.request.SaveSeasonRequest;
+import vn.gotogether.seasons.dto.response.AdminSeasonResponse;
+import vn.gotogether.seasons.repository.SeasonRepository;
+import vn.gotogether.seasons.repository.SeasonWeekRepository;
+import vn.gotogether.shared.audit.AdminAuditLogger;
+import vn.gotogether.shared.error.ApiException;
+import vn.gotogether.shared.error.BusinessException;
+import vn.gotogether.shared.error.ErrorCode;
+import vn.gotogether.shared.error.MsgCode;
+import vn.gotogether.shared.error.NotFoundException;
+
+/** ADM-19 Mùa chơi: danh sách, tạo, sửa / xóa mùa Sắp tới, chốt bảng xếp hạng, mở poster. */
+@Service
+@RequiredArgsConstructor
+@Transactional
+public class SeasonAdminService {
+
+  static final String TARGET_TYPE = "SEASON";
+
+  /** BR-02: số ngày trống giữa 2 mùa. */
+  private static final long GAP_MIN = 6;
+
+  private static final long GAP_MAX = 8;
+
+  private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+  private final SeasonRepository seasons;
+  private final SeasonWeekRepository weeks;
+  private final LeaderboardSnapshotApi leaderboard;
+  private final AdminAuditLogger audit;
+  private final Clock clock;
+
+  /** Người thao tác, ghi vào nhật ký quản trị (ADM-25). */
+  public record Actor(String accountId, String role, String ipAddress) {}
+
+  @Transactional(readOnly = true)
+  public List<AdminSeasonResponse> list() {
+    List<Season> all = seasons.findByDeletedFalseOrderByStartDateDesc();
+    return all.stream().map(s -> toResponse(s, isLast(s, all))).toList();
+  }
+
+  /** AC-01. BR-01: ngày kết thúc tự tính (AT-01). */
+  public AdminSeasonResponse create(SaveSeasonRequest body, Actor actor) {
+    weeks.lockCalendar();
+    checkStartDate(body.startDate(), null);
+    Season season = new Season();
+    season.setName(normalize(body.name()));
+    season.setStartDate(body.startDate());
+    season.setEndDate(Season.endDateOf(body.startDate()));
+    seasons.saveAndFlush(season);
+    weeks.createWeeks(season, clock.getZone());
+    log(actor, "SEASON_CREATE", season, null, describe(season));
+    return toResponse(season);
+  }
+
+  /** Sửa mùa Sắp tới (docs/ba-notes.md 08/12/2026). */
+  public AdminSeasonResponse update(long id, SaveSeasonRequest body, Actor actor) {
+    weeks.lockCalendar();
+    Season season = findUpcoming(id);
+    String before = describe(season);
+    boolean moved = !Objects.equals(season.getStartDate(), body.startDate());
+    if (moved) {
+      requireNoSchedule(id);
+      checkStartDate(body.startDate(), id);
+      season.setStartDate(body.startDate());
+      season.setEndDate(Season.endDateOf(body.startDate()));
+    }
+    season.setName(normalize(body.name()));
+    seasons.saveAndFlush(season);
+    if (moved) {
+      weeks.deleteWeeks(id);
+      weeks.createWeeks(season, clock.getZone());
+    }
+    String after = describe(season);
+    if (!before.equals(after)) {
+      log(actor, "SEASON_UPDATE", season, before, after);
+    }
+    return toResponse(season);
+  }
+
+  /** Xóa mùa Sắp tới cuối cùng, để khoảng cách giữa các mùa còn lại không đổi (BR-02). */
+  public void delete(long id, Actor actor) {
+    weeks.lockCalendar();
+    Season season = findUpcoming(id);
+    requireNoSchedule(id);
+    if (!isLast(season, seasons.findByDeletedFalseOrderByStartDateDesc())) {
+      throw new ApiException(ErrorCode.CONFLICT, "Chỉ xóa được mùa cuối cùng. Xóa mùa sau trước.");
+    }
+    String before = describe(season);
+    weeks.deleteWeeks(id);
+    seasons.delete(season);
+    log(actor, "SEASON_DELETE", season, before, null);
+  }
+
+  /** AC-02, BR-03: chỉ khi Chờ chốt; ghi nhật ký quản trị. */
+  public AdminSeasonResponse finalizeRanking(long id, Actor actor) {
+    Season season = find(id);
+    Instant now = Instant.now(clock);
+    if (season.statusAt(now, clock.getZone()) != SeasonStatus.PENDING_FINALIZE) {
+      throw new ApiException(ErrorCode.CONFLICT, "Chỉ chốt được mùa đang Chờ chốt.");
+    }
+    int ranked = leaderboard.finalizeSeason(id, season.endsAt(clock.getZone()), now);
+    season.setFinalizedAt(now);
+    season.setFinalizedBy(actor.accountId());
+    seasons.saveAndFlush(season);
+    log(actor, "SEASON_FINALIZE", season, null, "Số nhóm được xếp hạng: " + ranked);
+    return toResponse(season);
+  }
+
+  /** AC-03: mở poster cuối mùa cho mùa Đã chốt. */
+  public AdminSeasonResponse openPoster(long id, Actor actor) {
+    Season season = find(id);
+    if (season.getFinalizedAt() == null || season.getPosterOpenedAt() != null) {
+      throw new ApiException(
+          ErrorCode.CONFLICT, "Chỉ mở poster 1 lần, sau khi mùa đã chốt bảng xếp hạng.");
+    }
+    season.setPosterOpenedAt(Instant.now(clock));
+    seasons.saveAndFlush(season);
+    // TODO APP-39 (AC-03): gửi thông báo "Poster mùa đã sẵn sàng" cho người đủ điều kiện
+    log(actor, "SEASON_POSTER_OPEN", season, null, null);
+    return toResponse(season);
+  }
+
+  /** V-01, BR-01, BR-02: Thứ Hai, không chồng lấn, cách mùa liền kề 6–8 ngày (AT-02). */
+  private void checkStartDate(LocalDate start, Long excludeId) {
+    boolean valid = start.getDayOfWeek() == DayOfWeek.MONDAY;
+    List<Season> others =
+        seasons.findByDeletedFalseOrderByStartDateDesc().stream()
+            .filter(s -> !s.getId().equals(excludeId))
+            .toList();
+    // others xếp mới → cũ: mùa trước gần nhất là phần tử đầu, mùa sau gần nhất là phần tử cuối
+    Season previous =
+        others.stream().filter(s -> !s.getStartDate().isAfter(start)).findFirst().orElse(null);
+    Season next =
+        others.stream()
+            .filter(s -> s.getStartDate().isAfter(start))
+            .reduce((first, second) -> second)
+            .orElse(null);
+    if (previous != null) {
+      valid &= validGap(previous.getEndDate(), start);
+    }
+    if (next != null) {
+      valid &= validGap(Season.endDateOf(start), next.getStartDate());
+    }
+    if (!valid) {
+      throw new BusinessException(MsgCode.MSG_A19_01, HttpStatus.UNPROCESSABLE_CONTENT);
+    }
+  }
+
+  private static boolean validGap(LocalDate end, LocalDate nextStart) {
+    long gap = ChronoUnit.DAYS.between(end, nextStart) - 1;
+    return gap >= GAP_MIN && gap <= GAP_MAX;
+  }
+
+  private Season find(long id) {
+    return seasons
+        .findByIdForUpdate(id)
+        .orElseThrow(() -> new NotFoundException("Không có mùa " + id));
+  }
+
+  private Season findUpcoming(long id) {
+    Season season = find(id);
+    if (season.statusAt(Instant.now(clock), clock.getZone()) != SeasonStatus.UPCOMING) {
+      throw new ApiException(ErrorCode.CONFLICT, "Chỉ sửa / xóa được mùa Sắp tới.");
+    }
+    return season;
+  }
+
+  private void requireNoSchedule(long id) {
+    if (weeks.hasSchedule(id)) {
+      throw new ApiException(
+          ErrorCode.CONFLICT, "Mùa đã xếp lịch nhiệm vụ, không đổi ngày hay xóa được.");
+    }
+  }
+
+  private static boolean isLast(Season season, List<Season> newestFirst) {
+    return !newestFirst.isEmpty() && newestFirst.getFirst().getId().equals(season.getId());
+  }
+
+  private AdminSeasonResponse toResponse(Season season) {
+    return toResponse(season, isLast(season, seasons.findByDeletedFalseOrderByStartDateDesc()));
+  }
+
+  private AdminSeasonResponse toResponse(Season s, boolean last) {
+    SeasonStatus status = s.statusAt(Instant.now(clock), clock.getZone());
+    boolean editable = status == SeasonStatus.UPCOMING && !weeks.hasSchedule(s.getId());
+    return new AdminSeasonResponse(
+        s.getId(),
+        s.getName(),
+        s.getStartDate(),
+        s.getEndDate(),
+        status,
+        s.getFinalizedAt(),
+        s.getPosterOpenedAt(),
+        editable,
+        editable && last);
+  }
+
+  private static String normalize(String name) {
+    return name.trim().replaceAll("\\s+", " ");
+  }
+
+  private static String describe(Season s) {
+    return "%s (%s – %s)"
+        .formatted(s.getName(), DATE.format(s.getStartDate()), DATE.format(s.getEndDate()));
+  }
+
+  private void log(Actor actor, String action, Season season, String before, String after) {
+    audit.logChange(
+        actor.accountId(),
+        actor.role(),
+        actor.ipAddress(),
+        action,
+        TARGET_TYPE,
+        String.valueOf(season.getId()),
+        before,
+        after,
+        season.getName());
+  }
+}

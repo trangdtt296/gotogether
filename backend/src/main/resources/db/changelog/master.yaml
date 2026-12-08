@@ -51,3 +51,4 @@ databaseChangeLog:
   - include: { file: db/changelog/dev-seed/202612041010-seed-admin-accounts.sql }
   - include: { file: db/changelog/dev-seed/202612071110-seed-city-boundaries.sql }
   - include: { file: db/changelog/dev-seed/202612072341-seed-city-provinces.sql }
+  - include: { file: db/changelog/seasons/202612081500-season-finalize-reminder.sql }
