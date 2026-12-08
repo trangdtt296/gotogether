@@ -33,8 +33,11 @@
   color: var(--action-strong);
 }
 
+/* Không vẽ vòng focus (trông như viền thứ hai); dùng bàn phím thì gạch chân nhãn */
 .tab:focus-visible {
-  outline-offset: -4px;
+  outline: none;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 .tab[data-state="active"] {
