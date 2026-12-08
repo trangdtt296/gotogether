@@ -20,7 +20,7 @@ export interface ListParamsOptions {
 }
 
 /** Cỡ trang mặc định của danh sách phân trang ở API. */
-const DEFAULT_PAGE_SIZE: PageSize = 20;
+const DEFAULT_PAGE_SIZE: PageSize = 10;
 
 const isPageSize = (n: number): n is PageSize => (PAGE_SIZES as readonly number[]).includes(n);
 

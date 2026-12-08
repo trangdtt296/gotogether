@@ -51,7 +51,7 @@ const roleLabel = (role?: string | null) => (role ? (ROLE_LABEL[role as AdminRol
 
 /** ADM-25: bảng nhật ký chỉ đọc (BR-01), lọc trên URL, xem chi tiết cũ → mới, xuất CSV. */
 export function AuditLogScreen() {
-  const list = useListParams(FILTER_KEYS, { defaultPageSize: 20 });
+  const list = useListParams(FILTER_KEYS);
   const { filters, page, pageSize } = list.params;
   const [viewing, setViewing] = useState<Entry | null>(null);
 
