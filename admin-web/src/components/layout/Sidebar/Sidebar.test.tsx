@@ -33,7 +33,7 @@ describe("Sidebar", () => {
   it("mục phát triển sau hiện mờ, không bấm được, kèm chú thích cuối menu", () => {
     renderFor("ADMIN");
     expect(screen.queryByRole("link", { name: /Voucher/ })).toBeNull();
-    const voucher = screen.getByTitle("ADM-09 · Voucher");
+    const voucher = screen.getByTitle("Voucher");
     expect(voucher).toHaveAttribute("aria-disabled", "true");
     expect(voucher).toHaveTextContent("Voucher");
     expect(screen.getByText("Phát triển sau", { selector: "p" })).toBeInTheDocument();

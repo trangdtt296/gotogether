@@ -3,29 +3,20 @@ import styles from "./Badge.module.css";
 
 export type Tone = "success" | "warning" | "danger" | "info" | "premium" | "neutral";
 
-const TONE_ICON: Record<Tone, IconName> = {
-  success: "check",
-  warning: "warning",
-  danger: "warning",
-  info: "bell",
-  premium: "star",
-  neutral: "clock",
-};
-
 export interface BadgeProps {
   tone?: Tone;
-  /** Mặc định theo tông. Badge luôn có icon – không bao giờ chỉ dùng màu. */
+  /** Thay chấm tròn bằng icon. Badge luôn có chữ – không bao giờ chỉ dùng màu. */
   icon?: IconName;
   /** Nền đặc: chỉ khi badge nằm trên ảnh. */
   solid?: boolean;
   children: React.ReactNode;
 }
 
-/** Nhãn trạng thái (design system · Badge): cao 24, bo radius-xs, nền *-tint, chữ + icon *-text. */
+/** Nhãn trạng thái (design system · Badge): cao 24, bo tròn, nền *-tint, chấm + chữ *-text. */
 export function Badge({ tone = "neutral", icon, solid, children }: BadgeProps) {
   return (
     <span className={[styles.badge, styles[tone], solid ? styles.solid : ""].join(" ")}>
-      <Icon name={icon ?? TONE_ICON[tone]} size={16} />
+      {icon ? <Icon name={icon} size={16} /> : <span className={styles.dot} aria-hidden />}
       {children}
     </span>
   );

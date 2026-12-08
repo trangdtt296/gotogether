@@ -4,10 +4,10 @@ import { Button } from "@/components/ui/Button/Button";
 import { Input } from "@/components/ui/Input/Input";
 
 describe("Badge", () => {
-  it("luôn có icon kèm chữ, không chỉ màu", () => {
+  it("luôn có chữ kèm chấm, không chỉ màu", () => {
     const { container } = render(<Badge tone="success">Đã duyệt</Badge>);
     expect(screen.getByText("Đã duyệt")).toBeInTheDocument();
-    expect(container.querySelector("svg")).not.toBeNull();
+    expect(container.querySelector("[aria-hidden]")).not.toBeNull();
   });
 
   it("độ khó Khó có 3 chấm và chữ", () => {

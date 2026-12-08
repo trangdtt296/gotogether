@@ -195,13 +195,12 @@ export function CityFormDrawer({
               error={errors.provinceCode?.message}
               options={provinceOptions}
               ref={field.ref}
-              name={field.name}
               value={field.value}
               onBlur={field.onBlur}
-              onChange={(e) => {
-                field.onChange(e.target.value);
+              onValueChange={(code) => {
+                field.onChange(code);
                 // Thêm mới: điền sẵn tên theo tỉnh, vẫn sửa được
-                const p = provinces.data?.find((x) => x.code === e.target.value);
+                const p = provinces.data?.find((x) => x.code === code);
                 if (!editing && p && !form.getFieldState("name").isDirty) {
                   form.setValue("name", p.shortName);
                 }

@@ -3,7 +3,14 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import dynamic from "next/dynamic";
 import { useState } from "react";
-import { DataTable, type Column, type RowAction } from "@/components/data";
+import {
+  DataTable,
+  Pagination,
+  TableToolbar,
+  useClientTable,
+  type Column,
+  type RowAction,
+} from "@/components/data";
 import { PageHeader } from "@/components/layout";
 import { Button, Card, ConfirmDialog, EmptyState, Skeleton, toast } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
@@ -105,25 +112,68 @@ export function CityCatalogScreen() {
   };
 
   const columns: Column<City>[] = [
-    { key: "name", header: "Tên", cell: (c) => c.name },
-    { key: "province", header: "Tỉnh / thành", cell: (c) => c.provinceName ?? "—" },
-    { key: "shortName", header: "Tên ngắn", width: 88, cell: (c) => c.shortName },
-    { key: "sortOrder", header: "Thứ tự", numeric: true, width: 72, cell: (c) => c.sortOrder },
+    { key: "name", sortValue: (c) => c.name, header: "Tên", cell: (c) => c.name },
+    {
+      key: "province",
+      sortValue: (c) => c.provinceName,
+      header: "Tỉnh / thành",
+      cell: (c) => c.provinceName ?? "—",
+    },
+    {
+      key: "shortName",
+      sortValue: (c) => c.shortName,
+      header: "Tên ngắn",
+      width: 130,
+      cell: (c) => c.shortName,
+    },
+    {
+      key: "sortOrder",
+      sortValue: (c) => c.sortOrder,
+      header: "Thứ tự",
+      numeric: true,
+      width: 110,
+      cell: (c) => c.sortOrder,
+    },
     {
       key: "missions",
+      sortValue: (c) => c.missionCount,
       header: "Nhiệm vụ",
       numeric: true,
-      width: 88,
+      width: 130,
       cell: (c) => formatNumber(c.missionCount),
     },
     {
       key: "groups",
+      sortValue: (c) => c.groupCount,
       header: "Nhóm",
       numeric: true,
-      width: 80,
+      width: 110,
       cell: (c) => formatNumber(c.groupCount),
     },
   ];
+
+  const hasOptions = [
+    { value: "yes", label: "Đã có" },
+    { value: "no", label: "Chưa có" },
+  ];
+  const view = useClientTable(cities, {
+    columns,
+    searchText: (c) => `${c.name} ${c.shortName} ${c.provinceName ?? ""}`,
+    filters: [
+      {
+        key: "missions",
+        label: "Nhiệm vụ",
+        options: hasOptions,
+        match: (c, v) => c.missionCount > 0 === (v === "yes"),
+      },
+      {
+        key: "groups",
+        label: "Nhóm",
+        options: hasOptions,
+        match: (c, v) => c.groupCount > 0 === (v === "yes"),
+      },
+    ],
+  });
 
   const loadError =
     list.error &&
@@ -133,11 +183,7 @@ export function CityCatalogScreen() {
 
   const nextSortOrder = (cities ?? []).reduce((max, c) => Math.max(max, c.sortOrder), 0) + 1;
   const addButton = canEdit && (
-    <Button
-      icon="plus"
-      variant="secondary"
-      onClick={() => setForm({ kind: "create", nextSortOrder })}
-    >
+    <Button icon="plus" onClick={() => setForm({ kind: "create", nextSortOrder })}>
       Thêm thành phố
     </Button>
   );
@@ -149,25 +195,32 @@ export function CityCatalogScreen() {
       <PageHeader
         title="Danh mục thành phố"
         description="Thành phố và ranh giới tỉnh dùng để xác định thành phố người chơi đang ở và check-in nhiệm vụ Tự do trong thành phố."
-        actions={addButton}
       />
       <div className={styles.layout}>
-        <DataTable
-          label="Thành phố"
-          columns={columns}
-          rows={cities}
-          getRowId={(c) => String(c.id)}
-          loading={list.isPending}
-          error={loadError ? { message: loadError, onRetry: () => list.refetch() } : undefined}
-          empty={{
-            title: "Chưa có thành phố nào",
-            description: "Thêm thành phố đầu tiên và chọn tỉnh / thành tương ứng.",
-            action: addButton,
-          }}
-          activeRowId={activeId != null ? String(activeId) : undefined}
-          onRowClick={(c) => setSelectedId(c.id)}
-          rowActions={canEdit ? rowActions : undefined}
-        />
+        <div className={styles.tableArea}>
+          <TableToolbar
+            {...view.toolbar}
+            searchPlaceholder="Tìm thành phố, tỉnh"
+            actions={addButton}
+          />
+          <DataTable
+            {...view.table}
+            label="Thành phố"
+            columns={columns}
+            getRowId={(c) => String(c.id)}
+            loading={list.isPending}
+            error={loadError ? { message: loadError, onRetry: () => list.refetch() } : undefined}
+            empty={{
+              title: "Chưa có thành phố nào",
+              description: "Thêm thành phố đầu tiên và chọn tỉnh / thành tương ứng.",
+              action: addButton,
+            }}
+            activeRowId={activeId != null ? String(activeId) : undefined}
+            onRowClick={(c) => setSelectedId(c.id)}
+            rowActions={canEdit ? rowActions : undefined}
+          />
+          <Pagination {...view.pagination} />
+        </div>
 
         <BoundaryCard
           city={city}

@@ -39,7 +39,6 @@ import {
   type LegalDocumentOverview,
   type LegalDocumentType,
 } from "@/features/legal/types";
-import { LegalPreviewDialog } from "./LegalPreviewDialog";
 import styles from "./legal.module.css";
 
 /** V-01: tóm tắt ≤ 300 ký tự, 10–300 khi bắt đồng ý lại (máy chủ kiểm tra lại). */
@@ -88,7 +87,7 @@ function publishIssues(v: Values, overview: LegalDocumentOverview) {
 /**
  * Trang soạn phiên bản mới của Điều khoản / Chính sách (ADM-26 luồng chính bước 2–3): trình soạn
  * thảo có định dạng chiếm phần lớn trang, cột phải là thiết lập phát hành (hiệu lực, bắt đồng ý
- * lại, tóm tắt thay đổi, số phiên bản sẽ đăng). Thanh nút dính trên cùng: Xem trước (AC-02), Lưu
+ * lại, tóm tắt thay đổi, số phiên bản sẽ đăng). Thanh nút dính trên cùng: Lưu
  * nháp, Đăng phiên bản (AC-01). `draftId` không có thì là bản mới (lưu lần đầu tạo bản nháp).
  */
 export function LegalDraftEditor({ type, draftId }: { type: LegalDocumentType; draftId?: number }) {
@@ -166,7 +165,6 @@ function EditorForm({
   const [savedAt, setSavedAt] = useState<string | undefined>(draft?.updatedAt);
   const [confirming, setConfirming] = useState<Values | null>(null);
   const [leaving, setLeaving] = useState(false);
-  const [previewing, setPreviewing] = useState(false);
 
   const defaultValues = useMemo<Values>(
     () =>
@@ -189,9 +187,9 @@ function EditorForm({
   const form = useForm<Values>({ defaultValues });
   const errors = form.formState.errors;
   const isDirty = form.formState.isDirty;
-  const [changeSummary, effectiveAt, requireReconsent, content] = useWatch({
+  const [changeSummary, requireReconsent] = useWatch({
     control: form.control,
-    name: ["changeSummary", "effectiveAt", "requireReconsent", "content"],
+    name: ["changeSummary", "requireReconsent"],
   });
   const versionLabel = requireReconsent ? overview.nextVersionReconsent : overview.nextVersionMinor;
   const summaryLength = changeSummary.trim().length;
@@ -361,10 +359,6 @@ function EditorForm({
           </p>
         </div>
         <div className={styles.editorActions}>
-          {/* AC-02 */}
-          <Button variant="ghost" icon="eye" onClick={() => setPreviewing(true)}>
-            Xem trước
-          </Button>
           <Button variant="secondary" onClick={onSave} loading={save.isPending} disabled={busy}>
             Lưu nháp
           </Button>
@@ -466,20 +460,6 @@ function EditorForm({
           </p>
         </aside>
       </div>
-
-      {previewing && (
-        <LegalPreviewDialog
-          preview={{
-            documentLabel: document.label,
-            versionLabel,
-            effectiveAt: vnLocalToIso(effectiveAt),
-            content,
-            changeSummary: changeSummary.trim(),
-            requireReconsent,
-          }}
-          onClose={() => setPreviewing(false)}
-        />
-      )}
 
       {confirmMsg && (
         <ConfirmDialog

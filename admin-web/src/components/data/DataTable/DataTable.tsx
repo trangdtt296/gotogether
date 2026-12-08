@@ -12,10 +12,21 @@ export interface Column<T> {
   numeric?: boolean;
   /** Cột mã / ID: admin-mono. */
   mono?: boolean;
-  width?: number | string;
+  /**
+   * Độ rộng cố định (px, gồm lề và mũi tên sắp xếp). Cột không đặt thì chia đều phần còn lại.
+   * Bảng không tự co giãn theo nội dung nên sắp xếp / đổi trang không làm cột xê dịch.
+   */
+  width?: number;
+  /** Có thì bấm tiêu đề cột để sắp xếp (tăng → giảm → bỏ). */
+  sortValue?: (row: T) => string | number | null | undefined;
 }
 
-/** Một thao tác trên dòng (cột "Thao tác" cuối bảng). */
+export interface SortState {
+  key: string;
+  direction: "asc" | "desc";
+}
+
+/** Một thao tác trên dòng (thanh nổi bên phải, hiện khi trỏ vào dòng). */
 export interface RowAction {
   key: string;
   label: string;
@@ -46,28 +57,70 @@ export interface DataTableProps<T> {
   selectedIds?: ReadonlySet<string>;
   onSelectionChange?: (ids: Set<string>) => void;
   bulkActions?: React.ReactNode;
+  /** Cột đang sắp xếp; việc sắp xếp do màn (hoặc API) làm. */
+  sort?: SortState;
+  onSortChange?: (sort: SortState | undefined) => void;
   /** Mở chi tiết (chuột hoặc Enter). */
   onRowClick?: (row: T) => void;
   /** Dòng đang mở chi tiết bên cạnh bảng (bố cục danh sách + chi tiết): tô nền, `aria-current`. */
   activeRowId?: string;
   /**
-   * Thao tác của từng dòng, theo trạng thái của dòng: hiện thành cột "Thao tác" dính bên phải.
-   * Bấm thao tác không mở chi tiết dòng.
+   * Thao tác của từng dòng, theo trạng thái của dòng. Không có cột riêng: thanh nút nổi ở mép phải
+   * hiện khi trỏ vào dòng hoặc focus bằng bàn phím. Bấm thao tác không mở chi tiết dòng.
    */
   rowActions?: (row: T) => RowAction[];
 }
 
 const LOADING_ROWS = 6;
+/** Độ rộng tối thiểu của cột co giãn; hẹp hơn thì bảng cuộn ngang. */
+const FLEX_COLUMN_MIN = 180;
+
+function HeaderCell<T>({
+  column,
+  sort,
+  onSortChange,
+}: {
+  column: Column<T>;
+  sort?: SortState;
+  onSortChange?: (sort: SortState | undefined) => void;
+}) {
+  const sortable = Boolean(column.sortValue && onSortChange);
+  const direction = sort?.key === column.key ? sort.direction : undefined;
+  const next = () =>
+    onSortChange!(
+      direction === "desc"
+        ? undefined
+        : { key: column.key, direction: direction === "asc" ? "desc" : "asc" },
+    );
+  return (
+    <th
+      style={{ width: column.width }}
+      className={column.numeric ? styles.num : undefined}
+      aria-sort={direction && (direction === "asc" ? "ascending" : "descending")}
+    >
+      {sortable ? (
+        <button type="button" className={styles.sortButton} onClick={next}>
+          {column.header}
+          <span className={direction ? styles.sorted : styles.unsorted} aria-hidden>
+            {direction === "asc" ? "↑" : direction === "desc" ? "↓" : "↕"}
+          </span>
+        </button>
+      ) : (
+        column.header
+      )}
+    </th>
+  );
+}
 
 /**
- * Bảng dữ liệu Web admin (design system · DataTable): header dính nền surface-sunken, hàng cao 44,
+ * Bảng dữ liệu Web admin (design system · DataTable): header dính nền surface-sunken, hàng cao 64,
  * chữ admin-table, không xuống dòng. Đủ 5 trạng thái: data · loading · empty · no-result · error.
  * Sắp xếp / lọc / phân trang làm ở API (giữ bộ lọc trên URL); phân trang dùng `<Pagination>`.
  */
 export function DataTable<T>(props: DataTableProps<T>) {
   const { label, columns, rows, getRowId, loading, error, empty, activeFilters = [] } = props;
   const { noResultMessage, onClearFilters, selectedIds, onSelectionChange, bulkActions } = props;
-  const { onRowClick, rowActions, activeRowId } = props;
+  const { onRowClick, rowActions, activeRowId, sort, onSortChange } = props;
   const selectable = Boolean(selectedIds && onSelectionChange);
   const ids = rows?.map(getRowId) ?? [];
   const allSelected = selectable && ids.length > 0 && ids.every((id) => selectedIds!.has(id));
@@ -86,8 +139,10 @@ export function DataTable<T>(props: DataTableProps<T>) {
       </Banner>
     );
   }
-  if (!loading && rows && rows.length === 0) {
-    return activeFilters.length > 0 ? (
+  // Rỗng / không có kết quả vẫn giữ khung và header bảng; thông báo nằm trong thân bảng
+  const isEmpty = !loading && rows?.length === 0;
+  const emptyState =
+    activeFilters.length > 0 ? (
       <EmptyState
         icon="search"
         title={noResultMessage ?? DATA_TEXT.noResultTitle}
@@ -103,7 +158,6 @@ export function DataTable<T>(props: DataTableProps<T>) {
     ) : (
       <EmptyState title={empty.title} description={empty.description} action={empty.action} />
     );
-  }
 
   const toggle = (id: string) => {
     const next = new Set(selectedIds);
@@ -114,7 +168,12 @@ export function DataTable<T>(props: DataTableProps<T>) {
 
   return (
     <div className={styles.wrap}>
-      <table className={styles.table} aria-label={label} aria-busy={loading || undefined}>
+      <table
+        className={styles.table}
+        style={{ minWidth: columns.reduce((sum, c) => sum + (c.width ?? FLEX_COLUMN_MIN), 0) }}
+        aria-label={label}
+        aria-busy={loading || undefined}
+      >
         <thead>
           <tr>
             {selectable && (
@@ -127,22 +186,23 @@ export function DataTable<T>(props: DataTableProps<T>) {
               </th>
             )}
             {columns.map((c) => (
-              <th
-                key={c.key}
-                style={{ width: c.width }}
-                className={c.numeric ? styles.num : undefined}
-              >
-                {c.header}
-              </th>
+              <HeaderCell key={c.key} column={c} sort={sort} onSortChange={onSortChange} />
             ))}
             {rowActions && (
               <th className={styles.actions}>
-                <span className={styles.actionsHeader}>{DATA_TEXT.actions}</span>
+                <span className="sr-only">{DATA_TEXT.actions}</span>
               </th>
             )}
           </tr>
         </thead>
         <tbody>
+          {isEmpty && (
+            <tr className={styles.emptyRow}>
+              <td colSpan={columns.length + (selectable ? 1 : 0) + (rowActions ? 1 : 0)}>
+                {emptyState}
+              </td>
+            </tr>
+          )}
           {loading
             ? Array.from({ length: LOADING_ROWS }, (_, i) => (
                 <tr key={i}>
@@ -212,11 +272,15 @@ export function DataTable<T>(props: DataTableProps<T>) {
                               variant="ghost"
                               size="sm"
                               icon={a.icon}
+                              // Có icon thì chỉ hiện icon để thanh nổi che ít dữ liệu nhất
+                              iconOnly={Boolean(a.icon)}
+                              aria-label={a.label}
+                              title={a.label}
                               disabled={a.disabled}
                               className={a.tone === "danger" ? styles.dangerAction : undefined}
                               onClick={a.onSelect}
                             >
-                              {a.label}
+                              {a.icon ? null : a.label}
                             </Button>
                           ))}
                         </div>

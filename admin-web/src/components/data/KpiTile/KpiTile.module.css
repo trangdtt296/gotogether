@@ -18,7 +18,6 @@
   font: var(--type-admin-label);
   letter-spacing: var(--type-admin-label-tracking);
   color: var(--text-secondary);
-  text-transform: uppercase;
 }
 .value {
   font: var(--type-display-xl);

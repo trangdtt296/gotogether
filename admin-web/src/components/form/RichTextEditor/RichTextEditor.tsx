@@ -5,7 +5,7 @@ import { EditorContent, useEditor, useEditorState, type Editor } from "@tiptap/r
 import StarterKit from "@tiptap/starter-kit";
 import { Popover } from "radix-ui";
 import { useEffect, useId, useState } from "react";
-import { Button, Icon, Tooltip, type IconName } from "@/components/ui";
+import { Button, Icon, Tooltip, type IconName, Dropdown } from "@/components/ui";
 import { richTextClassName } from "@/components/ui/RichText/RichText";
 import { formatNumber } from "@/lib/format";
 import styles from "./RichTextEditor.module.css";
@@ -185,16 +185,18 @@ function Toolbar({ editor, label }: { editor: Editor; label: string }) {
 
   return (
     <div className={styles.toolbar} role="toolbar" aria-label={`Định dạng ${label}`}>
-      <select
+      <Dropdown
         className={styles.blockSelect}
         aria-label="Kiểu đoạn"
         value={state.block}
-        onChange={(e) => setBlock(e.target.value as BlockType)}
-      >
-        <option value="paragraph">Đoạn văn</option>
-        <option value="h2">Tiêu đề mục</option>
-        <option value="h3">Tiêu đề nhỏ</option>
-      </select>
+        keepFocusOutside
+        onValueChange={(v) => setBlock(v as BlockType)}
+        options={[
+          { value: "paragraph", label: "Đoạn văn" },
+          { value: "h2", label: "Tiêu đề mục" },
+          { value: "h3", label: "Tiêu đề nhỏ" },
+        ]}
+      />
       <span className={styles.separator} aria-hidden />
       <ToolButton
         icon="bold"

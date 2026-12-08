@@ -45,21 +45,6 @@
   color: var(--text-secondary);
 }
 
-.related {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4);
-  margin-top: var(--space-6);
-  font: var(--type-body-sm);
-}
-
-.related a {
-  color: var(--action-text);
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
 @media (max-width: 560px) {
   .page {
     padding: var(--space-5) var(--space-4) var(--space-8);

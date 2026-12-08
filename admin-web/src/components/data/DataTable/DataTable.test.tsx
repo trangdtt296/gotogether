@@ -57,6 +57,7 @@ describe("DataTable", () => {
       />,
     );
     expect(screen.getByText("Đang lọc theo: Hà Nội.")).toBeInTheDocument();
+    expect(screen.getByRole("columnheader", { name: "Tên" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Xóa lọc" }));
     expect(onClear).toHaveBeenCalled();
   });

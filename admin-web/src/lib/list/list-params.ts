@@ -19,13 +19,16 @@ export interface ListParamsOptions {
   defaultSort?: string;
 }
 
+/** Cỡ trang mặc định của danh sách phân trang ở API. */
+const DEFAULT_PAGE_SIZE: PageSize = 20;
+
 const isPageSize = (n: number): n is PageSize => (PAGE_SIZES as readonly number[]).includes(n);
 
 /** Đọc trạng thái danh sách từ query string; giá trị sai (trang âm, cỡ trang lạ) về mặc định. */
 export function parseListParams<F extends string>(
   search: URLSearchParams,
   filterKeys: readonly F[],
-  { defaultPageSize = PAGE_SIZES[0], defaultSort }: ListParamsOptions = {},
+  { defaultPageSize = DEFAULT_PAGE_SIZE, defaultSort }: ListParamsOptions = {},
 ): ListParams<F> {
   const page = Number(search.get("page"));
   const size = Number(search.get("size"));
@@ -45,7 +48,7 @@ export function parseListParams<F extends string>(
 /** Ghi trạng thái danh sách ra query string; giá trị bằng mặc định thì bỏ cho URL gọn. */
 export function toListSearch<F extends string>(
   params: ListParams<F>,
-  { defaultPageSize = PAGE_SIZES[0], defaultSort }: ListParamsOptions = {},
+  { defaultPageSize = DEFAULT_PAGE_SIZE, defaultSort }: ListParamsOptions = {},
 ): URLSearchParams {
   const search = new URLSearchParams();
   for (const [key, value] of Object.entries(params.filters) as [F, string | undefined][]) {
@@ -59,5 +62,9 @@ export function toListSearch<F extends string>(
 
 /** Tham số phân trang gửi API (`?page=1&size=20&sort=createdAt,desc`); trang bắt đầu từ 1 như backend. */
 export function toPageQuery(params: ListParams): { page: number; size: number; sort?: string } {
-  return { page: params.page, size: params.pageSize, ...(params.sort ? { sort: params.sort } : {}) };
+  return {
+    page: params.page,
+    size: params.pageSize,
+    ...(params.sort ? { sort: params.sort } : {}),
+  };
 }

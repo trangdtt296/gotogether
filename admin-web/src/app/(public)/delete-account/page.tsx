@@ -4,7 +4,7 @@ import styles from "./delete-account.module.css";
 
 export default function DeleteAccountPage() {
   return (
-    <main className={styles.page}>
+    <main className={styles.page} data-brand="app">
       <h1 className={styles.title}>Yêu cầu xóa tài khoản và dữ liệu</h1>
       <p className={styles.muted}>Trang đang phát triển.</p>
     </main>

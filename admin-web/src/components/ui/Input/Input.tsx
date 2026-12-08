@@ -1,4 +1,5 @@
-import type { InputHTMLAttributes, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
+import type { InputHTMLAttributes, TextareaHTMLAttributes } from "react";
+import { Dropdown, type DropdownProps } from "@/components/ui/Dropdown/Dropdown";
 import { Field, type FieldMeta, fieldStyles } from "@/components/ui/Field/Field";
 import { PasswordInput } from "./PasswordInput";
 
@@ -78,48 +79,20 @@ export function Textarea({
   );
 }
 
-export interface SelectOption {
-  value: string;
-  label: string;
-  disabled?: boolean;
-}
+export interface SelectProps
+  extends FieldMeta, Omit<DropdownProps, "required" | "aria-invalid" | "aria-describedby"> {}
 
-export interface SelectProps extends FieldMeta, Native<SelectHTMLAttributes<HTMLSelectElement>> {
-  options: SelectOption[];
-  ref?: React.Ref<HTMLSelectElement>;
-  /** Dòng đầu chưa chọn, vd "Chọn thành phố". */
-  placeholder?: string;
-}
-
-/** Ô chọn (select gốc của trình duyệt – bàn phím, trình đọc màn hình sẵn có). */
-export function Select({
-  label,
-  hint,
-  error,
-  lockedReason,
-  required,
-  id,
-  options,
-  placeholder,
-  ...rest
-}: SelectProps) {
+/** Ô chọn có nhãn / gợi ý / lỗi (bọc `Dropdown`). */
+export function Select({ label, hint, error, lockedReason, required, id, ...rest }: SelectProps) {
   return (
-    <Field {...{ id: id ?? rest.name, label, hint, error, lockedReason, required }}>
+    <Field {...{ id, label, hint, error, lockedReason, required }}>
       {({ readOnly, ...control }) => (
-        <select
-          className={fieldStyles.control}
-          required={required}
+        <Dropdown
           {...control}
           {...rest}
+          aria-required={required}
           disabled={readOnly || rest.disabled}
-        >
-          {placeholder !== undefined && <option value="">{placeholder}</option>}
-          {options.map((o) => (
-            <option key={o.value} value={o.value} disabled={o.disabled}>
-              {o.label}
-            </option>
-          ))}
-        </select>
+        />
       )}
     </Field>
   );
