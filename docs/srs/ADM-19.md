@@ -7,7 +7,7 @@
 - **Phân hệ:** Cấu hình
 - **Màn hình làm gì:** Quản lý mùa.
 - **Thành phần chính:** Tạo mùa, ngày bắt đầu và kết thúc, nút Chốt bảng xếp hạng, nút Mở poster cuối mùa.
-- **Ghi chú từ danh sách màn hình:** Một mùa = 12 tuần liên tiếp (84 ngày), bắt đầu Thứ Hai; 6–8 ngày giữa 2 mùa để chốt bảng và tổ chức chung kết (QĐ-56). Điểm bảng xếp hạng reset khi sang mùa mới.
+- **Ghi chú từ danh sách màn hình:** Một mùa = 4–26 tuần liên tiếp, mặc định 12 (QĐ-74), bắt đầu Thứ Hai; dùng chung cho mọi thành phố; 6–8 ngày giữa 2 mùa để chốt bảng và tổ chức chung kết (QĐ-56). Điểm bảng xếp hạng reset khi sang mùa mới.
 - **Phiên bản SRS:** 1.2 · Hoàn thiện theo SRS v1.2 · cập nhật 30/11/2026
 
 ## 0. Checklist cho lập trình
@@ -43,7 +43,7 @@
 
 ## 2. Mô tả nghiệp vụ
 
-ADM-19 tạo mùa chơi, chốt bảng xếp hạng cuối mùa và mở poster cuối mùa. 1 mùa = 12 tuần liên tiếp (84 ngày); 6–8 ngày giữa 2 mùa để chốt bảng và tổ chức chung kết (QĐ-56).
+ADM-19 tạo mùa chơi, chốt bảng xếp hạng cuối mùa và mở poster cuối mùa. 1 mùa = 4–26 tuần liên tiếp (QĐ-74); 6–8 ngày giữa 2 mùa để chốt bảng và tổ chức chung kết (QĐ-56). Mùa dùng chung cho mọi thành phố.
 
 **Sự kiện kích hoạt**
 
@@ -54,8 +54,8 @@ ADM-19 tạo mùa chơi, chốt bảng xếp hạng cuối mùa và mở poster 
 ### Luồng chính
 
 1. Danh sách mùa: tên, ngày bắt đầu, kết thúc, trạng thái (Sắp tới, Đang chạy, Chờ chốt, Đã chốt).
-2. Tạo mùa: tên, ngày bắt đầu (Thứ Hai); hệ thống tự tính ngày kết thúc = Chủ nhật tuần 12.
-3. Hết 23:59:59 Chủ nhật tuần 12: mùa sang Chờ chốt, APP-27 hiện MSG-27-02.
+2. Tạo mùa: tên, ngày bắt đầu (Thứ Hai), số tuần (điền sẵn theo ADM-22); hệ thống tự tính ngày kết thúc = Chủ nhật của tuần cuối.
+3. Hết 23:59:59 Chủ nhật của tuần cuối: mùa sang Chờ chốt, APP-27 hiện MSG-27-02.
 4. Bấm “Chốt bảng xếp hạng” trong tối đa 1 ngày (BR-09 của APP-27): xác nhận MSG-A19-02, thứ hạng và điểm cố định theo tiêu chí QĐ-59.
 5. Bấm “Mở poster cuối mùa”: người dùng đủ điều kiện nhận thông báo và thấy nút “Poster mùa của tôi” (APP-22, APP-26).
 
@@ -67,7 +67,7 @@ ADM-19 tạo mùa chơi, chốt bảng xếp hạng cuối mùa và mở poster 
 
 | Mã | Quy tắc |
 | --- | --- |
-| BR-01 | Mùa bắt đầu 00:00:00 Thứ Hai, kết thúc 23:59:59 Chủ nhật tuần 12 (QĐ-50, QĐ-56). |
+| BR-01 | Mùa bắt đầu 00:00:00 Thứ Hai, kết thúc 23:59:59 Chủ nhật của tuần cuối; dài 4–26 tuần (QĐ-50, QĐ-74). |
 | BR-02 | Khoảng cách 2 mùa 6–8 ngày. |
 | BR-03 | Chốt bảng ghi nhật ký quản trị (NFR-08); sau khi chốt không đổi điểm, hạng. |
 | BR-04 | Quá 1 ngày chưa chốt thì email nhắc Quản trị mỗi 6 giờ. |
@@ -87,7 +87,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | STT | Thành phần | Loại | Luôn hiển thị | Người dùng sửa được | Nội dung / giá trị mặc định | Mô tả |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Danh sách mùa | Bảng | Có | Không |  |  |
-| 2 | Biểu mẫu tạo mùa | Biểu mẫu | Khi tạo | Có |  | Tên ≤ 40 ký tự, ngày bắt đầu Thứ Hai. |
+| 2 | Biểu mẫu tạo mùa | Biểu mẫu | Khi tạo | Có |  | Tên ≤ 40 ký tự, ngày bắt đầu Thứ Hai, số tuần 4–26. Ghi dòng “Áp dụng cho tất cả thành phố.” |
 | 3 | Nút Chốt bảng xếp hạng, Mở poster cuối mùa | Nút | Theo trạng thái | Không |  |  |
 
 ## 7. Mô tả hành động
@@ -97,6 +97,8 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | AC-01 | Tạo mùa | Hợp lệ | Lưu. |
 | AC-02 | Chốt bảng xếp hạng | Chờ chốt | Cố định hạng. |
 | AC-03 | Mở poster | Đã chốt | Gửi thông báo, mở APP-25. |
+| AC-04 | Sửa mùa | Sắp tới (đã xếp lịch nhiệm vụ thì chỉ sửa tên) | Lưu, kiểm tra V-01. |
+| AC-05 | Xóa mùa | Sắp tới, là mùa cuối cùng, chưa xếp lịch; xác nhận | Xóa. |
 
 ## 8. Kiểm tra dữ liệu
 
@@ -115,7 +117,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 
 | Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
 | --- | --- | --- | --- |
-| AT-01 | Mùa 1 bắt đầu Thứ Hai 07/09/2026 | Tạo mùa 1 | Ngày kết thúc tự tính Chủ nhật 29/11/2026 (84 ngày) |
+| AT-01 | Mùa 1 bắt đầu Thứ Hai 07/09/2026 | Tạo mùa 1 | Ngày kết thúc tự tính Chủ nhật 29/11/2026 (mùa 12 tuần, 84 ngày) |
 | AT-02 | Mùa 2 dự kiến bắt đầu sau mùa 1 đúng 3 ngày | Lưu | Hiện MSG-A19-01 |
 | AT-03 | Mùa 1 đã chốt | Admin hủy một lượt cũ của mùa 1 ở ADM-15 | Bảng mùa 1 không đổi |
 

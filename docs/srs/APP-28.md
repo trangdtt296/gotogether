@@ -6,7 +6,7 @@
 - **Nền tảng:** App người dùng (mobile)
 - **Phân hệ:** Bảng xếp hạng
 - **Màn hình làm gì:** Xem điểm và thứ hạng của một nhóm trong bảng xếp hạng thành phố.
-- **Thành phần chính:** Tên nhóm, hạng hiện tại, tổng điểm mùa, điểm theo từng tuần (12 tuần), số tem trong mùa.
+- **Thành phần chính:** Tên nhóm, hạng hiện tại, tổng điểm mùa, điểm theo từng tuần của mùa, số tem trong mùa.
 - **Ghi chú từ danh sách màn hình:** Mở khi bấm một dòng ở bảng xếp hạng thành phố.
 - **Phiên bản SRS:** 1.0 · Đã cập nhật theo review · cập nhật 27/11/2026
 
@@ -79,7 +79,7 @@ APP-28 là nơi duy nhất xem điểm và thứ hạng của một nhóm trong 
 | Mã | Quy tắc |
 | --- | --- |
 | BR-01 | Nhóm khác: chỉ thấy tên, ảnh nhóm, số thành viên, số liệu điểm; không thấy thành viên, ảnh kép. |
-| BR-02 | Biểu đồ hiện đủ 12 tuần của mùa; tuần chưa tới để trống; tuần hiện tại tô đậm. |
+| BR-02 | Biểu đồ hiện đủ các tuần của mùa (QĐ-74); tuần chưa tới để trống; tuần hiện tại tô đậm. |
 
 ## 5. Thiết kế màn hình (wireframe)
 

@@ -44,7 +44,7 @@
 
 ## 2. Mô tả nghiệp vụ
 
-ADM-05 xếp nhiệm vụ cho từng tuần và từng thành phố: lưới 12 tuần của mùa × thành phố, mỗi ô tuần có 3 chỗ thường Dễ / Vừa / Khó và 1 chỗ Bí mật. Ở MVP chỗ Bí mật bị khóa (QĐ-65). Nhiệm vụ đã xếp tự phát hành 00:00:00 Thứ Hai và đóng 23:59:59 Chủ nhật, giờ Việt Nam (QĐ-50).
+ADM-05 xếp nhiệm vụ cho từng tuần và từng thành phố: lưới các tuần của mùa (QĐ-74) × thành phố, mỗi ô tuần có 3 chỗ thường Dễ / Vừa / Khó và 1 chỗ Bí mật. Ở MVP chỗ Bí mật bị khóa (QĐ-65). Nhiệm vụ đã xếp tự phát hành 00:00:00 Thứ Hai và đóng 23:59:59 Chủ nhật, giờ Việt Nam (QĐ-50).
 
 **Điều kiện trước**
 
@@ -62,7 +62,7 @@ ADM-05 xếp nhiệm vụ cho từng tuần và từng thành phố: lưới 12 
 
 ### Luồng chính
 
-1. Hiển thị lưới 12 tuần × thành phố đang hoạt động; chỗ trống viền nét đứt; chỗ Bí mật hiện ổ khóa “Phát triển sau”.
+1. Hiển thị lưới các tuần của mùa × thành phố đang hoạt động; chỗ trống viền nét đứt; chỗ Bí mật hiện ổ khóa “Phát triển sau”.
 2. Danh sách nhiệm vụ Sẵn sàng của thành phố đang chọn ở bên phải, có bộ lọc.
 3. Kéo nhiệm vụ vào chỗ đúng độ khó; hệ thống kiểm tra V-01 tới V-05 khi thả.
 4. Bấm “Lưu lịch”: lưu, ghi nhật ký quản trị, cập nhật trạng thái đề xuất gốc.

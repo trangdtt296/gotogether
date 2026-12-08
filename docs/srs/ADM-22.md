@@ -99,6 +99,7 @@ ADM-22 chỉnh các con số nghiệp vụ và bảo mật mà không cần sử
 | Nhóm | Số thành viên tối đa / tối thiểu để làm nhiệm vụ | 10 / 2 |
 | Nhóm | Số lần đổi nhóm mỗi tuần mỗi thành phố | 1 |
 | Cộng đồng | Đề xuất mỗi tuần / báo cáo APP-43 mỗi 24 giờ | 3 / 5 |
+| Hệ thống | Số tuần mặc định của mùa, điền sẵn ở ADM-19 (QĐ-74) | 12 tuần (4–26) |
 | Hệ thống | Lịch gọi cấu hình (APP-47 BR-08): luôn gọi khi khởi động; gọi lại khi app quay lại màn hình trước mặt sau quá số phút / định kỳ khi app đang mở (bảo trì và phiên bản ở khối riêng) | 5 phút (1–60) / 30 phút (5–120) |
 
 ## 5. Thiết kế màn hình (wireframe)
