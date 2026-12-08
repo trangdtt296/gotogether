@@ -210,7 +210,7 @@ export function SeasonScreen() {
     <>
       <PageHeader
         title="Mùa chơi"
-        description="Mùa gồm các tuần liên tiếp, giữa 2 mùa có 1 tuần để chốt bảng xếp hạng."
+        description="Mùa gồm các tuần liên tiếp. Các mùa không được trùng thời gian."
         actions={createButton}
       />
       <div className={styles.content}>

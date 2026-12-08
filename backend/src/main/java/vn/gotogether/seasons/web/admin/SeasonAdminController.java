@@ -64,7 +64,7 @@ public class SeasonAdminController {
     return service.update(id, body, actor(request));
   }
 
-  @Operation(summary = "Xóa mùa Sắp tới cuối cùng")
+  @Operation(summary = "Xóa mùa Sắp tới (ADM-19 AC-05)")
   @DeleteMapping(BASE + "/{id}")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public void delete(@PathVariable long id, HttpServletRequest request) {

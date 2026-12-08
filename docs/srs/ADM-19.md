@@ -7,7 +7,7 @@
 - **Phân hệ:** Cấu hình
 - **Màn hình làm gì:** Quản lý mùa.
 - **Thành phần chính:** Tạo mùa, ngày bắt đầu và kết thúc, nút Chốt bảng xếp hạng, nút Mở poster cuối mùa.
-- **Ghi chú từ danh sách màn hình:** Một mùa = 4–26 tuần liên tiếp, mặc định 12 (QĐ-74), bắt đầu ngày bất kỳ (QĐ-75); dùng chung cho mọi thành phố; 6–8 ngày giữa 2 mùa để chốt bảng và tổ chức chung kết (QĐ-56). Điểm bảng xếp hạng reset khi sang mùa mới.
+- **Ghi chú từ danh sách màn hình:** Một mùa = 4–26 tuần liên tiếp, mặc định 12 (QĐ-74), bắt đầu ngày bất kỳ (QĐ-75); dùng chung cho mọi thành phố; các mùa được sát nhau, không trùng thời gian (QĐ-75). Điểm bảng xếp hạng reset khi sang mùa mới.
 - **Phiên bản SRS:** 1.2 · Hoàn thiện theo SRS v1.2 · cập nhật 30/11/2026
 
 ## 0. Checklist cho lập trình
@@ -43,7 +43,7 @@
 
 ## 2. Mô tả nghiệp vụ
 
-ADM-19 tạo mùa chơi, chốt bảng xếp hạng cuối mùa và mở poster cuối mùa. 1 mùa = 4–26 tuần liên tiếp (QĐ-74); 6–8 ngày giữa 2 mùa để chốt bảng và tổ chức chung kết (QĐ-56). Mùa dùng chung cho mọi thành phố.
+ADM-19 tạo mùa chơi, chốt bảng xếp hạng cuối mùa và mở poster cuối mùa. 1 mùa = 4–26 tuần liên tiếp (QĐ-74); các mùa được sát nhau, không trùng thời gian (QĐ-75). Mùa dùng chung cho mọi thành phố.
 
 **Sự kiện kích hoạt**
 
@@ -68,7 +68,7 @@ ADM-19 tạo mùa chơi, chốt bảng xếp hạng cuối mùa và mở poster 
 | Mã | Quy tắc |
 | --- | --- |
 | BR-01 | Mùa bắt đầu 00:00:00 ngày bắt đầu, kết thúc 23:59:59 ngày cuối; mỗi tuần 7 ngày tính từ ngày bắt đầu; dài 4–26 tuần (QĐ-74, QĐ-75). |
-| BR-02 | Khoảng cách 2 mùa 6–8 ngày. |
+| BR-02 | Các mùa không trùng thời gian; được sát nhau, không bắt buộc nghỉ giữa 2 mùa (QĐ-75). |
 | BR-03 | Chốt bảng ghi nhật ký quản trị (NFR-08); sau khi chốt không đổi điểm, hạng. |
 | BR-04 | Quá 1 ngày chưa chốt thì email nhắc Quản trị mỗi 6 giờ. |
 
@@ -98,19 +98,19 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | AC-02 | Chốt bảng xếp hạng | Chờ chốt | Cố định hạng. |
 | AC-03 | Mở poster | Đã chốt | Gửi thông báo, mở APP-25. |
 | AC-04 | Sửa mùa | Sắp tới (đã xếp lịch nhiệm vụ thì chỉ sửa tên); Đang chạy chỉ đổi tên hoặc kết thúc sớm | Lưu, kiểm tra V-01. Kết thúc sớm (xác nhận trước): giảm số tuần, sớm nhất là ngày cuối của tuần hiện tại và không dưới 4 tuần; xóa lịch nhiệm vụ của các tuần bị bỏ; không kéo dài lại được. Mùa sau giữ nguyên ngày, admin tự sửa. |
-| AC-05 | Xóa mùa | Sắp tới, là mùa cuối cùng, chưa xếp lịch; xác nhận | Xóa. |
+| AC-05 | Xóa mùa | Sắp tới, chưa xếp lịch; xác nhận | Xóa. |
 
 ## 8. Kiểm tra dữ liệu
 
 | Mã | Nội dung kiểm tra | Điều kiện hợp lệ | Khi không hợp lệ |
 | --- | --- | --- | --- |
-| V-01 | Ngày bắt đầu | Không chồng lấn, cách mùa trước 6–8 ngày. | MSG-A19-01 |
+| V-01 | Ngày bắt đầu, số tuần | Không chồng lấn mùa khác. | MSG-A19-01 |
 
 ## 9. Thông báo
 
 | Mã | Loại | Cách hiển thị | Tiêu đề | Nội dung | Nút |
 | --- | --- | --- | --- | --- | --- |
-| MSG-A19-01 | Lỗi | Dòng lỗi |  | Ngày bắt đầu phải cách mùa liền kề 6–8 ngày. |  |
+| MSG-A19-01 | Lỗi | Dòng lỗi |  | Thời gian của mùa không được trùng với mùa khác. |  |
 | MSG-A19-02 | Xác nhận | Popup | Chốt bảng xếp hạng mùa {x}? | Sau khi chốt, điểm và hạng không đổi nữa. | Hủy, Chốt |
 
 ## 10. Tiêu chí nghiệm thu (Given / When / Then)
@@ -118,7 +118,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
 | --- | --- | --- | --- |
 | AT-01 | Mùa 1 bắt đầu Thứ Hai 07/09/2026 | Tạo mùa 1 | Ngày kết thúc tự tính Chủ nhật 29/11/2026 (mùa 12 tuần, 84 ngày) |
-| AT-02 | Mùa 2 dự kiến bắt đầu sau mùa 1 đúng 3 ngày | Lưu | Hiện MSG-A19-01 |
+| AT-02 | Mùa 2 dự kiến bắt đầu khi mùa 1 chưa kết thúc | Lưu | Hiện MSG-A19-01 |
 | AT-03 | Mùa 1 đã chốt | Admin hủy một lượt cũ của mùa 1 ở ADM-15 | Bảng mùa 1 không đổi |
 
 ## 11. Dữ liệu sử dụng

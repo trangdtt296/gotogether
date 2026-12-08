@@ -12,5 +12,5 @@ export const formatDate = (iso: string) => iso.split("-").reverse().join("/");
 export const seasonEndDate = (startDate: string, weeks: number) =>
   addDays(startDate, weeks * 7 - 1);
 
-/** Ngày gợi ý cho mùa mới: trống 1 tuần sau mùa cuối (BR-02). */
-export const suggestedStartDate = (lastEndDate: string) => addDays(lastEndDate, 8);
+/** Ngày gợi ý cho mùa mới: ngay sau mùa cuối. */
+export const suggestedStartDate = (lastEndDate: string) => addDays(lastEndDate, 1);

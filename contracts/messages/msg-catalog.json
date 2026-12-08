@@ -3758,7 +3758,7 @@
       "type": "Lỗi",
       "display": "Dòng lỗi",
       "title": "",
-      "body": "Ngày bắt đầu phải cách mùa liền kề 6–8 ngày.",
+      "body": "Thời gian của mùa không được trùng với mùa khác.",
       "buttons": "",
       "deferred": false
     },

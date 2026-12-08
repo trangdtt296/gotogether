@@ -4,7 +4,6 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;
@@ -36,11 +35,6 @@ public class SeasonAdminService {
 
   static final String TARGET_TYPE = "SEASON";
 
-  /** BR-02: số ngày trống giữa 2 mùa. */
-  private static final long GAP_MIN = 6;
-
-  private static final long GAP_MAX = 8;
-
   private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
   private final SeasonRepository seasons;
@@ -56,7 +50,7 @@ public class SeasonAdminService {
   @Transactional(readOnly = true)
   public List<AdminSeasonResponse> list() {
     List<Season> all = seasons.findByDeletedFalseOrderByStartDateDesc();
-    return all.stream().map(s -> toResponse(s, isLast(s, all))).toList();
+    return all.stream().map(this::toResponse).toList();
   }
 
   /** Số tuần điền sẵn lấy từ tham số hệ thống (ADM-22). */
@@ -138,14 +132,11 @@ public class SeasonAdminService {
     return toResponse(season);
   }
 
-  /** Xóa mùa Sắp tới cuối cùng, để khoảng cách giữa các mùa còn lại không đổi (BR-02). */
+  /** AC-05: xóa mùa Sắp tới chưa xếp lịch. */
   public void delete(long id, Actor actor) {
     weeks.lockCalendar();
     Season season = findUpcoming(id);
     requireNoSchedule(id);
-    if (!isLast(season, seasons.findByDeletedFalseOrderByStartDateDesc())) {
-      throw new ApiException(ErrorCode.CONFLICT, "Chỉ xóa được mùa cuối cùng. Xóa mùa sau trước.");
-    }
     String before = describe(season);
     weeks.deleteWeeks(id);
     seasons.delete(season);
@@ -181,35 +172,16 @@ public class SeasonAdminService {
     return toResponse(season);
   }
 
-  /** V-01, BR-02: không chồng lấn, cách mùa liền kề 6–8 ngày (AT-02). */
+  /** V-01, BR-02: các mùa không được chồng lấn; được sát nhau (AT-02). */
   private void checkDates(LocalDate start, int weekCount, Long excludeId) {
-    boolean valid = true;
-    List<Season> others =
+    LocalDate end = Season.endDateOf(start, weekCount);
+    boolean overlaps =
         seasons.findByDeletedFalseOrderByStartDateDesc().stream()
             .filter(s -> !s.getId().equals(excludeId))
-            .toList();
-    // others xếp mới → cũ: mùa trước gần nhất là phần tử đầu, mùa sau gần nhất là phần tử cuối
-    Season previous =
-        others.stream().filter(s -> !s.getStartDate().isAfter(start)).findFirst().orElse(null);
-    Season next =
-        others.stream()
-            .filter(s -> s.getStartDate().isAfter(start))
-            .reduce((first, second) -> second)
-            .orElse(null);
-    if (previous != null) {
-      valid &= validGap(previous.getEndDate(), start);
-    }
-    if (next != null) {
-      valid &= validGap(Season.endDateOf(start, weekCount), next.getStartDate());
-    }
-    if (!valid) {
+            .anyMatch(s -> !s.getStartDate().isAfter(end) && !s.getEndDate().isBefore(start));
+    if (overlaps) {
       throw new BusinessException(MsgCode.MSG_A19_01, HttpStatus.UNPROCESSABLE_CONTENT);
     }
-  }
-
-  private static boolean validGap(LocalDate end, LocalDate nextStart) {
-    long gap = ChronoUnit.DAYS.between(end, nextStart) - 1;
-    return gap >= GAP_MIN && gap <= GAP_MAX;
   }
 
   private Season find(long id) {
@@ -237,15 +209,7 @@ public class SeasonAdminService {
     }
   }
 
-  private static boolean isLast(Season season, List<Season> newestFirst) {
-    return !newestFirst.isEmpty() && newestFirst.getFirst().getId().equals(season.getId());
-  }
-
-  private AdminSeasonResponse toResponse(Season season) {
-    return toResponse(season, isLast(season, seasons.findByDeletedFalseOrderByStartDateDesc()));
-  }
-
-  private AdminSeasonResponse toResponse(Season s, boolean last) {
+  private AdminSeasonResponse toResponse(Season s) {
     SeasonStatus status = s.statusAt(Instant.now(clock), clock.getZone());
     boolean editable = status == SeasonStatus.UPCOMING && !weeks.hasSchedule(s.getId());
     return new AdminSeasonResponse(
@@ -259,7 +223,7 @@ public class SeasonAdminService {
         s.getFinalizedAt(),
         s.getPosterOpenedAt(),
         editable,
-        editable && last);
+        editable);
   }
 
   private static String normalize(String name) {

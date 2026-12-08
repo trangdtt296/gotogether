@@ -385,7 +385,7 @@ export const MSG_CATALOG: Record<string, MsgInfo> = {
   "MSG-A18-08": {"code":"MSG-A18-08","screen":"ADM-18","type":"Lỗi","display":"Toast","title":"","body":"{thành phố} đã có nhóm, nhiệm vụ hoặc người chơi nên không xóa được.","buttons":""},
   "MSG-A18-09": {"code":"MSG-A18-09","screen":"ADM-18","type":"Thành công","display":"Toast","title":"","body":"Đã lưu {thành phố}.","buttons":""},
   "MSG-A18-10": {"code":"MSG-A18-10","screen":"ADM-18","type":"Thành công","display":"Toast","title":"","body":"Đã xóa {thành phố}.","buttons":""},
-  "MSG-A19-01": {"code":"MSG-A19-01","screen":"ADM-19","type":"Lỗi","display":"Dòng lỗi","title":"","body":"Ngày bắt đầu phải cách mùa liền kề 6–8 ngày.","buttons":""},
+  "MSG-A19-01": {"code":"MSG-A19-01","screen":"ADM-19","type":"Lỗi","display":"Dòng lỗi","title":"","body":"Thời gian của mùa không được trùng với mùa khác.","buttons":""},
   "MSG-A19-02": {"code":"MSG-A19-02","screen":"ADM-19","type":"Xác nhận","display":"Popup","title":"Chốt bảng xếp hạng mùa {x}?","body":"Sau khi chốt, điểm và hạng không đổi nữa.","buttons":"Hủy, Chốt"},
   "MSG-A20-01": {"code":"MSG-A20-01","screen":"ADM-20","type":"Lỗi","display":"Dòng lỗi","title":"","body":"Tệp chưa đúng định dạng hoặc kích thước khung chuẩn.","buttons":""},
   "MSG-A21-01": {"code":"MSG-A21-01","screen":"ADM-21","type":"Xác nhận","display":"Popup","title":"Gửi thông báo?","body":"Dự kiến {n} người nhận đẩy (đã trừ người tắt loại này).","buttons":"Hủy, Gửi"},

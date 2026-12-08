@@ -1159,7 +1159,7 @@ paths:
       security:
         - bearerAuth: []
       operationId: deleteSeason
-      summary: Xóa mùa Sắp tới cuối cùng (ba-notes 08/12/2026).
+      summary: Xóa mùa Sắp tới (ADM-19 AC-05).
       parameters:
         - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
       responses:
@@ -1273,7 +1273,7 @@ components:
         finalizedAt: { type: string, format: date-time }
         posterOpenedAt: { type: string, format: date-time }
         startDateEditable: { type: boolean, description: "Mùa Sắp tới, chưa xếp lịch nhiệm vụ" }
-        deletable: { type: boolean, description: "Như trên và là mùa cuối cùng" }
+        deletable: { type: boolean, description: "Mùa Sắp tới, chưa xếp lịch nhiệm vụ" }
     SaveSeasonRequest:
       type: object
       required: [name, startDate, weeks]

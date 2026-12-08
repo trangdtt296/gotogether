@@ -25,5 +25,5 @@ public record AdminSeasonResponse(
         boolean startDateEditable,
     @Schema(
             requiredMode = Schema.RequiredMode.REQUIRED,
-            description = "Xóa được: như trên và là mùa cuối cùng")
+            description = "Xóa được: mùa Sắp tới, chưa xếp lịch nhiệm vụ")
         boolean deletable) {}

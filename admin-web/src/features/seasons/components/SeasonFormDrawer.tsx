@@ -119,7 +119,7 @@ export function SeasonFormDrawer({
           label="Ngày bắt đầu"
           type="date"
           required
-          hint="Cách mùa liền kề 6–8 ngày. Mỗi tuần tính 7 ngày từ ngày này."
+          hint="Không trùng mùa khác. Mỗi tuần tính 7 ngày từ ngày này."
           readOnly={startLocked}
           lockedReason={
             running ? "Mùa đang chạy." : startLocked ? "Mùa đã xếp lịch nhiệm vụ." : undefined
@@ -152,8 +152,7 @@ export function SeasonFormDrawer({
         )}
         {running && (
           <Banner tone="warning">
-            Rút ngắn xong không kéo dài lại được. Mùa sau (nếu có) giữ nguyên ngày, hãy sửa lại để
-            chỉ cách 1 tuần.
+            Rút ngắn xong không kéo dài lại được. Mùa sau (nếu có) giữ nguyên ngày.
           </Banner>
         )}
       </form>
