@@ -1,0 +1,55 @@
+.list {
+  display: flex;
+  /* Hẹp thì cuộn ngang, không xuống dòng làm lệch đường kẻ */
+  overflow-x: auto;
+  margin-bottom: var(--space-4);
+}
+
+/* Đường kẻ kéo tiếp từ tab cuối tới hết chiều rộng */
+.list::after {
+  flex: 1;
+  border-bottom: 2px solid var(--action-strong);
+  content: "";
+}
+
+.tab {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: 0 var(--space-3);
+  /* Chỉ vẽ cạnh cần thấy: viền trong suốt sẽ làm đường kẻ đứt ở mép tab */
+  border: solid var(--action-strong);
+  border-width: 0 0 2px;
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  /* Đậm hơn chữ mô tả trang để nhận ra là nút bấm */
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tab:hover {
+  color: var(--action-strong);
+}
+
+/* Không vẽ vòng focus (trông như viền thứ hai); dùng bàn phím thì đổi nền để biết đang ở tab nào */
+.tab:focus-visible {
+  outline: none;
+  background: var(--surface-app);
+}
+
+.tab[data-state="active"] {
+  border-width: 2px 2px 0;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  color: var(--action-strong);
+  font-weight: 700;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--action-strong);
+}

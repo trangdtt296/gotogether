@@ -21,4 +21,3 @@ export const env = schema.parse({
 /** Đường dẫn BFF của web admin (`app/api/[...path]/route.ts`), chuyển tiếp tới backend. */
 export const API_PROXY_PATH = "/api";
 
-export const isDev = env.appEnv === "dev";

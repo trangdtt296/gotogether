@@ -88,10 +88,11 @@ export const ADMIN_MENU: MenuGroup[] = [
       { code: "ADM-19", label: "Mùa chơi", href: "/seasons", icon: "leaderboard" },
       { code: "ADM-20", label: "Poster và tem", href: "/assets", icon: "image" },
       { code: "ADM-21", label: "Thông báo", href: "/notifications", icon: "bell" },
-      { code: "ADM-22", label: "Tham số hệ thống", href: "/settings", icon: "settings" },
       { code: "ADM-23", label: "Tài khoản quản trị", href: "/admins", icon: "lock" },
       { code: "ADM-25", label: "Nhật ký quản trị", href: "/audit-log", icon: "clock" },
       { code: "ADM-26", label: "Điều khoản", href: "/legal", icon: "quote" },
+      // Cuối menu: ít mở, đổi luật cho mọi người dùng nên tránh bấm nhầm
+      { code: "ADM-22", label: "Tham số hệ thống", href: "/settings", icon: "settings" },
     ],
   },
 ];

@@ -30,12 +30,9 @@ describe("Sidebar", () => {
     expect(screen.getByRole("link", { name: "Người dùng" })).not.toHaveAttribute("aria-current");
   });
 
-  it("mục phát triển sau hiện mờ, không bấm được, kèm chú thích cuối menu", () => {
+  it("mục phát triển sau bấm được như mục thường, không còn chú thích", () => {
     renderFor("ADMIN");
-    expect(screen.queryByRole("link", { name: /Voucher/ })).toBeNull();
-    const voucher = screen.getByTitle("Voucher");
-    expect(voucher).toHaveAttribute("aria-disabled", "true");
-    expect(voucher).toHaveTextContent("Voucher");
-    expect(screen.getByText("Phát triển sau", { selector: "p" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Voucher" })).toHaveAttribute("href", "/vouchers");
+    expect(screen.queryByText("Phát triển sau")).toBeNull();
   });
 });

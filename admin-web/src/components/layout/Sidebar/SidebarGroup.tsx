@@ -4,22 +4,6 @@ import type { MenuGroup, MenuItem } from "@/lib/navigation";
 import styles from "./Sidebar.module.css";
 
 function Item({ item, pathname }: { item: MenuItem; pathname: string }) {
-  const content = (
-    <>
-      <Icon name={item.icon} size={20} />
-      <span className={styles.itemLabel}>{item.label}</span>
-    </>
-  );
-  if (item.deferred) {
-    return (
-      <span className={[styles.item, styles.deferred].join(" ")} aria-disabled="true" title={item.label}>
-        {content}
-        <span className={styles.mark}>
-          <Icon name="clock" size={16} label="Phát triển sau" />
-        </span>
-      </span>
-    );
-  }
   const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
   return (
     <Link
@@ -28,7 +12,8 @@ function Item({ item, pathname }: { item: MenuItem; pathname: string }) {
       aria-current={active ? "page" : undefined}
       title={item.label}
     >
-      {content}
+      <Icon name={item.icon} size={20} />
+      <span className={styles.itemLabel}>{item.label}</span>
     </Link>
   );
 }
