@@ -1,6 +1,6 @@
 .list {
   display: flex;
-  /* Hẹp thì cuộn ngang, không xuống dòng làm lệch gạch chân */
+  /* Hẹp thì cuộn ngang, không xuống dòng làm lệch đường kẻ */
   overflow-x: auto;
   margin-bottom: var(--space-4);
 }
@@ -19,13 +19,14 @@
   gap: var(--space-2);
   min-height: 48px;
   padding: 0 var(--space-3);
-  /* Đường kẻ nằm ở đáy từng tab; tab đang chọn bỏ đáy và viền 3 cạnh còn lại */
   /* Chỉ vẽ cạnh cần thấy: viền trong suốt sẽ làm đường kẻ đứt ở mép tab */
   border: solid var(--action-strong);
   border-width: 0 0 2px;
   background: none;
   color: var(--text-primary);
   font: inherit;
+  /* Đậm hơn chữ mô tả trang để nhận ra là nút bấm */
+  font-weight: 600;
   cursor: pointer;
 }
 
