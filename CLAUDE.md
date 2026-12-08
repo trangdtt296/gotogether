@@ -53,6 +53,7 @@ export JAVA_HOME=$(find ~/.gradle/jdks -type d -name Home -path '*-25-*' | head 
 - **Phát triển sau (QĐ-65):** không code Premium, nhiệm vụ bí mật, tem hiếm, bán vé, hoàn tiền. Bảng DB cho phần này đã chừa sẵn, chưa dùng.
 - **Phát triển sau (quyết định ngày 04/12/2026):** MVP chưa làm nhà tài trợ và voucher (ADM-08, ADM-09, ADM-10, APP-32, APP-33, vai trò Tài trợ / Nhân viên quán) vì chưa chốt cách quán quét QR voucher để cập nhật DB. Bảng DB, vai trò trong `contracts/permissions` giữ nguyên, chưa dùng.
 - **Phát triển sau (quyết định ngày 04/12/2026):** MVP chưa bật xác thực 2 bước Web admin (ADM-01 BR-04, V-04; ADM-23 BR-02). Code TOTP giữ sẵn, tắt bằng `app.admin-auth.two-factor-enabled`.
+- **Phát triển sau (quyết định ngày 08/12/2026):** MVP chưa làm đăng nhập bằng Apple. Nút Apple trên iOS ẩn khi `APPLE_SIGN_IN_ENABLED=false`, code giữ sẵn.
 - Mọi kiểm tra nghiệp vụ làm ở backend; app / web kiểm tra chỉ để trải nghiệm tốt hơn.
 - Lỗi API trả `ProblemDetail` có trường `code` = mã MSG (vd `MSG-17-03`); app / web hiển thị theo `msg-catalog`.
 - Tham số (giới hạn, thời gian, bán kính, điểm) đọc từ bảng `system_parameter` (ADM-22), **không ghi cứng**.
