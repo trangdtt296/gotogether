@@ -16,7 +16,7 @@ public class SeasonWeekRepository {
 
   /** QĐ-50: mỗi tuần từ 00:00:00 Thứ Hai tới 23:59:59 Chủ nhật. */
   public void createWeeks(Season season, ZoneId zone) {
-    for (int week = 1; week <= Season.WEEKS; week++) {
+    for (int week = 1; week <= season.weeks(); week++) {
       var start = season.getStartDate().plusWeeks(week - 1L).atStartOfDay(zone);
       jdbc.update(
           "INSERT INTO season_week (season_id, week_no, start_at, end_at) VALUES (?, ?, ?, ?)",

@@ -60,6 +60,10 @@ export function SeasonScreen() {
     queryFn: () => unwrap(api.GET("/admin/seasons")),
   });
   const seasons = list.data;
+  const defaults = useQuery({
+    queryKey: seasonQueryKeys.defaults,
+    queryFn: () => unwrap(api.GET("/admin/seasons/defaults")),
+  });
   const refresh = () => void queryClient.invalidateQueries({ queryKey: seasonQueryKeys.list });
 
   const command = useMutation({
@@ -124,6 +128,14 @@ export function SeasonScreen() {
       cell: (s) => formatDate(s.endDate),
     },
     {
+      key: "weeks",
+      header: "Số tuần",
+      numeric: true,
+      width: 110,
+      sortValue: (s) => s.weeks,
+      cell: (s) => s.weeks,
+    },
+    {
       key: "status",
       header: "Trạng thái",
       width: 150,
@@ -182,7 +194,7 @@ export function SeasonScreen() {
   const createButton = (
     <Button
       icon="plus"
-      disabled={list.isPending}
+      disabled={list.isPending || !defaults.data}
       onClick={() =>
         setForm({ kind: "create", startDate: lastEnd ? suggestedStartDate(lastEnd) : "" })
       }
@@ -198,7 +210,7 @@ export function SeasonScreen() {
     <>
       <PageHeader
         title="Mùa chơi"
-        description="Mỗi mùa 12 tuần liên tiếp, giữa 2 mùa có 1 tuần để chốt bảng xếp hạng."
+        description="Mùa gồm các tuần liên tiếp, giữa 2 mùa có 1 tuần để chốt bảng xếp hạng."
         actions={createButton}
       />
       <div className={styles.content}>
@@ -229,9 +241,10 @@ export function SeasonScreen() {
         <Pagination {...view.pagination} />
       </div>
 
-      {form && (
+      {form && defaults.data && (
         <SeasonFormDrawer
           mode={form}
+          defaults={defaults.data}
           onClose={() => setForm(null)}
           onSaved={() => {
             setForm(null);
@@ -246,7 +259,9 @@ export function SeasonScreen() {
           destructive={confirming.kind === "delete"}
           onOpenChange={(open) => !open && !command.isPending && setConfirming(null)}
           title={finalize?.title ?? `Xóa ${confirming.season.name}?`}
-          description={finalize?.body ?? "Mùa và 12 tuần của mùa sẽ bị xóa."}
+          description={
+            finalize?.body ?? `Mùa và ${confirming.season.weeks} tuần của mùa sẽ bị xóa.`
+          }
           cancelLabel={finalize?.cancel}
           confirmLabel={finalize?.confirm ?? "Xóa"}
           loading={command.isPending}

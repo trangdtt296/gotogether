@@ -10,14 +10,15 @@ import lombok.Getter;
 import lombok.Setter;
 import vn.gotogether.shared.persistence.BaseEntity;
 
-/** Mùa chơi 12 tuần (bảng {@code season}, ADM-19, QĐ-56). */
+/** Mùa chơi 4–26 tuần (bảng {@code season}, ADM-19; ba-notes 08/12/2026). */
 @Getter
 @Setter
 @Entity
 @Table(name = "season")
 public class Season extends BaseEntity {
 
-  public static final int WEEKS = 12;
+  public static final int MIN_WEEKS = 4;
+  public static final int MAX_WEEKS = 26;
 
   @Column(name = "name", nullable = false, length = 40)
   private String name;
@@ -40,9 +41,13 @@ public class Season extends BaseEntity {
   @Column(name = "finalize_reminded_at")
   private Instant finalizeRemindedAt;
 
-  /** BR-01: Chủ nhật tuần 12. */
-  public static LocalDate endDateOf(LocalDate startDate) {
-    return startDate.plusWeeks(WEEKS).minusDays(1);
+  /** BR-01: Chủ nhật của tuần cuối. */
+  public static LocalDate endDateOf(LocalDate startDate, int weeks) {
+    return startDate.plusWeeks(weeks).minusDays(1);
+  }
+
+  public int weeks() {
+    return (int) ((endDate.toEpochDay() - startDate.toEpochDay() + 1) / 7);
   }
 
   /** BR-01: 00:00:00 Thứ Hai. */
@@ -50,7 +55,7 @@ public class Season extends BaseEntity {
     return startDate.atStartOfDay(zone).toInstant();
   }
 
-  /** Thời điểm ngay sau 23:59:59 Chủ nhật tuần 12. */
+  /** Thời điểm ngay sau 23:59:59 Chủ nhật tuần cuối. */
   public Instant endsAt(ZoneId zone) {
     return endDate.plusDays(1).atStartOfDay(zone).toInstant();
   }

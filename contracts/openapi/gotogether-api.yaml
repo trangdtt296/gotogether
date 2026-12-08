@@ -1106,6 +1106,20 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+  /admin/seasons/defaults:
+    get:
+      tags: [Admin – Mùa chơi]
+      security:
+        - bearerAuth: []
+      operationId: getSeasonDefaults
+      summary: Số tuần mặc định (ADM-22) và giới hạn cho biểu mẫu tạo mùa.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SeasonDefaultsResponse"
   /admin/seasons/{id}:
     put:
       tags: [Admin – Mùa chơi]
@@ -1247,12 +1261,13 @@ components:
   schemas:
     AdminSeasonResponse:
       type: object
-      required: [id, name, startDate, endDate, status, startDateEditable, deletable]
+      required: [id, name, startDate, endDate, weeks, status, startDateEditable, deletable]
       properties:
         id: { type: integer, format: int64 }
         name: { type: string }
         startDate: { type: string, format: date }
         endDate: { type: string, format: date }
+        weeks: { type: integer }
         status: { type: string, enum: [UPCOMING, RUNNING, PENDING_FINALIZE, FINALIZED] }
         finalizedAt: { type: string, format: date-time }
         posterOpenedAt: { type: string, format: date-time }
@@ -1260,10 +1275,18 @@ components:
         deletable: { type: boolean, description: "Như trên và là mùa cuối cùng" }
     SaveSeasonRequest:
       type: object
-      required: [name, startDate]
+      required: [name, startDate, weeks]
       properties:
         name: { type: string, maxLength: 40 }
         startDate: { type: string, format: date }
+        weeks: { type: integer, minimum: 4, maximum: 26 }
+    SeasonDefaultsResponse:
+      type: object
+      required: [defaultWeeks, minWeeks, maxWeeks]
+      properties:
+        defaultWeeks: { type: integer }
+        minWeeks: { type: integer }
+        maxWeeks: { type: integer }
     MultiPolygonCoordinates:
       type: array
       description: "Tọa độ GeoJSON MultiPolygon: đa giác → vòng (vòng đầu là biên ngoài, sau là lỗ) → điểm [kinh độ, vĩ độ]"

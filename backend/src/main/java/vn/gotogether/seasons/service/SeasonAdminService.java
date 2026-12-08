@@ -17,8 +17,11 @@ import vn.gotogether.seasons.domain.Season;
 import vn.gotogether.seasons.domain.SeasonStatus;
 import vn.gotogether.seasons.dto.request.SaveSeasonRequest;
 import vn.gotogether.seasons.dto.response.AdminSeasonResponse;
+import vn.gotogether.seasons.dto.response.SeasonDefaultsResponse;
 import vn.gotogether.seasons.repository.SeasonRepository;
 import vn.gotogether.seasons.repository.SeasonWeekRepository;
+import vn.gotogether.settings.api.ParamKey;
+import vn.gotogether.settings.api.SystemParameterApi;
 import vn.gotogether.shared.audit.AdminAuditLogger;
 import vn.gotogether.shared.error.ApiException;
 import vn.gotogether.shared.error.BusinessException;
@@ -45,6 +48,7 @@ public class SeasonAdminService {
   private final SeasonWeekRepository weeks;
   private final LeaderboardSnapshotApi leaderboard;
   private final AdminAuditLogger audit;
+  private final SystemParameterApi params;
   private final Clock clock;
 
   /** Người thao tác, ghi vào nhật ký quản trị (ADM-25). */
@@ -56,14 +60,21 @@ public class SeasonAdminService {
     return all.stream().map(s -> toResponse(s, isLast(s, all))).toList();
   }
 
+  /** Số tuần điền sẵn lấy từ tham số hệ thống (ADM-22). */
+  @Transactional(readOnly = true)
+  public SeasonDefaultsResponse defaults() {
+    return new SeasonDefaultsResponse(
+        params.getInt(ParamKey.SEASON_DEFAULT_WEEKS), Season.MIN_WEEKS, Season.MAX_WEEKS);
+  }
+
   /** AC-01. BR-01: ngày kết thúc tự tính (AT-01). */
   public AdminSeasonResponse create(SaveSeasonRequest body, Actor actor) {
     weeks.lockCalendar();
-    checkStartDate(body.startDate(), null);
+    checkDates(body.startDate(), body.weeks(), null);
     Season season = new Season();
     season.setName(normalize(body.name()));
     season.setStartDate(body.startDate());
-    season.setEndDate(Season.endDateOf(body.startDate()));
+    season.setEndDate(Season.endDateOf(body.startDate(), body.weeks()));
     seasons.saveAndFlush(season);
     weeks.createWeeks(season, clock.getZone());
     log(actor, "SEASON_CREATE", season, null, describe(season));
@@ -75,17 +86,19 @@ public class SeasonAdminService {
     weeks.lockCalendar();
     Season season = findUpcoming(id);
     String before = describe(season);
-    boolean moved = !Objects.equals(season.getStartDate(), body.startDate());
+    boolean moved =
+        !Objects.equals(season.getStartDate(), body.startDate()) || season.weeks() != body.weeks();
     if (moved) {
       requireNoSchedule(id);
-      checkStartDate(body.startDate(), id);
+      checkDates(body.startDate(), body.weeks(), id);
+      // Xóa tuần cũ trước khi đổi số tuần
+      weeks.deleteWeeks(id);
       season.setStartDate(body.startDate());
-      season.setEndDate(Season.endDateOf(body.startDate()));
+      season.setEndDate(Season.endDateOf(body.startDate(), body.weeks()));
     }
     season.setName(normalize(body.name()));
     seasons.saveAndFlush(season);
     if (moved) {
-      weeks.deleteWeeks(id);
       weeks.createWeeks(season, clock.getZone());
     }
     String after = describe(season);
@@ -139,7 +152,7 @@ public class SeasonAdminService {
   }
 
   /** V-01, BR-01, BR-02: Thứ Hai, không chồng lấn, cách mùa liền kề 6–8 ngày (AT-02). */
-  private void checkStartDate(LocalDate start, Long excludeId) {
+  private void checkDates(LocalDate start, int weekCount, Long excludeId) {
     boolean valid = start.getDayOfWeek() == DayOfWeek.MONDAY;
     List<Season> others =
         seasons.findByDeletedFalseOrderByStartDateDesc().stream()
@@ -157,7 +170,7 @@ public class SeasonAdminService {
       valid &= validGap(previous.getEndDate(), start);
     }
     if (next != null) {
-      valid &= validGap(Season.endDateOf(start), next.getStartDate());
+      valid &= validGap(Season.endDateOf(start, weekCount), next.getStartDate());
     }
     if (!valid) {
       throw new BusinessException(MsgCode.MSG_A19_01, HttpStatus.UNPROCESSABLE_CONTENT);
@@ -206,6 +219,7 @@ public class SeasonAdminService {
         s.getName(),
         s.getStartDate(),
         s.getEndDate(),
+        s.weeks(),
         status,
         s.getFinalizedAt(),
         s.getPosterOpenedAt(),

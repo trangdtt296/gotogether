@@ -8,17 +8,23 @@ import { FormRootError } from "@/components/form";
 import { Button, Drawer, Input, toast } from "@/components/ui";
 import { formatDate, isMonday, seasonEndDate } from "@/features/seasons/dates";
 import { invalidStartDateText, SEASON_MSG } from "@/features/seasons/messages";
-import { SEASON_NAME_MAX, type Season } from "@/features/seasons/types";
+import { SEASON_NAME_MAX, type Season, type SeasonDefaults } from "@/features/seasons/types";
 import { api, unwrap } from "@/lib/api/client";
 import { applyApiErrorToForm } from "@/lib/form/api-error-to-form";
 import styles from "./seasons.module.css";
 
-const schema = z.object({
-  name: z.string().trim().min(1, "Nhập tên mùa.").max(SEASON_NAME_MAX),
-  // V-01: Thứ Hai (chồng lấn, khoảng cách do máy chủ kiểm tra)
-  startDate: z.string().refine((v) => v !== "" && isMonday(v), invalidStartDateText()),
-});
-type Values = z.infer<typeof schema>;
+const schema = ({ minWeeks, maxWeeks }: SeasonDefaults) =>
+  z.object({
+    name: z.string().trim().min(1, "Nhập tên mùa.").max(SEASON_NAME_MAX),
+    // V-01: Thứ Hai (chồng lấn, khoảng cách do máy chủ kiểm tra)
+    startDate: z.string().refine((v) => v !== "" && isMonday(v), invalidStartDateText()),
+    weeks: z
+      .number({ error: `Nhập số tuần từ ${minWeeks} đến ${maxWeeks}.` })
+      .int("Số tuần là số nguyên.")
+      .min(minWeeks, `Mùa tối thiểu ${minWeeks} tuần.`)
+      .max(maxWeeks, `Mùa tối đa ${maxWeeks} tuần.`),
+  });
+type Values = z.infer<ReturnType<typeof schema>>;
 
 export type SeasonFormMode =
   { kind: "create"; startDate: string } | { kind: "edit"; season: Season };
@@ -26,20 +32,23 @@ export type SeasonFormMode =
 /** Biểu mẫu tạo mùa (AC-01); sửa chỉ áp dụng cho mùa Sắp tới. */
 export function SeasonFormDrawer({
   mode,
+  defaults,
   onClose,
   onSaved,
 }: {
   mode: SeasonFormMode;
+  defaults: SeasonDefaults;
   onClose: () => void;
   onSaved: () => void;
 }) {
   const editing = mode.kind === "edit" ? mode.season : null;
   const dateLocked = editing != null && !editing.startDateEditable;
   const form = useForm<Values>({
-    resolver: zodResolver(schema),
+    resolver: zodResolver(schema(defaults)),
     defaultValues: {
       name: editing?.name ?? "",
       startDate: mode.kind === "edit" ? mode.season.startDate : mode.startDate,
+      weeks: editing?.weeks ?? defaults.defaultWeeks,
     },
   });
   const startDate = useWatch({ control: form.control, name: "startDate" });
@@ -55,10 +64,11 @@ export function SeasonFormDrawer({
     },
     onError: (error) =>
       applyApiErrorToForm(error, form.setError, {
-        fields: ["name", "startDate"],
+        fields: ["name", "startDate", "weeks"],
         codeToField: { [SEASON_MSG.invalidStartDate]: "startDate" },
       }),
   });
+  const weeks = useWatch({ control: form.control, name: "weeks" });
   const errors = form.formState.errors;
   const formId = "season-form";
 
@@ -105,11 +115,28 @@ export function SeasonFormDrawer({
           error={errors.startDate?.message}
           {...form.register("startDate")}
         />
-        {startDate && isMonday(startDate) && (
-          <p className={styles.summary} aria-live="polite">
-            Kết thúc Chủ nhật {formatDate(seasonEndDate(startDate))} (12 tuần, 84 ngày).
-          </p>
-        )}
+        <Input
+          label="Số tuần"
+          type="number"
+          inputMode="numeric"
+          required
+          min={defaults.minWeeks}
+          max={defaults.maxWeeks}
+          hint={`${defaults.minWeeks}–${defaults.maxWeeks} tuần.`}
+          readOnly={dateLocked}
+          lockedReason={dateLocked ? "Mùa đã xếp lịch nhiệm vụ." : undefined}
+          error={errors.weeks?.message}
+          {...form.register("weeks", { valueAsNumber: true })}
+        />
+        {startDate &&
+          isMonday(startDate) &&
+          weeks >= defaults.minWeeks &&
+          weeks <= defaults.maxWeeks && (
+            <p className={styles.summary} aria-live="polite">
+              Kết thúc Chủ nhật {formatDate(seasonEndDate(startDate, weeks))} ({weeks} tuần,{" "}
+              {weeks * 7} ngày).
+            </p>
+          )}
       </form>
     </Drawer>
   );

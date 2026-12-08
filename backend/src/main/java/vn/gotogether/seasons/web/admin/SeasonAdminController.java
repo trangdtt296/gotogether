@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import vn.gotogether.seasons.dto.request.SaveSeasonRequest;
 import vn.gotogether.seasons.dto.response.AdminSeasonResponse;
+import vn.gotogether.seasons.dto.response.SeasonDefaultsResponse;
 import vn.gotogether.seasons.service.SeasonAdminService;
 import vn.gotogether.seasons.service.SeasonAdminService.Actor;
 import vn.gotogether.shared.security.CurrentPrincipal;
@@ -38,6 +39,12 @@ public class SeasonAdminController {
   @GetMapping(BASE)
   public List<AdminSeasonResponse> list() {
     return service.list();
+  }
+
+  @Operation(summary = "Số tuần mặc định và giới hạn cho biểu mẫu tạo mùa")
+  @GetMapping(BASE + "/defaults")
+  public SeasonDefaultsResponse defaults() {
+    return service.defaults();
   }
 
   @Operation(summary = "Tạo mùa (ADM-19 AC-01, V-01)")
