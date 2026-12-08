@@ -2,9 +2,8 @@
 
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { Badge, Icon, Logo } from "@/components/ui";
+import { Icon, Logo } from "@/components/ui";
 import { useSession } from "@/lib/auth/session-context";
-import { isDev } from "@/lib/env";
 import { menuForRole, searchMenu } from "@/lib/navigation";
 import { SidebarGroup } from "./SidebarGroup";
 import { SidebarSearch } from "./SidebarSearch";
@@ -60,13 +59,6 @@ export function Sidebar() {
           />
         ))}
       </div>
-      {isDev && (
-        <div className={styles.footnote}>
-          <Badge tone="warning" solid icon="settings">
-            DEV
-          </Badge>
-        </div>
-      )}
       <SidebarUser />
     </nav>
   );
