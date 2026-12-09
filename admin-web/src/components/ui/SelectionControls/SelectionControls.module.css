@@ -36,7 +36,7 @@
   padding: 0;
   border: 2px solid var(--border-strong);
   background: var(--surface-card);
-  color: var(--surface-page);
+  color: var(--text-on-brand);
   cursor: pointer;
   transition:
     background-color var(--duration-micro) var(--easing-standard),
@@ -52,15 +52,13 @@
 .checkbox {
   border-radius: 4px;
 }
-.checkbox[data-state="checked"] {
-  border-color: var(--text-primary);
-}
-/* Radio dùng màu hành động chung của web, giống nút chính */
+/* Checkbox và radio dùng màu hành động chung của web, giống nút chính */
+.checkbox[data-state="checked"],
 .radio[data-state="checked"] {
   border-color: var(--action-strong);
 }
 .checkbox[data-state="checked"] {
-  background: var(--text-primary);
+  background: var(--action-strong);
 }
 .checkbox:disabled,
 .radio:disabled {
