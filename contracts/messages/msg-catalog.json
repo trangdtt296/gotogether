@@ -408,7 +408,7 @@
       "type": "Lỗi",
       "display": "Popup",
       "title": "Chưa có quyền truy cập ảnh",
-      "body": "Bạn mở Cài đặt để cho GoTogether dùng camera hoặc thư viện ảnh nhé.",
+      "body": "Bạn mở Cài đặt để cho GoTogether dùng camera nhé.",
       "buttons": "Để sau, Mở Cài đặt",
       "deferred": false
     },
@@ -758,7 +758,7 @@
       "type": "Lỗi",
       "display": "Popup",
       "title": "Chưa có quyền truy cập ảnh",
-      "body": "Bạn mở Cài đặt để cho GoTogether dùng camera hoặc thư viện ảnh nhé.",
+      "body": "Bạn mở Cài đặt để cho GoTogether dùng camera nhé.",
       "buttons": "Để sau, Mở Cài đặt",
       "deferred": false
     },
