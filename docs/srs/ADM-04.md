@@ -6,7 +6,7 @@
 - **Nền tảng:** Web admin
 - **Phân hệ:** Nhiệm vụ
 - **Màn hình làm gì:** Soạn nội dung một nhiệm vụ.
-- **Thành phần chính:** Tên, mô tả, thành phố, loại (một điểm hoặc tự do), địa điểm và bán kính, độ khó, ảnh, nhà tài trợ và voucher, đánh dấu nhiệm vụ bí mật, người đề xuất.
+- **Thành phần chính:** Tên, mô tả, thành phố, loại (một điểm hoặc tự do), địa điểm và bán kính, độ khó, nhà tài trợ và voucher, đánh dấu nhiệm vụ bí mật, người đề xuất.
 - **Ghi chú từ danh sách màn hình:** Bán kính mặc định 100 m. Nhân bản được sang thành phố khác.
 - **Phiên bản SRS:** 1.2 · Hoàn thiện theo SRS v1.2 · cập nhật 30/11/2026
 
@@ -17,7 +17,7 @@
 - Dựng giao diện Web admin giống mockup ở mục Thiết kế màn hình: bố cục menu trái + thanh trên, bảng, biểu mẫu, màu và chữ theo token ở file Quy tắc chung (CSS các class `aw` ở mục 4). Dữ liệu trong mockup chỉ là ví dụ.
 - Mọi mục trong Mô tả hành động (AC-xx) phải có xử lý.
 - Mọi thông báo dùng đúng mã MSG, đúng tiêu đề, nội dung, nút.
-- Hiển thị và chặn thao tác theo các quy tắc / kiểm tra: BR-01, BR-02, BR-03, BR-04, BR-05, BR-06, V-01, V-02, V-03, V-04, V-05.
+- Hiển thị và chặn thao tác theo các quy tắc / kiểm tra: BR-01, BR-02, BR-03, BR-04, BR-05, BR-06, V-01, V-02, V-03, V-05. (V-04 đã bỏ.)
 
 **Back-end (API, dữ liệu)**
 
@@ -43,7 +43,7 @@
 
 ## 2. Mô tả nghiệp vụ
 
-ADM-04 soạn nội dung một nhiệm vụ: tên, mô tả, thành phố, loại, địa điểm và bán kính, độ khó, ảnh, tài trợ. Nội dung này là những gì người chơi thấy ở APP-09.
+ADM-04 soạn nội dung một nhiệm vụ: tên, mô tả, thành phố, loại, địa điểm và bán kính, độ khó, tài trợ. Nội dung này là những gì người chơi thấy ở APP-09.
 
 **Sự kiện kích hoạt**
 
@@ -60,8 +60,8 @@ ADM-04 soạn nội dung một nhiệm vụ: tên, mô tả, thành phố, loạ
 1. Nhập tên (5–60 ký tự), mô tả (20–500 ký tự), chọn thành phố (ADM-18).
 2. Chọn loại: “Một điểm” (chọn tọa độ trên bản đồ, nhập tên địa điểm không bắt buộc, + bán kính {ban_kinh}, mặc định 100 m, 30–500 m) hoặc “Tự do trong thành phố” (check-in ở bất kỳ đâu trong vùng địa lý của thành phố, ADM-18).
 3. Chọn độ khó Dễ (+1) / Vừa (+2) / Khó (+3).
-4. Tải ảnh minh họa (JPG / PNG ≤ 10 MB), chọn có tài trợ hay không (chọn nhà tài trợ ở ADM-08).
-5. Bấm “Lưu nháp” (chỉ cần có tên và thành phố, BR-07) hoặc “Lưu và đánh dấu Sẵn sàng” (đủ V-01 tới V-04). Lưu xong hiện MSG-A04-05 và quay về ADM-03.
+4. (đã bỏ) Tải ảnh minh họa. Chọn có tài trợ hay không (chọn nhà tài trợ ở ADM-08) làm sau.
+5. Bấm “Lưu nháp” (chỉ cần có tên và thành phố, BR-07) hoặc “Lưu và đánh dấu Sẵn sàng” (đủ V-01 tới V-03). Lưu xong hiện MSG-A04-05 và quay về ADM-03.
 
 ### Luồng thay thế – A1. Từ đề xuất
 
@@ -69,7 +69,7 @@ ADM-04 soạn nội dung một nhiệm vụ: tên, mô tả, thành phố, loạ
 
 ### Luồng thay thế – A2. Sửa nhiệm vụ đang phát hành
 
-1. Chỉ sửa được tên, mô tả, ảnh; không đổi thành phố, loại, địa điểm, bán kính, độ khó, tài trợ (BR-03). Hiện MSG-A04-09, chỉ có một nút “Lưu”, giữ trạng thái Sẵn sàng. Mọi lần sửa ghi nhật ký quản trị (BR-05).
+1. Chỉ sửa được tên, mô tả; không đổi thành phố, loại, địa điểm, bán kính, độ khó, tài trợ (BR-03). Hiện MSG-A04-09, chỉ có một nút “Lưu”, giữ trạng thái Sẵn sàng. Mọi lần sửa ghi nhật ký quản trị (BR-05).
 
 ### Luồng thay thế – A3. Mở nhiệm vụ đã lưu trữ
 
@@ -109,12 +109,12 @@ ADM-04 soạn nội dung một nhiệm vụ: tên, mô tả, thành phố, loạ
 
 UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang quét trên điện thoại 390×760 px); CSS các class `aw…` nằm trong file Quy tắc chung mục 4. Để xem trước: dán HTML vào `<div style="width:1280px;height:800px">…</div>` cùng CSS đó. Dữ liệu trong mockup chỉ là ví dụ.
 
-> Bản dựng thực tế chia 2 cột: bên trái nội dung, độ khó, ảnh; bên phải bản đồ (hiện ranh giới tỉnh, bấm để đặt điểm, vẽ vòng bán kính), tên địa điểm, bán kính. Các nút Hủy, Lưu nháp, Lưu và đánh dấu Sẵn sàng nằm đầu trang. Wireframe dưới đây là bản gốc để tham khảo.
+> Bản dựng thực tế chia 2 cột: bên trái nội dung, độ khó; bên phải bản đồ (hiện ranh giới tỉnh, bấm để đặt điểm, vẽ vòng bán kính), tên địa điểm, bán kính. Các nút Hủy, Lưu nháp, Lưu và đánh dấu Sẵn sàng nằm đầu trang. Wireframe dưới đây là bản gốc để tham khảo.
 
 ### 5.1 Trạng thái: Tạo / sửa nhiệm vụ (`a04-form`)
 
 ```html
-<div class="aw"><div class="sd"><div class="lg"><b>G</b>GoTogether Admin</div><div class="gh">Tổng quan</div><div class="it">Dashboard go/kill</div><div class="gh">Nhiệm vụ</div><div class="it on">Kho nhiệm vụ</div><div class="it">Lịch phát hành tuần</div><div class="it">Đề xuất nhiệm vụ</div><div class="gh">Tài trợ</div><div class="it">Nhà tài trợ</div><div class="it">Voucher</div><div class="it">Báo cáo nhà tài trợ</div><div class="it">Gói Premium<span class="lk">Sau</span></div><div class="it">Sự kiện chung kết<span class="lk">Sau</span></div><div class="it">Đơn hàng<span class="lk">Sau</span></div><div class="it">Soát vé<span class="lk">Sau</span></div><div class="gh">Cộng đồng</div><div class="it">Báo cáo vi phạm</div><div class="it">Người dùng</div><div class="it">Nhóm</div><div class="gh">Cấu hình</div><div class="it">Danh mục</div><div class="it">Mùa chơi</div><div class="it">Poster và tem</div><div class="it">Thông báo</div><div class="it">Tham số hệ thống</div><div class="it">Tài khoản quản trị</div><div class="it">Nhật ký quản trị</div><div class="it">Điều khoản</div></div><div class="mn"><div class="tb"><div class="bc">Nhiệm vụ / Kho nhiệm vụ / <b>Tạo nhiệm vụ</b></div><div class="us"><span class="pl gy">Quản trị</span><span>linh.tran@gotogether.vn</span><div class="av">LT</div></div></div><div class="ct"><div class="hd"><h1>Tạo nhiệm vụ</h1><div class="sp"></div><span class="pl gy">Nháp</span><span class="bt g">Hủy</span><span class="bt s">Lưu nháp</span><span class="bt p">Đánh dấu Sẵn sàng</span></div><div style="display:grid;grid-template-columns:1.1fr 1fr;gap:14px"><div class="card"><div style="display:flex;flex-direction:column;gap:12px"><div class="fd"><label>Tên nhiệm vụ</label><span class="inp">Thử món mới ở quán chè Nhà Mây</span><span class="hn">5–60 ký tự · 30/60</span></div><div class="fd"><label>Mô tả</label><span class="inp ta">Cả nhóm gọi mỗi người một món chè khác nhau rồi đổi cho nhau nếm thử…</span><span class="hn">20–500 ký tự</span></div><div class="g2"><div class="fd"><label>Thành phố</label><span class="sel">Hà Nội</span></div><div class="fd"><label>Loại</label><div class="fl" style="height:36px"><span class="ck"><i class="r on"></i>Một điểm</span><span class="ck"><i class="r "></i>Tự do trong thành phố</span></div></div></div><div class="fd"><label>Độ khó</label><div class="fl"><span class="ck"><i class="r "></i>Dễ +1</span><span class="ck"><i class="r on"></i>Vừa +2</span><span class="ck"><i class="r "></i>Khó +3</span></div></div><div class="fd"><label>Ảnh minh họa</label><div class="dz">Kéo thả hoặc bấm để tải ảnh (JPG, PNG)</div></div></div><div class="card"><h3>Địa điểm</h3><div style="display:flex;flex-direction:column;gap:10px"><span class="inp">📍 Quán chè Nhà Mây, 12 Hàng Bè, Hoàn Kiếm</span><div class="map" style="height:230px"><svg viewBox="0 0 400 230" preserveAspectRatio="none"><path d="M0 80.5 L400 64.4" stroke="#fff" stroke-width="10"/><path d="M120 0 L160 230" stroke="#fff" stroke-width="8"/><path d="M0 172.5 C120 138 260 207 400 161" stroke="#BFE0F5" stroke-width="14" fill="none"/><circle cx="200" cy="115" r="60" fill="rgba(76,184,255,.18)" stroke="#4CB8FF" stroke-width="2" stroke-dasharray="5 4"/><path d="M200 93 c-9 0 -15 7 -15 15 c0 11 15 24 15 24 s15 -13 15 -24 c0 -8 -6 -15 -15 -15z" fill="#FF5A47"/><circle cx="200" cy="108" r="5" fill="#fff"/></svg></div><div class="g2"><div class="fd"><label>Bán kính check-in</label><span class="inp">100 m</span><span class="hn">30–500 m</span></div><div class="fd"><label>Tài trợ</label><div class="fl" style="height:36px"><span class="tg on"></span><span>Có tài trợ</span></div></div></div><div class="fd"><label>Nhà tài trợ</label><span class="sel">Chè Nhà Mây – Hà Nội</span></div></div></div></div></div></div></div>
+<div class="aw"><div class="sd"><div class="lg"><b>G</b>GoTogether Admin</div><div class="gh">Tổng quan</div><div class="it">Dashboard go/kill</div><div class="gh">Nhiệm vụ</div><div class="it on">Kho nhiệm vụ</div><div class="it">Lịch phát hành tuần</div><div class="it">Đề xuất nhiệm vụ</div><div class="gh">Tài trợ</div><div class="it">Nhà tài trợ</div><div class="it">Voucher</div><div class="it">Báo cáo nhà tài trợ</div><div class="it">Gói Premium<span class="lk">Sau</span></div><div class="it">Sự kiện chung kết<span class="lk">Sau</span></div><div class="it">Đơn hàng<span class="lk">Sau</span></div><div class="it">Soát vé<span class="lk">Sau</span></div><div class="gh">Cộng đồng</div><div class="it">Báo cáo vi phạm</div><div class="it">Người dùng</div><div class="it">Nhóm</div><div class="gh">Cấu hình</div><div class="it">Danh mục</div><div class="it">Mùa chơi</div><div class="it">Poster và tem</div><div class="it">Thông báo</div><div class="it">Tham số hệ thống</div><div class="it">Tài khoản quản trị</div><div class="it">Nhật ký quản trị</div><div class="it">Điều khoản</div></div><div class="mn"><div class="tb"><div class="bc">Nhiệm vụ / Kho nhiệm vụ / <b>Tạo nhiệm vụ</b></div><div class="us"><span class="pl gy">Quản trị</span><span>linh.tran@gotogether.vn</span><div class="av">LT</div></div></div><div class="ct"><div class="hd"><h1>Tạo nhiệm vụ</h1><div class="sp"></div><span class="pl gy">Nháp</span><span class="bt g">Hủy</span><span class="bt s">Lưu nháp</span><span class="bt p">Đánh dấu Sẵn sàng</span></div><div style="display:grid;grid-template-columns:1.1fr 1fr;gap:14px"><div class="card"><div style="display:flex;flex-direction:column;gap:12px"><div class="fd"><label>Tên nhiệm vụ</label><span class="inp">Thử món mới ở quán chè Nhà Mây</span><span class="hn">5–60 ký tự · 30/60</span></div><div class="fd"><label>Mô tả</label><span class="inp ta">Cả nhóm gọi mỗi người một món chè khác nhau rồi đổi cho nhau nếm thử…</span><span class="hn">20–500 ký tự</span></div><div class="g2"><div class="fd"><label>Thành phố</label><span class="sel">Hà Nội</span></div><div class="fd"><label>Loại</label><div class="fl" style="height:36px"><span class="ck"><i class="r on"></i>Một điểm</span><span class="ck"><i class="r "></i>Tự do trong thành phố</span></div></div></div><div class="fd"><label>Độ khó</label><div class="fl"><span class="ck"><i class="r "></i>Dễ +1</span><span class="ck"><i class="r on"></i>Vừa +2</span><span class="ck"><i class="r "></i>Khó +3</span></div></div></div><div class="card"><h3>Địa điểm</h3><div style="display:flex;flex-direction:column;gap:10px"><span class="inp">📍 Quán chè Nhà Mây, 12 Hàng Bè, Hoàn Kiếm</span><div class="map" style="height:230px"><svg viewBox="0 0 400 230" preserveAspectRatio="none"><path d="M0 80.5 L400 64.4" stroke="#fff" stroke-width="10"/><path d="M120 0 L160 230" stroke="#fff" stroke-width="8"/><path d="M0 172.5 C120 138 260 207 400 161" stroke="#BFE0F5" stroke-width="14" fill="none"/><circle cx="200" cy="115" r="60" fill="rgba(76,184,255,.18)" stroke="#4CB8FF" stroke-width="2" stroke-dasharray="5 4"/><path d="M200 93 c-9 0 -15 7 -15 15 c0 11 15 24 15 24 s15 -13 15 -24 c0 -8 -6 -15 -15 -15z" fill="#FF5A47"/><circle cx="200" cy="108" r="5" fill="#fff"/></svg></div><div class="g2"><div class="fd"><label>Bán kính check-in</label><span class="inp">100 m</span><span class="hn">30–500 m</span></div><div class="fd"><label>Tài trợ</label><div class="fl" style="height:36px"><span class="tg on"></span><span>Có tài trợ</span></div></div></div><div class="fd"><label>Nhà tài trợ</label><span class="sel">Chè Nhà Mây – Hà Nội</span></div></div></div></div></div></div></div>
 ```
 
 ## 6. Mô tả thành phần
@@ -129,7 +129,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | 5a | Tìm địa điểm | Ô tìm kiếm | Khi Một điểm | Có | Rỗng | Gõ từ 3 ký tự, gợi ý địa điểm theo tên, chọn thì bản đồ nhảy tới, điền tọa độ và Tên địa điểm. Không bắt buộc. Chỉ hiện kết quả trong khung của thành phố đã chọn (địa điểm thành phố khác không ra; máy chủ vẫn kiểm tra ranh giới khi lưu, MSG-A04-02). Dưới bản đồ có dòng nhắc: "Người chơi cần đứng trong vòng tròn này để check-in. Hãy chắc rằng điểm ghim nằm đúng vị trí quán." Kết quả chỉ là đường / khu vực thì cảnh báo: "Kết quả này chỉ là đường hoặc khu vực nên vị trí có thể lệch. Hãy bấm lại trên bản đồ vào đúng cửa quán." Lỗi hoặc hết hạn mức thì báo bấm trực tiếp lên bản đồ. Dùng Nominatim (OpenStreetMap) ở cả dev và prod, chốt 09/12/2026 (`docs/architecture/external-services.md`). Giới hạn 30 lần tìm / phút / admin. |
 | 6 | Độ khó | Chọn 1 | Có | Có | Dễ |  |
 | 7 | (đã bỏ) Có yêu cầu app không kiểm tra được |  |  |  |  | Quyết định 09/12/2026. |
-| 8 | Ảnh minh họa | Tải ảnh | Có | Có |  | JPG / PNG ≤ 10 MB. Không có ô chi phí (quyết định 09/12/2026). |
+| 8 | (đã bỏ) Ảnh minh họa |  |  |  |  | Quyết định 09/12/2026: admin không phải đi chụp ảnh từng nơi. Không có ô chi phí (quyết định 09/12/2026). |
 | 9 | Tài trợ | Công tắc + chọn nhà tài trợ | Có | Có | Tắt | Ở MVP chưa có ô này (nhà tài trợ làm sau, quyết định 04/12/2026); bảng DB giữ nguyên. |
 | 10 | Tên địa điểm | Ô nhập | Khi Một điểm | Có | Trống | Không bắt buộc, tối đa 255 ký tự, vd tên quán và địa chỉ. APP-09 hiện ở dòng “Địa điểm”. Lưu ở `mission.address`. |
 
@@ -138,7 +138,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | Mã | Hành động | Điều kiện | Kết quả |
 | --- | --- | --- | --- |
 | AC-01 | Bấm “Lưu nháp” | Có tên và thành phố (BR-07) | Lưu Nháp. |
-| AC-02 | Bấm “Lưu và đánh dấu Sẵn sàng” | Hợp lệ V-01 tới V-04 (V-05 chưa áp dụng ở MVP) | Lưu Sẵn sàng. |
+| AC-02 | Bấm “Lưu và đánh dấu Sẵn sàng” | Hợp lệ V-01 tới V-03 (V-05 chưa áp dụng ở MVP) | Lưu Sẵn sàng. |
 | AC-03 | (đã bỏ) Tích “Có yêu cầu app không kiểm tra được” |  |  |
 
 ## 8. Kiểm tra dữ liệu
@@ -148,7 +148,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | V-01 | Tên, mô tả | Độ dài đúng, không từ cấm. | MSG-A04-01 |
 | V-02 | Địa điểm (Một điểm) | Đã chọn, nằm trong vùng thành phố. | MSG-A04-02 |
 | V-03 | Bán kính | 30–500 m. | MSG-A04-01 |
-| V-04 | Ảnh | JPG / PNG ≤ 10 MB. | MSG-A04-01 |
+| V-04 | (đã bỏ) Ảnh | Không còn ô ảnh minh họa. | |
 | V-05 | Tài trợ | Đã chọn nhà tài trợ đang hoạt động. (Chưa áp dụng ở MVP.) | MSG-A04-01 |
 
 ## 9. Thông báo
@@ -161,9 +161,9 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | MSG-A04-04 | Lỗi | Banner đầu trang | Hệ thống đang bận | Máy chủ chưa phản hồi. Bạn thử lại sau ít phút. | Thử lại |
 | MSG-A04-05 | Thành công | Toast |  | Đã lưu {mã nhiệm vụ}. |  |
 | MSG-A04-06 | Lỗi | Banner đầu trang |  | Nhiệm vụ {mã nhiệm vụ} đã lưu trữ, không sửa được. |  |
-| MSG-A04-07 | Lỗi | Banner đầu trang |  | Nhiệm vụ đã lên lịch hoặc đang phát hành: chỉ sửa được tên, mô tả, ảnh. Tải lại trang để xem bản mới nhất. |  |
+| MSG-A04-07 | Lỗi | Banner đầu trang |  | Nhiệm vụ đã lên lịch hoặc đang phát hành: chỉ sửa được tên, mô tả. Tải lại trang để xem bản mới nhất. |  |
 | MSG-A04-08 | Thông tin | Banner đầu trang |  | Nhiệm vụ đã lưu trữ, chỉ xem. |  |
-| MSG-A04-09 | Thông tin | Banner đầu trang |  | Nhiệm vụ đã lên lịch hoặc đang phát hành: chỉ sửa được tên, mô tả, ảnh. Mọi lần sửa được ghi nhật ký quản trị. |  |
+| MSG-A04-09 | Thông tin | Banner đầu trang |  | Nhiệm vụ đã lên lịch hoặc đang phát hành: chỉ sửa được tên, mô tả. Mọi lần sửa được ghi nhật ký quản trị. |  |
 
 ## 10. Tiêu chí nghiệm thu (Given / When / Then)
 

@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { FormRootError } from "@/components/form";
 import { UnsavedChangesGuard } from "@/components/feedback/UnsavedChanges/UnsavedChanges";
@@ -28,10 +28,8 @@ import { MISSION_MSG, missionMsg } from "@/features/missions/messages";
 import {
   DESCRIPTION_MAX,
   DESCRIPTION_MIN,
-  IMAGE_TYPES,
   TITLE_MAX,
   TITLE_MIN,
-  missionImageSrc,
   missionQueryKeys,
   type MissionDetail,
   type MissionEditorOptions,
@@ -54,8 +52,6 @@ interface FormValues {
   radiusM: string;
   address: string;
   difficulty: "EASY" | "MEDIUM" | "HARD";
-  imageKey: string | null;
-  imageUrl: string | null;
 }
 
 const FIELDS = [
@@ -67,14 +63,12 @@ const FIELDS = [
   "radiusM",
   "address",
   "difficulty",
-  "imageKey",
 ] as const;
 
 /** Tên ô backend trả (`errors[].field`) → tên ô của form. */
-const SERVER_FIELD: Record<string, string> = { location: "latitude", image: "imageKey" };
+const SERVER_FIELD: Record<string, string> = { location: "latitude" };
 
 const LOCKED_REASON = "Nhiệm vụ đã lên lịch hoặc đang phát hành, không đổi được.";
-const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 
 function toValues(m: MissionDetail | undefined, defaultRadius: number): FormValues {
   return {
@@ -87,14 +81,12 @@ function toValues(m: MissionDetail | undefined, defaultRadius: number): FormValu
     radiusM: String(m?.radiusM ?? defaultRadius),
     address: m?.address ?? "",
     difficulty: m?.difficulty ?? "EASY",
-    imageKey: m?.imageKey ?? null,
-    imageUrl: m?.imageUrl ?? null,
   };
 }
 
 /**
  * ADM-04 Tạo / sửa nhiệm vụ. Hai nút lưu (AC-01 Lưu nháp, AC-02 Sẵn sàng); nhiệm vụ đã lên lịch /
- * phát hành chỉ sửa được tên, mô tả, ảnh (BR-03, A2) và có một nút Lưu; nhiệm vụ lưu trữ chỉ xem.
+ * phát hành chỉ sửa được tên, mô tả (BR-03, A2) và có một nút Lưu; nhiệm vụ lưu trữ chỉ xem.
  */
 export function MissionEditorScreen({ missionId }: { missionId?: number }) {
   const queryClient = useQueryClient();
@@ -186,8 +178,6 @@ function Editor({
   const latitude = useWatch({ control, name: "latitude" });
   const longitude = useWatch({ control, name: "longitude" });
   const radiusRaw = useWatch({ control, name: "radiusM" });
-  const imageKey = useWatch({ control, name: "imageKey" });
-  const imageUrl = useWatch({ control, name: "imageUrl" });
   const radius = Number(radiusRaw);
   const point = latitude !== null && longitude !== null ? { latitude, longitude } : null;
 
@@ -207,9 +197,6 @@ function Editor({
   );
   // Kết quả tìm kiếm chỉ là đường / khu vực: nhắc admin bấm lại vào đúng cửa quán
   const [approximate, setApproximate] = useState(false);
-  const [uploading, setUploading] = useState(false);
-  const [dragging, setDragging] = useState(false);
-  const fileInput = useRef<HTMLInputElement>(null);
   // Sau khi lưu xong thì form sạch, rời trang không hỏi lại
   const [saved, setSaved] = useState(false);
 
@@ -227,7 +214,6 @@ function Editor({
         radiusM: single ? Number(v.radiusM) : null,
         address: single ? v.address : null,
         difficulty: v.difficulty,
-        imageKey: v.imageKey,
         status: input.status,
       };
       return mission
@@ -294,42 +280,8 @@ function Editor({
     if (validate(values, status)) save.mutate({ values, status });
   };
 
-  const uploadImage = async (file: File) => {
-    clearErrors("imageKey");
-    // V-04: JPG / PNG ≤ 10 MB
-    if (!(IMAGE_TYPES as readonly string[]).includes(file.type) || file.size > MAX_IMAGE_BYTES) {
-      setError("imageKey", { type: "validate", message: "Ảnh JPG hoặc PNG, tối đa 10 MB." });
-      return;
-    }
-    setUploading(true);
-    try {
-      const result = await unwrap(
-        api.POST("/admin/missions/images", {
-          body: { file: "" },
-          bodySerializer: () => {
-            const data = new FormData();
-            data.append("file", file);
-            return data;
-          },
-        }),
-      );
-      setValue("imageKey", result.key, { shouldDirty: true });
-      setValue("imageUrl", result.url ?? null, { shouldDirty: true });
-    } catch (error) {
-      if (error instanceof ApiError) {
-        const message = error.fieldErrors[0]?.message ?? error.displayMessage;
-        setError("imageKey", { type: "server", message: message ?? "Không tải được ảnh." });
-      } else {
-        toast({ tone: "danger", title: "Không tải được ảnh. Kiểm tra mạng rồi thử lại." });
-      }
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  const src = missionImageSrc(imageKey, imageUrl);
   const statusLabel = mission ? STATUS_TEXT[mission.status] : "Mới";
-  const busy = save.isPending || uploading;
+  const busy = save.isPending;
 
   return (
     <div className={styles.editorPage}>
@@ -487,75 +439,6 @@ function Editor({
                 )}
               />
               {locked && <p className={styles.note}>{LOCKED_REASON}</p>}
-            </div>
-          </Card>
-
-          <Card title="Ảnh minh họa">
-            <div className={styles.fields}>
-              <input
-                ref={fileInput}
-                type="file"
-                hidden
-                accept="image/jpeg,image/png"
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  e.target.value = "";
-                  if (file) void uploadImage(file);
-                }}
-              />
-              <div
-                className={styles.dropzone}
-                data-dragging={dragging || undefined}
-                data-invalid={errors.imageKey ? true : undefined}
-                onDragOver={(e) => {
-                  if (readOnly) return;
-                  e.preventDefault();
-                  setDragging(true);
-                }}
-                onDragLeave={() => setDragging(false)}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  setDragging(false);
-                  const file = e.dataTransfer.files[0];
-                  if (file && !readOnly) void uploadImage(file);
-                }}
-              >
-                {src ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={src} alt="Ảnh minh họa nhiệm vụ" className={styles.preview} />
-                ) : (
-                  <p className={styles.dropHint}>
-                    Kéo thả hoặc bấm để tải ảnh (JPG, PNG, tối đa 10 MB)
-                  </p>
-                )}
-                {!readOnly && (
-                  <div className={styles.dropActions}>
-                    <Button
-                      variant="secondary"
-                      loading={uploading}
-                      onClick={() => fileInput.current?.click()}
-                    >
-                      {src ? "Đổi ảnh" : "Chọn ảnh"}
-                    </Button>
-                    {src && (
-                      <Button
-                        variant="secondary"
-                        onClick={() => {
-                          setValue("imageKey", null, { shouldDirty: true });
-                          setValue("imageUrl", null, { shouldDirty: true });
-                        }}
-                      >
-                        Bỏ ảnh
-                      </Button>
-                    )}
-                  </div>
-                )}
-              </div>
-              {errors.imageKey?.message && (
-                <span className={fieldStyles.error} role="alert">
-                  {errors.imageKey.message}
-                </span>
-              )}
             </div>
           </Card>
         </div>

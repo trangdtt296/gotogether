@@ -41,15 +41,3 @@ export const TITLE_MIN = 5;
 export const TITLE_MAX = 60;
 export const DESCRIPTION_MIN = 20;
 export const DESCRIPTION_MAX = 500;
-/** V-04: ảnh JPG / PNG. */
-export const IMAGE_TYPES = ["image/jpeg", "image/png"] as const;
-
-/** Địa chỉ xem ảnh: CDN nếu có, không thì qua API ảnh của admin (cùng phiên đăng nhập). */
-export function missionImageSrc(
-  key: string | null | undefined,
-  url?: string | null,
-): string | null {
-  if (url) return url;
-  if (!key) return null;
-  return `/api/admin/missions/images/${key.replace(/^missions\//, "")}`;
-}

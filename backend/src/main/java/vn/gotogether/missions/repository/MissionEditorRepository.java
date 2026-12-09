@@ -31,7 +31,6 @@ public class MissionEditorRepository {
       Integer radiusM,
       String address,
       String difficulty,
-      String image,
       String source,
       String proposerName,
       String displayStatus,
@@ -49,14 +48,13 @@ public class MissionEditorRepository {
       Integer radiusM,
       String address,
       String difficulty,
-      String image,
       String status) {}
 
   private static final String SELECT =
       """
       SELECT m.id, m.code, m.title, m.description, m.city_id, c.name AS city_name,
              m.mission_type, m.latitude, m.longitude, m.radius_m, m.address, m.difficulty,
-             m.image_url, m.source,
+             m.source,
              CASE WHEN m.show_proposer_name THEN u.display_name END AS proposer_name,
              CASE
                WHEN m.status = 'ARCHIVED' THEN 'ARCHIVED'
@@ -96,11 +94,11 @@ public class MissionEditorRepository {
     return jdbc.sql(
             """
             INSERT INTO mission (code, city_id, title, description, mission_type, latitude,
-                longitude, radius_m, address, difficulty, image_url,
+                longitude, radius_m, address, difficulty,
                 source, status, created_at, created_by)
             SELECT 'NV-' || LPAD(n::text, GREATEST(4, LENGTH(n::text)), '0'), :cityId, :title,
                 :description, :type, :latitude, :longitude, :radiusM, :address, :difficulty,
-                :image, 'INTERNAL', :status, :now, :actorId
+                'INTERNAL', :status, :now, :actorId
             FROM nextval('mission_code_seq') AS n
             RETURNING id
             """)
@@ -115,7 +113,7 @@ public class MissionEditorRepository {
             UPDATE mission SET city_id = :cityId, title = :title, description = :description,
                 mission_type = :type, latitude = :latitude, longitude = :longitude,
                 radius_m = :radiusM, address = :address, difficulty = :difficulty,
-                image_url = :image, status = :status,
+                status = :status,
                 updated_at = :now, updated_by = :actorId
             WHERE id = :id
             """)
@@ -139,7 +137,6 @@ public class MissionEditorRepository {
     values.put("radiusM", v.radiusM());
     values.put("address", v.address());
     values.put("difficulty", v.difficulty());
-    values.put("image", v.image());
     values.put("status", v.status());
     values.put("actorId", actorId);
     values.put("now", Timestamp.from(now));
@@ -161,7 +158,6 @@ public class MissionEditorRepository {
         (Integer) rs.getObject("radius_m"),
         rs.getString("address"),
         rs.getString("difficulty"),
-        rs.getString("image_url"),
         rs.getString("source"),
         rs.getString("proposer_name"),
         rs.getString("display_status"),

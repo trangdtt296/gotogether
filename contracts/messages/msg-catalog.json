@@ -3218,7 +3218,7 @@
       "type": "Lỗi",
       "display": "Banner đầu trang",
       "title": "",
-      "body": "Nhiệm vụ đã lên lịch hoặc đang phát hành: chỉ sửa được tên, mô tả, ảnh. Tải lại trang để xem bản mới nhất.",
+      "body": "Nhiệm vụ đã lên lịch hoặc đang phát hành: chỉ sửa được tên, mô tả. Tải lại trang để xem bản mới nhất.",
       "buttons": "",
       "deferred": false
     },
@@ -3238,7 +3238,7 @@
       "type": "Thông tin",
       "display": "Banner đầu trang",
       "title": "",
-      "body": "Nhiệm vụ đã lên lịch hoặc đang phát hành: chỉ sửa được tên, mô tả, ảnh. Mọi lần sửa được ghi nhật ký quản trị.",
+      "body": "Nhiệm vụ đã lên lịch hoặc đang phát hành: chỉ sửa được tên, mô tả. Mọi lần sửa được ghi nhật ký quản trị.",
       "buttons": "",
       "deferred": false
     },

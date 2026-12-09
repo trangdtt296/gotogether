@@ -10,7 +10,6 @@ public record MissionEditorOptionsResponse(
     int defaultRadiusM,
     int minRadiusM,
     int maxRadiusM,
-    int maxImageBytes,
     int pointsEasy,
     int pointsMedium,
     int pointsHard) {}

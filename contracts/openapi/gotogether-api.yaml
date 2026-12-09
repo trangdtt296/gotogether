@@ -1317,60 +1317,6 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
-  /admin/missions/images:
-    post:
-      tags: [Admin – Tạo / sửa nhiệm vụ]
-      security:
-        - bearerAuth: []
-      operationId: uploadMissionImage
-      summary: Tải ảnh minh họa JPG / PNG ≤ 10 MB (ADM-04 V-04). Quyền ADM-04.
-      requestBody:
-        required: true
-        content:
-          multipart/form-data:
-            schema:
-              type: object
-              required: [file]
-              properties:
-                file: { type: string, format: binary }
-      responses:
-        "201":
-          description: Khóa ảnh; gắn vào nhiệm vụ khi lưu
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/MissionImageResponse"
-        "400":
-          description: Dữ liệu chưa hợp lệ. MSG-A04-01 (params.errors là danh sách field + message theo từng ô), MSG-A04-02 (địa điểm ngoài vùng thành phố)
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/Problem"
-  /admin/missions/images/{year}/{month}/{file}:
-    get:
-      tags: [Admin – Tạo / sửa nhiệm vụ]
-      security:
-        - bearerAuth: []
-      operationId: getMissionImage
-      summary: Đọc ảnh minh họa khi chưa có CDN (ADM-04). Quyền ADM-04.
-      parameters:
-        - { name: year, in: path, required: true, schema: { type: string } }
-        - { name: month, in: path, required: true, schema: { type: string } }
-        - { name: file, in: path, required: true, schema: { type: string } }
-      responses:
-        "200":
-          description: Nội dung ảnh
-          content:
-            image/jpeg:
-              schema: { type: string, format: binary }
-            image/png:
-              schema: { type: string, format: binary }
-        "404":
-          description: Không có ảnh
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/Problem"
   /admin/missions/{id}:
     get:
       tags: [Admin – Tạo / sửa nhiệm vụ]
@@ -1744,7 +1690,6 @@ components:
         radiusM: { type: [integer, "null"], format: int32, description: "30–500 m; bỏ trống thì dùng bán kính mặc định (V-03)" }
         address: { type: [string, "null"], maxLength: 255 }
         difficulty: { type: string, enum: [EASY, MEDIUM, HARD] }
-        imageKey: { type: [string, "null"], description: Khóa từ API tải ảnh }
         status: { type: string, enum: [DRAFT, READY], description: Nhiệm vụ đã lên lịch / phát hành bỏ qua trường này }
     MissionDetailResponse:
       type: object
@@ -1762,32 +1707,23 @@ components:
         radiusM: { type: [integer, "null"], format: int32 }
         address: { type: [string, "null"] }
         difficulty: { type: string, enum: [EASY, MEDIUM, HARD] }
-        imageKey: { type: [string, "null"] }
-        imageUrl: { type: [string, "null"], description: Địa chỉ CDN; null khi chưa có CDN }
         source: { type: string, enum: [INTERNAL, PROPOSAL] }
         proposerName: { type: [string, "null"] }
         status: { type: string, enum: [DRAFT, READY, SCHEDULED, PUBLISHED, ARCHIVED] }
         releaseCount: { type: integer, format: int64 }
-        rulesLocked: { type: boolean, description: Đã lên lịch / phát hành, chỉ sửa được tên, mô tả, ảnh (BR-03) }
+        rulesLocked: { type: boolean, description: Đã lên lịch / phát hành, chỉ sửa được tên, mô tả (BR-03) }
         readOnly: { type: boolean, description: Đã lưu trữ }
         updatedAt: { type: [string, "null"], format: date-time }
     MissionEditorOptionsResponse:
       type: object
-      required: [defaultRadiusM, minRadiusM, maxRadiusM, maxImageBytes, pointsEasy, pointsMedium, pointsHard]
+      required: [defaultRadiusM, minRadiusM, maxRadiusM, pointsEasy, pointsMedium, pointsHard]
       properties:
         defaultRadiusM: { type: integer, format: int32 }
         minRadiusM: { type: integer, format: int32 }
         maxRadiusM: { type: integer, format: int32 }
-        maxImageBytes: { type: integer, format: int32 }
         pointsEasy: { type: integer, format: int32 }
         pointsMedium: { type: integer, format: int32 }
         pointsHard: { type: integer, format: int32 }
-    MissionImageResponse:
-      type: object
-      required: [key]
-      properties:
-        key: { type: string }
-        url: { type: [string, "null"] }
     CloneMissionRequest:
       type: object
       required: [cityId]

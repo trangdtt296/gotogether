@@ -1,33 +1,22 @@
 package vn.gotogether.missions.service;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.UncheckedIOException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.nio.ByteBuffer;
 import java.time.Clock;
 import java.time.Instant;
-import java.time.YearMonth;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.UUID;
-import java.util.regex.Pattern;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.multipart.MultipartFile;
 import vn.gotogether.cities.api.CityApi;
 import vn.gotogether.cities.api.CityApi.CitySummary;
 import vn.gotogether.missions.dto.request.SaveMissionRequest;
 import vn.gotogether.missions.dto.response.MissionDetailResponse;
 import vn.gotogether.missions.dto.response.MissionEditorOptionsResponse;
-import vn.gotogether.missions.dto.response.MissionImageResponse;
 import vn.gotogether.missions.repository.MissionEditorRepository;
 import vn.gotogether.missions.repository.MissionEditorRepository.Row;
 import vn.gotogether.missions.repository.MissionEditorRepository.Values;
@@ -41,7 +30,6 @@ import vn.gotogether.shared.error.BusinessException;
 import vn.gotogether.shared.error.ErrorCode;
 import vn.gotogether.shared.error.MsgCode;
 import vn.gotogether.shared.error.NotFoundException;
-import vn.gotogether.shared.storage.FileStorage;
 
 /** ADM-04 Tạo / sửa nhiệm vụ. */
 @Service
@@ -53,17 +41,11 @@ public class MissionEditorService {
 
   static final int RADIUS_MIN = 30;
   static final int RADIUS_MAX = 500;
-  static final long MAX_IMAGE_BYTES = 10L * 1024 * 1024;
-
-  private static final Pattern IMAGE_KEY =
-      Pattern.compile("missions/\\d{4}/\\d{2}/[0-9a-f]{32}\\.(jpg|png)");
-  private static final DateTimeFormatter KEY_MONTH = DateTimeFormatter.ofPattern("yyyy/MM");
 
   private final MissionEditorRepository missions;
   private final CityApi cities;
   private final BannedWordApi bannedWords;
   private final SystemParameterApi params;
-  private final FileStorage storage;
   private final AdminAuditLogger audit;
   private final Clock clock;
 
@@ -73,7 +55,6 @@ public class MissionEditorService {
         params.getInt(ParamKey.MISSION_DEFAULT_RADIUS_M),
         RADIUS_MIN,
         RADIUS_MAX,
-        (int) MAX_IMAGE_BYTES,
         params.getInt(ParamKey.MISSION_POINTS_EASY),
         params.getInt(ParamKey.MISSION_POINTS_MEDIUM),
         params.getInt(ParamKey.MISSION_POINTS_HARD));
@@ -104,7 +85,7 @@ public class MissionEditorService {
     boolean locked = isLocked(current);
     Values values = validate(req, current);
     if (locked) {
-      // BR-03, AT-02: chỉ tên, mô tả, ảnh được đổi
+      // BR-03, AT-02: chỉ tên, mô tả được đổi
       if (changesRules(current, values)) {
         // MSG-A04-07
         throw new BusinessException(MsgCode.MSG_A04_07, HttpStatus.CONFLICT);
@@ -123,44 +104,6 @@ public class MissionEditorService {
           current.code() + " – " + changedFields(current, values));
     }
     return toResponse(load(id));
-  }
-
-  /** V-04: JPG / PNG ≤ 10 MB, nhận diện theo nội dung file. */
-  @Transactional(readOnly = true)
-  public MissionImageResponse uploadImage(MultipartFile file) {
-    if (file == null || file.isEmpty() || file.getSize() > MAX_IMAGE_BYTES) {
-      throw fieldError("image", "Ảnh JPG hoặc PNG, tối đa 10 MB.");
-    }
-    String ext = detect(file);
-    if (ext == null) {
-      throw fieldError("image", "Ảnh JPG hoặc PNG, tối đa 10 MB.");
-    }
-    String key =
-        "missions/"
-            + YearMonth.now(clock).format(KEY_MONTH)
-            + "/"
-            + HexFormat.of().formatHex(randomBytes())
-            + "."
-            + ext;
-    try (InputStream in = file.getInputStream()) {
-      storage.save(key, in, file.getSize(), "jpg".equals(ext) ? "image/jpeg" : "image/png");
-    } catch (IOException e) {
-      throw new UncheckedIOException(e);
-    }
-    return new MissionImageResponse(key, storage.publicUrl(key).orElse(null));
-  }
-
-  /** Mở file ảnh đã tải; khóa phải đúng dạng do máy chủ cấp. */
-  @Transactional(readOnly = true)
-  public InputStream readImage(String key) {
-    if (!IMAGE_KEY.matcher(key).matches()) {
-      throw new NotFoundException("Không có ảnh");
-    }
-    try {
-      return storage.read(key);
-    } catch (RuntimeException e) {
-      throw new NotFoundException("Không có ảnh");
-    }
   }
 
   // ---------------------------------------------------------------- kiểm tra
@@ -234,14 +177,6 @@ public class MissionEditorService {
       }
     }
 
-    // V-04: ảnh
-    String image = req.imageKey() == null || req.imageKey().isBlank() ? null : req.imageKey();
-    if (image != null
-        && !IMAGE_KEY.matcher(image).matches()
-        && !(current != null && image.equals(current.image()))) {
-      errors.add(error("image", "Ảnh không hợp lệ, hãy tải lại."));
-    }
-
     if (!errors.isEmpty()) {
       throw new BusinessException(MsgCode.MSG_A04_01)
           .param("Chi tiết lỗi của ô", errors.get(0).get("message"))
@@ -257,7 +192,7 @@ public class MissionEditorService {
 
     String status = locked ? "READY" : req.status();
     return new Values(
-        title, description, city.id(), type, lat, lng, radius, address, difficulty, image, status);
+        title, description, city.id(), type, lat, lng, radius, address, difficulty, status);
   }
 
   /** BR-03: đã lên lịch hoặc đã phát hành. */
@@ -283,7 +218,6 @@ public class MissionEditorService {
     List<String> fields = new ArrayList<>();
     if (!Objects.equals(cur.title(), v.title())) fields.add("tên");
     if (!Objects.equals(cur.description(), v.description())) fields.add("mô tả");
-    if (!Objects.equals(cur.image(), v.image())) fields.add("ảnh");
     return fields.isEmpty() ? "không đổi nội dung" : "sửa " + String.join(", ", fields);
   }
 
@@ -294,11 +228,6 @@ public class MissionEditorService {
   }
 
   private MissionDetailResponse toResponse(Row r) {
-    boolean isKey = r.image() != null && IMAGE_KEY.matcher(r.image()).matches();
-    String imageUrl =
-        isKey
-            ? storage.publicUrl(r.image()).orElse(null)
-            : r.image() != null && r.image().startsWith("http") ? r.image() : null;
     return new MissionDetailResponse(
         r.id(),
         r.code(),
@@ -312,8 +241,6 @@ public class MissionEditorService {
         r.radiusM(),
         r.address(),
         r.difficulty(),
-        isKey ? r.image() : null,
-        imageUrl,
         r.source(),
         r.proposerName(),
         r.displayStatus(),
@@ -331,38 +258,5 @@ public class MissionEditorService {
     return new BusinessException(MsgCode.MSG_A04_01)
         .param("Chi tiết lỗi của ô", message)
         .param("errors", List.of(error(field, message)));
-  }
-
-  private static byte[] randomBytes() {
-    UUID id = UUID.randomUUID();
-    return ByteBuffer.allocate(16)
-        .putLong(id.getMostSignificantBits())
-        .putLong(id.getLeastSignificantBits())
-        .array();
-  }
-
-  /** "jpg" / "png" theo vài byte đầu file; null nếu không phải. */
-  private static String detect(MultipartFile file) {
-    byte[] head = new byte[8];
-    int read;
-    try (InputStream in = file.getInputStream()) {
-      read = in.readNBytes(head, 0, head.length);
-    } catch (IOException e) {
-      return null;
-    }
-    if (read >= 3
-        && (head[0] & 0xFF) == 0xFF
-        && (head[1] & 0xFF) == 0xD8
-        && (head[2] & 0xFF) == 0xFF) {
-      return "jpg";
-    }
-    if (read >= 8
-        && (head[0] & 0xFF) == 0x89
-        && head[1] == 'P'
-        && head[2] == 'N'
-        && head[3] == 'G') {
-      return "png";
-    }
-    return null;
   }
 }
