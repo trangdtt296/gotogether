@@ -510,8 +510,8 @@ function Editor({
                 )}
                 {point && !rulesDisabled && (
                   <p className={styles.note}>
-                    Người chơi cần đứng trong vòng tròn này để check-in. Hãy chắc rằng điểm ghim nằm
-                    đúng vị trí quán.
+                    Người chơi cần đứng trong vòng tròn này để check-in. Hãy chắc chắn rằng điểm
+                    ghim nằm đúng vị trí quán.
                   </p>
                 )}
                 <Input
