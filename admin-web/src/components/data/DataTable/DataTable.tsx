@@ -72,6 +72,19 @@ export interface DataTableProps<T> {
 }
 
 const LOADING_ROWS = 6;
+
+/** Màu của icon thao tác khi trỏ vào, theo ý nghĩa; `tone: "danger"` luôn là đỏ. */
+const ACTION_HOVER_TONE: Partial<Record<IconName, "info" | "success" | "warning" | "danger">> = {
+  edit: "info",
+  eye: "info",
+  "external-link": "info",
+  plus: "success",
+  image: "success",
+  clock: "warning",
+  leaderboard: "warning",
+  trash: "danger",
+  close: "danger",
+};
 /** Độ rộng tối thiểu của cột co giãn; hẹp hơn thì bảng cuộn ngang. */
 const FLEX_COLUMN_MIN = 180;
 
@@ -278,6 +291,9 @@ export function DataTable<T>(props: DataTableProps<T>) {
                               title={a.label}
                               disabled={a.disabled}
                               className={a.tone === "danger" ? styles.dangerAction : undefined}
+                              data-hover-tone={
+                                a.tone === "danger" ? "danger" : a.icon && ACTION_HOVER_TONE[a.icon]
+                              }
                               onClick={a.onSelect}
                             >
                               {a.icon ? null : a.label}

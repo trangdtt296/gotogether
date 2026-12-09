@@ -1,0 +1,12 @@
+/* ADM-03 Kho nhiệm vụ */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.title {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

@@ -1,8 +1,8 @@
 /* ADM-18 Danh mục thành phố */
 
 /*
- * Wireframe a18-city: bảng (trái) + vùng địa lý (phải). Màn rộng ≥ 1600 px giữ 2 cột; hẹp hơn (Web
- * admin từ 1280 px) thì bảng ở trên, bản đồ ở dưới để bảng không bị tràn ngang và bản đồ đủ rộng.
+ * Wireframe a18-city: bảng (trái) + vùng địa lý (phải). Vùng nội dung đủ rộng (≥ 1500 px) mới chia
+ * 2 cột; hẹp hơn thì bảng ở trên, bản đồ ở dưới để bảng không bị tràn ngang và bản đồ đủ rộng.
  */
 .layout {
   display: grid;
@@ -11,27 +11,12 @@
   align-items: start;
 }
 
-@media (min-width: 1600px) {
-  .layout {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-  }
-  .boundaryCard {
-    position: sticky;
-    top: var(--space-4);
-  }
-}
-
 .tableArea {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
   min-width: 0;
-}
-
-.boundaryBody {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
 }
 
 .mapFrame {
@@ -41,6 +26,26 @@
   overflow: hidden;
   box-shadow: inset 0 0 0 var(--size-hairline) var(--border-default);
   background: var(--surface-sunken);
+}
+
+@container (min-width: 1500px) {
+  .layout {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  }
+  .boundaryCard {
+    position: sticky;
+    top: var(--space-4);
+  }
+  /* Màn cao thì bản đồ cao theo */
+  .mapFrame {
+    height: max(420px, calc(100vh - 260px));
+  }
+}
+
+.boundaryBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
 }
 
 .map {

@@ -23,6 +23,7 @@ import { formatNumber } from "@/lib/format";
 import { applyApiErrorToForm } from "@/lib/form/api-error-to-form";
 import { ApiError } from "@/lib/http";
 import { COMMON_MSG, requireMsg } from "@/lib/messages";
+import { UnsavedChangesGuard } from "@/components/feedback/UnsavedChanges/UnsavedChanges";
 import { htmlHasText, toEditorHtml } from "@/features/legal/content";
 import {
   formatVnDateTime,
@@ -30,7 +31,7 @@ import {
   toVnLocal,
   vnLocalToIso,
 } from "@/features/legal/effective-time";
-import { confirmPublishMsg, LEGAL_MSG, legalConfirm, legalMsg } from "@/features/legal/messages";
+import { confirmPublishMsg, LEGAL_MSG, legalMsg } from "@/features/legal/messages";
 import {
   legalDocumentByType,
   legalPaths,
@@ -164,7 +165,6 @@ function EditorForm({
   const [draftId, setDraftId] = useState<number | undefined>(draft?.id);
   const [savedAt, setSavedAt] = useState<string | undefined>(draft?.updatedAt);
   const [confirming, setConfirming] = useState<Values | null>(null);
-  const [leaving, setLeaving] = useState(false);
 
   const defaultValues = useMemo<Values>(
     () =>
@@ -194,14 +194,6 @@ function EditorForm({
   const versionLabel = requireReconsent ? overview.nextVersionReconsent : overview.nextVersionMinor;
   const summaryLength = changeSummary.trim().length;
   const invalidate = () => queryClient.invalidateQueries({ queryKey: legalQueryKey(type) });
-
-  // Rời trang (đóng tab, tải lại) khi còn thay đổi chưa lưu: trình duyệt hỏi lại
-  useEffect(() => {
-    if (!isDirty) return;
-    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [isDirty]);
 
   const toBody = (v: Values) => ({
     content: v.content,
@@ -315,11 +307,6 @@ function EditorForm({
     return () => window.removeEventListener("keydown", onKey);
   }, [onSave]);
 
-  const back = () => {
-    if (isDirty) setLeaving(true);
-    else router.push(legalPaths.list(document.slug));
-  };
-
   const confirmMsg =
     confirming &&
     confirmPublishMsg({
@@ -328,7 +315,6 @@ function EditorForm({
       requireReconsent: confirming.requireReconsent,
       userCount: formatNumber(overview.reconsentUserCount),
     });
-  const leaveMsg = legalConfirm("confirmLeave");
 
   const saveStatus = save.isPending
     ? "Đang lưu…"
@@ -341,13 +327,6 @@ function EditorForm({
   return (
     <div className={styles.editorPage}>
       <header className={styles.editorHeader} style={{ minHeight: HEADER_HEIGHT }}>
-        <Button
-          variant="ghost"
-          iconOnly
-          icon="arrow-left"
-          aria-label="Về danh sách"
-          onClick={back}
-        />
         <div className={styles.editorTitle}>
           <h1>{draftId === undefined ? "Phiên bản mới" : "Bản nháp"}</h1>
           <p>
@@ -474,22 +453,7 @@ function EditorForm({
         />
       )}
 
-      {leaving && (
-        // MSG-A26-12
-        <ConfirmDialog
-          open
-          destructive
-          onOpenChange={(open) => !open && setLeaving(false)}
-          title={leaveMsg.title}
-          description={leaveMsg.body}
-          cancelLabel={leaveMsg.cancel}
-          confirmLabel={leaveMsg.confirm}
-          onConfirm={() => {
-            setLeaving(false);
-            router.push(legalPaths.list(document.slug));
-          }}
-        />
-      )}
+      <UnsavedChangesGuard dirty={isDirty} />
     </div>
   );
 }

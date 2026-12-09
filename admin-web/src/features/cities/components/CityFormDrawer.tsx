@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 import { FormRootError } from "@/components/form";
+import { useConfirmClose } from "@/components/feedback/UnsavedChanges/UnsavedChanges";
 import { Button, Drawer, Input, ConfirmDialog, Select, toast } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
 import { applyApiErrorToForm } from "@/lib/form/api-error-to-form";
@@ -132,6 +133,7 @@ export function CityFormDrawer({
       });
     },
   });
+  const { requestClose, dialog: leaveDialog } = useConfirmClose(form.formState.isDirty, onClose);
   const errors = form.formState.errors;
   const formId = "city-form";
 
@@ -151,11 +153,11 @@ export function CityFormDrawer({
   return (
     <Drawer
       open
-      onOpenChange={(open) => !open && !save.isPending && onClose()}
+      onOpenChange={(open) => !open && !save.isPending && requestClose()}
       title={editing ? `Sửa ${editing.name}` : "Thêm thành phố"}
       footer={
         <>
-          <Button variant="secondary" onClick={onClose} disabled={save.isPending}>
+          <Button variant="secondary" onClick={requestClose} disabled={save.isPending}>
             Hủy
           </Button>
           <Button type="submit" form={formId} loading={save.isPending}>
@@ -251,6 +253,7 @@ export function CityFormDrawer({
           onConfirm={() => save.mutate(pendingSave)}
         />
       )}
+      {leaveDialog}
     </Drawer>
   );
 }

@@ -47,10 +47,17 @@ export function useListParams<F extends string>(
   };
 
   const activeCount = Object.keys(params.filters).length;
+  const [sortKey, direction] = params.sort?.split(",") ?? [];
 
   return {
     params,
     activeCount,
+    /** Sắp xếp ở API: truyền thẳng `sort` và `onSortChange` này cho `DataTable`. */
+    sortState: sortKey
+      ? { key: sortKey, direction: direction === "desc" ? ("desc" as const) : ("asc" as const) }
+      : undefined,
+    setSortState: (next: { key: string; direction: "asc" | "desc" } | undefined) =>
+      replace({ ...params, sort: next && `${next.key},${next.direction}`, page: 1 }),
     setPage: (page: number) => replace({ ...params, page }),
     setPageSize: (pageSize: PageSize) => replace({ ...params, pageSize, page: 1 }),
     setSort: (sort: string | undefined) => replace({ ...params, sort, page: 1 }),

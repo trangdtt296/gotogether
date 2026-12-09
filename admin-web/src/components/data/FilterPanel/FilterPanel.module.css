@@ -87,7 +87,8 @@
   gap: var(--space-4) var(--space-3);
 }
 
-@media (max-width: 1100px) {
+/* Theo bề rộng vùng chứa (container), không theo màn hình: bảng 2 cột cũng không bị bóp ô lọc */
+@container (max-width: 760px) {
   .panel {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

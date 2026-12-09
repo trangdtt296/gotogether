@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { FormRootError } from "@/components/form";
+import { useConfirmClose } from "@/components/feedback/UnsavedChanges/UnsavedChanges";
 import { Banner, Button, ConfirmDialog, Drawer, Input, toast } from "@/components/ui";
 import { formatDate, seasonEndDate } from "@/features/seasons/dates";
 import { SEASON_MSG } from "@/features/seasons/messages";
@@ -84,17 +85,18 @@ export function SeasonFormDrawer({
     else save.mutate(v);
   };
   const weeks = useWatch({ control: form.control, name: "weeks" });
+  const { requestClose, dialog: leaveDialog } = useConfirmClose(form.formState.isDirty, onClose);
   const errors = form.formState.errors;
   const formId = "season-form";
 
   return (
     <Drawer
       open
-      onOpenChange={(open) => !open && !save.isPending && onClose()}
+      onOpenChange={(open) => !open && !save.isPending && requestClose()}
       title={editing ? `Sửa ${editing.name}` : "Tạo mùa"}
       footer={
         <>
-          <Button variant="secondary" onClick={onClose} disabled={save.isPending}>
+          <Button variant="secondary" onClick={requestClose} disabled={save.isPending}>
             Hủy
           </Button>
           <Button type="submit" form={formId} loading={save.isPending}>
@@ -168,6 +170,7 @@ export function SeasonFormDrawer({
           onConfirm={() => save.mutate(pending)}
         />
       )}
+      {leaveDialog}
     </Drawer>
   );
 }

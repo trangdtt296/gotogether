@@ -10,10 +10,9 @@ describe("Badge", () => {
     expect(container.querySelector("[aria-hidden]")).not.toBeNull();
   });
 
-  it("độ khó Khó có 3 chấm và chữ", () => {
-    const { container } = render(<DifficultyBadge difficulty="hard" points="3 điểm" />);
+  it("độ khó hiện bằng chữ kèm điểm", () => {
+    render(<DifficultyBadge difficulty="hard" points="3 điểm" />);
     expect(screen.getByText("Khó · 3 điểm")).toBeInTheDocument();
-    expect(container.querySelectorAll("i")).toHaveLength(3);
   });
 
   it("số đếm tối đa 99+", () => {

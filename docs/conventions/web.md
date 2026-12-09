@@ -169,3 +169,10 @@ export default async function UsersPage() {
 - File ≤ 250 dòng; component ≤ ~80 dòng.
 - Đầu file trang ghi `// ADM-04 Tạo / sửa nhiệm vụ – docs/srs/ADM-04.md`. Chỗ xử lý ghi `// ADM-xx BR-yy`. Tên test bắt đầu bằng mã AT.
 - Trước khi code một màn, đọc `docs/ba-notes.md`: quyết định đã chốt ở đó được ưu tiên hơn SRS.
+
+## Responsive
+
+- Mọi màn phải co giãn: nội dung dùng hết chiều rộng màn hình, không đặt `max-width` cho cả trang; trang không được cuộn ngang (chỉ bảng cuộn ngang bên trong khi hẹp).
+- Bố cục nhiều cột và khung lọc đổi theo `@container` (bề rộng vùng chứa), không theo bề rộng màn hình.
+- Cửa sổ ≤ 1100 px thì menu trái tự thu gọn.
+- Kiểm tra ở 1920, 1440, 1280 và 900 px.
