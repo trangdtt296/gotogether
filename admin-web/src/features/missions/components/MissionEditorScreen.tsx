@@ -615,14 +615,14 @@ function Editor({
                 )}
                 {point && approximate && !rulesDisabled && (
                   <p className={styles.warnNote} role="status">
-                    Kết quả chỉ là đường hoặc khu vực nên vị trí chỉ gần đúng. Hãy bấm lại trên bản
+                    Kết quả này chỉ là đường hoặc khu vực nên vị trí có thể lệch. Hãy bấm lại trên bản
                     đồ vào đúng cửa quán.
                   </p>
                 )}
                 {point && !rulesDisabled && (
                   <p className={styles.note}>
-                    Người chơi phải có mặt trong vòng tròn bán kính quanh điểm ghim mới check-in
-                    được. Kiểm tra điểm ghim nằm đúng quán.
+                    Người chơi cần đứng trong vòng tròn này để check-in. Hãy chắc rằng điểm ghim nằm
+                    đúng vị trí quán.
                   </p>
                 )}
                 <Input
