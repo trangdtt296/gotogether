@@ -127,7 +127,7 @@ function HeaderCell<T>({
 }
 
 /**
- * Bảng dữ liệu Web admin (design system · DataTable): header dính nền surface-sunken, hàng cao 64,
+ * Bảng dữ liệu Web admin (design system · DataTable): header dính nền surface-sunken, hàng cao 56,
  * chữ admin-table, không xuống dòng. Đủ 5 trạng thái: data · loading · empty · no-result · error.
  * Sắp xếp / lọc / phân trang làm ở API (giữ bộ lọc trên URL); phân trang dùng `<Pagination>`.
  */
