@@ -1278,6 +1278,45 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/MissionEditorOptionsResponse"
+  /admin/missions/places:
+    get:
+      tags: [Admin – Tạo / sửa nhiệm vụ]
+      security:
+        - bearerAuth: []
+      operationId: searchMissionPlaces
+      summary: Tìm địa điểm theo tên, ưu tiên vùng thành phố (ADM-04). Quyền ADM-04. Dịch vụ tắt / lỗi / hết hạn mức thì available=false, không trả lỗi.
+      parameters:
+        - { name: q, in: query, required: true, schema: { type: string }, description: "3–100 ký tự" }
+        - { name: cityId, in: query, schema: { type: integer, format: int64 } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlaceSearchResponse"
+  /admin/missions/places/{placeId}:
+    get:
+      tags: [Admin – Tạo / sửa nhiệm vụ]
+      security:
+        - bearerAuth: []
+      operationId: getMissionPlace
+      summary: Tọa độ của một gợi ý chưa có tọa độ (ADM-04). Quyền ADM-04.
+      parameters:
+        - { name: placeId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlaceResponse"
+        "404":
+          description: Không có địa điểm
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /admin/missions/images:
     post:
       tags: [Admin – Tạo / sửa nhiệm vụ]
@@ -1676,6 +1715,21 @@ components:
         - type: object
           properties:
             items: { type: array, items: { $ref: "#/components/schemas/AdminMissionResponse" } }
+    PlaceSearchResponse:
+      type: object
+      required: [available, items]
+      properties:
+        available: { type: boolean, description: "false khi dịch vụ tìm kiếm tắt, lỗi hoặc hết hạn mức" }
+        items: { type: array, items: { $ref: "#/components/schemas/PlaceResponse" } }
+    PlaceResponse:
+      type: object
+      required: [id, name, address]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        address: { type: string }
+        latitude: { type: [number, "null"], format: double, description: "null: gọi API chi tiết khi người dùng chọn" }
+        longitude: { type: [number, "null"], format: double }
     SaveMissionRequest:
       type: object
       required: [status]

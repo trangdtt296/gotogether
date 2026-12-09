@@ -57,6 +57,29 @@ class ProvinceCatalog {
         .orElse(false);
   }
 
+  /**
+   * Hình chữ nhật bao đa giác lớn nhất (bỏ qua đảo xa) dưới dạng {minLat, minLng, maxLat, maxLng}.
+   */
+  Optional<double[]> bounds(String code) {
+    return find(code)
+        .flatMap(
+            p ->
+                p.coordinates().stream()
+                    .filter(polygon -> !polygon.isEmpty())
+                    .max(java.util.Comparator.comparingInt(polygon -> polygon.get(0).size())))
+        .map(
+            polygon -> {
+              double minLat = 90, minLng = 180, maxLat = -90, maxLng = -180;
+              for (List<Double> pt : polygon.get(0)) {
+                minLng = Math.min(minLng, pt.get(0));
+                maxLng = Math.max(maxLng, pt.get(0));
+                minLat = Math.min(minLat, pt.get(1));
+                maxLat = Math.max(maxLat, pt.get(1));
+              }
+              return new double[] {minLat, minLng, maxLat, maxLng};
+            });
+  }
+
   /** Ray casting trên vòng [kinh độ, vĩ độ]. */
   private static boolean inRing(List<List<Double>> ring, double lat, double lng) {
     boolean inside = false;

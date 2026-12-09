@@ -36,6 +36,7 @@ import {
   type MissionDetail,
   type MissionEditorOptions,
 } from "@/features/missions/types";
+import { PlaceSearchBox } from "./PlaceSearchBox";
 import styles from "./missions.module.css";
 
 const MissionLocationMap = dynamic(() => import("./MissionLocationMap"), {
@@ -201,6 +202,9 @@ function Editor({
     enabled: Boolean(cityId),
   });
 
+  const [focus, setFocus] = useState<{ latitude: number; longitude: number; key: number } | null>(
+    null,
+  );
   const [uploading, setUploading] = useState(false);
   const [dragging, setDragging] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -558,6 +562,17 @@ function Editor({
           {type === "SINGLE_POINT" ? (
             <Card title="Địa điểm và bán kính">
               <div className={styles.fields}>
+                <PlaceSearchBox
+                  cityId={Number(cityId) || undefined}
+                  disabled={rulesDisabled}
+                  onPick={(p) => {
+                    clearErrors("latitude");
+                    setValue("latitude", Number(p.latitude.toFixed(6)), { shouldDirty: true });
+                    setValue("longitude", Number(p.longitude.toFixed(6)), { shouldDirty: true });
+                    setValue("address", p.label, { shouldDirty: true });
+                    setFocus({ latitude: p.latitude, longitude: p.longitude, key: Date.now() });
+                  }}
+                />
                 <div className={styles.mapFrame} data-invalid={errors.latitude ? true : undefined}>
                   {cityId ? (
                     <MissionLocationMap
@@ -567,6 +582,7 @@ function Editor({
                         Number.isFinite(radius) && radius > 0 ? radius : options.defaultRadiusM
                       }
                       disabled={rulesDisabled}
+                      focus={focus}
                       label="Bản đồ chọn địa điểm nhiệm vụ"
                       onPick={(p) => {
                         clearErrors("latitude");

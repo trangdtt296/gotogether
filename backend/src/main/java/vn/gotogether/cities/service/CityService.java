@@ -48,4 +48,13 @@ class CityService implements CityApi {
                     || provinces.contains(c.getProvinceCode(), latitude, longitude))
         .orElse(false);
   }
+
+  @Override
+  public Optional<Bounds> bounds(long cityId) {
+    return cities
+        .findById(cityId)
+        .filter(c -> !c.isDeleted() && c.getProvinceCode() != null)
+        .flatMap(c -> provinces.bounds(c.getProvinceCode()))
+        .map(b -> new Bounds(b[0], b[1], b[2], b[3]));
+  }
 }

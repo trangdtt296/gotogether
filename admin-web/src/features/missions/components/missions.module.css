@@ -128,3 +128,65 @@
   display: flex;
   gap: var(--space-2);
 }
+
+/* ADM-04: tìm địa điểm theo tên */
+.placeSearch {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.placeInputWrap {
+  position: relative;
+}
+
+.placeSpinner {
+  position: absolute;
+  right: var(--space-3);
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  color: var(--text-secondary);
+}
+
+.placeList {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  margin: var(--space-1) 0 0;
+  padding: var(--space-1);
+  list-style: none;
+  max-height: 320px;
+  overflow-y: auto;
+  border-radius: var(--radius-sm);
+  background: var(--surface-card);
+  box-shadow:
+    0 0 0 var(--size-hairline) var(--border-default),
+    var(--shadow-card);
+}
+
+.placeItem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  text-align: left;
+  font: var(--type-admin-table);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.placeItem span {
+  color: var(--text-secondary);
+}
+
+.placeItem[data-active] {
+  background: var(--surface-sunken);
+}

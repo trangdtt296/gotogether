@@ -26,6 +26,7 @@ export default function MissionLocationMap({
   radiusM,
   disabled,
   onPick,
+  focus,
   label,
 }: {
   boundary: MultiPolygonCoordinates | null;
@@ -33,6 +34,8 @@ export default function MissionLocationMap({
   radiusM: number;
   disabled?: boolean;
   onPick: (point: MapPoint) => void;
+  /** Đổi `key` để bản đồ bay tới điểm này (vd khi chọn kết quả tìm kiếm). */
+  focus?: { latitude: number; longitude: number; key: number } | null;
   label: string;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -92,6 +95,11 @@ export default function MissionLocationMap({
       map.remove();
     };
   }, [boundary]);
+
+  // Bay tới điểm vừa tìm được (không bay khi chỉ bấm lên bản đồ)
+  useEffect(() => {
+    if (focus) mapRef.current?.setView([focus.latitude, focus.longitude], POINT_ZOOM + 1);
+  }, [focus]);
 
   // Điểm và vòng bán kính
   useEffect(() => {

@@ -21,6 +21,11 @@ public interface CityApi {
    */
   boolean containsPoint(long cityId, double latitude, double longitude);
 
+  /** Hình chữ nhật bao ranh giới thành phố (phần đất lớn nhất); rỗng khi chưa gán tỉnh. */
+  Optional<Bounds> bounds(long cityId);
+
+  record Bounds(double minLat, double minLng, double maxLat, double maxLng) {}
+
   /** Thông tin rút gọn của một thành phố. */
   record CitySummary(long id, String code, String name, String shortName) {}
 }
