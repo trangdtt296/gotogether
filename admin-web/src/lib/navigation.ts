@@ -112,3 +112,33 @@ export const DEFAULT_SCREEN_HREF: Record<AdminRole, string> = {
   SHOP_STAFF: "/vouchers/scan",
   TICKET_STAFF: "/tickets/scan",
 };
+
+export interface Crumb {
+  label: string;
+  /** Chỉ có ở mục bấm quay lại được. */
+  href?: string;
+}
+
+/** Trang con không có trong menu: mẫu đường dẫn → tên. */
+const SUB_PAGES: [RegExp, string][] = [
+  [/^\/missions\/new$/, "Tạo nhiệm vụ"],
+  [/^\/missions\/[^/]+$/, "Sửa nhiệm vụ"],
+  [/^\/legal\/[^/]+\/new$/, "Tạo phiên bản mới"],
+  [/^\/legal\/[^/]+\/drafts\/[^/]+$/, "Sửa bản nháp"],
+];
+
+/** Đường dẫn đầu trang: nhóm menu / màn hình / trang con. Trang ngoài menu thì rỗng. */
+export function breadcrumbsFor(pathname: string): Crumb[] {
+  for (const group of ADMIN_MENU) {
+    const item = group.items.find((i) => pathname === i.href || pathname.startsWith(`${i.href}/`));
+    if (!item) continue;
+    const sub = SUB_PAGES.find(([pattern]) => pattern.test(pathname))?.[1];
+    return [
+      { label: group.label },
+      // Trang soạn điều khoản không cho bấm: rời trang phải qua nút Back để hỏi khi chưa lưu
+      { label: item.label, href: sub && item.code !== "ADM-26" ? item.href : undefined },
+      ...(sub ? [{ label: sub }] : []),
+    ];
+  }
+  return [];
+}

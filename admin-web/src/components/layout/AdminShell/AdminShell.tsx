@@ -1,3 +1,4 @@
+import { Breadcrumbs } from "@/components/layout/Breadcrumbs/Breadcrumbs";
 import { Sidebar } from "@/components/layout/Sidebar/Sidebar";
 import styles from "./AdminShell.module.css";
 
@@ -7,7 +8,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     <div className={styles.shell}>
       <Sidebar />
       <div className={styles.main}>
-        <main className={styles.content}>{children}</main>
+        <main className={styles.content}>
+          <Breadcrumbs />
+          {children}
+        </main>
       </div>
     </div>
   );
