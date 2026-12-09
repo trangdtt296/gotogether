@@ -36,28 +36,6 @@
 @container (min-width: 1100px) {
   .editorGrid {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: stretch; /* hai cột cao bằng nhau, mép dưới thẳng hàng */
-  }
-
-  /* Cột trái: thẻ Nội dung giãn, ô Mô tả cao theo; cột phải: thẻ duy nhất giãn */
-  .editorColumn:first-child > :first-child,
-  .editorColumn:last-child > :last-child {
-    flex: 1 1 auto;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .editorColumn > :is(:first-child, :last-child) > .fields {
-    flex: 1 1 auto;
-  }
-
-  .editorColumn:first-child .fields > :has(textarea) {
-    flex: 1 1 auto;
-  }
-
-  .editorColumn:first-child .fields textarea {
-    flex: 1 1 auto;
-    resize: none;
   }
 }
 
