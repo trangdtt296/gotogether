@@ -164,7 +164,8 @@ function EditorForm({
   const [draftId, setDraftId] = useState<number | undefined>(draft?.id);
   const [savedAt, setSavedAt] = useState<string | undefined>(draft?.updatedAt);
   const [confirming, setConfirming] = useState<Values | null>(null);
-  const [leaving, setLeaving] = useState(false);
+  // Đường dẫn đang muốn mở khi còn thay đổi chưa lưu
+  const [leavingTo, setLeavingTo] = useState<string | null>(null);
 
   const defaultValues = useMemo<Values>(
     () =>
@@ -201,6 +202,23 @@ function EditorForm({
     const warn = (e: BeforeUnloadEvent) => e.preventDefault();
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
+  }, [isDirty]);
+
+  // Bấm link trong app (đường dẫn đầu trang, menu trái) khi chưa lưu: hỏi MSG-A26-12
+  useEffect(() => {
+    if (!isDirty) return;
+    const guard = (e: MouseEvent) => {
+      // Mở tab mới thì trang soạn vẫn còn; link trong nội dung đang soạn không điều hướng
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const link = (e.target as Element).closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!link || link.target === "_blank" || link.closest("[contenteditable]")) return;
+      if (link.origin !== window.location.origin) return;
+      e.preventDefault();
+      e.stopPropagation();
+      setLeavingTo(link.pathname + link.search);
+    };
+    window.document.addEventListener("click", guard, true);
+    return () => window.document.removeEventListener("click", guard, true);
   }, [isDirty]);
 
   const toBody = (v: Values) => ({
@@ -315,11 +333,6 @@ function EditorForm({
     return () => window.removeEventListener("keydown", onKey);
   }, [onSave]);
 
-  const back = () => {
-    if (isDirty) setLeaving(true);
-    else router.push(legalPaths.list(document.slug));
-  };
-
   const confirmMsg =
     confirming &&
     confirmPublishMsg({
@@ -341,13 +354,6 @@ function EditorForm({
   return (
     <div className={styles.editorPage}>
       <header className={styles.editorHeader} style={{ minHeight: HEADER_HEIGHT }}>
-        <Button
-          variant="ghost"
-          iconOnly
-          icon="arrow-left"
-          aria-label="Về danh sách"
-          onClick={back}
-        />
         <div className={styles.editorTitle}>
           <h1>{draftId === undefined ? "Phiên bản mới" : "Bản nháp"}</h1>
           <p>
@@ -474,19 +480,19 @@ function EditorForm({
         />
       )}
 
-      {leaving && (
+      {leavingTo && (
         // MSG-A26-12
         <ConfirmDialog
           open
           destructive
-          onOpenChange={(open) => !open && setLeaving(false)}
+          onOpenChange={(open) => !open && setLeavingTo(null)}
           title={leaveMsg.title}
           description={leaveMsg.body}
           cancelLabel={leaveMsg.cancel}
           confirmLabel={leaveMsg.confirm}
           onConfirm={() => {
-            setLeaving(false);
-            router.push(legalPaths.list(document.slug));
+            setLeavingTo(null);
+            router.push(leavingTo);
           }}
         />
       )}

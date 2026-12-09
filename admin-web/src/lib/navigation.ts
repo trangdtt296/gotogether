@@ -127,6 +127,10 @@ const SUB_PAGES: [RegExp, string][] = [
   [/^\/legal\/[^/]+\/drafts\/[^/]+$/, "Sửa bản nháp"],
 ];
 
+/** Từ trang soạn điều khoản quay lại đúng tab văn bản đang soạn. */
+const parentHref = (item: MenuItem, pathname: string) =>
+  item.code === "ADM-26" ? `${item.href}?doc=${pathname.split("/")[2]}` : item.href;
+
 /** Đường dẫn đầu trang: nhóm menu / màn hình / trang con. Trang ngoài menu thì rỗng. */
 export function breadcrumbsFor(pathname: string): Crumb[] {
   for (const group of ADMIN_MENU) {
@@ -135,8 +139,7 @@ export function breadcrumbsFor(pathname: string): Crumb[] {
     const sub = SUB_PAGES.find(([pattern]) => pattern.test(pathname))?.[1];
     return [
       { label: group.label },
-      // Trang soạn điều khoản không cho bấm: rời trang phải qua nút Back để hỏi khi chưa lưu
-      { label: item.label, href: sub && item.code !== "ADM-26" ? item.href : undefined },
+      { label: item.label, href: sub ? parentHref(item, pathname) : undefined },
       ...(sub ? [{ label: sub }] : []),
     ];
   }
