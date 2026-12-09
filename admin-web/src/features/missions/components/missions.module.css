@@ -36,6 +36,23 @@
 @container (min-width: 1100px) {
   .editorGrid {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch; /* hai cột cao bằng nhau, mép dưới thẳng hàng */
+  }
+
+  /* Thẻ cuối mỗi cột giãn ra lấp chỗ trống; ô tải ảnh giãn theo */
+  .editorColumn > :last-child {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .editorColumn > :last-child > .fields {
+    flex: 1 1 auto;
+  }
+
+  .editorColumn > :last-child > .fields > .dropzone {
+    flex: 1 1 auto;
+    justify-content: center;
   }
 }
 
