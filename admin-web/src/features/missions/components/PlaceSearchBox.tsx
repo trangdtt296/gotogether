@@ -14,6 +14,8 @@ export interface PickedPlace {
   longitude: number;
   /** Tên và địa chỉ để điền ô "Tên địa điểm". */
   label: string;
+  /** Kết quả là đường / khu vực: tọa độ chỉ gần đúng. */
+  approximate: boolean;
 }
 
 const MIN_CHARS = 3;
@@ -79,7 +81,7 @@ export function PlaceSearchBox({
       }
       if (latitude == null || longitude == null) return;
       const label = p.address && !p.address.startsWith(p.name) ? `${p.name}, ${p.address}` : p.name;
-      onPick({ latitude, longitude, label: label.slice(0, 255) });
+      onPick({ latitude, longitude, label: label.slice(0, 255), approximate: p.approximate });
       setOpen(false);
       setText("");
       setTerm("");
@@ -173,7 +175,9 @@ export function PlaceSearchBox({
         </p>
       )}
       {showEmpty && (
-        <p className={styles.note}>Không thấy kết quả trong thành phố đã chọn. Thử gõ thêm tên đường hoặc quận.</p>
+        <p className={styles.note}>
+          Không thấy kết quả trong thành phố đã chọn. Thử gõ thêm tên đường hoặc quận.
+        </p>
       )}
     </div>
   );

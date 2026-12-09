@@ -205,6 +205,8 @@ function Editor({
   const [focus, setFocus] = useState<{ latitude: number; longitude: number; key: number } | null>(
     null,
   );
+  // Kết quả tìm kiếm chỉ là đường / khu vực: nhắc admin bấm lại vào đúng cửa quán
+  const [approximate, setApproximate] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [dragging, setDragging] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -570,6 +572,7 @@ function Editor({
                     setValue("latitude", Number(p.latitude.toFixed(6)), { shouldDirty: true });
                     setValue("longitude", Number(p.longitude.toFixed(6)), { shouldDirty: true });
                     setValue("address", p.label, { shouldDirty: true });
+                    setApproximate(p.approximate);
                     setFocus({ latitude: p.latitude, longitude: p.longitude, key: Date.now() });
                   }}
                 />
@@ -585,6 +588,7 @@ function Editor({
                       focus={focus}
                       label="Bản đồ chọn địa điểm nhiệm vụ"
                       onPick={(p) => {
+                        setApproximate(false);
                         clearErrors("latitude");
                         setValue("latitude", Number(p.latitude.toFixed(6)), { shouldDirty: true });
                         setValue("longitude", Number(p.longitude.toFixed(6)), {
@@ -607,6 +611,18 @@ function Editor({
                       : rulesDisabled
                         ? "Chưa có địa điểm."
                         : "Bấm lên bản đồ để đặt địa điểm."}
+                  </p>
+                )}
+                {point && approximate && !rulesDisabled && (
+                  <p className={styles.warnNote} role="status">
+                    Kết quả chỉ là đường hoặc khu vực nên vị trí chỉ gần đúng. Hãy bấm lại trên bản
+                    đồ vào đúng cửa quán.
+                  </p>
+                )}
+                {point && !rulesDisabled && (
+                  <p className={styles.note}>
+                    Người chơi phải có mặt trong vòng tròn bán kính quanh điểm ghim mới check-in
+                    được. Kiểm tra điểm ghim nằm đúng quán.
                   </p>
                 )}
                 <Input

@@ -1723,11 +1723,12 @@ components:
         items: { type: array, items: { $ref: "#/components/schemas/PlaceResponse" } }
     PlaceResponse:
       type: object
-      required: [id, name, address]
+      required: [id, name, address, approximate]
       properties:
         id: { type: string }
         name: { type: string }
         address: { type: string }
+        approximate: { type: boolean, description: "true: kết quả là đường / khu vực, tọa độ chỉ gần đúng" }
         latitude: { type: [number, "null"], format: double, description: "null: gọi API chi tiết khi người dùng chọn" }
         longitude: { type: [number, "null"], format: double }
     SaveMissionRequest:

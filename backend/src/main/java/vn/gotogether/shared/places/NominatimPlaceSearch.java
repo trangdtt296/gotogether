@@ -91,13 +91,32 @@ class NominatimPlaceSearch implements PlaceSearch {
                   name,
                   display,
                   Double.parseDouble(n.path("lat").asString("0")),
-                  Double.parseDouble(n.path("lon").asString("0"))));
+                  Double.parseDouble(n.path("lon").asString("0")),
+                  !isPrecise(n.path("category").asString(""), n.path("type").asString(""))));
         }
       }
       return places;
     } catch (RuntimeException e) {
       throw new PlaceSearchException("Nominatim lỗi", e);
     }
+  }
+
+  /** Nhà, quán, cửa hàng… có tọa độ đúng cửa; đường, khu vực, hồ… chỉ là gần đúng. */
+  private static boolean isPrecise(String category, String type) {
+    return "house".equals(type)
+        || switch (category) {
+          case "building",
+              "amenity",
+              "shop",
+              "tourism",
+              "leisure",
+              "office",
+              "craft",
+              "historic",
+              "healthcare" ->
+              true;
+          default -> false;
+        };
   }
 
   @Override

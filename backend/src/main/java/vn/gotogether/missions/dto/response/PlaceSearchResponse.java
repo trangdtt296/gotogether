@@ -12,5 +12,10 @@ public record PlaceSearchResponse(boolean available, List<PlaceResponse> items) 
 
   /** latitude, longitude null: gọi API chi tiết để lấy khi người dùng chọn. */
   public record PlaceResponse(
-      String id, String name, String address, Double latitude, Double longitude) {}
+      String id,
+      String name,
+      String address,
+      Double latitude,
+      Double longitude,
+      boolean approximate) {}
 }

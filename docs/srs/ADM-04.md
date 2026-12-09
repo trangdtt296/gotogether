@@ -126,7 +126,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | 3 | Thành phố | Danh sách chọn | Có | Có |  |  |
 | 4 | Loại | Chọn 1 | Có | Có | Một điểm |  |
 | 5 | Bản đồ, bán kính | Bản đồ + ô số | Khi Một điểm | Có | 100 m | 30–500 m. |
-| 5a | Tìm địa điểm | Ô tìm kiếm | Khi Một điểm | Có | Rỗng | Gõ từ 3 ký tự, gợi ý địa điểm theo tên, chọn thì bản đồ nhảy tới, điền tọa độ và Tên địa điểm. Không bắt buộc. Chỉ hiện kết quả trong khung của thành phố đã chọn (địa điểm thành phố khác không ra; máy chủ vẫn kiểm tra ranh giới khi lưu, MSG-A04-02). Lỗi hoặc hết hạn mức thì báo bấm trực tiếp lên bản đồ. Dùng Nominatim (OpenStreetMap) ở cả dev và prod, chốt 09/12/2026 (`docs/architecture/external-services.md`). Giới hạn 30 lần tìm / phút / admin. |
+| 5a | Tìm địa điểm | Ô tìm kiếm | Khi Một điểm | Có | Rỗng | Gõ từ 3 ký tự, gợi ý địa điểm theo tên, chọn thì bản đồ nhảy tới, điền tọa độ và Tên địa điểm. Không bắt buộc. Chỉ hiện kết quả trong khung của thành phố đã chọn (địa điểm thành phố khác không ra; máy chủ vẫn kiểm tra ranh giới khi lưu, MSG-A04-02). Có dòng nhắc người chơi phải ở trong vòng tròn bán kính quanh điểm ghim; kết quả chỉ là đường / khu vực thì cảnh báo vị trí gần đúng, nên bấm lại vào đúng cửa quán. Lỗi hoặc hết hạn mức thì báo bấm trực tiếp lên bản đồ. Dùng Nominatim (OpenStreetMap) ở cả dev và prod, chốt 09/12/2026 (`docs/architecture/external-services.md`). Giới hạn 30 lần tìm / phút / admin. |
 | 6 | Độ khó | Chọn 1 | Có | Có | Dễ |  |
 | 7 | (đã bỏ) Có yêu cầu app không kiểm tra được |  |  |  |  | Quyết định 09/12/2026. |
 | 8 | Ảnh minh họa | Tải ảnh | Có | Có |  | JPG / PNG ≤ 10 MB. Không có ô chi phí (quyết định 09/12/2026). |

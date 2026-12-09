@@ -88,6 +88,7 @@ public class MissionPlaceService {
   }
 
   private static PlaceResponse toResponse(Place p) {
-    return new PlaceResponse(p.id(), p.name(), p.address(), p.latitude(), p.longitude());
+    return new PlaceResponse(
+        p.id(), p.name(), p.address(), p.latitude(), p.longitude(), p.approximate());
   }
 }

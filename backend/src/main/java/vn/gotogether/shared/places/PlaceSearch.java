@@ -26,8 +26,21 @@ public interface PlaceSearch {
     }
   }
 
-  /** latitude, longitude có thể null khi chỉ là gợi ý (xem {@link #detail}). */
-  record Place(String id, String name, String address, Double latitude, Double longitude) {}
+  /**
+   * latitude, longitude có thể null khi chỉ là gợi ý (xem {@link #detail}). approximate: kết quả là
+   * đường / khu vực / hồ…, tọa độ chỉ gần đúng, chưa chắc đúng cửa quán.
+   */
+  record Place(
+      String id,
+      String name,
+      String address,
+      Double latitude,
+      Double longitude,
+      boolean approximate) {
+    public Place(String id, String name, String address, Double latitude, Double longitude) {
+      this(id, name, address, latitude, longitude, false);
+    }
+  }
 
   class PlaceSearchException extends RuntimeException {
     public PlaceSearchException(String message, Throwable cause) {
