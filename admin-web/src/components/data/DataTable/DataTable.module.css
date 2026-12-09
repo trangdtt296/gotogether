@@ -181,3 +181,19 @@
 .actionList > .dangerAction {
   color: var(--danger-text);
 }
+.actionList > button[data-hover-tone="info"]:is(:hover, :focus-visible):not(:disabled) {
+  background: var(--info-tint);
+  color: var(--info-text);
+}
+.actionList > button[data-hover-tone="success"]:is(:hover, :focus-visible):not(:disabled) {
+  background: var(--success-tint);
+  color: var(--success-text);
+}
+.actionList > button[data-hover-tone="warning"]:is(:hover, :focus-visible):not(:disabled) {
+  background: var(--warning-tint);
+  color: var(--warning-text);
+}
+.actionList > button[data-hover-tone="danger"]:is(:hover, :focus-visible):not(:disabled) {
+  background: var(--danger-tint);
+  color: var(--danger-text);
+}
