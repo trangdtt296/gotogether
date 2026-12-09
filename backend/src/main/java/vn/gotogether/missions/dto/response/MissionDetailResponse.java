@@ -24,7 +24,6 @@ public record MissionDetailResponse(
     Integer radiusM,
     String address,
     String difficulty,
-    boolean hasUnverifiableRule,
     String imageKey,
     String imageUrl,
     String source,

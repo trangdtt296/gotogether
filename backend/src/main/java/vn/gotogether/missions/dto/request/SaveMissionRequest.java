@@ -19,6 +19,5 @@ public record SaveMissionRequest(
     Integer radiusM,
     String address,
     String difficulty,
-    Boolean hasUnverifiableRule,
     String imageKey,
     String status) {}

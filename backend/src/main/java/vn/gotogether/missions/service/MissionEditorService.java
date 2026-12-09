@@ -204,11 +204,6 @@ public class MissionEditorService {
     if (!List.of("EASY", "MEDIUM", "HARD").contains(difficulty)) {
       errors.add(error("difficulty", "Chọn độ khó."));
     }
-    boolean unverifiable = Boolean.TRUE.equals(req.hasUnverifiableRule());
-    if (unverifiable) {
-      // BR-02, AT-01
-      difficulty = "EASY";
-    }
 
     // V-02, V-03: địa điểm, bán kính
     BigDecimal lat = null;
@@ -262,18 +257,7 @@ public class MissionEditorService {
 
     String status = locked ? "READY" : req.status();
     return new Values(
-        title,
-        description,
-        city.id(),
-        type,
-        lat,
-        lng,
-        radius,
-        address,
-        difficulty,
-        unverifiable,
-        image,
-        status);
+        title, description, city.id(), type, lat, lng, radius, address, difficulty, image, status);
   }
 
   /** BR-03: đã lên lịch hoặc đã phát hành. */
@@ -288,8 +272,7 @@ public class MissionEditorService {
         || !sameDecimal(cur.longitude(), v.longitude())
         || !Objects.equals(cur.radiusM(), v.radiusM())
         || !Objects.equals(cur.address(), v.address())
-        || !Objects.equals(cur.difficulty(), v.difficulty())
-        || cur.hasUnverifiableRule() != v.hasUnverifiableRule();
+        || !Objects.equals(cur.difficulty(), v.difficulty());
   }
 
   private static boolean sameDecimal(BigDecimal a, BigDecimal b) {
@@ -329,7 +312,6 @@ public class MissionEditorService {
         r.radiusM(),
         r.address(),
         r.difficulty(),
-        r.hasUnverifiableRule(),
         isKey ? r.image() : null,
         imageUrl,
         r.source(),

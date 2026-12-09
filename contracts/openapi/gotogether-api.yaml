@@ -1688,13 +1688,12 @@ components:
         longitude: { type: [number, "null"], format: double }
         radiusM: { type: [integer, "null"], format: int32, description: "30–500 m; bỏ trống thì dùng bán kính mặc định (V-03)" }
         address: { type: [string, "null"], maxLength: 255 }
-        difficulty: { type: string, enum: [EASY, MEDIUM, HARD], description: Tích yêu cầu app không kiểm tra được thì máy chủ ép về EASY (BR-02) }
-        hasUnverifiableRule: { type: boolean }
+        difficulty: { type: string, enum: [EASY, MEDIUM, HARD] }
         imageKey: { type: [string, "null"], description: Khóa từ API tải ảnh }
         status: { type: string, enum: [DRAFT, READY], description: Nhiệm vụ đã lên lịch / phát hành bỏ qua trường này }
     MissionDetailResponse:
       type: object
-      required: [id, code, title, description, cityId, cityName, type, difficulty, hasUnverifiableRule, source, status, releaseCount, rulesLocked, readOnly]
+      required: [id, code, title, description, cityId, cityName, type, difficulty, source, status, releaseCount, rulesLocked, readOnly]
       properties:
         id: { type: integer, format: int64 }
         code: { type: string }
@@ -1708,7 +1707,6 @@ components:
         radiusM: { type: [integer, "null"], format: int32 }
         address: { type: [string, "null"] }
         difficulty: { type: string, enum: [EASY, MEDIUM, HARD] }
-        hasUnverifiableRule: { type: boolean }
         imageKey: { type: [string, "null"] }
         imageUrl: { type: [string, "null"], description: Địa chỉ CDN; null khi chưa có CDN }
         source: { type: string, enum: [INTERNAL, PROPOSAL] }

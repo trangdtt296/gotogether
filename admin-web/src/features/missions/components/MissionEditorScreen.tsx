@@ -12,7 +12,6 @@ import {
   Banner,
   Button,
   Card,
-  Checkbox,
   Input,
   RadioGroup,
   Select,
@@ -54,7 +53,6 @@ interface FormValues {
   radiusM: string;
   address: string;
   difficulty: "EASY" | "MEDIUM" | "HARD";
-  hasUnverifiableRule: boolean;
   imageKey: string | null;
   imageUrl: string | null;
 }
@@ -88,7 +86,6 @@ function toValues(m: MissionDetail | undefined, defaultRadius: number): FormValu
     radiusM: String(m?.radiusM ?? defaultRadius),
     address: m?.address ?? "",
     difficulty: m?.difficulty ?? "EASY",
-    hasUnverifiableRule: m?.hasUnverifiableRule ?? false,
     imageKey: m?.imageKey ?? null,
     imageUrl: m?.imageUrl ?? null,
   };
@@ -185,7 +182,6 @@ function Editor({
   const description = useWatch({ control, name: "description" });
   const type = useWatch({ control, name: "type" });
   const cityId = useWatch({ control, name: "cityId" });
-  const unverifiable = useWatch({ control, name: "hasUnverifiableRule" });
   const latitude = useWatch({ control, name: "latitude" });
   const longitude = useWatch({ control, name: "longitude" });
   const radiusRaw = useWatch({ control, name: "radiusM" });
@@ -224,8 +220,7 @@ function Editor({
         longitude: single ? v.longitude : null,
         radiusM: single ? Number(v.radiusM) : null,
         address: single ? v.address : null,
-        difficulty: v.hasUnverifiableRule ? ("EASY" as const) : v.difficulty,
-        hasUnverifiableRule: v.hasUnverifiableRule,
+        difficulty: v.difficulty,
         imageKey: v.imageKey,
         status: input.status,
       };
@@ -463,49 +458,28 @@ function Editor({
                   <RadioGroup
                     aria-label="Độ khó"
                     orientation="horizontal"
-                    value={unverifiable ? "EASY" : field.value}
+                    value={field.value}
                     onValueChange={(v) => field.onChange(v)}
                     options={[
                       {
                         value: "EASY",
                         label: `Dễ +${options.pointsEasy}`,
-                        disabled: rulesDisabled || unverifiable,
+                        disabled: rulesDisabled,
                       },
                       {
                         value: "MEDIUM",
                         label: `Vừa +${options.pointsMedium}`,
-                        disabled: rulesDisabled || unverifiable,
+                        disabled: rulesDisabled,
                       },
                       {
                         value: "HARD",
                         label: `Khó +${options.pointsHard}`,
-                        disabled: rulesDisabled || unverifiable,
+                        disabled: rulesDisabled,
                       },
                     ]}
                   />
                 )}
               />
-              <Controller
-                control={control}
-                name="hasUnverifiableRule"
-                render={({ field }) => (
-                  <Checkbox
-                    checked={field.value}
-                    disabled={rulesDisabled}
-                    label="Có yêu cầu app không kiểm tra được (khóa độ khó Dễ)"
-                    onCheckedChange={(checked) => {
-                      field.onChange(checked);
-                      // AC-03, BR-02, AT-01
-                      if (checked) setValue("difficulty", "EASY", { shouldDirty: true });
-                    }}
-                  />
-                )}
-              />
-              {unverifiable && (
-                <p className={styles.note}>
-                  Độ khó khóa ở mức Dễ; người chơi thấy dòng lưu ý ở màn chi tiết nhiệm vụ.
-                </p>
-              )}
               {locked && <p className={styles.note}>{LOCKED_REASON}</p>}
             </div>
           </Card>
