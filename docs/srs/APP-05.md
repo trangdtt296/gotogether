@@ -81,7 +81,7 @@ APP-05 thu 4 thông tin bắt buộc để hồ sơ được tính là hoàn t�
 ### Luồng thay thế – A1. Thêm, đổi hoặc xóa ảnh đại diện
 
 1. Người dùng bấm vào ảnh hoặc dòng “Thêm ảnh / Đổi ảnh”: bảng chọn ảnh hiện lên với “Chụp ảnh”, “Chọn từ thư viện”, “Xóa ảnh” (chỉ hiện khi đã có ảnh), “Hủy”.
-2. Chụp ảnh hoặc chọn ảnh: app xin quyền camera hoặc thư viện ảnh ngay lúc này nếu chưa có, rồi tải thẳng ảnh đã chọn lên. App không có màn hình cắt ảnh; ảnh được cắt tự động theo khung vuông ở giữa.
+2. Chụp ảnh hoặc chọn ảnh: chụp ảnh thì app xin quyền camera ngay lúc này nếu chưa có; chọn ảnh thì mở trình chọn ảnh của hệ điều hành, không cần quyền thư viện ảnh. Sau đó tải thẳng ảnh đã chọn lên. App không có màn hình cắt ảnh; ảnh được cắt tự động theo khung vuông ở giữa.
 3. Ảnh mới hiện ngay ở vị trí ảnh đại diện (đã cắt vuông ở giữa). Ảnh được tải lên máy chủ ngay sau khi chọn và gắn vào hồ sơ khi bấm “Tiếp tục”; lỗi định dạng, dung lượng: MSG-05-08; tải lên lỗi: MSG-05-11.
 4. Xóa ảnh: quay về ảnh mặc định (chữ cái đầu của tên trên nền màu).
 
@@ -107,7 +107,7 @@ APP-05 thu 4 thông tin bắt buộc để hồ sơ được tính là hoàn t�
 
 1. Ảnh sai định dạng hoặc quá dung lượng (BR-05): hiện MSG-05-08, giữ ảnh cũ.
 
-### Luồng ngoại lệ – E4. Chưa có quyền camera / thư viện ảnh
+### Luồng ngoại lệ – E4. Chưa có quyền camera
 
 1. Người dùng đã từ chối quyền trước đó: hiện MSG-05-09 với nút “Mở Cài đặt”.
 
@@ -205,7 +205,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | Mã | Hành động | Điều kiện | Kết quả |
 | --- | --- | --- | --- |
 | AC-01 | Bấm ảnh đại diện hoặc “Thêm ảnh / Đổi ảnh” | Bất kỳ | Mở bảng chọn ảnh (mục 14). |
-| AC-02 | Chọn “Chụp ảnh” / “Chọn từ thư viện” | Bảng chọn ảnh đang mở | Xin quyền nếu cần, mở camera hoặc thư viện, rồi tải thẳng ảnh lên; app tự cắt vuông ở giữa, không có bước chỉnh ảnh. |
+| AC-02 | Chọn “Chụp ảnh” / “Chọn từ thư viện” | Bảng chọn ảnh đang mở | Mở camera (xin quyền nếu cần) hoặc trình chọn ảnh của hệ điều hành (không cần quyền), rồi tải thẳng ảnh lên; app tự cắt vuông ở giữa, không có bước chỉnh ảnh. |
 | AC-03 | Chọn “Xóa ảnh” | Đã có ảnh | Về ảnh mặc định. |
 | AC-04 | Gõ tên hiển thị | Bất kỳ | Cập nhật bộ đếm; không cho gõ quá 30 ký tự; ẩn lỗi của ô tên. |
 | AC-05 | Bấm ô Ngày sinh | Bất kỳ | Ẩn bàn phím, mở bảng chọn ngày (mục 13). |
@@ -242,7 +242,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | MSG-05-06 | Lỗi | Dòng báo lỗi dưới ô |  | Ngày sinh chưa hợp lệ. |  |
 | MSG-05-07 | Lỗi | Dòng báo lỗi dưới nhóm thành phố |  | Bạn chọn thành phố chính nhé. |  |
 | MSG-05-08 | Lỗi | Toast, tự ẩn sau 3 giây |  | Ảnh cần là JPG, PNG hoặc HEIC và không quá 10 MB. |  |
-| MSG-05-09 | Lỗi | Popup | Chưa có quyền truy cập ảnh | Bạn mở Cài đặt để cho GoTogether dùng camera hoặc thư viện ảnh nhé. | Để sau, Mở Cài đặt |
+| MSG-05-09 | Lỗi | Popup | Chưa có quyền truy cập ảnh | Bạn mở Cài đặt để cho GoTogether dùng camera nhé. | Để sau, Mở Cài đặt |
 | MSG-05-10 | Lỗi | Banner đầu màn hình — dùng MSG-47-01 của APP-47 (không khóa app) | Mất kết nối mạng | Bạn kiểm tra Wi-Fi hoặc dữ liệu di động rồi thử lại nhé. | Thử lại |
 | MSG-05-11 | Thông báo | Toast, tự ẩn sau 3 giây |  | Chưa tải được ảnh lên. Bạn thêm ảnh sau trong phần Hồ sơ nhé. |  |
 | MSG-05-12 | Lỗi | Dòng báo lỗi dưới nhóm giới tính |  | Bạn chọn giới tính nhé. |  |

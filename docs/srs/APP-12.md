@@ -87,7 +87,7 @@ APP-12 tạo một nhóm mới với thành phố của nhóm (bắt buộc, ch�
 
 ### Luồng ngoại lệ – E2. Ảnh không hợp lệ / thiếu quyền
 
-1. Xử lý như APP-05: MSG-12-06 (định dạng, dung lượng), MSG-12-07 (quyền camera / thư viện).
+1. Xử lý như APP-05: MSG-12-06 (định dạng, dung lượng), MSG-12-07 (quyền camera; chọn ảnh từ thư viện không cần quyền).
 
 ### Luồng ngoại lệ – E3. Tải ảnh lên lỗi
 
@@ -179,7 +179,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | MSG-12-04 | Lỗi | Banner đầu màn hình — dùng MSG-47-01 của APP-47 (không khóa app) | Mất kết nối mạng | Bạn kiểm tra Wi-Fi hoặc dữ liệu di động rồi thử lại nhé. | Thử lại, × |
 | MSG-12-05 | Xác nhận | Popup | Bỏ tạo nhóm? | Tên và ảnh bạn vừa nhập sẽ không được lưu. | Ở lại, Bỏ |
 | MSG-12-06 | Lỗi | Toast, tự ẩn sau 3 giây |  | Ảnh cần là JPG, PNG hoặc HEIC và không quá 10 MB. |  |
-| MSG-12-07 | Lỗi | Popup | Chưa có quyền truy cập ảnh | Bạn mở Cài đặt để cho GoTogether dùng camera hoặc thư viện ảnh nhé. | Để sau, Mở Cài đặt |
+| MSG-12-07 | Lỗi | Popup | Chưa có quyền truy cập ảnh | Bạn mở Cài đặt để cho GoTogether dùng camera nhé. | Để sau, Mở Cài đặt |
 | MSG-12-08 | Thông báo | Toast |  | Đã tạo nhóm nhưng chưa tải được ảnh. Bạn thêm ảnh sau trong Quản lý nhóm nhé. |  |
 | MSG-12-09 | Xác nhận | Popup | Rời {tên nhóm cũ} để tạo nhóm mới? | Mỗi thành phố bạn chỉ ở 1 nhóm. Muốn tạo nhóm mới ở {thành phố}, bạn phải rời {tên nhóm cũ}. Bạn vẫn giữ 100% tem trong Hộ chiếu của tôi và vẫn xem được ảnh của các tem đã đạt trước khi rời. Bạn sẽ mất quyền dùng các voucher chưa dùng của nhóm và không xem được album nhóm từ lúc rời. Nếu bạn là thành viên cuối cùng, nhóm sẽ giải tán và điểm mùa bị xóa. | Hủy, Rời và tạo mới |
 | MSG-12-10 | Lỗi | Dòng báo lỗi dưới ô |  | Bạn chọn thành phố cho nhóm nhé. |  |

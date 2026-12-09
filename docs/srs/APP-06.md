@@ -49,6 +49,8 @@ APP-06 giải thích vì sao app cần 3 quyền (vị trí, camera, thông báo
 
 Không quyền nào bắt buộc để vào app. Quyền chưa có sẽ được hỏi lại đúng lúc cần: check-in thì hỏi vị trí, chụp ảnh kép thì hỏi camera.
 
+App không xin quyền thư viện ảnh ở màn này: chọn ảnh dùng trình chọn ảnh của hệ điều hành, không cần cấp quyền (chốt ngày 09/12/2026).
+
 **Điều kiện trước**
 
 - Người dùng đã hoàn tất hồ sơ ở APP-05.
@@ -195,7 +197,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 
 ## 13. Câu hỏi mở (chưa chốt, không tự đoán khi code)
 
-1. Có muốn xin cả quyền thư viện ảnh ở bước này không? Hiện BA để hỏi đúng lúc khi người dùng thêm ảnh đại diện hoặc lưu ảnh.
+Không còn. Câu hỏi về quyền thư viện ảnh đã chốt ngày 09/12/2026: không xin (xem mục 2).
 
 ## 14. Màn hình liên quan
 
