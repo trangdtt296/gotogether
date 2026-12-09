@@ -51,6 +51,9 @@ class NominatimPlaceSearch implements PlaceSearch {
       uri.queryParam(
           "viewbox",
           bias.minLng() + "," + bias.maxLat() + "," + bias.maxLng() + "," + bias.minLat());
+      // Chỉ trả kết quả trong khung của thành phố đang chọn (ADM-04 MSG-A04-02 vẫn kiểm tra lại khi
+      // lưu)
+      uri.queryParam("bounded", 1);
     }
     try {
       JsonNode root = http.get().uri(uri.build().encode().toUri()).retrieve().body(JsonNode.class);

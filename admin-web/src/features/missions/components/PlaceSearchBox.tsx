@@ -173,7 +173,7 @@ export function PlaceSearchBox({
         </p>
       )}
       {showEmpty && (
-        <p className={styles.note}>Không thấy kết quả. Thử gõ thêm tên đường hoặc quận.</p>
+        <p className={styles.note}>Không thấy kết quả trong thành phố đã chọn. Thử gõ thêm tên đường hoặc quận.</p>
       )}
     </div>
   );
