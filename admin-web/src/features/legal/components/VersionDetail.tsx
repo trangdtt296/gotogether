@@ -30,7 +30,7 @@ export function VersionDetail({
       <dl className={styles.meta}>
         <dt>Hiệu lực từ</dt>
         <dd>{formatVnDateTime(version.effectiveAt)}</dd>
-        <dt>Bắt đồng ý lại</dt>
+        <dt>Hỏi đồng ý lại</dt>
         <dd>{version.requireReconsent ? "Có" : "Không"}</dd>
         <dt>Đã đồng ý</dt>
         <dd>{formatNumber(version.consentCount)} người dùng</dd>

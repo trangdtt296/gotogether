@@ -6,8 +6,8 @@
 - **Nền tảng:** Web admin
 - **Phân hệ:** Cấu hình
 - **Màn hình làm gì:** Quản lý phiên bản Điều khoản, Chính sách quyền riêng tư và Chính sách dữ liệu nhạy cảm.
-- **Thành phần chính:** Danh sách phiên bản, tạo phiên bản mới (nội dung, tóm tắt thay đổi, ngày hiệu lực, bắt đồng ý lại), xem trước.
-- **Ghi chú từ danh sách màn hình:** Phiên bản bắt đồng ý lại thì app hiện bảng đồng ý (QĐ-45, QĐ-67).
+- **Thành phần chính:** Danh sách phiên bản, tạo phiên bản mới (nội dung, tóm tắt thay đổi, ngày hiệu lực, hỏi đồng ý lại), xem trước.
+- **Ghi chú từ danh sách màn hình:** Phiên bản hỏi đồng ý lại thì app hiện bảng đồng ý (QĐ-45, QĐ-67).
 - **Phiên bản SRS:** 1.2 · Hoàn thiện theo SRS v1.2 (màn hình mới, QĐ-67); CR-01 (QĐ-71): app kiểm tra điều khoản ở APP-07 · cập nhật 02/12/2026
 
 ## 0. Checklist cho lập trình
@@ -58,12 +58,12 @@ ADM-26 quản lý phiên bản của 2 văn bản người dùng phải đồng 
 ### Luồng chính
 
 1. Mỗi văn bản có danh sách phiên bản: số phiên bản, ngày hiệu lực, trạng thái (Nháp / Đã đăng / Hết hiệu lực), số người đã đồng ý.
-2. Bấm “Tạo phiên bản mới”: nhập nội dung đầy đủ (trình soạn thảo có định dạng), tóm tắt thay đổi (≤ 300 ký tự, hiện trong bảng đồng ý), ngày giờ hiệu lực, chọn có bắt đồng ý lại hay không.
-3. Bấm “Đăng”: xác nhận MSG-A26-01. Tới giờ hiệu lực, trang điều khoản trong app (liên kết ở APP-49, APP-42) hiện bản mới; nếu bắt đồng ý lại thì APP-07 (hoặc màn hình đích của link, A8 của APP-07) / APP-03 hiện bảng đồng ý theo A10 của APP-03; APP-01 không gọi máy chủ nên không kiểm tra điều khoản (QĐ-71).
+2. Bấm “Tạo phiên bản mới”: nhập nội dung đầy đủ (trình soạn thảo có định dạng), tóm tắt thay đổi (≤ 300 ký tự, hiện trong bảng đồng ý), ngày giờ hiệu lực, chọn có hỏi đồng ý lại hay không.
+3. Bấm “Đăng”: xác nhận MSG-A26-01. Tới giờ hiệu lực, trang điều khoản trong app (liên kết ở APP-49, APP-42) hiện bản mới; nếu hỏi đồng ý lại thì APP-07 (hoặc màn hình đích của link, A8 của APP-07) / APP-03 hiện bảng đồng ý theo A10 của APP-03; APP-01 không gọi máy chủ nên không kiểm tra điều khoản (QĐ-71).
 
 ### Luồng thay thế – A1. Sửa lỗi chính tả
 
-1. Sửa nhỏ không đổi ý nghĩa: tạo phiên bản phụ (ví dụ 2.1), bỏ chọn “Bắt đồng ý lại”; người dùng không bị hỏi lại.
+1. Sửa nhỏ không đổi ý nghĩa: tạo phiên bản phụ (ví dụ 2.1), bỏ chọn “Hỏi đồng ý lại”; người dùng không bị hỏi lại.
 
 ### Luồng thay thế – A2. Xem ai đã đồng ý
 
@@ -82,7 +82,7 @@ ADM-26 quản lý phiên bản của 2 văn bản người dùng phải đồng 
 | Mã | Quy tắc |
 | --- | --- |
 | BR-01 | Mỗi văn bản luôn có đúng 1 phiên bản đang hiệu lực; phiên bản đã đăng không sửa được, chỉ tạo phiên bản mới. |
-| BR-02 | Phiên bản bắt đồng ý lại: người dùng đăng nhập không dùng tiếp app được tới khi đồng ý, hoặc đăng xuất (BR-10 của APP-03). |
+| BR-02 | Phiên bản hỏi đồng ý lại: người dùng đăng nhập không dùng tiếp app được tới khi đồng ý, hoặc đăng xuất (BR-10 của APP-03). |
 | BR-03 | Đăng ký mới (APP-49, APP-03 A10) luôn dùng phiên bản đang hiệu lực; ô tích không chọn sẵn (QĐ-45). |
 | BR-04 | Đăng phiên bản ghi nhật ký quản trị (ADM-25). Bản ghi đồng ý lưu theo NFR-06. |
 
@@ -93,7 +93,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 ### 5.1 Trạng thái: Điều khoản và chính sách (`a26-terms`)
 
 ```html
-<div class="aw"><div class="sd"><div class="lg"><b>G</b>GoTogether Admin</div><div class="gh">Tổng quan</div><div class="it">Dashboard go/kill</div><div class="gh">Nhiệm vụ</div><div class="it">Kho nhiệm vụ</div><div class="it">Lịch phát hành tuần</div><div class="it">Đề xuất nhiệm vụ</div><div class="gh">Tài trợ</div><div class="it">Nhà tài trợ</div><div class="it">Voucher</div><div class="it">Báo cáo nhà tài trợ</div><div class="it">Gói Premium<span class="lk">Sau</span></div><div class="it">Sự kiện chung kết<span class="lk">Sau</span></div><div class="it">Đơn hàng<span class="lk">Sau</span></div><div class="it">Soát vé<span class="lk">Sau</span></div><div class="gh">Cộng đồng</div><div class="it">Báo cáo vi phạm</div><div class="it">Người dùng</div><div class="it">Nhóm</div><div class="gh">Cấu hình</div><div class="it">Danh mục</div><div class="it">Mùa chơi</div><div class="it">Poster và tem</div><div class="it">Thông báo</div><div class="it">Tham số hệ thống</div><div class="it">Tài khoản quản trị</div><div class="it">Nhật ký quản trị</div><div class="it on">Điều khoản</div></div><div class="mn"><div class="tb"><div class="bc">Cấu hình / <b>Điều khoản</b></div><div class="us"><span class="pl gy">Quản trị</span><span>linh.tran@gotogether.vn</span><div class="av">LT</div></div></div><div class="ct"><div class="hd"><h1>Điều khoản và chính sách</h1><div class="sp"></div></div><div class="tabs"><span class="on">Điều khoản và Chính sách quyền riêng tư</span><span class="">Chính sách dữ liệu nhạy cảm</span></div><div style="display:grid;grid-template-columns:1fr 1.1fr;gap:14px"><table class="t"><thead><tr><th>Phiên bản</th><th>Hiệu lực</th><th>Bắt đồng ý lại</th><th>Trạng thái</th></tr></thead><tbody><tr><td>1.2</td><td>15/12/2026 00:00</td><td>Có</td><td><span class="pl bl">Đã lên lịch</span></td></tr><tr><td>1.1</td><td>01/11/2026 00:00</td><td>Không</td><td><span class="pl gr">Đang hiệu lực</span></td></tr><tr><td>1.0</td><td>01/09/2026 00:00</td><td>—</td><td><span class="pl gy">Hết hiệu lực</span></td></tr></tbody></table><div class="card"><h3>Phiên bản mới</h3><div style="display:flex;flex-direction:column;gap:10px"><div class="fd"><label>Nội dung</label><span class="inp ta">Điều 5. Dữ liệu vị trí chỉ được dùng khi check-in…</span></div><div class="fd"><label>Tóm tắt thay đổi</label><span class="inp">Làm rõ thời hạn lưu ảnh kép và dữ liệu vị trí.</span><span class="hn">≤ 300 ký tự</span></div><div class="g2"><div class="fd"><label>Hiệu lực từ</label><span class="inp">15/12/2026 00:00</span></div><div class="fd"><label>&nbsp;</label><span class="ck"><i class="on">✓</i>Bắt người dùng đồng ý lại</span></div></div><div class="fl" style="justify-content:flex-end"><span class="bt g">Xem trước</span><span class="bt p">Đăng phiên bản</span></div></div></div></div></div></div></div>
+<div class="aw"><div class="sd"><div class="lg"><b>G</b>GoTogether Admin</div><div class="gh">Tổng quan</div><div class="it">Dashboard go/kill</div><div class="gh">Nhiệm vụ</div><div class="it">Kho nhiệm vụ</div><div class="it">Lịch phát hành tuần</div><div class="it">Đề xuất nhiệm vụ</div><div class="gh">Tài trợ</div><div class="it">Nhà tài trợ</div><div class="it">Voucher</div><div class="it">Báo cáo nhà tài trợ</div><div class="it">Gói Premium<span class="lk">Sau</span></div><div class="it">Sự kiện chung kết<span class="lk">Sau</span></div><div class="it">Đơn hàng<span class="lk">Sau</span></div><div class="it">Soát vé<span class="lk">Sau</span></div><div class="gh">Cộng đồng</div><div class="it">Báo cáo vi phạm</div><div class="it">Người dùng</div><div class="it">Nhóm</div><div class="gh">Cấu hình</div><div class="it">Danh mục</div><div class="it">Mùa chơi</div><div class="it">Poster và tem</div><div class="it">Thông báo</div><div class="it">Tham số hệ thống</div><div class="it">Tài khoản quản trị</div><div class="it">Nhật ký quản trị</div><div class="it on">Điều khoản</div></div><div class="mn"><div class="tb"><div class="bc">Cấu hình / <b>Điều khoản</b></div><div class="us"><span class="pl gy">Quản trị</span><span>linh.tran@gotogether.vn</span><div class="av">LT</div></div></div><div class="ct"><div class="hd"><h1>Điều khoản và chính sách</h1><div class="sp"></div></div><div class="tabs"><span class="on">Điều khoản và Chính sách quyền riêng tư</span><span class="">Chính sách dữ liệu nhạy cảm</span></div><div style="display:grid;grid-template-columns:1fr 1.1fr;gap:14px"><table class="t"><thead><tr><th>Phiên bản</th><th>Hiệu lực</th><th>Hỏi đồng ý lại</th><th>Trạng thái</th></tr></thead><tbody><tr><td>1.2</td><td>15/12/2026 00:00</td><td>Có</td><td><span class="pl bl">Đã lên lịch</span></td></tr><tr><td>1.1</td><td>01/11/2026 00:00</td><td>Không</td><td><span class="pl gr">Đang hiệu lực</span></td></tr><tr><td>1.0</td><td>01/09/2026 00:00</td><td>—</td><td><span class="pl gy">Hết hiệu lực</span></td></tr></tbody></table><div class="card"><h3>Phiên bản mới</h3><div style="display:flex;flex-direction:column;gap:10px"><div class="fd"><label>Nội dung</label><span class="inp ta">Điều 5. Dữ liệu vị trí chỉ được dùng khi check-in…</span></div><div class="fd"><label>Tóm tắt thay đổi</label><span class="inp">Làm rõ thời hạn lưu ảnh kép và dữ liệu vị trí.</span><span class="hn">≤ 300 ký tự</span></div><div class="g2"><div class="fd"><label>Hiệu lực từ</label><span class="inp">15/12/2026 00:00</span></div><div class="fd"><label>&nbsp;</label><span class="ck"><i class="on">✓</i>Bắt người dùng đồng ý lại</span></div></div><div class="fl" style="justify-content:flex-end"><span class="bt g">Xem trước</span><span class="bt p">Đăng phiên bản</span></div></div></div></div></div></div></div>
 ```
 
 ## 6. Mô tả thành phần
@@ -115,14 +115,14 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 
 | Mã | Nội dung kiểm tra | Điều kiện hợp lệ | Khi không hợp lệ |
 | --- | --- | --- | --- |
-| V-01 | Nội dung, tóm tắt | Có nội dung; tóm tắt 10–300 ký tự khi bắt đồng ý lại. | MSG-A26-02 |
+| V-01 | Nội dung, tóm tắt | Có nội dung; tóm tắt 10–300 ký tự khi hỏi đồng ý lại. | MSG-A26-02 |
 | V-02 | Ngày hiệu lực | Không ở quá khứ. | MSG-A26-03 |
 
 ## 9. Thông báo
 
 | Mã | Loại | Cách hiển thị | Tiêu đề | Nội dung | Nút |
 | --- | --- | --- | --- | --- | --- |
-| MSG-A26-01 | Xác nhận | Popup | Đăng phiên bản {x}? | Có hiệu lực lúc {thời điểm}. {Nếu bắt đồng ý lại: Khoảng {n} người dùng sẽ được hỏi đồng ý lại khi mở app.} | Hủy, Đăng |
+| MSG-A26-01 | Xác nhận | Popup | Đăng phiên bản {x}? | Có hiệu lực lúc {thời điểm}. {Nếu hỏi đồng ý lại: Khoảng {n} người dùng sẽ được hỏi đồng ý lại khi mở app.} | Hủy, Đăng |
 | MSG-A26-02 | Lỗi | Dòng lỗi |  | Bạn nhập nội dung và tóm tắt thay đổi (10–300 ký tự). |  |
 | MSG-A26-03 | Lỗi | Dòng lỗi |  | Thời điểm hiệu lực phải ở tương lai. |  |
 | MSG-A26-04 | Lỗi | Dòng lỗi |  | Thời điểm hiệu lực phải sau thời điểm hiệu lực của phiên bản {x} ({thời điểm}). |  |
@@ -141,8 +141,8 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 
 | Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
 | --- | --- | --- | --- |
-| AT-01 | Đăng phiên bản 3.0 có bắt đồng ý lại, hiệu lực 01/12 00:00 | Người dùng mở app lúc 01/12 08:00 | Hiện bảng đồng ý MSG-03-13 với tóm tắt thay đổi; chưa đồng ý thì chỉ có thể đăng xuất |
-| AT-02 | Đăng phiên bản 3.1 không bắt đồng ý lại | Người dùng mở app | Không bị hỏi; trang điều khoản hiện bản 3.1 |
+| AT-01 | Đăng phiên bản 3.0 có hỏi đồng ý lại, hiệu lực 01/12 00:00 | Người dùng mở app lúc 01/12 08:00 | Hiện bảng đồng ý MSG-03-13 với tóm tắt thay đổi; chưa đồng ý thì chỉ có thể đăng xuất |
+| AT-02 | Đăng phiên bản 3.1 không hỏi đồng ý lại | Người dùng mở app | Không bị hỏi; trang điều khoản hiện bản 3.1 |
 
 ## 11. Dữ liệu sử dụng
 
@@ -154,7 +154,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 
 | Tên sự kiện | Khi nào ghi nhận | Thông tin kèm theo |
 | --- | --- | --- |
-| terms_publish | Đăng phiên bản | Văn bản, có bắt đồng ý lại |
+| terms_publish | Đăng phiên bản | Văn bản, có hỏi đồng ý lại |
 
 ## 13. Màn hình liên quan
 
@@ -167,14 +167,14 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 
 ## Ghi chú triển khai (KAN-34, chờ BA xác nhận)
 
-- Số phiên bản do máy chủ cấp: bắt đồng ý lại thì tăng số chính (vd 2.1 → 3.0), không thì tăng số phụ (2.1 → 2.2). Phiên bản đầu tiên là 1.0.
+- Số phiên bản do máy chủ cấp: hỏi đồng ý lại thì tăng số chính (vd 2.1 → 3.0), không thì tăng số phụ (2.1 → 2.2). Phiên bản đầu tiên là 1.0.
 - Trang công khai (đổi QĐ-73): `/terms` (Điều khoản và Chính sách quyền riêng tư), `/sensitive-data-policy` (Chính sách dữ liệu nhạy cảm) trên web, không cần đăng nhập, hiện phiên bản đang hiệu lực với dòng "Cập nhật ngày dd/mm/yyyy" (ngày hiệu lực), không hiện số phiên bản. App (APP-49, APP-03, APP-42) mở các trang này bằng trình duyệt trong app. Số phiên bản chỉ dùng trên Web admin.
 - Trạng thái: Bản nháp / Đã lên lịch / Đang hiệu lực / Hết hiệu lực.
 - Bản nháp: lưu dở được nhiều bản nháp cho mỗi văn bản (chưa kiểm tra V-01, V-02, chỉ chặn tóm tắt quá 300 ký tự), chưa có số phiên bản (cấp khi đăng). Lưu xong hiện MSG-A26-09. Đăng từ bản nháp thì bản nháp mất. Xóa bản nháp: xác nhận MSG-A26-10, xong MSG-A26-11. Rời trang soạn (đường dẫn, menu trái) khi còn thay đổi chưa lưu: MSG-A26-12.
 - Hủy lịch (thêm khi code KAN-34): chỉ phiên bản mới nhất còn "Đã lên lịch"; xác nhận MSG-A26-06, xóa phiên bản, nội dung chuyển thành bản nháp, ghi nhật ký quản trị; không hủy được thì MSG-A26-07; xong thì MSG-A26-08 (toast có nút "Sửa bản nháp").
 - Thời điểm hiệu lực phải ở tương lai (MSG-A26-03) và sau thời điểm hiệu lực của phiên bản mới nhất (MSG-A26-04).
 - Nội dung soạn bằng trình soạn thảo có định dạng (luồng chính bước 2): đoạn văn, tiêu đề mục, tiêu đề nhỏ, đậm, nghiêng, gạch chân, gạch ngang, danh sách, trích dẫn, đường kẻ, liên kết. Lưu HTML, máy chủ lọc chỉ giữ các thẻ này (liên kết chỉ http / https / mailto). Phiên bản đăng trước đó là văn bản thường, vẫn hiện đúng; mở để soạn bản mới thì tự chuyển thành đoạn văn.
-- Tóm tắt bắt buộc 10–300 ký tự khi bắt đồng ý lại, còn lại tùy chọn (≤ 300).
+- Tóm tắt bắt buộc 10–300 ký tự khi hỏi đồng ý lại, còn lại tùy chọn (≤ 300).
 - Giao diện so với wireframe:
   - Danh sách: bỏ cột biểu mẫu bên phải; trên bảng có dải trạng thái (đang hiệu lực + link trang công khai, sắp hiệu lực, số bản nháp); 1 bảng rộng hết trang gồm bản nháp (lên đầu) và phiên bản, thêm cột "Tóm tắt thay đổi", "Đã đồng ý", "Cập nhật" và cột "Thao tác" cuối bảng theo trạng thái: Bản nháp (Sửa, Xóa) · Đã lên lịch (Xem; Hủy lịch chỉ ở bản mới nhất) · Đang hiệu lực (Xem, Trang công khai) · Hết hiệu lực (Xem). Bấm dòng phiên bản mở ngăn kéo xem nội dung (chỉ đọc), bấm dòng bản nháp mở trang soạn.
-  - Soạn thảo: trang riêng `/legal/{văn bản}/new` và `/legal/{văn bản}/drafts/{id}` thay hộp thoại. Quay lại danh sách bằng đường dẫn đầu trang (Cấu hình / Điều khoản). Thanh nút dính trên cùng (trạng thái lưu, Xem trước theo AC-02, Lưu nháp, Đăng phiên bản; Ctrl+S lưu nháp); trình soạn thảo chiếm phần lớn trang; cột phải "Phát hành": số phiên bản sẽ đăng, hiệu lực từ, ô bắt đồng ý lại, tóm tắt thay đổi có bộ đếm ký tự.
+  - Soạn thảo: trang riêng `/legal/{văn bản}/new` và `/legal/{văn bản}/drafts/{id}` thay hộp thoại. Quay lại danh sách bằng đường dẫn đầu trang (Cấu hình / Điều khoản). Thanh nút dính trên cùng (trạng thái lưu, Xem trước theo AC-02, Lưu nháp, Đăng phiên bản; Ctrl+S lưu nháp); trình soạn thảo chiếm phần lớn trang; cột phải "Phát hành": số phiên bản sẽ đăng, hiệu lực từ, ô hỏi đồng ý lại, tóm tắt thay đổi có bộ đếm ký tự.

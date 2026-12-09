@@ -822,7 +822,7 @@ const Map<String, MsgInfo> msgCatalog = {
   "MSG-A25-01": MsgInfo(code: "MSG-A25-01", screen: "ADM-25", type: "Thông báo", display: "Khung", title: "", body: "Không có nhật ký phù hợp bộ lọc.", buttons: ""),
   "MSG-A25-02": MsgInfo(code: "MSG-A25-02", screen: "ADM-25", type: "Lỗi", display: "Banner đầu trang", title: "Mất kết nối", body: "Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại.", buttons: "Thử lại"),
   "MSG-A25-03": MsgInfo(code: "MSG-A25-03", screen: "ADM-25", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Mỗi lần lọc tối đa 1 năm.", buttons: ""),
-  "MSG-A26-01": MsgInfo(code: "MSG-A26-01", screen: "ADM-26", type: "Xác nhận", display: "Popup", title: "Đăng phiên bản {x}?", body: "Có hiệu lực lúc {thời điểm}. {Nếu bắt đồng ý lại: Khoảng {n} người dùng sẽ được hỏi đồng ý lại khi mở app.}", buttons: "Hủy, Đăng"),
+  "MSG-A26-01": MsgInfo(code: "MSG-A26-01", screen: "ADM-26", type: "Xác nhận", display: "Popup", title: "Đăng phiên bản {x}?", body: "Có hiệu lực lúc {thời điểm}. {Nếu hỏi đồng ý lại: Khoảng {n} người dùng sẽ được hỏi đồng ý lại khi mở app.}", buttons: "Hủy, Đăng"),
   "MSG-A26-02": MsgInfo(code: "MSG-A26-02", screen: "ADM-26", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Bạn nhập nội dung và tóm tắt thay đổi (10–300 ký tự).", buttons: ""),
   "MSG-A26-03": MsgInfo(code: "MSG-A26-03", screen: "ADM-26", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Thời điểm hiệu lực phải ở tương lai.", buttons: ""),
   "MSG-A26-04": MsgInfo(code: "MSG-A26-04", screen: "ADM-26", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Thời điểm hiệu lực phải sau thời điểm hiệu lực của phiên bản {x} ({thời điểm}).", buttons: ""),

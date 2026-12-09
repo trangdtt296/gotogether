@@ -26,10 +26,10 @@ export const legalMsg = (key: keyof typeof LEGAL_MSG, params: MsgParams = {}): s
 export const legalTitle = (title: string, params: MsgParams = {}): string =>
   fillMsgParams(title, params);
 
-/** Phần điều kiện trong nội dung MSG-A26-01: `{Nếu bắt đồng ý lại: …}`. */
-const RECONSENT_PART = /\{Nếu bắt đồng ý lại:\s*([\s\S]*)\}\s*$/;
+/** Phần điều kiện trong nội dung MSG-A26-01: `{Nếu hỏi đồng ý lại: …}`. */
+const RECONSENT_PART = /\{Nếu hỏi đồng ý lại:\s*([\s\S]*)\}\s*$/;
 
-/** MSG-A26-01: tiêu đề + nội dung; câu "Khoảng {n} người dùng…" chỉ có khi bắt đồng ý lại. */
+/** MSG-A26-01: tiêu đề + nội dung; câu "Khoảng {n} người dùng…" chỉ có khi hỏi đồng ý lại. */
 export function confirmPublishMsg(p: {
   version: string;
   effectiveAt: string;

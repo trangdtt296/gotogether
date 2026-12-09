@@ -259,7 +259,7 @@ export function LegalDocumentsScreen({ initialType }: { initialType: LegalDocume
     },
     {
       key: "reconsent",
-      header: "Bắt đồng ý lại",
+      header: "Hỏi đồng ý lại",
       width: 150,
       cell: (r) =>
         (r.kind === "draft" ? r.draft.requireReconsent : r.version.requireReconsent)
@@ -304,7 +304,7 @@ export function LegalDocumentsScreen({ initialType }: { initialType: LegalDocume
       },
       {
         key: "reconsent",
-        label: "Bắt đồng ý lại",
+        label: "Hỏi đồng ý lại",
         options: [
           { value: "yes", label: "Có" },
           { value: "no", label: "Không" },

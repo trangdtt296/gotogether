@@ -3978,7 +3978,7 @@
       "type": "Xác nhận",
       "display": "Popup",
       "title": "Đăng phiên bản {x}?",
-      "body": "Có hiệu lực lúc {thời điểm}. {Nếu bắt đồng ý lại: Khoảng {n} người dùng sẽ được hỏi đồng ý lại khi mở app.}",
+      "body": "Có hiệu lực lúc {thời điểm}. {Nếu hỏi đồng ý lại: Khoảng {n} người dùng sẽ được hỏi đồng ý lại khi mở app.}",
       "buttons": "Hủy, Đăng",
       "deferred": false
     },

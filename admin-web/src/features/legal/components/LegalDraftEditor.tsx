@@ -42,7 +42,7 @@ import {
 } from "@/features/legal/types";
 import styles from "./legal.module.css";
 
-/** V-01: tóm tắt ≤ 300 ký tự, 10–300 khi bắt đồng ý lại (máy chủ kiểm tra lại). */
+/** V-01: tóm tắt ≤ 300 ký tự, 10–300 khi hỏi đồng ý lại (máy chủ kiểm tra lại). */
 const SUMMARY_MIN = 10;
 const SUMMARY_MAX = 300;
 
