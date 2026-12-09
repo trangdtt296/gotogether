@@ -377,12 +377,12 @@ function EditorForm({
           <Card title="Phát hành">
             <div className={styles.form}>
               <div className={styles.versionBadge}>
-                <span>Sẽ đăng là phiên bản</span>
+                <span>Số phiên bản sau khi đăng</span>
                 <strong>{versionLabel}</strong>
                 <small>
                   {requireReconsent
-                    ? "Tăng số chính: người dùng được hỏi đồng ý lại khi mở app."
-                    : "Tăng số phụ: sửa nhỏ, người dùng không bị hỏi lại."}
+                    ? "Thay đổi lớn: người dùng phải đồng ý lại khi mở app."
+                    : "Sửa nhỏ: người dùng không phải đồng ý lại."}
                 </small>
               </div>
               <Input
