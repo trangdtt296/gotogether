@@ -16,7 +16,7 @@ app:
   push:
     mode: ${PUSH_MODE:fcm}
   places:
-    provider: ${PLACES_PROVIDER:goong} # cần GOONG_API_KEY; đặt PLACES_PROVIDER rỗng để tắt
+    provider: ${PLACES_PROVIDER:nominatim} # OpenStreetMap, không cần khóa; đổi sang goong thì cần GOONG_API_KEY
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS}
 
