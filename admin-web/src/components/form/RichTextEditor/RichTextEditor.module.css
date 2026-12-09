@@ -138,14 +138,6 @@
   outline: 2px solid var(--border-focus);
 }
 
-.footer {
-  padding: var(--space-2) var(--space-4);
-  border-top: var(--size-hairline) solid var(--border-hairline);
-  font: var(--type-admin-table);
-  color: var(--text-muted);
-  text-align: right;
-}
-
 .hint,
 .error {
   display: inline-flex;

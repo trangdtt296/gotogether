@@ -1,13 +1,12 @@
 "use client";
 
-import { CharacterCount, Placeholder } from "@tiptap/extensions";
+import { Placeholder } from "@tiptap/extensions";
 import { EditorContent, useEditor, useEditorState, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { Popover } from "radix-ui";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button, Icon, Tooltip, type IconName, Dropdown } from "@/components/ui";
 import { richTextClassName } from "@/components/ui/RichText/RichText";
-import { formatNumber } from "@/lib/format";
 import styles from "./RichTextEditor.module.css";
 
 export interface RichTextEditorProps {
@@ -49,7 +48,7 @@ function normalizeHref(raw: string): string | null {
 /**
  * Trình soạn thảo có định dạng (design system · RichTextEditor): thanh công cụ dính trên cùng
  * (kiểu đoạn, đậm / nghiêng / gạch chân / gạch ngang, danh sách, trích dẫn, đường kẻ, liên kết,
- * hoàn tác), vùng soạn trông giống hệt lúc hiện (`RichText`), đếm số từ ở chân. Phím tắt chuẩn:
+ * hoàn tác), vùng soạn trông giống hệt lúc hiện (`RichText`). Phím tắt chuẩn:
  * Ctrl+B / I / U, Ctrl+Z / Shift+Z. Trả HTML; máy chủ phải lọc lại trước khi lưu.
  */
 export function RichTextEditor({
@@ -101,7 +100,6 @@ export function RichTextEditor({
         },
       }),
       Placeholder.configure({ placeholder: placeholder ?? "" }),
-      CharacterCount,
     ],
     content: value,
     editorProps: {
@@ -154,7 +152,6 @@ export function RichTextEditor({
             <div className={styles.content} style={{ minHeight }} aria-busy />
           )}
         </div>
-        <Footer editor={editor} />
       </div>
       {note && (
         <span
@@ -166,18 +163,6 @@ export function RichTextEditor({
           {note}
         </span>
       )}
-    </div>
-  );
-}
-
-function Footer({ editor }: { editor: Editor | null }) {
-  const words = useEditorState({
-    editor,
-    selector: ({ editor: e }) => (e ? e.storage.characterCount.words() : 0),
-  });
-  return (
-    <div className={styles.footer} aria-live="polite">
-      {formatNumber(words ?? 0)} từ
     </div>
   );
 }
