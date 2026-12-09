@@ -132,7 +132,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | 7 | (đã bỏ) Có yêu cầu app không kiểm tra được |  |  |  |  | Quyết định 09/12/2026. |
 | 8 | (đã bỏ) Ảnh minh họa |  |  |  |  | Quyết định 09/12/2026: admin không phải đi chụp ảnh từng nơi. Không có ô chi phí (quyết định 09/12/2026). |
 | 9 | Tài trợ | Công tắc + chọn nhà tài trợ | Có | Có | Tắt | Ở MVP chưa có ô này (nhà tài trợ làm sau, quyết định 04/12/2026); bảng DB giữ nguyên. |
-| 10 | Tên địa điểm | Ô nhập | Khi Một điểm | Có | Trống | Không bắt buộc, tối đa 255 ký tự, vd tên quán và địa chỉ. APP-09 hiện ở dòng “Địa điểm”. Lưu ở `mission.address`. |
+| 10 | Tên địa điểm | Ô nhập | Khi Một điểm | Có | Trống | Bắt buộc khi Sẵn sàng (Nháp thì không), tối đa 255 ký tự, vd tên quán và địa chỉ. APP-09 hiện ở dòng “Địa điểm”. Lưu ở `mission.address`. |
 
 ## 7. Mô tả hành động
 
@@ -147,7 +147,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | Mã | Nội dung kiểm tra | Điều kiện hợp lệ | Khi không hợp lệ |
 | --- | --- | --- | --- |
 | V-01 | Tên, mô tả | Độ dài đúng, không từ cấm. | MSG-A04-01 |
-| V-02 | Địa điểm (Một điểm) | Đã chọn, nằm trong vùng thành phố. | MSG-A04-02 |
+| V-02 | Địa điểm (Một điểm) | Đã chọn, nằm trong vùng thành phố; Tên địa điểm không trống khi Sẵn sàng (lỗi tên trống: MSG-A04-01). | MSG-A04-02 |
 | V-03 | Bán kính | 30–500 m. | MSG-A04-01 |
 | V-04 | (đã bỏ) Ảnh | Không còn ô ảnh minh họa. | |
 | V-05 | Tài trợ | Đã chọn nhà tài trợ đang hoạt động. (Chưa áp dụng ở MVP.) | MSG-A04-01 |

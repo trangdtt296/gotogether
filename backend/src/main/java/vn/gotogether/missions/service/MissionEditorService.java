@@ -172,8 +172,11 @@ public class MissionEditorService {
         errors.add(error("location", "Chọn địa điểm trên bản đồ."));
       }
       address = req.address() == null || req.address().isBlank() ? null : req.address().strip();
-      if (address != null && address.length() > 255) {
-        errors.add(error("address", "Địa chỉ tối đa 255 ký tự."));
+      if (address == null && ready && !locked) {
+        // V-02: Tên địa điểm bắt buộc khi Sẵn sàng (nhiệm vụ đã khóa giữ nguyên giá trị cũ)
+        errors.add(error("address", "Nhập tên địa điểm."));
+      } else if (address != null && address.length() > 255) {
+        errors.add(error("address", "Tên địa điểm tối đa 255 ký tự."));
       }
     }
 

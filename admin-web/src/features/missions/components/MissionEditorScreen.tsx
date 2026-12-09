@@ -271,6 +271,7 @@ function Editor({
       if (!Number.isInteger(r) || r < options.minRadiusM || r > options.maxRadiusM)
         fail("radiusM", `Bán kính ${options.minRadiusM}–${options.maxRadiusM} m.`);
       if (status === "READY" && v.latitude === null) fail("latitude", "Chọn địa điểm trên bản đồ.");
+      if (status === "READY" && !locked && !v.address.trim()) fail("address", "Nhập tên địa điểm.");
     }
     return ok;
   };
@@ -515,6 +516,7 @@ function Editor({
                 )}
                 <Input
                   label="Tên địa điểm"
+                  required
                   maxLength={255}
                   readOnly={readOnly}
                   lockedReason={locked ? LOCKED_REASON : undefined}
