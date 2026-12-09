@@ -534,10 +534,26 @@ function Editor({
             </Card>
           ) : (
             <Card title="Địa điểm">
-              <p className={styles.note}>
-                Nhiệm vụ tự do: người chơi check-in ở bất kỳ đâu trong vùng địa lý của thành phố
-                (ADM-18).
-              </p>
+              <div className={styles.fields}>
+                <div className={styles.mapFrame}>
+                  {cityId ? (
+                    <MissionLocationMap
+                      boundary={city.data?.boundary ?? null}
+                      point={null}
+                      radiusM={0}
+                      disabled
+                      label="Vùng thành phố của nhiệm vụ tự do"
+                      onPick={() => {}}
+                    />
+                  ) : (
+                    <p className={styles.mapEmpty}>Chọn thành phố để xem vùng của nhiệm vụ.</p>
+                  )}
+                </div>
+                <p className={styles.note}>
+                  Nhiệm vụ tự do: người chơi check-in ở bất kỳ đâu trong vùng thành phố (đường nét
+                  đứt), không cần chọn địa điểm hay bán kính.
+                </p>
+              </div>
             </Card>
           )}
         </div>
