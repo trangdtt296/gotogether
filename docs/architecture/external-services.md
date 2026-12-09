@@ -113,7 +113,7 @@ FCM giờ gửi thẳng tới **Firebase Installation ID (FID)**. API token FCM 
 - Muốn dùng Goong: đặt `PLACES_PROVIDER=goong` và `GOONG_API_KEY`; phần dưới mô tả Goong.
 
 - Dùng ở ADM-04 để admin gõ tên quán rồi tự lấy tọa độ. Backend gọi Goong (Place/AutoComplete, Place/Detail), khóa `GOONG_API_KEY` chỉ nằm ở server.
-- Đăng ký tài khoản Goong, tạo khóa API và đặt vào biến môi trường. Gói miễn phí khoảng 1.000 request mỗi ngày và 5 request mỗi giây (xem goong.io/bang-gia); hạn mức tính theo khóa, nên mỗi công ty dùng bản triển khai riêng thì đăng ký khóa riêng.
+- Đăng ký tài khoản Goong, tạo khóa API và đặt vào biến môi trường. Bảng giá Goong (goong.io/pricing-plans) hiện không có gói miễn phí rõ ràng: gói Lite tối đa 30.000 request/tháng và 240 request/phút, giá ghi "dưới 2.000.000 VND" (chưa rõ giá chính xác); các gói trên là Basic 100.000, Pro 200.000, Business 400.000 request/tháng. Hỏi Goong giá Lite trước khi dùng; hạn mức tính theo khóa, nên mỗi công ty dùng bản triển khai riêng thì đăng ký khóa riêng.
 - Máy chủ giới hạn 30 lượt tìm mỗi phút cho mỗi tài khoản admin. Lỗi hoặc hết hạn mức thì form vẫn dùng được bằng cách bấm lên bản đồ.
 
 ## 6. Đếm khuôn mặt cho ảnh kép (QĐ-68)
