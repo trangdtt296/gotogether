@@ -11,6 +11,14 @@
   text-overflow: ellipsis;
 }
 
+.subtitle {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: var(--type-admin-table);
+  color: var(--text-secondary);
+}
+
 /* ADM-04 Tạo / sửa nhiệm vụ */
 .editorPage {
   container-type: inline-size;

@@ -1648,6 +1648,7 @@ components:
         title: { type: string }
         cityId: { type: integer, format: int64 }
         cityName: { type: string }
+        address: { type: [string, "null"], description: Tên địa điểm (ADM-04 ô 10); null với nhiệm vụ Tự do }
         type: { type: string, enum: [SINGLE_POINT, CITY_FREE, SECRET] }
         difficulty: { type: string, enum: [EASY, MEDIUM, HARD] }
         source: { type: string, enum: [INTERNAL, PROPOSAL] }
