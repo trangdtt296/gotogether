@@ -79,6 +79,7 @@ const ACTION_HOVER_TONE: Partial<Record<IconName, "info" | "success" | "warning"
   eye: "info",
   "external-link": "info",
   plus: "success",
+  copy: "success",
   image: "success",
   clock: "warning",
   leaderboard: "warning",
