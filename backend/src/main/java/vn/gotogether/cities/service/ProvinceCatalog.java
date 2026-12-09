@@ -39,6 +39,39 @@ class ProvinceCatalog {
     return Optional.ofNullable(code).map(byCode::get);
   }
 
+  /** Điểm (vĩ độ, kinh độ) có nằm trong ranh giới tỉnh không; lỗ trống của đa giác được loại. */
+  boolean contains(String code, double latitude, double longitude) {
+    return find(code)
+        .map(
+            p ->
+                p.coordinates().stream()
+                    .anyMatch(
+                        polygon -> {
+                          if (polygon.isEmpty() || !inRing(polygon.get(0), latitude, longitude)) {
+                            return false;
+                          }
+                          return polygon.stream()
+                              .skip(1)
+                              .noneMatch(hole -> inRing(hole, latitude, longitude));
+                        }))
+        .orElse(false);
+  }
+
+  /** Ray casting trên vòng [kinh độ, vĩ độ]. */
+  private static boolean inRing(List<List<Double>> ring, double lat, double lng) {
+    boolean inside = false;
+    for (int i = 0, j = ring.size() - 1; i < ring.size(); j = i++) {
+      double xi = ring.get(i).get(0);
+      double yi = ring.get(i).get(1);
+      double xj = ring.get(j).get(0);
+      double yj = ring.get(j).get(1);
+      if ((yi > lat) != (yj > lat) && lng < (xj - xi) * (lat - yi) / (yj - yi) + xi) {
+        inside = !inside;
+      }
+    }
+    return inside;
+  }
+
   /**
    * @param name tên đầy đủ, vd "Thành phố Hà Nội"
    * @param shortName tên không kèm "Tỉnh" / "Thành phố"

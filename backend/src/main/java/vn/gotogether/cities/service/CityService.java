@@ -1,6 +1,7 @@
 package vn.gotogether.cities.service;
 
 import java.util.List;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,6 +15,7 @@ import vn.gotogether.cities.repository.CityRepository;
 class CityService implements CityApi {
 
   private final CityRepository cities;
+  private final ProvinceCatalog provinces;
 
   @Override
   public List<CitySummary> list() {
@@ -25,5 +27,25 @@ class CityService implements CityApi {
   @Override
   public boolean exists(long cityId) {
     return cities.existsByIdAndDeletedFalse(cityId);
+  }
+
+  @Override
+  public Optional<CitySummary> find(long cityId) {
+    return cities
+        .findById(cityId)
+        .filter(c -> !c.isDeleted())
+        .map(c -> new CitySummary(c.getId(), c.getCode(), c.getName(), c.getShortName()));
+  }
+
+  @Override
+  public boolean containsPoint(long cityId, double latitude, double longitude) {
+    return cities
+        .findById(cityId)
+        .filter(c -> !c.isDeleted())
+        .map(
+            c ->
+                c.getProvinceCode() == null
+                    || provinces.contains(c.getProvinceCode(), latitude, longitude))
+        .orElse(false);
   }
 }

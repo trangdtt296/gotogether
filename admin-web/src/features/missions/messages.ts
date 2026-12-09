@@ -6,6 +6,8 @@ export const MISSION_MSG = {
   scheduled: "MSG-A03-02",
   offline: "MSG-A03-03",
   serverBusy: "MSG-A03-04",
+  fieldError: "MSG-A04-01",
+  outsideCity: "MSG-A04-02",
 } as const;
 
 /** MSG-A03-01: popup xác nhận lưu trữ. */
