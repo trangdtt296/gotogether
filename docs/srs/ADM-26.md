@@ -102,7 +102,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Chọn văn bản | Thanh tab | Có | Có | Điều khoản và Chính sách quyền riêng tư |  |
 | 2 | Danh sách phiên bản | Bảng | Có | Không |  |  |
-| 3 | Biểu mẫu phiên bản mới | Biểu mẫu | Khi tạo | Có |  | Nội dung, tóm tắt thay đổi (≤ 300 ký tự), ngày giờ hiệu lực, ô “Bắt đồng ý lại”. |
+| 3 | Biểu mẫu phiên bản mới | Biểu mẫu | Khi tạo | Có |  | Nội dung, tóm tắt thay đổi (≤ 300 ký tự), ngày giờ hiệu lực, ô “Hỏi người dùng đồng ý lại khi mở app”. |
 
 ## 7. Mô tả hành động
 

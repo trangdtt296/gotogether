@@ -408,7 +408,7 @@ function EditorForm({
                       // Đổi ô này thì điều kiện tóm tắt (V-01) đổi theo
                       if (errors.changeSummary) form.clearErrors("changeSummary");
                     }}
-                    label="Bắt người dùng đồng ý lại"
+                    label="Hỏi người dùng đồng ý lại khi mở app"
                   />
                 )}
               />
@@ -417,7 +417,7 @@ function EditorForm({
                   label="Tóm tắt thay đổi"
                   required={requireReconsent}
                   rows={4}
-                  hint={`Hiện trong bảng đồng ý trên app. ${SUMMARY_MIN}–${SUMMARY_MAX} ký tự khi bắt đồng ý lại.`}
+                  hint={`Hiện trong bảng đồng ý trên app. ${SUMMARY_MIN}–${SUMMARY_MAX} ký tự khi hỏi đồng ý lại.`}
                   error={errors.changeSummary?.message}
                   {...form.register("changeSummary")}
                 />
