@@ -4,6 +4,8 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
@@ -38,8 +40,26 @@ class NominatimPlaceSearch implements PlaceSearch {
             .build();
   }
 
+  private static final Pattern HOUSE_PREFIX =
+      Pattern.compile("^(?:số|so|no\\.?)\\s+(?=\\d)", Pattern.CASE_INSENSITIVE);
+  private static final Pattern HOUSE_NUMBER = Pattern.compile("^\\d+[\\w/-]*\\s+(.+)$");
+
   @Override
   public List<Place> search(String query, Bias bias) {
+    // "số 12 Hàng Bè" → "12 Hàng Bè" (Nominatim không hiểu chữ "số")
+    String q = HOUSE_PREFIX.matcher(query.trim()).replaceFirst("");
+    List<Place> places = searchOnce(q, bias);
+    if (places.isEmpty()) {
+      // OSM chưa có nhiều số nhà ở Việt Nam: không thấy số nhà thì tìm lại theo tên đường
+      Matcher m = HOUSE_NUMBER.matcher(q);
+      if (m.matches()) {
+        places = searchOnce(m.group(1), bias);
+      }
+    }
+    return places;
+  }
+
+  private List<Place> searchOnce(String query, Bias bias) {
     UriComponentsBuilder uri =
         UriComponentsBuilder.fromUriString(baseUrl + "/search")
             .queryParam("q", query)
