@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { Icon, Logo } from "@/components/ui";
 import { useSession } from "@/lib/auth/session-context";
 import { menuForRole, searchMenu } from "@/lib/navigation";
@@ -9,6 +9,21 @@ import { SidebarGroup } from "./SidebarGroup";
 import { SidebarSearch } from "./SidebarSearch";
 import { SidebarUser } from "./SidebarUser";
 import styles from "./Sidebar.module.css";
+
+/** Cửa sổ hẹp thì menu tự thu gọn để nhường chỗ cho nội dung. */
+const NARROW = "(max-width: 1100px)";
+
+function useNarrowWindow() {
+  return useSyncExternalStore(
+    (onChange) => {
+      const query = window.matchMedia?.(NARROW);
+      query?.addEventListener("change", onChange);
+      return () => query?.removeEventListener("change", onChange);
+    },
+    () => window.matchMedia?.(NARROW).matches ?? false,
+    () => false,
+  );
+}
 
 /**
  * Menu trái Web admin: logo + nút thu gọn, ô tìm mục menu (⌘K / Ctrl+K), 5 nhóm thu gọn được, tài
@@ -18,7 +33,10 @@ import styles from "./Sidebar.module.css";
 export function Sidebar() {
   const pathname = usePathname();
   const menu = menuForRole(useSession().role);
-  const [collapsed, setCollapsed] = useState(false);
+  const narrow = useNarrowWindow();
+  // Chưa bấm nút thu gọn thì theo bề rộng cửa sổ
+  const [choice, setCollapsed] = useState<boolean>();
+  const collapsed = choice ?? narrow;
   const [query, setQuery] = useState("");
   const [closed, setClosed] = useState<ReadonlySet<string>>(new Set());
   const toggle = (label: string) => {

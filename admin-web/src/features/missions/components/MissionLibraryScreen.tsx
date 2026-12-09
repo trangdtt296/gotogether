@@ -144,7 +144,7 @@ export function MissionLibraryScreen() {
       sortValue: (m) => m.code,
       header: "Mã",
       mono: true,
-      width: 120,
+      width: 110,
       cell: (m) => m.code,
     },
     {
@@ -161,21 +161,21 @@ export function MissionLibraryScreen() {
       key: "city",
       sortValue: (m) => m.cityName,
       header: "Thành phố",
-      width: 140,
+      width: 120,
       cell: (m) => m.cityName,
     },
     {
       key: "type",
       sortValue: (m) => m.type,
       header: "Loại",
-      width: 200,
+      width: 190,
       cell: (m) => TYPE_LABEL[m.type],
     },
     {
       key: "difficulty",
       sortValue: (m) => m.difficulty,
       header: "Độ khó",
-      width: 130,
+      width: 115,
       cell: (m) => (
         <DifficultyBadge
           difficulty={m.difficulty.toLowerCase() as Difficulty}
@@ -187,7 +187,7 @@ export function MissionLibraryScreen() {
       key: "source",
       sortValue: (m) => m.source,
       header: "Nguồn",
-      width: 170,
+      width: 130,
       // BR-04: tên người đề xuất chỉ có khi họ bật "Hiện tên tôi"
       cell: (m) => (m.proposerName ? `Đề xuất của ${m.proposerName}` : SOURCE_LABEL[m.source]),
     },
@@ -195,7 +195,7 @@ export function MissionLibraryScreen() {
       key: "status",
       sortValue: (m) => m.status,
       header: "Trạng thái",
-      width: 160,
+      width: 150,
       cell: (m) => <Badge tone={STATUS[m.status].tone}>{STATUS[m.status].label}</Badge>,
     },
     {
@@ -203,7 +203,7 @@ export function MissionLibraryScreen() {
       sortValue: (m) => m.releaseCount,
       header: "Lần phát hành",
       numeric: true,
-      width: 140,
+      width: 130,
       cell: (m) => formatNumber(m.releaseCount),
     },
   ];
