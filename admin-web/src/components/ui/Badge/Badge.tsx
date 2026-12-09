@@ -24,13 +24,9 @@ export function Badge({ tone = "neutral", icon, solid, children }: BadgeProps) {
 
 export type Difficulty = "easy" | "medium" | "hard";
 
-const DIFFICULTY: Record<Difficulty, { label: string; dots: number }> = {
-  easy: { label: "Dễ", dots: 1 },
-  medium: { label: "Vừa", dots: 2 },
-  hard: { label: "Khó", dots: 3 },
-};
+const DIFFICULTY: Record<Difficulty, string> = { easy: "Dễ", medium: "Vừa", hard: "Khó" };
 
-/** Độ khó: 1 / 2 / 3 chấm + chữ "Dễ / Vừa / Khó" (+ điểm). Cách duy nhất được phép thể hiện độ khó. */
+/** Độ khó: chữ "Dễ / Vừa / Khó" (+ điểm) trên nền màu. Cách duy nhất được phép thể hiện độ khó. */
 export function DifficultyBadge({
   difficulty,
   points,
@@ -38,15 +34,10 @@ export function DifficultyBadge({
   difficulty: Difficulty;
   points?: string;
 }) {
-  const d = DIFFICULTY[difficulty];
+  const label = DIFFICULTY[difficulty];
   return (
     <span className={[styles.badge, styles[difficulty]].join(" ")}>
-      <span className={styles.dots} aria-hidden>
-        {Array.from({ length: d.dots }, (_, i) => (
-          <i key={i} />
-        ))}
-      </span>
-      {points ? `${d.label} · ${points}` : d.label}
+      {points ? `${label} · ${points}` : label}
     </span>
   );
 }

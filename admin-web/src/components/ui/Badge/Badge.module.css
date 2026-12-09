@@ -75,16 +75,6 @@
   background: var(--action-tint);
   color: var(--diff-hard-text);
 }
-.dots {
-  display: inline-flex;
-  gap: 2px;
-}
-.dots i {
-  width: 6px;
-  height: 6px;
-  border-radius: var(--radius-pill);
-  background: currentColor;
-}
 
 .count {
   display: inline-grid;
