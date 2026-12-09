@@ -43,6 +43,7 @@ public class MissionAdminController {
       @RequestParam(required = false) String difficulty,
       @RequestParam(required = false) String source,
       @RequestParam(required = false) String status,
+      @RequestParam(required = false) String sort,
       @RequestParam(defaultValue = "1") int page,
       @RequestParam(defaultValue = "20") int size) {
     MissionFilter filter =
@@ -53,7 +54,7 @@ public class MissionAdminController {
             blankToNull(difficulty),
             blankToNull(source),
             blankToNull(status));
-    return service.search(filter, page, size);
+    return service.search(filter, sort, page, size);
   }
 
   @Operation(summary = "Nhân bản sang thành phố khác, thành bản Nháp mới (ADM-03 A1, BR-01)")

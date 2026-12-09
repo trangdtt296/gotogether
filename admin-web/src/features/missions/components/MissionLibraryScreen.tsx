@@ -66,7 +66,7 @@ export function MissionLibraryScreen() {
   const queryClient = useQueryClient();
   const canSeeLog = useCan("ADM-25");
   const list = useListParams(FILTER_KEYS);
-  const { filters, page, pageSize } = list.params;
+  const { filters, page, pageSize, sort } = list.params;
   const [cloning, setCloning] = useState<Mission | null>(null);
   const [archiving, setArchiving] = useState<Mission | null>(null);
 
@@ -79,9 +79,11 @@ export function MissionLibraryScreen() {
     status: filters.status as Mission["status"] | undefined,
   };
   const missions = useQuery({
-    queryKey: [...missionQueryKeys.all, query, page, pageSize],
+    queryKey: [...missionQueryKeys.all, query, sort, page, pageSize],
     queryFn: () =>
-      unwrap(api.GET("/admin/missions", { params: { query: { ...query, page, size: pageSize } } })),
+      unwrap(
+        api.GET("/admin/missions", { params: { query: { ...query, sort, page, size: pageSize } } }),
+      ),
     placeholderData: keepPreviousData,
   });
   // Vai trò Nội dung xem được danh mục thành phố (ADM-18:VIEW)
@@ -135,10 +137,19 @@ export function MissionLibraryScreen() {
     return actions;
   };
 
+  // Phân trang ở API nên sắp xếp cũng ở API; `sortValue` bật nút sắp xếp trên tiêu đề cột
   const columns: Column<Mission>[] = [
-    { key: "code", header: "Mã", mono: true, width: 120, cell: (m) => m.code },
+    {
+      key: "code",
+      sortValue: (m) => m.code,
+      header: "Mã",
+      mono: true,
+      width: 120,
+      cell: (m) => m.code,
+    },
     {
       key: "title",
+      sortValue: (m) => m.title,
       header: "Tên",
       cell: (m) => (
         <span className={styles.title} title={m.title}>
@@ -146,10 +157,23 @@ export function MissionLibraryScreen() {
         </span>
       ),
     },
-    { key: "city", header: "Thành phố", width: 140, cell: (m) => m.cityName },
-    { key: "type", header: "Loại", width: 200, cell: (m) => TYPE_LABEL[m.type] },
+    {
+      key: "city",
+      sortValue: (m) => m.cityName,
+      header: "Thành phố",
+      width: 140,
+      cell: (m) => m.cityName,
+    },
+    {
+      key: "type",
+      sortValue: (m) => m.type,
+      header: "Loại",
+      width: 200,
+      cell: (m) => TYPE_LABEL[m.type],
+    },
     {
       key: "difficulty",
+      sortValue: (m) => m.difficulty,
       header: "Độ khó",
       width: 130,
       cell: (m) => (
@@ -161,6 +185,7 @@ export function MissionLibraryScreen() {
     },
     {
       key: "source",
+      sortValue: (m) => m.source,
       header: "Nguồn",
       width: 170,
       // BR-04: tên người đề xuất chỉ có khi họ bật "Hiện tên tôi"
@@ -168,12 +193,14 @@ export function MissionLibraryScreen() {
     },
     {
       key: "status",
+      sortValue: (m) => m.status,
       header: "Trạng thái",
       width: 160,
       cell: (m) => <Badge tone={STATUS[m.status].tone}>{STATUS[m.status].label}</Badge>,
     },
     {
       key: "releaseCount",
+      sortValue: (m) => m.releaseCount,
       header: "Lần phát hành",
       numeric: true,
       width: 140,
@@ -241,6 +268,8 @@ export function MissionLibraryScreen() {
             return options.find((o) => o.value === value)?.label ?? value;
           })}
           onClearFilters={list.clearFilters}
+          sort={list.sortState}
+          onSortChange={list.setSortState}
           onRowClick={open}
           rowActions={rowActions}
         />

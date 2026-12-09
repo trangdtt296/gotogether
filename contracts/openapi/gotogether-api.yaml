@@ -1229,6 +1229,7 @@ paths:
         - { name: difficulty, in: query, schema: { type: string, enum: [EASY, MEDIUM, HARD] } }
         - { name: source, in: query, schema: { type: string, enum: [INTERNAL, PROPOSAL] } }
         - { name: status, in: query, schema: { type: string, enum: [DRAFT, READY, SCHEDULED, PUBLISHED, ARCHIVED] } }
+        - { name: sort, in: query, schema: { type: string }, description: "cột,asc|desc với cột là code, title, city, type, difficulty, source, status, releaseCount; bỏ trống thì mới tạo trên cùng" }
         - { name: page, in: query, schema: { type: integer, minimum: 1 } }
         - { name: size, in: query, schema: { type: integer, maximum: 100 } }
       responses:

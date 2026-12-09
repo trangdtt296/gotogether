@@ -42,13 +42,14 @@ public class MissionLibraryService {
   public record Actor(String accountId, String role, String ipAddress) {}
 
   @Transactional(readOnly = true)
-  public PageResponse<AdminMissionResponse> search(MissionFilter filter, int page, int size) {
+  public PageResponse<AdminMissionResponse> search(
+      MissionFilter filter, String sort, int page, int size) {
     int pageNo = Math.max(page, 1);
     int pageSize = Math.clamp(size, 1, PAGE_SIZE_MAX);
     Instant now = Instant.now(clock);
     long total = missions.count(filter, now);
     return new PageResponse<>(
-        missions.search(filter, now, pageSize, (long) (pageNo - 1) * pageSize).stream()
+        missions.search(filter, sort, now, pageSize, (long) (pageNo - 1) * pageSize).stream()
             .map(this::withPoints)
             .toList(),
         pageNo,

@@ -49,13 +49,27 @@ public class MissionLibraryRepository {
       WHERE m.deleted = FALSE
       """;
 
+  /** Cột được sắp xếp (tên tham số {@code sort} → biểu thức SQL); giá trị khác bỏ qua. */
+  private static final Map<String, String> SORT_COLUMNS =
+      Map.of(
+          "code", "r.code",
+          "title", "r.title COLLATE \"vi-x-icu\"",
+          "city", "r.city_name COLLATE \"vi-x-icu\"",
+          "type", "r.mission_type",
+          "difficulty", "array_position(ARRAY['EASY','MEDIUM','HARD'], r.difficulty::text)",
+          "source", "r.source",
+          "status",
+              "array_position(ARRAY['DRAFT','READY','SCHEDULED','PUBLISHED','ARCHIVED'],"
+                  + " r.display_status::text)",
+          "releaseCount", "r.release_count");
+
   private final JdbcClient jdbc;
 
-  /** Một trang, nhiệm vụ mới tạo trên cùng. */
+  /** Một trang; không chọn cột sắp xếp thì nhiệm vụ mới tạo trên cùng. */
   public List<AdminMissionResponse> search(
-      MissionFilter filter, Instant now, int limit, long offset) {
+      MissionFilter filter, String sort, Instant now, int limit, long offset) {
     Map<String, Object> params = new HashMap<>();
-    String sql = "SELECT * FROM (" + ROWS + ") r " + where(filter, params) + " ORDER BY r.id DESC";
+    String sql = "SELECT * FROM (" + ROWS + ") r " + where(filter, params) + orderBy(sort);
     params.put("now", Timestamp.from(now));
     params.put("limit", limit);
     params.put("offset", offset);
@@ -132,6 +146,17 @@ public class MissionLibraryRepository {
         .param("actorId", actorId)
         .param("now", Timestamp.from(now))
         .update();
+  }
+
+  /** {@code sort} dạng {@code cột,asc|desc}. */
+  private static String orderBy(String sort) {
+    String[] parts = sort == null ? new String[0] : sort.split(",", 2);
+    String column = parts.length == 0 ? null : SORT_COLUMNS.get(parts[0]);
+    if (column == null) {
+      return " ORDER BY r.id DESC";
+    }
+    String direction = parts.length > 1 && "desc".equalsIgnoreCase(parts[1]) ? " DESC" : " ASC";
+    return " ORDER BY " + column + direction + ", r.id DESC";
   }
 
   private static String where(MissionFilter f, Map<String, Object> params) {
