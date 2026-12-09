@@ -321,7 +321,12 @@ function Editor({
       {locked && <Banner tone="info">{missionMsg("lockedInfo")}</Banner>}
       <FormRootError errors={errors} />
 
-      <form className={styles.editorGrid} noValidate onSubmit={(e) => e.preventDefault()}>
+      <form
+        className={styles.editorGrid}
+        data-free={type === "CITY_FREE" || undefined}
+        noValidate
+        onSubmit={(e) => e.preventDefault()}
+      >
         <div className={styles.editorColumn}>
           <Card title="Nội dung">
             <div className={styles.fields}>
