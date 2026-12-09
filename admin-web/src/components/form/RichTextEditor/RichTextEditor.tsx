@@ -28,6 +28,11 @@ export interface RichTextEditorProps {
   minHeight?: number;
   /** Thanh công cụ dính cách mép trên bao nhiêu px (vd dưới thanh nút dính của trang). */
   toolbarStickyTop?: number;
+  /**
+   * Khung vừa một màn hình: cuộn trang hết cỡ thì đáy khung chạm đáy màn hình (dưới thanh nút dính
+   * `toolbarStickyTop`), nội dung dài thì cuộn trong khung.
+   */
+  fillViewport?: boolean;
 }
 
 type BlockType = "paragraph" | "h2" | "h3";
@@ -58,6 +63,7 @@ export function RichTextEditor({
   placeholder,
   minHeight = 420,
   toolbarStickyTop = 0,
+  fillViewport = false,
 }: RichTextEditorProps) {
   const id = useId();
   const noteId = `${id}-note`;
@@ -116,7 +122,11 @@ export function RichTextEditor({
         )}
       </span>
       <div
-        className={[styles.frame, error ? styles.invalid : ""].join(" ")}
+        className={[
+          styles.frame,
+          fillViewport ? styles.fill : "",
+          error ? styles.invalid : "",
+        ].join(" ")}
         style={{ "--rte-sticky-top": `${toolbarStickyTop}px` } as React.CSSProperties}
       >
         {editor ? <Toolbar editor={editor} label={label} /> : <div className={styles.toolbar} />}

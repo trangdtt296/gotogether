@@ -27,6 +27,18 @@
   transition: border-color var(--duration-micro) var(--easing-standard);
 }
 
+.fill {
+  /* Đáy khung chạm đáy màn hình khi cuộn trang hết cỡ; chừa đáy bằng khoảng đệm của trang */
+  height: calc(100dvh - var(--rte-sticky-top, 0px) - var(--space-2) - var(--space-6));
+  min-height: 320px;
+}
+
+.fill .canvas {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
 .frame:focus-within {
   border-color: var(--border-focus);
 }

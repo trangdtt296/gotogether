@@ -367,6 +367,7 @@ function EditorForm({
                 error={errors.content?.message}
                 placeholder="Nhập nội dung văn bản…"
                 toolbarStickyTop={HEADER_HEIGHT}
+                fillViewport
               />
             )}
           />
