@@ -615,8 +615,8 @@ function Editor({
                 )}
                 {point && approximate && !rulesDisabled && (
                   <p className={styles.warnNote} role="status">
-                    Kết quả này chỉ là đường hoặc khu vực nên vị trí có thể lệch. Hãy bấm lại trên bản
-                    đồ vào đúng cửa quán.
+                    Kết quả này chỉ là đường hoặc khu vực nên vị trí có thể lệch. Hãy bấm lại trên
+                    bản đồ vào đúng cửa quán.
                   </p>
                 )}
                 {point && !rulesDisabled && (
