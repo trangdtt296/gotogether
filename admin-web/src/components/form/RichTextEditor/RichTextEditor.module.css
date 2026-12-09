@@ -27,6 +27,25 @@
   transition: border-color var(--duration-micro) var(--easing-standard);
 }
 
+.fill {
+  /* Chiều cao do RichTextEditor tính (tới đáy màn hình); đây chỉ là mức tối thiểu */
+  min-height: 320px;
+  /* Cắt theo góc bo của khung để thanh cuộn trong khung không che viền */
+  overflow: hidden;
+}
+
+/* Khung không cuộn (chỉ vùng nội dung cuộn) nên thanh công cụ nằm yên ở đầu khung */
+.fill .toolbar {
+  position: static;
+  flex: none;
+}
+
+.fill .canvas {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
 .frame:focus-within {
   border-color: var(--border-focus);
 }
@@ -125,14 +144,6 @@
 
 .content :global(.ProseMirror-selectednode) {
   outline: 2px solid var(--border-focus);
-}
-
-.footer {
-  padding: var(--space-2) var(--space-4);
-  border-top: var(--size-hairline) solid var(--border-hairline);
-  font: var(--type-admin-table);
-  color: var(--text-muted);
-  text-align: right;
 }
 
 .hint,

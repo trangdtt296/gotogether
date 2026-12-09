@@ -115,7 +115,7 @@ export function MissionLibraryScreen() {
   const rowActions = (m: Mission): RowAction[] => {
     const actions: RowAction[] = [
       { key: "edit", label: "Sửa", icon: "edit", onSelect: () => open(m) },
-      { key: "clone", label: "Nhân bản", icon: "plus", onSelect: () => setCloning(m) },
+      { key: "clone", label: "Nhân bản", icon: "copy", onSelect: () => setCloning(m) },
     ];
     // AC-03: nhiệm vụ đã lên lịch vẫn bấm được để thấy MSG-A03-02 (E1)
     if (m.status !== "ARCHIVED") {
@@ -150,11 +150,19 @@ export function MissionLibraryScreen() {
     {
       key: "title",
       sortValue: (m) => m.title,
-      header: "Tên",
+      header: "Nhiệm vụ / Địa điểm",
+      // Tên địa điểm (ADM-04 ô 10) là dòng phụ dưới tên; nhiệm vụ Tự do không có
       cell: (m) => (
-        <span className={styles.title} title={m.title}>
-          {m.title}
-        </span>
+        <>
+          <span className={styles.title} title={m.title}>
+            {m.title}
+          </span>
+          {m.address && (
+            <span className={styles.subtitle} title={m.address}>
+              {m.address}
+            </span>
+          )}
+        </>
       ),
     },
     {
@@ -224,7 +232,7 @@ export function MissionLibraryScreen() {
       />
       <div className={styles.stack}>
         <FilterPanel
-          search={{ key: "q", label: "Tìm kiếm", placeholder: "Tìm theo tên hoặc mã" }}
+          search={{ key: "q", label: "Tìm kiếm", placeholder: "Tìm theo tên, mã hoặc địa điểm" }}
           values={filters as Record<string, string>}
           onApply={(next) => list.setFilters(next)}
           fields={[

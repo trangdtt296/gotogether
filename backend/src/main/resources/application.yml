@@ -70,6 +70,13 @@ app:
       access-key: ${S3_ACCESS_KEY:}
       secret-key: ${S3_SECRET_KEY:}
       path-style: ${S3_PATH_STYLE:false}
+  # Tìm địa điểm theo tên ở ADM-04. provider: nominatim (dev, không cần khóa) | goong (prod, cần GOONG_API_KEY)
+  # | trống = tắt, form chỉ còn bấm lên bản đồ
+  places:
+    provider: ${PLACES_PROVIDER:nominatim}
+    goong-api-key: ${GOONG_API_KEY:}
+    goong-base-url: ${GOONG_BASE_URL:https://rsapi.goong.io}
+    nominatim-base-url: ${NOMINATIM_BASE_URL:https://nominatim.openstreetmap.org}
   mail:
     mode: ${MAIL_MODE:log} # log | smtp
     from: ${MAIL_FROM:no-reply@gotogether.vn}

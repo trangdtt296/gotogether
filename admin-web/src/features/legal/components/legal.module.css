@@ -141,6 +141,8 @@
 }
 
 .editorAside {
+  /* Hạ xuống ngang mép trên của khung soạn (dưới nhãn "Nội dung") */
+  margin-top: var(--space-5);
   position: sticky;
   top: calc(72px + var(--space-4));
   display: flex;
@@ -211,5 +213,6 @@
 
   .editorAside {
     position: static;
+    margin-top: 0;
   }
 }

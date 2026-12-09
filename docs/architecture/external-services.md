@@ -19,6 +19,7 @@ Tài liệu này hướng dẫn đăng ký từng dịch vụ ngoài cho 2 môi 
 | Đăng nhập Apple (iOS) | Token giả | Sign in with Apple | `APPLE_CLIENT_IDS` | `APPLE_SIGN_IN_ENABLED` | Không |
 | Lưu ảnh | Thư mục `./storage-dev` | Kho S3-compatible + CDN | `STORAGE_MODE`, `STORAGE_PUBLIC_BASE_URL`, `STORAGE_MAX_OBJECT_SIZE`, `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_PATH_STYLE` | – | `S3_SECRET_KEY` |
 | Push (FCM, APNs) | Ghi log (`PUSH_MODE=log`) | FCM | `PUSH_MODE`, `FIREBASE_CREDENTIALS_JSON` hoặc `FIREBASE_CREDENTIALS_PATH` | `FIREBASE_*` | File service account |
+| Tìm địa điểm theo tên (ADM-04) | Nominatim (OpenStreetMap), không cần khóa | Nominatim (mặc định); Goong nếu cần | `PLACES_PROVIDER`, `GOONG_API_KEY` (chỉ khi dùng Goong) | – | `GOONG_API_KEY` (chỉ khi dùng Goong) |
 | Bản đồ và vị trí | – | – | – | Làm ở APP-17 / ADM-18 | Tùy nhà cung cấp |
 | Đếm khuôn mặt | ML Kit trên máy | ML Kit trên máy | – | – | Không cần đăng ký |
 
@@ -105,6 +106,15 @@ FCM giờ gửi thẳng tới **Firebase Installation ID (FID)**. API token FCM 
   - Đăng ký 1 tài khoản, tạo 2 khóa dev / prod và giới hạn mỗi khóa theo package / Bundle ID / tên miền.
   - Khi làm APP-17 / ADM-18 thì thêm khóa `MAP_TILE_URL` vào `env/<flavor>.json` và `NEXT_PUBLIC_MAP_TILE_URL` vào `.env.*` của web.
   - Ghi chú ghi công (attribution) trên bản đồ theo yêu cầu của nhà cung cấp.
+
+### Tìm địa điểm theo tên (Nominatim, hoặc Goong nếu cần)
+
+- Mặc định dùng Nominatim của OpenStreetMap ở cả dev và prod, không cần khóa. Chỉ admin dùng, tối đa 30 lượt tìm mỗi phút mỗi admin. Điều khoản máy chủ công cộng Nominatim: tối đa 1 request/giây, phải có User-Agent, không dùng nặng; nếu dùng nhiều thì tự dựng Nominatim hoặc đổi sang Goong.
+- Muốn dùng Goong: đặt `PLACES_PROVIDER=goong` và `GOONG_API_KEY`; phần dưới mô tả Goong.
+
+- Dùng ở ADM-04 để admin gõ tên quán rồi tự lấy tọa độ. Backend gọi Goong (Place/AutoComplete, Place/Detail), khóa `GOONG_API_KEY` chỉ nằm ở server.
+- Đăng ký tài khoản Goong, tạo khóa API và đặt vào biến môi trường. Bảng giá Goong (goong.io/pricing-plans) hiện không có gói miễn phí rõ ràng: gói Lite tối đa 30.000 request/tháng và 240 request/phút, giá ghi "dưới 2.000.000 VND" (chưa rõ giá chính xác); các gói trên là Basic 100.000, Pro 200.000, Business 400.000 request/tháng. Hỏi Goong giá Lite trước khi dùng; hạn mức tính theo khóa, nên mỗi công ty dùng bản triển khai riêng thì đăng ký khóa riêng.
+- Máy chủ giới hạn 30 lượt tìm mỗi phút cho mỗi tài khoản admin. Lỗi hoặc hết hạn mức thì form vẫn dùng được bằng cách bấm lên bản đồ.
 
 ## 6. Đếm khuôn mặt cho ảnh kép (QĐ-68)
 

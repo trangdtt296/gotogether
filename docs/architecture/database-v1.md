@@ -86,7 +86,7 @@ erDiagram
 | Nhóm hoàn thành mỗi nhiệm vụ trong tuần 1 lần (APP-17 BR-08) | `uq_mission_completion_group_schedule WHERE status = 'VALID'` |
 | 1 tem / người / mã nhiệm vụ (QĐ-52) | `uq_stamp_user_mission WHERE status = 'ACTIVE'` |
 | 1 voucher / lượt hoàn thành nhiệm vụ tài trợ (APP-32 BR-01) | `voucher.completion_id UNIQUE` |
-| Yêu cầu app không kiểm tra được luôn mức Dễ (ADM-04 BR-02) | `ck_mission_unverifiable_easy` |
+| (đã bỏ, quyết định 09/12/2026) Yêu cầu app không kiểm tra được luôn mức Dễ; đã xóa cột `has_unverifiable_rule` và ràng buộc `ck_mission_unverifiable_easy` | |
 | Nhân viên quán gắn 1 nhà tài trợ (QĐ-63) | `ck_admin_account_shop_staff_sponsor` |
 
 Các quy tắc có tham số (giới hạn số lần, thời gian, đổi nhóm 1 lần / tuần, 10 thành viên…) kiểm tra ở tầng service, đọc từ `system_parameter`.

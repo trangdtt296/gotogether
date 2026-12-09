@@ -24,7 +24,7 @@ public class MissionLibraryRepository {
 
   private static final String ROWS =
       """
-      SELECT m.id, m.code, m.title, m.city_id, c.name AS city_name, m.mission_type, m.difficulty,
+      SELECT m.id, m.code, m.title, m.city_id, c.name AS city_name, m.address, m.mission_type, m.difficulty,
              m.source,
              CASE WHEN m.show_proposer_name THEN u.display_name END AS proposer_name,
              CASE
@@ -55,6 +55,7 @@ public class MissionLibraryRepository {
           "code", "r.code",
           "title", "r.title COLLATE \"vi-x-icu\"",
           "city", "r.city_name COLLATE \"vi-x-icu\"",
+          "address", "r.address COLLATE \"vi-x-icu\"",
           "type", "r.mission_type",
           "difficulty", "array_position(ARRAY['EASY','MEDIUM','HARD'], r.difficulty::text)",
           "source", "r.source",
@@ -119,12 +120,10 @@ public class MissionLibraryRepository {
     return jdbc.sql(
             """
             INSERT INTO mission (code, city_id, title, description, mission_type, radius_m,
-                difficulty, has_unverifiable_rule, unverifiable_note, cost_range, image_url,
-                source, proposal_id, show_proposer_name, cloned_from_id, status,
+                difficulty, source, proposal_id, show_proposer_name, cloned_from_id, status,
                 created_at, created_by)
             SELECT 'NV-' || LPAD(n::text, GREATEST(4, LENGTH(n::text)), '0'), :cityId, title,
-                description, mission_type, radius_m, difficulty, has_unverifiable_rule,
-                unverifiable_note, cost_range, image_url, source, proposal_id, show_proposer_name,
+                description, mission_type, radius_m, difficulty, source, proposal_id, show_proposer_name,
                 id, 'DRAFT', :now, :actorId
             FROM mission, nextval('mission_code_seq') AS n
             WHERE id = :sourceId
@@ -162,7 +161,8 @@ public class MissionLibraryRepository {
   private static String where(MissionFilter f, Map<String, Object> params) {
     StringBuilder sql = new StringBuilder("WHERE TRUE");
     if (f.keyword() != null) {
-      sql.append(" AND (r.title ILIKE :keyword OR r.code ILIKE :keyword)");
+      sql.append(
+          " AND (r.title ILIKE :keyword OR r.code ILIKE :keyword OR r.address ILIKE :keyword)");
       String escaped = f.keyword().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
       params.put("keyword", "%" + escaped + "%");
     }
@@ -189,6 +189,7 @@ public class MissionLibraryRepository {
         rs.getString("title"),
         rs.getLong("city_id"),
         rs.getString("city_name"),
+        rs.getString("address"),
         rs.getString("mission_type"),
         rs.getString("difficulty"),
         rs.getString("source"),

@@ -42,7 +42,7 @@ import {
 } from "@/features/legal/types";
 import styles from "./legal.module.css";
 
-/** V-01: tóm tắt ≤ 300 ký tự, 10–300 khi bắt đồng ý lại (máy chủ kiểm tra lại). */
+/** V-01: tóm tắt ≤ 300 ký tự, 10–300 khi hỏi đồng ý lại (máy chủ kiểm tra lại). */
 const SUMMARY_MIN = 10;
 const SUMMARY_MAX = 300;
 
@@ -367,6 +367,7 @@ function EditorForm({
                 error={errors.content?.message}
                 placeholder="Nhập nội dung văn bản…"
                 toolbarStickyTop={HEADER_HEIGHT}
+                fillViewport
               />
             )}
           />
@@ -376,12 +377,12 @@ function EditorForm({
           <Card title="Phát hành">
             <div className={styles.form}>
               <div className={styles.versionBadge}>
-                <span>Sẽ đăng là phiên bản</span>
+                <span>Số phiên bản sau khi đăng</span>
                 <strong>{versionLabel}</strong>
                 <small>
                   {requireReconsent
-                    ? "Tăng số chính: người dùng được hỏi đồng ý lại khi mở app."
-                    : "Tăng số phụ: sửa nhỏ, người dùng không bị hỏi lại."}
+                    ? "Thay đổi lớn: người dùng phải đồng ý lại khi mở app."
+                    : "Sửa nhỏ: người dùng không phải đồng ý lại."}
                 </small>
               </div>
               <Input
@@ -407,7 +408,7 @@ function EditorForm({
                       // Đổi ô này thì điều kiện tóm tắt (V-01) đổi theo
                       if (errors.changeSummary) form.clearErrors("changeSummary");
                     }}
-                    label="Bắt người dùng đồng ý lại"
+                    label="Hỏi người dùng đồng ý lại khi mở app"
                   />
                 )}
               />
@@ -416,7 +417,7 @@ function EditorForm({
                   label="Tóm tắt thay đổi"
                   required={requireReconsent}
                   rows={4}
-                  hint={`Hiện trong bảng đồng ý trên app. ${SUMMARY_MIN}–${SUMMARY_MAX} ký tự khi bắt đồng ý lại.`}
+                  hint={`Hiện trong bảng đồng ý trên app. ${SUMMARY_MIN}–${SUMMARY_MAX} ký tự khi hỏi đồng ý lại.`}
                   error={errors.changeSummary?.message}
                   {...form.register("changeSummary")}
                 />

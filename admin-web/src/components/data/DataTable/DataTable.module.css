@@ -54,7 +54,7 @@
 }
 
 .table td {
-  height: 64px;
+  height: 56px;
   padding: 0 var(--space-4);
   border-top: 1px solid var(--border-hairline);
   /* Không xuống dòng: cắt bằng … (nội dung dài nên kèm Tooltip) */

@@ -14,6 +14,7 @@ export const ACTION_LABELS: Record<string, string> = {
   LEGAL_DOCUMENT_PUBLISH: "Đăng phiên bản điều khoản",
   LEGAL_DOCUMENT_CANCEL: "Hủy lịch điều khoản",
   MISSION_CLONE: "Nhân bản nhiệm vụ",
+  MISSION_UPDATE: "Sửa nhiệm vụ đã lên lịch / phát hành",
   MISSION_ARCHIVE: "Lưu trữ nhiệm vụ",
   SEASON_CREATE: "Tạo mùa",
   SEASON_UPDATE: "Sửa mùa",

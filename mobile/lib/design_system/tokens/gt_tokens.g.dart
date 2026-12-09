@@ -809,6 +809,7 @@ enum GtIconName {
   chevronRight('assets/design/icons/chevron-right.svg'),
   clock('assets/design/icons/clock.svg'),
   close('assets/design/icons/close.svg'),
+  copy('assets/design/icons/copy.svg'),
   divider('assets/design/icons/divider.svg'),
   edit('assets/design/icons/edit.svg'),
   externalLink('assets/design/icons/external-link.svg'),

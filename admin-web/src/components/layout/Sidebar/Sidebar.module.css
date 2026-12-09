@@ -71,9 +71,12 @@
 .groups {
   flex: 1;
   overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--border-default) transparent;
+  /* Ẩn thanh cuộn nhưng vẫn cuộn được bằng chuột / bàn phím */
+  scrollbar-width: none;
   padding: var(--space-1) var(--space-3) var(--space-3);
+}
+.groups::-webkit-scrollbar {
+  display: none;
 }
 .group {
   display: flex;
