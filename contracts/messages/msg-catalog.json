@@ -1623,16 +1623,6 @@
       "deferred": false
     },
     {
-      "code": "MSG-29-08",
-      "screen": "APP-29",
-      "type": "Lỗi",
-      "display": "Dòng báo lỗi dưới ô ảnh",
-      "title": "",
-      "body": "Ảnh phải là JPG hoặc PNG và không quá 10 MB.",
-      "buttons": "",
-      "deferred": false
-    },
-    {
       "code": "MSG-29-09",
       "screen": "APP-29",
       "type": "Lỗi",

@@ -172,7 +172,6 @@ export const MSG_CATALOG: Record<string, MsgInfo> = {
   "MSG-29-05": {"code":"MSG-29-05","screen":"APP-29","type":"Thông báo","display":"Toast","title":"","body":"Đã gửi đề xuất. Cảm ơn bạn!","buttons":""},
   "MSG-29-06": {"code":"MSG-29-06","screen":"APP-29","type":"Xác nhận","display":"Popup","title":"Bỏ đề xuất này?","body":"Nội dung bạn vừa nhập sẽ không được lưu.","buttons":"Ở lại, Bỏ"},
   "MSG-29-07": {"code":"MSG-29-07","screen":"APP-29","type":"Lỗi","display":"Popup","title":"Bạn đã gửi đủ đề xuất tuần này","body":"Mỗi người gửi tối đa 3 đề xuất mỗi tuần. Bạn quay lại vào tuần sau nhé.","buttons":"Đã hiểu"},
-  "MSG-29-08": {"code":"MSG-29-08","screen":"APP-29","type":"Lỗi","display":"Dòng báo lỗi dưới ô ảnh","title":"","body":"Ảnh phải là JPG hoặc PNG và không quá 10 MB.","buttons":""},
   "MSG-29-09": {"code":"MSG-29-09","screen":"APP-29","type":"Lỗi","display":"Dòng báo lỗi dưới ô thành phố","title":"","body":"Thành phố này chưa hoạt động. Bạn chọn Hà Nội, TP.HCM hoặc Đà Nẵng nhé.","buttons":""},
   "MSG-29-10": {"code":"MSG-29-10","screen":"APP-29","type":"Lỗi","display":"Dòng báo lỗi dưới ô tên","title":"","body":"Bạn đã có một đề xuất cùng tên ở thành phố này đang được xử lý.","buttons":""},
   "MSG-30-01": {"code":"MSG-30-01","screen":"APP-30","type":"Lỗi","display":"Khung dưới","title":"","body":"Điểm này nằm ngoài {thành phố}. Bạn chọn điểm khác nhé.","buttons":""},
