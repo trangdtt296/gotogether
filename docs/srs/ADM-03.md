@@ -52,7 +52,7 @@ ADM-03 là kho tất cả nhiệm vụ: do team nội dung tạo hoặc chuyển
 
 ### Luồng chính
 
-1. Bảng nhiệm vụ: mã, tên (kèm tên địa điểm ở dòng phụ bên dưới, nhiệm vụ Tự do không có), thành phố, loại (Một điểm / Tự do trong thành phố), độ khó (Dễ +1 / Vừa +2 / Khó +3), nguồn (Admin / Đề xuất của {tên}), tài trợ, trạng thái (Nháp, Sẵn sàng, Đã lên lịch, Đã phát hành, Lưu trữ), số lần đã phát hành.
+1. Bảng nhiệm vụ: mã, cột “Nhiệm vụ / Địa điểm” (tên nhiệm vụ, kèm tên địa điểm ở dòng phụ bên dưới, nhiệm vụ Tự do không có), thành phố, loại (Một điểm / Tự do trong thành phố), độ khó (Dễ +1 / Vừa +2 / Khó +3), nguồn (Admin / Đề xuất của {tên}), tài trợ, trạng thái (Nháp, Sẵn sàng, Đã lên lịch, Đã phát hành, Lưu trữ), số lần đã phát hành.
 2. Bộ lọc theo thành phố, loại, độ khó, nguồn, tài trợ, trạng thái; ô tìm theo tên, mã hoặc tên địa điểm.
 3. Bấm “Tạo nhiệm vụ” hoặc một dòng: mở ADM-04.
 

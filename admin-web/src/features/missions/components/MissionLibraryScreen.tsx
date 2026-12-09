@@ -150,7 +150,7 @@ export function MissionLibraryScreen() {
     {
       key: "title",
       sortValue: (m) => m.title,
-      header: "Tên",
+      header: "Nhiệm vụ / Địa điểm",
       // Tên địa điểm (ADM-04 ô 10) là dòng phụ dưới tên; nhiệm vụ Tự do không có
       cell: (m) => (
         <>
