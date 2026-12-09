@@ -4,7 +4,7 @@ import { CharacterCount, Placeholder } from "@tiptap/extensions";
 import { EditorContent, useEditor, useEditorState, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { Popover } from "radix-ui";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Button, Icon, Tooltip, type IconName, Dropdown } from "@/components/ui";
 import { richTextClassName } from "@/components/ui/RichText/RichText";
 import { formatNumber } from "@/lib/format";
@@ -29,8 +29,8 @@ export interface RichTextEditorProps {
   /** Thanh công cụ dính cách mép trên bao nhiêu px (vd dưới thanh nút dính của trang). */
   toolbarStickyTop?: number;
   /**
-   * Khung vừa một màn hình: cuộn trang hết cỡ thì đáy khung chạm đáy màn hình (dưới thanh nút dính
-   * `toolbarStickyTop`), nội dung dài thì cuộn trong khung.
+   * Khung vừa tới đáy màn hình khi chưa cuộn trang (đã trừ tiêu đề, nhãn phía trên); nội dung dài
+   * thì cuộn trong khung.
    */
   fillViewport?: boolean;
 }
@@ -68,6 +68,22 @@ export function RichTextEditor({
   const id = useId();
   const noteId = `${id}-note`;
   const note = error ?? hint;
+  const frameRef = useRef<HTMLDivElement>(null);
+
+  // fillViewport: từ vị trí khung lúc chưa cuộn tới đáy màn hình (đã trừ tiêu đề, nhãn phía trên)
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (!fillViewport || !frame) return;
+    const BOTTOM_GAP = 24;
+    const fit = () => {
+      frame.style.height = "";
+      const top = frame.getBoundingClientRect().top + window.scrollY;
+      frame.style.height = `${Math.max(320, window.innerHeight - top - BOTTOM_GAP)}px`;
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, [fillViewport]);
 
   const editor = useEditor({
     // Next.js render ở máy chủ trước: tạo trình soạn thảo sau khi vào trình duyệt
@@ -122,6 +138,7 @@ export function RichTextEditor({
         )}
       </span>
       <div
+        ref={frameRef}
         className={[
           styles.frame,
           fillViewport ? styles.fill : "",

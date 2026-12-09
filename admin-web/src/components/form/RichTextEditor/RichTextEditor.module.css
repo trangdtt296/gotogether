@@ -28,8 +28,7 @@
 }
 
 .fill {
-  /* Đáy khung chạm đáy màn hình khi cuộn trang hết cỡ; chừa đáy bằng khoảng đệm của trang */
-  height: calc(100dvh - var(--rte-sticky-top, 0px) - var(--space-2) - var(--space-6));
+  /* Chiều cao do RichTextEditor tính (tới đáy màn hình); đây chỉ là mức tối thiểu */
   min-height: 320px;
 }
 
