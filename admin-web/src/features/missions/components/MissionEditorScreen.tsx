@@ -25,7 +25,7 @@ import { api, unwrap } from "@/lib/api/client";
 import { applyApiErrorToForm } from "@/lib/form/api-error-to-form";
 import { ApiError } from "@/lib/http";
 import { cityQueryKeys } from "@/features/cities/types";
-import { MISSION_MSG } from "@/features/missions/messages";
+import { MISSION_MSG, missionMsg } from "@/features/missions/messages";
 import {
   DESCRIPTION_MAX,
   DESCRIPTION_MIN,
@@ -236,7 +236,7 @@ function Editor({
     onSuccess: (result) => {
       onSaved(result);
       setSaved(true);
-      toast({ tone: "success", title: `Đã lưu ${result.code}.` });
+      toast({ tone: "success", title: missionMsg("saved", { "mã nhiệm vụ": result.code }) });
       router.push("/missions"); // màn tiếp theo: ADM-03
     },
     onError: (error) => {
@@ -364,13 +364,8 @@ function Editor({
         }
       />
 
-      {readOnly && <Banner tone="info">Nhiệm vụ đã lưu trữ, chỉ xem.</Banner>}
-      {locked && (
-        <Banner tone="info">
-          Nhiệm vụ đã lên lịch hoặc đang phát hành: chỉ sửa được tên, mô tả, ảnh. Mọi lần sửa được
-          ghi nhật ký quản trị.
-        </Banner>
-      )}
+      {readOnly && <Banner tone="info">{missionMsg("archivedInfo")}</Banner>}
+      {locked && <Banner tone="info">{missionMsg("lockedInfo")}</Banner>}
       <FormRootError errors={errors} />
 
       <form className={styles.editorGrid} noValidate onSubmit={(e) => e.preventDefault()}>

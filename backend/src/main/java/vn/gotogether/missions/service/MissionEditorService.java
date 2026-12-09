@@ -18,6 +18,7 @@ import java.util.Objects;
 import java.util.UUID;
 import java.util.regex.Pattern;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -96,16 +97,17 @@ public class MissionEditorService {
     Instant now = Instant.now(clock);
     Row current = load(id);
     if ("ARCHIVED".equals(current.displayStatus())) {
-      throw new ApiException(ErrorCode.CONFLICT, "Nhiệm vụ đã lưu trữ, không sửa được.");
+      // MSG-A04-06
+      throw new BusinessException(MsgCode.MSG_A04_06, HttpStatus.CONFLICT)
+          .param("mã nhiệm vụ", current.code());
     }
     boolean locked = isLocked(current);
     Values values = validate(req, current);
     if (locked) {
       // BR-03, AT-02: chỉ tên, mô tả, ảnh được đổi
       if (changesRules(current, values)) {
-        throw new ApiException(
-            ErrorCode.CONFLICT,
-            "Nhiệm vụ đã lên lịch hoặc đang phát hành: chỉ sửa được tên, mô tả, ảnh.");
+        // MSG-A04-07
+        throw new BusinessException(MsgCode.MSG_A04_07, HttpStatus.CONFLICT);
       }
     }
     missions.update(id, values, actor.accountId(), now);

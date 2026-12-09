@@ -1382,7 +1382,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
         "409":
-          description: Đã lưu trữ, hoặc đã lên lịch / phát hành mà đổi trường bị khóa (BR-03)
+          description: Đã lưu trữ (MSG-A04-06), hoặc đã lên lịch / phát hành mà đổi trường bị khóa (MSG-A04-07, BR-03)
           content:
             application/problem+json:
               schema:

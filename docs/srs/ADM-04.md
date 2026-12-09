@@ -58,10 +58,10 @@ ADM-04 soạn nội dung một nhiệm vụ: tên, mô tả, thành phố, loạ
 ### Luồng chính
 
 1. Nhập tên (5–60 ký tự), mô tả (20–500 ký tự), chọn thành phố (ADM-18).
-2. Chọn loại: “Một điểm” (chọn tọa độ trên bản đồ + bán kính {ban_kinh}, mặc định 100 m, 30–500 m) hoặc “Tự do trong thành phố” (check-in ở bất kỳ đâu trong vùng địa lý của thành phố, ADM-18).
+2. Chọn loại: “Một điểm” (chọn tọa độ trên bản đồ, nhập tên địa điểm không bắt buộc, + bán kính {ban_kinh}, mặc định 100 m, 30–500 m) hoặc “Tự do trong thành phố” (check-in ở bất kỳ đâu trong vùng địa lý của thành phố, ADM-18).
 3. Chọn độ khó Dễ (+1) / Vừa (+2) / Khó (+3). Tích “Có yêu cầu app không kiểm tra được” (ví dụ quãng đường, số món) thì độ khó tự khóa ở Dễ (+1) và APP-09 hiện dòng lưu ý (BR-02 của APP-09).
 4. Tải ảnh minh họa (JPG / PNG ≤ 10 MB), chọn có tài trợ hay không (chọn nhà tài trợ ở ADM-08).
-5. Bấm “Lưu nháp” hoặc “Lưu và đánh dấu Sẵn sàng”.
+5. Bấm “Lưu nháp” (chỉ cần có tên và thành phố, BR-07) hoặc “Lưu và đánh dấu Sẵn sàng” (đủ V-01 tới V-04). Lưu xong hiện MSG-A04-05 và quay về ADM-03.
 
 ### Luồng thay thế – A1. Từ đề xuất
 
@@ -69,7 +69,11 @@ ADM-04 soạn nội dung một nhiệm vụ: tên, mô tả, thành phố, loạ
 
 ### Luồng thay thế – A2. Sửa nhiệm vụ đang phát hành
 
-1. Chỉ sửa được tên, mô tả, ảnh; không đổi loại, địa điểm, bán kính, độ khó, tài trợ (BR-03).
+1. Chỉ sửa được tên, mô tả, ảnh; không đổi thành phố, loại, địa điểm, bán kính, độ khó, tài trợ (BR-03). Hiện MSG-A04-09, chỉ có một nút “Lưu”, giữ trạng thái Sẵn sàng. Mọi lần sửa ghi nhật ký quản trị (BR-05).
+
+### Luồng thay thế – A3. Mở nhiệm vụ đã lưu trữ
+
+1. Chỉ xem, không sửa; hiện MSG-A04-08, chỉ có nút “Quay lại” (QĐ-52).
 
 ### Luồng ngoại lệ – E1. Dữ liệu chưa hợp lệ
 
@@ -83,6 +87,11 @@ ADM-04 soạn nội dung một nhiệm vụ: tên, mô tả, thành phố, loạ
 
 1. MSG-A04-03 / MSG-A04-04, giữ nội dung đang soạn.
 
+### Luồng ngoại lệ – E4. Nhiệm vụ đổi trạng thái khi đang mở
+
+1. Đang sửa thì nhiệm vụ bị lưu trữ: bấm lưu hiện MSG-A04-06.
+2. Đang sửa thì nhiệm vụ được xếp lịch hoặc phát hành mà có đổi trường bị khóa: bấm lưu hiện MSG-A04-07 (tải lại trang để xem bản mới nhất).
+
 ## 4. Quy tắc nghiệp vụ
 
 | Mã | Quy tắc |
@@ -93,10 +102,14 @@ ADM-04 soạn nội dung một nhiệm vụ: tên, mô tả, thành phố, loạ
 | BR-04 | Lọc từ cấm ở tên và mô tả (danh sách ở ADM-22). |
 | BR-05 | Mọi lần sửa nhiệm vụ đã phát hành ghi nhật ký quản trị. |
 | BR-06 | Phạm vi MVP (QĐ-65): không có lựa chọn loại “Bí mật”. |
+| BR-07 | Lưu nháp chỉ cần có tên (1–60 ký tự) và thành phố; tên 5–60, mô tả 20–500, địa điểm và bán kính chỉ bắt buộc khi đánh dấu Sẵn sàng. Thành phố cũng bị khóa khi đã lên lịch / phát hành (BR-03). |
+| BR-08 | Nhiệm vụ đã lưu trữ chỉ xem (QĐ-52). |
 
 ## 5. Thiết kế màn hình (wireframe)
 
 UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang quét trên điện thoại 390×760 px); CSS các class `aw…` nằm trong file Quy tắc chung mục 4. Để xem trước: dán HTML vào `<div style="width:1280px;height:800px">…</div>` cùng CSS đó. Dữ liệu trong mockup chỉ là ví dụ.
+
+> Bản dựng thực tế chia 2 cột: bên trái nội dung, độ khó, ảnh; bên phải bản đồ (hiện ranh giới tỉnh, bấm để đặt điểm, vẽ vòng bán kính), tên địa điểm, bán kính. Các nút Hủy, Lưu nháp, Lưu và đánh dấu Sẵn sàng nằm đầu trang. Wireframe dưới đây là bản gốc để tham khảo.
 
 ### 5.1 Trạng thái: Tạo / sửa nhiệm vụ (`a04-form`)
 
@@ -116,14 +129,15 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | 6 | Độ khó | Chọn 1 | Có | Có (khóa khi tích mục 7) | Dễ |  |
 | 7 | Có yêu cầu app không kiểm tra được | Ô tích | Có | Có | Chưa chọn | Tích thì khóa độ khó Dễ. |
 | 8 | Ảnh minh họa | Tải ảnh | Có | Có |  | JPG / PNG ≤ 10 MB. Không có ô chi phí (quyết định 09/12/2026). |
-| 9 | Tài trợ | Công tắc + chọn nhà tài trợ | Có | Có | Tắt |  |
+| 9 | Tài trợ | Công tắc + chọn nhà tài trợ | Có | Có | Tắt | Ở MVP chưa có ô này (nhà tài trợ làm sau, quyết định 04/12/2026); bảng DB giữ nguyên. |
+| 10 | Tên địa điểm | Ô nhập | Khi Một điểm | Có | Trống | Không bắt buộc, tối đa 255 ký tự, vd tên quán và địa chỉ. APP-09 hiện ở dòng “Địa điểm”. Lưu ở `mission.address`. |
 
 ## 7. Mô tả hành động
 
 | Mã | Hành động | Điều kiện | Kết quả |
 | --- | --- | --- | --- |
-| AC-01 | Bấm “Lưu nháp” | Có tên | Lưu Nháp. |
-| AC-02 | Bấm “Lưu và đánh dấu Sẵn sàng” | Hợp lệ V-01 tới V-05 | Lưu Sẵn sàng. |
+| AC-01 | Bấm “Lưu nháp” | Có tên và thành phố (BR-07) | Lưu Nháp. |
+| AC-02 | Bấm “Lưu và đánh dấu Sẵn sàng” | Hợp lệ V-01 tới V-04 (V-05 chưa áp dụng ở MVP) | Lưu Sẵn sàng. |
 | AC-03 | Tích “Có yêu cầu app không kiểm tra được” | Bất kỳ | Đặt độ khó Dễ và khóa ô. |
 
 ## 8. Kiểm tra dữ liệu
@@ -134,7 +148,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | V-02 | Địa điểm (Một điểm) | Đã chọn, nằm trong vùng thành phố. | MSG-A04-02 |
 | V-03 | Bán kính | 30–500 m. | MSG-A04-01 |
 | V-04 | Ảnh | JPG / PNG ≤ 10 MB. | MSG-A04-01 |
-| V-05 | Tài trợ | Đã chọn nhà tài trợ đang hoạt động. | MSG-A04-01 |
+| V-05 | Tài trợ | Đã chọn nhà tài trợ đang hoạt động. (Chưa áp dụng ở MVP.) | MSG-A04-01 |
 
 ## 9. Thông báo
 
@@ -144,6 +158,11 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | MSG-A04-02 | Lỗi | Dòng lỗi dưới bản đồ |  | Địa điểm nằm ngoài vùng của {thành phố}. |  |
 | MSG-A04-03 | Lỗi | Banner đầu trang | Mất kết nối | Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại. | Thử lại |
 | MSG-A04-04 | Lỗi | Banner đầu trang | Hệ thống đang bận | Máy chủ chưa phản hồi. Bạn thử lại sau ít phút. | Thử lại |
+| MSG-A04-05 | Thành công | Toast |  | Đã lưu {mã nhiệm vụ}. |  |
+| MSG-A04-06 | Lỗi | Banner đầu trang |  | Nhiệm vụ {mã nhiệm vụ} đã lưu trữ, không sửa được. |  |
+| MSG-A04-07 | Lỗi | Banner đầu trang |  | Nhiệm vụ đã lên lịch hoặc đang phát hành: chỉ sửa được tên, mô tả, ảnh. Tải lại trang để xem bản mới nhất. |  |
+| MSG-A04-08 | Thông tin | Banner đầu trang |  | Nhiệm vụ đã lưu trữ, chỉ xem. |  |
+| MSG-A04-09 | Thông tin | Banner đầu trang |  | Nhiệm vụ đã lên lịch hoặc đang phát hành: chỉ sửa được tên, mô tả, ảnh. Mọi lần sửa được ghi nhật ký quản trị. |  |
 
 ## 10. Tiêu chí nghiệm thu (Given / When / Then)
 
