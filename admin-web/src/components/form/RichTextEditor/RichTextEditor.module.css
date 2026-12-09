@@ -34,6 +34,12 @@
   overflow: hidden;
 }
 
+/* Khung không cuộn (chỉ vùng nội dung cuộn) nên thanh công cụ nằm yên ở đầu khung */
+.fill .toolbar {
+  position: static;
+  flex: none;
+}
+
 .fill .canvas {
   flex: 1 1 auto;
   min-height: 0;
