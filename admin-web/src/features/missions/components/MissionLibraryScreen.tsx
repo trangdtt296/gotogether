@@ -115,7 +115,7 @@ export function MissionLibraryScreen() {
   const rowActions = (m: Mission): RowAction[] => {
     const actions: RowAction[] = [
       { key: "edit", label: "Sửa", icon: "edit", onSelect: () => open(m) },
-      { key: "clone", label: "Nhân bản", icon: "plus", onSelect: () => setCloning(m) },
+      { key: "clone", label: "Nhân bản", icon: "copy", onSelect: () => setCloning(m) },
     ];
     // AC-03: nhiệm vụ đã lên lịch vẫn bấm được để thấy MSG-A03-02 (E1)
     if (m.status !== "ARCHIVED") {
