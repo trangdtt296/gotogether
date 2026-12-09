@@ -14,8 +14,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import vn.gotogether.missions.dto.request.CloneMissionRequest;
+import vn.gotogether.missions.dto.request.MissionFilter;
 import vn.gotogether.missions.dto.response.AdminMissionResponse;
-import vn.gotogether.missions.repository.MissionLibraryRepository.Filter;
 import vn.gotogether.missions.service.MissionLibraryService;
 import vn.gotogether.missions.service.MissionLibraryService.Actor;
 import vn.gotogether.shared.security.CurrentPrincipal;
@@ -45,8 +45,8 @@ public class MissionAdminController {
       @RequestParam(required = false) String status,
       @RequestParam(defaultValue = "1") int page,
       @RequestParam(defaultValue = "20") int size) {
-    Filter filter =
-        new Filter(
+    MissionFilter filter =
+        new MissionFilter(
             blankToNull(q),
             cityId,
             blankToNull(type),

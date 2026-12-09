@@ -11,6 +11,7 @@ import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
+import vn.gotogether.missions.dto.request.MissionFilter;
 import vn.gotogether.missions.dto.response.AdminMissionResponse;
 
 /**
@@ -50,12 +51,9 @@ public class MissionLibraryRepository {
 
   private final JdbcClient jdbc;
 
-  /** Bộ lọc của bảng; giá trị {@code null} là không lọc. */
-  public record Filter(
-      String keyword, Long cityId, String type, String difficulty, String source, String status) {}
-
   /** Một trang, nhiệm vụ mới tạo trên cùng. */
-  public List<AdminMissionResponse> search(Filter filter, Instant now, int limit, long offset) {
+  public List<AdminMissionResponse> search(
+      MissionFilter filter, Instant now, int limit, long offset) {
     Map<String, Object> params = new HashMap<>();
     String sql = "SELECT * FROM (" + ROWS + ") r " + where(filter, params) + " ORDER BY r.id DESC";
     params.put("now", Timestamp.from(now));
@@ -67,7 +65,7 @@ public class MissionLibraryRepository {
         .list();
   }
 
-  public long count(Filter filter, Instant now) {
+  public long count(MissionFilter filter, Instant now) {
     Map<String, Object> params = new HashMap<>();
     String sql = "SELECT COUNT(*) FROM (" + ROWS + ") r " + where(filter, params);
     params.put("now", Timestamp.from(now));
@@ -136,7 +134,7 @@ public class MissionLibraryRepository {
         .update();
   }
 
-  private static String where(Filter f, Map<String, Object> params) {
+  private static String where(MissionFilter f, Map<String, Object> params) {
     StringBuilder sql = new StringBuilder("WHERE TRUE");
     if (f.keyword() != null) {
       sql.append(" AND (r.title ILIKE :keyword OR r.code ILIKE :keyword)");

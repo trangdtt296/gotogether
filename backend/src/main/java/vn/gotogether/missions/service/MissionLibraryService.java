@@ -7,9 +7,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.gotogether.cities.api.CityApi;
+import vn.gotogether.missions.dto.request.MissionFilter;
 import vn.gotogether.missions.dto.response.AdminMissionResponse;
 import vn.gotogether.missions.repository.MissionLibraryRepository;
-import vn.gotogether.missions.repository.MissionLibraryRepository.Filter;
 import vn.gotogether.settings.api.ParamKey;
 import vn.gotogether.settings.api.SystemParameterApi;
 import vn.gotogether.shared.audit.AdminAuditLogger;
@@ -42,7 +42,7 @@ public class MissionLibraryService {
   public record Actor(String accountId, String role, String ipAddress) {}
 
   @Transactional(readOnly = true)
-  public PageResponse<AdminMissionResponse> search(Filter filter, int page, int size) {
+  public PageResponse<AdminMissionResponse> search(MissionFilter filter, int page, int size) {
     int pageNo = Math.max(page, 1);
     int pageSize = Math.clamp(size, 1, PAGE_SIZE_MAX);
     Instant now = Instant.now(clock);
