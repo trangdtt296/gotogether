@@ -20,6 +20,7 @@
 
 .narrow {
   max-width: 720px;
+  margin-inline: auto; /* form hẹp nằm giữa màn hình */
 }
 
 .table {
