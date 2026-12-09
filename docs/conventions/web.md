@@ -176,3 +176,12 @@ export default async function UsersPage() {
 - Bố cục nhiều cột và khung lọc đổi theo `@container` (bề rộng vùng chứa), không theo bề rộng màn hình.
 - Cửa sổ ≤ 1100 px thì menu trái tự thu gọn.
 - Kiểm tra ở 1920, 1440, 1280 và 900 px.
+
+## Thay đổi chưa lưu
+
+Màn có nhập liệu phải hỏi trước khi bỏ thay đổi, dùng popup chung "Bỏ thay đổi?" (nội dung MSG-A26-12, cùng chữ với MSG-41-02), không tự viết popup riêng. Code ở `components/feedback/UnsavedChanges`.
+
+- **Trang** (soạn điều khoản, tham số hệ thống, các màn soạn như ADM-04): đặt `<UnsavedChangesGuard dirty={...} />`. Khi `dirty`, bấm đường dẫn đầu trang hoặc menu trái sẽ hỏi; đóng tab, tải lại thì trình duyệt hỏi. Nút Back của trình duyệt chưa được chặn.
+- **Ngăn kéo / hộp thoại có form**: dùng `useConfirmClose(dirty, onClose)`; chỗ nào người dùng đóng (Esc, ×, nền mờ, nút Hủy) gọi `requestClose`, và đặt `dialog` trong JSX. Đóng sau khi lưu thành công thì gọi thẳng `onClose`.
+- `dirty` lấy từ `formState.isDirty` (react-hook-form) hoặc so với giá trị đã lưu; chưa sửa gì thì không hỏi.
+- Trang soạn không có nút Back riêng: quay lại bằng đường dẫn đầu trang (xem `breadcrumbsFor` trong `lib/navigation.ts`; trang con mới thêm vào `SUB_PAGES`).
