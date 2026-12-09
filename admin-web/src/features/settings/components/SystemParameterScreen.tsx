@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
+import { UnsavedChangesGuard } from "@/components/feedback/UnsavedChanges/UnsavedChanges";
 import { PageHeader } from "@/components/layout";
 import {
   Button,
@@ -180,6 +181,7 @@ function SettingsForm({ data }: { data: SystemParameters }) {
 
   return (
     <>
+      <UnsavedChangesGuard dirty={dirty} />
       <PageHeader
         title="Tham số hệ thống"
         description="Chỉnh quy tắc mà không cần sửa code. Giá trị mới áp dụng cho lệnh gọi kế tiếp."
