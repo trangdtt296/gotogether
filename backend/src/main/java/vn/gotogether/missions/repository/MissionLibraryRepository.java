@@ -120,12 +120,10 @@ public class MissionLibraryRepository {
     return jdbc.sql(
             """
             INSERT INTO mission (code, city_id, title, description, mission_type, radius_m,
-                difficulty, has_unverifiable_rule, unverifiable_note, cost_range, image_url,
-                source, proposal_id, show_proposer_name, cloned_from_id, status,
+                difficulty, source, proposal_id, show_proposer_name, cloned_from_id, status,
                 created_at, created_by)
             SELECT 'NV-' || LPAD(n::text, GREATEST(4, LENGTH(n::text)), '0'), :cityId, title,
-                description, mission_type, radius_m, difficulty, has_unverifiable_rule,
-                unverifiable_note, cost_range, image_url, source, proposal_id, show_proposer_name,
+                description, mission_type, radius_m, difficulty, source, proposal_id, show_proposer_name,
                 id, 'DRAFT', :now, :actorId
             FROM mission, nextval('mission_code_seq') AS n
             WHERE id = :sourceId

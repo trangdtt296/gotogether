@@ -57,3 +57,4 @@ databaseChangeLog:
   - include: { file: db/changelog/seasons/202612082230-season-any-start-day.sql }
   - include: { file: db/changelog/seasons/202612082345-season-max-52-weeks.sql }
   - include: { file: db/changelog/missions/202612091000-mission-draft-location-code.sql }
+  - include: { file: db/changelog/missions/202612091700-drop-mission-unused-columns.sql }
