@@ -5,7 +5,6 @@ import { useMemo, useState } from "react";
 import { UnsavedChangesGuard } from "@/components/feedback/UnsavedChanges/UnsavedChanges";
 import { PageHeader } from "@/components/layout";
 import {
-  Badge,
   Banner,
   Button,
   ConfirmDialog,
@@ -238,18 +237,14 @@ export function ScheduleScreen() {
         title="Lịch nhiệm vụ"
         description="Xếp nhiệm vụ Sẵn sàng vào 3 chỗ Dễ / Vừa / Khó của từng tuần. Tuần tự phát hành lúc 00:00:00 ngày đầu tuần; tuần đã bắt đầu thì chỉ xem."
         actions={
-          <div className={styles.saveBar}>
-            {/* Số ô chưa lưu nằm cạnh nút Lưu: cùng một việc, không làm xê dịch thanh tiến độ */}
-            {dirty && <Badge tone="warning">{changes.length} ô chưa lưu</Badge>}
-            <Button
-              icon="check"
-              disabled={!dirty}
-              loading={save.isPending}
-              onClick={() => save.mutate()}
-            >
-              Lưu lịch
-            </Button>
-          </div>
+          <Button
+            icon="check"
+            disabled={!dirty}
+            loading={save.isPending}
+            onClick={() => save.mutate()}
+          >
+            Lưu lịch
+          </Button>
         }
       />
       <div className={styles.page}>
@@ -289,6 +284,7 @@ export function ScheduleScreen() {
               >
                 <span>
                   <strong>{filledSlots}</strong>/{totalSlots} chỗ đã xếp
+                  {dirty && <span className={styles.unsaved}> · {changes.length} ô chưa lưu</span>}
                 </span>
                 <span className={styles.bar} aria-hidden>
                   <span style={{ width: `${(filledSlots / totalSlots) * 100}%` }} />

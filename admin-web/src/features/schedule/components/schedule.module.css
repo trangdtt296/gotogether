@@ -21,12 +21,6 @@
 }
 
 /* Tiến độ xếp lịch: cùng hàng với ô chọn mùa / thành phố, đẩy sang phải */
-.saveBar {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-
 /* Tiến độ: rộng đúng bằng khung Nhiệm vụ Sẵn sàng bên phải (320px), chữ nằm trên thanh */
 .status {
   width: 320px;
@@ -41,6 +35,10 @@
   font: var(--type-admin-table);
   color: var(--text-secondary);
   white-space: nowrap;
+}
+.unsaved {
+  color: var(--warning-text);
+  font-weight: 700;
 }
 .progress strong {
   color: var(--text-primary);
