@@ -45,7 +45,7 @@ export const ADMIN_MENU: MenuGroup[] = [
     label: "Nhiệm vụ",
     items: [
       { code: "ADM-03", label: "Kho nhiệm vụ", href: "/missions", icon: "pin" },
-      { code: "ADM-05", label: "Lịch phát hành tuần", href: "/schedule", icon: "calendar" },
+      { code: "ADM-05", label: "Lịch nhiệm vụ", href: "/schedule", icon: "calendar" },
       { code: "ADM-06", label: "Đề xuất nhiệm vụ", href: "/proposals", icon: "star" },
     ],
   },

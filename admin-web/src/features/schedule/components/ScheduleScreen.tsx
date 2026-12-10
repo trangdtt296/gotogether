@@ -60,7 +60,7 @@ const toMission = (c: ScheduleCandidate): ScheduleMission => ({
 });
 const diff = (d: SlotName) => d.toLowerCase() as Difficulty;
 
-/** ADM-05 Lịch phát hành tuần: lưới tuần × 3 chỗ, kéo nhiệm vụ từ kho vào rồi Lưu lịch. */
+/** ADM-05 Lịch nhiệm vụ: lưới tuần × 3 chỗ, kéo nhiệm vụ từ kho vào rồi Lưu lịch. */
 export function ScheduleScreen() {
   const queryClient = useQueryClient();
   const [chosenSeason, setSeasonId] = useState<number | null>(null);
@@ -201,7 +201,7 @@ export function ScheduleScreen() {
     <>
       <UnsavedChangesGuard dirty={dirty} />
       <PageHeader
-        title="Lịch phát hành tuần"
+        title="Lịch nhiệm vụ"
         description="Xếp nhiệm vụ Sẵn sàng vào 3 chỗ Dễ / Vừa / Khó của từng tuần. Tuần tự phát hành lúc 00:00:00 ngày đầu tuần; tuần đã bắt đầu thì chỉ xem."
         actions={
           <Button
