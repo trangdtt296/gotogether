@@ -29,6 +29,7 @@ import {
   type Draft,
 } from "@/features/schedule/draft";
 import { setDragGhost } from "@/features/schedule/dragGhost";
+import { missionQueryKeys } from "@/features/missions/types";
 import { missingMessage, rejectMessage, secretMessage } from "@/features/schedule/messages";
 import {
   SEASON_STATUS_LABEL,
@@ -119,6 +120,17 @@ export function ScheduleScreen() {
         }),
       ),
   });
+
+  // Điểm của từng độ khó (tham số ADM-22) để hiện nổi bật ở đầu cột
+  const options = useQuery({
+    queryKey: missionQueryKeys.options,
+    queryFn: () => unwrap(api.GET("/admin/missions/options")),
+  });
+  const slotPoints: Record<SlotName, number | undefined> = {
+    EASY: options.data?.pointsEasy,
+    MEDIUM: options.data?.pointsMedium,
+    HARD: options.data?.pointsHard,
+  };
 
   const city = cities.data?.find((c) => c.id === cityId);
   const changes = useMemo(() => changesOf(draft), [draft]);
@@ -264,7 +276,14 @@ export function ScheduleScreen() {
               <div className={`${styles.row} ${styles.head}`} aria-hidden>
                 <span />
                 {SLOTS.map((slot) => (
-                  <span key={slot}>{SLOT_LABEL[slot]}</span>
+                  <span key={slot} className={styles.headSlot}>
+                    {SLOT_LABEL[slot]}
+                    {slotPoints[slot] !== undefined && (
+                      <span className={styles.pts} data-diff={diff(slot)}>
+                        +{slotPoints[slot]}
+                      </span>
+                    )}
+                  </span>
                 ))}
                 <span>Bí mật</span>
               </div>
@@ -344,10 +363,19 @@ export function ScheduleScreen() {
                           {...attrs}
                           {...dropProps}
                         >
-                          <span className={styles.cellCode}>
-                            {mission.code} · +{mission.points}
+                          <span className={styles.cellTop}>
+                            {/* AC-04: bấm mã hoặc tên để xem chi tiết */}
+                            <button
+                              type="button"
+                              className={styles.codeLink}
+                              onClick={() => setPreview(mission)}
+                            >
+                              {mission.code}
+                            </button>
+                            <span className={styles.pts} data-diff={diff(slot)}>
+                              +{mission.points}
+                            </span>
                           </span>
-                          {/* AC-04: bấm ô đã xếp thì mở ADM-04 */}
                           <button
                             type="button"
                             className={styles.cellLink}
@@ -457,7 +485,13 @@ export function ScheduleScreen() {
                         }}
                       >
                         <span className={styles.itemMeta}>
-                          {c.code}
+                          <button
+                            type="button"
+                            className={styles.codeLink}
+                            onClick={() => setPreview(toMission(c))}
+                          >
+                            {c.code}
+                          </button>
                           <DifficultyBadge
                             difficulty={diff(c.difficulty)}
                             points={`+${c.points}`}

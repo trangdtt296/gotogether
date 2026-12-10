@@ -327,3 +327,56 @@ button.cell {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+/* Điểm +1 / +2 / +3 nổi bật ở đầu cột và trong ô */
+.headSlot {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.pts {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  font: var(--type-label-md);
+  font-weight: 700;
+}
+
+.pts[data-diff="easy"] {
+  background: var(--success-tint);
+  color: var(--diff-easy-text);
+}
+
+.pts[data-diff="medium"] {
+  background: var(--warning-tint);
+  color: var(--diff-medium-text);
+}
+
+.pts[data-diff="hard"] {
+  background: var(--action-tint);
+  color: var(--diff-hard-text);
+}
+
+.cellTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-right: 28px;
+}
+
+.codeLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: var(--type-admin-mono);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.codeLink:hover {
+  color: var(--text-primary);
+  text-decoration: underline;
+}

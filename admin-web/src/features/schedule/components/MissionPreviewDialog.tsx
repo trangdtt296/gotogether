@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { useCan } from "@/lib/auth/session-context";
 import {
   Badge,
   Banner,
@@ -24,7 +25,7 @@ import styles from "./schedule.module.css";
 
 /**
  * ADM-05 AC-04: bấm ô đã xếp thì xem nhanh nhiệm vụ ngay tại màn Lịch nhiệm vụ (chỉ xem), không
- * rời trang nên không mất thay đổi chưa lưu. Muốn sửa thì vào Kho nhiệm vụ (ADM-03 / ADM-04).
+ * rời trang nên không mất thay đổi chưa lưu. "Sửa nhiệm vụ" mở ADM-04 ở tab mới.
  */
 export function MissionPreviewDialog({
   mission,
@@ -33,6 +34,7 @@ export function MissionPreviewDialog({
   mission: ScheduleMission;
   onClose: () => void;
 }) {
+  const canEdit = useCan("ADM-04");
   const detail = useQuery({
     queryKey: missionQueryKeys.detail(mission.id),
     queryFn: () =>
@@ -47,9 +49,19 @@ export function MissionPreviewDialog({
       onOpenChange={(o) => !o && onClose()}
       title={`${mission.code} – ${mission.title}`}
       actions={
-        <Button variant="secondary" onClick={onClose}>
-          Đóng
-        </Button>
+        <>
+          <Button variant="secondary" onClick={onClose}>
+            Đóng
+          </Button>
+          {canEdit && (
+            <Button
+              icon="external-link"
+              onClick={() => window.open(`/missions/${mission.id}`, "_blank", "noopener")}
+            >
+              Sửa nhiệm vụ
+            </Button>
+          )}
+        </>
       }
     >
       {detail.isLoading && <Skeleton height={160} radius="var(--radius-md)" />}
