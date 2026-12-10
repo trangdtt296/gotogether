@@ -46,8 +46,11 @@ export function FilterPanel({ search, fields, values, onApply }: FilterPanelProp
   const [expanded, setExpanded] = useState(() => more.some((f) => values[f.key]));
   const open = expanded || more.some((f) => f.visibleWhen);
 
-  // Số bộ lọc thêm đang áp dụng, hiện trên nút để thấy cả khi phần mở rộng đang thu gọn
-  const activeMore = more.filter((f) => values[f.key]).length;
+  // Tổng số điều kiện đang áp dụng (ô tìm + mọi bộ lọc, trừ ô đang ở giá trị mặc định), để thấy
+  // cả khi phần mở rộng đang thu gọn
+  const activeCount =
+    (values[search.key] ? 1 : 0) +
+    fields.filter((f) => values[f.key] && values[f.key] !== f.defaultValue).length;
 
   const control = (f: FilterField) =>
     f.type === "date" ? (
@@ -113,16 +116,17 @@ export function FilterPanel({ search, fields, values, onApply }: FilterPanelProp
             onClick={() => setExpanded(!open)}
           >
             <Icon name="filter" size={20} />
-            {activeMore > 0 && <span className={styles.badge}>{activeMore}</span>}
+            {activeCount > 0 && <span className={styles.badge}>{activeCount}</span>}
           </button>
         )}
-        <Button
+        <button
           type="submit"
-          icon="search"
-          iconOnly
+          className={styles.submit}
           aria-label={DATA_TEXT.search}
           title={DATA_TEXT.search}
-        />
+        >
+          <Icon name="search" size={20} />
+        </button>
         {Object.values(values).some(Boolean) && (
           <Button
             variant="ghost"
