@@ -33,15 +33,14 @@
   flex: none;
   width: var(--size-admin-control-sm);
   height: var(--size-admin-control-sm);
-  border: 1px solid var(--nav-line);
+  border: 0;
   border-radius: var(--radius-xs);
-  background: transparent;
-  color: var(--nav-muted);
+  background: var(--surface-card);
+  color: var(--text-primary);
   cursor: pointer;
 }
 .collapseButton:hover {
-  background: var(--nav-hover);
-  color: var(--nav-text);
+  background: var(--surface-sunken);
 }
 .collapseButton:focus-visible {
   outline: var(--size-focus-ring) solid var(--nav-text);
