@@ -59,26 +59,47 @@
   flex-shrink: 0;
 }
 .toggle {
+  position: relative;
   display: grid;
   place-items: center;
   width: var(--size-admin-control);
   height: var(--size-admin-control);
-  border: 1px solid transparent;
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-sm);
-  background: var(--surface-sunken);
-  color: var(--text-primary);
+  background: var(--surface-card);
+  color: var(--text-secondary);
   cursor: pointer;
+  transition:
+    border-color var(--duration-micro) var(--easing-standard),
+    color var(--duration-micro) var(--easing-standard);
 }
-.toggle svg {
-  transform: rotate(90deg);
+.toggle:hover {
+  border-color: var(--text-primary);
+  color: var(--text-primary);
+}
+.toggle:focus-visible {
+  outline: var(--size-focus-ring) solid var(--border-focus);
+  outline-offset: var(--size-focus-ring);
 }
 .toggle[aria-expanded="true"] {
   border-color: var(--action-strong);
-  background: var(--surface-card);
+  background: var(--action-tint);
   color: var(--action-text);
 }
-.toggle[aria-expanded="true"] svg {
-  transform: rotate(-90deg);
+/* Số bộ lọc thêm đang áp dụng */
+.badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--action-strong);
+  color: var(--text-on-brand);
+  font: 800 11px/1 var(--font-body);
 }
 .more {
   grid-column: 1 / 5;

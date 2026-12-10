@@ -46,6 +46,9 @@ export function FilterPanel({ search, fields, values, onApply }: FilterPanelProp
   const [expanded, setExpanded] = useState(() => more.some((f) => values[f.key]));
   const open = expanded || more.some((f) => f.visibleWhen);
 
+  // Số bộ lọc thêm đang áp dụng, hiện trên nút để thấy cả khi phần mở rộng đang thu gọn
+  const activeMore = more.filter((f) => values[f.key]).length;
+
   const control = (f: FilterField) =>
     f.type === "date" ? (
       <div key={f.key} className={styles.field}>
@@ -109,7 +112,8 @@ export function FilterPanel({ search, fields, values, onApply }: FilterPanelProp
             title={open ? DATA_TEXT.fewerFilters : DATA_TEXT.moreFilters}
             onClick={() => setExpanded(!open)}
           >
-            <Icon name="chevron-right" size={16} />
+            <Icon name="filter" size={20} />
+            {activeMore > 0 && <span className={styles.badge}>{activeMore}</span>}
           </button>
         )}
         <Button
