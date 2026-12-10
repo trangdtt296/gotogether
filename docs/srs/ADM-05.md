@@ -94,7 +94,7 @@ ADM-05 xếp nhiệm vụ cho từng tuần và từng thành phố: lưới cá
 | BR-01 | Mỗi tuần mỗi thành phố đúng 3 nhiệm vụ thường: Dễ (+1), Vừa (+2), Khó (+3). |
 | BR-02 | (đã bỏ) Không giới hạn nhiệm vụ tài trợ mỗi tuần và không kiểm tra đợt voucher khi xếp lịch; không bắt buộc tuần nào cũng có nhiệm vụ tài trợ (quyết định 04/12/2026). |
 | BR-03 | Từ 00:00:00 ngày đầu tuần, ô tuần đó và các tuần trước bị khóa, chỉ xem. |
-| BR-04 | Một nhiệm vụ không xếp 2 lần trong cùng mùa, cùng thành phố (QĐ-52). |
+| BR-04 | Một nhiệm vụ chỉ xếp một lần trong toàn bộ các mùa (QĐ-52). Nhiệm vụ đã xếp ở mùa khác không hiện trong danh sách Sẵn sàng; muốn lặp lại thì nhân bản ở ADM-03 thành nhiệm vụ mới. |
 | BR-05 | Phát hành tự động theo giờ máy chủ: mở 00:00:00 ngày đầu tuần, đóng 23:59:59 ngày cuối tuần (QĐ-75); thông báo 07:00 ngày đầu tuần do ADM-21 gửi. |
 | BR-06 | Mọi thay đổi lịch ghi nhật ký quản trị (người sửa, thời gian, ô, cũ → mới). |
 | BR-07 | Phạm vi MVP (QĐ-65): chỗ “Bí mật” khóa, không xếp được; đặc tả giữ để phát triển sau (tối đa 1 nhiệm vụ bí mật / tuần / thành phố, BR-01 của APP-10). |
@@ -134,7 +134,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | V-01 | Đúng độ khó, đúng thành phố |  | MSG-A05-01 |
 | V-02 | Chỗ Bí mật | Khóa ở MVP. | MSG-A05-07 |
 | V-03 | (đã bỏ) |  |  |
-| V-04 | Không trùng trong mùa | BR-04. | MSG-A05-03 |
+| V-04 | Không trùng trong mùa, không dùng lại nhiệm vụ của mùa khác | BR-04. | MSG-A05-02, MSG-A05-03 |
 | V-05 | Tuần chưa khóa | BR-03. | MSG-A05-04 |
 
 ## 9. Thông báo
@@ -142,7 +142,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | Mã | Loại | Cách hiển thị | Tiêu đề | Nội dung | Nút |
 | --- | --- | --- | --- | --- | --- |
 | MSG-A05-01 | Lỗi | Toast |  | Nhiệm vụ không đúng độ khó hoặc thành phố của ô. |  |
-| MSG-A05-02 | (đã bỏ) |  |  |  |  |
+| MSG-A05-02 | Lỗi | Toast |  | Nhiệm vụ đã được xếp ở mùa khác, không dùng lại. Muốn lặp lại thì nhân bản nhiệm vụ. |  |
 | MSG-A05-03 | Lỗi | Toast |  | Nhiệm vụ đã được xếp ở tuần {x} của mùa này. |  |
 | MSG-A05-04 | Lỗi | Toast |  | Tuần đã phát hành, không đổi được lịch. |  |
 | MSG-A05-05 | Cảnh báo | Viền ô + email |  | Tuần {x} ở {thành phố} còn thiếu nhiệm vụ {độ khó}. |  |
@@ -156,6 +156,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | AT-01 | (đã bỏ) |  |  |
 | AT-02 | Chủ nhật 23:59:59 kết thúc tuần 4 | Đồng hồ máy chủ sang 00:00:00 Thứ Hai | 3 nhiệm vụ tuần 5 hiện ở APP-07, ô tuần 5 bị khóa ở ADM-05 |
 | AT-03 | Nhiệm vụ X đã phát hành tuần 2 ở Hà Nội | Kéo X vào tuần 7 Hà Nội | Từ chối, hiện MSG-A05-03 |
+| AT-04 | Nhiệm vụ Y đã xếp ở mùa trước | Mở danh sách Sẵn sàng của mùa này; hoặc gọi API lưu Y vào mùa này | Y không hiện trong danh sách; API từ chối với MSG-A05-02 |
 
 ## 11. Dữ liệu sử dụng
 

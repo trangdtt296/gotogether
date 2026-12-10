@@ -32,8 +32,7 @@ public class MissionLibraryRepository {
                WHEN COALESCE(s.upcoming, 0) > 0 THEN 'SCHEDULED'
                WHEN COALESCE(s.released, 0) > 0 THEN 'PUBLISHED'
                ELSE m.status
-             END AS display_status,
-             COALESCE(s.released, 0) AS release_count
+             END AS display_status
       FROM mission m
       JOIN city c ON c.id = m.city_id
       LEFT JOIN mission_proposal p ON p.id = m.proposal_id
@@ -61,8 +60,7 @@ public class MissionLibraryRepository {
           "source", "r.source",
           "status",
               "array_position(ARRAY['DRAFT','READY','SCHEDULED','PUBLISHED','ARCHIVED'],"
-                  + " r.display_status::text)",
-          "releaseCount", "r.release_count");
+                  + " r.display_status::text)");
 
   private final JdbcClient jdbc;
 
@@ -199,7 +197,6 @@ public class MissionLibraryRepository {
         rs.getString("source"),
         rs.getString("proposer_name"),
         rs.getString("display_status"),
-        rs.getLong("release_count"),
         0);
   }
 }
