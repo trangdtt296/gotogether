@@ -15,6 +15,7 @@ import vn.gotogether.auth.dto.request.AdminForgotPasswordRequest;
 import vn.gotogether.auth.dto.request.AdminLoginRequest;
 import vn.gotogether.auth.dto.request.AdminCheckLinkRequest;
 import vn.gotogether.auth.dto.request.AdminResetPasswordRequest;
+import vn.gotogether.auth.dto.response.AdminLinkCheckResponse;
 import vn.gotogether.auth.dto.request.AdminTotpRequest;
 import vn.gotogether.auth.dto.request.RefreshTokenRequest;
 import vn.gotogether.auth.dto.response.AdminLoginResponse;
@@ -88,9 +89,8 @@ public class AdminAuthController {
   @PublicAccess
   @Operation(summary = "Kiểm tra link đặt mật khẩu còn dùng được khi mở trang (ADM-01 A1, A2)")
   @PostMapping(BASE + "/password/check")
-  @ResponseStatus(HttpStatus.NO_CONTENT)
-  public void checkPasswordLink(@Valid @RequestBody AdminCheckLinkRequest body) {
-    passwordService.checkToken(body.token());
+  public AdminLinkCheckResponse checkPasswordLink(@Valid @RequestBody AdminCheckLinkRequest body) {
+    return AdminLinkCheckResponse.of(passwordService.checkToken(body.token()));
   }
 
   /**

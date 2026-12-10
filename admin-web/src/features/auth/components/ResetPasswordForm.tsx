@@ -31,6 +31,9 @@ const schema = z
 type Values = z.infer<typeof schema>;
 
 const EXPIRED_MSG = requireMsg(AUTH_MSG.linkExpired);
+/** Chữ giao diện cho link mời hết hạn (MSG-A01-11 chỉ nói chung "yêu cầu link mới"). */
+const INVITE_EXPIRED_BODY =
+  "Link mời đã hết hạn hoặc đã được dùng. Hãy nhờ Quản trị viên gửi lại lời mời.";
 const SET_MSG = requireMsg(AUTH_MSG.passwordSet);
 
 /**
@@ -43,14 +46,18 @@ export function ResetPasswordForm({ token }: { token: string | null }) {
   const [linkExpired, setLinkExpired] = useState(!token);
   // Đang kiểm tra link: chưa hiện form, tránh nháy form rồi đổi sang cảnh báo
   const [checking, setChecking] = useState(Boolean(token));
+  // Link mời (ADM-23): hết hạn thì nhờ Quản trị gửi lại, không có "Gửi link mới" (quên mật khẩu)
+  const [invite, setInvite] = useState(false);
   const [connection, setConnection] = useState<"network" | "serverBusy" | null>(null);
   // Báo ngay khi mở link đã hết hạn / đã dùng; lỗi mạng thì bỏ qua, lúc lưu sẽ kiểm tra lại
   useEffect(() => {
     if (!token) return;
     checkPasswordLink(token)
-      .catch((error: unknown) => {
-        if (error instanceof ApiError && error.code === AUTH_MSG.linkExpired) setLinkExpired(true);
+      .then((check) => {
+        setInvite(check.invite);
+        if (!check.valid) setLinkExpired(true);
       })
+      .catch(() => undefined)
       .finally(() => setChecking(false));
   }, [token]);
   const form = useForm<Values>({
@@ -70,8 +77,15 @@ export function ResetPasswordForm({ token }: { token: string | null }) {
       if (!(error instanceof ApiError) || error.status >= 500) return setConnection("serverBusy");
       setConnection(null);
       // MSG-A01-11: link hết hạn / đã dùng; còn lại (MSG-A01-14…) dưới ô mật khẩu mới
-      if (error.code === AUTH_MSG.linkExpired) setLinkExpired(true);
-      else form.setError("newPassword", { message: error.displayMessage });
+      if (error.code === AUTH_MSG.linkExpired) {
+        setLinkExpired(true);
+        // Biết đó là link mời hay link quên mật khẩu để nói đúng việc cần làm tiếp
+        if (token)
+          void checkPasswordLink(token).then(
+            (c) => setInvite(c.invite),
+            () => undefined,
+          );
+      } else form.setError("newPassword", { message: error.displayMessage });
     },
   });
   const submit = form.handleSubmit((v) => reset.mutate(v));
@@ -113,10 +127,10 @@ export function ResetPasswordForm({ token }: { token: string | null }) {
           ) : linkExpired ? (
             <div className={styles.form}>
               <Banner tone="warning" title={EXPIRED_MSG.title}>
-                {EXPIRED_MSG.body}
+                {invite ? INVITE_EXPIRED_BODY : EXPIRED_MSG.body}
               </Banner>
-              <Link href="/forgot-password" className={styles.link}>
-                {EXPIRED_MSG.buttons}
+              <Link href={invite ? "/login" : "/forgot-password"} className={styles.link}>
+                {invite ? "Về trang đăng nhập" : EXPIRED_MSG.buttons}
               </Link>
             </div>
           ) : (

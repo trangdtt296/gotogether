@@ -36,9 +36,9 @@ export const verifyTotp = (code: string) => post<LoginStep>("/api/session/login/
 export const requestPasswordReset = (email: string) =>
   post<void>("/api/session/password/forgot", { email });
 
-/** A1, A2: link còn dùng được không (báo ngay khi mở trang, không tiêu thụ link). */
+/** A1, A2: link còn dùng được không và có phải link mời không (không tiêu thụ link). */
 export const checkPasswordLink = (token: string) =>
-  post<void>("/api/session/password/check", { token });
+  post<{ valid: boolean; invite: boolean }>("/api/session/password/check", { token });
 
 /** A1, A2: đặt mật khẩu mới qua link trong email. */
 export const resetPassword = (token: string, newPassword: string) =>

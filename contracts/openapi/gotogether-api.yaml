@@ -631,14 +631,12 @@ paths:
             schema:
               $ref: "#/components/schemas/AdminCheckLinkRequest"
       responses:
-        "204":
-          description: Link còn dùng được (không tiêu thụ link)
-        "409":
-          description: Link hết hạn hoặc đã dùng (MSG-A01-11)
+        "200":
+          description: Kết quả kiểm tra (không tiêu thụ link)
           content:
-            application/problem+json:
+            application/json:
               schema:
-                $ref: "#/components/schemas/Problem"
+                $ref: "#/components/schemas/AdminLinkCheckResponse"
   /auth/admin/password/reset:
     post:
       tags: [Admin – Đăng nhập]
@@ -2265,6 +2263,12 @@ components:
       required: [email]
       properties:
         email: { type: string, maxLength: 100 }
+    AdminLinkCheckResponse:
+      type: object
+      required: [valid, invite]
+      properties:
+        valid: { type: boolean, description: "Link còn dùng được" }
+        invite: { type: boolean, description: "Là link mời của ADM-23 (hỏng thì nhờ Quản trị gửi lại lời mời)" }
     AdminCheckLinkRequest:
       type: object
       required: [token]
