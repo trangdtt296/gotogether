@@ -12,6 +12,7 @@ export const ACTION_LABELS: Record<string, string> = {
   ADMIN_ACCOUNT_UNLOCK: "Mở khóa tài khoản quản trị",
   ADMIN_ACCOUNT_ROLE_CHANGE: "Đổi vai trò quản trị",
   ADMIN_ACCOUNT_INVITE_RESEND: "Gửi lại lời mời",
+  ADMIN_ACCOUNT_DELETE: "Xóa lời mời quản trị",
   CITY_CREATE: "Thêm thành phố",
   CITY_UPDATE: "Sửa thành phố",
   CITY_BOUNDARY_UPDATE: "Đổi vùng thành phố",

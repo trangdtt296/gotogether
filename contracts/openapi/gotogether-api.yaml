@@ -814,6 +814,24 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+  /admin/accounts/{id}:
+    delete:
+      tags: [Admin – Tài khoản quản trị]
+      operationId: deleteAdminAccount
+      summary: Xóa tài khoản đã mời nhưng chưa kích hoạt
+      security:
+        - bearerAuth: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "204":
+          description: Đã xóa
+        "409":
+          description: Tài khoản đã kích hoạt, chỉ khóa được
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /admin/session/logout:
     post:
       tags: [Admin – Tài khoản của tôi]

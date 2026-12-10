@@ -40,6 +40,7 @@ export function AdminAccountsScreen() {
   const [adding, setAdding] = useState(false);
   const [roleOf, setRoleOf] = useState<AdminAccount | null>(null);
   const [locking, setLocking] = useState<AdminAccount | null>(null);
+  const [deleting, setDeleting] = useState<AdminAccount | null>(null);
   const [popup, setPopup] = useState(false);
 
   const list = useQuery({
@@ -51,6 +52,7 @@ export function AdminAccountsScreen() {
   // BR-03 / V-03: phải còn ít nhất 1 Quản trị đang hoạt động
   const onError = (error: unknown) => {
     setLocking(null);
+    setDeleting(null);
     setRoleOf(null);
     if (isBusinessError(error)) {
       if (error.code === ADMIN_MSG.lastAdmin) {
@@ -80,6 +82,16 @@ export function AdminAccountsScreen() {
       unwrap(api.POST("/admin/accounts/{id}/unlock", { params: { path: { id: a.id } } })),
     onSuccess: (_, a) => {
       toast({ tone: "success", title: `Đã mở khóa ${a.email}.` });
+      refresh();
+    },
+    onError,
+  });
+  const remove = useMutation({
+    mutationFn: (a: AdminAccount) =>
+      unwrap(api.DELETE("/admin/accounts/{id}", { params: { path: { id: a.id } } })),
+    onSuccess: (_, a) => {
+      setDeleting(null);
+      toast({ tone: "success", title: `Đã xóa ${a.email}.` });
       refresh();
     },
     onError,
@@ -117,6 +129,16 @@ export function AdminAccountsScreen() {
         icon: "lock",
         tone: "danger",
         onSelect: () => setLocking(a),
+      });
+    }
+    // Chỉ xóa lời mời chưa kích hoạt; tài khoản đã dùng thì khóa (giữ nhật ký)
+    if (a.status === "INVITED" && !a.lastLoginAt) {
+      actions.push({
+        key: "delete",
+        label: "Xóa",
+        icon: "trash",
+        tone: "danger",
+        onSelect: () => setDeleting(a),
       });
     }
     // ADM-25 A1
@@ -235,6 +257,19 @@ export function AdminAccountsScreen() {
           confirmLabel="Khóa"
           loading={lock.isPending}
           onConfirm={() => lock.mutate(locking)}
+        />
+      )}
+      {deleting && (
+        <ConfirmDialog
+          open
+          destructive
+          onOpenChange={(open) => !open && !remove.isPending && setDeleting(null)}
+          title="Xóa lời mời"
+          description={`Xóa tài khoản ${deleting.email}? Link mời đã gửi sẽ không dùng được nữa.`}
+          cancelLabel="Hủy"
+          confirmLabel="Xóa"
+          loading={remove.isPending}
+          onConfirm={() => remove.mutate(deleting)}
         />
       )}
       {popup && (

@@ -7,6 +7,7 @@ import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -74,6 +75,13 @@ public class AdminAccountController {
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public void resendInvite(@PathVariable long id, HttpServletRequest request) {
     service.resendInvite(id, actor(request));
+  }
+
+  @Operation(summary = "Xóa tài khoản đã mời nhưng chưa kích hoạt")
+  @DeleteMapping(BASE + "/{id}")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  public void delete(@PathVariable long id, HttpServletRequest request) {
+    service.delete(id, actor(request));
   }
 
   private static Actor actor(HttpServletRequest request) {

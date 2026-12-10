@@ -49,6 +49,7 @@ public class AdminAccountService {
   static final String ACTION_UNLOCK = "ADMIN_ACCOUNT_UNLOCK";
   static final String ACTION_ROLE_CHANGE = "ADMIN_ACCOUNT_ROLE_CHANGE";
   static final String ACTION_INVITE_RESEND = "ADMIN_ACCOUNT_INVITE_RESEND";
+  static final String ACTION_DELETE = "ADMIN_ACCOUNT_DELETE";
 
   /** Người thao tác, ghi vào nhật ký quản trị (ADM-25). */
   public record Actor(String accountId, String role, String ipAddress) {}
@@ -196,6 +197,28 @@ public class AdminAccountService {
         AdminLoginService.TARGET,
         String.valueOf(id),
         "AC-01");
+  }
+
+  /** Xóa lời mời gửi nhầm: chỉ tài khoản "Đã mời" chưa từng đăng nhập; còn lại dùng Khóa. */
+  @Transactional
+  public void delete(long id, Actor actor) {
+    AdminAccount account = require(id);
+    if (account.getStatus() != AdminAccountStatus.INVITED || account.getLastLoginAt() != null) {
+      throw new ApiException(
+          ErrorCode.CONFLICT, "Chỉ xóa được tài khoản chưa kích hoạt. Hãy khóa tài khoản này.");
+    }
+    tokens.deleteByAdminId(id);
+    sessions.deleteByAdminId(id);
+    accounts.delete(account);
+    accounts.flush();
+    audit.log(
+        actor.accountId(),
+        actor.role(),
+        actor.ipAddress(),
+        ACTION_DELETE,
+        AdminLoginService.TARGET,
+        String.valueOf(id),
+        account.getEmail());
   }
 
   // ---------------------------------------------------------------- nội bộ

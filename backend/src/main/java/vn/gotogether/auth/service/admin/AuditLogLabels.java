@@ -24,6 +24,7 @@ final class AuditLogLabels {
           Map.entry("ADMIN_ACCOUNT_UNLOCK", "Mở khóa tài khoản quản trị"),
           Map.entry("ADMIN_ACCOUNT_ROLE_CHANGE", "Đổi vai trò quản trị"),
           Map.entry("ADMIN_ACCOUNT_INVITE_RESEND", "Gửi lại lời mời quản trị"),
+          Map.entry("ADMIN_ACCOUNT_DELETE", "Xóa lời mời quản trị"),
           Map.entry("CITY_CREATE", "Thêm thành phố"),
           Map.entry("CITY_UPDATE", "Sửa thành phố"),
           Map.entry("CITY_BOUNDARY_UPDATE", "Đổi vùng thành phố"),
