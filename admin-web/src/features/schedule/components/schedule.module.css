@@ -215,25 +215,13 @@ button.cell {
   cursor: pointer;
 }
 
-.cellLink {
+.cellTitle {
   display: -webkit-box;
   width: 100%;
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-  color: inherit;
   font-weight: 700;
-  text-decoration: none;
-}
-
-.cellLink:hover {
-  text-decoration: underline;
 }
 
 .cellHint {
@@ -373,20 +361,8 @@ button.cell {
 }
 
 .itemTitle {
-  align-self: flex-start;
   min-width: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
   font-weight: 700;
-  color: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.itemTitle:hover {
-  text-decoration: underline;
 }
 
 .itemAddress {
@@ -492,16 +468,23 @@ button.cell {
   padding-right: 28px;
 }
 
+/* Mã nhiệm vụ: chữ xanh, bấm để xem chi tiết (AC-04) */
 .codeLink {
   padding: 0;
   border: 0;
   background: none;
   font: var(--type-admin-mono);
-  color: var(--text-secondary);
+  font-weight: 700;
+  color: var(--info-text);
   cursor: pointer;
 }
 
 .codeLink:hover {
-  color: var(--text-primary);
   text-decoration: underline;
+}
+
+.codeLink:focus-visible {
+  outline: var(--size-focus-ring) solid var(--border-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
 }

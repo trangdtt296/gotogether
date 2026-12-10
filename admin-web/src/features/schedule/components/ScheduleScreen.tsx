@@ -405,7 +405,7 @@ export function ScheduleScreen() {
                           {...dropProps}
                         >
                           <span className={styles.cellTop}>
-                            {/* AC-04: bấm mã hoặc tên để xem chi tiết */}
+                            {/* AC-04: bấm mã để xem chi tiết */}
                             <button
                               type="button"
                               className={styles.codeLink}
@@ -414,13 +414,7 @@ export function ScheduleScreen() {
                               {mission.code}
                             </button>
                           </span>
-                          <button
-                            type="button"
-                            className={styles.cellLink}
-                            onClick={() => setPreview(mission)}
-                          >
-                            {mission.title}
-                          </button>
+                          <span className={styles.cellTitle}>{mission.title}</span>
                           {!week.locked && (
                             <button
                               type="button"
@@ -540,14 +534,8 @@ export function ScheduleScreen() {
                             points={`+${c.points}`}
                           />
                         </span>
-                        {/* Bấm tên để xem chi tiết (giống ô đã xếp, AC-04); đặt vào lịch bằng kéo thả */}
-                        <button
-                          type="button"
-                          className={styles.itemTitle}
-                          onClick={() => setPreview(toMission(c))}
-                        >
-                          {c.title}
-                        </button>
+                        {/* Chỉ bấm mã để xem chi tiết (AC-04); đặt vào lịch bằng kéo thả */}
+                        <span className={styles.itemTitle}>{c.title}</span>
                         {c.address && <span className={styles.itemAddress}>{c.address}</span>}
                         {weekNo !== undefined && (
                           <span className={styles.itemPlaced}>
