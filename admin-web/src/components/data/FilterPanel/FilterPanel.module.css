@@ -106,7 +106,7 @@
   outline: var(--size-focus-ring) solid var(--border-focus);
   outline-offset: var(--size-focus-ring);
 }
-/* Tổng số điều kiện lọc đang áp dụng */
+/* Số bộ lọc đang áp dụng trong phần đang thu gọn */
 .badge {
   position: absolute;
   top: -6px;

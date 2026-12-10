@@ -45,12 +45,17 @@ export function FilterPanel({ search, fields, values, onApply }: FilterPanelProp
   const more = visible.slice(PRIMARY_COUNT);
   const [expanded, setExpanded] = useState(() => more.some((f) => values[f.key]));
   const open = expanded || more.some((f) => f.visibleWhen);
+  // Bộ lọc đang áp dụng nhưng nằm trong phần thu gọn: nhắc ở nút phễu. Khi phần này đang mở thì các
+  // ô đã hiện giá trị nên không cần nhắc; bộ lọc hàng trên luôn nhìn thấy nên không đếm.
+  const hiddenActive = open
+    ? 0
+    : more.filter((f) => values[f.key] && values[f.key] !== f.defaultValue).length;
 
-  // Tổng số điều kiện đang áp dụng (ô tìm + mọi bộ lọc, trừ ô đang ở giá trị mặc định), để thấy
-  // cả khi phần mở rộng đang thu gọn
-  const activeCount =
-    (values[search.key] ? 1 : 0) +
-    fields.filter((f) => values[f.key] && values[f.key] !== f.defaultValue).length;
+  const toggleLabel = open
+    ? DATA_TEXT.fewerFilters
+    : hiddenActive > 0
+      ? DATA_TEXT.moreFiltersActive(hiddenActive)
+      : DATA_TEXT.moreFilters;
 
   const control = (f: FilterField) =>
     f.type === "date" ? (
@@ -111,12 +116,12 @@ export function FilterPanel({ search, fields, values, onApply }: FilterPanelProp
             type="button"
             className={styles.toggle}
             aria-expanded={open}
-            aria-label={open ? DATA_TEXT.fewerFilters : DATA_TEXT.moreFilters}
-            title={open ? DATA_TEXT.fewerFilters : DATA_TEXT.moreFilters}
+            aria-label={toggleLabel}
+            title={toggleLabel}
             onClick={() => setExpanded(!open)}
           >
             <Icon name="filter" size={20} />
-            {activeCount > 0 && <span className={styles.badge}>{activeCount}</span>}
+            {hiddenActive > 0 && <span className={styles.badge}>{hiddenActive}</span>}
           </button>
         )}
         <button
