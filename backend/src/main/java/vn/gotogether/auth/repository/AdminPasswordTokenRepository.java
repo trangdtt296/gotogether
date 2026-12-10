@@ -17,6 +17,9 @@ public interface AdminPasswordTokenRepository extends JpaRepository<AdminPasswor
   @Lock(LockModeType.PESSIMISTIC_WRITE)
   Optional<AdminPasswordToken> findByTokenHash(String tokenHash);
 
+  /** Không khóa dòng: dùng trong giao dịch chỉ đọc (kiểm tra link khi mở trang). */
+  Optional<AdminPasswordToken> findOneByTokenHash(String tokenHash);
+
   /** Link cũ cùng mục đích hết tác dụng khi gửi link mới (link chỉ dùng 1 lần). */
   @Modifying
   @Query(

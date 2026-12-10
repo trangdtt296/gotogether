@@ -95,7 +95,7 @@ public class AdminPasswordService {
     AdminPasswordToken token =
         rawToken == null || rawToken.isBlank()
             ? null
-            : tokens.findByTokenHash(SecureTokens.hash(rawToken)).orElse(null);
+            : tokens.findOneByTokenHash(SecureTokens.hash(rawToken)).orElse(null);
     if (token == null || !token.isUsable(now)) {
       throw linkExpired();
     }
