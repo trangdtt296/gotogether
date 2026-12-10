@@ -250,6 +250,12 @@ button.cell {
   background: var(--action-tint);
 }
 
+.item[data-placed] {
+  cursor: not-allowed;
+  background: var(--surface-sunken);
+  color: var(--text-muted);
+}
+
 .itemMeta {
   display: flex;
   align-items: center;

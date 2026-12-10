@@ -3243,6 +3243,16 @@
       "deferred": false
     },
     {
+      "code": "MSG-A05-03",
+      "screen": "ADM-05",
+      "type": "Lỗi",
+      "display": "Toast",
+      "title": "",
+      "body": "Nhiệm vụ đã được xếp ở tuần {x} của mùa này.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
       "code": "MSG-A05-04",
       "screen": "ADM-05",
       "type": "Lỗi",

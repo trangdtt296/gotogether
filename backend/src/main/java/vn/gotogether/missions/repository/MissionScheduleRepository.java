@@ -21,13 +21,7 @@ public class MissionScheduleRepository {
 
   /** Một ô đã xếp. */
   public record SlotRow(
-      long weekId,
-      String slot,
-      long missionId,
-      String code,
-      String title,
-      String difficulty,
-      boolean placeable) {}
+      long weekId, String slot, long missionId, String code, String title, String difficulty) {}
 
   /** Nhiệm vụ được kéo vào ô, để kiểm tra V-01. */
   public record MissionRow(
@@ -96,8 +90,7 @@ public class MissionScheduleRepository {
   public List<SlotRow> slots(long seasonId, long cityId) {
     return jdbc.sql(
             """
-            SELECT ms.season_week_id, ms.slot, m.id, m.code, m.title, m.difficulty,
-                   m.status = 'READY' AS placeable
+            SELECT ms.season_week_id, ms.slot, m.id, m.code, m.title, m.difficulty
             FROM mission_schedule ms
             JOIN mission m ON m.id = ms.mission_id
             WHERE ms.season_id = :seasonId AND ms.city_id = :cityId
@@ -112,22 +105,19 @@ public class MissionScheduleRepository {
                     rs.getLong("id"),
                     rs.getString("code"),
                     rs.getString("title"),
-                    rs.getString("difficulty"),
-                    rs.getBoolean("placeable")))
+                    rs.getString("difficulty")))
         .list();
   }
 
-  /** Nhiệm vụ Sẵn sàng của thành phố; kèm các tuần đã xếp trong mùa (chỉ để tham khảo). */
+  /** Nhiệm vụ Sẵn sàng của thành phố; kèm tuần đã xếp trong mùa (BR-04). */
   public List<ScheduleCandidateResponse> candidates(
       long seasonId, long cityId, String keyword, String difficulty) {
     String sql =
         """
-        SELECT m.id, m.code, m.title, m.address, m.difficulty,
-               ARRAY(SELECT w.week_no::int FROM mission_schedule ms
-                     JOIN season_week w ON w.id = ms.season_week_id
-                     WHERE ms.mission_id = m.id AND ms.season_id = :seasonId
-                     ORDER BY w.week_no) AS week_nos
+        SELECT m.id, m.code, m.title, m.address, m.difficulty, w.week_no
         FROM mission m
+        LEFT JOIN mission_schedule ms ON ms.mission_id = m.id AND ms.season_id = :seasonId
+        LEFT JOIN season_week w ON w.id = ms.season_week_id
         WHERE m.deleted = FALSE AND m.status = 'READY' AND m.city_id = :cityId
           AND (CAST(:keyword AS TEXT) IS NULL
                OR m.title ILIKE :keyword ESCAPE '\\' OR m.code ILIKE :keyword ESCAPE '\\')
@@ -148,7 +138,7 @@ public class MissionScheduleRepository {
                     rs.getString("address"),
                     rs.getString("difficulty"),
                     0,
-                    List.of((Integer[]) rs.getArray("week_nos").getArray())))
+                    (Integer) rs.getObject("week_no")))
         .list();
   }
 

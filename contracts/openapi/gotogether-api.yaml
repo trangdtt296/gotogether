@@ -1455,7 +1455,7 @@ paths:
       security:
         - bearerAuth: []
       operationId: saveScheduleGrid
-      summary: Lưu lịch, các ô đã đổi của một mùa và một thành phố (ADM-05 AC-03, V-01, V-02, V-05, BR-06). Quyền ADM-05.
+      summary: Lưu lịch, các ô đã đổi của một mùa và một thành phố (ADM-05 AC-03, V-01, V-02, V-04, V-05, BR-06). Quyền ADM-05.
       description: Kiểm tra mọi ô rồi lưu cùng lúc, một ô sai thì không lưu ô nào. Trả lưới sau khi lưu.
       requestBody:
         required: true
@@ -1471,7 +1471,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ScheduleGridResponse"
         "409":
-          description: "MSG-A05-01 (sai độ khó / thành phố / chưa Sẵn sàng), MSG-A05-04 (tuần đã phát hành), MSG-A05-07 (chỗ Bí mật)"
+          description: "MSG-A05-01 (sai độ khó / thành phố / chưa Sẵn sàng), MSG-A05-03 (đã xếp ở tuần params.x), MSG-A05-04 (tuần đã phát hành), MSG-A05-07 (chỗ Bí mật)"
           content:
             application/problem+json:
               schema:
@@ -1770,17 +1770,16 @@ components:
         warning: { type: boolean, description: "MSG-A05-05: chỗ còn trống từ 60 giờ trước khi tuần bắt đầu" }
     ScheduleMission:
       type: object
-      required: [id, code, title, difficulty, points, placeable]
+      required: [id, code, title, difficulty, points]
       properties:
         id: { type: integer, format: int64 }
         code: { type: string }
         title: { type: string }
         difficulty: { type: string, enum: [EASY, MEDIUM, HARD] }
         points: { type: integer }
-        placeable: { type: boolean, description: "Còn Sẵn sàng; nhiệm vụ đã lưu trữ ở tuần cũ không chép sang tuần khác được" }
     ScheduleCandidateResponse:
       type: object
-      required: [id, code, title, difficulty, points, scheduledWeekNos]
+      required: [id, code, title, difficulty, points]
       properties:
         id: { type: integer, format: int64 }
         code: { type: string }
@@ -1788,7 +1787,7 @@ components:
         address: { type: [string, "null"], description: Nhiệm vụ Tự do không có }
         difficulty: { type: string, enum: [EASY, MEDIUM, HARD] }
         points: { type: integer }
-        scheduledWeekNos: { type: array, items: { type: integer }, description: "Các tuần đã xếp nhiệm vụ này trong mùa đang chọn, chỉ để tham khảo (một nhiệm vụ được xếp nhiều lần)" }
+        scheduledWeekNo: { type: [integer, "null"], description: "Tuần đã xếp nhiệm vụ này trong mùa đang chọn (BR-04)" }
     SaveScheduleRequest:
       type: object
       required: [seasonId, cityId, changes]

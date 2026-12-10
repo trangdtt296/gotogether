@@ -10,7 +10,6 @@ import {
   Banner,
   Button,
   ConfirmDialog,
-  Dialog,
   EmptyState,
   Icon,
   Input,
@@ -24,7 +23,6 @@ import { cityQueryKeys } from "@/features/cities/types";
 import {
   changesOf,
   checkPlacement,
-  copyWeek,
   missionAt,
   placedWeeks,
   setSlot,
@@ -58,7 +56,6 @@ const toMission = (c: ScheduleCandidate): ScheduleMission => ({
   title: c.title,
   difficulty: c.difficulty,
   points: c.points,
-  placeable: true,
 });
 const diff = (d: SlotName) => d.toLowerCase() as Difficulty;
 
@@ -70,8 +67,6 @@ export function ScheduleScreen() {
   const [draft, setDraft] = useState<Draft>({});
   const [held, setHeld] = useState<Held | null>(null);
   const [over, setOver] = useState<string | null>(null);
-  const [copying, setCopying] = useState<ScheduleWeek | null>(null);
-  const [copyTarget, setCopyTarget] = useState("");
   const [keyword, setKeyword] = useState("");
   const [difficulty, setDifficulty] = useState("");
   // Đổi mùa / thành phố khi còn thay đổi chưa lưu thì hỏi trước (MSG-A26-12)
@@ -127,7 +122,7 @@ export function ScheduleScreen() {
   const changes = useMemo(() => changesOf(draft), [draft]);
   const dirty = changes.length > 0;
   const placed = useMemo(
-    () => (grid.data ? placedWeeks(grid.data, draft) : new Map<number, number[]>()),
+    () => (grid.data ? placedWeeks(grid.data, draft) : new Map<number, number>()),
     [grid.data, draft],
   );
 
@@ -167,7 +162,7 @@ export function ScheduleScreen() {
   // AC-01: thả hoặc chọn rồi bấm vào ô; báo ngay MSG-A05-01 / 03 / 04
   const place = (week: ScheduleWeek, slot: SlotName, what: Held) => {
     if (!grid.data) return;
-    const check = checkPlacement({ week, slot }, what.mission);
+    const check = checkPlacement(grid.data, draft, { week, slot }, what.mission, what.from);
     if (!check.ok) {
       toast({ tone: "danger", title: rejectMessage(check) });
       return;
@@ -177,23 +172,6 @@ export function ScheduleScreen() {
     next = setSlot(next, grid.data, week.id, slot, what.mission);
     setDraft(next);
     setHeld(null);
-  };
-  // A2: chép tuần, chỉ điền chỗ trống; thay đổi vào bản nháp, bấm Lưu lịch mới lưu
-  const copyTo = () => {
-    const target = grid.data?.weeks.find((w) => String(w.id) === copyTarget);
-    if (!grid.data || !copying || !target) return;
-    const result = copyWeek(draft, grid.data, copying, target);
-    setDraft(result.draft);
-    setCopying(null);
-    setCopyTarget("");
-    toast({
-      tone: result.copied > 0 ? "success" : "info",
-      title:
-        `Đã chép ${result.copied} nhiệm vụ sang tuần ${target.weekNo}.` +
-        (result.skipped > 0
-          ? ` Bỏ qua ${result.skipped} chỗ đã có nhiệm vụ hoặc nhiệm vụ không còn Sẵn sàng.`
-          : ""),
-    });
   };
   // AC-02: gỡ
   const remove = (week: ScheduleWeek, slot: SlotName) =>
@@ -316,16 +294,6 @@ export function ScheduleScreen() {
                       <Badge tone="neutral" icon="lock">
                         Đã phát hành
                       </Badge>
-                    )}
-                    {week.slots.some((s) => missionAt(week, s.slot, draft)) && (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        icon="copy"
-                        onClick={() => setCopying(week)}
-                      >
-                        Sao chép sang tuần…
-                      </Button>
                     )}
                   </div>
                   {SLOTS.map((slot) => {
@@ -462,7 +430,7 @@ export function ScheduleScreen() {
               )}
               <ul className={styles.list}>
                 {candidates.data?.map((c) => {
-                  const weekNos = placed.get(c.id);
+                  const weekNo = placed.get(c.id);
                   const picked = held?.mission.id === c.id && !held.from;
                   return (
                     <li key={c.id}>
@@ -470,7 +438,8 @@ export function ScheduleScreen() {
                         type="button"
                         className={styles.item}
                         aria-pressed={picked}
-                        draggable
+                        data-placed={weekNo === undefined ? undefined : ""}
+                        draggable={weekNo === undefined}
                         onDragStart={(e) => {
                           e.dataTransfer.setData(DRAG_TYPE, String(c.id));
                           setHeld({ mission: toMission(c) });
@@ -479,7 +448,17 @@ export function ScheduleScreen() {
                           setHeld(null);
                           setOver(null);
                         }}
-                        onClick={() => setHeld(picked ? null : { mission: toMission(c) })}
+                        onClick={() => {
+                          if (weekNo !== undefined) {
+                            // BR-04: đã xếp ở tuần khác trong mùa
+                            toast({
+                              tone: "danger",
+                              title: rejectMessage({ ok: false, reason: "duplicate", weekNo }),
+                            });
+                            return;
+                          }
+                          setHeld(picked ? null : { mission: toMission(c) });
+                        }}
                       >
                         <span className={styles.itemMeta}>
                           {c.code}
@@ -490,10 +469,8 @@ export function ScheduleScreen() {
                         </span>
                         <span className={styles.itemTitle}>{c.title}</span>
                         {c.address && <span className={styles.itemAddress}>{c.address}</span>}
-                        {weekNos && (
-                          <span className={styles.itemAddress}>
-                            Đã xếp ở tuần {weekNos.join(", ")}
-                          </span>
+                        {weekNo !== undefined && (
+                          <span className={styles.itemAddress}>Đã xếp ở tuần {weekNo}</span>
                         )}
                       </button>
                     </li>
@@ -504,38 +481,6 @@ export function ScheduleScreen() {
           </div>
         )}
       </div>
-
-      {copying && grid.data && (
-        <Dialog
-          open
-          onOpenChange={(o) => !o && setCopying(null)}
-          title={`Sao chép tuần ${copying.weekNo}`}
-          description="Chỉ điền vào chỗ trống của tuần đích, không ghi đè nhiệm vụ đã xếp."
-          actions={
-            <>
-              <Button variant="secondary" onClick={() => setCopying(null)}>
-                Hủy
-              </Button>
-              <Button disabled={!copyTarget} onClick={copyTo}>
-                Sao chép
-              </Button>
-            </>
-          }
-        >
-          <Select
-            label="Sang tuần"
-            placeholder="Chọn tuần"
-            options={grid.data.weeks
-              .filter((w) => !w.locked && w.id !== copying.id)
-              .map((w) => ({
-                value: String(w.id),
-                label: `Tuần ${w.weekNo} (${formatDay(w.startAt)})`,
-              }))}
-            value={copyTarget}
-            onValueChange={setCopyTarget}
-          />
-        </Dialog>
-      )}
 
       {pendingSelect && (
         <ConfirmDialog

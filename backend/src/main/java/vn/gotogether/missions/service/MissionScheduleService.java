@@ -4,9 +4,11 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -83,14 +85,13 @@ public class MissionScheduleService {
                     c.address(),
                     c.difficulty(),
                     points(c.difficulty()),
-                    c.scheduledWeekNos()))
+                    c.scheduledWeekNo()))
         .toList();
   }
 
   /**
-   * AC-01 tới AC-03: kiểm tra mọi ô đã đổi (V-01, V-02, V-05; không còn kiểm tra trùng trong mùa,
-   * quyết định 10/12/2026) rồi lưu cùng lúc; một ô sai thì không lưu ô nào. BR-06: mỗi ô đổi ghi
-   * một dòng nhật ký quản trị (cũ → mới).
+   * AC-01 tới AC-03: kiểm tra mọi ô đã đổi rồi lưu cùng lúc; một ô sai thì không lưu ô nào. BR-06:
+   * mỗi ô đổi ghi một dòng nhật ký quản trị (cũ → mới).
    */
   public ScheduleGridResponse save(SaveScheduleRequest req, Actor actor) {
     long seasonId = req.seasonId();
@@ -142,6 +143,8 @@ public class MissionScheduleService {
       }
     }
 
+    checkNoDuplicate(current, changes, weeks);
+
     // Gỡ trước, xếp sau để đổi chỗ / hoán đổi không vướng ràng buộc duy nhất (BR-04)
     changes
         .values()
@@ -176,6 +179,29 @@ public class MissionScheduleService {
 
   // ---------------------------------------------------------------- nội bộ
 
+  /** V-04, BR-04: sau khi áp dụng, một nhiệm vụ chỉ nằm ở một ô trong mùa. */
+  private void checkNoDuplicate(
+      Map<String, SlotRow> current, Map<String, Change> changes, Map<Long, WeekRow> weeks) {
+    Map<Long, Integer> placed = new HashMap<>();
+    Set<String> changed = new HashSet<>(changes.keySet());
+    current.forEach(
+        (k, s) -> {
+          if (!changed.contains(k)) {
+            placed.put(s.missionId(), weeks.get(s.weekId()).weekNo());
+          }
+        });
+    for (Change c : changes.values()) {
+      if (c.missionId() == null) {
+        continue;
+      }
+      Integer other = placed.putIfAbsent(c.missionId(), weeks.get(c.weekId()).weekNo());
+      if (other != null) {
+        throw new BusinessException(MsgCode.MSG_A05_03, HttpStatus.CONFLICT)
+            .param("x", Math.min(other, weeks.get(c.weekId()).weekNo()));
+      }
+    }
+  }
+
   private CitySummary requireSeasonAndCity(long seasonId, long cityId) {
     if (!schedule.seasonExists(seasonId)) {
       throw new NotFoundException("Không có mùa " + seasonId);
@@ -207,8 +233,7 @@ public class MissionScheduleService {
                                             row.code(),
                                             row.title(),
                                             row.difficulty(),
-                                            points(row.difficulty()),
-                                            row.placeable());
+                                            points(row.difficulty()));
                                 return new Slot(slot, mission, mission == null && nearRelease);
                               })
                           .toList();

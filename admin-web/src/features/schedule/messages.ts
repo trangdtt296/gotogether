@@ -4,6 +4,7 @@ import type { PlaceCheck } from "./draft";
 /** Mã MSG của ADM-05 (contracts/messages/msg-catalog.json). */
 export const SCHEDULE_MSG = {
   wrongSlot: "MSG-A05-01",
+  duplicate: "MSG-A05-03",
   locked: "MSG-A05-04",
   missing: "MSG-A05-05",
   offline: "MSG-A05-06",
@@ -12,7 +13,8 @@ export const SCHEDULE_MSG = {
 
 /** Chữ toast khi thả sai (E1: MSG-A05-01, 03, 04). */
 export function rejectMessage(check: Exclude<PlaceCheck, { ok: true }>) {
-  return requireMsg(SCHEDULE_MSG[check.reason]).body;
+  const body = requireMsg(SCHEDULE_MSG[check.reason]).body;
+  return check.reason === "duplicate" ? fillMsgParams(body, { x: check.weekNo }) : body;
 }
 
 /** MSG-A05-05 cho một ô còn trống. */

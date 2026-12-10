@@ -17,7 +17,7 @@
 - Dựng giao diện Web admin giống mockup ở mục Thiết kế màn hình: bố cục menu trái + thanh trên, bảng, biểu mẫu, màu và chữ theo token ở file Quy tắc chung (CSS các class `aw` ở mục 4). Dữ liệu trong mockup chỉ là ví dụ.
 - Mọi mục trong Mô tả hành động (AC-xx) phải có xử lý.
 - Mọi thông báo dùng đúng mã MSG, đúng tiêu đề, nội dung, nút.
-- Hiển thị và chặn thao tác theo các quy tắc / kiểm tra: BR-01, BR-02, BR-03, BR-05, BR-06, BR-07, V-01, V-02, V-05.
+- Hiển thị và chặn thao tác theo các quy tắc / kiểm tra: BR-01, BR-02, BR-03, BR-04, BR-05, BR-06, BR-07, V-01, V-02, V-03, V-04, V-05.
 
 **Back-end (API, dữ liệu)**
 
@@ -73,11 +73,11 @@ ADM-05 xếp nhiệm vụ cho từng tuần và từng thành phố: lưới cá
 
 ### Luồng thay thế – A2. Sao chép tuần
 
-1. “Sao chép sang tuần…” ở dòng tuần có nhiệm vụ: chọn tuần đích chưa phát hành, chỉ điền chỗ trống (không ghi đè), báo số nhiệm vụ đã chép và số chỗ bỏ qua (chỗ đã có nhiệm vụ, hoặc nhiệm vụ không còn Sẵn sàng). Thay đổi nằm ở bản chưa lưu, bấm “Lưu lịch” mới lưu (quyết định 10/12/2026).
+1. “Sao chép sang tuần…”: chỉ điền chỗ trống, báo chỗ bị bỏ qua (nhiệm vụ vi phạm BR-04).
 
 ### Luồng ngoại lệ – E1. Thả sai chỗ / vi phạm quy tắc
 
-1. Từ chối thả, MSG-A05-01, MSG-A05-04.
+1. Từ chối thả, MSG-A05-01 tới MSG-A05-04.
 
 ### Luồng ngoại lệ – E2. Thiếu nhiệm vụ
 
@@ -94,7 +94,7 @@ ADM-05 xếp nhiệm vụ cho từng tuần và từng thành phố: lưới cá
 | BR-01 | Mỗi tuần mỗi thành phố đúng 3 nhiệm vụ thường: Dễ (+1), Vừa (+2), Khó (+3). |
 | BR-02 | (đã bỏ) Không giới hạn nhiệm vụ tài trợ mỗi tuần và không kiểm tra đợt voucher khi xếp lịch; không bắt buộc tuần nào cũng có nhiệm vụ tài trợ (quyết định 04/12/2026). |
 | BR-03 | Từ 00:00:00 ngày đầu tuần, ô tuần đó và các tuần trước bị khóa, chỉ xem. |
-| BR-04 | (đã bỏ) Một nhiệm vụ được xếp nhiều lần trong cùng mùa, ở nhiều tuần; admin tự sắp lịch (quyết định 10/12/2026). Mỗi người vẫn tối đa 1 tem cho mỗi mã nhiệm vụ (QĐ-52). |
+| BR-04 | Một nhiệm vụ không xếp 2 lần trong cùng mùa, cùng thành phố (QĐ-52). |
 | BR-05 | Phát hành tự động theo giờ máy chủ: mở 00:00:00 ngày đầu tuần, đóng 23:59:59 ngày cuối tuần (QĐ-75); thông báo 07:00 ngày đầu tuần do ADM-21 gửi. |
 | BR-06 | Mọi thay đổi lịch ghi nhật ký quản trị (người sửa, thời gian, ô, cũ → mới). |
 | BR-07 | Phạm vi MVP (QĐ-65): chỗ “Bí mật” khóa, không xếp được; đặc tả giữ để phát triển sau (tối đa 1 nhiệm vụ bí mật / tuần / thành phố, BR-01 của APP-10). |
@@ -134,7 +134,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | V-01 | Đúng độ khó, đúng thành phố |  | MSG-A05-01 |
 | V-02 | Chỗ Bí mật | Khóa ở MVP. | MSG-A05-07 |
 | V-03 | (đã bỏ) |  |  |
-| V-04 | (đã bỏ) |  |  |
+| V-04 | Không trùng trong mùa | BR-04. | MSG-A05-03 |
 | V-05 | Tuần chưa khóa | BR-03. | MSG-A05-04 |
 
 ## 9. Thông báo
@@ -143,7 +143,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | --- | --- | --- | --- | --- | --- |
 | MSG-A05-01 | Lỗi | Toast |  | Nhiệm vụ không đúng độ khó hoặc thành phố của ô. |  |
 | MSG-A05-02 | (đã bỏ) |  |  |  |  |
-| MSG-A05-03 | (đã bỏ) |  |  |  |  |
+| MSG-A05-03 | Lỗi | Toast |  | Nhiệm vụ đã được xếp ở tuần {x} của mùa này. |  |
 | MSG-A05-04 | Lỗi | Toast |  | Tuần đã phát hành, không đổi được lịch. |  |
 | MSG-A05-05 | Cảnh báo | Viền ô + email |  | Tuần {x} ở {thành phố} còn thiếu nhiệm vụ {độ khó}. |  |
 | MSG-A05-06 | Lỗi | Banner đầu trang | Mất kết nối | Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại. | Thử lại |
@@ -155,8 +155,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | --- | --- | --- | --- |
 | AT-01 | (đã bỏ) |  |  |
 | AT-02 | Chủ nhật 23:59:59 kết thúc tuần 4 | Đồng hồ máy chủ sang 00:00:00 Thứ Hai | 3 nhiệm vụ tuần 5 hiện ở APP-07, ô tuần 5 bị khóa ở ADM-05 |
-| AT-03 | Nhiệm vụ X (Dễ) đã xếp ở tuần 2 ở Hà Nội | Kéo X vào chỗ Dễ trống của tuần 7 Hà Nội rồi Lưu lịch | Lưu được, X nằm ở cả tuần 2 và tuần 7 |
-| AT-04 | Tuần 2 có 2 nhiệm vụ, tuần 5 trống một chỗ | Sao chép tuần 2 sang tuần 5 | Chỉ chỗ trống của tuần 5 được điền, báo số chỗ bỏ qua; chưa lưu cho tới khi bấm “Lưu lịch” |
+| AT-03 | Nhiệm vụ X đã phát hành tuần 2 ở Hà Nội | Kéo X vào tuần 7 Hà Nội | Từ chối, hiện MSG-A05-03 |
 
 ## 11. Dữ liệu sử dụng
 
