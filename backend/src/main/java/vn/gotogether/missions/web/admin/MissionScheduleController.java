@@ -21,8 +21,8 @@ import vn.gotogether.shared.security.CurrentPrincipal;
 import vn.gotogether.shared.security.RequiresPermission;
 import vn.gotogether.shared.web.ApiPaths;
 
-/** ADM-05 Lịch phát hành tuần. Vai trò Quản trị, Nội dung. */
-@Tag(name = "Admin – Lịch phát hành tuần")
+/** ADM-05 Lịch nhiệm vụ. Vai trò Quản trị, Nội dung. */
+@Tag(name = "Admin – Lịch nhiệm vụ")
 @RestController
 @RequiredArgsConstructor
 @RequiresPermission("ADM-05")

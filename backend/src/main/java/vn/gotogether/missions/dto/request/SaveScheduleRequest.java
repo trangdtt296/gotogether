@@ -7,7 +7,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.util.List;
 
-/** Lưu lịch phát hành tuần (ADM-05 AC-03): các ô đã đổi của một mùa, một thành phố. */
+/** Lưu lịch nhiệm vụ (ADM-05 AC-03): các ô đã đổi của một mùa, một thành phố. */
 public record SaveScheduleRequest(
     @NotNull Long seasonId,
     @NotNull Long cityId,

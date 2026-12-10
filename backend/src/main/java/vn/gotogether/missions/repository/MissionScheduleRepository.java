@@ -10,7 +10,7 @@ import org.springframework.stereotype.Repository;
 import vn.gotogether.missions.dto.response.ScheduleCandidateResponse;
 import vn.gotogether.missions.dto.response.ScheduleSeasonResponse;
 
-/** Truy vấn Lịch phát hành tuần (ADM-05): bảng {@code mission_schedule}, {@code season_week}. */
+/** Truy vấn Lịch nhiệm vụ (ADM-05): bảng {@code mission_schedule}, {@code season_week}. */
 @Repository
 @RequiredArgsConstructor
 public class MissionScheduleRepository {
