@@ -328,43 +328,35 @@ button.cell {
   overflow-wrap: anywhere;
 }
 
-/* Điểm +1 / +2 / +3 nổi bật ở đầu cột và trong ô */
-/* Tiêu đề cột Dễ / Vừa / Khó: khung viền màu theo độ khó, chữ lớn */
+/* Tiêu đề cột Dễ / Vừa / Khó: chữ lớn, điểm bên phải, vạch màu độ khó bên dưới (cùng màu vạch trái của ô) */
 .headSlot {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  border: 2px solid currentColor;
-  border-radius: var(--radius-md);
+  padding: var(--space-1) var(--space-1) var(--space-2);
+  border-bottom: 3px solid var(--border-strong);
+  color: var(--text-primary);
 }
 
 .headSlot[data-diff="easy"] {
-  background: var(--success-tint);
-  color: var(--diff-easy-text);
+  border-bottom-color: var(--diff-easy);
 }
 
 .headSlot[data-diff="medium"] {
-  background: var(--warning-tint);
-  color: var(--diff-medium-text);
+  border-bottom-color: var(--diff-medium);
 }
 
 .headSlot[data-diff="hard"] {
-  background: var(--action-tint);
-  color: var(--diff-hard-text);
+  border-bottom-color: var(--diff-hard);
 }
 
 .headLabel {
   font: var(--type-admin-h2);
-  font-weight: 700;
+  font-weight: 800;
 }
 
-.headSlot .pts[data-diff] {
-  background: var(--surface-card);
-  color: inherit;
-}
-
+/* Điểm +1 / +2 / +3: viên màu theo độ khó */
 .pts {
   display: inline-flex;
   align-items: center;
