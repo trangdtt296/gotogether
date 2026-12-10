@@ -48,7 +48,7 @@ export function Sidebar() {
       aria-label="Menu quản trị"
     >
       <div className={styles.header}>
-        {!collapsed && <Logo size={28} suffix="Admin" />}
+        {!collapsed && <Logo size={28} suffix="Admin" tone="dark" />}
         <button
           type="button"
           className={styles.collapseButton}

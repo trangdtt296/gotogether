@@ -7,12 +7,16 @@
   height: 100vh;
   display: flex;
   flex-direction: column;
-  /* Đường kẻ trong menu cùng tông ấm với nền */
-  --border-hairline: var(--border-nav);
-  --border-default: var(--border-nav);
-  background: var(--surface-nav);
-  color: var(--text-primary);
-  border-right: 1px solid var(--border-default);
+  /* Nền tối: chữ và đường kẻ lấy từ text-on-inverse (độ đậm khác nhau), không thêm màu mới */
+  --nav-text: var(--text-on-inverse);
+  --nav-item: color-mix(in srgb, var(--text-on-inverse) 85%, transparent);
+  --nav-muted: color-mix(in srgb, var(--text-on-inverse) 65%, transparent);
+  --nav-line: color-mix(in srgb, var(--text-on-inverse) 16%, transparent);
+  --nav-hover: color-mix(in srgb, var(--text-on-inverse) 10%, transparent);
+  --border-hairline: var(--nav-line);
+  --border-default: var(--nav-line);
+  background: var(--surface-inverse);
+  color: var(--nav-text);
 }
 
 .header {
@@ -29,12 +33,19 @@
   flex: none;
   width: var(--size-admin-control-sm);
   height: var(--size-admin-control-sm);
-  border: 1px solid var(--border-hairline);
+  border: 1px solid var(--nav-line);
   border-radius: var(--radius-xs);
-  background: var(--surface-card);
-  color: var(--text-muted);
-  box-shadow: var(--shadow-card);
+  background: transparent;
+  color: var(--nav-muted);
   cursor: pointer;
+}
+.collapseButton:hover {
+  background: var(--nav-hover);
+  color: var(--nav-text);
+}
+.collapseButton:focus-visible {
+  outline: var(--size-focus-ring) solid var(--nav-text);
+  outline-offset: 2px;
 }
 
 .groups {
@@ -62,14 +73,19 @@
   padding: var(--space-2) var(--space-3) var(--space-1);
   border: 0;
   background: none;
-  color: var(--text-primary);
+  color: var(--nav-text);
   font: var(--type-admin-body);
   font-weight: 700;
   text-align: left;
   cursor: pointer;
 }
+.groupLabel:focus-visible {
+  outline: var(--size-focus-ring) solid var(--nav-text);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
 .chevron {
-  color: var(--text-muted);
+  color: var(--nav-muted);
   /* Đóng: mũi tên xuống; mở: mũi tên lên */
   transform: rotate(90deg);
   transition: transform var(--duration-micro) var(--easing-standard);
@@ -95,17 +111,17 @@
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-sm);
   font: var(--type-admin-body);
-  color: var(--text-secondary);
+  color: var(--nav-item);
   transition:
     background-color var(--duration-micro) var(--easing-standard),
     color var(--duration-micro) var(--easing-standard);
 }
 .item:hover {
-  background: var(--action-soft);
-  color: var(--text-primary);
+  background: var(--nav-hover);
+  color: var(--nav-text);
 }
 .item:focus-visible {
-  outline: var(--size-focus-ring) solid var(--border-focus);
+  outline: var(--size-focus-ring) solid var(--nav-text);
   outline-offset: 2px;
 }
 .item > svg {
@@ -129,6 +145,14 @@
 .user > button {
   width: 100%;
   justify-content: flex-start;
+  color: var(--nav-text);
+}
+.user > button:hover,
+.user > button[data-state="open"] {
+  background: var(--nav-hover);
+}
+.user > button > svg {
+  color: var(--nav-muted);
 }
 .avatar {
   display: grid;
@@ -151,14 +175,14 @@
 .userName {
   font: var(--type-admin-body);
   font-weight: 700;
-  color: var(--text-primary);
+  color: var(--nav-text);
 }
 .userEmail {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font: var(--type-admin-table);
-  color: var(--text-muted);
+  color: var(--nav-muted);
 }
 
 /* Thu gọn: chỉ còn icon; chữ vẫn đọc được bằng trình đọc màn hình */
