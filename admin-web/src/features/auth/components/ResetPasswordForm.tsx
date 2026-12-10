@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { NetworkBanner } from "@/components/feedback";
-import { Banner, Button, Input, Logo } from "@/components/ui";
+import { Banner, Button, Input, Logo, Skeleton } from "@/components/ui";
 import { ApiError, NetworkError } from "@/lib/http";
 import { requireMsg } from "@/lib/messages";
 import { checkPasswordLink, resetPassword } from "@/features/auth/api";
@@ -41,13 +41,17 @@ export function ResetPasswordForm({ token }: { token: string | null }) {
   const [done, setDone] = useState(false);
   // Thiếu mã trong link cũng coi như link hết hạn (MSG-A01-11)
   const [linkExpired, setLinkExpired] = useState(!token);
+  // Đang kiểm tra link: chưa hiện form, tránh nháy form rồi đổi sang cảnh báo
+  const [checking, setChecking] = useState(Boolean(token));
   const [connection, setConnection] = useState<"network" | "serverBusy" | null>(null);
   // Báo ngay khi mở link đã hết hạn / đã dùng; lỗi mạng thì bỏ qua, lúc lưu sẽ kiểm tra lại
   useEffect(() => {
     if (!token) return;
-    checkPasswordLink(token).catch((error: unknown) => {
-      if (error instanceof ApiError && error.code === AUTH_MSG.linkExpired) setLinkExpired(true);
-    });
+    checkPasswordLink(token)
+      .catch((error: unknown) => {
+        if (error instanceof ApiError && error.code === AUTH_MSG.linkExpired) setLinkExpired(true);
+      })
+      .finally(() => setChecking(false));
   }, [token]);
   const form = useForm<Values>({
     resolver: zodResolver(schema),
@@ -89,12 +93,17 @@ export function ResetPasswordForm({ token }: { token: string | null }) {
           <Logo size={40} suffix="Admin" />
           <div className={styles.heading}>
             <h1 className={styles.title}>Đặt mật khẩu mới</h1>
-            {!done && !linkExpired && (
+            {!done && !linkExpired && !checking && (
               <p className={styles.muted}>Mật khẩu dùng để đăng nhập trang quản trị GoTogether.</p>
             )}
           </div>
 
-          {done ? (
+          {checking ? (
+            <div className={styles.form} aria-busy>
+              <Skeleton width="100%" height={44} />
+              <Skeleton width="100%" height={44} />
+            </div>
+          ) : done ? (
             <div className={styles.form}>
               <Banner tone="success">{SET_MSG.body}</Banner>
               <Link href="/login" className={styles.link}>
