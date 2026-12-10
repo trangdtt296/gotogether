@@ -1,6 +1,7 @@
 package vn.gotogether.missions.repository;
 
 import java.sql.Timestamp;
+import java.text.Normalizer;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -135,7 +136,8 @@ public class MissionScheduleRepository {
         WHERE m.deleted = FALSE AND m.status = 'READY' AND m.city_id = :cityId
           AND (ms.season_id IS NULL OR ms.season_id = :seasonId)
           AND (CAST(:keyword AS TEXT) IS NULL
-               OR m.title ILIKE :keyword ESCAPE '\\' OR m.code ILIKE :keyword ESCAPE '\\')
+               OR unaccent(m.title) ILIKE unaccent(:keyword) ESCAPE '\\'
+               OR unaccent(m.code) ILIKE unaccent(:keyword) ESCAPE '\\')
           AND (CAST(:difficulty AS TEXT) IS NULL OR m.difficulty = :difficulty)
         ORDER BY m.code
         """;
@@ -209,6 +211,8 @@ public class MissionScheduleRepository {
   }
 
   private static String like(String keyword) {
-    return "%" + keyword.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
+    // NFC để chữ có dấu dạng tổ hợp và dạng rời đều khớp; unaccent ở SQL lo phần dấu và hoa thường
+    String text = Normalizer.normalize(keyword, Normalizer.Form.NFC);
+    return "%" + text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
   }
 }
