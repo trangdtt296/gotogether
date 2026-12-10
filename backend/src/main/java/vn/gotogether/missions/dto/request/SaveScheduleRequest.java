@@ -11,10 +11,10 @@ import java.util.List;
 public record SaveScheduleRequest(
     @NotNull Long seasonId,
     @NotNull Long cityId,
-    @NotEmpty @Size(max = 1000) List<@Valid Change> changes) {
+    @NotEmpty @Size(max = 1000) @Valid List<ScheduleChange> changes) {
 
   /** Một ô đổi nhiệm vụ; {@code missionId} rỗng = gỡ nhiệm vụ khỏi ô (AC-02). */
-  public record Change(
+  public record ScheduleChange(
       @NotNull Long weekId,
       @NotNull @Schema(allowableValues = {"EASY", "MEDIUM", "HARD", "SECRET"}) String slot,
       Long missionId) {}

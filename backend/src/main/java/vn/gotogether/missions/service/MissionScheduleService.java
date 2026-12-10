@@ -16,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import vn.gotogether.cities.api.CityApi;
 import vn.gotogether.cities.api.CityApi.CitySummary;
 import vn.gotogether.missions.dto.request.SaveScheduleRequest;
-import vn.gotogether.missions.dto.request.SaveScheduleRequest.Change;
+import vn.gotogether.missions.dto.request.SaveScheduleRequest.ScheduleChange;
 import vn.gotogether.missions.dto.response.ScheduleCandidateResponse;
 import vn.gotogether.missions.dto.response.ScheduleGridResponse;
 import vn.gotogether.missions.dto.response.ScheduleGridResponse.Mission;
@@ -106,9 +106,9 @@ public class MissionScheduleService {
     schedule.slots(seasonId, cityId).forEach(s -> current.put(key(s.weekId(), s.slot()), s));
 
     // Các ô đổi thật sự; ô trùng giá trị hiện tại bỏ qua
-    Map<String, Change> changes = new LinkedHashMap<>();
+    Map<String, ScheduleChange> changes = new LinkedHashMap<>();
     Map<Long, MissionRow> missions = new HashMap<>();
-    for (Change change : req.changes()) {
+    for (ScheduleChange change : req.changes()) {
       WeekRow week = weeks.get(change.weekId());
       if (week == null || !isSlot(change.slot())) {
         throw new ApiException(ErrorCode.BAD_REQUEST, "Ô lịch không thuộc mùa đã chọn");
@@ -120,7 +120,7 @@ public class MissionScheduleService {
     }
     changes.values().removeIf(c -> sameMission(current.get(key(c.weekId(), c.slot())), c));
 
-    for (Change change : changes.values()) {
+    for (ScheduleChange change : changes.values()) {
       WeekRow week = weeks.get(change.weekId());
       // V-02, BR-07: chỗ Bí mật khóa
       if ("SECRET".equals(change.slot())) {
@@ -154,13 +154,13 @@ public class MissionScheduleService {
                 schedule.deleteSlot(c.weekId(), cityId, c.slot());
               }
             });
-    for (Change c : changes.values()) {
+    for (ScheduleChange c : changes.values()) {
       if (c.missionId() != null) {
         schedule.insertSlot(
             seasonId, c.weekId(), cityId, c.slot(), c.missionId(), actor.accountId(), now);
       }
     }
-    for (Change c : changes.values()) {
+    for (ScheduleChange c : changes.values()) {
       SlotRow before = current.get(key(c.weekId(), c.slot()));
       MissionRow after = c.missionId() == null ? null : missions.get(c.missionId());
       audit.logChange(
@@ -181,7 +181,7 @@ public class MissionScheduleService {
 
   /** V-04, BR-04: sau khi áp dụng, một nhiệm vụ chỉ nằm ở một ô trong mùa. */
   private void checkNoDuplicate(
-      Map<String, SlotRow> current, Map<String, Change> changes, Map<Long, WeekRow> weeks) {
+      Map<String, SlotRow> current, Map<String, ScheduleChange> changes, Map<Long, WeekRow> weeks) {
     Map<Long, Integer> placed = new HashMap<>();
     Set<String> changed = new HashSet<>(changes.keySet());
     current.forEach(
@@ -190,7 +190,7 @@ public class MissionScheduleService {
             placed.put(s.missionId(), weeks.get(s.weekId()).weekNo());
           }
         });
-    for (Change c : changes.values()) {
+    for (ScheduleChange c : changes.values()) {
       if (c.missionId() == null) {
         continue;
       }
@@ -252,7 +252,7 @@ public class MissionScheduleService {
         });
   }
 
-  private static boolean sameMission(SlotRow row, Change change) {
+  private static boolean sameMission(SlotRow row, ScheduleChange change) {
     return row == null
         ? change.missionId() == null
         : change.missionId() != null && row.missionId() == change.missionId();
