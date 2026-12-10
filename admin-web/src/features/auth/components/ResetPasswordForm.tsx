@@ -3,11 +3,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { NetworkBanner } from "@/components/feedback";
-import { Banner, Button, Input, Logo, Skeleton } from "@/components/ui";
+import { Banner, Button, Input, Logo } from "@/components/ui";
 import { ApiError, NetworkError } from "@/lib/http";
 import { requireMsg } from "@/lib/messages";
 import { checkPasswordLink, resetPassword } from "@/features/auth/api";
@@ -40,26 +40,20 @@ const SET_MSG = requireMsg(AUTH_MSG.passwordSet);
  * ADM-01 A1 (link quên mật khẩu) và A2 (link mời của ADM-23): đặt mật khẩu mới theo BR-02. Xong thì
  * mọi phiên cũ bị đăng xuất, người dùng đăng nhập lại.
  */
-export function ResetPasswordForm({ token }: { token: string | null }) {
+export function ResetPasswordForm({
+  token,
+  linkState,
+}: {
+  token: string | null;
+  /** Kết quả kiểm tra link ở máy chủ; null = chưa biết (lỗi mạng), lúc bấm Lưu sẽ kiểm tra lại. */
+  linkState: { valid: boolean; invite: boolean } | null;
+}) {
   const [done, setDone] = useState(false);
   // Thiếu mã trong link cũng coi như link hết hạn (MSG-A01-11)
-  const [linkExpired, setLinkExpired] = useState(!token);
-  // Đang kiểm tra link: chưa hiện form, tránh nháy form rồi đổi sang cảnh báo
-  const [checking, setChecking] = useState(Boolean(token));
+  const [linkExpired, setLinkExpired] = useState(!token || linkState?.valid === false);
   // Link mời (ADM-23): hết hạn thì nhờ Quản trị gửi lại, không có "Gửi link mới" (quên mật khẩu)
-  const [invite, setInvite] = useState(false);
+  const [invite, setInvite] = useState(linkState?.invite ?? false);
   const [connection, setConnection] = useState<"network" | "serverBusy" | null>(null);
-  // Báo ngay khi mở link đã hết hạn / đã dùng; lỗi mạng thì bỏ qua, lúc lưu sẽ kiểm tra lại
-  useEffect(() => {
-    if (!token) return;
-    checkPasswordLink(token)
-      .then((check) => {
-        setInvite(check.invite);
-        if (!check.valid) setLinkExpired(true);
-      })
-      .catch(() => undefined)
-      .finally(() => setChecking(false));
-  }, [token]);
   const form = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: { newPassword: "", confirmPassword: "" },
@@ -107,17 +101,12 @@ export function ResetPasswordForm({ token }: { token: string | null }) {
           <Logo size={40} suffix="Admin" />
           <div className={styles.heading}>
             <h1 className={styles.title}>Đặt mật khẩu mới</h1>
-            {!done && !linkExpired && !checking && (
+            {!done && !linkExpired && (
               <p className={styles.muted}>Mật khẩu dùng để đăng nhập trang quản trị GoTogether.</p>
             )}
           </div>
 
-          {checking ? (
-            <div className={styles.form} aria-busy>
-              <Skeleton width="100%" height={44} />
-              <Skeleton width="100%" height={44} />
-            </div>
-          ) : done ? (
+          {done ? (
             <div className={styles.form}>
               <Banner tone="success">{SET_MSG.body}</Banner>
               <Link href="/login" className={styles.link}>
