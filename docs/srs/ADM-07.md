@@ -61,7 +61,7 @@ ADM-07 ra quyết định cho một đề xuất: Duyệt, Cần bổ sung hoặ
 
 ### Luồng chính
 
-1. Hiển thị nội dung đề xuất, bản đồ địa điểm, ảnh, người gửi và số đề xuất đã duyệt của họ, các nhiệm vụ / đề xuất có thể trùng.
+1. Hiển thị nội dung đề xuất, bản đồ địa điểm, người gửi và số đề xuất đã duyệt của họ, các nhiệm vụ / đề xuất có thể trùng.
 2. Checklist duyệt: an toàn, hợp pháp, phù hợp mọi lứa tuổi từ 16, không quảng cáo trá hình, kiểm tra được bằng GPS + ảnh kép.
 3. Chọn 1 trong 3 quyết định: Duyệt / Cần bổ sung / Từ chối; Cần bổ sung và Từ chối bắt buộc nhập ghi chú (10–300 ký tự).
 4. Bấm “Xác nhận”: lưu trạng thái, gửi thông báo cho người gửi, ghi nhật ký.
