@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { UnsavedChangesGuard } from "@/components/feedback/UnsavedChanges/UnsavedChanges";
 import { PageHeader } from "@/components/layout";
 import {
@@ -29,6 +29,7 @@ import {
   type Draft,
 } from "@/features/schedule/draft";
 import { setDragGhost } from "@/features/schedule/dragGhost";
+import { loadDraft, storeDraft } from "@/features/schedule/draftStorage";
 import { missingMessage, rejectMessage, secretMessage } from "@/features/schedule/messages";
 import {
   SEASON_STATUS_LABEL,
@@ -62,10 +63,22 @@ const diff = (d: SlotName) => d.toLowerCase() as Difficulty;
 
 /** ADM-05 Lịch phát hành tuần: lưới tuần × 3 chỗ, kéo nhiệm vụ từ kho vào rồi Lưu lịch. */
 export function ScheduleScreen() {
+  // Đọc bản nháp đã giữ trong tab nên chỉ dựng ở trình duyệt, tránh lệch với bản dựng ở máy chủ
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
+  return mounted ? <ScheduleEditor /> : null;
+}
+
+function ScheduleEditor() {
   const queryClient = useQueryClient();
-  const [chosenSeason, setSeasonId] = useState<number | null>(null);
-  const [chosenCity, setCityId] = useState<number | null>(null);
-  const [draft, setDraft] = useState<Draft>({});
+  // Quay lại từ màn khác (vd ADM-04): khôi phục mùa, thành phố và thay đổi chưa lưu
+  const [restored] = useState(loadDraft);
+  const [chosenSeason, setSeasonId] = useState<number | null>(restored?.seasonId ?? null);
+  const [chosenCity, setCityId] = useState<number | null>(restored?.cityId ?? null);
+  const [draft, setDraft] = useState<Draft>(restored?.draft ?? {});
   const [held, setHeld] = useState<Held | null>(null);
   const [over, setOver] = useState<string | null>(null);
   const [preview, setPreview] = useState<ScheduleMission | null>(null);
@@ -92,6 +105,8 @@ export function ScheduleScreen() {
     list[0];
   const seasonId = chosenSeason ?? defaultSeason?.id ?? null;
   const cityId = chosenCity ?? cities.data?.[0]?.id ?? null;
+
+  useEffect(() => storeDraft(seasonId, cityId, draft), [seasonId, cityId, draft]);
 
   const ready = seasonId !== null && cityId !== null;
   const grid = useQuery({
