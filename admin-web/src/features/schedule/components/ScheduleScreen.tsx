@@ -441,10 +441,9 @@ export function ScheduleScreen() {
                   const picked = held?.mission.id === c.id && !held.from;
                   return (
                     <li key={c.id}>
-                      <button
-                        type="button"
+                      <div
                         className={styles.item}
-                        aria-pressed={picked}
+                        aria-current={picked ? "true" : undefined}
                         data-placed={weekNo === undefined ? undefined : ""}
                         draggable={weekNo === undefined}
                         onDragStart={(e) => {
@@ -456,17 +455,6 @@ export function ScheduleScreen() {
                           setHeld(null);
                           setOver(null);
                         }}
-                        onClick={() => {
-                          if (weekNo !== undefined) {
-                            // BR-04: đã xếp ở tuần khác trong mùa
-                            toast({
-                              tone: "danger",
-                              title: rejectMessage({ ok: false, reason: "duplicate", weekNo }),
-                            });
-                            return;
-                          }
-                          setHeld(picked ? null : { mission: toMission(c) });
-                        }}
                       >
                         <span className={styles.itemMeta}>
                           {c.code}
@@ -475,12 +463,41 @@ export function ScheduleScreen() {
                             points={`+${c.points}`}
                           />
                         </span>
-                        <span className={styles.itemTitle}>{c.title}</span>
+                        <span className={styles.itemHead}>
+                          {/* Bấm tên để xem chi tiết (giống ô đã xếp, AC-04) */}
+                          <button
+                            type="button"
+                            className={styles.itemTitle}
+                            onClick={() => setPreview(toMission(c))}
+                          >
+                            {c.title}
+                          </button>
+                          {/* Chọn để đặt vào ô: dùng khi không kéo thả được (AC-01) */}
+                          <Button
+                            variant={picked ? "primary" : "ghost"}
+                            size="sm"
+                            iconOnly
+                            icon={picked ? "check" : "plus"}
+                            aria-pressed={picked}
+                            aria-label={`${picked ? "Bỏ chọn" : "Chọn"} ${c.title} để đặt vào lịch`}
+                            onClick={() => {
+                              if (weekNo !== undefined) {
+                                // BR-04: đã xếp ở tuần khác trong mùa
+                                toast({
+                                  tone: "danger",
+                                  title: rejectMessage({ ok: false, reason: "duplicate", weekNo }),
+                                });
+                                return;
+                              }
+                              setHeld(picked ? null : { mission: toMission(c) });
+                            }}
+                          />
+                        </span>
                         {c.address && <span className={styles.itemAddress}>{c.address}</span>}
                         {weekNo !== undefined && (
                           <span className={styles.itemAddress}>Đã xếp ở tuần {weekNo}</span>
                         )}
-                      </button>
+                      </div>
                     </li>
                   );
                 })}
