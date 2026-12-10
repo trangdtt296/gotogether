@@ -125,7 +125,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | AC-01 | Kéo nhiệm vụ vào chỗ trống | Tuần chưa khóa | Kiểm tra V-01 tới V-05. |
 | AC-02 | Bấm “×” | Tuần chưa khóa | Gỡ. |
 | AC-03 | Bấm “Lưu lịch” | Có thay đổi | Lưu, ghi nhật ký. |
-| AC-04 | Bấm ô đã xếp | Bất kỳ | Mở ADM-04. |
+| AC-04 | Bấm mã hoặc tên nhiệm vụ ở ô đã xếp, hoặc ở danh sách Sẵn sàng bên phải | Bất kỳ | Mở popup xem chi tiết nhiệm vụ (chỉ xem) ngay tại màn này, không rời trang nên không mất thay đổi chưa lưu. Popup chỉ xem; nút “Sửa nhiệm vụ” (quyền ADM-04) mở ADM-04 ở tab mới nên không mất thay đổi chưa lưu. Điểm +1 / +2 / +3 hiện nổi bật ở đầu cột Dễ / Vừa / Khó và trong từng ô. |
 
 ## 8. Kiểm tra dữ liệu
 
