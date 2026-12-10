@@ -6,10 +6,7 @@ import type { ScheduleGrid, ScheduleMission, ScheduleWeek, SlotName } from "./ty
  */
 export type Draft = Record<string, ScheduleMission | null>;
 
-export type PlaceCheck =
-  | { ok: true }
-  | { ok: false; reason: "wrongSlot" | "locked" }
-  | { ok: false; reason: "duplicate"; weekNo: number };
+export type PlaceCheck = { ok: true } | { ok: false; reason: "wrongSlot" | "locked" };
 
 export const slotKey = (weekId: number, slot: SlotName) => `${weekId}:${slot}`;
 
@@ -22,13 +19,13 @@ export function missionAt(week: ScheduleWeek, slot: SlotName, draft: Draft) {
   return key in draft ? draft[key]! : serverMission(week, slot);
 }
 
-/** Nhiệm vụ → số tuần đang xếp, để kiểm tra BR-04 và đánh dấu ở danh sách bên phải. */
+/** Nhiệm vụ → các tuần đang xếp, chỉ để hiện ở danh sách bên phải (một nhiệm vụ xếp nhiều lần được). */
 export function placedWeeks(grid: ScheduleGrid, draft: Draft) {
-  const placed = new Map<number, number>();
+  const placed = new Map<number, number[]>();
   for (const week of grid.weeks) {
     for (const { slot } of week.slots) {
       const mission = missionAt(week, slot, draft);
-      if (mission) placed.set(mission.id, week.weekNo);
+      if (mission) placed.set(mission.id, [...(placed.get(mission.id) ?? []), week.weekNo]);
     }
   }
   return placed;
@@ -58,22 +55,38 @@ export function changesOf(draft: Draft) {
   });
 }
 
-/**
- * Kiểm tra trước khi thả để báo ngay (V-01, V-04, V-05); máy chủ vẫn kiểm tra lại khi lưu.
- * `from` là ô đang cầm nhiệm vụ lên (kéo đổi chỗ): coi như đã rời khỏi ô đó.
- */
+/** Kiểm tra trước khi thả để báo ngay (V-01, V-05); máy chủ vẫn kiểm tra lại khi lưu. */
 export function checkPlacement(
-  grid: ScheduleGrid,
-  draft: Draft,
   target: { week: ScheduleWeek; slot: SlotName },
   mission: ScheduleMission,
-  from?: { weekId: number; slot: SlotName },
 ): PlaceCheck {
   if (target.week.locked) return { ok: false, reason: "locked" };
   if (mission.difficulty !== target.slot) return { ok: false, reason: "wrongSlot" };
-  let working = draft;
-  if (from) working = setSlot(working, grid, from.weekId, from.slot, null);
-  working = setSlot(working, grid, target.week.id, target.slot, null);
-  const weekNo = placedWeeks(grid, working).get(mission.id);
-  return weekNo === undefined ? { ok: true } : { ok: false, reason: "duplicate", weekNo };
+  return { ok: true };
+}
+
+/**
+ * A2: chép nhiệm vụ của một tuần sang tuần chưa phát hành, chỉ điền chỗ trống. Chỗ đã có nhiệm vụ
+ * và nhiệm vụ không còn Sẵn sàng thì bỏ qua và đếm lại để báo.
+ */
+export function copyWeek(
+  draft: Draft,
+  grid: ScheduleGrid,
+  source: ScheduleWeek,
+  target: ScheduleWeek,
+) {
+  let next = draft;
+  let copied = 0;
+  let skipped = 0;
+  for (const { slot } of source.slots) {
+    const mission = missionAt(source, slot, draft);
+    if (!mission) continue;
+    if (missionAt(target, slot, next) || !mission.placeable) {
+      skipped += 1;
+      continue;
+    }
+    next = setSlot(next, grid, target.id, slot, mission);
+    copied += 1;
+  }
+  return { draft: next, copied, skipped };
 }

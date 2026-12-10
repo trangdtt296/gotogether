@@ -34,7 +34,11 @@ public record ScheduleGridResponse(
       Mission mission,
       @Schema(requiredMode = Schema.RequiredMode.REQUIRED) boolean warning) {}
 
-  /** Nhiệm vụ đang nằm trong ô. */
+  /**
+   * Nhiệm vụ đang nằm trong ô.
+   *
+   * @param placeable còn Sẵn sàng; nhiệm vụ đã lưu trữ ở tuần cũ không chép sang tuần khác được
+   */
   public record Mission(
       @Schema(requiredMode = Schema.RequiredMode.REQUIRED) long id,
       @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String code,
@@ -43,5 +47,6 @@ public record ScheduleGridResponse(
               requiredMode = Schema.RequiredMode.REQUIRED,
               allowableValues = {"EASY", "MEDIUM", "HARD"})
           String difficulty,
-      @Schema(requiredMode = Schema.RequiredMode.REQUIRED) int points) {}
+      @Schema(requiredMode = Schema.RequiredMode.REQUIRED) int points,
+      @Schema(requiredMode = Schema.RequiredMode.REQUIRED) boolean placeable) {}
 }

@@ -1,12 +1,14 @@
 package vn.gotogether.missions.dto.response;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.util.List;
 
 /**
  * Nhiệm vụ Sẵn sàng của thành phố, ở danh sách bên phải (ADM-05 luồng chính bước 2).
  *
  * @param address tên địa điểm; null với nhiệm vụ Tự do
- * @param scheduledWeekNo tuần đã xếp nhiệm vụ này trong mùa đang chọn (BR-04); null nếu chưa xếp
+ * @param scheduledWeekNos các tuần đã xếp nhiệm vụ này trong mùa đang chọn (chỉ để tham khảo, một
+ *     nhiệm vụ được xếp nhiều lần); rỗng nếu chưa xếp
  */
 public record ScheduleCandidateResponse(
     @Schema(requiredMode = Schema.RequiredMode.REQUIRED) long id,
@@ -18,4 +20,4 @@ public record ScheduleCandidateResponse(
             allowableValues = {"EASY", "MEDIUM", "HARD"})
         String difficulty,
     @Schema(requiredMode = Schema.RequiredMode.REQUIRED) int points,
-    Integer scheduledWeekNo) {}
+    @Schema(requiredMode = Schema.RequiredMode.REQUIRED) List<Integer> scheduledWeekNos) {}

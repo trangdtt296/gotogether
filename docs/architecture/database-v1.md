@@ -82,7 +82,7 @@ erDiagram
 | Mỗi nhóm đúng 1 trưởng nhóm (APP-16 BR-02) | `uq_group_member_active_leader` |
 | 1 yêu cầu chờ duyệt / người / thành phố (APP-14 BR-08) | `uq_group_join_request_pending` |
 | Mùa dài 4–52 tuần trọn, bắt đầu ngày bất kỳ (ADM-19) | `CHECK` trên `season` |
-| 3 chỗ Dễ / Vừa / Khó + 1 Bí mật mỗi tuần mỗi thành phố; không xếp 1 nhiệm vụ 2 lần trong mùa (ADM-05) | `uq_mission_schedule_slot`, `uq_mission_schedule_mission_season` |
+| 3 chỗ Dễ / Vừa / Khó + 1 Bí mật mỗi tuần mỗi thành phố (ADM-05); một nhiệm vụ được xếp nhiều lần trong mùa (quyết định 10/12/2026, đã bỏ `uq_mission_schedule_mission_season`) | `uq_mission_schedule_slot` |
 | Nhóm hoàn thành mỗi nhiệm vụ trong tuần 1 lần (APP-17 BR-08) | `uq_mission_completion_group_schedule WHERE status = 'VALID'` |
 | 1 tem / người / mã nhiệm vụ (QĐ-52) | `uq_stamp_user_mission WHERE status = 'ACTIVE'` |
 | 1 voucher / lượt hoàn thành nhiệm vụ tài trợ (APP-32 BR-01) | `voucher.completion_id UNIQUE` |
