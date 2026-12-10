@@ -21,6 +21,12 @@
 }
 
 /* Tiến độ xếp lịch: cùng hàng với ô chọn mùa / thành phố, đẩy sang phải */
+.saveBar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
 .status {
   display: flex;
   align-items: center;
