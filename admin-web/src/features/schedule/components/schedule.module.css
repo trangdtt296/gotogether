@@ -17,6 +17,35 @@
   min-width: 220px;
 }
 
+/* Tiến độ xếp lịch: cùng hàng với ô chọn mùa / thành phố, đẩy sang phải */
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 220px;
+  margin-left: auto;
+  font: var(--type-caption);
+  color: var(--text-secondary);
+}
+.progress strong {
+  color: var(--text-primary);
+  font-weight: 800;
+}
+.bar {
+  display: block;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-sunken);
+  overflow: hidden;
+}
+.bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--success);
+  transition: width var(--duration-micro) var(--easing-standard);
+}
+
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -36,32 +65,65 @@
   }
 }
 
+/* Cả lưới nằm trong một khung; các tuần ngăn bằng đường kẻ mảnh thay vì từng ô nổi riêng */
 .grid {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
   min-width: 0;
+  border: var(--size-hairline) solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
 }
 
 .row {
   display: grid;
-  grid-template-columns: 112px repeat(3, minmax(0, 1fr)) 88px;
+  grid-template-columns: 136px repeat(3, minmax(0, 1fr)) 56px;
   gap: var(--space-2);
   align-items: stretch;
+  padding: var(--space-2) var(--space-3);
+  border-top: var(--size-hairline) solid var(--border-hairline);
+}
+
+/* Tuần đã phát hành: cả hàng chìm xuống, nhìn là biết chỉ xem */
+.row[data-locked] {
+  background: var(--surface-sunken);
 }
 
 .head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding-top: var(--space-3);
+  padding-bottom: 0;
+  border-top: 0;
+  background: var(--surface-card);
   font: var(--type-admin-label);
   color: var(--text-secondary);
+  align-items: end;
+}
+
+.headSecret {
+  display: flex;
+  flex-direction: column;
   align-items: center;
+  gap: 2px;
+  padding-bottom: var(--space-2);
+  font: var(--type-caption);
+  color: var(--text-muted);
 }
 
 .weekLabel {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: var(--space-1);
-  font: var(--type-admin-label);
+  gap: 2px;
+}
+
+.weekNo {
+  font: var(--type-admin-h2);
+  font-weight: 800;
   color: var(--text-primary);
 }
 
@@ -70,27 +132,51 @@
   color: var(--text-secondary);
 }
 
+.released {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+  font: var(--type-caption);
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+/* Ô nhiệm vụ: thẻ trắng gọn; màu độ khó đã nằm ở đầu cột nên không cần vạch trái */
 .cell {
   position: relative;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: var(--space-1);
-  min-height: 72px;
+  gap: 2px;
+  min-height: 64px;
   padding: var(--space-2) var(--space-3);
   border: var(--size-hairline) solid var(--border-default);
   border-radius: var(--radius-md);
   background: var(--surface-card);
+  box-shadow: var(--shadow-card);
   font: var(--type-admin-table);
   color: var(--text-primary);
   text-align: left;
+  transition:
+    border-color var(--duration-micro) var(--easing-standard),
+    background var(--duration-micro) var(--easing-standard);
 }
 
+.cell:not([data-locked], [data-empty]) {
+  cursor: grab;
+}
+.cell:not([data-locked], [data-empty]):hover {
+  border-color: var(--border-strong);
+}
+
+/* Ô trống: viền đứt nhạt, chữ gợi ý mờ */
 .cell[data-empty] {
   border-style: dashed;
-  border-color: var(--border-strong);
+  border-color: var(--border-default);
   background: transparent;
-  color: var(--text-secondary);
+  box-shadow: none;
+  color: var(--text-muted);
   cursor: default;
 }
 
@@ -100,10 +186,19 @@
   color: var(--warning-text);
 }
 
+/* Tuần khóa: ô đã xếp phẳng, ô trống chỉ còn dấu gạch, không khung */
 .cell[data-locked] {
-  background: var(--surface-sunken);
-  border-style: solid;
+  background: var(--surface-card);
+  box-shadow: none;
+  border-color: var(--border-hairline);
   color: var(--text-secondary);
+}
+.cell[data-locked][data-empty] {
+  border-color: transparent;
+  background: transparent;
+  justify-content: center;
+  align-items: center;
+  color: var(--text-muted);
 }
 
 .cell[data-drop] {
@@ -120,20 +215,8 @@ button.cell {
   cursor: pointer;
 }
 
-.cell[data-easy] {
-  border-left: 4px solid var(--diff-easy);
-}
-
-.cell[data-medium] {
-  border-left: 4px solid var(--diff-medium);
-}
-
-.cell[data-hard] {
-  border-left: 4px solid var(--diff-hard);
-}
-
 .cellLink {
-  display: block;
+  display: -webkit-box;
   width: 100%;
   padding: 0;
   border: 0;
@@ -142,20 +225,15 @@ button.cell {
   text-align: left;
   cursor: pointer;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   color: inherit;
-  font-weight: 600;
+  font-weight: 700;
   text-decoration: none;
 }
 
 .cellLink:hover {
   text-decoration: underline;
-}
-
-.cellCode {
-  font: var(--type-admin-mono);
-  color: var(--text-secondary);
 }
 
 .cellHint {
@@ -176,8 +254,14 @@ button.cell {
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--duration-micro) var(--easing-standard);
+}
+.cell:hover .remove,
+.remove:focus-visible {
+  opacity: 1;
 }
 
 .remove:hover {
@@ -185,19 +269,19 @@ button.cell {
   color: var(--danger-text);
 }
 
+/* Cột Bí mật hẹp: chỉ một ổ khóa mờ, chữ "Phát triển sau" nằm ở tooltip */
 .secret {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-1);
-  padding: var(--space-2);
-  border: var(--size-hairline) dashed var(--border-default);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
   border-radius: var(--radius-md);
   background: transparent;
   color: var(--text-muted);
-  font: var(--type-caption);
   cursor: pointer;
+}
+.secret:hover {
+  background: var(--surface-sunken);
 }
 
 .side {
@@ -213,8 +297,26 @@ button.cell {
 }
 
 .sideTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   font: var(--type-admin-h2);
   margin: 0;
+}
+
+.sideCount {
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--surface-sunken);
+  color: var(--text-secondary);
+  font: var(--type-label-md);
+  font-weight: 700;
+}
+
+.sideCity {
+  margin: calc(-1 * var(--space-2)) 0 0;
+  font: var(--type-caption);
+  color: var(--text-secondary);
 }
 
 .sideFilters {
@@ -242,6 +344,7 @@ button.cell {
   border: var(--size-hairline) solid var(--border-default);
   border-radius: var(--radius-md);
   background: var(--surface-card);
+  box-shadow: var(--shadow-card);
   font: var(--type-admin-table);
   color: var(--text-primary);
   cursor: grab;
@@ -251,10 +354,13 @@ button.cell {
   border-color: var(--border-strong);
 }
 
+/* Đã xếp rồi: phẳng, mờ, không kéo được */
 .item[data-placed] {
-  cursor: not-allowed;
+  cursor: default;
   background: var(--surface-sunken);
-  color: var(--text-muted);
+  box-shadow: none;
+  border-color: var(--border-hairline);
+  color: var(--text-secondary);
 }
 
 .itemMeta {
@@ -273,7 +379,7 @@ button.cell {
   border: 0;
   background: none;
   font: inherit;
-  font-weight: 600;
+  font-weight: 700;
   color: inherit;
   text-align: left;
   cursor: pointer;
@@ -288,10 +394,20 @@ button.cell {
   color: var(--text-secondary);
 }
 
+.itemPlaced {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font: var(--type-caption);
+  font-weight: 700;
+  color: var(--success-text);
+}
+
 .skeletonRows {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+  padding: var(--space-3);
 }
 
 /* Popup xem nhanh nhiệm vụ (AC-04) */
