@@ -158,5 +158,5 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 - APP-29 – Gửi đề xuất nhiệm vụ (file `APP-29.md`)
 - APP-44 – Chi tiết đề xuất (file `APP-44.md`)
 - ADM-07 – Duyệt đề xuất (file `ADM-07.md`)
-- ADM-05 – Lịch phát hành tuần (file `ADM-05.md`)
+- ADM-05 – Lịch nhiệm vụ (file `ADM-05.md`)
 - APP-09 – Chi tiết nhiệm vụ (file `APP-09.md`)

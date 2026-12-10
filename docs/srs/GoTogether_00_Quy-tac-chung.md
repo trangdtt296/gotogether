@@ -342,7 +342,7 @@ HTML wireframe trong file màn hình dùng các class dưới đây. Khi code (R
 | --- | --- | --- | --- |
 | ADM-03 | Kho nhiệm vụ | Quản lý toàn bộ nhiệm vụ. | Có SRS |
 | ADM-04 | Tạo / sửa nhiệm vụ | Soạn nội dung một nhiệm vụ. | Có SRS |
-| ADM-05 | Lịch phát hành tuần | Xếp nhiệm vụ cho từng tuần và từng thành phố. | Có SRS |
+| ADM-05 | Lịch nhiệm vụ | Xếp nhiệm vụ cho từng tuần và từng thành phố. | Có SRS |
 | ADM-06 | Hàng chờ đề xuất | Xem các đề xuất người chơi gửi. | Có SRS |
 | ADM-07 | Duyệt đề xuất | Ra quyết định cho một đề xuất. | Có SRS |
 

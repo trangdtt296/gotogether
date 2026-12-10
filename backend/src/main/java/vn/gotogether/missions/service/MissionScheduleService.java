@@ -37,7 +37,7 @@ import vn.gotogether.shared.error.ErrorCode;
 import vn.gotogether.shared.error.MsgCode;
 import vn.gotogether.shared.error.NotFoundException;
 
-/** ADM-05 Lịch phát hành tuần: xem lưới, xếp / gỡ / đổi nhiệm vụ rồi lưu. */
+/** ADM-05 Lịch nhiệm vụ: xem lưới, xếp / gỡ / đổi nhiệm vụ rồi lưu. */
 @Service
 @RequiredArgsConstructor
 @Transactional

@@ -1420,7 +1420,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
   /admin/schedule/seasons:
     get:
-      tags: [Admin – Lịch phát hành tuần]
+      tags: [Admin – Lịch nhiệm vụ]
       security:
         - bearerAuth: []
       operationId: listScheduleSeasons
@@ -1435,7 +1435,7 @@ paths:
                 items: { $ref: "#/components/schemas/ScheduleSeasonResponse" }
   /admin/schedule:
     get:
-      tags: [Admin – Lịch phát hành tuần]
+      tags: [Admin – Lịch nhiệm vụ]
       security:
         - bearerAuth: []
       operationId: getScheduleGrid
@@ -1451,7 +1451,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ScheduleGridResponse"
     put:
-      tags: [Admin – Lịch phát hành tuần]
+      tags: [Admin – Lịch nhiệm vụ]
       security:
         - bearerAuth: []
       operationId: saveScheduleGrid
@@ -1478,7 +1478,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
   /admin/schedule/missions:
     get:
-      tags: [Admin – Lịch phát hành tuần]
+      tags: [Admin – Lịch nhiệm vụ]
       security:
         - bearerAuth: []
       operationId: listScheduleMissions
