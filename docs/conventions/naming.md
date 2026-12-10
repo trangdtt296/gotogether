@@ -30,7 +30,7 @@
 | Tiếng Việt (SRS) | Trong code |
 |---|---|
 | Nhiệm vụ | mission |
-| Lịch phát hành tuần | mission schedule |
+| Lịch nhiệm vụ | mission schedule |
 | Nhóm / trưởng nhóm / thành viên | group (bảng `player_group`) / leader / member |
 | Check-in, lượt làm nhiệm vụ | checkin, attempt |
 | Lượt hoàn thành | completion |

@@ -1,4 +1,4 @@
-// ADM-05 Lịch phát hành tuần – docs/srs/ADM-05.md
+// ADM-05 Lịch nhiệm vụ – docs/srs/ADM-05.md
 import { requireScreen } from "@/lib/auth/session";
 import { ScheduleScreen } from "@/features/schedule/components/ScheduleScreen";
 
