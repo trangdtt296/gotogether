@@ -42,7 +42,7 @@
 
 ## 2. Mô tả nghiệp vụ
 
-ADM-03 là kho tất cả nhiệm vụ: do team nội dung tạo hoặc chuyển từ đề xuất của người chơi (ADM-07). Từ đây mở ADM-04 để sửa, nhân bản sang thành phố khác, lưu trữ nhiệm vụ không dùng nữa.
+ADM-03 là kho tất cả nhiệm vụ: do team nội dung tạo hoặc chuyển từ đề xuất của người chơi (ADM-07). Từ đây mở ADM-04 để sửa, nhân bản sang thành phố bất kỳ, lưu trữ nhiệm vụ không dùng nữa.
 
 **Sự kiện kích hoạt**
 
@@ -56,9 +56,9 @@ ADM-03 là kho tất cả nhiệm vụ: do team nội dung tạo hoặc chuyển
 2. Bộ lọc theo thành phố, loại, độ khó, nguồn, tài trợ (ở MVP chưa có), trạng thái; ô tìm theo tên, mã hoặc tên địa điểm.
 3. Bấm “Tạo nhiệm vụ” hoặc một dòng: mở ADM-04.
 
-### Luồng thay thế – A1. Nhân bản sang thành phố khác
+### Luồng thay thế – A1. Nhân bản
 
-1. Bấm “Nhân bản” trên dòng nhiệm vụ, chọn thành phố đích: tạo bản Nháp mới ở thành phố đó với cùng nội dung; địa điểm (nhiệm vụ Một điểm) để trống, bắt buộc chọn lại ở ADM-04. Ở MVP không có thông tin tài trợ để chép.
+1. Bấm “Nhân bản” trên dòng nhiệm vụ, chọn thành phố đích trong danh sách mọi thành phố, kể cả thành phố hiện tại: tạo bản Nháp mới ở thành phố đó với cùng nội dung. Sang thành phố khác thì địa điểm (nhiệm vụ Một điểm) để trống, bắt buộc chọn lại ở ADM-04; cùng thành phố thì giữ địa điểm (quyết định 10/12/2026). Ở MVP không có thông tin tài trợ để chép.
 
 ### Luồng thay thế – A2. Lưu trữ
 
@@ -76,7 +76,7 @@ ADM-03 là kho tất cả nhiệm vụ: do team nội dung tạo hoặc chuyển
 
 | Mã | Quy tắc |
 | --- | --- |
-| BR-01 | Mỗi nhiệm vụ thuộc đúng 1 thành phố; dùng ở thành phố khác phải nhân bản (A1), bản mới có mã mới. |
+| BR-01 | Mỗi nhiệm vụ thuộc đúng 1 thành phố; dùng ở thành phố khác, hoặc muốn lặp lại nhiệm vụ trong cùng thành phố, phải nhân bản (A1), bản mới có mã mới là một nhiệm vụ khác. |
 | BR-02 | Chỉ nhiệm vụ “Sẵn sàng” mới xếp được ở ADM-05. |
 | BR-03 | Không xóa nhiệm vụ đã từng phát hành (tem của người chơi tham chiếu mã nhiệm vụ, QĐ-52); chỉ lưu trữ. |
 | BR-04 | Nhiệm vụ nguồn “Đề xuất” ghi tên người đề xuất nếu người đó bật “Hiện tên tôi” (BR-04 của APP-29). |
@@ -132,6 +132,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
 | --- | --- | --- | --- |
 | AT-01 | Nhiệm vụ Một điểm ở Hà Nội | Nhân bản sang Đà Nẵng | Có bản Nháp mới ở Đà Nẵng, mã mới, địa điểm trống; bản gốc không đổi |
+| AT-01b | Nhiệm vụ Một điểm ở Hà Nội | Nhân bản, chọn Hà Nội | Có bản Nháp mới ở Hà Nội, mã mới, giữ địa điểm; bản gốc không đổi |
 
 ## 11. Dữ liệu sử dụng
 

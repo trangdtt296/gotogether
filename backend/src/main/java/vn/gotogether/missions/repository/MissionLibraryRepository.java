@@ -111,8 +111,9 @@ public class MissionLibraryRepository {
   }
 
   /**
-   * A1, BR-01: bản Nháp mới ở thành phố đích, mã mới, cùng nội dung. Địa điểm để trống. Tài trợ
-   * không chép (phát triển sau, quyết định ngày 04/12/2026).
+   * A1, BR-01: bản Nháp mới ở thành phố đích (kể cả chính thành phố hiện tại), mã mới, cùng nội
+   * dung. Khác thành phố thì địa điểm để trống; cùng thành phố thì giữ địa điểm. Tài trợ không chép
+   * (phát triển sau, quyết định ngày 04/12/2026).
    *
    * @return id bản mới
    */
@@ -121,10 +122,13 @@ public class MissionLibraryRepository {
             """
             INSERT INTO mission (code, city_id, title, description, mission_type, radius_m,
                 difficulty, source, proposal_id, show_proposer_name, cloned_from_id, status,
-                created_at, created_by)
+                latitude, longitude, address, created_at, created_by)
             SELECT 'NV-' || LPAD(n::text, GREATEST(4, LENGTH(n::text)), '0'), :cityId, title,
                 description, mission_type, radius_m, difficulty, source, proposal_id, show_proposer_name,
-                id, 'DRAFT', :now, :actorId
+                id, 'DRAFT',
+                CASE WHEN city_id = :cityId THEN latitude END,
+                CASE WHEN city_id = :cityId THEN longitude END,
+                CASE WHEN city_id = :cityId THEN address END, :now, :actorId
             FROM mission, nextval('mission_code_seq') AS n
             WHERE id = :sourceId
             RETURNING id

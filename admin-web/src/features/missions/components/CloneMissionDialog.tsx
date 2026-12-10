@@ -47,10 +47,10 @@ export function CloneMissionDialog({
     <Dialog
       open
       onOpenChange={(open) => !open && !clone.isPending && onClose()}
-      title="Nhân bản sang thành phố khác"
+      title="Nhân bản nhiệm vụ"
       description={
         mission.type === "SINGLE_POINT"
-          ? `${mission.code} – ${mission.title}. Bản mới là Nháp, cần chọn lại địa điểm.`
+          ? `${mission.code} – ${mission.title}. Bản mới là Nháp. Sang thành phố khác thì cần chọn lại địa điểm.`
           : `${mission.code} – ${mission.title}. Bản mới là Nháp.`
       }
       actions={
@@ -68,9 +68,10 @@ export function CloneMissionDialog({
         id="clone-city"
         label="Thành phố đích"
         placeholder="Chọn thành phố"
-        options={cities
-          .filter((c) => c.id !== mission.cityId)
-          .map((c) => ({ value: String(c.id), label: c.name }))}
+        options={cities.map((c) => ({
+          value: String(c.id),
+          label: c.id === mission.cityId ? `${c.name} (thành phố hiện tại)` : c.name,
+        }))}
         value={cityId}
         onValueChange={setCityId}
       />

@@ -1378,7 +1378,7 @@ paths:
       security:
         - bearerAuth: []
       operationId: cloneAdminMission
-      summary: Nhân bản sang thành phố khác, thành bản Nháp mới (ADM-03 A1, BR-01). Quyền ADM-03.
+      summary: Nhân bản sang một thành phố bất kỳ, kể cả thành phố hiện tại, thành bản Nháp mới (ADM-03 A1, BR-01). Quyền ADM-03.
       parameters:
         - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
       requestBody:
@@ -1395,7 +1395,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/AdminMissionResponse"
         "400":
-          description: Thành phố đích không có hoặc trùng thành phố của bản gốc
+          description: Thành phố đích không tồn tại
           content:
             application/problem+json:
               schema:
@@ -1418,6 +1418,84 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+  /admin/schedule/seasons:
+    get:
+      tags: [Admin – Lịch phát hành tuần]
+      security:
+        - bearerAuth: []
+      operationId: listScheduleSeasons
+      summary: Các mùa để chọn, mùa mới nhất trước (ADM-05 ô 1). Quyền ADM-05.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/ScheduleSeasonResponse" }
+  /admin/schedule:
+    get:
+      tags: [Admin – Lịch phát hành tuần]
+      security:
+        - bearerAuth: []
+      operationId: getScheduleGrid
+      summary: Lưới tuần của một mùa cho một thành phố (ADM-05 luồng chính bước 1, BR-03). Quyền ADM-05.
+      parameters:
+        - { name: seasonId, in: query, required: true, schema: { type: integer, format: int64 } }
+        - { name: cityId, in: query, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScheduleGridResponse"
+    put:
+      tags: [Admin – Lịch phát hành tuần]
+      security:
+        - bearerAuth: []
+      operationId: saveScheduleGrid
+      summary: Lưu lịch, các ô đã đổi của một mùa và một thành phố (ADM-05 AC-03, V-01, V-02, V-04, V-05, BR-06). Quyền ADM-05.
+      description: Kiểm tra mọi ô rồi lưu cùng lúc, một ô sai thì không lưu ô nào. Trả lưới sau khi lưu.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveScheduleRequest"
+      responses:
+        "200":
+          description: Lưới sau khi lưu
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScheduleGridResponse"
+        "409":
+          description: "MSG-A05-01 (sai độ khó / thành phố / chưa Sẵn sàng), MSG-A05-03 (đã xếp ở tuần params.x), MSG-A05-04 (tuần đã phát hành), MSG-A05-07 (chỗ Bí mật)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /admin/schedule/missions:
+    get:
+      tags: [Admin – Lịch phát hành tuần]
+      security:
+        - bearerAuth: []
+      operationId: listScheduleMissions
+      summary: Nhiệm vụ Sẵn sàng của thành phố, có lọc (ADM-05 luồng chính bước 2). Quyền ADM-05.
+      parameters:
+        - { name: seasonId, in: query, required: true, schema: { type: integer, format: int64 } }
+        - { name: cityId, in: query, required: true, schema: { type: integer, format: int64 } }
+        - { name: q, in: query, schema: { type: string }, description: Tên hoặc mã }
+        - { name: difficulty, in: query, schema: { type: string, enum: [EASY, MEDIUM, HARD] } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/ScheduleCandidateResponse" }
 components:
   securitySchemes:
     bearerAuth:
@@ -1656,6 +1734,78 @@ components:
         status: { type: string, enum: [DRAFT, READY, SCHEDULED, PUBLISHED, ARCHIVED] }
         releaseCount: { type: integer, format: int64, description: Số tuần đã phát hành }
         points: { type: integer, description: Điểm theo độ khó (tham số ADM-22) }
+    ScheduleSeasonResponse:
+      type: object
+      required: [id, name, startDate, endDate, weeks, status]
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+        startDate: { type: string, format: date }
+        endDate: { type: string, format: date }
+        weeks: { type: integer }
+        status: { type: string, enum: [UPCOMING, RUNNING, ENDED, FINALIZED] }
+    ScheduleGridResponse:
+      type: object
+      required: [seasonId, cityId, weeks]
+      properties:
+        seasonId: { type: integer, format: int64 }
+        cityId: { type: integer, format: int64 }
+        weeks: { type: array, items: { $ref: "#/components/schemas/ScheduleWeek" } }
+    ScheduleWeek:
+      type: object
+      required: [id, weekNo, startAt, endAt, locked, slots]
+      properties:
+        id: { type: integer, format: int64 }
+        weekNo: { type: integer }
+        startAt: { type: string, format: date-time }
+        endAt: { type: string, format: date-time }
+        locked: { type: boolean, description: "BR-03: từ 00:00:00 ngày đầu tuần, tuần này và các tuần trước chỉ xem" }
+        slots: { type: array, items: { $ref: "#/components/schemas/ScheduleSlot" }, description: "3 chỗ thường Dễ, Vừa, Khó; chỗ Bí mật khóa ở MVP nên không trả (BR-07)" }
+    ScheduleSlot:
+      type: object
+      required: [slot, warning]
+      properties:
+        slot: { type: string, enum: [EASY, MEDIUM, HARD] }
+        mission: { oneOf: [{ $ref: "#/components/schemas/ScheduleMission" }, { type: "null" }] }
+        warning: { type: boolean, description: "MSG-A05-05: chỗ còn trống từ 60 giờ trước khi tuần bắt đầu" }
+    ScheduleMission:
+      type: object
+      required: [id, code, title, difficulty, points]
+      properties:
+        id: { type: integer, format: int64 }
+        code: { type: string }
+        title: { type: string }
+        difficulty: { type: string, enum: [EASY, MEDIUM, HARD] }
+        points: { type: integer }
+    ScheduleCandidateResponse:
+      type: object
+      required: [id, code, title, difficulty, points]
+      properties:
+        id: { type: integer, format: int64 }
+        code: { type: string }
+        title: { type: string }
+        address: { type: [string, "null"], description: Nhiệm vụ Tự do không có }
+        difficulty: { type: string, enum: [EASY, MEDIUM, HARD] }
+        points: { type: integer }
+        scheduledWeekNo: { type: [integer, "null"], description: "Tuần đã xếp nhiệm vụ này trong mùa đang chọn (BR-04)" }
+    SaveScheduleRequest:
+      type: object
+      required: [seasonId, cityId, changes]
+      properties:
+        seasonId: { type: integer, format: int64 }
+        cityId: { type: integer, format: int64 }
+        changes:
+          type: array
+          minItems: 1
+          maxItems: 1000
+          items: { $ref: "#/components/schemas/ScheduleChange" }
+    ScheduleChange:
+      type: object
+      required: [weekId, slot]
+      properties:
+        weekId: { type: integer, format: int64 }
+        slot: { type: string, enum: [EASY, MEDIUM, HARD, SECRET] }
+        missionId: { type: [integer, "null"], format: int64, description: "Bỏ trống = gỡ nhiệm vụ khỏi ô (AC-02)" }
     AdminMissionPage:
       allOf:
         - $ref: "#/components/schemas/PageResponse"
