@@ -7,7 +7,7 @@
 - **Phân hệ:** Nhiệm vụ
 - **Màn hình làm gì:** Soạn nội dung một nhiệm vụ.
 - **Thành phần chính:** Tên, mô tả, thành phố, loại (một điểm hoặc tự do), địa điểm và bán kính, độ khó, nhà tài trợ và voucher, đánh dấu nhiệm vụ bí mật, người đề xuất.
-- **Ghi chú từ danh sách màn hình:** Bán kính mặc định 100 m. Nhân bản được sang thành phố khác.
+- **Ghi chú từ danh sách màn hình:** Bán kính mặc định 100 m. Nhân bản được sang thành phố bất kỳ, kể cả thành phố hiện tại.
 - **Phiên bản SRS:** 1.2 · Hoàn thiện theo SRS v1.2 · cập nhật 30/11/2026
 
 ## 0. Checklist cho lập trình

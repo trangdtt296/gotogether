@@ -71,9 +71,9 @@ ADM-05 xếp nhiệm vụ cho từng tuần và từng thành phố: lưới cá
 
 1. Kéo đè hoặc bấm “×”.
 
-### Luồng thay thế – A2. Sao chép tuần
+### Luồng thay thế – A2. Sao chép tuần (đã bỏ)
 
-1. “Sao chép sang tuần…”: chỉ điền chỗ trống, báo chỗ bị bỏ qua (nhiệm vụ vi phạm BR-04).
+1. (đã bỏ, quyết định 10/12/2026) Một nhiệm vụ chỉ xếp một lần (BR-04). Muốn lặp lại nhiệm vụ thì nhân bản ở ADM-03 (A1, chọn được cả thành phố hiện tại) rồi kéo bản mới vào tuần.
 
 ### Luồng ngoại lệ – E1. Thả sai chỗ / vi phạm quy tắc
 

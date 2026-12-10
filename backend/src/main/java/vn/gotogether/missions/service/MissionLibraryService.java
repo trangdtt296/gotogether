@@ -20,7 +20,7 @@ import vn.gotogether.shared.error.MsgCode;
 import vn.gotogether.shared.error.NotFoundException;
 import vn.gotogether.shared.web.PageResponse;
 
-/** ADM-03 Kho nhiệm vụ: danh sách, nhân bản sang thành phố khác, lưu trữ. */
+/** ADM-03 Kho nhiệm vụ: danh sách, nhân bản sang thành phố bất kỳ, lưu trữ. */
 @Service
 @RequiredArgsConstructor
 @Transactional
@@ -62,9 +62,9 @@ public class MissionLibraryService {
   public AdminMissionResponse cloneToCity(long id, long cityId, Actor actor) {
     Instant now = Instant.now(clock);
     AdminMissionResponse source = find(id, now);
-    // BR-01: nhân bản để dùng ở thành phố khác
-    if (!cities.exists(cityId) || source.cityId() == cityId) {
-      throw new ApiException(ErrorCode.BAD_REQUEST, "Chọn một thành phố khác thành phố hiện tại");
+    // BR-01: chọn được mọi thành phố, kể cả thành phố hiện tại (quyết định 10/12/2026)
+    if (!cities.exists(cityId)) {
+      throw new ApiException(ErrorCode.BAD_REQUEST, "Thành phố không tồn tại");
     }
     long cloneId = missions.insertClone(id, cityId, actor.accountId(), now);
     AdminMissionResponse clone = find(cloneId, now);

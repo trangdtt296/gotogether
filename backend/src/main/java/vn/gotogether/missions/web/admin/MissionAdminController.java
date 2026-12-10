@@ -57,7 +57,7 @@ public class MissionAdminController {
     return service.search(filter, sort, page, size);
   }
 
-  @Operation(summary = "Nhân bản sang thành phố khác, thành bản Nháp mới (ADM-03 A1, BR-01)")
+  @Operation(summary = "Nhân bản sang một thành phố bất kỳ, thành bản Nháp mới (ADM-03 A1, BR-01)")
   @PostMapping(BASE + "/{id}/clone")
   @ResponseStatus(HttpStatus.CREATED)
   public AdminMissionResponse cloneToCity(
