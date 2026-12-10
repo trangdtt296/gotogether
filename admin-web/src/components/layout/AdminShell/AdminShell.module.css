@@ -1,16 +1,23 @@
+/* Khung vừa đúng màn hình: trang không cuộn, nội dung dài thì cuộn bên trong vùng .content */
 .shell {
   display: flex;
-  min-height: 100vh;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
   background: var(--surface-app);
 }
 .main {
   flex: 1;
   min-width: 0;
+  min-height: 0;
   display: flex;
   flex-direction: column;
 }
 .content {
   flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   width: 100%;
   /* Dùng hết chiều rộng màn hình; bố cục con co giãn theo container query */
   container-type: inline-size;

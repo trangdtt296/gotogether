@@ -61,7 +61,7 @@
   .side {
     position: sticky;
     top: var(--space-4);
-    max-height: calc(100vh - var(--size-admin-topbar) - var(--space-8));
+    max-height: calc(100dvh - 2 * var(--space-4));
   }
 }
 
@@ -74,7 +74,8 @@
   border-radius: var(--radius-lg);
   background: var(--surface-card);
   box-shadow: var(--shadow-card);
-  overflow: hidden;
+  /* clip (không phải hidden) để hàng tiêu đề vẫn dính khi cuộn */
+  overflow: clip;
 }
 
 .row {
