@@ -329,10 +329,40 @@ button.cell {
 }
 
 /* Điểm +1 / +2 / +3 nổi bật ở đầu cột và trong ô */
+/* Tiêu đề cột Dễ / Vừa / Khó: khung viền màu theo độ khó, chữ lớn */
 .headSlot {
-  display: inline-flex;
+  display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid currentColor;
+  border-radius: var(--radius-md);
+}
+
+.headSlot[data-diff="easy"] {
+  background: var(--success-tint);
+  color: var(--diff-easy-text);
+}
+
+.headSlot[data-diff="medium"] {
+  background: var(--warning-tint);
+  color: var(--diff-medium-text);
+}
+
+.headSlot[data-diff="hard"] {
+  background: var(--action-tint);
+  color: var(--diff-hard-text);
+}
+
+.headLabel {
+  font: var(--type-admin-h2);
+  font-weight: 700;
+}
+
+.headSlot .pts[data-diff] {
+  background: var(--surface-card);
+  color: inherit;
 }
 
 .pts {
@@ -362,8 +392,6 @@ button.cell {
 .cellTop {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
   padding-right: 28px;
 }
 

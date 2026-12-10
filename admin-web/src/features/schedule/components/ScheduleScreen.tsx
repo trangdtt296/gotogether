@@ -289,8 +289,8 @@ export function ScheduleScreen() {
               <div className={`${styles.row} ${styles.head}`} aria-hidden>
                 <span />
                 {SLOTS.map((slot) => (
-                  <span key={slot} className={styles.headSlot}>
-                    {SLOT_LABEL[slot]}
+                  <span key={slot} className={styles.headSlot} data-diff={diff(slot)}>
+                    <span className={styles.headLabel}>{SLOT_LABEL[slot]}</span>
                     {slotPoints[slot] !== undefined && (
                       <span className={styles.pts} data-diff={diff(slot)}>
                         +{slotPoints[slot]}
@@ -385,9 +385,6 @@ export function ScheduleScreen() {
                             >
                               {mission.code}
                             </button>
-                            <span className={styles.pts} data-diff={diff(slot)}>
-                              +{mission.points}
-                            </span>
                           </span>
                           <button
                             type="button"
