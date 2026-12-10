@@ -251,11 +251,6 @@ button.cell {
   border-color: var(--border-strong);
 }
 
-.item[aria-current="true"] {
-  border-color: var(--action);
-  background: var(--action-tint);
-}
-
 .item[data-placed] {
   cursor: not-allowed;
   background: var(--surface-sunken);
@@ -271,14 +266,8 @@ button.cell {
   color: var(--text-secondary);
 }
 
-.itemHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-
 .itemTitle {
+  align-self: flex-start;
   min-width: 0;
   padding: 0;
   border: 0;
