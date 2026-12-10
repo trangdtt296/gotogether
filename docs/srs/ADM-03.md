@@ -6,7 +6,7 @@
 - **Nền tảng:** Web admin
 - **Phân hệ:** Nhiệm vụ
 - **Màn hình làm gì:** Quản lý toàn bộ nhiệm vụ.
-- **Thành phần chính:** Bảng nhiệm vụ, lọc theo thành phố, loại, độ khó, nguồn (admin hoặc người chơi đề xuất), tài trợ, trạng thái; nút Tạo nhiệm vụ, Nhân bản.
+- **Thành phần chính:** Bảng nhiệm vụ, lọc theo thành phố, loại, độ khó, nguồn (admin hoặc người chơi đề xuất), tài trợ (ở MVP chưa có), trạng thái; nút Tạo nhiệm vụ, Nhân bản.
 - **Phiên bản SRS:** 1.2 · Hoàn thiện theo SRS v1.2 · cập nhật 30/11/2026
 
 ## 0. Checklist cho lập trình
@@ -52,17 +52,17 @@ ADM-03 là kho tất cả nhiệm vụ: do team nội dung tạo hoặc chuyển
 
 ### Luồng chính
 
-1. Bảng nhiệm vụ: mã, cột “Nhiệm vụ / Địa điểm” (tên nhiệm vụ, kèm tên địa điểm ở dòng phụ bên dưới, nhiệm vụ Tự do không có), thành phố, loại (Một điểm / Tự do trong thành phố), độ khó (Dễ +1 / Vừa +2 / Khó +3), nguồn (Admin / Đề xuất của {tên}), tài trợ, trạng thái (Nháp, Sẵn sàng, Đã lên lịch, Đã phát hành, Lưu trữ), số lần đã phát hành.
-2. Bộ lọc theo thành phố, loại, độ khó, nguồn, tài trợ, trạng thái; ô tìm theo tên, mã hoặc tên địa điểm.
+1. Bảng nhiệm vụ: mã, cột “Nhiệm vụ / Địa điểm” (tên nhiệm vụ, kèm tên địa điểm ở dòng phụ bên dưới, nhiệm vụ Tự do không có), thành phố, loại (Một điểm / Tự do trong thành phố), độ khó (Dễ +1 / Vừa +2 / Khó +3), nguồn (Admin / Đề xuất của {tên}), tài trợ (ở MVP chưa có), trạng thái (Nháp, Sẵn sàng, Đã lên lịch, Đã phát hành, Lưu trữ), số lần đã phát hành (BR-06, BR-07).
+2. Bộ lọc theo thành phố, loại, độ khó, nguồn, tài trợ (ở MVP chưa có), trạng thái; ô tìm theo tên, mã hoặc tên địa điểm.
 3. Bấm “Tạo nhiệm vụ” hoặc một dòng: mở ADM-04.
 
 ### Luồng thay thế – A1. Nhân bản sang thành phố khác
 
-1. Chọn nhiệm vụ, bấm “Nhân bản”, chọn thành phố đích: tạo bản Nháp mới ở thành phố đó với cùng nội dung; địa điểm (nhiệm vụ Một điểm) để trống, bắt buộc chọn lại ở ADM-04.
+1. Bấm “Nhân bản” trên dòng nhiệm vụ, chọn thành phố đích: tạo bản Nháp mới ở thành phố đó với cùng nội dung; địa điểm (nhiệm vụ Một điểm) để trống, bắt buộc chọn lại ở ADM-04. Ở MVP không có thông tin tài trợ để chép.
 
 ### Luồng thay thế – A2. Lưu trữ
 
-1. Chọn nhiệm vụ chưa lên lịch, bấm “Lưu trữ” (MSG-A03-01): ẩn khỏi danh sách Sẵn sàng ở ADM-05; nhiệm vụ đã phát hành vẫn giữ để tem và lịch sử của người chơi không mất.
+1. Bấm “Lưu trữ” trên dòng nhiệm vụ chưa lên lịch (MSG-A03-01): ẩn khỏi danh sách Sẵn sàng ở ADM-05; nhiệm vụ đã phát hành vẫn giữ để tem và lịch sử của người chơi không mất.
 
 ### Luồng ngoại lệ – E1. Lưu trữ nhiệm vụ đã lên lịch
 
@@ -81,8 +81,12 @@ ADM-03 là kho tất cả nhiệm vụ: do team nội dung tạo hoặc chuyển
 | BR-03 | Không xóa nhiệm vụ đã từng phát hành (tem của người chơi tham chiếu mã nhiệm vụ, QĐ-52); chỉ lưu trữ. |
 | BR-04 | Nhiệm vụ nguồn “Đề xuất” ghi tên người đề xuất nếu người đó bật “Hiện tên tôi” (BR-04 của APP-29). |
 | BR-05 | Phạm vi MVP (QĐ-65): không tạo nhiệm vụ loại “Bí mật”; bộ lọc này ẩn. |
+| BR-06 | Mã nhiệm vụ do máy chủ cấp, dạng `NV-0001`. |
+| BR-07 | “Đã lên lịch”: còn nằm ở ít nhất một tuần chưa tới, kể cả khi đã từng phát hành. “Đã phát hành”: không còn tuần nào chưa tới và đã chạy ít nhất một tuần (tính cả tuần hiện tại). “Lần phát hành”: số tuần đã chạy, tính cả tuần hiện tại. |
 
 ## 5. Thiết kế màn hình (wireframe)
+
+> Bản dựng thực tế: không có cột và bộ lọc “Tài trợ” (ở MVP); không có ô tích chọn, các nút Sửa, Nhân bản, Lưu trữ, Xem nhật ký (ADM-25) nằm trên từng dòng. Wireframe dưới đây là bản gốc để tham khảo.
 
 UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang quét trên điện thoại 390×760 px); CSS các class `aw…` nằm trong file Quy tắc chung mục 4. Để xem trước: dán HTML vào `<div style="width:1280px;height:800px">…</div>` cùng CSS đó. Dữ liệu trong mockup chỉ là ví dụ.
 
@@ -98,14 +102,14 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Bảng nhiệm vụ | Bảng | Có | Không |  |  |
 | 2 | Bộ lọc, ô tìm | Bộ lọc | Có | Có |  |  |
-| 3 | Nút “Tạo nhiệm vụ”, “Nhân bản”, “Lưu trữ” | Nút | Có | Không |  |  |
+| 3 | Nút “Tạo nhiệm vụ”, “Nhân bản”, “Lưu trữ” | Nút | Có | Không |  | “Tạo nhiệm vụ” ở đầu trang; “Nhân bản”, “Lưu trữ” trên từng dòng. |
 
 ## 7. Mô tả hành động
 
 | Mã | Hành động | Điều kiện | Kết quả |
 | --- | --- | --- | --- |
 | AC-01 | Bấm “Tạo nhiệm vụ” / một dòng | Bất kỳ | Mở ADM-04. |
-| AC-02 | Bấm “Nhân bản” | Đã chọn 1 nhiệm vụ | A1. |
+| AC-02 | Bấm “Nhân bản” | Trên dòng nhiệm vụ | A1. |
 | AC-03 | Bấm “Lưu trữ” | Nhiệm vụ chưa lên lịch | A2. |
 
 ## 8. Kiểm tra dữ liệu

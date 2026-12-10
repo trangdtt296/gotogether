@@ -67,7 +67,7 @@ ADM-04 soạn nội dung một nhiệm vụ: tên, mô tả, thành phố, loạ
 
 1. Mở từ ADM-07: các ô điền sẵn từ đề xuất, nguồn ghi “Đề xuất của {tên}”; admin được sửa trước khi lưu. Nội dung gốc của đề xuất ở APP-44 không đổi (BR-01 của APP-44).
 
-### Luồng thay thế – A2. Sửa nhiệm vụ đang phát hành
+### Luồng thay thế – A2. Sửa nhiệm vụ đã lên lịch hoặc đã phát hành
 
 1. Chỉ sửa được tên, mô tả; không đổi thành phố, loại, địa điểm, bán kính, độ khó, tài trợ (BR-03). Hiện MSG-A04-09, chỉ có một nút “Lưu”, giữ trạng thái Sẵn sàng. Mọi lần sửa ghi nhật ký quản trị (BR-05).
 
@@ -98,7 +98,7 @@ ADM-04 soạn nội dung một nhiệm vụ: tên, mô tả, thành phố, loạ
 | --- | --- |
 | BR-01 | Bán kính mặc định {ban_kinh} = 100 m (ADM-22), đặt riêng từng nhiệm vụ trong khoảng 30–500 m (BR-01 của APP-17). |
 | BR-02 | (đã bỏ) Không còn ô “Có yêu cầu app không kiểm tra được”; độ khó chọn tự do (quyết định 09/12/2026). |
-| BR-03 | Khi nhiệm vụ đã lên lịch hoặc đang phát hành, khóa các trường ảnh hưởng tới luật chơi (loại, địa điểm, bán kính, độ khó, tài trợ). |
+| BR-03 | Khi nhiệm vụ đã lên lịch, đang phát hành hoặc đã từng phát hành, khóa các trường ảnh hưởng tới luật chơi (loại, địa điểm, bán kính, độ khó, tài trợ), vì tem người chơi đã nhận gắn với luật lúc đó (QĐ-52). Địa điểm đổi thì lưu trữ nhiệm vụ cũ và tạo nhiệm vụ mới. |
 | BR-04 | Lọc từ cấm ở tên và mô tả (danh sách ở ADM-22). |
 | BR-05 | Mọi lần sửa nhiệm vụ đã phát hành ghi nhật ký quản trị. |
 | BR-06 | Phạm vi MVP (QĐ-65): không có lựa chọn loại “Bí mật”. |
@@ -162,9 +162,9 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | MSG-A04-04 | Lỗi | Banner đầu trang | Hệ thống đang bận | Máy chủ chưa phản hồi. Bạn thử lại sau ít phút. | Thử lại |
 | MSG-A04-05 | Thành công | Toast |  | Đã lưu {mã nhiệm vụ}. |  |
 | MSG-A04-06 | Lỗi | Banner đầu trang |  | Nhiệm vụ {mã nhiệm vụ} đã lưu trữ, không sửa được. |  |
-| MSG-A04-07 | Lỗi | Banner đầu trang |  | Nhiệm vụ đã lên lịch hoặc đang phát hành: chỉ sửa được tên, mô tả. Tải lại trang để xem bản mới nhất. |  |
+| MSG-A04-07 | Lỗi | Banner đầu trang |  | Nhiệm vụ đã lên lịch hoặc đã phát hành: chỉ sửa được tên, mô tả. Tải lại trang để xem bản mới nhất. |  |
 | MSG-A04-08 | Thông tin | Banner đầu trang |  | Nhiệm vụ đã lưu trữ, chỉ xem. |  |
-| MSG-A04-09 | Thông tin | Banner đầu trang |  | Nhiệm vụ đã lên lịch hoặc đang phát hành: chỉ sửa được tên, mô tả. Mọi lần sửa được ghi nhật ký quản trị. |  |
+| MSG-A04-09 | Thông tin | Banner đầu trang |  | Nhiệm vụ đã lên lịch hoặc đã phát hành: chỉ sửa được tên, mô tả. Mọi lần sửa được ghi nhật ký quản trị. |  |
 
 ## 10. Tiêu chí nghiệm thu (Given / When / Then)
 
