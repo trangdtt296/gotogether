@@ -57,7 +57,7 @@ ADM-26 quản lý phiên bản của 2 văn bản người dùng phải đồng 
 
 ### Luồng chính
 
-1. Mỗi văn bản có danh sách phiên bản: số phiên bản, ngày hiệu lực, trạng thái (Nháp / Đã đăng / Hết hiệu lực), số người đã đồng ý.
+1. Mỗi văn bản có danh sách phiên bản: số phiên bản, ngày hiệu lực, trạng thái (Bản nháp / Đã lên lịch / Đang hiệu lực / Hết hiệu lực), số người đã đồng ý (số bản ghi đồng ý của phiên bản, gồm bản ghi đã ẩn danh).
 2. Bấm “Tạo phiên bản mới”: nhập nội dung đầy đủ (trình soạn thảo có định dạng), tóm tắt thay đổi (≤ 300 ký tự, hiện trong bảng đồng ý), ngày giờ hiệu lực, chọn có hỏi đồng ý lại hay không.
 3. Bấm “Đăng”: xác nhận MSG-A26-01. Tới giờ hiệu lực, trang điều khoản trong app (liên kết ở APP-49, APP-42) hiện bản mới; nếu hỏi đồng ý lại thì APP-07 (hoặc màn hình đích của link, A8 của APP-07) / APP-03 hiện bảng đồng ý theo A10 của APP-03; APP-01 không gọi máy chủ nên không kiểm tra điều khoản (QĐ-71).
 
@@ -81,7 +81,7 @@ ADM-26 quản lý phiên bản của 2 văn bản người dùng phải đồng 
 
 | Mã | Quy tắc |
 | --- | --- |
-| BR-01 | Mỗi văn bản luôn có đúng 1 phiên bản đang hiệu lực; phiên bản đã đăng không sửa được, chỉ tạo phiên bản mới. |
+| BR-01 | Mỗi văn bản luôn có đúng 1 phiên bản đang hiệu lực; phiên bản đã đăng không sửa được, chỉ tạo phiên bản mới. Số phiên bản do máy chủ cấp; thời điểm hiệu lực phải sau phiên bản mới nhất. Chỉ hủy được phiên bản mới nhất khi chưa tới giờ hiệu lực. {n} ở MSG-A26-01 là số tài khoản đang hoạt động. |
 | BR-02 | Phiên bản hỏi đồng ý lại: người dùng đăng nhập không dùng tiếp app được tới khi đồng ý, hoặc đăng xuất (BR-10 của APP-03). |
 | BR-03 | Đăng ký mới (APP-49, APP-03 A10) luôn dùng phiên bản đang hiệu lực; ô tích không chọn sẵn (QĐ-45). |
 | BR-04 | Đăng phiên bản ghi nhật ký quản trị (ADM-25). Bản ghi đồng ý lưu theo NFR-06. |
@@ -109,13 +109,13 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | Mã | Hành động | Điều kiện | Kết quả |
 | --- | --- | --- | --- |
 | AC-01 | Bấm “Đăng” | Hợp lệ | MSG-A26-01, lên lịch hiệu lực. |
-| AC-02 | Bấm “Xem trước” | Bất kỳ | Xem như trên app, gồm bảng đồng ý. |
+| AC-02 | (đã bỏ) Xem trước |  | Bỏ theo quyết định 08/12/2026. |
 
 ## 8. Kiểm tra dữ liệu
 
 | Mã | Nội dung kiểm tra | Điều kiện hợp lệ | Khi không hợp lệ |
 | --- | --- | --- | --- |
-| V-01 | Nội dung, tóm tắt | Có nội dung; tóm tắt 10–300 ký tự khi hỏi đồng ý lại. | MSG-A26-02 |
+| V-01 | Nội dung, tóm tắt | Có nội dung; tóm tắt 10–300 ký tự khi hỏi đồng ý lại, còn lại tùy chọn (tối đa 300). | MSG-A26-02 |
 | V-02 | Ngày hiệu lực | Không ở quá khứ. | MSG-A26-03 |
 
 ## 9. Thông báo
@@ -135,7 +135,6 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | MSG-A26-11 | Thành công | Toast |  | Đã xóa bản nháp. |  |
 | MSG-A26-12 | Xác nhận | Popup | Bỏ thay đổi? | Các thay đổi chưa lưu sẽ mất. | Ở lại, Bỏ |
 
-> MSG-A26-04 tới MSG-A26-12 thêm khi code KAN-34 (xem `docs/ba-notes.md`), chờ BA đưa vào SRS gốc.
 
 ## 10. Tiêu chí nghiệm thu (Given / When / Then)
 
@@ -177,4 +176,4 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 - Tóm tắt bắt buộc 10–300 ký tự khi hỏi đồng ý lại, còn lại tùy chọn (≤ 300).
 - Giao diện so với wireframe:
   - Danh sách: bỏ cột biểu mẫu bên phải; trên bảng có dải trạng thái (đang hiệu lực + link trang công khai, sắp hiệu lực, số bản nháp); 1 bảng rộng hết trang gồm bản nháp (lên đầu) và phiên bản, thêm cột "Tóm tắt thay đổi", "Đã đồng ý", "Cập nhật" và cột "Thao tác" cuối bảng theo trạng thái: Bản nháp (Sửa, Xóa) · Đã lên lịch (Xem; Hủy lịch chỉ ở bản mới nhất) · Đang hiệu lực (Xem, Trang công khai) · Hết hiệu lực (Xem). Bấm dòng phiên bản mở ngăn kéo xem nội dung (chỉ đọc), bấm dòng bản nháp mở trang soạn.
-  - Soạn thảo: trang riêng `/legal/{văn bản}/new` và `/legal/{văn bản}/drafts/{id}` thay hộp thoại. Quay lại danh sách bằng đường dẫn đầu trang (Cấu hình / Điều khoản). Thanh nút dính trên cùng (trạng thái lưu, Xem trước theo AC-02, Lưu nháp, Đăng phiên bản; Ctrl+S lưu nháp); trình soạn thảo chiếm phần lớn trang; cột phải "Phát hành": số phiên bản sẽ đăng, hiệu lực từ, ô hỏi đồng ý lại, tóm tắt thay đổi có bộ đếm ký tự.
+  - Soạn thảo: trang riêng `/legal/{văn bản}/new` và `/legal/{văn bản}/drafts/{id}` thay hộp thoại. Quay lại danh sách bằng đường dẫn đầu trang (Cấu hình / Điều khoản). Thanh nút dính trên cùng (trạng thái lưu, Lưu nháp, Đăng phiên bản; Ctrl+S lưu nháp); trình soạn thảo chiếm phần lớn trang; cột phải "Phát hành": số phiên bản sẽ đăng, hiệu lực từ, ô hỏi đồng ý lại, tóm tắt thay đổi có bộ đếm ký tự.

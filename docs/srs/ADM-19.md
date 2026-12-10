@@ -70,7 +70,7 @@ ADM-19 tạo mùa chơi, chốt bảng xếp hạng cuối mùa và mở poster 
 | BR-01 | Mùa bắt đầu 00:00:00 ngày bắt đầu, kết thúc 23:59:59 ngày cuối; mỗi tuần 7 ngày tính từ ngày bắt đầu; dài 4–52 tuần (QĐ-74, QĐ-75). |
 | BR-02 | Các mùa không trùng thời gian; được sát nhau, không bắt buộc nghỉ giữa 2 mùa (QĐ-75). |
 | BR-03 | Chốt bảng ghi nhật ký quản trị (NFR-08); sau khi chốt không đổi điểm, hạng. |
-| BR-04 | Quá 1 ngày chưa chốt thì email nhắc Quản trị mỗi 6 giờ. |
+| BR-04 | Quá 1 ngày chưa chốt thì email nhắc Quản trị mỗi 6 giờ: gửi mọi tài khoản Quản trị đang hoạt động, tiêu đề “GoTogether: chưa chốt bảng xếp hạng {tên mùa}”. |
 
 ## 5. Thiết kế màn hình (wireframe)
 
@@ -96,7 +96,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | --- | --- | --- | --- |
 | AC-01 | Tạo mùa | Hợp lệ | Lưu. |
 | AC-02 | Chốt bảng xếp hạng | Chờ chốt | Cố định hạng. |
-| AC-03 | Mở poster | Đã chốt | Gửi thông báo, mở APP-25. |
+| AC-03 | Mở poster | Đã chốt | Xác nhận MSG-A19-03; mở 1 lần, lưu thời điểm mở, hiện MSG-A19-06. Thông báo cho người chơi làm cùng APP-39. |
 | AC-04 | Sửa mùa | Sắp tới (đã xếp lịch nhiệm vụ thì chỉ sửa tên); Đang chạy chỉ đổi tên hoặc kết thúc sớm | Lưu, kiểm tra V-01. Kết thúc sớm (xác nhận trước): giảm số tuần, sớm nhất là ngày cuối của tuần hiện tại và không dưới 4 tuần; xóa lịch nhiệm vụ của các tuần bị bỏ; không kéo dài lại được. Mùa sau giữ nguyên ngày, admin tự sửa. |
 | AC-05 | Xóa mùa | Sắp tới, chưa xếp lịch; xác nhận | Xóa. |
 
@@ -105,6 +105,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | Mã | Nội dung kiểm tra | Điều kiện hợp lệ | Khi không hợp lệ |
 | --- | --- | --- | --- |
 | V-01 | Ngày bắt đầu, số tuần | Không chồng lấn mùa khác. | MSG-A19-01 |
+| V-02 | Ngày bắt đầu | Được chọn ngày trong quá khứ (quyết định 10/12/2026). |  |
 
 ## 9. Thông báo
 
@@ -112,6 +113,12 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | --- | --- | --- | --- | --- | --- |
 | MSG-A19-01 | Lỗi | Dòng lỗi |  | Thời gian của mùa không được trùng với mùa khác. |  |
 | MSG-A19-02 | Xác nhận | Popup | Chốt bảng xếp hạng mùa {x}? | Sau khi chốt, điểm và hạng không đổi nữa. | Hủy, Chốt |
+| MSG-A19-03 | Xác nhận | Popup | Mở poster cuối mùa {x}? | Người dùng đủ điều kiện sẽ thấy poster mùa của mình. Không đóng lại được. | Hủy, Mở poster |
+| MSG-A19-04 | Xác nhận | Popup | Xóa {x}? | Mùa và {n} tuần của mùa sẽ bị xóa. | Hủy, Xóa |
+| MSG-A19-05 | Thông báo | Toast |  | Đã chốt bảng xếp hạng {x}. |  |
+| MSG-A19-06 | Thông báo | Toast |  | Đã mở poster cuối mùa {x}. |  |
+| MSG-A19-07 | Thông báo | Toast |  | Đã xóa {x}. |  |
+| MSG-A19-08 | Thông báo | Toast |  | Đã lưu {x}. |  |
 
 ## 10. Tiêu chí nghiệm thu (Given / When / Then)
 

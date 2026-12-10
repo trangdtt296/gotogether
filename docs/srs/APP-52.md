@@ -68,7 +68,7 @@ Nếu người dùng thoát giữa chừng thì không có tài khoản nào đ�
 ### Luồng chính
 
 1. App hiển thị email đã xác thực (chỉ đọc, kèm dấu tích xanh) và 3 ô trống: Tên đăng nhập, Mật khẩu, Xác nhận mật khẩu. Nút “Hoàn tất đăng ký” luôn bấm được.
-2. Người dùng nhập tên đăng nhập. App tự đổi chữ hoa thành chữ thường và không nhận ký tự ngoài a–z, 0–9 và dấu _ (BR-02). Khi rời ô (hoặc ngừng gõ 0,5 giây), app kiểm tra định dạng (V-02) và hỏi máy chủ tên đã có người dùng chưa (V-03, BR-06); trùng thì báo MSG-52-03 kèm 2 tên gợi ý, còn trống thì hiện dấu tích xanh trong ô.
+2. Người dùng nhập tên đăng nhập. App tự đổi chữ hoa thành chữ thường và không nhận ký tự ngoài a–z, 0–9 và dấu _ (BR-02). Khi rời ô (hoặc ngừng gõ 0,5 giây), app chỉ kiểm tra định dạng (V-02). Tên trùng do máy chủ báo khi bấm “Hoàn tất đăng ký” (V-03).
 3. Người dùng nhập mật khẩu. Danh sách điều kiện dưới ô (“8–20 ký tự”, “Chữ hoa, chữ thường, số, ký tự đặc biệt”) tự đánh dấu khi đạt (BR-04).
 4. Người dùng nhập lại mật khẩu ở ô “Xác nhận mật khẩu”.
 5. Người dùng bấm “Hoàn tất đăng ký”. App kiểm tra lại V-01 tới V-05 trên máy; có lỗi thì báo dưới từng ô lỗi, cuộn tới ô lỗi đầu tiên.
@@ -111,7 +111,7 @@ Nếu người dùng thoát giữa chừng thì không có tài khoản nào đ�
 
 ### Luồng ngoại lệ – E6. Kiểm tra tên quá nhiều lần
 
-1. Thiết bị vượt giới hạn kiểm tra tên đăng nhập (BR-06): app tạm ngừng báo sớm, hiện MSG-52-07 dưới ô; máy chủ vẫn kiểm tra khi bấm “Hoàn tất đăng ký”.
+1. (đã bỏ) Không còn kiểm tra tên khi rời ô (quyết định 04/12/2026).
 
 ### Luồng ngoại lệ – E7. Phiên đăng ký hết hạn
 
@@ -134,7 +134,7 @@ Nếu người dùng thoát giữa chừng thì không có tài khoản nào đ�
 | BR-03 | Email hiển thị là email đã xác thực ở APP-04, không sửa được ở màn hình này. |
 | BR-04 | Mật khẩu: 8–20 ký tự, có ít nhất 1 chữ hoa, 1 chữ thường, 1 chữ số và 1 ký tự đặc biệt (ký tự không phải chữ cái, chữ số, ví dụ ! @ # $ % & *; chữ có dấu tính là chữ cái), không chứa dấu cách, phân biệt hoa thường (QĐ-70). Cùng quy tắc với APP-50, APP-51 và mật khẩu quản trị (ADM-01). |
 | BR-05 | Xác nhận mật khẩu phải giống hệt Mật khẩu. Mỗi ô mật khẩu có nút ẩn / hiện riêng, mặc định ẩn. |
-| BR-06 | Kiểm tra trùng tên đăng nhập khi rời ô (hoặc ngừng gõ 0,5 giây) chỉ để báo sớm; máy chủ luôn kiểm tra lại khi bấm “Hoàn tất đăng ký”. Giới hạn kiểm tra tên: tối đa {so_lan_kiem_tra_ten} lần mỗi phút cho mỗi thiết bị (mặc định 5, ADM-22), chống dò danh sách tên đăng nhập. |
+| BR-06 | (đã bỏ) Không kiểm tra trùng tên đăng nhập khi rời ô; máy chủ kiểm tra khi bấm “Hoàn tất đăng ký” (quyết định 04/12/2026). |
 | BR-07 | Tài khoản chỉ được tạo khi bấm “Hoàn tất đăng ký” thành công. Tài khoản tạo ra luôn ở trạng thái “Đang hoạt động” (không có trạng thái “Chưa kích hoạt”, QĐ-42). |
 | BR-08 | Mật khẩu chỉ gửi qua HTTPS và được băm ngay trên máy chủ; app không lưu mật khẩu, rời APP-52 thì 2 ô mật khẩu bị xóa. |
 | BR-09 | Nút “Hoàn tất đăng ký” khóa tạm trong lúc đang xử lý, tránh gửi trùng. |
@@ -173,7 +173,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | 4 | Ô “Tên đăng nhập” | Ô nhập (input) | Có | Có | Trống; gợi ý mờ “vd: minhanh_hn” | Bắt buộc. Tối đa 20 ký tự. Tắt tự viết hoa, tự sửa chính tả. Dòng gợi ý: “4–20 ký tự: chữ thường không dấu, số, dấu gạch dưới _”. Tên còn trống: viền xanh và dấu tích trong ô. |
 | 5 | Ô “Mật khẩu” | Ô nhập mật khẩu | Có | Có | Trống; gợi ý mờ “8–20 ký tự” | Bắt buộc. Tối đa 20 ký tự. Có nút ẩn / hiện. Dưới ô là danh sách điều kiện, mỗi điều kiện đổi sang dấu tích xanh khi đạt. |
 | 6 | Ô “Xác nhận mật khẩu” | Ô nhập mật khẩu | Có | Có | Trống; gợi ý mờ “Nhập lại mật khẩu” | Bắt buộc. Tối đa 20 ký tự. Có nút ẩn / hiện riêng. |
-| 7 | Dòng báo lỗi | Text | Không | Không | Ẩn | Hiện dưới ô tương ứng (MSG-52-01 tới MSG-52-07); ô đổi viền màu báo lỗi. Tự ẩn khi người dùng sửa. |
+| 7 | Dòng báo lỗi | Text | Không | Không | Ẩn | Hiện dưới ô tương ứng (MSG-52-01 tới MSG-52-06); ô đổi viền màu báo lỗi. Tự ẩn khi người dùng sửa. |
 | 8 | Nút “Hoàn tất đăng ký” | Nút chính | Có | Không | “Hoàn tất đăng ký” | Luôn bấm được (trừ lúc đang xử lý, BR-09). |
 | 9 | Thông báo | Popup / Toast | Không | Không | Ẩn | Popup MSG-52-09, MSG-52-10, MSG-49-06; toast MSG-52-08 ở đầu APP-05. |
 
@@ -182,7 +182,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | Mã | Hành động | Điều kiện | Kết quả |
 | --- | --- | --- | --- |
 | AC-01 | Gõ hoặc dán vào ô Tên đăng nhập | Bất kỳ | Tự đổi chữ thường, loại ký tự không hợp lệ (BR-02); ẩn dòng báo lỗi của ô. |
-| AC-02 | Rời ô Tên đăng nhập / ngừng gõ 0,5 giây | Ô có nội dung | Kiểm tra V-02; hợp lệ thì hỏi máy chủ V-03 (BR-06). |
+| AC-02 | (đã bỏ) Kiểm tra trùng tên khi rời ô |  |  |
 | AC-03 | Gõ vào ô Mật khẩu | Bất kỳ | Cập nhật danh sách điều kiện theo BR-04. |
 | AC-04 | Bấm biểu tượng con mắt | Bất kỳ | Hiện / ẩn mật khẩu của đúng ô đó. |
 | AC-05 | Bấm “Hoàn tất đăng ký” | Không đang xử lý | Kiểm tra V-01 tới V-05; hợp lệ thì gửi máy chủ theo bước 6 luồng chính; thành công chuyển APP-05; lỗi theo E3, E6 tới E9. |
@@ -201,7 +201,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | V-05 | Xác nhận mật khẩu khớp | Theo BR-05. | MSG-52-06 |
 | V-06 | Phiên đăng ký còn hiệu lực (máy chủ) | Chưa quá 30 phút kể từ khi xác thực email, chưa dùng (BR-12 của APP-04). | MSG-52-09 |
 | V-07 | Email chưa thuộc tài khoản nào (máy chủ) | Như V-06 của APP-49. | MSG-49-06 |
-| V-08 | Giới hạn kiểm tra tên (máy chủ) | Chưa vượt BR-06. | MSG-52-07 |
+| V-08 | (đã bỏ) | | | |
 
 ## 9. Thông báo
 
@@ -213,7 +213,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | MSG-52-04 | Lỗi | Dòng báo lỗi dưới ô |  | Tên này được GoTogether dành riêng. Bạn chọn tên khác nhé. |  |
 | MSG-52-05 | Lỗi | Dòng báo lỗi dưới ô |  | Mật khẩu cần 8–20 ký tự, có chữ hoa, chữ thường, số và ký tự đặc biệt, không chứa dấu cách. |  |
 | MSG-52-06 | Lỗi | Dòng báo lỗi dưới ô |  | Mật khẩu xác nhận chưa khớp. |  |
-| MSG-52-07 | Thông báo | Dòng chữ xám dưới ô |  | Hệ thống sẽ kiểm tra tên khi bạn bấm “Hoàn tất đăng ký”. |  |
+| MSG-52-07 | (đã bỏ) | | | | | |
 | MSG-52-08 | Thông báo | Toast ở đầu APP-05, tự ẩn sau 3 giây |  | Tạo tài khoản thành công. Cùng tạo hồ sơ nhé! |  |
 | MSG-52-09 | Lỗi | Popup | Phiên đăng ký đã hết hạn | Bạn xác nhận lại email để tiếp tục đăng ký nhé. | Đăng ký lại |
 | MSG-52-10 | Xác nhận | Popup | Thoát đăng ký? | Tài khoản chưa được tạo. Nếu thoát, bạn cần nhận mã xác nhận mới để đăng ký lại. | Ở lại, Thoát |

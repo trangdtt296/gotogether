@@ -96,8 +96,8 @@ Nhận mọi địa chỉ email hợp lệ, không chỉ Gmail (QĐ-43). Ngườ
 
 ### Luồng thay thế – A5. Đọc điều khoản
 
-1. Người dùng bấm cụm gạch chân trong ô tích: app mở màn hình đọc văn bản ngay trong app, nội dung là phiên bản đang hiệu lực do Admin đăng ở ADM-26 (QĐ-73). “Điều khoản sử dụng” và “Chính sách quyền riêng tư” mở cùng một văn bản (QĐ-45). Đóng lại thì về APP-49, giữ nguyên email và trạng thái ô tích.
-2. Tải văn bản lỗi: màn hình đọc hiện MSG-47-01 (mất mạng) hoặc MSG-47-08 (máy chủ lỗi) kèm nút “Thử lại”.
+1. Người dùng bấm cụm gạch chân trong ô tích: app mở trang web công khai của phiên bản đang hiệu lực (ADM-26) bằng trình duyệt trong app (QĐ-73, sửa 04/12/2026). “Điều khoản sử dụng” và “Chính sách quyền riêng tư” mở cùng một văn bản (QĐ-45). Đóng lại thì về APP-49, giữ nguyên email và trạng thái ô tích.
+2. Trang không tải được thì trình duyệt tự báo lỗi.
 
 ### Luồng ngoại lệ – E1. Ô Email trống
 
@@ -141,7 +141,7 @@ Nhận mọi địa chỉ email hợp lệ, không chỉ Gmail (QĐ-43). Ngườ
 
 ### Luồng ngoại lệ – E11. Chưa tích đồng ý
 
-1. Bấm “Gửi mã xác nhận” khi còn ô tích chưa chọn: ô tích đó có viền đỏ và MSG-49-12 bên dưới. App không gửi yêu cầu.
+1. Bấm “Gửi mã xác nhận” khi còn ô tích chưa chọn: ô tích đó có viền đỏ và MSG-49-12 bên dưới. App không gửi yêu cầu. Nếu máy chủ vẫn báo thiếu đồng ý dù 2 ô đã tích, app hiện banner MSG-47-08.
 
 ### Luồng ngoại lệ – E12. Email vừa xóa tài khoản chưa đủ 30 ngày
 
@@ -254,6 +254,16 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | MSG-49-11 | Lỗi | Popup | Chưa gửi được mã | Hệ thống chưa gửi được email xác nhận. Bạn thử lại sau ít phút nhé. | Thử lại |
 | MSG-49-12 | Lỗi | Dòng báo lỗi dưới ô tích |  | Bạn cần đồng ý mục này để tạo tài khoản. |  |
 | MSG-49-13 | Thông báo | Popup | Tài khoản đang chờ xóa | Email này thuộc một tài khoản đang chờ xóa. Bạn đăng nhập để khôi phục tài khoản, hoặc đăng ký lại sau ngày {ngày xóa vĩnh viễn}. | Đã hiểu, Đăng nhập để khôi phục |
+
+## Tiêu chí nghiệm thu (Given / When / Then)
+
+| Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
+| --- | --- | --- | --- |
+| AT-01 | Email chưa có tài khoản, 2 ô đã tích | Bấm “Gửi mã xác nhận” | Gửi mã OTP và chuyển sang APP-04, mang theo email (V-06) |
+| AT-02 | minhanh@gmail.com đã có tài khoản đang hoạt động | Nhập Minh.Anh+go@googlemail.com rồi gửi | Hiện MSG-49-06, không gửi mã (V-06, BR-03) |
+| AT-03 | Email hợp lệ, còn 1 ô đồng ý chưa tích | Bấm “Gửi mã xác nhận” | Ô đó hiện MSG-49-12, không gửi yêu cầu (V-12) |
+| AT-04 | App bị can thiệp, gửi yêu cầu thiếu đồng ý | Máy chủ nhận yêu cầu | Từ chối, không gửi mã (V-12) |
+| AT-05 | Gửi mã thành công | Kiểm tra dữ liệu máy chủ | Chỉ có phiên xác thực email (email, mã đã mã hóa, phiên bản điều khoản), chưa có tài khoản (BR-10) |
 
 ## 10. Dữ liệu sử dụng
 

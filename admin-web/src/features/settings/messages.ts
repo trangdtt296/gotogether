@@ -5,6 +5,7 @@ export const SETTINGS_MSG = {
   confirmSave: "MSG-A22-01",
   outOfRange: "MSG-A22-02",
   confirmMaintenance: "MSG-A22-03",
+  saved: "MSG-A22-04",
 } as const;
 
 export const outOfRangeMsg = (min: number, max: number) =>

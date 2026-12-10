@@ -48,6 +48,15 @@ public class AuditLogService {
                WHEN 'SYSTEM_PARAMETER' THEN
                  (SELECT p.description FROM system_parameter p WHERE p.param_key = l.target_id)
                WHEN 'CITY' THEN (SELECT c.name FROM city c WHERE c.id::text = l.target_id)
+               WHEN 'MISSION' THEN
+                 (SELECT m.code || ' – ' || m.title FROM mission m WHERE m.id::text = l.target_id)
+               WHEN 'SEASON' THEN (SELECT s.name FROM season s WHERE s.id::text = l.target_id)
+               WHEN 'LEGAL_DOCUMENT_VERSION' THEN
+                 (SELECT CASE d.doc_type
+                           WHEN 'SENSITIVE_DATA' THEN 'Chính sách dữ liệu nhạy cảm'
+                           ELSE 'Điều khoản và quyền riêng tư'
+                         END || ' ' || d.version_no || '.' || d.version_minor
+                    FROM legal_document_version d WHERE d.id::text = l.target_id)
                WHEN 'ADMIN_ACCOUNT' THEN
                  (SELECT t.email FROM admin_account t WHERE t.id::text = l.target_id)
              END AS target_name
@@ -129,10 +138,10 @@ public class AuditLogService {
           csv,
           CSV_TIME.format(r.occurredAt()),
           r.actor(),
-          r.actorRole(),
+          AuditLogLabels.role(r.actorRole()),
           r.ipAddress(),
-          r.action(),
-          r.targetType(),
+          AuditLogLabels.action(r.action()),
+          AuditLogLabels.targetType(r.targetType()),
           r.targetId(),
           r.targetName(),
           r.oldValue(),

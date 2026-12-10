@@ -145,7 +145,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | 3 | Mô tả | Text | Có | Không | “GoTogether cần 3 quyền để chơi trọn vẹn. Bạn có thể đổi lại bất cứ lúc nào trong Cài đặt của điện thoại.” |  |
 | 4 | Thẻ quyền Vị trí | Thẻ thông tin + nút | Có | Không | Biểu tượng ghim; “Vị trí”; “Chỉ lấy lúc check-in để xác nhận nhóm đã tới nơi. Không theo dõi liên tục.” | Bên phải là nút hoặc nhãn trạng thái theo BR-06. |
 | 5 | Thẻ quyền Camera | Thẻ thông tin + nút | Có | Không | Biểu tượng máy ảnh; “Camera”; “Để chụp ảnh kép khi hoàn thành nhiệm vụ.” | Như mục 4. |
-| 6 | Thẻ quyền Thông báo | Thẻ thông tin + nút | Có | Không | Biểu tượng chuông; “Thông báo”; “Báo nhiệm vụ mới mỗi tuần và nhắc trước khi hết hạn.” | Như mục 4. |
+| 6 | Thẻ quyền Thông báo | Thẻ thông tin + nút | Có | Không | Biểu tượng chuông; “Thông báo”; “Báo nhiệm vụ mới mỗi tuần và nhắc trước khi hết hạn.” | Câu của thẻ Thông báo là chữ giao diện; thẻ Vị trí, Camera dùng MSG-06-04, MSG-06-05 (BR-10). |
 | 7 | Nút “Bắt đầu chơi” | Nút chính | Có | Không | “Bắt đầu chơi” | Luôn bấm được. |
 | 8 | Hộp thoại xin quyền | Hộp thoại của hệ điều hành | Không | Không | Ẩn | Do iOS, Android hiển thị, app không tùy chỉnh được giao diện. App chỉ cung cấp câu giải thích lý do (mục BR-03) để hệ điều hành hiển thị trong hộp thoại. |
 

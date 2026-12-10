@@ -7,7 +7,7 @@
 - **Phân hệ:** Bắt đầu và tài khoản
 - **Màn hình làm gì:** Lấy thông tin cơ bản ở lần đăng nhập đầu tiên.
 - **Thành phần chính:** Tên hiển thị, ảnh đại diện, ngày sinh, giới tính, thành phố chính (Hà Nội, TP.HCM, Đà Nẵng), nút Tiếp tục.
-- **Ghi chú từ danh sách màn hình:** Bắt buộc từ đủ 16 tuổi trở lên, kiểm tra cả trên máy (MSG-05-13) và trên máy chủ; chưa đủ tuổi thì khóa tài khoản, xóa ngay dữ liệu đã thu thập, chỉ giữ nhật ký ẩn danh (QĐ-48). Ngày sinh khóa sau khi lưu. Ảnh đại diện tải thẳng lên, tự cắt vuông ở giữa.
+- **Ghi chú từ danh sách màn hình:** Bắt buộc từ đủ 16 tuổi trở lên, kiểm tra cả trên máy (MSG-05-13) và trên máy chủ; chưa đủ tuổi thì không lưu hồ sơ (quyết định 05/12/2026). Ngày sinh khóa sau khi lưu. Ảnh đại diện tải thẳng lên, tự cắt vuông ở giữa.
 - **Phiên bản SRS:** 1.2 · Cập nhật theo review SRS v1.1 (QĐ-48 kiểm tra tuổi phía máy chủ, GT-064) · cập nhật 30/11/2026
 
 ## 0. Checklist cho lập trình
@@ -75,7 +75,7 @@ APP-05 thu 4 thông tin bắt buộc để hồ sơ được tính là hoàn t�
 5. Người dùng chọn giới tính.
 6. Người dùng chọn 1 trong các thành phố.
 7. Người dùng bấm “Tiếp tục”. App kiểm tra cả 4 thông tin bắt buộc và độ tuổi (V-01 tới V-10; MSG-05-01 tới MSG-05-07, MSG-05-12, MSG-05-13).
-8. Hợp lệ: app gửi hồ sơ lên máy chủ (ảnh đại diện đã được tải lên ngay khi chọn ở A1). Máy chủ kiểm tra tên với danh sách từ cấm (MSG-05-04), lưu hồ sơ.
+8. Hợp lệ: app gửi hồ sơ lên máy chủ (ảnh đại diện đã được tải lên ngay khi chọn ở A1). Máy chủ kiểm tra lại tuổi (BR-11), lưu hồ sơ.
 9. App chuyển sang APP-06 (chỉ ở lần tạo hồ sơ đầu tiên; bỏ qua nếu đã đủ 3 quyền, xem BR-01 của APP-06).
 
 ### Luồng thay thế – A1. Thêm, đổi hoặc xóa ảnh đại diện
@@ -101,7 +101,7 @@ APP-05 thu 4 thông tin bắt buộc để hồ sơ được tính là hoàn t�
 
 ### Luồng ngoại lệ – E2. Tên chứa từ không phù hợp
 
-1. Ở bước 7, máy chủ báo tên chứa từ trong danh sách cấm: hiện MSG-05-04 dưới ô tên, người dùng ở lại APP-05.
+1. (Phát triển sau) MVP không kiểm tra danh sách từ cấm ở tên hiển thị (quyết định 05/12/2026).
 
 ### Luồng ngoại lệ – E3. Ảnh không hợp lệ
 
@@ -121,20 +121,19 @@ APP-05 thu 4 thông tin bắt buộc để hồ sơ được tính là hoàn t�
 
 ### Luồng ngoại lệ – E7. Chưa đủ 16 tuổi
 
-1. Ngày sinh cho thấy người dùng chưa đủ 16 tuổi (V-10): app hiện popup MSG-05-13 để người dùng kiểm tra lại, chưa gửi hồ sơ lên máy chủ.
+1. Ngày sinh cho thấy người dùng chưa đủ 16 tuổi (V-10): app hiện popup MSG-05-13 chỉ có nút “Sửa ngày sinh”, không gửi hồ sơ lên máy chủ; ô ngày sinh báo lỗi bằng tiêu đề MSG-05-13.
 2. Bấm “Sửa ngày sinh”: đóng popup, ô ngày sinh có viền báo lỗi để sửa nếu nhập nhầm.
-3. Bấm “Đúng, ngày sinh này”: app gửi ngày sinh lên máy chủ. Máy chủ kiểm tra lại tuổi (BR-11); chưa đủ 16 tuổi thì khóa tài khoản và xóa ngay dữ liệu đã thu thập (email, tên đăng nhập, mật khẩu đã băm, mã Google / Apple, ảnh đại diện), chỉ giữ nhật ký ẩn danh (BR-11, QĐ-48). App xóa phiên, về APP-03 và hiện popup MSG-05-14.
 
 ### Luồng ngoại lệ – E8. Máy chủ phát hiện chưa đủ 16 tuổi
 
-1. Kể cả khi app bị can thiệp để bỏ qua kiểm tra trên máy, máy chủ luôn tính lại tuổi từ ngày sinh nhận được (BR-11). Chưa đủ 16 tuổi: xử lý như bước 3 của E7.
+1. Kể cả khi app bị can thiệp để bỏ qua kiểm tra trên máy, máy chủ luôn tính lại tuổi từ ngày sinh nhận được (BR-11). Chưa đủ 16 tuổi: máy chủ trả MSG-05-13 và không lưu hồ sơ.
 
 ## 4. Quy tắc nghiệp vụ
 
 | Mã | Quy tắc |
 | --- | --- |
 | BR-01 | Bắt buộc: tên hiển thị, ngày sinh, giới tính, thành phố chính. Không bắt buộc: ảnh đại diện. Hồ sơ hoàn tất khi đã lưu đủ 4 thông tin bắt buộc. |
-| BR-02 | Tên hiển thị: 2 đến 30 ký tự sau khi bỏ khoảng trắng đầu, cuối; nhiều khoảng trắng liền nhau gộp thành một. Được dùng chữ (có dấu), số, khoảng trắng và các dấu . _ -. Không chứa từ trong danh sách cấm (admin quản lý). Không cần duy nhất, hai người được trùng tên. |
+| BR-02 | Tên hiển thị: 2 đến 30 ký tự sau khi bỏ khoảng trắng đầu, cuối; nhiều khoảng trắng liền nhau gộp thành một. Được dùng chữ (có dấu), số, khoảng trắng và các dấu . _ -. Không cần duy nhất, hai người được trùng tên. |
 | BR-03 | Ngày sinh: phải là ngày có thật, không ở tương lai, tuổi không quá 100. Người dùng phải từ đủ 16 tuổi trở lên (QĐ-09); kiểm tra 2 lớp: trên máy (MSG-05-13) và trên máy chủ (BR-11, QĐ-48). Ngày sinh không hiển thị cho người khác, chỉ dùng để kiểm tra độ tuổi và để thống kê theo năm sinh; máy chủ lưu ngày sinh dạng mã hóa cấp trường (NFR-06). Sau khi lưu, ngày sinh bị khóa, không tự sửa ở APP-41 (muốn sửa thì gửi yêu cầu qua APP-43). Bảng xếp hạng chỉ hiện tên nhóm nên không có cơ chế ẩn tên thật. |
 | BR-04 | Thành phố chính: chọn 1 trong các thành phố đang hoạt động (ADM-18; hiện có Hà Nội, TP.HCM, Đà Nẵng). Dùng làm thành phố mặc định ở Trang chủ khi chưa lấy được vị trí; không giới hạn nơi làm nhiệm vụ. |
 | BR-05 | Ảnh đại diện: JPG, PNG hoặc HEIC, tối đa 10 MB. App tự cắt hình vuông ở giữa (không có bước chỉnh, cắt bằng tay) và nén trước khi tải lên ngay sau khi chọn. Không có ảnh thì hiển thị chữ cái đầu của tên trên nền màu. |
@@ -143,7 +142,7 @@ APP-05 thu 4 thông tin bắt buộc để hồ sơ được tính là hoàn t�
 | BR-08 | Sau này người dùng sửa tên, ảnh, ngày sinh, giới tính, thành phố ở APP-41. |
 | BR-09 | Nút Back (Android) và vuốt lùi (iOS) không quay về APP-03, APP-04. Back trên Android thoát app. |
 | BR-10 | Giới tính: chọn 1 trong 4 lựa chọn “Nam”, “Nữ”, “Khác”, “Không nói”. “Không nói” là lựa chọn hợp lệ cho người không muốn tiết lộ. Giới tính không hiển thị cho người khác, chỉ dùng để thống kê tỷ lệ người chơi trên dashboard (ADM-02). |
-| BR-11 | Kiểm tra tuổi phía máy chủ (QĐ-48, NĐ 13/2023): máy chủ tự tính tuổi từ ngày sinh nhận được ở APP-05 và APP-41, không tin kết quả kiểm tra của app. Chưa đủ 16 tuổi: (1) khóa tài khoản ngay, hủy mọi phiên đăng nhập; (2) xóa ngay dữ liệu cá nhân đã thu thập (email, tên đăng nhập, mật khẩu đã băm, mã Google / Apple, ảnh đại diện, tên hiển thị); (3) chỉ giữ nhật ký ẩn danh gồm thời điểm, kênh đăng ký và lý do “chưa đủ tuổi”, không chứa thông tin định danh. Email được giải phóng ngay. |
+| BR-11 | Kiểm tra tuổi phía máy chủ: máy chủ tự tính tuổi từ ngày sinh nhận được ở APP-05 và APP-41, không tin kết quả kiểm tra của app. Chưa đủ 16 tuổi: trả MSG-05-13 và không lưu hồ sơ. MVP không khóa tài khoản, không xóa dữ liệu, không ghi nhật ký ẩn danh (quyết định 05/12/2026). |
 
 ## 5. Thiết kế màn hình (wireframe)
 
@@ -221,14 +220,14 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | V-01 | Tên không trống | Còn ký tự sau khi bỏ khoảng trắng. | MSG-05-01 |
 | V-02 | Độ dài tên | 2 đến 30 ký tự. | MSG-05-02 |
 | V-03 | Ký tự trong tên | Chỉ gồm chữ, số, khoảng trắng và . _ - | MSG-05-03 |
-| V-04 | Từ cấm (máy chủ) | Tên không chứa từ trong danh sách cấm. | MSG-05-04 |
+| V-04 | (Phát triển sau) Từ cấm (máy chủ) | Tên không chứa từ trong danh sách cấm. | MSG-05-04 |
 | V-05 | Ngày sinh đã chọn | Có giá trị. | MSG-05-05 |
 | V-06 | Ngày sinh hợp lệ | Ngày có thật, không ở tương lai, tuổi không quá 100. | MSG-05-06 |
 | V-07 | Thành phố đã chọn | Đã chọn 1 thành phố. | MSG-05-07 |
 | V-08 | Ảnh hợp lệ | Đúng định dạng, không quá 10 MB. | MSG-05-08 |
 | V-09 | Giới tính đã chọn | Đã chọn 1 trong 4 lựa chọn. | MSG-05-12 |
 | V-10 | Độ tuổi (trên máy) | Từ đủ 16 tuổi trở lên tính theo ngày sinh đã nhập. | MSG-05-13 |
-| V-11 | Độ tuổi (máy chủ) | Máy chủ tính lại, từ đủ 16 tuổi (BR-11). | MSG-05-14 |
+| V-11 | Độ tuổi (máy chủ) | Máy chủ tính lại, từ đủ 16 tuổi (BR-11). | MSG-05-13 |
 
 ## 9. Thông báo
 
@@ -237,7 +236,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | MSG-05-01 | Lỗi | Dòng báo lỗi dưới ô |  | Bạn nhập tên hiển thị nhé. |  |
 | MSG-05-02 | Lỗi | Dòng báo lỗi dưới ô |  | Tên cần từ 2 đến 30 ký tự. |  |
 | MSG-05-03 | Lỗi | Dòng báo lỗi dưới ô |  | Tên chỉ gồm chữ, số, khoảng trắng và các dấu . _ - |  |
-| MSG-05-04 | Lỗi | Dòng báo lỗi dưới ô |  | Tên này chưa phù hợp. Bạn chọn tên khác nhé. |  |
+| MSG-05-04 | Lỗi (phát triển sau) | Dòng báo lỗi dưới ô |  | Tên này chưa phù hợp. Bạn chọn tên khác nhé. |  |
 | MSG-05-05 | Lỗi | Dòng báo lỗi dưới ô |  | Bạn chọn ngày sinh nhé. |  |
 | MSG-05-06 | Lỗi | Dòng báo lỗi dưới ô |  | Ngày sinh chưa hợp lệ. |  |
 | MSG-05-07 | Lỗi | Dòng báo lỗi dưới nhóm thành phố |  | Bạn chọn thành phố chính nhé. |  |
@@ -246,8 +245,8 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | MSG-05-10 | Lỗi | Banner đầu màn hình — dùng MSG-47-01 của APP-47 (không khóa app) | Mất kết nối mạng | Bạn kiểm tra Wi-Fi hoặc dữ liệu di động rồi thử lại nhé. | Thử lại |
 | MSG-05-11 | Thông báo | Toast, tự ẩn sau 3 giây |  | Chưa tải được ảnh lên. Bạn thêm ảnh sau trong phần Hồ sơ nhé. |  |
 | MSG-05-12 | Lỗi | Dòng báo lỗi dưới nhóm giới tính |  | Bạn chọn giới tính nhé. |  |
-| MSG-05-13 | Lỗi | Popup | Ứng dụng dành cho người từ 16 tuổi | GoTogether có thu thập vị trí và ảnh nên chỉ dành cho người từ đủ 16 tuổi trở lên. Nếu bạn nhập nhầm ngày sinh, bạn sửa lại nhé. Nếu ngày sinh đúng, tài khoản sẽ không được tạo và dữ liệu đã nhập sẽ bị xóa. | Sửa ngày sinh, Đúng, ngày sinh này |
-| MSG-05-14 | Thông báo | Popup trên APP-03 | Chưa thể dùng GoTogether | Tài khoản chưa đủ điều kiện độ tuổi nên đã được xóa cùng dữ liệu đã thu thập. Hẹn gặp lại bạn khi đủ 16 tuổi nhé. | Đã hiểu |
+| MSG-05-13 | Lỗi | Popup | Ứng dụng dành cho người từ 16 tuổi | GoTogether có thu thập vị trí và ảnh nên chỉ dành cho người từ đủ 16 tuổi trở lên. Nếu bạn nhập nhầm ngày sinh, bạn sửa lại nhé. | Sửa ngày sinh |
+| MSG-05-14 | Thông báo (phát triển sau) | Popup trên APP-03 | Chưa thể dùng GoTogether | Tài khoản chưa đủ điều kiện độ tuổi nên đã được xóa cùng dữ liệu đã thu thập. Hẹn gặp lại bạn khi đủ 16 tuổi nhé. | Đã hiểu |
 
 ## 10. Dữ liệu sử dụng
 

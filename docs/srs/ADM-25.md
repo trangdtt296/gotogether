@@ -64,7 +64,7 @@ ADM-25 tra cứu nhật ký quản trị (audit log) mà NFR-08 bắt buộc ghi
 
 ### Luồng thay thế – A2. Xuất nhật ký
 
-1. Bấm “Xuất CSV”: tải các dòng đang lọc, tối đa 50.000 dòng; việc xuất cũng được ghi nhật ký.
+1. Bấm “Xuất CSV”: tải các dòng đang lọc, tối đa 50.000 dòng; việc xuất cũng được ghi nhật ký. Thao tác, loại đối tượng, vai trò ghi bằng tiếng Việt như trên màn hình.
 
 ### Luồng ngoại lệ – E1. Không có kết quả
 
@@ -82,6 +82,8 @@ ADM-25 tra cứu nhật ký quản trị (audit log) mà NFR-08 bắt buộc ghi
 | BR-02 | Các loại thao tác bắt buộc ghi (NFR-08 mục 7 và các màn hình): khóa / mở khóa tài khoản; hủy lượt hoàn thành, ẩn ảnh; chốt bảng xếp hạng; đổi tham số ADM-22; sửa lịch tuần, nhiệm vụ đang phát hành; quyết định đề xuất; sửa ngày sinh; tạo / khóa / đổi vai trò tài khoản quản trị; đăng phiên bản điều khoản (ADM-26); xuất nhật ký; và khi phát triển sau: giá vé, ưu đãi, hủy / dời sự kiện, xác nhận hoàn tiền. |
 | BR-03 | Không ghi mật khẩu, mã OTP, mã voucher đầy đủ; dữ liệu cá nhân trong giá trị cũ / mới được che một phần (ví dụ email m***@gmail.com). |
 | BR-04 | Chỉ vai trò Quản trị xem được. |
+
+> Bản dựng thực tế: chi tiết cũ → mới mở ở ngăn bên phải; khoảng thời gian chọn 7 / 30 / 90 ngày, 1 năm hoặc chọn ngày; IP hiện đầy đủ (chỉ vai trò Quản trị xem được). Nút “Xem nhật ký” gắn theo từng màn khi màn đó được làm.
 
 ## 5. Thiết kế màn hình (wireframe)
 

@@ -101,6 +101,7 @@ public class SystemParameterAdminService {
     checkVersions(rows, ParamKey.APP_IOS_MIN_VERSION, ParamKey.APP_IOS_LATEST_VERSION, "iOS");
     checkVersions(
         rows, ParamKey.APP_ANDROID_MIN_VERSION, ParamKey.APP_ANDROID_LATEST_VERSION, "Android");
+    checkGroupSizes(rows);
     replaceWords(WordListEntry.RESERVED_USERNAME, body.reservedUsernames(), actor);
     replaceWords(WordListEntry.BANNED_WORD, body.bannedWords(), actor);
     parameters.flush();
@@ -176,10 +177,10 @@ public class SystemParameterAdminService {
     boolean storeUrl = key == ParamKey.APP_IOS_STORE_URL || key == ParamKey.APP_ANDROID_STORE_URL;
     if (storeUrl) {
       if (!value.isEmpty() && !URL.matcher(value).matches()) {
-        throw invalid("Đường dẫn cửa hàng phải bắt đầu bằng http:// hoặc https://.");
+        throw rejected(MsgCode.MSG_A22_06);
       }
     } else if (!VERSION.matcher(value).matches()) {
-      throw invalid("Phiên bản phải có dạng chính.phụ.vá, ví dụ 1.2.0.");
+      throw rejected(MsgCode.MSG_A22_05);
     }
     return value;
   }
@@ -192,7 +193,23 @@ public class SystemParameterAdminService {
     if (min != null
         && latest != null
         && compareVersions(min.getParamValue(), latest.getParamValue()) > 0) {
-      throw invalid(platform + ": phiên bản tối thiểu không được lớn hơn phiên bản mới nhất.");
+      throw rejected(MsgCode.MSG_A22_07).param("nền tảng", platform);
+    }
+  }
+
+  /** BR-05: số tối thiểu của nhóm và của ảnh không vượt số thành viên tối đa. */
+  private static void checkGroupSizes(Map<String, SystemParameter> rows) {
+    SystemParameter max = rows.get(ParamKey.GROUP_MAX_MEMBERS.key());
+    if (max == null) {
+      return;
+    }
+    int limit = Integer.parseInt(max.getParamValue());
+    for (ParamKey key :
+        List.of(ParamKey.GROUP_MIN_MEMBERS_FOR_MISSION, ParamKey.MISSION_MIN_FACES)) {
+      SystemParameter min = rows.get(key.key());
+      if (min != null && Integer.parseInt(min.getParamValue()) > limit) {
+        throw rejected(MsgCode.MSG_A22_08).param("max", limit);
+      }
     }
   }
 
@@ -249,6 +266,10 @@ public class SystemParameterAdminService {
 
   private static String display(String value) {
     return value.isEmpty() ? "(trống)" : value;
+  }
+
+  private static BusinessException rejected(MsgCode code) {
+    return new BusinessException(code, HttpStatus.UNPROCESSABLE_CONTENT);
   }
 
   private static ApiException invalid(String detail) {

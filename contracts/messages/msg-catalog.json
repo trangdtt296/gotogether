@@ -3813,6 +3813,66 @@
       "deferred": false
     },
     {
+      "code": "MSG-A19-03",
+      "screen": "ADM-19",
+      "type": "Xác nhận",
+      "display": "Popup",
+      "title": "Mở poster cuối mùa {x}?",
+      "body": "Người dùng đủ điều kiện sẽ thấy poster mùa của mình. Không đóng lại được.",
+      "buttons": "Hủy, Mở poster",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A19-04",
+      "screen": "ADM-19",
+      "type": "Xác nhận",
+      "display": "Popup",
+      "title": "Xóa {x}?",
+      "body": "Mùa và {n} tuần của mùa sẽ bị xóa.",
+      "buttons": "Hủy, Xóa",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A19-05",
+      "screen": "ADM-19",
+      "type": "Thông báo",
+      "display": "Toast",
+      "title": "",
+      "body": "Đã chốt bảng xếp hạng {x}.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A19-06",
+      "screen": "ADM-19",
+      "type": "Thông báo",
+      "display": "Toast",
+      "title": "",
+      "body": "Đã mở poster cuối mùa {x}.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A19-07",
+      "screen": "ADM-19",
+      "type": "Thông báo",
+      "display": "Toast",
+      "title": "",
+      "body": "Đã xóa {x}.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A19-08",
+      "screen": "ADM-19",
+      "type": "Thông báo",
+      "display": "Toast",
+      "title": "",
+      "body": "Đã lưu {x}.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
       "code": "MSG-A20-01",
       "screen": "ADM-20",
       "type": "Lỗi",
@@ -3880,6 +3940,56 @@
       "title": "Bật chế độ bảo trì?",
       "body": "Mọi người dùng app sẽ thấy màn hình bảo trì và không dùng được app tới khi tắt.",
       "buttons": "Hủy, Bật bảo trì",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A22-04",
+      "screen": "ADM-22",
+      "type": "Thông báo",
+      "display": "Toast",
+      "title": "",
+      "body": "Đã lưu tham số.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A22-05",
+      "screen": "ADM-22",
+      "type": "Lỗi",
+      "display": "Toast",
+      "title": "",
+      "body": "Phiên bản phải có dạng chính.phụ.vá, ví dụ 1.2.0.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A22-06",
+      "screen": "ADM-22",
+      "type": "Lỗi",
+      "display": "Toast",
+      "title": "",
+      "body": "Đường dẫn cửa hàng phải bắt đầu bằng http:// hoặc https://.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A22-07",
+      "screen": "ADM-22",
+      "type": "Lỗi",
+      "display": "Toast",
+      "title": "",
+      "body": "{nền tảng}: phiên bản tối thiểu không được lớn hơn phiên bản mới nhất.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A22-08",
+      "screen": "ADM-22",
+      "type": "Lỗi",
+      "display": "Toast",
+      "title": "",
+      "body": "Số thành viên tối thiểu để làm nhiệm vụ và số khuôn mặt tối thiểu không được lớn hơn số thành viên tối đa ({max}).",
+      "buttons": "",
       "deferred": false
     },
     {
