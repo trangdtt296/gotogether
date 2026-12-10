@@ -32,6 +32,7 @@ import { setDragGhost } from "@/features/schedule/dragGhost";
 import { missionQueryKeys } from "@/features/missions/types";
 import { missingMessage, rejectMessage, secretMessage } from "@/features/schedule/messages";
 import {
+  SECRET_SLOT_VISIBLE,
   SEASON_STATUS_LABEL,
   SLOT_LABEL,
   SLOTS,
@@ -303,7 +304,11 @@ export function ScheduleScreen() {
           />
         ) : (
           <div className={styles.layout}>
-            <section className={styles.grid} aria-label="Lưới tuần">
+            <section
+              className={styles.grid}
+              aria-label="Lưới tuần"
+              data-secret={SECRET_SLOT_VISIBLE ? "" : undefined}
+            >
               <div className={`${styles.row} ${styles.head}`} aria-hidden>
                 <span />
                 {SLOTS.map((slot) => (
@@ -316,10 +321,12 @@ export function ScheduleScreen() {
                     )}
                   </span>
                 ))}
-                <span className={styles.headSecret} title="Phát triển sau">
-                  <Icon name="lock" size={16} />
-                  Bí mật
-                </span>
+                {SECRET_SLOT_VISIBLE && (
+                  <span className={styles.headSecret} title="Phát triển sau">
+                    <Icon name="lock" size={16} />
+                    Bí mật
+                  </span>
+                )}
               </div>
               {loading && (
                 <div className={styles.skeletonRows}>
@@ -458,16 +465,18 @@ export function ScheduleScreen() {
                       </button>
                     );
                   })}
-                  {/* BR-07, V-02: chỗ Bí mật khóa ở MVP */}
-                  <button
-                    type="button"
-                    className={styles.secret}
-                    title="Phát triển sau"
-                    aria-label="Chỗ Bí mật: phát triển sau"
-                    onClick={() => toast({ tone: "info", title: secretMessage() })}
-                  >
-                    <Icon name="lock" size={20} />
-                  </button>
+                  {/* BR-07, V-02: chỗ Bí mật khóa ở MVP, đang ẩn (SECRET_SLOT_VISIBLE) */}
+                  {SECRET_SLOT_VISIBLE && (
+                    <button
+                      type="button"
+                      className={styles.secret}
+                      title="Phát triển sau"
+                      aria-label="Chỗ Bí mật: phát triển sau"
+                      onClick={() => toast({ tone: "info", title: secretMessage() })}
+                    >
+                      <Icon name="lock" size={20} />
+                    </button>
+                  )}
                 </div>
               ))}
             </section>

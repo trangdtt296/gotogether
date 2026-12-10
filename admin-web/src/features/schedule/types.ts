@@ -16,6 +16,12 @@ export const scheduleQueryKeys = {
     ["admin", "schedule", "missions", seasonId, cityId] as const,
 };
 
+/**
+ * QĐ-65: chỗ Bí mật phát triển sau nên đang ẩn khỏi lưới. Khi làm nhiệm vụ bí mật thì đổi thành
+ * `true` để cột Bí mật (đang khóa) hiện lại; phần hiển thị và CSS đã sẵn.
+ */
+export const SECRET_SLOT_VISIBLE = false;
+
 /** BR-01: 3 chỗ thường theo thứ tự hiển thị. */
 export const SLOTS: SlotName[] = ["EASY", "MEDIUM", "HARD"];
 

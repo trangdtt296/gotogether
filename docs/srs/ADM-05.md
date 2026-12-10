@@ -97,7 +97,7 @@ ADM-05 xếp nhiệm vụ cho từng tuần và từng thành phố: lưới cá
 | BR-04 | Một nhiệm vụ chỉ xếp một lần trong toàn bộ các mùa (QĐ-52). Nhiệm vụ đã xếp ở mùa khác không hiện trong danh sách Sẵn sàng; muốn lặp lại thì nhân bản ở ADM-03 thành nhiệm vụ mới. |
 | BR-05 | Phát hành tự động theo giờ máy chủ: mở 00:00:00 ngày đầu tuần, đóng 23:59:59 ngày cuối tuần (QĐ-75); thông báo 07:00 ngày đầu tuần do ADM-21 gửi. |
 | BR-06 | Mọi thay đổi lịch ghi nhật ký quản trị (người sửa, thời gian, ô, cũ → mới). |
-| BR-07 | Phạm vi MVP (QĐ-65): chỗ “Bí mật” khóa, không xếp được; đặc tả giữ để phát triển sau (tối đa 1 nhiệm vụ bí mật / tuần / thành phố, BR-01 của APP-10). |
+| BR-07 | Phạm vi MVP (QĐ-65): chỗ “Bí mật” ẩn khỏi lưới (khi làm thì hiện lại cột, đang khóa), không xếp được; đặc tả giữ để phát triển sau (tối đa 1 nhiệm vụ bí mật / tuần / thành phố, BR-01 của APP-10). |
 
 ## 5. Thiết kế màn hình (wireframe)
 

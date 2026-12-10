@@ -79,11 +79,16 @@
 
 .row {
   display: grid;
-  grid-template-columns: 136px repeat(3, minmax(0, 1fr)) 56px;
+  grid-template-columns: 136px repeat(3, minmax(0, 1fr));
   gap: var(--space-2);
   align-items: stretch;
   padding: var(--space-2) var(--space-3);
   border-top: var(--size-hairline) solid var(--border-hairline);
+}
+
+/* Cột Bí mật (khi bật SECRET_SLOT_VISIBLE) */
+.grid[data-secret] .row {
+  grid-template-columns: 136px repeat(3, minmax(0, 1fr)) 56px;
 }
 
 /* Tuần đã phát hành: cả hàng chìm xuống, nhìn là biết chỉ xem */
