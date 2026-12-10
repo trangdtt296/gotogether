@@ -37,7 +37,7 @@
   white-space: nowrap;
 }
 .unsaved {
-  color: var(--warning-text);
+  color: var(--danger-text);
   font-weight: 700;
 }
 .progress strong {
