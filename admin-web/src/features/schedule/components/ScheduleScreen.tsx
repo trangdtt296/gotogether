@@ -276,17 +276,23 @@ export function ScheduleScreen() {
               }
             />
           </div>
-          {totalSlots > 0 && (
-            <div className={styles.progress} aria-label="Tiến độ xếp lịch">
-              <span className={styles.progressText}>
-                Đã xếp <strong>{filledSlots}</strong>/{totalSlots} chỗ ở các tuần chưa phát hành
-              </span>
-              <span className={styles.bar} aria-hidden>
-                <span style={{ width: `${(filledSlots / totalSlots) * 100}%` }} />
-              </span>
-            </div>
-          )}
-          {dirty && <Badge tone="warning">{changes.length} ô chưa lưu</Badge>}
+          {/* Tiến độ và số ô chưa lưu: một hàng cao bằng ô chọn, căn giữa theo ô chọn */}
+          <div className={styles.status}>
+            {totalSlots > 0 && (
+              <div
+                className={styles.progress}
+                title="Số chỗ đã có nhiệm vụ ở các tuần chưa phát hành"
+              >
+                <span className={styles.bar} aria-hidden>
+                  <span style={{ width: `${(filledSlots / totalSlots) * 100}%` }} />
+                </span>
+                <span>
+                  <strong>{filledSlots}</strong>/{totalSlots} chỗ đã xếp
+                </span>
+              </div>
+            )}
+            {dirty && <Badge tone="warning">{changes.length} ô chưa lưu</Badge>}
+          </div>
         </div>
 
         {warnings.length > 0 && (
