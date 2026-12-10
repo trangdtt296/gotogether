@@ -1,5 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { ADMIN_TOKEN_COOKIE } from "@/lib/auth/session-config";
+import {
+  clearSessionCookies,
+  needsRefresh,
+  refreshAdminToken,
+  setSessionCookies,
+} from "@/lib/auth/refresh";
+import { ADMIN_REFRESH_COOKIE, ADMIN_TOKEN_COOKIE } from "@/lib/auth/session-config";
 import { serverEnv } from "@/lib/server-env";
 
 /**
@@ -10,7 +16,8 @@ import { serverEnv } from "@/lib/server-env";
  * - Chỉ chuyển tiếp `/admin/...` và `/public/...` (API của web admin), đường dẫn khác trả 404.
  * - Chống CSRF: method thay đổi dữ liệu phải đến từ chính trang web (header `Origin` cùng host, hoặc
  *   `Sec-Fetch-Site: same-origin`). Cookie phiên còn đặt `SameSite=Strict` (ADM-01 mục 12).
- * - Backend trả 401 (phiên hết hạn ADM-01 BR-05, bị hủy) thì xóa cookie.
+ * - Access token sắp hết hạn (hoặc backend trả 401) thì đổi bằng refresh token rồi gửi lại một lần;
+ *   đổi không được (phiên hết hạn ADM-01 BR-05, bị hủy) thì xóa cookie.
  */
 const ALLOWED_ROOTS = new Set(["admin", "public"]);
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
@@ -64,23 +71,59 @@ export async function forward(req: NextRequest, segments: string[]): Promise<Nex
   const target = new URL(`${serverEnv().apiBaseUrl}/${segments.map(encodeURIComponent).join("/")}`);
   target.search = req.nextUrl.search;
 
-  const headers = new Headers();
-  for (const name of REQUEST_HEADERS) {
-    const value = req.headers.get(name);
-    if (value) headers.set(name, value);
-  }
-  const token = req.cookies.get(ADMIN_TOKEN_COOKIE)?.value;
-  if (token) headers.set("authorization", `Bearer ${token}`);
+  let token = req.cookies.get(ADMIN_TOKEN_COOKIE)?.value;
+  const refreshToken = req.cookies.get(ADMIN_REFRESH_COOKIE)?.value;
+  const body = SAFE_METHODS.has(req.method) ? undefined : await req.arrayBuffer();
+  // Gộp vào một object: các hàm con ghi vào đây, TypeScript không thu hẹp kiểu sai như với `let`
+  const state: {
+    renewed: { accessToken: string; maxAgeSeconds: number } | null;
+    sessionEnded: boolean;
+  } = { renewed: null, sessionEnded: false };
 
-  let upstream: Response;
-  try {
-    upstream = await fetch(target, {
+  /** Đổi token; trả `true` nếu có token mới để gửi lại. */
+  async function renew(): Promise<boolean> {
+    if (!refreshToken) return false;
+    const result = await refreshAdminToken(refreshToken);
+    if (result.status === "ok") {
+      state.renewed = result;
+      token = result.accessToken;
+      return true;
+    }
+    if (result.status === "expired") state.sessionEnded = true;
+    return false;
+  }
+
+  const send = () => {
+    const headers = new Headers();
+    for (const name of REQUEST_HEADERS) {
+      const value = req.headers.get(name);
+      if (value) headers.set(name, value);
+    }
+    if (token) headers.set("authorization", `Bearer ${token}`);
+    return fetch(target, {
       method: req.method,
       headers,
-      body: SAFE_METHODS.has(req.method) ? undefined : await req.arrayBuffer(),
+      body,
       redirect: "manual",
       cache: "no-store",
     });
+  };
+
+  if (token && needsRefresh(token)) await renew();
+
+  let upstream: Response;
+  try {
+    upstream = await send();
+    // Token bị từ chối (hết hạn sớm hơn dự kiến): đổi một lần rồi gửi lại
+    if (
+      upstream.status === 401 &&
+      token &&
+      !state.renewed &&
+      !state.sessionEnded &&
+      (await renew())
+    ) {
+      upstream = await send();
+    }
   } catch {
     // Không kết nối được backend: 502, web hiện "Hệ thống đang bận" (MSG-A01-06)
     return problem(502, "ERR_INTERNAL", "Không kết nối được máy chủ.");
@@ -96,6 +139,11 @@ export async function forward(req: NextRequest, segments: string[]): Promise<Nex
     status: upstream.status,
     headers: resHeaders,
   });
-  if (upstream.status === 401 && token) res.cookies.delete(ADMIN_TOKEN_COOKIE);
+  if (state.renewed && refreshToken && upstream.status !== 401) {
+    const { accessToken, maxAgeSeconds } = state.renewed;
+    setSessionCookies(res, accessToken, refreshToken, maxAgeSeconds);
+  } else if (upstream.status === 401 && token) {
+    clearSessionCookies(res);
+  }
   return res;
 }

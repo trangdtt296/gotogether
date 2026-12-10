@@ -32,9 +32,10 @@ public class JwtService {
   }
 
   /**
-   * Access token của admin, gắn với phiên {@code admin_session.id} (ADM-01). Web admin không có
-   * refresh token: token sống tới hết hạn tuyệt đối của phiên ({@code expiresAt}, 8 giờ); 30 phút
-   * không thao tác do {@code SessionStatusChecker} kiểm tra ở mỗi request (BR-05).
+   * Access token của admin, gắn với phiên {@code admin_session.id} (ADM-01). Token ngắn hạn ({@code
+   * expiresAt} = access-ttl, không quá hạn tuyệt đối 8 giờ của phiên); hết hạn thì BFF đổi bằng
+   * refresh token ở {@code /auth/admin/refresh}. 30 phút không thao tác do {@code
+   * SessionStatusChecker} kiểm tra ở mỗi request (BR-05).
    */
   public AccessToken issueAdminToken(
       long adminId, long sessionId, AdminRole role, Long sponsorId, Instant expiresAt) {

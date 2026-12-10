@@ -12,8 +12,10 @@ import vn.gotogether.shared.security.AdminRole;
  * @param challengeToken vé để gửi mã 2 bước
  * @param totpSecret khóa 2 bước để nhập tay vào ứng dụng xác thực (chỉ khi cài lần đầu, A2)
  * @param totpUri địa chỉ otpauth:// để hiện mã QR (chỉ khi cài lần đầu, A2)
- * @param accessToken access token (chỉ khi AUTHENTICATED)
- * @param expiresAt hết hạn tuyệt đối của phiên, 8 giờ (BR-05)
+ * @param accessToken access token ngắn hạn (chỉ khi AUTHENTICATED)
+ * @param expiresAt hết hạn của access token
+ * @param refreshToken refresh token, BFF giữ trong cookie HttpOnly (chỉ khi AUTHENTICATED)
+ * @param sessionExpiresAt hết hạn tuyệt đối của phiên, 8 giờ (BR-05)
  * @param role vai trò, để chuyển màn hình mặc định (BR-06)
  */
 public record AdminLoginResponse(
@@ -23,6 +25,8 @@ public record AdminLoginResponse(
     String totpUri,
     String accessToken,
     Instant expiresAt,
+    String refreshToken,
+    Instant sessionExpiresAt,
     AdminRole role) {
 
   public static AdminLoginResponse of(AdminLoginResult r) {
@@ -33,6 +37,8 @@ public record AdminLoginResponse(
         r.totpUri(),
         r.accessToken(),
         r.expiresAt(),
+        r.refreshToken(),
+        r.sessionExpiresAt(),
         r.role());
   }
 }

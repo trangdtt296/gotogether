@@ -15,7 +15,10 @@ import vn.gotogether.auth.dto.request.AdminForgotPasswordRequest;
 import vn.gotogether.auth.dto.request.AdminLoginRequest;
 import vn.gotogether.auth.dto.request.AdminResetPasswordRequest;
 import vn.gotogether.auth.dto.request.AdminTotpRequest;
+import vn.gotogether.auth.dto.request.RefreshTokenRequest;
 import vn.gotogether.auth.dto.response.AdminLoginResponse;
+import vn.gotogether.auth.dto.response.AdminRefreshResponse;
+import vn.gotogether.auth.service.AdminSessionService;
 import vn.gotogether.auth.service.admin.AdminClient;
 import vn.gotogether.auth.service.admin.AdminLoginService;
 import vn.gotogether.auth.service.admin.AdminPasswordService;
@@ -35,6 +38,7 @@ public class AdminAuthController {
 
   private final AdminLoginService loginService;
   private final AdminPasswordService passwordService;
+  private final AdminSessionService sessionService;
 
   @PublicAccess
   @Operation(summary = "Đăng nhập bằng Email và Mật khẩu (ADM-01 AC-01)")
@@ -52,6 +56,13 @@ public class AdminAuthController {
       @Valid @RequestBody AdminTotpRequest body, HttpServletRequest request) {
     return AdminLoginResponse.of(
         loginService.verifyTotp(body.challengeToken(), body.code(), client(request)));
+  }
+
+  @PublicAccess
+  @Operation(summary = "Đổi refresh token lấy access token mới (ADM-01 BR-05)")
+  @PostMapping(BASE + "/refresh")
+  public AdminRefreshResponse refresh(@Valid @RequestBody RefreshTokenRequest body) {
+    return AdminRefreshResponse.of(sessionService.refresh(body.refreshToken()));
   }
 
   @PublicAccess

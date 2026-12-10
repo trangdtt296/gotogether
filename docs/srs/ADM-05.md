@@ -97,7 +97,7 @@ ADM-05 xếp nhiệm vụ cho từng tuần và từng thành phố: lưới cá
 | BR-04 | Một nhiệm vụ chỉ xếp một lần trong toàn bộ các mùa (QĐ-52). Nhiệm vụ đã xếp ở mùa khác không hiện trong danh sách Sẵn sàng; muốn lặp lại thì nhân bản ở ADM-03 thành nhiệm vụ mới. |
 | BR-05 | Phát hành tự động theo giờ máy chủ: mở 00:00:00 ngày đầu tuần, đóng 23:59:59 ngày cuối tuần (QĐ-75); thông báo 07:00 ngày đầu tuần do ADM-21 gửi. |
 | BR-06 | Mọi thay đổi lịch ghi nhật ký quản trị (người sửa, thời gian, ô, cũ → mới). |
-| BR-07 | Phạm vi MVP (QĐ-65): chỗ “Bí mật” khóa, không xếp được; đặc tả giữ để phát triển sau (tối đa 1 nhiệm vụ bí mật / tuần / thành phố, BR-01 của APP-10). |
+| BR-07 | Phạm vi MVP (QĐ-65): chỗ “Bí mật” ẩn khỏi lưới (khi làm thì hiện lại cột, đang khóa), không xếp được; đặc tả giữ để phát triển sau (tối đa 1 nhiệm vụ bí mật / tuần / thành phố, BR-01 của APP-10). |
 
 ## 5. Thiết kế màn hình (wireframe)
 
@@ -125,7 +125,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | AC-01 | Kéo nhiệm vụ vào chỗ trống | Tuần chưa khóa | Kiểm tra V-01 tới V-05. |
 | AC-02 | Bấm “×” | Tuần chưa khóa | Gỡ. |
 | AC-03 | Bấm “Lưu lịch” | Có thay đổi | Lưu, ghi nhật ký. |
-| AC-04 | Bấm mã hoặc tên nhiệm vụ ở ô đã xếp, hoặc ở danh sách Sẵn sàng bên phải | Bất kỳ | Mở popup xem chi tiết nhiệm vụ (chỉ xem) ngay tại màn này, không rời trang nên không mất thay đổi chưa lưu. Popup chỉ xem; nút “Sửa nhiệm vụ” (quyền ADM-04) mở ADM-04 ở tab mới nên không mất thay đổi chưa lưu. Điểm +1 / +2 / +3 hiện nổi bật ở đầu cột Dễ / Vừa / Khó và trong từng ô. |
+| AC-04 | Bấm mã nhiệm vụ (chữ xanh) ở ô đã xếp, hoặc ở danh sách Sẵn sàng bên phải; tên nhiệm vụ không bấm được | Bất kỳ | Mở popup xem chi tiết nhiệm vụ (chỉ xem) ngay tại màn này, không rời trang nên không mất thay đổi chưa lưu. Popup chỉ xem, chỉ có nút “Đóng”; muốn sửa nhiệm vụ thì vào Kho nhiệm vụ (ADM-03 / ADM-04). Điểm +1 / +2 / +3 hiện nổi bật ở đầu cột Dễ / Vừa / Khó và trong từng ô. |
 
 ## 8. Kiểm tra dữ liệu
 

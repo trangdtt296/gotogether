@@ -1,6 +1,7 @@
 package vn.gotogether.auth.repository;
 
 import java.time.Instant;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -8,6 +9,8 @@ import org.springframework.data.repository.query.Param;
 import vn.gotogether.auth.domain.AdminSession;
 
 public interface AdminSessionRepository extends JpaRepository<AdminSession, Long> {
+
+  Optional<AdminSession> findByTokenHash(String tokenHash);
 
   /**
    * Ghi lần thao tác cuối, chỉ khi bản ghi cũ hơn {@code before} để không ghi DB ở mọi request.

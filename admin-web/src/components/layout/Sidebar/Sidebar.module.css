@@ -202,6 +202,12 @@
 .collapsed .item {
   justify-content: center;
 }
+/* Avatar tài khoản nằm giữa cột icon (nút gốc có padding trái và gap cho chữ) */
+.collapsed .user > button {
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+}
 .collapsed .itemLabel,
 .collapsed .userText,
 .collapsed .user > button > svg {

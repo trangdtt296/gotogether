@@ -28,21 +28,21 @@ describe("proxy (chặn trang quản trị khi chưa đăng nhập)", () => {
     expect(isPublicPath("/apis")).toBe(false);
   });
 
-  it("chưa có cookie phiên thì về /login kèm trang đang mở", () => {
+  it("chưa có cookie phiên thì về /login kèm trang đang mở", async () => {
     vi.stubEnv("AUTH_BYPASS", "false");
-    const res = proxy(request("/admins?x=1"));
+    const res = await proxy(request("/admins?x=1"));
     expect(res.headers.get("location")).toBe("http://localhost:3000/login?next=%2Fadmins");
   });
 
-  it("có cookie phiên thì cho qua", () => {
+  it("có cookie phiên thì cho qua", async () => {
     vi.stubEnv("AUTH_BYPASS", "false");
-    expect(proxy(request("/admins", "abc")).headers.get("location")).toBeNull();
+    expect((await proxy(request("/admins", "abc"))).headers.get("location")).toBeNull();
   });
 
-  it("AUTH_BYPASS chỉ có tác dụng khi không phải bản build prod", () => {
+  it("AUTH_BYPASS chỉ có tác dụng khi không phải bản build prod", async () => {
     vi.stubEnv("AUTH_BYPASS", "true");
-    expect(proxy(request("/admins")).headers.get("location")).toBeNull();
+    expect((await proxy(request("/admins"))).headers.get("location")).toBeNull();
     vi.stubEnv("NODE_ENV", "production");
-    expect(proxy(request("/admins")).headers.get("location")).toContain("/login");
+    expect((await proxy(request("/admins"))).headers.get("location")).toContain("/login");
   });
 });

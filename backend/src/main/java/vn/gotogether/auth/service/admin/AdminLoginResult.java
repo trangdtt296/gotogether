@@ -11,8 +11,10 @@ import vn.gotogether.shared.security.AdminRole;
  *     TOTP_SETUP_REQUIRED)
  * @param totpSecret khóa 2 bước mới để cài vào ứng dụng xác thực (chỉ khi TOTP_SETUP_REQUIRED)
  * @param totpUri địa chỉ {@code otpauth://} để hiện mã QR (chỉ khi TOTP_SETUP_REQUIRED)
- * @param accessToken access token (chỉ khi AUTHENTICATED)
- * @param expiresAt hết hạn tuyệt đối của phiên (chỉ khi AUTHENTICATED)
+ * @param accessToken access token ngắn hạn (chỉ khi AUTHENTICATED)
+ * @param expiresAt hết hạn của access token (chỉ khi AUTHENTICATED)
+ * @param refreshToken refresh token để đổi access token mới (chỉ khi AUTHENTICATED)
+ * @param sessionExpiresAt hết hạn tuyệt đối của phiên, 8 giờ (chỉ khi AUTHENTICATED)
  * @param role vai trò, để chuyển tới màn hình mặc định (BR-06, chỉ khi AUTHENTICATED)
  */
 public record AdminLoginResult(
@@ -22,6 +24,8 @@ public record AdminLoginResult(
     String totpUri,
     String accessToken,
     Instant expiresAt,
+    String refreshToken,
+    Instant sessionExpiresAt,
     AdminRole role) {
 
   /** Bước tiếp theo của luồng đăng nhập. */
@@ -35,14 +39,30 @@ public record AdminLoginResult(
   }
 
   static AdminLoginResult totp(String challenge) {
-    return new AdminLoginResult(Step.TOTP_REQUIRED, challenge, null, null, null, null, null);
+    return new AdminLoginResult(
+        Step.TOTP_REQUIRED, challenge, null, null, null, null, null, null, null);
   }
 
   static AdminLoginResult totpSetup(String challenge, String secret, String uri) {
-    return new AdminLoginResult(Step.TOTP_SETUP_REQUIRED, challenge, secret, uri, null, null, null);
+    return new AdminLoginResult(
+        Step.TOTP_SETUP_REQUIRED, challenge, secret, uri, null, null, null, null, null);
   }
 
-  static AdminLoginResult authenticated(String accessToken, Instant expiresAt, AdminRole role) {
-    return new AdminLoginResult(Step.AUTHENTICATED, null, null, null, accessToken, expiresAt, role);
+  static AdminLoginResult authenticated(
+      String accessToken,
+      Instant expiresAt,
+      String refreshToken,
+      Instant sessionExpiresAt,
+      AdminRole role) {
+    return new AdminLoginResult(
+        Step.AUTHENTICATED,
+        null,
+        null,
+        null,
+        accessToken,
+        expiresAt,
+        refreshToken,
+        sessionExpiresAt,
+        role);
   }
 }

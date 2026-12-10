@@ -5,7 +5,6 @@ import { useMemo, useState } from "react";
 import { UnsavedChangesGuard } from "@/components/feedback/UnsavedChanges/UnsavedChanges";
 import { PageHeader } from "@/components/layout";
 import {
-  Badge,
   Banner,
   Button,
   ConfirmDialog,
@@ -32,6 +31,7 @@ import { setDragGhost } from "@/features/schedule/dragGhost";
 import { missionQueryKeys } from "@/features/missions/types";
 import { missingMessage, rejectMessage, secretMessage } from "@/features/schedule/messages";
 import {
+  SECRET_SLOT_VISIBLE,
   SEASON_STATUS_LABEL,
   SLOT_LABEL,
   SLOTS,
@@ -43,7 +43,7 @@ import {
 } from "@/features/schedule/types";
 import { api, unwrap } from "@/lib/api/client";
 import { ApiError } from "@/lib/http";
-import { formatDay } from "@/lib/format";
+import { formatDayMonth } from "@/lib/format";
 import { msgButtons, requireMsg } from "@/lib/messages";
 import { MissionPreviewDialog } from "./MissionPreviewDialog";
 import styles from "./schedule.module.css";
@@ -219,6 +219,14 @@ export function ScheduleScreen() {
       .map((s) => missingMessage(w.weekNo, city?.name ?? "", SLOT_LABEL[s.slot])),
   );
 
+  // Tiến độ các tuần còn sửa được: số chỗ đã có nhiệm vụ trên tổng số chỗ (tính cả thay đổi chưa lưu)
+  const openWeeks = (grid.data?.weeks ?? []).filter((w) => !w.locked);
+  const totalSlots = openWeeks.length * SLOTS.length;
+  const filledSlots = openWeeks.reduce(
+    (n, w) => n + SLOTS.filter((s) => missionAt(w, s, viewDraft)).length,
+    0,
+  );
+
   const loading = seasons.isLoading || cities.isLoading || (ready && grid.isLoading);
   const noSeason = seasons.isSuccess && seasons.data.length === 0;
 
@@ -267,7 +275,23 @@ export function ScheduleScreen() {
               }
             />
           </div>
-          {dirty && <Badge tone="warning">{changes.length} ô chưa lưu</Badge>}
+          {/* Tiến độ xếp lịch: rộng bằng khung bên phải, chữ trên thanh */}
+          <div className={styles.status}>
+            {totalSlots > 0 && (
+              <div
+                className={styles.progress}
+                title="Số chỗ đã có nhiệm vụ ở các tuần chưa phát hành"
+              >
+                <span>
+                  <strong>{filledSlots}</strong>/{totalSlots} chỗ đã xếp
+                  {dirty && <span className={styles.unsaved}> · {changes.length} ô chưa lưu</span>}
+                </span>
+                <span className={styles.bar} aria-hidden>
+                  <span style={{ width: `${(filledSlots / totalSlots) * 100}%` }} />
+                </span>
+              </div>
+            )}
+          </div>
         </div>
 
         {warnings.length > 0 && (
@@ -285,7 +309,11 @@ export function ScheduleScreen() {
           />
         ) : (
           <div className={styles.layout}>
-            <section className={styles.grid} aria-label="Lưới tuần">
+            <section
+              className={styles.grid}
+              aria-label="Lưới tuần"
+              data-secret={SECRET_SLOT_VISIBLE ? "" : undefined}
+            >
               <div className={`${styles.row} ${styles.head}`} aria-hidden>
                 <span />
                 {SLOTS.map((slot) => (
@@ -298,7 +326,12 @@ export function ScheduleScreen() {
                     )}
                   </span>
                 ))}
-                <span>Bí mật</span>
+                {SECRET_SLOT_VISIBLE && (
+                  <span className={styles.headSecret} title="Phát triển sau">
+                    <Icon name="lock" size={16} />
+                    Bí mật
+                  </span>
+                )}
               </div>
               {loading && (
                 <div className={styles.skeletonRows}>
@@ -320,14 +353,21 @@ export function ScheduleScreen() {
                 </Banner>
               )}
               {grid.data?.weeks.map((week) => (
-                <div className={styles.row} key={week.id}>
+                <div
+                  className={styles.row}
+                  key={week.id}
+                  data-locked={week.locked ? "" : undefined}
+                >
                   <div className={styles.weekLabel}>
-                    Tuần {week.weekNo}
-                    <span className={styles.weekDates}>{formatDay(week.startAt)}</span>
+                    <span className={styles.weekNo}>Tuần {week.weekNo}</span>
+                    <span className={styles.weekDates}>
+                      {formatDayMonth(week.startAt)} – {formatDayMonth(week.endAt)}
+                    </span>
                     {week.locked && (
-                      <Badge tone="neutral" icon="lock">
+                      <span className={styles.released}>
+                        <Icon name="lock" size={16} />
                         Đã phát hành
-                      </Badge>
+                      </span>
                     )}
                   </div>
                   {SLOTS.map((slot) => {
@@ -377,7 +417,7 @@ export function ScheduleScreen() {
                           {...dropProps}
                         >
                           <span className={styles.cellTop}>
-                            {/* AC-04: bấm mã hoặc tên để xem chi tiết */}
+                            {/* AC-04: bấm mã để xem chi tiết */}
                             <button
                               type="button"
                               className={styles.codeLink}
@@ -386,13 +426,7 @@ export function ScheduleScreen() {
                               {mission.code}
                             </button>
                           </span>
-                          <button
-                            type="button"
-                            className={styles.cellLink}
-                            onClick={() => setPreview(mission)}
-                          >
-                            {mission.title}
-                          </button>
+                          <span className={styles.cellTitle}>{mission.title}</span>
                           {!week.locked && (
                             <button
                               type="button"
@@ -430,27 +464,36 @@ export function ScheduleScreen() {
                           </span>
                         ) : (
                           <span className={styles.cellHint}>
-                            {week.locked ? "Không có nhiệm vụ" : "Kéo nhiệm vụ vào"}
+                            {week.locked ? "—" : "Kéo nhiệm vụ vào"}
                           </span>
                         )}
                       </button>
                     );
                   })}
-                  {/* BR-07, V-02: chỗ Bí mật khóa ở MVP */}
-                  <button
-                    type="button"
-                    className={styles.secret}
-                    onClick={() => toast({ tone: "info", title: secretMessage() })}
-                  >
-                    <Icon name="lock" size={20} />
-                    Phát triển sau
-                  </button>
+                  {/* BR-07, V-02: chỗ Bí mật khóa ở MVP, đang ẩn (SECRET_SLOT_VISIBLE) */}
+                  {SECRET_SLOT_VISIBLE && (
+                    <button
+                      type="button"
+                      className={styles.secret}
+                      title="Phát triển sau"
+                      aria-label="Chỗ Bí mật: phát triển sau"
+                      onClick={() => toast({ tone: "info", title: secretMessage() })}
+                    >
+                      <Icon name="lock" size={20} />
+                    </button>
+                  )}
                 </div>
               ))}
             </section>
 
             <aside className={styles.side} aria-label="Nhiệm vụ Sẵn sàng">
-              <h2 className={styles.sideTitle}>Nhiệm vụ Sẵn sàng{city ? ` – ${city.name}` : ""}</h2>
+              <h2 className={styles.sideTitle}>
+                Nhiệm vụ Sẵn sàng
+                {candidates.data && (
+                  <span className={styles.sideCount}>{candidates.data.length}</span>
+                )}
+              </h2>
+              {city && <p className={styles.sideCity}>{city.name}</p>}
               <div className={styles.sideFilters}>
                 <Input
                   label="Tìm"
@@ -505,17 +548,14 @@ export function ScheduleScreen() {
                             points={`+${c.points}`}
                           />
                         </span>
-                        {/* Bấm tên để xem chi tiết (giống ô đã xếp, AC-04); đặt vào lịch bằng kéo thả */}
-                        <button
-                          type="button"
-                          className={styles.itemTitle}
-                          onClick={() => setPreview(toMission(c))}
-                        >
-                          {c.title}
-                        </button>
+                        {/* Chỉ bấm mã để xem chi tiết (AC-04); đặt vào lịch bằng kéo thả */}
+                        <span className={styles.itemTitle}>{c.title}</span>
                         {c.address && <span className={styles.itemAddress}>{c.address}</span>}
                         {weekNo !== undefined && (
-                          <span className={styles.itemAddress}>Đã xếp ở tuần {weekNo}</span>
+                          <span className={styles.itemPlaced}>
+                            <Icon name="check" size={16} />
+                            Đã xếp ở tuần {weekNo}
+                          </span>
                         )}
                       </div>
                     </li>
