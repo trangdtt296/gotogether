@@ -26,7 +26,6 @@ import {
 } from "@/features/missions/types";
 import { api, unwrap } from "@/lib/api/client";
 import { useCan } from "@/lib/auth/session-context";
-import { formatNumber } from "@/lib/format";
 import { ApiError, errorMessageOf, NetworkError } from "@/lib/http";
 import { useListParams } from "@/lib/list/use-list-params";
 import { requireMsg } from "@/lib/messages";
@@ -205,14 +204,6 @@ export function MissionLibraryScreen() {
       header: "Trạng thái",
       width: 150,
       cell: (m) => <Badge tone={STATUS[m.status].tone}>{STATUS[m.status].label}</Badge>,
-    },
-    {
-      key: "releaseCount",
-      sortValue: (m) => m.releaseCount,
-      header: "Lần phát hành",
-      numeric: true,
-      width: 130,
-      cell: (m) => formatNumber(m.releaseCount),
     },
   ];
 

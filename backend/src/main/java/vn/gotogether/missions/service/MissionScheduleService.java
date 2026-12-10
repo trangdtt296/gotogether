@@ -8,6 +8,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -98,7 +99,7 @@ public class MissionScheduleService {
     long cityId = req.cityId();
     CitySummary city = requireSeasonAndCity(seasonId, cityId);
     Instant now = Instant.now(clock);
-    schedule.lockSeason(seasonId);
+    schedule.lockSchedule();
 
     Map<Long, WeekRow> weeks = new HashMap<>();
     schedule.weeks(seasonId).forEach(w -> weeks.put(w.id(), w));
@@ -143,6 +144,12 @@ public class MissionScheduleService {
       }
     }
 
+    // V-04, BR-04: nhiệm vụ đã xếp ở mùa khác thì không dùng lại
+    List<Long> added =
+        changes.values().stream().map(ScheduleChange::missionId).filter(Objects::nonNull).toList();
+    if (!schedule.missionsInOtherSeasons(seasonId, added).isEmpty()) {
+      throw new BusinessException(MsgCode.MSG_A05_02, HttpStatus.CONFLICT);
+    }
     checkNoDuplicate(current, changes, weeks);
 
     // Gỡ trước, xếp sau để đổi chỗ / hoán đổi không vướng ràng buộc duy nhất (BR-04)
@@ -179,7 +186,7 @@ public class MissionScheduleService {
 
   // ---------------------------------------------------------------- nội bộ
 
-  /** V-04, BR-04: sau khi áp dụng, một nhiệm vụ chỉ nằm ở một ô trong mùa. */
+  /** V-04, BR-04: sau khi áp dụng, một nhiệm vụ chỉ nằm ở một ô trong mùa này. */
   private void checkNoDuplicate(
       Map<String, SlotRow> current, Map<String, ScheduleChange> changes, Map<Long, WeekRow> weeks) {
     Map<Long, Integer> placed = new HashMap<>();

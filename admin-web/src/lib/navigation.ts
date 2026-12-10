@@ -3,7 +3,6 @@
  * Quyền xem từng màn lấy từ `lib/auth/permissions.ts`.
  */
 import type { IconName } from "@/components/ui/Icon/icons.generated";
-import { foldText } from "@/lib/text";
 import { type AdminRole, canSeeScreen } from "@/lib/auth/permissions";
 
 /** Menu trái chỉ còn các mục vai trò được dùng; bỏ nhóm rỗng. */
@@ -12,14 +11,6 @@ export function menuForRole(role: AdminRole): MenuGroup[] {
     ...group,
     items: group.items.filter((item) => canSeeScreen(role, item.code)),
   })).filter((group) => group.items.length > 0);
-}
-
-/** Lọc menu theo chữ gõ, không phân biệt hoa thường và dấu; bỏ nhóm rỗng. */
-export function searchMenu(menu: MenuGroup[], query: string): MenuGroup[] {
-  const q = foldText(query.trim());
-  return menu
-    .map((g) => ({ ...g, items: g.items.filter((i) => foldText(i.label).includes(q)) }))
-    .filter((g) => g.items.length > 0);
 }
 
 export interface MenuItem {
@@ -33,12 +24,15 @@ export interface MenuItem {
 export interface MenuGroup {
   label: string;
   items: MenuItem[];
+  /** Nhóm chỉ có một mục: hiện thẳng thành một mục ngang hàng nhóm, tên là tên nhóm (không thu gọn). */
+  flat?: boolean;
 }
 
 /** Menu trái theo mockup admin (5 nhóm). Lọc theo vai trò bằng `menuForRole`. */
 export const ADMIN_MENU: MenuGroup[] = [
   {
     label: "Tổng quan",
+    flat: true,
     items: [{ code: "ADM-02", label: "Dashboard go/kill", href: "/dashboard", icon: "home" }],
   },
   {

@@ -64,12 +64,23 @@ public class MissionScheduleRepository {
         .single();
   }
 
-  /** Khóa theo mùa để hai lần lưu cùng lúc không làm hỏng BR-04. */
-  public void lockSeason(long seasonId) {
-    jdbc.sql("SELECT pg_advisory_xact_lock(hashtext('mission_schedule:' || :id))")
-        .param("id", seasonId)
-        .query()
-        .singleRow();
+  /** Khóa chung để hai lần lưu cùng lúc (kể cả ở hai mùa) không làm hỏng BR-04. */
+  public void lockSchedule() {
+    jdbc.sql("SELECT pg_advisory_xact_lock(hashtext('mission_schedule'))").query().singleRow();
+  }
+
+  /** BR-04: các nhiệm vụ (trong danh sách) đã nằm ở mùa khác. */
+  public List<Long> missionsInOtherSeasons(long seasonId, List<Long> missionIds) {
+    if (missionIds.isEmpty()) {
+      return List.of();
+    }
+    return jdbc.sql(
+            "SELECT DISTINCT mission_id FROM mission_schedule"
+                + " WHERE season_id <> :seasonId AND mission_id IN (:ids)")
+        .param("seasonId", seasonId)
+        .param("ids", missionIds)
+        .query(Long.class)
+        .list();
   }
 
   public List<WeekRow> weeks(long seasonId) {
@@ -109,16 +120,20 @@ public class MissionScheduleRepository {
         .list();
   }
 
-  /** Nhiệm vụ Sẵn sàng của thành phố; kèm tuần đã xếp trong mùa (BR-04). */
+  /**
+   * Nhiệm vụ Sẵn sàng của thành phố; bỏ nhiệm vụ đã xếp ở mùa khác, kèm tuần đã xếp trong mùa
+   * (BR-04).
+   */
   public List<ScheduleCandidateResponse> candidates(
       long seasonId, long cityId, String keyword, String difficulty) {
     String sql =
         """
         SELECT m.id, m.code, m.title, m.address, m.difficulty, w.week_no
         FROM mission m
-        LEFT JOIN mission_schedule ms ON ms.mission_id = m.id AND ms.season_id = :seasonId
+        LEFT JOIN mission_schedule ms ON ms.mission_id = m.id
         LEFT JOIN season_week w ON w.id = ms.season_week_id
         WHERE m.deleted = FALSE AND m.status = 'READY' AND m.city_id = :cityId
+          AND (ms.season_id IS NULL OR ms.season_id = :seasonId)
           AND (CAST(:keyword AS TEXT) IS NULL
                OR m.title ILIKE :keyword ESCAPE '\\' OR m.code ILIKE :keyword ESCAPE '\\')
           AND (CAST(:difficulty AS TEXT) IS NULL OR m.difficulty = :difficulty)

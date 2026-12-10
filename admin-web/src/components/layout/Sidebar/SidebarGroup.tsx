@@ -18,7 +18,7 @@ function Item({ item, pathname }: { item: MenuItem; pathname: string }) {
   );
 }
 
-/** Một nhóm menu: bấm tiêu đề để thu gọn / mở. */
+/** Một nhóm menu: bấm tiêu đề để thu gọn / mở; nhóm `flat` là một mục đứng riêng. */
 export function SidebarGroup({
   group,
   pathname,
@@ -30,13 +30,28 @@ export function SidebarGroup({
   open: boolean;
   onToggle: () => void;
 }) {
+  if (group.flat) {
+    return (
+      <div className={styles.group}>
+        {group.items.map((item) => (
+          <Item key={item.code} item={{ ...item, label: group.label }} pathname={pathname} />
+        ))}
+      </div>
+    );
+  }
   return (
     <div className={styles.group}>
       <button type="button" className={styles.groupLabel} aria-expanded={open} onClick={onToggle}>
         {group.label}
         <Icon name="chevron-right" size={16} className={styles.chevron} />
       </button>
-      {open && group.items.map((item) => <Item key={item.code} item={item} pathname={pathname} />)}
+      {open && (
+        <div className={styles.groupItems}>
+          {group.items.map((item) => (
+            <Item key={item.code} item={item} pathname={pathname} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
