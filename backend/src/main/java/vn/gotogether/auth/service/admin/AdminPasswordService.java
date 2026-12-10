@@ -191,7 +191,8 @@ public class AdminPasswordService {
     return new BusinessException(MsgCode.MSG_A01_11, HttpStatus.CONFLICT);
   }
 
-  private String resetLink(String rawToken) {
+  /** Link trong email (đặt lại mật khẩu, lời mời ADM-23): trang đặt mật khẩu của Web admin. */
+  String resetLink(String rawToken) {
     var auth = props.adminAuth();
     String base = auth == null || auth.webBaseUrl() == null ? "" : auth.webBaseUrl();
     if (base.endsWith("/")) {
