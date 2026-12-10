@@ -217,10 +217,17 @@
 
 /* Tuần khóa: ô đã xếp phẳng, ô trống chỉ còn dấu gạch, không khung */
 .cell[data-locked] {
-  background: var(--surface-card);
+  background: color-mix(in srgb, var(--text-primary) 6%, var(--surface-sunken));
   box-shadow: none;
-  border-color: var(--border-hairline);
+  border-color: transparent;
   color: var(--text-secondary);
+}
+/* Mã và tên ở tuần đã phát hành xám như cả ô; mã vẫn bấm được để xem chi tiết */
+.cell[data-locked] .codeLink {
+  color: var(--text-secondary);
+}
+.cell[data-locked] .cellTitle {
+  font-weight: 600;
 }
 .cell[data-locked][data-empty] {
   border-color: transparent;
