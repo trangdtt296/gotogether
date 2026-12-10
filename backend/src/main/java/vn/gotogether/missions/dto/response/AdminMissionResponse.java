@@ -6,7 +6,6 @@ package vn.gotogether.missions.dto.response;
  * @param status DRAFT, READY, SCHEDULED (còn tuần chưa phát hành), PUBLISHED, ARCHIVED
  * @param address tên địa điểm (ADM-04 ô 10); null với nhiệm vụ Tự do hoặc chưa nhập
  * @param proposerName chỉ có khi người đề xuất bật "Hiện tên tôi" (BR-04)
- * @param releaseCount số tuần đã phát hành
  * @param points điểm theo độ khó (tham số ADM-22)
  */
 public record AdminMissionResponse(
@@ -21,7 +20,6 @@ public record AdminMissionResponse(
     String source,
     String proposerName,
     String status,
-    long releaseCount,
     int points) {
 
   public AdminMissionResponse withPoints(int value) {
@@ -37,7 +35,6 @@ public record AdminMissionResponse(
         source,
         proposerName,
         status,
-        releaseCount,
         value);
   }
 }

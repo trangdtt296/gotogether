@@ -337,6 +337,7 @@ abstract final class MsgCode {
   static const MSG_A04_08 = "MSG-A04-08";
   static const MSG_A04_09 = "MSG-A04-09";
   static const MSG_A05_01 = "MSG-A05-01";
+  static const MSG_A05_02 = "MSG-A05-02";
   static const MSG_A05_03 = "MSG-A05-03";
   static const MSG_A05_04 = "MSG-A05-04";
   static const MSG_A05_05 = "MSG-A05-05";
@@ -758,6 +759,7 @@ const Map<String, MsgInfo> msgCatalog = {
   "MSG-A04-08": MsgInfo(code: "MSG-A04-08", screen: "ADM-04", type: "Thông tin", display: "Banner đầu trang", title: "", body: "Nhiệm vụ đã lưu trữ, chỉ xem.", buttons: ""),
   "MSG-A04-09": MsgInfo(code: "MSG-A04-09", screen: "ADM-04", type: "Thông tin", display: "Banner đầu trang", title: "", body: "Nhiệm vụ đã lên lịch hoặc đã phát hành: chỉ sửa được tên, mô tả. Mọi lần sửa được ghi nhật ký quản trị.", buttons: ""),
   "MSG-A05-01": MsgInfo(code: "MSG-A05-01", screen: "ADM-05", type: "Lỗi", display: "Toast", title: "", body: "Nhiệm vụ không đúng độ khó hoặc thành phố của ô.", buttons: ""),
+  "MSG-A05-02": MsgInfo(code: "MSG-A05-02", screen: "ADM-05", type: "Lỗi", display: "Toast", title: "", body: "Nhiệm vụ đã được xếp ở mùa khác, không dùng lại. Muốn lặp lại thì nhân bản nhiệm vụ.", buttons: ""),
   "MSG-A05-03": MsgInfo(code: "MSG-A05-03", screen: "ADM-05", type: "Lỗi", display: "Toast", title: "", body: "Nhiệm vụ đã được xếp ở tuần {x} của mùa này.", buttons: ""),
   "MSG-A05-04": MsgInfo(code: "MSG-A05-04", screen: "ADM-05", type: "Lỗi", display: "Toast", title: "", body: "Tuần đã phát hành, không đổi được lịch.", buttons: ""),
   "MSG-A05-05": MsgInfo(code: "MSG-A05-05", screen: "ADM-05", type: "Cảnh báo", display: "Viền ô + email", title: "", body: "Tuần {x} ở {thành phố} còn thiếu nhiệm vụ {độ khó}.", buttons: ""),

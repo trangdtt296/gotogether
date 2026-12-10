@@ -29,5 +29,6 @@
   color: var(--text-secondary);
 }
 .dark .suffix {
-  color: var(--text-muted);
+  /* Trên nền tối: text-muted (xám) chỉ đạt khoảng 3:1, dùng chữ kem nhạt hơn */
+  color: color-mix(in srgb, var(--brand-cream) 70%, transparent);
 }

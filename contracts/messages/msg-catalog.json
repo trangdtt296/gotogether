@@ -3243,6 +3243,16 @@
       "deferred": false
     },
     {
+      "code": "MSG-A05-02",
+      "screen": "ADM-05",
+      "type": "Lỗi",
+      "display": "Toast",
+      "title": "",
+      "body": "Nhiệm vụ đã được xếp ở mùa khác, không dùng lại. Muốn lặp lại thì nhân bản nhiệm vụ.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
       "code": "MSG-A05-03",
       "screen": "ADM-05",
       "type": "Lỗi",

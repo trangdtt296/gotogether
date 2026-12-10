@@ -334,6 +334,7 @@ export const MSG_CATALOG: Record<string, MsgInfo> = {
   "MSG-A04-08": {"code":"MSG-A04-08","screen":"ADM-04","type":"Thông tin","display":"Banner đầu trang","title":"","body":"Nhiệm vụ đã lưu trữ, chỉ xem.","buttons":""},
   "MSG-A04-09": {"code":"MSG-A04-09","screen":"ADM-04","type":"Thông tin","display":"Banner đầu trang","title":"","body":"Nhiệm vụ đã lên lịch hoặc đã phát hành: chỉ sửa được tên, mô tả. Mọi lần sửa được ghi nhật ký quản trị.","buttons":""},
   "MSG-A05-01": {"code":"MSG-A05-01","screen":"ADM-05","type":"Lỗi","display":"Toast","title":"","body":"Nhiệm vụ không đúng độ khó hoặc thành phố của ô.","buttons":""},
+  "MSG-A05-02": {"code":"MSG-A05-02","screen":"ADM-05","type":"Lỗi","display":"Toast","title":"","body":"Nhiệm vụ đã được xếp ở mùa khác, không dùng lại. Muốn lặp lại thì nhân bản nhiệm vụ.","buttons":""},
   "MSG-A05-03": {"code":"MSG-A05-03","screen":"ADM-05","type":"Lỗi","display":"Toast","title":"","body":"Nhiệm vụ đã được xếp ở tuần {x} của mùa này.","buttons":""},
   "MSG-A05-04": {"code":"MSG-A05-04","screen":"ADM-05","type":"Lỗi","display":"Toast","title":"","body":"Tuần đã phát hành, không đổi được lịch.","buttons":""},
   "MSG-A05-05": {"code":"MSG-A05-05","screen":"ADM-05","type":"Cảnh báo","display":"Viền ô + email","title":"","body":"Tuần {x} ở {thành phố} còn thiếu nhiệm vụ {độ khó}.","buttons":""},
