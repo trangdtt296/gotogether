@@ -394,6 +394,12 @@ abstract final class MsgCode {
   static const MSG_A18_10 = "MSG-A18-10";
   static const MSG_A19_01 = "MSG-A19-01";
   static const MSG_A19_02 = "MSG-A19-02";
+  static const MSG_A19_03 = "MSG-A19-03";
+  static const MSG_A19_04 = "MSG-A19-04";
+  static const MSG_A19_05 = "MSG-A19-05";
+  static const MSG_A19_06 = "MSG-A19-06";
+  static const MSG_A19_07 = "MSG-A19-07";
+  static const MSG_A19_08 = "MSG-A19-08";
   static const MSG_A20_01 = "MSG-A20-01";
   static const MSG_A21_01 = "MSG-A21-01";
   static const MSG_A21_02 = "MSG-A21-02";
@@ -401,6 +407,11 @@ abstract final class MsgCode {
   static const MSG_A22_01 = "MSG-A22-01";
   static const MSG_A22_02 = "MSG-A22-02";
   static const MSG_A22_03 = "MSG-A22-03";
+  static const MSG_A22_04 = "MSG-A22-04";
+  static const MSG_A22_05 = "MSG-A22-05";
+  static const MSG_A22_06 = "MSG-A22-06";
+  static const MSG_A22_07 = "MSG-A22-07";
+  static const MSG_A22_08 = "MSG-A22-08";
   static const MSG_A23_01 = "MSG-A23-01";
   static const MSG_A23_02 = "MSG-A23-02";
   static const MSG_A23_03 = "MSG-A23-03";
@@ -744,9 +755,9 @@ const Map<String, MsgInfo> msgCatalog = {
   "MSG-A04-04": MsgInfo(code: "MSG-A04-04", screen: "ADM-04", type: "Lỗi", display: "Banner đầu trang", title: "Hệ thống đang bận", body: "Máy chủ chưa phản hồi. Bạn thử lại sau ít phút.", buttons: "Thử lại"),
   "MSG-A04-05": MsgInfo(code: "MSG-A04-05", screen: "ADM-04", type: "Thành công", display: "Toast", title: "", body: "Đã lưu {mã nhiệm vụ}.", buttons: ""),
   "MSG-A04-06": MsgInfo(code: "MSG-A04-06", screen: "ADM-04", type: "Lỗi", display: "Banner đầu trang", title: "", body: "Nhiệm vụ {mã nhiệm vụ} đã lưu trữ, không sửa được.", buttons: ""),
-  "MSG-A04-07": MsgInfo(code: "MSG-A04-07", screen: "ADM-04", type: "Lỗi", display: "Banner đầu trang", title: "", body: "Nhiệm vụ đã lên lịch hoặc đang phát hành: chỉ sửa được tên, mô tả. Tải lại trang để xem bản mới nhất.", buttons: ""),
+  "MSG-A04-07": MsgInfo(code: "MSG-A04-07", screen: "ADM-04", type: "Lỗi", display: "Banner đầu trang", title: "", body: "Nhiệm vụ đã lên lịch hoặc đã phát hành: chỉ sửa được tên, mô tả. Tải lại trang để xem bản mới nhất.", buttons: ""),
   "MSG-A04-08": MsgInfo(code: "MSG-A04-08", screen: "ADM-04", type: "Thông tin", display: "Banner đầu trang", title: "", body: "Nhiệm vụ đã lưu trữ, chỉ xem.", buttons: ""),
-  "MSG-A04-09": MsgInfo(code: "MSG-A04-09", screen: "ADM-04", type: "Thông tin", display: "Banner đầu trang", title: "", body: "Nhiệm vụ đã lên lịch hoặc đang phát hành: chỉ sửa được tên, mô tả. Mọi lần sửa được ghi nhật ký quản trị.", buttons: ""),
+  "MSG-A04-09": MsgInfo(code: "MSG-A04-09", screen: "ADM-04", type: "Thông tin", display: "Banner đầu trang", title: "", body: "Nhiệm vụ đã lên lịch hoặc đã phát hành: chỉ sửa được tên, mô tả. Mọi lần sửa được ghi nhật ký quản trị.", buttons: ""),
   "MSG-A05-01": MsgInfo(code: "MSG-A05-01", screen: "ADM-05", type: "Lỗi", display: "Toast", title: "", body: "Nhiệm vụ không đúng độ khó hoặc thành phố của ô.", buttons: ""),
   "MSG-A05-02": MsgInfo(code: "MSG-A05-02", screen: "ADM-05", type: "Lỗi", display: "Toast", title: "", body: "Tuần này đã có nhiệm vụ tài trợ, hoặc đợt voucher không còn hiệu lực trong tuần.", buttons: ""),
   "MSG-A05-03": MsgInfo(code: "MSG-A05-03", screen: "ADM-05", type: "Lỗi", display: "Toast", title: "", body: "Nhiệm vụ đã được xếp ở tuần {x} của mùa này.", buttons: ""),
@@ -805,6 +816,12 @@ const Map<String, MsgInfo> msgCatalog = {
   "MSG-A18-10": MsgInfo(code: "MSG-A18-10", screen: "ADM-18", type: "Thành công", display: "Toast", title: "", body: "Đã xóa {thành phố}.", buttons: ""),
   "MSG-A19-01": MsgInfo(code: "MSG-A19-01", screen: "ADM-19", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Thời gian của mùa không được trùng với mùa khác.", buttons: ""),
   "MSG-A19-02": MsgInfo(code: "MSG-A19-02", screen: "ADM-19", type: "Xác nhận", display: "Popup", title: "Chốt bảng xếp hạng mùa {x}?", body: "Sau khi chốt, điểm và hạng không đổi nữa.", buttons: "Hủy, Chốt"),
+  "MSG-A19-03": MsgInfo(code: "MSG-A19-03", screen: "ADM-19", type: "Xác nhận", display: "Popup", title: "Mở poster cuối mùa {x}?", body: "Người dùng đủ điều kiện sẽ thấy poster mùa của mình. Không đóng lại được.", buttons: "Hủy, Mở poster"),
+  "MSG-A19-04": MsgInfo(code: "MSG-A19-04", screen: "ADM-19", type: "Xác nhận", display: "Popup", title: "Xóa {x}?", body: "Mùa và {n} tuần của mùa sẽ bị xóa.", buttons: "Hủy, Xóa"),
+  "MSG-A19-05": MsgInfo(code: "MSG-A19-05", screen: "ADM-19", type: "Thông báo", display: "Toast", title: "", body: "Đã chốt bảng xếp hạng {x}.", buttons: ""),
+  "MSG-A19-06": MsgInfo(code: "MSG-A19-06", screen: "ADM-19", type: "Thông báo", display: "Toast", title: "", body: "Đã mở poster cuối mùa {x}.", buttons: ""),
+  "MSG-A19-07": MsgInfo(code: "MSG-A19-07", screen: "ADM-19", type: "Thông báo", display: "Toast", title: "", body: "Đã xóa {x}.", buttons: ""),
+  "MSG-A19-08": MsgInfo(code: "MSG-A19-08", screen: "ADM-19", type: "Thông báo", display: "Toast", title: "", body: "Đã lưu {x}.", buttons: ""),
   "MSG-A20-01": MsgInfo(code: "MSG-A20-01", screen: "ADM-20", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Tệp chưa đúng định dạng hoặc kích thước khung chuẩn.", buttons: ""),
   "MSG-A21-01": MsgInfo(code: "MSG-A21-01", screen: "ADM-21", type: "Xác nhận", display: "Popup", title: "Gửi thông báo?", body: "Dự kiến {n} người nhận đẩy (đã trừ người tắt loại này).", buttons: "Hủy, Gửi"),
   "MSG-A21-02": MsgInfo(code: "MSG-A21-02", screen: "ADM-21", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Tiêu đề tối đa 50 ký tự, nội dung tối đa 150 ký tự.", buttons: ""),
@@ -812,6 +829,11 @@ const Map<String, MsgInfo> msgCatalog = {
   "MSG-A22-01": MsgInfo(code: "MSG-A22-01", screen: "ADM-22", type: "Xác nhận", display: "Popup", title: "Lưu tham số?", body: "{tham số}: {cũ} → {mới}. Áp dụng ngay cho mọi người dùng.", buttons: "Hủy, Lưu"),
   "MSG-A22-02": MsgInfo(code: "MSG-A22-02", screen: "ADM-22", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Giá trị phải trong khoảng {min}–{max}.", buttons: ""),
   "MSG-A22-03": MsgInfo(code: "MSG-A22-03", screen: "ADM-22", type: "Xác nhận", display: "Popup", title: "Bật chế độ bảo trì?", body: "Mọi người dùng app sẽ thấy màn hình bảo trì và không dùng được app tới khi tắt.", buttons: "Hủy, Bật bảo trì"),
+  "MSG-A22-04": MsgInfo(code: "MSG-A22-04", screen: "ADM-22", type: "Thông báo", display: "Toast", title: "", body: "Đã lưu tham số.", buttons: ""),
+  "MSG-A22-05": MsgInfo(code: "MSG-A22-05", screen: "ADM-22", type: "Lỗi", display: "Toast", title: "", body: "Phiên bản phải có dạng chính.phụ.vá, ví dụ 1.2.0.", buttons: ""),
+  "MSG-A22-06": MsgInfo(code: "MSG-A22-06", screen: "ADM-22", type: "Lỗi", display: "Toast", title: "", body: "Đường dẫn cửa hàng phải bắt đầu bằng http:// hoặc https://.", buttons: ""),
+  "MSG-A22-07": MsgInfo(code: "MSG-A22-07", screen: "ADM-22", type: "Lỗi", display: "Toast", title: "", body: "{nền tảng}: phiên bản tối thiểu không được lớn hơn phiên bản mới nhất.", buttons: ""),
+  "MSG-A22-08": MsgInfo(code: "MSG-A22-08", screen: "ADM-22", type: "Lỗi", display: "Toast", title: "", body: "Số thành viên tối thiểu để làm nhiệm vụ và số khuôn mặt tối thiểu không được lớn hơn số thành viên tối đa ({max}).", buttons: ""),
   "MSG-A23-01": MsgInfo(code: "MSG-A23-01", screen: "ADM-23", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Email này đã có tài khoản quản trị.", buttons: ""),
   "MSG-A23-02": MsgInfo(code: "MSG-A23-02", screen: "ADM-23", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Bạn chọn nhà tài trợ / sự kiện cho vai trò này.", buttons: ""),
   "MSG-A23-03": MsgInfo(code: "MSG-A23-03", screen: "ADM-23", type: "Lỗi", display: "Popup", title: "", body: "Phải còn ít nhất 1 tài khoản Quản trị đang hoạt động.", buttons: "Đã hiểu"),

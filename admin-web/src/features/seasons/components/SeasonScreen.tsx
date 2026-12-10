@@ -15,7 +15,12 @@ import { PageHeader } from "@/components/layout";
 import { Badge, Banner, Button, ConfirmDialog, toast, type Tone } from "@/components/ui";
 import { auditLogHref } from "@/features/audit/link";
 import { formatDate, suggestedStartDate } from "@/features/seasons/dates";
-import { finalizeConfirm } from "@/features/seasons/messages";
+import {
+  deleteConfirm,
+  finalizeConfirm,
+  posterConfirm,
+  seasonToast,
+} from "@/features/seasons/messages";
 import { seasonQueryKeys, type Season } from "@/features/seasons/types";
 import { api, unwrap } from "@/lib/api/client";
 import { useCan } from "@/lib/auth/session-context";
@@ -41,28 +46,12 @@ const run = async ({ kind, season }: Command) => {
   else await unwrap(api.DELETE("/admin/seasons/{id}", { params }));
 };
 
-const DONE: Record<Command["kind"], (name: string) => string> = {
-  finalize: (name) => `Đã chốt bảng xếp hạng ${name}.`,
-  poster: (name) => `Đã mở poster cuối mùa ${name}.`,
-  delete: (name) => `Đã xóa ${name}.`,
-};
+const DONE = { finalize: "finalized", poster: "posterOpened", delete: "deleted" } as const;
 
-/** Chữ hộp xác nhận. Chốt bảng dùng MSG-A19-02; mở poster, xóa chưa có MSG trong SRS. */
+/** Chữ hộp xác nhận (MSG-A19-02 tới 04). */
 function confirmTexts({ kind, season }: Command) {
   if (kind === "finalize") return finalizeConfirm(season.name);
-  return kind === "poster"
-    ? {
-        title: `Mở poster cuối mùa ${season.name}?`,
-        body: "Người dùng đủ điều kiện sẽ thấy poster mùa của mình. Không đóng lại được.",
-        cancel: undefined,
-        confirm: "Mở poster",
-      }
-    : {
-        title: `Xóa ${season.name}?`,
-        body: `Mùa và ${season.weeks} tuần của mùa sẽ bị xóa.`,
-        cancel: undefined,
-        confirm: "Xóa",
-      };
+  return kind === "poster" ? posterConfirm(season.name) : deleteConfirm(season.name, season.weeks);
 }
 
 /** ADM-19 Mùa chơi: danh sách mùa, tạo mùa, chốt bảng xếp hạng, mở poster cuối mùa. */
@@ -86,7 +75,8 @@ export function SeasonScreen() {
 
   const command = useMutation({
     mutationFn: run,
-    onSuccess: (_, c) => toast({ tone: "success", title: DONE[c.kind](c.season.name) }),
+    onSuccess: (_, c) =>
+      toast({ tone: "success", title: seasonToast(DONE[c.kind], c.season.name) }),
     onError: (error) => {
       // Mất mạng, 5xx, hết phiên đã báo chung
       if (error instanceof ApiError && error.status < 500 && ![401, 403].includes(error.status)) {

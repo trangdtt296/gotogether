@@ -68,7 +68,7 @@ const FIELDS = [
 /** Tên ô backend trả (`errors[].field`) → tên ô của form. */
 const SERVER_FIELD: Record<string, string> = { location: "latitude" };
 
-const LOCKED_REASON = "Nhiệm vụ đã lên lịch hoặc đang phát hành, không đổi được.";
+const LOCKED_REASON = "Nhiệm vụ đã lên lịch hoặc đã phát hành, không đổi được.";
 
 function toValues(m: MissionDetail | undefined, defaultRadius: number): FormValues {
   return {

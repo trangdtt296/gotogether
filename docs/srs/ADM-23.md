@@ -61,6 +61,8 @@ ADM-23 tạo tài khoản Web admin và phân quyền theo 6 vai trò: Quản tr
 2. Bấm “Thêm tài khoản”: nhập email (mọi định dạng hợp lệ, QĐ-43), tên, vai trò; Nhân viên quán chọn 1 nhà tài trợ; Nhân viên soát vé chọn ≥ 1 sự kiện.
 3. Bấm “Gửi lời mời”: email đặt mật khẩu, hạn 24 giờ.
 
+> Ở MVP ô chọn vai trò ẩn Tài trợ, Nhân viên quán, Nhân viên soát vé (màn của các vai trò này phát triển sau); bảng vai trò giữ nguyên (quyết định 04/12/2026). Xác thực 2 bước (BR-02) phát triển sau.
+
 ### Luồng thay thế – A1. Khóa / mở khóa
 
 1. Khóa thì đăng xuất ngay, không đăng nhập được (MSG-A01-03).

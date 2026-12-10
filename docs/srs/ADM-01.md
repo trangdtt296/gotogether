@@ -8,7 +8,7 @@
 - **Màn hình làm gì:** Cho team vận hành vào trang quản trị.
 - **Thành phần chính:** Email, mật khẩu, nút Đăng nhập.
 - **Ghi chú từ danh sách màn hình:** Chỉ tài khoản quản trị được tạo trong ADM-23.
-- **Phiên bản SRS:** 1.2 · Hoàn thiện theo SRS v1.2 · cập nhật 01/12/2026; bổ sung 04/12/2026 (MSG-A01-08 tới MSG-A01-17, xác thực 2 bước chuyển sang phát triển sau – docs/ba-notes.md)
+- **Phiên bản SRS:** 1.2 · Hoàn thiện theo SRS v1.2 · cập nhật 01/12/2026; bổ sung 04/12/2026 (MSG-A01-08 tới MSG-A01-17, xác thực 2 bước chuyển sang phát triển sau – docs/ba-notes.md); chốt 10/12/2026: thời hạn phiên 8 giờ / 30 phút cấu hình ở máy chủ, không chỉnh ở ADM-22
 
 ## 0. Checklist cho lập trình
 

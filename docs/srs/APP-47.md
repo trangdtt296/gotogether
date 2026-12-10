@@ -160,7 +160,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 
 | STT | Thành phần | Loại | Luôn hiển thị | Người dùng sửa được | Nội dung / giá trị mặc định | Mô tả |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Banner lỗi mạng / máy chủ lỗi | Dải cảnh báo ở đầu màn hình | Khi có MSG-47-01 hoặc MSG-47-08 | Không | Nền đỏ cam, chữ trắng | Nằm ngay dưới thanh trạng thái, không có nền tối, không chặn thao tác phía dưới; tự ẩn khi gọi lại thành công. |
+| 1 | Banner lỗi mạng / máy chủ lỗi | Dải cảnh báo ở đầu màn hình | Khi có MSG-47-01 hoặc MSG-47-08 | Không | Nền đỏ cam, chữ trắng | Nằm ngay dưới thanh trạng thái, không có nền tối, không chặn thao tác phía dưới; tự ẩn khi gọi lại thành công hoặc khi chuyển sang màn khác. |
 | 2 | Biểu tượng và nội dung banner | Ảnh + text | Có | Không | Wifi gạch chéo (lỗi mạng) / dấu chấm than (máy chủ lỗi); tiêu đề và 1 dòng nội dung | Theo MSG. |
 | 3 | Nút “Thử lại” và nút đóng “×” trên banner | Nút chữ + nút biểu tượng | Có | Không | “Thử lại”, “×” | Thử lại gọi lại đúng lệnh vừa thất bại; × ẩn banner. |
 | 4 | Nền tối phía sau hộp thoại | Lớp phủ màu | Chỉ với MSG-47-02, 03, 04, 07 | Không | Nền xanh đậm, độ mờ 55% | Phủ kín màn hình, chặn mọi thao tác phía sau. |

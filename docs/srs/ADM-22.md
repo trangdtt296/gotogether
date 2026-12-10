@@ -77,6 +77,7 @@ ADM-22 chỉnh các con số nghiệp vụ và bảo mật mà không cần sử
 | BR-02 | Không áp dụng ngược cho lượt đang diễn ra. |
 | BR-03 | Email: mọi nơi nhận email chấp nhận mọi định dạng hợp lệ (QĐ-43); không có tham số giới hạn tên miền email. |
 | BR-04 | Phiên bản tối thiểu không được lớn hơn phiên bản mới nhất của cùng nền tảng; so sánh theo BR-07 của APP-47 (APP-01 đã bỏ, QĐ-72). |
+| BR-05 | Số thành viên tối thiểu để làm nhiệm vụ và số khuôn mặt tối thiểu trong ảnh không lớn hơn số thành viên tối đa. |
 
 ### Bảng tham số và giá trị mặc định (QĐ-47)
 
@@ -101,6 +102,8 @@ ADM-22 chỉnh các con số nghiệp vụ và bảo mật mà không cần sử
 | Cộng đồng | Đề xuất mỗi tuần / báo cáo APP-43 mỗi 24 giờ | 3 / 5 |
 | Hệ thống | Số tuần mặc định của mùa, điền sẵn ở ADM-19 (QĐ-74) | 12 tuần (4–52) |
 | Hệ thống | Lịch gọi cấu hình (APP-47 BR-08): luôn gọi khi khởi động; gọi lại khi app quay lại màn hình trước mặt sau quá số phút / định kỳ khi app đang mở (bảo trì và phiên bản ở khối riêng) | 5 phút (1–60) / 30 phút (5–120) |
+
+> Bản dựng thực tế: chia tab theo nhóm tham số, có tab “Danh sách từ” (mỗi dòng một từ, lưu chữ thường) và “Bảo trì và phiên bản app”; một nút “Lưu” cho mọi tab, popup MSG-A22-01 liệt kê từng thay đổi (bật bảo trì thì xác nhận thêm MSG-A22-03).
 
 ## 5. Thiết kế màn hình (wireframe)
 
@@ -130,6 +133,10 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | Mã | Nội dung kiểm tra | Điều kiện hợp lệ | Khi không hợp lệ |
 | --- | --- | --- | --- |
 | V-01 | Trong khoảng cho phép |  | MSG-A22-02 |
+| V-02 | Phiên bản app | Dạng chính.phụ.vá | MSG-A22-05 |
+| V-03 | Đường dẫn cửa hàng | Trống hoặc bắt đầu bằng http:// / https:// | MSG-A22-06 |
+| V-04 | Phiên bản tối thiểu (BR-04) | Không lớn hơn phiên bản mới nhất | MSG-A22-07 |
+| V-05 | Số thành viên (BR-05) | Hai số tối thiểu ≤ số tối đa | MSG-A22-08 |
 
 ## 9. Thông báo
 
@@ -138,6 +145,11 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | MSG-A22-01 | Xác nhận | Popup | Lưu tham số? | {tham số}: {cũ} → {mới}. Áp dụng ngay cho mọi người dùng. | Hủy, Lưu |
 | MSG-A22-02 | Lỗi | Dòng lỗi |  | Giá trị phải trong khoảng {min}–{max}. |  |
 | MSG-A22-03 | Xác nhận | Popup | Bật chế độ bảo trì? | Mọi người dùng app sẽ thấy màn hình bảo trì và không dùng được app tới khi tắt. | Hủy, Bật bảo trì |
+| MSG-A22-04 | Thông báo | Toast |  | Đã lưu tham số. |  |
+| MSG-A22-05 | Lỗi | Toast |  | Phiên bản phải có dạng chính.phụ.vá, ví dụ 1.2.0. |  |
+| MSG-A22-06 | Lỗi | Toast |  | Đường dẫn cửa hàng phải bắt đầu bằng http:// hoặc https://. |  |
+| MSG-A22-07 | Lỗi | Toast |  | {nền tảng}: phiên bản tối thiểu không được lớn hơn phiên bản mới nhất. |  |
+| MSG-A22-08 | Lỗi | Toast |  | Số thành viên tối thiểu để làm nhiệm vụ và số khuôn mặt tối thiểu không được lớn hơn số thành viên tối đa ({max}). |  |
 
 ## 10. Tiêu chí nghiệm thu (Given / When / Then)
 

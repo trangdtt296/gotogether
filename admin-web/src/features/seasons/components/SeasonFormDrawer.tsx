@@ -9,7 +9,7 @@ import { FormRootError } from "@/components/form";
 import { useConfirmClose } from "@/components/feedback/UnsavedChanges/UnsavedChanges";
 import { Banner, Button, ConfirmDialog, Drawer, Input, toast } from "@/components/ui";
 import { formatDate, seasonEndDate } from "@/features/seasons/dates";
-import { SEASON_MSG } from "@/features/seasons/messages";
+import { SEASON_MSG, seasonToast } from "@/features/seasons/messages";
 import { SEASON_NAME_MAX, type Season, type SeasonDefaults } from "@/features/seasons/types";
 import { api, unwrap } from "@/lib/api/client";
 import { applyApiErrorToForm } from "@/lib/form/api-error-to-form";
@@ -69,7 +69,7 @@ export function SeasonFormDrawer({
         ? unwrap(api.PUT("/admin/seasons/{id}", { params: { path: { id: editing.id } }, body }))
         : unwrap(api.POST("/admin/seasons", { body })),
     onSuccess: (season) => {
-      toast({ tone: "success", title: `Đã lưu ${season.name}.` });
+      toast({ tone: "success", title: seasonToast("saved", season.name) });
       onSaved();
     },
     onError: (error) => {

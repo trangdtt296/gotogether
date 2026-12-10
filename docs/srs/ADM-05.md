@@ -7,7 +7,7 @@
 - **Phân hệ:** Nhiệm vụ
 - **Màn hình làm gì:** Xếp nhiệm vụ cho từng tuần và từng thành phố.
 - **Thành phần chính:** Lưới tuần × thành phố, mỗi ô tuần có 3 chỗ dễ/vừa/khó và 1 chỗ nhiệm vụ bí mật, kéo thả từ kho, cảnh báo chỗ còn trống.
-- **Ghi chú từ danh sách màn hình:** 3 nhiệm vụ/tuần/thành phố. Tối đa 1 nhiệm vụ tài trợ/tuần/thành phố. Tự phát hành lúc 00:00:00 ngày đầu tuần; hạn chót 23:59:59 ngày cuối tuần (QĐ-75).
+- **Ghi chú từ danh sách màn hình:** 3 nhiệm vụ/tuần/thành phố. Tự phát hành lúc 00:00:00 ngày đầu tuần; hạn chót 23:59:59 ngày cuối tuần (QĐ-75).
 - **Phiên bản SRS:** 1.2 · Hoàn thiện theo SRS v1.2 · cập nhật 30/11/2026
 
 ## 0. Checklist cho lập trình
@@ -92,7 +92,7 @@ ADM-05 xếp nhiệm vụ cho từng tuần và từng thành phố: lưới cá
 | Mã | Quy tắc |
 | --- | --- |
 | BR-01 | Mỗi tuần mỗi thành phố đúng 3 nhiệm vụ thường: Dễ (+1), Vừa (+2), Khó (+3). |
-| BR-02 | Tối đa 1 nhiệm vụ tài trợ / tuần / thành phố; đợt voucher (ADM-09) phải còn hiệu lực suốt tuần. |
+| BR-02 | (đã bỏ) Không giới hạn nhiệm vụ tài trợ mỗi tuần và không kiểm tra đợt voucher khi xếp lịch; không bắt buộc tuần nào cũng có nhiệm vụ tài trợ (quyết định 04/12/2026). |
 | BR-03 | Từ 00:00:00 ngày đầu tuần, ô tuần đó và các tuần trước bị khóa, chỉ xem. |
 | BR-04 | Một nhiệm vụ không xếp 2 lần trong cùng mùa, cùng thành phố (QĐ-52). |
 | BR-05 | Phát hành tự động theo giờ máy chủ: mở 00:00:00 ngày đầu tuần, đóng 23:59:59 ngày cuối tuần (QĐ-75); thông báo 07:00 ngày đầu tuần do ADM-21 gửi. |
@@ -133,7 +133,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | --- | --- | --- | --- |
 | V-01 | Đúng độ khó, đúng thành phố |  | MSG-A05-01 |
 | V-02 | Chỗ Bí mật | Khóa ở MVP. | MSG-A05-07 |
-| V-03 | Tài trợ | BR-02. | MSG-A05-02 |
+| V-03 | (đã bỏ) |  |  |
 | V-04 | Không trùng trong mùa | BR-04. | MSG-A05-03 |
 | V-05 | Tuần chưa khóa | BR-03. | MSG-A05-04 |
 
@@ -142,7 +142,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | Mã | Loại | Cách hiển thị | Tiêu đề | Nội dung | Nút |
 | --- | --- | --- | --- | --- | --- |
 | MSG-A05-01 | Lỗi | Toast |  | Nhiệm vụ không đúng độ khó hoặc thành phố của ô. |  |
-| MSG-A05-02 | Lỗi | Toast |  | Tuần này đã có nhiệm vụ tài trợ, hoặc đợt voucher không còn hiệu lực trong tuần. |  |
+| MSG-A05-02 | (đã bỏ) |  |  |  |  |
 | MSG-A05-03 | Lỗi | Toast |  | Nhiệm vụ đã được xếp ở tuần {x} của mùa này. |  |
 | MSG-A05-04 | Lỗi | Toast |  | Tuần đã phát hành, không đổi được lịch. |  |
 | MSG-A05-05 | Cảnh báo | Viền ô + email |  | Tuần {x} ở {thành phố} còn thiếu nhiệm vụ {độ khó}. |  |
@@ -153,7 +153,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 
 | Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
 | --- | --- | --- | --- |
-| AT-01 | Tuần 5 Hà Nội đã có 1 nhiệm vụ tài trợ | Kéo nhiệm vụ tài trợ thứ 2 vào tuần 5 | Từ chối, hiện MSG-A05-02 |
+| AT-01 | (đã bỏ) |  |  |
 | AT-02 | Chủ nhật 23:59:59 kết thúc tuần 4 | Đồng hồ máy chủ sang 00:00:00 Thứ Hai | 3 nhiệm vụ tuần 5 hiện ở APP-07, ô tuần 5 bị khóa ở ADM-05 |
 | AT-03 | Nhiệm vụ X đã phát hành tuần 2 ở Hà Nội | Kéo X vào tuần 7 Hà Nội | Từ chối, hiện MSG-A05-03 |
 

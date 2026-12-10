@@ -23,7 +23,8 @@ import { toVnLocal, vnLocalToIso, formatVnDateTime } from "@/features/legal/effe
 import { auditLogHref } from "@/features/audit/link";
 import { api, unwrap } from "@/lib/api/client";
 import { errorMessageOf } from "@/lib/http";
-import { outOfRangeMsg, settingsConfirm } from "@/features/settings/messages";
+import { outOfRangeMsg, SETTINGS_MSG, settingsConfirm } from "@/features/settings/messages";
+import { requireMsg } from "@/lib/messages";
 import {
   GROUP_LABELS,
   KEY,
@@ -128,7 +129,7 @@ function SettingsForm({ data }: { data: SystemParameters }) {
       setDraft({});
       setWords({});
       setStep(null);
-      toast({ tone: "success", title: "Đã lưu tham số." });
+      toast({ tone: "success", title: requireMsg(SETTINGS_MSG.saved).body });
     },
     onError: (error) => {
       setStep(null);

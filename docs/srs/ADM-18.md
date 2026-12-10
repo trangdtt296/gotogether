@@ -53,17 +53,17 @@ ADM-18 quản lý dữ liệu nền: danh sách thành phố và vùng địa l�
 
 ### Luồng chính
 
-1. Bảng thành phố: tên, tên ngắn, thứ tự hiển thị, trạng thái (Đang hoạt động / Tạm ẩn), số nhiệm vụ, số nhóm. MVP: Hà Nội, TP.HCM, Đà Nẵng.
-2. Bấm một thành phố: vẽ / sửa vùng địa lý bằng đa giác trên bản đồ hoặc tải file GeoJSON.
-3. Bấm “Lưu”: xác nhận MSG-A18-01, ghi nhật ký.
+1. Bảng thành phố: tên, tên ngắn, mã, thứ tự hiển thị, tỉnh / thành, số nhiệm vụ (trong kho, chưa xóa), số nhóm (đang hoạt động). MVP: Hà Nội, TP.HCM, Đà Nẵng.
+2. Bấm một thành phố: bản đồ hiện ranh giới tỉnh (chỉ xem). Nút “Sửa” mở ngăn bên phải để đổi tên, tên ngắn, thứ tự, tỉnh.
+3. Đổi tỉnh: xác nhận MSG-A18-01. Lưu xong hiện MSG-A18-09, ghi nhật ký CITY_CREATE / CITY_UPDATE / CITY_BOUNDARY_UPDATE / CITY_DELETE.
 
 ### Luồng thay thế – A1. Thêm thành phố
 
-1. Nhập tên, vẽ vùng, để trạng thái Tạm ẩn tới khi có đủ nhiệm vụ 2 tuần đầu ở ADM-05 rồi bật Đang hoạt động.
+1. Nhập mã, tên, tên ngắn, thứ tự và chọn tỉnh / thành (bắt buộc). Thêm xong là thành phố hiện trong app; chưa có nhiệm vụ thì APP-07 báo MSG-07-05.
 
 ### Luồng ngoại lệ – E1. Vùng không hợp lệ
 
-1. Đa giác tự cắt hoặc chồng vùng thành phố khác: MSG-A18-02.
+1. Chọn tỉnh đã thuộc thành phố khác: MSG-A18-02. Mã sai hoặc trùng: MSG-A18-05.
 
 ### Luồng ngoại lệ – E2. Mất mạng
 
@@ -73,9 +73,12 @@ ADM-18 quản lý dữ liệu nền: danh sách thành phố và vùng địa l�
 
 | Mã | Quy tắc |
 | --- | --- |
-| BR-01 | Vùng các thành phố không chồng nhau. |
-| BR-02 | Không xóa thành phố đã có nhóm hoặc nhiệm vụ; chỉ Tạm ẩn. Thành phố Tạm ẩn không hiện ở APP-05, APP-08, APP-12. |
+| BR-01 | “Thành phố” trong game là cả tỉnh / thành sau sáp nhập 2025 (34 đơn vị), ranh giới nạp sẵn. Mỗi tỉnh thuộc tối đa 1 thành phố. |
+| BR-02 | Không có trạng thái Tạm ẩn. Chỉ xóa được thành phố chưa có nhiệm vụ, nhóm (kể cả đã xóa / giải tán) và chưa là thành phố chính của người chơi; xóa mềm (MSG-A18-07, A18-08, A18-10). |
 | BR-03 | Đổi vùng áp dụng cho lượt check-in sau thời điểm lưu, không ảnh hưởng lượt đã hoàn thành; ghi nhật ký quản trị. |
+| BR-04 | Mã thành phố: 2–10 chữ in hoa không dấu hoặc số, không trùng (kể cả thành phố đã xóa), không đổi được sau khi thêm. |
+
+> Bản dựng thực tế: không có công cụ vẽ vùng và tải GeoJSON; bản đồ chỉ để xem ranh giới tỉnh, bảng có thêm cột “Tỉnh / thành”. Wireframe bên dưới là bản gốc để tham khảo.
 
 ## 5. Thiết kế màn hình (wireframe)
 
@@ -92,20 +95,20 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | STT | Thành phần | Loại | Luôn hiển thị | Người dùng sửa được | Nội dung / giá trị mặc định | Mô tả |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Bảng thành phố | Bảng | Có | Không |  |  |
-| 2 | Bản đồ vùng | Bản đồ vẽ đa giác | Khi chọn thành phố | Có |  |  |
-| 3 | Tải GeoJSON | Tải tệp | Có | Có |  | ≤ 5 MB. |
+| 2 | Bản đồ ranh giới | Bản đồ chỉ xem | Khi chọn thành phố | Không |  | Màn dưới 1600 px thì bảng ở trên, bản đồ ở dưới. |
+| 3 | Tỉnh / thành | Ô chọn | Khi thêm / sửa | Có | Trống | Bắt buộc. |
 
 ## 7. Mô tả hành động
 
 | Mã | Hành động | Điều kiện | Kết quả |
 | --- | --- | --- | --- |
-| AC-01 | Bấm “Lưu” | Vùng hợp lệ | MSG-A18-01, lưu. |
+| AC-01 | Bấm “Lưu” | Hợp lệ | Lưu, hiện MSG-A18-09; đổi tỉnh thì xác nhận MSG-A18-01 trước. |
 
 ## 8. Kiểm tra dữ liệu
 
 | Mã | Nội dung kiểm tra | Điều kiện hợp lệ | Khi không hợp lệ |
 | --- | --- | --- | --- |
-| V-01 | Đa giác hợp lệ, không chồng vùng khác |  | MSG-A18-02 |
+| V-01 | Tỉnh / thành | Đã chọn, chưa thuộc thành phố khác. | MSG-A18-02 |
 | V-02 | Tên thành phố | 2–40 ký tự, không trùng. | MSG-A18-04 |
 
 ## 9. Thông báo
@@ -116,12 +119,17 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | MSG-A18-02 | Lỗi | Dòng lỗi |  | Vùng không hợp lệ hoặc chồng lên {thành phố khác}. |  |
 | MSG-A18-03 | Lỗi | Banner đầu trang | Mất kết nối | Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại. | Thử lại |
 | MSG-A18-04 | Lỗi | Dòng lỗi |  | Tên thành phố 2–40 ký tự và không trùng. |  |
+| MSG-A18-05 | Lỗi | Dòng lỗi |  | Mã thành phố 2–10 ký tự, chỉ gồm chữ in hoa không dấu và số, không trùng. |  |
+| MSG-A18-07 | Xác nhận | Popup | Xóa {thành phố}? | Thành phố chưa có nhóm hay nhiệm vụ nào. Không hoàn tác được. | Hủy, Xóa |
+| MSG-A18-08 | Lỗi | Toast |  | {thành phố} đã có nhóm, nhiệm vụ hoặc người chơi nên không xóa được. |  |
+| MSG-A18-09 | Thành công | Toast |  | Đã lưu {thành phố}. |  |
+| MSG-A18-10 | Thành công | Toast |  | Đã xóa {thành phố}. |  |
 
 ## 10. Tiêu chí nghiệm thu (Given / When / Then)
 
 | Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
 | --- | --- | --- | --- |
-| AT-01 | Hà Nội có 40 nhóm | Bấm Xóa Hà Nội | Không có nút Xóa; chỉ chọn được Tạm ẩn |
+| AT-01 | Hà Nội có 40 nhóm | Xem thao tác trên dòng Hà Nội | Không có nút Xóa |
 
 ## 11. Dữ liệu sử dụng
 
