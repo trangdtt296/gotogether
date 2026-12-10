@@ -17,6 +17,9 @@ public interface AdminPasswordTokenRepository extends JpaRepository<AdminPasswor
   @Lock(LockModeType.PESSIMISTIC_WRITE)
   Optional<AdminPasswordToken> findByTokenHash(String tokenHash);
 
+  /** Không khóa dòng: dùng trong giao dịch chỉ đọc (kiểm tra link khi mở trang). */
+  Optional<AdminPasswordToken> findOneByTokenHash(String tokenHash);
+
   /** Link cũ cùng mục đích hết tác dụng khi gửi link mới (link chỉ dùng 1 lần). */
   @Modifying
   @Query(
@@ -28,4 +31,9 @@ public interface AdminPasswordTokenRepository extends JpaRepository<AdminPasswor
       @Param("adminId") long adminId,
       @Param("purpose") AdminPasswordTokenPurpose purpose,
       @Param("now") Instant now);
+
+  /** ADM-23: xóa tài khoản chưa kích hoạt thì xóa luôn dòng phụ thuộc. */
+  @Modifying
+  @Query("delete from AdminPasswordToken t where t.adminId = :adminId")
+  void deleteByAdminId(@Param("adminId") long adminId);
 }

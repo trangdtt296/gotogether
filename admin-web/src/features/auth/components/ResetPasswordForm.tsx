@@ -10,7 +10,7 @@ import { NetworkBanner } from "@/components/feedback";
 import { Banner, Button, Input, Logo } from "@/components/ui";
 import { ApiError, NetworkError } from "@/lib/http";
 import { requireMsg } from "@/lib/messages";
-import { resetPassword } from "@/features/auth/api";
+import { checkPasswordLink, resetPassword } from "@/features/auth/api";
 import {
   newPasswordSchema,
   PASSWORD_MAX_LENGTH,
@@ -31,16 +31,28 @@ const schema = z
 type Values = z.infer<typeof schema>;
 
 const EXPIRED_MSG = requireMsg(AUTH_MSG.linkExpired);
+/** Chữ giao diện cho link mời hết hạn (MSG-A01-11 chỉ nói chung "yêu cầu link mới"). */
+const INVITE_EXPIRED_BODY =
+  "Link mời đã hết hạn hoặc đã được dùng. Hãy nhờ Quản trị viên gửi lại lời mời.";
 const SET_MSG = requireMsg(AUTH_MSG.passwordSet);
 
 /**
  * ADM-01 A1 (link quên mật khẩu) và A2 (link mời của ADM-23): đặt mật khẩu mới theo BR-02. Xong thì
  * mọi phiên cũ bị đăng xuất, người dùng đăng nhập lại.
  */
-export function ResetPasswordForm({ token }: { token: string | null }) {
+export function ResetPasswordForm({
+  token,
+  linkState,
+}: {
+  token: string | null;
+  /** Kết quả kiểm tra link ở máy chủ; null = chưa biết (lỗi mạng), lúc bấm Lưu sẽ kiểm tra lại. */
+  linkState: { valid: boolean; invite: boolean } | null;
+}) {
   const [done, setDone] = useState(false);
   // Thiếu mã trong link cũng coi như link hết hạn (MSG-A01-11)
-  const [linkExpired, setLinkExpired] = useState(!token);
+  const [linkExpired, setLinkExpired] = useState(!token || linkState?.valid === false);
+  // Link mời (ADM-23): hết hạn thì nhờ Quản trị gửi lại, không có "Gửi link mới" (quên mật khẩu)
+  const [invite, setInvite] = useState(linkState?.invite ?? false);
   const [connection, setConnection] = useState<"network" | "serverBusy" | null>(null);
   const form = useForm<Values>({
     resolver: zodResolver(schema),
@@ -59,8 +71,15 @@ export function ResetPasswordForm({ token }: { token: string | null }) {
       if (!(error instanceof ApiError) || error.status >= 500) return setConnection("serverBusy");
       setConnection(null);
       // MSG-A01-11: link hết hạn / đã dùng; còn lại (MSG-A01-14…) dưới ô mật khẩu mới
-      if (error.code === AUTH_MSG.linkExpired) setLinkExpired(true);
-      else form.setError("newPassword", { message: error.displayMessage });
+      if (error.code === AUTH_MSG.linkExpired) {
+        setLinkExpired(true);
+        // Biết đó là link mời hay link quên mật khẩu để nói đúng việc cần làm tiếp
+        if (token)
+          void checkPasswordLink(token).then(
+            (c) => setInvite(c.invite),
+            () => undefined,
+          );
+      } else form.setError("newPassword", { message: error.displayMessage });
     },
   });
   const submit = form.handleSubmit((v) => reset.mutate(v));
@@ -97,10 +116,10 @@ export function ResetPasswordForm({ token }: { token: string | null }) {
           ) : linkExpired ? (
             <div className={styles.form}>
               <Banner tone="warning" title={EXPIRED_MSG.title}>
-                {EXPIRED_MSG.body}
+                {invite ? INVITE_EXPIRED_BODY : EXPIRED_MSG.body}
               </Banner>
-              <Link href="/forgot-password" className={styles.link}>
-                {EXPIRED_MSG.buttons}
+              <Link href={invite ? "/login" : "/forgot-password"} className={styles.link}>
+                {invite ? "Về trang đăng nhập" : EXPIRED_MSG.buttons}
               </Link>
             </div>
           ) : (

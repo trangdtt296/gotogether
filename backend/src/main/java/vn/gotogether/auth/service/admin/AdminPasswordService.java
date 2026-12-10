@@ -89,6 +89,33 @@ public class AdminPasswordService {
   }
 
   /**
+   * Kiểm tra link khi mở trang (không tiêu thụ link): còn dùng được không, và là link mời hay link
+   * quên mật khẩu (để trang nói đúng việc cần làm tiếp). Không nhận ra mã thì coi như link thường.
+   */
+  @Transactional(readOnly = true)
+  public LinkCheck checkToken(String rawToken) {
+    Instant now = Instant.now(clock);
+    AdminPasswordToken token =
+        rawToken == null || rawToken.isBlank()
+            ? null
+            : tokens.findOneByTokenHash(SecureTokens.hash(rawToken)).orElse(null);
+    if (token == null) {
+      return new LinkCheck(false, false);
+    }
+    boolean invite = token.getPurpose() == AdminPasswordTokenPurpose.INVITE;
+    AdminAccount account = accounts.findById(token.getAdminId()).orElse(null);
+    boolean valid =
+        token.isUsable(now)
+            && account != null
+            && account.getStatus()
+                == (invite ? AdminAccountStatus.INVITED : AdminAccountStatus.ACTIVE);
+    return new LinkCheck(valid, invite);
+  }
+
+  /** Kết quả kiểm tra link: còn dùng được không; có phải link mời (ADM-23) không. */
+  public record LinkCheck(boolean valid, boolean invite) {}
+
+  /**
    * A1 (link quên mật khẩu) và A2 (link mời của ADM-23): đặt mật khẩu mới. Mở khóa tạm (BR-03),
    * đăng xuất mọi phiên đang mở; link mời thì kích hoạt tài khoản.
    */
@@ -191,7 +218,8 @@ public class AdminPasswordService {
     return new BusinessException(MsgCode.MSG_A01_11, HttpStatus.CONFLICT);
   }
 
-  private String resetLink(String rawToken) {
+  /** Link trong email (đặt lại mật khẩu, lời mời ADM-23): trang đặt mật khẩu của Web admin. */
+  String resetLink(String rawToken) {
     var auth = props.adminAuth();
     String base = auth == null || auth.webBaseUrl() == null ? "" : auth.webBaseUrl();
     if (base.endsWith("/")) {

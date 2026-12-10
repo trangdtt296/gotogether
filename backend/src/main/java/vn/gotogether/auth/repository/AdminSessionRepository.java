@@ -41,4 +41,9 @@ public interface AdminSessionRepository extends JpaRepository<AdminSession, Long
       """)
   int revokeAllExcept(
       @Param("adminId") long adminId, @Param("keepId") long keepId, @Param("now") Instant now);
+
+  /** ADM-23: xóa tài khoản chưa kích hoạt thì xóa luôn dòng phụ thuộc. */
+  @Modifying
+  @Query("delete from AdminSession s where s.adminId = :adminId")
+  void deleteByAdminId(@Param("adminId") long adminId);
 }

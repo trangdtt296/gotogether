@@ -1,0 +1,10 @@
+/* ADM-23 Tài khoản quản trị */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.muted {
+  color: var(--text-muted);
+}

@@ -64,6 +64,26 @@ class AdminMailer {
             .formatted(minutes, link));
   }
 
+  /** ADM-23 AC-01: lời mời làm quản trị, link đặt mật khẩu hạn {@code hours} giờ, dùng 1 lần. */
+  void invite(String to, String fullName, String roleLabel, String link, long hours) {
+    publish(
+        to,
+        "GoTogether Admin: lời mời tham gia",
+        """
+        Xin chào %s,
+
+        Bạn được mời làm %s trên GoTogether Admin. Bấm vào link dưới đây để đặt mật khẩu. Link hết \
+        hạn sau %d giờ và chỉ dùng được 1 lần.
+
+        %s
+
+        Nếu bạn không biết lời mời này, hãy bỏ qua email.
+
+        GoTogether
+        """
+            .formatted(fullName, roleLabel, hours, link));
+  }
+
   /** A1, A3: mật khẩu vừa được đổi, các phiên khác đã đăng xuất. */
   void passwordChanged(String to) {
     publish(

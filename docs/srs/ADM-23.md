@@ -45,6 +45,8 @@
 
 ADM-23 tạo tài khoản Web admin và phân quyền theo 6 vai trò: Quản trị, Nội dung, Kiểm duyệt, Tài trợ, Nhân viên quán, Nhân viên soát vé (QĐ-63).
 
+> **MVP (10/12/2026):** chỉ chọn được 3 vai trò Quản trị, Nội dung, Kiểm duyệt; chưa làm V-02 / MSG-A23-02 và phạm vi tài trợ (làm cùng các vai trò Tài trợ, Nhân viên quán, Nhân viên soát vé). Có thêm "Gửi lại lời mời" cho tài khoản "Đã mời". Có thêm "Xóa" chỉ cho lời mời chưa kích hoạt (chưa từng đăng nhập); tài khoản đã kích hoạt chỉ Khóa. Khóa tài khoản và đổi vai trò đều thu hồi mọi phiên của tài khoản đó. Xem `docs/ba-notes.md`.
+
 **Sự kiện kích hoạt**
 
 - Mở menu Cấu hình → Tài khoản quản trị.
