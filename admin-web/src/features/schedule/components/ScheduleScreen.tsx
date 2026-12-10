@@ -1,7 +1,6 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import Link from "next/link";
 import { useMemo, useState } from "react";
 import { UnsavedChangesGuard } from "@/components/feedback/UnsavedChanges/UnsavedChanges";
 import { PageHeader } from "@/components/layout";
@@ -29,6 +28,8 @@ import {
   slotKey,
   type Draft,
 } from "@/features/schedule/draft";
+import { setDragGhost } from "@/features/schedule/dragGhost";
+import { missionQueryKeys } from "@/features/missions/types";
 import { missingMessage, rejectMessage, secretMessage } from "@/features/schedule/messages";
 import {
   SEASON_STATUS_LABEL,
@@ -44,6 +45,7 @@ import { api, unwrap } from "@/lib/api/client";
 import { ApiError } from "@/lib/http";
 import { formatDay } from "@/lib/format";
 import { msgButtons, requireMsg } from "@/lib/messages";
+import { MissionPreviewDialog } from "./MissionPreviewDialog";
 import styles from "./schedule.module.css";
 
 /** Nhiệm vụ đang được cầm: kéo từ danh sách bên phải, hoặc từ một ô (đổi chỗ). */
@@ -67,6 +69,7 @@ export function ScheduleScreen() {
   const [draft, setDraft] = useState<Draft>({});
   const [held, setHeld] = useState<Held | null>(null);
   const [over, setOver] = useState<string | null>(null);
+  const [preview, setPreview] = useState<ScheduleMission | null>(null);
   const [keyword, setKeyword] = useState("");
   const [difficulty, setDifficulty] = useState("");
   // Đổi mùa / thành phố khi còn thay đổi chưa lưu thì hỏi trước (MSG-A26-12)
@@ -95,6 +98,8 @@ export function ScheduleScreen() {
   const grid = useQuery({
     queryKey: scheduleQueryKeys.grid(seasonId ?? 0, cityId ?? 0),
     enabled: ready,
+    // Sửa nhiệm vụ ở tab khác rồi quay lại: tải lại ngay, không chờ hết hạn
+    staleTime: 0,
     queryFn: () =>
       unwrap(
         api.GET("/admin/schedule", { params: { query: { seasonId: seasonId!, cityId: cityId! } } }),
@@ -103,6 +108,7 @@ export function ScheduleScreen() {
   const candidates = useQuery({
     queryKey: [...scheduleQueryKeys.missions(seasonId ?? 0, cityId ?? 0), keyword, difficulty],
     enabled: ready,
+    staleTime: 0,
     queryFn: () =>
       unwrap(
         api.GET("/admin/schedule/missions", {
@@ -118,12 +124,33 @@ export function ScheduleScreen() {
       ),
   });
 
+  // Điểm của từng độ khó (tham số ADM-22) để hiện nổi bật ở đầu cột
+  const options = useQuery({
+    queryKey: missionQueryKeys.options,
+    queryFn: () => unwrap(api.GET("/admin/missions/options")),
+  });
+  const slotPoints: Record<SlotName, number | undefined> = {
+    EASY: options.data?.pointsEasy,
+    MEDIUM: options.data?.pointsMedium,
+    HARD: options.data?.pointsHard,
+  };
+
   const city = cities.data?.find((c) => c.id === cityId);
+  // Nhiệm vụ vừa sửa ở tab khác (tên, mã, điểm): ô chưa lưu lấy bản mới nhất từ danh sách
+  const viewDraft = useMemo(() => {
+    const latest = new Map((candidates.data ?? []).map((c) => [c.id, c]));
+    return Object.fromEntries(
+      Object.entries(draft).map(([key, m]) => {
+        const c = m && latest.get(m.id);
+        return [key, m && c ? { ...m, code: c.code, title: c.title, points: c.points } : m];
+      }),
+    ) as Draft;
+  }, [draft, candidates.data]);
   const changes = useMemo(() => changesOf(draft), [draft]);
   const dirty = changes.length > 0;
   const placed = useMemo(
-    () => (grid.data ? placedWeeks(grid.data, draft) : new Map<number, number>()),
-    [grid.data, draft],
+    () => (grid.data ? placedWeeks(grid.data, viewDraft) : new Map<number, number>()),
+    [grid.data, viewDraft],
   );
 
   const save = useMutation({
@@ -188,7 +215,7 @@ export function ScheduleScreen() {
   // E2: chỗ trống gần giờ phát hành (tính cả thay đổi chưa lưu)
   const warnings = (grid.data?.weeks ?? []).flatMap((w) =>
     w.slots
-      .filter((s) => s.warning && !missionAt(w, s.slot, draft))
+      .filter((s) => s.warning && !missionAt(w, s.slot, viewDraft))
       .map((s) => missingMessage(w.weekNo, city?.name ?? "", SLOT_LABEL[s.slot])),
   );
 
@@ -262,7 +289,14 @@ export function ScheduleScreen() {
               <div className={`${styles.row} ${styles.head}`} aria-hidden>
                 <span />
                 {SLOTS.map((slot) => (
-                  <span key={slot}>{SLOT_LABEL[slot]}</span>
+                  <span key={slot} className={styles.headSlot} data-diff={diff(slot)}>
+                    <span className={styles.headLabel}>{SLOT_LABEL[slot]}</span>
+                    {slotPoints[slot] !== undefined && (
+                      <span className={styles.pts} data-diff={diff(slot)}>
+                        +{slotPoints[slot]}
+                      </span>
+                    )}
+                  </span>
                 ))}
                 <span>Bí mật</span>
               </div>
@@ -298,7 +332,7 @@ export function ScheduleScreen() {
                   </div>
                   {SLOTS.map((slot) => {
                     const key = slotKey(week.id, slot);
-                    const mission = missionAt(week, slot, draft);
+                    const mission = missionAt(week, slot, viewDraft);
                     const warning = !mission && !!week.slots.find((s) => s.slot === slot)?.warning;
                     // Cầm nhiệm vụ mà ô này không nhận được: làm mờ
                     const reject =
@@ -331,6 +365,7 @@ export function ScheduleScreen() {
                           className={styles.cell}
                           draggable={!week.locked}
                           onDragStart={(e) => {
+                            setDragGhost(e);
                             e.dataTransfer.setData(DRAG_TYPE, String(mission.id));
                             setHeld({ mission, from: { weekId: week.id, slot } });
                           }}
@@ -341,13 +376,23 @@ export function ScheduleScreen() {
                           {...attrs}
                           {...dropProps}
                         >
-                          <span className={styles.cellCode}>
-                            {mission.code} · +{mission.points}
+                          <span className={styles.cellTop}>
+                            {/* AC-04: bấm mã hoặc tên để xem chi tiết */}
+                            <button
+                              type="button"
+                              className={styles.codeLink}
+                              onClick={() => setPreview(mission)}
+                            >
+                              {mission.code}
+                            </button>
                           </span>
-                          {/* AC-04: bấm ô đã xếp thì mở ADM-04 */}
-                          <Link className={styles.cellLink} href={`/missions/${mission.id}`}>
+                          <button
+                            type="button"
+                            className={styles.cellLink}
+                            onClick={() => setPreview(mission)}
+                          >
                             {mission.title}
-                          </Link>
+                          </button>
                           {!week.locked && (
                             <button
                               type="button"
@@ -434,13 +479,13 @@ export function ScheduleScreen() {
                   const picked = held?.mission.id === c.id && !held.from;
                   return (
                     <li key={c.id}>
-                      <button
-                        type="button"
+                      <div
                         className={styles.item}
-                        aria-pressed={picked}
+                        aria-current={picked ? "true" : undefined}
                         data-placed={weekNo === undefined ? undefined : ""}
                         draggable={weekNo === undefined}
                         onDragStart={(e) => {
+                          setDragGhost(e);
                           e.dataTransfer.setData(DRAG_TYPE, String(c.id));
                           setHeld({ mission: toMission(c) });
                         }}
@@ -448,31 +493,55 @@ export function ScheduleScreen() {
                           setHeld(null);
                           setOver(null);
                         }}
-                        onClick={() => {
-                          if (weekNo !== undefined) {
-                            // BR-04: đã xếp ở tuần khác trong mùa
-                            toast({
-                              tone: "danger",
-                              title: rejectMessage({ ok: false, reason: "duplicate", weekNo }),
-                            });
-                            return;
-                          }
-                          setHeld(picked ? null : { mission: toMission(c) });
-                        }}
                       >
                         <span className={styles.itemMeta}>
-                          {c.code}
+                          <button
+                            type="button"
+                            className={styles.codeLink}
+                            onClick={() => setPreview(toMission(c))}
+                          >
+                            {c.code}
+                          </button>
                           <DifficultyBadge
                             difficulty={diff(c.difficulty)}
                             points={`+${c.points}`}
                           />
                         </span>
-                        <span className={styles.itemTitle}>{c.title}</span>
+                        <span className={styles.itemHead}>
+                          {/* Bấm tên để xem chi tiết (giống ô đã xếp, AC-04) */}
+                          <button
+                            type="button"
+                            className={styles.itemTitle}
+                            onClick={() => setPreview(toMission(c))}
+                          >
+                            {c.title}
+                          </button>
+                          {/* Chọn để đặt vào ô: dùng khi không kéo thả được (AC-01) */}
+                          <Button
+                            variant={picked ? "primary" : "ghost"}
+                            size="sm"
+                            iconOnly
+                            icon={picked ? "check" : "plus"}
+                            aria-pressed={picked}
+                            aria-label={`${picked ? "Bỏ chọn" : "Chọn"} ${c.title} để đặt vào lịch`}
+                            onClick={() => {
+                              if (weekNo !== undefined) {
+                                // BR-04: đã xếp ở tuần khác trong mùa
+                                toast({
+                                  tone: "danger",
+                                  title: rejectMessage({ ok: false, reason: "duplicate", weekNo }),
+                                });
+                                return;
+                              }
+                              setHeld(picked ? null : { mission: toMission(c) });
+                            }}
+                          />
+                        </span>
                         {c.address && <span className={styles.itemAddress}>{c.address}</span>}
                         {weekNo !== undefined && (
                           <span className={styles.itemAddress}>Đã xếp ở tuần {weekNo}</span>
                         )}
-                      </button>
+                      </div>
                     </li>
                   );
                 })}
@@ -481,6 +550,8 @@ export function ScheduleScreen() {
           </div>
         )}
       </div>
+
+      {preview && <MissionPreviewDialog mission={preview} onClose={() => setPreview(null)} />}
 
       {pendingSelect && (
         <ConfirmDialog

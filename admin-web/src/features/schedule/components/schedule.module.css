@@ -134,6 +134,13 @@ button.cell {
 
 .cellLink {
   display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -237,7 +244,6 @@ button.cell {
   background: var(--surface-card);
   font: var(--type-admin-table);
   color: var(--text-primary);
-  text-align: left;
   cursor: grab;
 }
 
@@ -245,7 +251,7 @@ button.cell {
   border-color: var(--border-strong);
 }
 
-.item[aria-pressed="true"] {
+.item[aria-current="true"] {
   border-color: var(--action);
   background: var(--action-tint);
 }
@@ -265,8 +271,27 @@ button.cell {
   color: var(--text-secondary);
 }
 
+.itemHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
 .itemTitle {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
   font-weight: 600;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.itemTitle:hover {
+  text-decoration: underline;
 }
 
 .itemAddress {
@@ -278,4 +303,108 @@ button.cell {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+}
+
+/* Popup xem nhanh nhiệm vụ (AC-04) */
+.detail {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+  font: var(--type-admin-body);
+}
+
+.detail dt {
+  color: var(--text-secondary);
+}
+
+.detail dd {
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.detailText {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Điểm +1 / +2 / +3 nổi bật ở đầu cột và trong ô */
+/* Tiêu đề cột Dễ / Vừa / Khó: khung viền màu theo độ khó, chữ lớn */
+.headSlot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid currentColor;
+  border-radius: var(--radius-md);
+}
+
+.headSlot[data-diff="easy"] {
+  background: var(--success-tint);
+  color: var(--diff-easy-text);
+}
+
+.headSlot[data-diff="medium"] {
+  background: var(--warning-tint);
+  color: var(--diff-medium-text);
+}
+
+.headSlot[data-diff="hard"] {
+  background: var(--action-tint);
+  color: var(--diff-hard-text);
+}
+
+.headLabel {
+  font: var(--type-admin-h2);
+  font-weight: 700;
+}
+
+.headSlot .pts[data-diff] {
+  background: var(--surface-card);
+  color: inherit;
+}
+
+.pts {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  font: var(--type-label-md);
+  font-weight: 700;
+}
+
+.pts[data-diff="easy"] {
+  background: var(--success-tint);
+  color: var(--diff-easy-text);
+}
+
+.pts[data-diff="medium"] {
+  background: var(--warning-tint);
+  color: var(--diff-medium-text);
+}
+
+.pts[data-diff="hard"] {
+  background: var(--action-tint);
+  color: var(--diff-hard-text);
+}
+
+.cellTop {
+  display: flex;
+  align-items: center;
+  padding-right: 28px;
+}
+
+.codeLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: var(--type-admin-mono);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.codeLink:hover {
+  color: var(--text-primary);
+  text-decoration: underline;
 }
