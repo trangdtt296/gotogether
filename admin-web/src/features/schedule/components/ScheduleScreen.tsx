@@ -98,6 +98,8 @@ export function ScheduleScreen() {
   const grid = useQuery({
     queryKey: scheduleQueryKeys.grid(seasonId ?? 0, cityId ?? 0),
     enabled: ready,
+    // Sửa nhiệm vụ ở tab khác rồi quay lại: tải lại ngay, không chờ hết hạn
+    staleTime: 0,
     queryFn: () =>
       unwrap(
         api.GET("/admin/schedule", { params: { query: { seasonId: seasonId!, cityId: cityId! } } }),
@@ -106,6 +108,7 @@ export function ScheduleScreen() {
   const candidates = useQuery({
     queryKey: [...scheduleQueryKeys.missions(seasonId ?? 0, cityId ?? 0), keyword, difficulty],
     enabled: ready,
+    staleTime: 0,
     queryFn: () =>
       unwrap(
         api.GET("/admin/schedule/missions", {
@@ -133,11 +136,21 @@ export function ScheduleScreen() {
   };
 
   const city = cities.data?.find((c) => c.id === cityId);
+  // Nhiệm vụ vừa sửa ở tab khác (tên, mã, điểm): ô chưa lưu lấy bản mới nhất từ danh sách
+  const viewDraft = useMemo(() => {
+    const latest = new Map((candidates.data ?? []).map((c) => [c.id, c]));
+    return Object.fromEntries(
+      Object.entries(draft).map(([key, m]) => {
+        const c = m && latest.get(m.id);
+        return [key, m && c ? { ...m, code: c.code, title: c.title, points: c.points } : m];
+      }),
+    ) as Draft;
+  }, [draft, candidates.data]);
   const changes = useMemo(() => changesOf(draft), [draft]);
   const dirty = changes.length > 0;
   const placed = useMemo(
-    () => (grid.data ? placedWeeks(grid.data, draft) : new Map<number, number>()),
-    [grid.data, draft],
+    () => (grid.data ? placedWeeks(grid.data, viewDraft) : new Map<number, number>()),
+    [grid.data, viewDraft],
   );
 
   const save = useMutation({
@@ -202,7 +215,7 @@ export function ScheduleScreen() {
   // E2: chỗ trống gần giờ phát hành (tính cả thay đổi chưa lưu)
   const warnings = (grid.data?.weeks ?? []).flatMap((w) =>
     w.slots
-      .filter((s) => s.warning && !missionAt(w, s.slot, draft))
+      .filter((s) => s.warning && !missionAt(w, s.slot, viewDraft))
       .map((s) => missingMessage(w.weekNo, city?.name ?? "", SLOT_LABEL[s.slot])),
   );
 
@@ -319,7 +332,7 @@ export function ScheduleScreen() {
                   </div>
                   {SLOTS.map((slot) => {
                     const key = slotKey(week.id, slot);
-                    const mission = missionAt(week, slot, draft);
+                    const mission = missionAt(week, slot, viewDraft);
                     const warning = !mission && !!week.slots.find((s) => s.slot === slot)?.warning;
                     // Cầm nhiệm vụ mà ô này không nhận được: làm mờ
                     const reject =

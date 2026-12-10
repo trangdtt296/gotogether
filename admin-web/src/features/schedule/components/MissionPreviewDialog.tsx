@@ -37,6 +37,7 @@ export function MissionPreviewDialog({
   const canEdit = useCan("ADM-04");
   const detail = useQuery({
     queryKey: missionQueryKeys.detail(mission.id),
+    staleTime: 0,
     queryFn: () =>
       unwrap(api.GET("/admin/missions/{id}", { params: { path: { id: mission.id } } })),
   });
@@ -47,7 +48,7 @@ export function MissionPreviewDialog({
       open
       size="md"
       onOpenChange={(o) => !o && onClose()}
-      title={`${mission.code} – ${mission.title}`}
+      title={`${m?.code ?? mission.code} – ${m?.title ?? mission.title}`}
       actions={
         <>
           <Button variant="secondary" onClick={onClose}>
