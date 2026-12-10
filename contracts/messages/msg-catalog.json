@@ -3243,16 +3243,6 @@
       "deferred": false
     },
     {
-      "code": "MSG-A05-02",
-      "screen": "ADM-05",
-      "type": "Lỗi",
-      "display": "Toast",
-      "title": "",
-      "body": "Tuần này đã có nhiệm vụ tài trợ, hoặc đợt voucher không còn hiệu lực trong tuần.",
-      "buttons": "",
-      "deferred": false
-    },
-    {
       "code": "MSG-A05-03",
       "screen": "ADM-05",
       "type": "Lỗi",

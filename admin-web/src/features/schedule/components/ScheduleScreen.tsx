@@ -1,0 +1,502 @@
+"use client";
+
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import { UnsavedChangesGuard } from "@/components/feedback/UnsavedChanges/UnsavedChanges";
+import { PageHeader } from "@/components/layout";
+import {
+  Badge,
+  Banner,
+  Button,
+  ConfirmDialog,
+  EmptyState,
+  Icon,
+  Input,
+  Select,
+  Skeleton,
+  toast,
+  DifficultyBadge,
+  type Difficulty,
+} from "@/components/ui";
+import { cityQueryKeys } from "@/features/cities/types";
+import {
+  changesOf,
+  checkPlacement,
+  missionAt,
+  placedWeeks,
+  setSlot,
+  slotKey,
+  type Draft,
+} from "@/features/schedule/draft";
+import { missingMessage, rejectMessage, secretMessage } from "@/features/schedule/messages";
+import {
+  SEASON_STATUS_LABEL,
+  SLOT_LABEL,
+  SLOTS,
+  scheduleQueryKeys,
+  type ScheduleCandidate,
+  type ScheduleMission,
+  type ScheduleWeek,
+  type SlotName,
+} from "@/features/schedule/types";
+import { api, unwrap } from "@/lib/api/client";
+import { ApiError } from "@/lib/http";
+import { formatDay } from "@/lib/format";
+import { msgButtons, requireMsg } from "@/lib/messages";
+import styles from "./schedule.module.css";
+
+/** Nhiệm vụ đang được cầm: kéo từ danh sách bên phải, hoặc từ một ô (đổi chỗ). */
+type Held = { mission: ScheduleMission; from?: { weekId: number; slot: SlotName } };
+
+const DRAG_TYPE = "application/x-gotogether-mission";
+const toMission = (c: ScheduleCandidate): ScheduleMission => ({
+  id: c.id,
+  code: c.code,
+  title: c.title,
+  difficulty: c.difficulty,
+  points: c.points,
+});
+const diff = (d: SlotName) => d.toLowerCase() as Difficulty;
+
+/** ADM-05 Lịch phát hành tuần: lưới tuần × 3 chỗ, kéo nhiệm vụ từ kho vào rồi Lưu lịch. */
+export function ScheduleScreen() {
+  const queryClient = useQueryClient();
+  const [chosenSeason, setSeasonId] = useState<number | null>(null);
+  const [chosenCity, setCityId] = useState<number | null>(null);
+  const [draft, setDraft] = useState<Draft>({});
+  const [held, setHeld] = useState<Held | null>(null);
+  const [over, setOver] = useState<string | null>(null);
+  const [keyword, setKeyword] = useState("");
+  const [difficulty, setDifficulty] = useState("");
+  // Đổi mùa / thành phố khi còn thay đổi chưa lưu thì hỏi trước (MSG-A26-12)
+  const [pendingSelect, setPendingSelect] = useState<(() => void) | null>(null);
+
+  const seasons = useQuery({
+    queryKey: scheduleQueryKeys.seasons,
+    queryFn: () => unwrap(api.GET("/admin/schedule/seasons")),
+  });
+  // Vai trò Nội dung xem được danh mục thành phố (ADM-18:VIEW)
+  const cities = useQuery({
+    queryKey: cityQueryKeys.list,
+    queryFn: () => unwrap(api.GET("/admin/cities")),
+  });
+
+  // Ô 1: mặc định mùa đang chạy, không có thì mùa sắp tới gần nhất, không thì mùa mới nhất
+  const list = seasons.data ?? [];
+  const defaultSeason =
+    list.find((s) => s.status === "RUNNING") ??
+    [...list].reverse().find((s) => s.status === "UPCOMING") ??
+    list[0];
+  const seasonId = chosenSeason ?? defaultSeason?.id ?? null;
+  const cityId = chosenCity ?? cities.data?.[0]?.id ?? null;
+
+  const ready = seasonId !== null && cityId !== null;
+  const grid = useQuery({
+    queryKey: scheduleQueryKeys.grid(seasonId ?? 0, cityId ?? 0),
+    enabled: ready,
+    queryFn: () =>
+      unwrap(
+        api.GET("/admin/schedule", { params: { query: { seasonId: seasonId!, cityId: cityId! } } }),
+      ),
+  });
+  const candidates = useQuery({
+    queryKey: [...scheduleQueryKeys.missions(seasonId ?? 0, cityId ?? 0), keyword, difficulty],
+    enabled: ready,
+    queryFn: () =>
+      unwrap(
+        api.GET("/admin/schedule/missions", {
+          params: {
+            query: {
+              seasonId: seasonId!,
+              cityId: cityId!,
+              q: keyword || undefined,
+              difficulty: (difficulty || undefined) as SlotName | undefined,
+            },
+          },
+        }),
+      ),
+  });
+
+  const city = cities.data?.find((c) => c.id === cityId);
+  const changes = useMemo(() => changesOf(draft), [draft]);
+  const dirty = changes.length > 0;
+  const placed = useMemo(
+    () => (grid.data ? placedWeeks(grid.data, draft) : new Map<number, number>()),
+    [grid.data, draft],
+  );
+
+  const save = useMutation({
+    mutationFn: () =>
+      unwrap(
+        api.PUT("/admin/schedule", {
+          body: { seasonId: seasonId!, cityId: cityId!, changes },
+        }),
+      ),
+    onSuccess: (data) => {
+      queryClient.setQueryData(scheduleQueryKeys.grid(seasonId!, cityId!), data);
+      void queryClient.invalidateQueries({ queryKey: scheduleQueryKeys.all });
+      void queryClient.invalidateQueries({ queryKey: ["admin", "missions"] });
+      setDraft({});
+      toast({ tone: "success", title: "Đã lưu lịch." });
+    },
+    onError: (error) => {
+      // MSG-A05-01, 03, 04, 07 từ máy chủ; mất mạng / 5xx / hết phiên đã báo chung (E3), giữ nguyên bản nháp
+      if (error instanceof ApiError && error.status < 500 && ![401, 403].includes(error.status)) {
+        toast({ tone: "danger", title: error.displayMessage ?? "Không lưu được lịch." });
+        // Lưới có thể đã đổi (tuần vừa phát hành): tải lại để thấy trạng thái thật
+        void queryClient.invalidateQueries({ queryKey: scheduleQueryKeys.all });
+      }
+    },
+  });
+
+  const guarded = (action: () => void) => {
+    if (dirty) setPendingSelect(() => action);
+    else action();
+  };
+  const resetEditing = () => {
+    setDraft({});
+    setHeld(null);
+  };
+
+  // AC-01: thả hoặc chọn rồi bấm vào ô; báo ngay MSG-A05-01 / 03 / 04
+  const place = (week: ScheduleWeek, slot: SlotName, what: Held) => {
+    if (!grid.data) return;
+    const check = checkPlacement(grid.data, draft, { week, slot }, what.mission, what.from);
+    if (!check.ok) {
+      toast({ tone: "danger", title: rejectMessage(check) });
+      return;
+    }
+    let next = draft;
+    if (what.from) next = setSlot(next, grid.data, what.from.weekId, what.from.slot, null);
+    next = setSlot(next, grid.data, week.id, slot, what.mission);
+    setDraft(next);
+    setHeld(null);
+  };
+  // AC-02: gỡ
+  const remove = (week: ScheduleWeek, slot: SlotName) =>
+    grid.data && setDraft(setSlot(draft, grid.data, week.id, slot, null));
+
+  const seasonOptions = (seasons.data ?? []).map((s) => ({
+    value: String(s.id),
+    label: `${s.name} (${SEASON_STATUS_LABEL[s.status]})`,
+  }));
+  const cityOptions = (cities.data ?? []).map((c) => ({ value: String(c.id), label: c.name }));
+  const leave = requireMsg("MSG-A26-12");
+  const [leaveCancel = "", leaveConfirm = ""] = msgButtons(leave);
+
+  // E2: chỗ trống gần giờ phát hành (tính cả thay đổi chưa lưu)
+  const warnings = (grid.data?.weeks ?? []).flatMap((w) =>
+    w.slots
+      .filter((s) => s.warning && !missionAt(w, s.slot, draft))
+      .map((s) => missingMessage(w.weekNo, city?.name ?? "", SLOT_LABEL[s.slot])),
+  );
+
+  const loading = seasons.isLoading || cities.isLoading || (ready && grid.isLoading);
+  const noSeason = seasons.isSuccess && seasons.data.length === 0;
+
+  return (
+    <>
+      <UnsavedChangesGuard dirty={dirty} />
+      <PageHeader
+        title="Lịch phát hành tuần"
+        description="Xếp nhiệm vụ Sẵn sàng vào 3 chỗ Dễ / Vừa / Khó của từng tuần. Tuần tự phát hành lúc 00:00:00 ngày đầu tuần; tuần đã bắt đầu thì chỉ xem."
+        actions={
+          <Button
+            icon="check"
+            disabled={!dirty}
+            loading={save.isPending}
+            onClick={() => save.mutate()}
+          >
+            Lưu lịch
+          </Button>
+        }
+      />
+      <div className={styles.page}>
+        <div className={styles.toolbar}>
+          <div className={styles.toolbarField}>
+            <Select
+              label="Mùa"
+              options={seasonOptions}
+              value={seasonId === null ? "" : String(seasonId)}
+              onValueChange={(v) =>
+                guarded(() => {
+                  resetEditing();
+                  setSeasonId(Number(v));
+                })
+              }
+            />
+          </div>
+          <div className={styles.toolbarField}>
+            <Select
+              label="Thành phố"
+              options={cityOptions}
+              value={cityId === null ? "" : String(cityId)}
+              onValueChange={(v) =>
+                guarded(() => {
+                  resetEditing();
+                  setCityId(Number(v));
+                })
+              }
+            />
+          </div>
+          {dirty && <Badge tone="warning">{changes.length} ô chưa lưu</Badge>}
+        </div>
+
+        {warnings.length > 0 && (
+          <Banner tone="warning">
+            {warnings.slice(0, 3).join(" ")}
+            {warnings.length > 3 ? ` Và ${warnings.length - 3} chỗ khác.` : ""}
+          </Banner>
+        )}
+
+        {noSeason ? (
+          <EmptyState
+            icon="calendar"
+            title="Chưa có mùa chơi"
+            description="Tạo mùa ở màn Mùa chơi trước, rồi quay lại xếp nhiệm vụ."
+          />
+        ) : (
+          <div className={styles.layout}>
+            <section className={styles.grid} aria-label="Lưới tuần">
+              <div className={`${styles.row} ${styles.head}`} aria-hidden>
+                <span />
+                {SLOTS.map((slot) => (
+                  <span key={slot}>{SLOT_LABEL[slot]}</span>
+                ))}
+                <span>Bí mật</span>
+              </div>
+              {loading && (
+                <div className={styles.skeletonRows}>
+                  {Array.from({ length: 5 }, (_, i) => (
+                    <Skeleton key={i} height={72} radius="var(--radius-md)" />
+                  ))}
+                </div>
+              )}
+              {grid.isError && (
+                <Banner
+                  tone="danger"
+                  action={
+                    <Button variant="secondary" size="sm" onClick={() => grid.refetch()}>
+                      {msgButtons(requireMsg("MSG-A05-06"))[0]}
+                    </Button>
+                  }
+                >
+                  {requireMsg("MSG-A05-06").body}
+                </Banner>
+              )}
+              {grid.data?.weeks.map((week) => (
+                <div className={styles.row} key={week.id}>
+                  <div className={styles.weekLabel}>
+                    Tuần {week.weekNo}
+                    <span className={styles.weekDates}>{formatDay(week.startAt)}</span>
+                    {week.locked && (
+                      <Badge tone="neutral" icon="lock">
+                        Đã phát hành
+                      </Badge>
+                    )}
+                  </div>
+                  {SLOTS.map((slot) => {
+                    const key = slotKey(week.id, slot);
+                    const mission = missionAt(week, slot, draft);
+                    const warning = !mission && !!week.slots.find((s) => s.slot === slot)?.warning;
+                    // Cầm nhiệm vụ mà ô này không nhận được: làm mờ
+                    const reject =
+                      held && !week.locked && held.mission.difficulty !== slot ? "" : undefined;
+                    const attrs = {
+                      [`data-${diff(slot)}`]: "",
+                      "data-locked": week.locked ? "" : undefined,
+                      "data-warning": warning ? "" : undefined,
+                      "data-drop": over === key ? "" : undefined,
+                      "data-reject": reject,
+                    };
+                    const dropProps = week.locked
+                      ? {}
+                      : {
+                          onDragOver: (e: React.DragEvent) => {
+                            e.preventDefault();
+                            setOver(key);
+                          },
+                          onDragLeave: () => setOver((o) => (o === key ? null : o)),
+                          onDrop: (e: React.DragEvent) => {
+                            e.preventDefault();
+                            setOver(null);
+                            if (held) place(week, slot, held);
+                          },
+                        };
+                    if (mission) {
+                      return (
+                        <div
+                          key={slot}
+                          className={styles.cell}
+                          draggable={!week.locked}
+                          onDragStart={(e) => {
+                            e.dataTransfer.setData(DRAG_TYPE, String(mission.id));
+                            setHeld({ mission, from: { weekId: week.id, slot } });
+                          }}
+                          onDragEnd={() => {
+                            setHeld(null);
+                            setOver(null);
+                          }}
+                          {...attrs}
+                          {...dropProps}
+                        >
+                          <span className={styles.cellCode}>
+                            {mission.code} · +{mission.points}
+                          </span>
+                          {/* AC-04: bấm ô đã xếp thì mở ADM-04 */}
+                          <Link className={styles.cellLink} href={`/missions/${mission.id}`}>
+                            {mission.title}
+                          </Link>
+                          {!week.locked && (
+                            <button
+                              type="button"
+                              className={styles.remove}
+                              aria-label={`Gỡ ${mission.title} khỏi tuần ${week.weekNo}, ${SLOT_LABEL[slot]}`}
+                              onClick={() => remove(week, slot)}
+                            >
+                              <Icon name="close" size={16} />
+                            </button>
+                          )}
+                        </div>
+                      );
+                    }
+                    const canPlace = !!held && !week.locked;
+                    return (
+                      <button
+                        key={slot}
+                        type="button"
+                        className={styles.cell}
+                        data-empty=""
+                        disabled={!canPlace}
+                        aria-label={`Tuần ${week.weekNo}, ${SLOT_LABEL[slot]}: trống`}
+                        title={
+                          warning
+                            ? missingMessage(week.weekNo, city?.name ?? "", SLOT_LABEL[slot])
+                            : undefined
+                        }
+                        onClick={() => held && place(week, slot, held)}
+                        {...attrs}
+                        {...dropProps}
+                      >
+                        {warning ? (
+                          <span className={styles.cellHint}>
+                            <Icon name="warning" size={16} /> Còn trống
+                          </span>
+                        ) : (
+                          <span className={styles.cellHint}>
+                            {week.locked ? "Không có nhiệm vụ" : "Kéo nhiệm vụ vào"}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                  {/* BR-07, V-02: chỗ Bí mật khóa ở MVP */}
+                  <button
+                    type="button"
+                    className={styles.secret}
+                    onClick={() => toast({ tone: "info", title: secretMessage() })}
+                  >
+                    <Icon name="lock" size={20} />
+                    Phát triển sau
+                  </button>
+                </div>
+              ))}
+            </section>
+
+            <aside className={styles.side} aria-label="Nhiệm vụ Sẵn sàng">
+              <h2 className={styles.sideTitle}>Nhiệm vụ Sẵn sàng{city ? ` – ${city.name}` : ""}</h2>
+              <div className={styles.sideFilters}>
+                <Input
+                  label="Tìm"
+                  placeholder="Tên hoặc mã"
+                  value={keyword}
+                  onChange={(e) => setKeyword(e.target.value)}
+                />
+                <Select
+                  label="Độ khó"
+                  placeholder="Tất cả"
+                  clearable
+                  options={SLOTS.map((s) => ({ value: s, label: SLOT_LABEL[s] }))}
+                  value={difficulty}
+                  onValueChange={setDifficulty}
+                />
+              </div>
+              {candidates.isLoading && <Skeleton height={64} radius="var(--radius-md)" />}
+              {candidates.data?.length === 0 && (
+                <p className={styles.itemAddress}>
+                  Không có nhiệm vụ Sẵn sàng nào khớp. Tạo hoặc đổi bộ lọc ở Kho nhiệm vụ.
+                </p>
+              )}
+              <ul className={styles.list}>
+                {candidates.data?.map((c) => {
+                  const weekNo = placed.get(c.id);
+                  const picked = held?.mission.id === c.id && !held.from;
+                  return (
+                    <li key={c.id}>
+                      <button
+                        type="button"
+                        className={styles.item}
+                        aria-pressed={picked}
+                        data-placed={weekNo === undefined ? undefined : ""}
+                        draggable={weekNo === undefined}
+                        onDragStart={(e) => {
+                          e.dataTransfer.setData(DRAG_TYPE, String(c.id));
+                          setHeld({ mission: toMission(c) });
+                        }}
+                        onDragEnd={() => {
+                          setHeld(null);
+                          setOver(null);
+                        }}
+                        onClick={() => {
+                          if (weekNo !== undefined) {
+                            // BR-04: đã xếp ở tuần khác trong mùa
+                            toast({
+                              tone: "danger",
+                              title: rejectMessage({ ok: false, reason: "duplicate", weekNo }),
+                            });
+                            return;
+                          }
+                          setHeld(picked ? null : { mission: toMission(c) });
+                        }}
+                      >
+                        <span className={styles.itemMeta}>
+                          {c.code}
+                          <DifficultyBadge
+                            difficulty={diff(c.difficulty)}
+                            points={`+${c.points}`}
+                          />
+                        </span>
+                        <span className={styles.itemTitle}>{c.title}</span>
+                        {c.address && <span className={styles.itemAddress}>{c.address}</span>}
+                        {weekNo !== undefined && (
+                          <span className={styles.itemAddress}>Đã xếp ở tuần {weekNo}</span>
+                        )}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </aside>
+          </div>
+        )}
+      </div>
+
+      {pendingSelect && (
+        <ConfirmDialog
+          open
+          destructive
+          onOpenChange={(o) => !o && setPendingSelect(null)}
+          title={leave.title}
+          description={leave.body}
+          cancelLabel={leaveCancel}
+          confirmLabel={leaveConfirm}
+          onConfirm={() => {
+            pendingSelect();
+            setPendingSelect(null);
+          }}
+        />
+      )}
+    </>
+  );
+}
