@@ -1,6 +1,12 @@
 /** Cookie chứa access token admin (đặt khi đăng nhập, ADM-01). JavaScript trình duyệt không đọc được. */
 export const ADMIN_TOKEN_COOKIE = "gt_admin_token";
 
+/**
+ * Cookie chứa refresh token admin (HttpOnly). Access token chỉ sống vài phút; BFF / proxy dùng
+ * refresh token đổi token mới trong lúc phiên còn hiệu lực (ADM-01 BR-05).
+ */
+export const ADMIN_REFRESH_COOKIE = "gt_admin_refresh";
+
 /** Cookie giữ vé tạm giữa bước mật khẩu và bước mã xác thực 2 bước (ADM-01 BR-04), hạn 5 phút. */
 export const ADMIN_CHALLENGE_COOKIE = "gt_admin_challenge";
 

@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { ADMIN_TOKEN_COOKIE } from "@/lib/auth/session-config";
+import { clearSessionCookies, needsRefresh, refreshAdminToken } from "@/lib/auth/refresh";
+import { ADMIN_REFRESH_COOKIE, ADMIN_TOKEN_COOKIE } from "@/lib/auth/session-config";
 import { backendFetch, problem } from "@/lib/bff/backend";
 import { isSameOrigin } from "@/lib/bff/forward";
 
@@ -10,7 +11,13 @@ export async function POST(req: NextRequest) {
   if (!isSameOrigin(req)) {
     return problem(403, "ERR_FORBIDDEN", "Yêu cầu không đến từ trang quản trị.");
   }
-  const token = req.cookies.get(ADMIN_TOKEN_COOKIE)?.value;
+  let token = req.cookies.get(ADMIN_TOKEN_COOKIE)?.value;
+  const refreshToken = req.cookies.get(ADMIN_REFRESH_COOKIE)?.value;
+  // Access token ngắn hạn có thể đã hết: đổi trước để hủy được đúng phiên ở backend
+  if (token && refreshToken && needsRefresh(token)) {
+    const renewed = await refreshAdminToken(refreshToken);
+    if (renewed.status === "ok") token = renewed.accessToken;
+  }
   if (token) {
     try {
       await backendFetch("/admin/session/logout", { method: "POST", token, req });
@@ -19,6 +26,6 @@ export async function POST(req: NextRequest) {
     }
   }
   const res = new NextResponse(null, { status: 204 });
-  res.cookies.delete(ADMIN_TOKEN_COOKIE);
+  clearSessionCookies(res);
   return res;
 }

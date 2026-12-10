@@ -529,6 +529,33 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+  /auth/admin/refresh:
+    post:
+      tags: [Admin – Đăng nhập]
+      operationId: adminRefresh
+      summary: Đổi refresh token lấy access token mới (ADM-01 BR-05)
+      description: |
+        BFF gọi khi access token sắp hết hạn. Refresh token giữ nguyên suốt phiên; phiên quá 8 giờ,
+        quá 30 phút không thao tác, đã đăng xuất hoặc tài khoản bị khóa thì trả 401.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefreshTokenRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminRefreshResponse"
+        "401":
+          description: Phiên hết hạn / đã hủy (MSG-01-04)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /auth/admin/login/totp:
     post:
       tags: [Admin – Đăng nhập]
@@ -2028,12 +2055,21 @@ components:
         challengeToken: { type: [string, "null"], description: "Vé để gửi mã 2 bước" }
         totpSecret: { type: [string, "null"], description: "Khóa 2 bước để nhập tay (chỉ khi cài lần đầu, A2)" }
         totpUri: { type: [string, "null"], description: "Địa chỉ otpauth:// để hiện mã QR (chỉ khi cài lần đầu, A2)" }
-        accessToken: { type: [string, "null"], description: "Chỉ khi AUTHENTICATED; BFF giữ trong cookie HttpOnly" }
-        expiresAt: { type: [string, "null"], format: date-time, description: "Hết hạn tuyệt đối của phiên, 8 giờ (BR-05)" }
+        accessToken: { type: [string, "null"], description: "Access token ngắn hạn (app.jwt.access-ttl), chỉ khi AUTHENTICATED; BFF giữ trong cookie HttpOnly" }
+        expiresAt: { type: [string, "null"], format: date-time, description: "Hết hạn của access token" }
+        refreshToken: { type: [string, "null"], description: "Chỉ khi AUTHENTICATED; BFF giữ trong cookie HttpOnly, đổi access token mới ở /auth/admin/refresh" }
+        sessionExpiresAt: { type: [string, "null"], format: date-time, description: "Hết hạn tuyệt đối của phiên, 8 giờ (BR-05)" }
         role:
           type: [string, "null"]
           enum: [ADMIN, CONTENT, MODERATOR, SPONSOR, SHOP_STAFF, TICKET_STAFF, null]
           description: "Vai trò, để chuyển màn hình mặc định (BR-06)"
+    AdminRefreshResponse:
+      type: object
+      required: [accessToken, expiresAt, sessionExpiresAt]
+      properties:
+        accessToken: { type: string }
+        expiresAt: { type: string, format: date-time, description: "Hết hạn của access token" }
+        sessionExpiresAt: { type: string, format: date-time, description: "Hết hạn tuyệt đối của phiên, 8 giờ (BR-05)" }
     AdminForgotPasswordRequest:
       type: object
       required: [email]

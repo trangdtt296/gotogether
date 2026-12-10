@@ -170,8 +170,9 @@ public class AdminLoginService {
   private AdminLoginResult finish(AdminAccount account, Instant now, AdminClient client) {
     AdminSession session = new AdminSession();
     session.setAdminId(account.getId());
-    // Token thật là JWT mang id phiên; cột token_hash chỉ cần giá trị duy nhất
-    session.setTokenHash(SecureTokens.hash(SecureTokens.newToken()));
+    // Cột token_hash giữ băm của refresh token; access token là JWT mang id phiên
+    String refreshToken = SecureTokens.newToken();
+    session.setTokenHash(SecureTokens.hash(refreshToken));
     session.setIpAddress(client.ipAddress());
     session.setUserAgent(truncate(client.userAgent(), 300));
     session.setCreatedAt(now);
@@ -186,7 +187,7 @@ public class AdminLoginService {
             session.getId(),
             account.getRole(),
             account.getSponsorId(),
-            session.getExpiresAt());
+            sessionService.accessExpiresAt(now, session.getExpiresAt()));
     audit.log(
         id(account),
         account.getRole().name(),
@@ -196,7 +197,8 @@ public class AdminLoginService {
         id(account),
         null);
     track(account, "SUCCESS");
-    return AdminLoginResult.authenticated(token.value(), token.expiresAt(), account.getRole());
+    return AdminLoginResult.authenticated(
+        token.value(), token.expiresAt(), refreshToken, session.getExpiresAt(), account.getRole());
   }
 
   private void checkNotTemporarilyLocked(AdminAccount account, Instant now, AdminClient client) {

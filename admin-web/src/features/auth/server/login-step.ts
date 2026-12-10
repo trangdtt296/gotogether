@@ -1,10 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import type { Schema } from "@/lib/api/client";
-import {
-  ADMIN_CHALLENGE_COOKIE,
-  ADMIN_TOKEN_COOKIE,
-  sessionCookieOptions,
-} from "@/lib/auth/session-config";
+import { setSessionCookies } from "@/lib/auth/refresh";
+import { ADMIN_CHALLENGE_COOKIE, sessionCookieOptions } from "@/lib/auth/session-config";
 import { backendFetch, backendUnavailable, problem, relayError } from "@/lib/bff/backend";
 import { isSameOrigin } from "@/lib/bff/forward";
 import type { LoginStep } from "@/features/auth/types";
@@ -51,10 +48,12 @@ export async function loginStep(
 
   const data = (await upstream.json()) as Schema<"AdminLoginResponse">;
   if (data.step === "AUTHENTICATED") {
-    if (!data.accessToken || !data.expiresAt) return backendUnavailable();
+    if (!data.accessToken || !data.refreshToken || !data.sessionExpiresAt) {
+      return backendUnavailable();
+    }
     const res = NextResponse.json<LoginStep>({ step: data.step, role: data.role });
-    const maxAge = (new Date(data.expiresAt).getTime() - Date.now()) / 1000;
-    res.cookies.set(ADMIN_TOKEN_COOKIE, data.accessToken, sessionCookieOptions(maxAge));
+    const maxAge = (new Date(data.sessionExpiresAt).getTime() - Date.now()) / 1000;
+    setSessionCookies(res, data.accessToken, data.refreshToken, maxAge);
     res.cookies.delete(ADMIN_CHALLENGE_COOKIE);
     return res;
   }
