@@ -3,14 +3,14 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { NetworkBanner } from "@/components/feedback";
 import { Banner, Button, Input, Logo } from "@/components/ui";
 import { ApiError, NetworkError } from "@/lib/http";
 import { requireMsg } from "@/lib/messages";
-import { resetPassword } from "@/features/auth/api";
+import { checkPasswordLink, resetPassword } from "@/features/auth/api";
 import {
   newPasswordSchema,
   PASSWORD_MAX_LENGTH,
@@ -42,6 +42,13 @@ export function ResetPasswordForm({ token }: { token: string | null }) {
   // Thiếu mã trong link cũng coi như link hết hạn (MSG-A01-11)
   const [linkExpired, setLinkExpired] = useState(!token);
   const [connection, setConnection] = useState<"network" | "serverBusy" | null>(null);
+  // Báo ngay khi mở link đã hết hạn / đã dùng; lỗi mạng thì bỏ qua, lúc lưu sẽ kiểm tra lại
+  useEffect(() => {
+    if (!token) return;
+    checkPasswordLink(token).catch((error: unknown) => {
+      if (error instanceof ApiError && error.code === AUTH_MSG.linkExpired) setLinkExpired(true);
+    });
+  }, [token]);
   const form = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: { newPassword: "", confirmPassword: "" },

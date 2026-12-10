@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import vn.gotogether.auth.dto.request.AdminForgotPasswordRequest;
 import vn.gotogether.auth.dto.request.AdminLoginRequest;
+import vn.gotogether.auth.dto.request.AdminCheckLinkRequest;
 import vn.gotogether.auth.dto.request.AdminResetPasswordRequest;
 import vn.gotogether.auth.dto.request.AdminTotpRequest;
 import vn.gotogether.auth.dto.request.RefreshTokenRequest;
@@ -82,6 +83,14 @@ public class AdminAuthController {
   public void resetPassword(
       @Valid @RequestBody AdminResetPasswordRequest body, HttpServletRequest request) {
     passwordService.resetWithToken(body.token(), body.newPassword(), client(request));
+  }
+
+  @PublicAccess
+  @Operation(summary = "Kiểm tra link đặt mật khẩu còn dùng được khi mở trang (ADM-01 A1, A2)")
+  @PostMapping(BASE + "/password/check")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  public void checkPasswordLink(@Valid @RequestBody AdminCheckLinkRequest body) {
+    passwordService.checkToken(body.token());
   }
 
   /**

@@ -88,6 +88,27 @@ public class AdminPasswordService {
         "A1");
   }
 
+  /** Kiểm tra link còn dùng được khi mở trang (không tiêu thụ link); không được thì MSG-A01-11. */
+  @Transactional(readOnly = true)
+  public void checkToken(String rawToken) {
+    Instant now = Instant.now(clock);
+    AdminPasswordToken token =
+        rawToken == null || rawToken.isBlank()
+            ? null
+            : tokens.findByTokenHash(SecureTokens.hash(rawToken)).orElse(null);
+    if (token == null || !token.isUsable(now)) {
+      throw linkExpired();
+    }
+    AdminAccount account =
+        accounts.findById(token.getAdminId()).orElseThrow(AdminPasswordService::linkExpired);
+    boolean invite = token.getPurpose() == AdminPasswordTokenPurpose.INVITE;
+    if (invite
+        ? account.getStatus() != AdminAccountStatus.INVITED
+        : account.getStatus() != AdminAccountStatus.ACTIVE) {
+      throw linkExpired();
+    }
+  }
+
   /**
    * A1 (link quên mật khẩu) và A2 (link mời của ADM-23): đặt mật khẩu mới. Mở khóa tạm (BR-03),
    * đăng xuất mọi phiên đang mở; link mời thì kích hoạt tài khoản.
