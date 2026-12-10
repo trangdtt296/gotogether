@@ -29,6 +29,7 @@ import {
   slotKey,
   type Draft,
 } from "@/features/schedule/draft";
+import { setDragGhost } from "@/features/schedule/dragGhost";
 import { missingMessage, rejectMessage, secretMessage } from "@/features/schedule/messages";
 import {
   SEASON_STATUS_LABEL,
@@ -331,6 +332,7 @@ export function ScheduleScreen() {
                           className={styles.cell}
                           draggable={!week.locked}
                           onDragStart={(e) => {
+                            setDragGhost(e);
                             e.dataTransfer.setData(DRAG_TYPE, String(mission.id));
                             setHeld({ mission, from: { weekId: week.id, slot } });
                           }}
@@ -441,6 +443,7 @@ export function ScheduleScreen() {
                         data-placed={weekNo === undefined ? undefined : ""}
                         draggable={weekNo === undefined}
                         onDragStart={(e) => {
+                          setDragGhost(e);
                           e.dataTransfer.setData(DRAG_TYPE, String(c.id));
                           setHeld({ mission: toMission(c) });
                         }}
