@@ -6,6 +6,7 @@ import { useState } from "react";
 import {
   DataTable,
   FilterPanel,
+  Pagination,
   useClientTable,
   type Column,
   type RowAction,
@@ -201,6 +202,7 @@ export function AdminAccountsScreen() {
         }}
         rowActions={rowActions}
       />
+      <Pagination {...view.pagination} />
 
       {adding && (
         <AddAdminDialog
