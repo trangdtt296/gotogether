@@ -1,7 +1,6 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import Link from "next/link";
 import { useMemo, useState } from "react";
 import { UnsavedChangesGuard } from "@/components/feedback/UnsavedChanges/UnsavedChanges";
 import { PageHeader } from "@/components/layout";
@@ -45,6 +44,7 @@ import { api, unwrap } from "@/lib/api/client";
 import { ApiError } from "@/lib/http";
 import { formatDay } from "@/lib/format";
 import { msgButtons, requireMsg } from "@/lib/messages";
+import { MissionPreviewDialog } from "./MissionPreviewDialog";
 import styles from "./schedule.module.css";
 
 /** Nhiệm vụ đang được cầm: kéo từ danh sách bên phải, hoặc từ một ô (đổi chỗ). */
@@ -68,6 +68,7 @@ export function ScheduleScreen() {
   const [draft, setDraft] = useState<Draft>({});
   const [held, setHeld] = useState<Held | null>(null);
   const [over, setOver] = useState<string | null>(null);
+  const [preview, setPreview] = useState<ScheduleMission | null>(null);
   const [keyword, setKeyword] = useState("");
   const [difficulty, setDifficulty] = useState("");
   // Đổi mùa / thành phố khi còn thay đổi chưa lưu thì hỏi trước (MSG-A26-12)
@@ -347,9 +348,13 @@ export function ScheduleScreen() {
                             {mission.code} · +{mission.points}
                           </span>
                           {/* AC-04: bấm ô đã xếp thì mở ADM-04 */}
-                          <Link className={styles.cellLink} href={`/missions/${mission.id}`}>
+                          <button
+                            type="button"
+                            className={styles.cellLink}
+                            onClick={() => setPreview(mission)}
+                          >
                             {mission.title}
-                          </Link>
+                          </button>
                           {!week.locked && (
                             <button
                               type="button"
@@ -484,6 +489,8 @@ export function ScheduleScreen() {
           </div>
         )}
       </div>
+
+      {preview && <MissionPreviewDialog mission={preview} onClose={() => setPreview(null)} />}
 
       {pendingSelect && (
         <ConfirmDialog

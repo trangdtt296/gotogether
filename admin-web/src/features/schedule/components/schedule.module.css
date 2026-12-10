@@ -134,6 +134,13 @@ button.cell {
 
 .cellLink {
   display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -278,4 +285,27 @@ button.cell {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+}
+
+/* Popup xem nhanh nhiệm vụ (AC-04) */
+.detail {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+  font: var(--type-admin-body);
+}
+
+.detail dt {
+  color: var(--text-secondary);
+}
+
+.detail dd {
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.detailText {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
