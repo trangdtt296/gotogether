@@ -728,7 +728,7 @@ const Map<String, MsgInfo> msgCatalog = {
   "MSG-A01-01": MsgInfo(code: "MSG-A01-01", screen: "ADM-01", type: "Lỗi", display: "Dòng lỗi dưới ô mật khẩu", title: "", body: "Email hoặc mật khẩu chưa đúng.", buttons: ""),
   "MSG-A01-02": MsgInfo(code: "MSG-A01-02", screen: "ADM-01", type: "Lỗi", display: "Khung cảnh báo", title: "Tạm khóa đăng nhập", body: "Bạn đã nhập sai 5 lần. Thử lại sau {số phút} phút hoặc đặt lại mật khẩu.", buttons: "Quên mật khẩu?"),
   "MSG-A01-03": MsgInfo(code: "MSG-A01-03", screen: "ADM-01", type: "Lỗi", display: "Khung cảnh báo", title: "Tài khoản đã bị khóa", body: "Liên hệ Quản trị viên để được mở khóa.", buttons: ""),
-  "MSG-A01-04": MsgInfo(code: "MSG-A01-04", screen: "ADM-01", type: "Thông báo", display: "Khung thông tin", title: "", body: "Nếu email có tài khoản quản trị, link đặt lại mật khẩu đã được gửi.", buttons: ""),
+  "MSG-A01-04": MsgInfo(code: "MSG-A01-04", screen: "ADM-01", type: "Thông báo", display: "Khung thông tin", title: "", body: "Nếu email có tài khoản quản trị, link đặt lại mật khẩu đã được gửi. Vui lòng kiểm tra hộp thư, kể cả mục Spam.", buttons: ""),
   "MSG-A01-05": MsgInfo(code: "MSG-A01-05", screen: "ADM-01", type: "Lỗi", display: "Banner đầu trang", title: "Mất kết nối", body: "Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại.", buttons: "Thử lại"),
   "MSG-A01-06": MsgInfo(code: "MSG-A01-06", screen: "ADM-01", type: "Lỗi", display: "Banner đầu trang", title: "Hệ thống đang bận", body: "Máy chủ chưa phản hồi. Bạn thử lại sau ít phút.", buttons: "Thử lại"),
   "MSG-A01-07": MsgInfo(code: "MSG-A01-07", screen: "ADM-01", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Mã xác thực chưa đúng.", buttons: ""),

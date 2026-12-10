@@ -2938,7 +2938,7 @@
       "type": "Thông báo",
       "display": "Khung thông tin",
       "title": "",
-      "body": "Nếu email có tài khoản quản trị, link đặt lại mật khẩu đã được gửi.",
+      "body": "Nếu email có tài khoản quản trị, link đặt lại mật khẩu đã được gửi. Vui lòng kiểm tra hộp thư, kể cả mục Spam.",
       "buttons": "",
       "deferred": false
     },
