@@ -17,6 +17,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Pattern;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -33,6 +34,7 @@ import vn.gotogether.users.domain.DisplayNamePolicy;
 import vn.gotogether.users.domain.UserIdentity;
 import vn.gotogether.users.dto.request.CompleteProfileRequest;
 import vn.gotogether.users.dto.request.CompleteProfileRequest.AvatarAction;
+import vn.gotogether.users.dto.response.AccountSummaryResponse;
 import vn.gotogether.users.dto.response.ProfileResponse;
 import vn.gotogether.users.dto.response.ProfileResponse.SignupMethod;
 import vn.gotogether.users.repository.AppUserRepository;
@@ -77,6 +79,19 @@ public class ProfileService {
   @Transactional(readOnly = true)
   public ProfileResponse get(long userId) {
     return toResponse(load(userId));
+  }
+
+  /** Mục Tài khoản ở APP-42 (STT 2): tên đăng nhập, email, đã có mật khẩu chưa (BR-09). */
+  @Transactional(readOnly = true)
+  public AccountSummaryResponse account(long userId) {
+    return users
+        .findById(userId)
+        .filter(u -> u.getStatus() != AccountStatus.DELETED)
+        .map(
+            u ->
+                new AccountSummaryResponse(
+                    u.getUsername(), u.getEmail(), u.getPasswordHash() != null))
+        .orElseThrow(() -> new BusinessException(MsgCode.MSG_01_04, HttpStatus.UNAUTHORIZED));
   }
 
   /**
