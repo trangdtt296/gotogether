@@ -199,6 +199,41 @@ class UserAccountService implements UserAccountApi {
             });
   }
 
+  @Override
+  public void requestDeletion(long userId, Instant now, Instant purgeAfter) {
+    AppUser u = load(userId);
+    u.setStatus(AccountStatus.PENDING_DELETION);
+    u.setDeletionRequestedAt(now);
+    AccountDeletionRequest r = new AccountDeletionRequest();
+    r.setUserId(userId);
+    r.setEmailNormalized(u.getEmailNormalized());
+    r.setSource(AccountDeletionRequest.SOURCE_APP);
+    r.setStatus(AccountDeletionRequest.PENDING);
+    r.setRequestedAt(now);
+    r.setPurgeAfter(purgeAfter);
+    deletions.save(r);
+  }
+
+  @Override
+  public Optional<LinkedIdentity> findIdentity(long userId, IdentityProvider provider) {
+    return identities.findByUserIdAndProvider(userId, provider).map(UserAccountService::toLinked);
+  }
+
+  @Override
+  public int countIdentities(long userId) {
+    return identities.findByUserId(userId).size();
+  }
+
+  @Override
+  public void unlinkIdentity(long userId, IdentityProvider provider) {
+    identities.findByUserIdAndProvider(userId, provider).ifPresent(identities::delete);
+  }
+
+  private static LinkedIdentity toLinked(UserIdentity i) {
+    return new LinkedIdentity(
+        i.getUserId(), i.getProvider(), i.getProviderSubject(), i.getProviderEmail());
+  }
+
   private AppUser load(long userId) {
     return users
         .findById(userId)

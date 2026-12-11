@@ -60,6 +60,9 @@ class _App03LoginScreenState extends ConsumerState<App03LoginScreen> {
     if (widget.args.passwordResetDone) {
       showGtToast(msgBody(MsgCode.MSG_50_03)); // A6
     }
+    if (widget.args.accountDeletionRequested) {
+      showGtToast(msgBody(MsgCode.MSG_42_05)); // A3 của APP-42
+    }
     switch (widget.args.notice) {
       case LoginNotice.sessionExpired:
         // Phiên hết hạn: toast MSG-01-04 tự ẩn sau 3 giây

@@ -14,4 +14,6 @@ public interface UserIdentityRepository extends JpaRepository<UserIdentity, Long
   List<UserIdentity> findByUserId(Long userId);
 
   boolean existsByUserIdAndProvider(Long userId, IdentityProvider provider);
+
+  Optional<UserIdentity> findByUserIdAndProvider(Long userId, IdentityProvider provider);
 }

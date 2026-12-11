@@ -88,9 +88,21 @@ public class ProfileService {
         .findById(userId)
         .filter(u -> u.getStatus() != AccountStatus.DELETED)
         .map(
-            u ->
-                new AccountSummaryResponse(
-                    u.getUsername(), u.getEmail(), u.getPasswordHash() != null))
+            u -> {
+              List<UserIdentity> linked = identities.findByUserId(u.getId());
+              UserIdentity google =
+                  linked.stream()
+                      .filter(i -> i.getProvider() == IdentityProvider.GOOGLE)
+                      .findFirst()
+                      .orElse(null);
+              return new AccountSummaryResponse(
+                  u.getUsername(),
+                  u.getEmail(),
+                  u.getPasswordHash() != null,
+                  google != null,
+                  google == null ? null : google.getProviderEmail(),
+                  linked.size());
+            })
         .orElseThrow(() -> new BusinessException(MsgCode.MSG_01_04, HttpStatus.UNAUTHORIZED));
   }
 

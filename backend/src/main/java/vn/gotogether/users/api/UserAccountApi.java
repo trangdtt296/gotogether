@@ -63,6 +63,25 @@ public interface UserAccountApi {
   /** Khôi phục tài khoản đang chờ xóa: hủy yêu cầu xóa (A8 của APP-03). */
   void cancelDeletion(long userId, Instant now);
 
+  /**
+   * Chuyển tài khoản sang chờ xóa và ghi yêu cầu xóa (A3, BR-11 của APP-42).
+   *
+   * @param purgeAfter thời điểm xóa vĩnh viễn
+   */
+  void requestDeletion(long userId, Instant now, Instant purgeAfter);
+
+  /** Liên kết của tài khoản với nhà cung cấp, rỗng khi chưa liên kết. */
+  Optional<LinkedIdentity> findIdentity(long userId, IdentityProvider provider);
+
+  /** Số liên kết Google / Apple của tài khoản (BR-02 của APP-42: giữ ít nhất 1 cách đăng nhập). */
+  int countIdentities(long userId);
+
+  /** Gỡ liên kết với nhà cung cấp (A4 của APP-42). Chưa liên kết thì không làm gì. */
+  void unlinkIdentity(long userId, IdentityProvider provider);
+
+  /** Liên kết Google / Apple của tài khoản. */
+  record LinkedIdentity(long userId, IdentityProvider provider, String subject, String email) {}
+
   /** Kết quả kiểm tra tên đăng nhập (V-03 của APP-52). */
   enum UsernameAvailability {
     AVAILABLE,

@@ -20,12 +20,22 @@ public class AccountDeletionRequest {
   public static final String PENDING = "PENDING";
   public static final String CANCELLED = "CANCELLED";
 
+  /** Nguồn yêu cầu: từ app (APP-42). */
+  public static final String SOURCE_APP = "APP";
+
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
 
   @Column(name = "user_id", nullable = false)
   private Long userId;
+
+  /** Giữ email chuẩn hóa để chặn đăng ký lại trong 30 ngày (BR-12 của APP-49). */
+  @Column(name = "email_normalized", length = 254)
+  private String emailNormalized;
+
+  @Column(name = "source", nullable = false, length = 10)
+  private String source;
 
   @Column(name = "status", nullable = false, length = 20)
   private String status;

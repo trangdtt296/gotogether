@@ -38,7 +38,17 @@ public enum SecurityEventType {
   /** Đổi mật khẩu thành công ở APP-51. */
   PASSWORD_CHANGED,
   /** Nhập sai mật khẩu hiện tại ở APP-51 (tính vào bộ đếm chung với APP-03, BR-04). */
-  PASSWORD_CHANGE_FAILED;
+  PASSWORD_CHANGE_FAILED,
+  /** Liên kết Google ở APP-42 (A1). */
+  SOCIAL_IDENTITY_LINK_ADDED,
+  /** Hủy liên kết Google ở APP-42 (A4). */
+  SOCIAL_IDENTITY_UNLINKED,
+  /** Gửi mã xác thực lại để xóa tài khoản (BR-10 của APP-42). */
+  ACCOUNT_DELETION_OTP_SENT,
+  /** Xác thực lại sai khi xóa tài khoản (MSG-42-12). */
+  ACCOUNT_DELETION_REAUTH_FAILED,
+  /** Yêu cầu xóa tài khoản, bắt đầu chờ xóa (A3 của APP-42). */
+  ACCOUNT_DELETION_REQUESTED;
 
   /** Các lần đăng nhập thất bại tính vào ngưỡng theo IP / thiết bị (BR-13). */
   public static final List<SecurityEventType> COUNTED_FAILURES =

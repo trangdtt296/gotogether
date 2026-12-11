@@ -70,8 +70,8 @@ APP-42 cho bật tắt từng loại thông báo, quản lý tài khoản (xem t
 ### Luồng thay thế – A3. Xóa tài khoản
 
 1. Hiện MSG-42-04 với nội dung thay đổi theo vai trò (BR-07): người đang trả Premium, trưởng nhóm, người còn vé chưa dùng, hoặc thành viên thường.
-2. Người dùng bấm “Tiếp tục”: app hiện bảng xác thực lại MSG-42-11 (BR-10). Tài khoản có mật khẩu: nhập mật khẩu hiện tại (sai thì MSG-42-12, tính vào bộ đếm BR-05 của APP-03). Tài khoản chưa có mật khẩu: bấm “Gửi mã” để nhận OTP qua email và nhập 6 số ngay trong bảng (theo quy tắc mã BR-01 tới BR-04 của APP-04).
-3. Xác thực đúng: tài khoản vào trạng thái chờ xóa 30 ngày (BR-11) và bị đăng xuất trên mọi thiết bị, hiện toast MSG-42-05 ở APP-03, gửi email xác nhận yêu cầu xóa kèm ngày xóa vĩnh viễn. Đăng nhập lại trong 30 ngày thì được hỏi khôi phục (A8 của APP-03).
+2. Người dùng bấm “Tiếp tục”: app hiện bảng xác thực lại MSG-42-11 (BR-10). Tài khoản có mật khẩu: nhập mật khẩu hiện tại (sai thì MSG-42-12, tính vào bộ đếm BR-05 của APP-03). Tài khoản chưa có mật khẩu: bấm “Gửi mã” để nhận OTP qua email và nhập 6 số ngay trong bảng (theo quy tắc mã BR-01 tới BR-04 của APP-04), có “Gửi lại mã” đếm ngược. Lỗi khác trong bảng (QĐ ngày 11/12/2026): sai mật khẩu quá số lần thì popup MSG-51-04 (khóa tạm như APP-51) và đóng bảng; mã sai quá số lần MSG-04-02; mã hết hạn MSG-04-03; gửi mã quá giới hạn MSG-04-05 (dòng báo lỗi trong bảng); dịch vụ email lỗi popup MSG-04-09. Ô mật khẩu trống không tính là lần sai.
+3. Xác thực đúng: tài khoản vào trạng thái chờ xóa 30 ngày (BR-11) và bị đăng xuất trên mọi thiết bị, hiện toast MSG-42-05 ở APP-03, gửi email xác nhận yêu cầu xóa kèm ngày xóa vĩnh viễn (BR-13). Đăng nhập lại trong 30 ngày thì được hỏi khôi phục (A8 của APP-03).
 
 ### Luồng thay thế – A4. Hủy liên kết Google
 
@@ -134,7 +134,8 @@ APP-42 cho bật tắt từng loại thông báo, quản lý tài khoản (xem t
 | BR-07 | Nội dung MSG-42-04 theo vai trò: nếu tài khoản đang có gói Premium còn hiệu lực thì thêm câu nhắc tự hủy gia hạn trong cửa hàng ứng dụng vì xóa tài khoản không tự hủy gói; nếu là trưởng nhóm của một hay nhiều nhóm thì nói rõ tên người sẽ tự động nhận quyền trưởng nhóm ở từng nhóm theo BR-08 của APP-16, hoặc nhóm sẽ giải tán nếu là thành viên cuối cùng; nếu còn vé chung kết chưa dùng (sự kiện chưa diễn ra) thì nhắc số vé, tên sự kiện và nói rõ vé vẫn dùng được nếu khôi phục trong 30 ngày, quá hạn thì vé bị hủy và không hoàn tiền (trừ khi Ban tổ chức hủy sự kiện, QĐ-39). |
 | BR-09 | Mục mật khẩu đổi theo tài khoản (QĐ-43): tài khoản có đặt mật khẩu (đăng ký qua APP-49, APP-52, hoặc tài khoản Google / Apple đã tạo mật khẩu) thấy “Đổi mật khẩu” (mở APP-51); tài khoản chưa có mật khẩu (chỉ Google / Apple) thấy “Tạo mật khẩu” (mở APP-48 → APP-04 → APP-50, A9). |
 | BR-10 | Xác thực lại trước khi xóa tài khoản (GT-004): bắt buộc nhập mật khẩu hiện tại, hoặc mã OTP gửi tới email tài khoản nếu tài khoản chưa có mật khẩu. Thiếu bước này thì máy chủ từ chối yêu cầu xóa. |
-| BR-11 | Thời gian chờ xóa 30 ngày: tài khoản ở trạng thái “Chờ xóa”, không hiện với người khác như thành viên đang hoạt động (vẫn giữ chỗ trong nhóm như A8 của APP-03 mô tả), không nhận thông báo đẩy. Đăng nhập lại trong 30 ngày thì được hỏi khôi phục (A8, BR-15 của APP-03); dữ liệu khôi phục và không khôi phục theo BR-15 của APP-03. Email không đăng ký tài khoản mới được trong 30 ngày (BR-12 của APP-49). Hết 30 ngày: xóa vĩnh viễn theo BR-03. |
+| BR-11 | Thời gian chờ xóa 30 ngày: tài khoản ở trạng thái “Chờ xóa”, không hiện với người khác như thành viên đang hoạt động (vẫn giữ chỗ trong nhóm như A8 của APP-03 mô tả), không nhận thông báo đẩy. Đăng nhập lại trong 30 ngày thì được hỏi khôi phục (A8, BR-15 của APP-03); dữ liệu khôi phục và không khôi phục theo BR-15 của APP-03. Email không đăng ký tài khoản mới được trong 30 ngày (BR-12 của APP-49). Hết 30 ngày: xóa vĩnh viễn theo BR-03. Thời gian chờ cố định 30 ngày (ghi trong MSG-42-04, MSG-42-05), không phải tham số ADM-22. |
+| BR-13 | Email xác nhận yêu cầu xóa (A3 bước 3), gửi sau khi đã lưu yêu cầu; gửi lỗi thì yêu cầu xóa vẫn giữ. Tiêu đề: “Yêu cầu xóa tài khoản GoTogether”. Nội dung: “Xin chào, Chúng tôi đã nhận yêu cầu xóa tài khoản GoTogether của bạn. Thông tin cá nhân của bạn sẽ bị xóa vĩnh viễn vào ngày {dd/MM/yyyy}. Trước ngày này, bạn chỉ cần đăng nhập lại và chọn “Khôi phục tài khoản” để hủy yêu cầu xóa. Nếu không phải bạn thực hiện, hãy đăng nhập lại ngay để khôi phục và liên hệ hotro@gotogether.vn. GoTogether”. Ngày theo giờ Việt Nam. |
 | BR-12 | Phạm vi MVP (QĐ-65): ẩn mục “Gói Premium của tôi” và nút “Khôi phục giao dịch” (BR-05); MSG-42-04 bỏ các câu nhắc về Premium và vé. Phát triển sau, đặc tả giữ nguyên. |
 
 ## 5. Thiết kế màn hình (wireframe)
@@ -168,14 +169,14 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | 1 | Công tắc thông báo | 4 công tắc + dòng ghi chú | Có | Có | Bật | Nhiệm vụ mới và nhắc hạn; Hoạt động của nhóm; Đề xuất, huy hiệu, voucher; Sự kiện và vé. Dưới cùng ghi “Thông báo về Premium, lượt hoàn thành bị hủy và tài khoản luôn được gửi.” (BR-08). |
 | 2 | Thông tin tài khoản | Dòng thông tin | Có | Không | “Tài khoản” + “{tên đăng nhập} · {email}” | Chỉ để xem, không bấm được (BR-02). |
 | 9 | Đổi mật khẩu / Tạo mật khẩu | Dòng có thể bấm | Có | Không | “Đổi mật khẩu” (tài khoản có mật khẩu) hoặc “Tạo mật khẩu” (tài khoản chưa có mật khẩu) | Mở APP-51 (A8) hoặc APP-48 (A9) theo BR-09. |
-| 10 | Google | Dòng có nút | Có | Không | “Google” + email Google đã liên kết, nút “Hủy liên kết”; chưa liên kết thì nút “Liên kết” | A1, A4. Tài khoản chưa có mật khẩu và đây là liên kết cuối cùng: nút “Hủy liên kết” hiện mờ (MSG-42-07). |
+| 10 | Google | Dòng có nút | Có | Không | “Google” + email Google đã liên kết, nút “Hủy liên kết” ở bên phải dòng; chưa liên kết thì ghi “Chưa liên kết” kèm nút “Liên kết” | A1, A4. Tài khoản chưa có mật khẩu và đây là liên kết cuối cùng: nút “Hủy liên kết” hiện mờ (MSG-42-07). |
 | 11 | Apple (chỉ iOS) | Dòng có nút | Chỉ trên iOS | Không | “Apple” + email Apple đã liên kết (có thể là email ẩn), nút “Hủy liên kết”; chưa liên kết thì nút “Liên kết” | A10. |
-| 12 | Bảng xác thực lại | Bảng trượt (bottom sheet) | Không | Có | Ẩn | MSG-42-11: ô mật khẩu hiện tại, hoặc nút “Gửi mã” + 6 ô mã OTP với tài khoản chưa có mật khẩu (BR-10). |
+| 12 | Bảng xác thực lại | Bảng trượt (bottom sheet) | Không | Có | Ẩn | MSG-42-11: ô mật khẩu hiện tại, hoặc với tài khoản chưa có mật khẩu: câu “Bấm “Gửi mã” để nhận mã 6 số qua email {email}.” + nút “Gửi mã”, gửi xong thì 6 ô mã OTP và “Gửi lại mã” đếm ngược (BR-10). |
 | 7 | Gói Premium của tôi | Dòng có thể bấm | Có | Không | Trạng thái gói theo 6 trạng thái ở BR-07 của APP-34, hoặc “Chưa có” | Theo A6, BR-05. Chưa có gói thì mở APP-34. |
 | 8 | Báo cáo sự cố và Hỗ trợ | Dòng có thể bấm | Có | Không | “Báo cáo sự cố và Hỗ trợ” | Mở APP-43 (màn hình độc lập). |
 | 3 | Mục khác | Danh sách | Có | Không | Hướng dẫn cách chơi, Quyền truy cập, Điều khoản và quyền riêng tư |  |
 | 4 | Nút “Đăng xuất” | Nút phụ | Có | Không |  |  |
-| 5 | Nút “Xóa tài khoản” | Nút cảnh báo | Có | Không |  |  |
+| 5 | Nút “Xóa tài khoản” | Nút chữ (ghost) | Có | Không |  | Nằm dưới “Đăng xuất”; luôn qua MSG-42-04 và bảng xác thực lại. |
 | 6 | Hộp xác nhận | Popup | Không | Không | Ẩn | MSG-42-03, MSG-42-04. |
 
 ## 7. Mô tả hành động

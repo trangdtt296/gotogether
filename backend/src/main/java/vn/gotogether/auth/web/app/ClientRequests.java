@@ -20,7 +20,11 @@ final class ClientRequests {
     return request.getRemoteAddr();
   }
 
+  /** {@code device} rỗng (thao tác không gửi thân yêu cầu) thì chỉ còn IP. */
   static DeviceInfo device(LoginDeviceRequest device, HttpServletRequest request) {
+    if (device == null) {
+      return new DeviceInfo(null, null, null, ipAddress(request));
+    }
     return new DeviceInfo(
         device.deviceId(), device.deviceName(), device.platform(), ipAddress(request));
   }

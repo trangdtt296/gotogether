@@ -18,6 +18,34 @@ abstract class SettingsApi {
   @GET('/app/me/account')
   Future<AccountSummary> account();
 
+  /// 4 công tắc thông báo (APP-42 BR-01).
+  @GET('/app/me/notification-settings')
+  Future<NotificationSettings> notificationSettings();
+
+  /// Lưu ngay khi gạt công tắc, gửi đủ 4 công tắc (APP-42 AC-01).
+  @PUT('/app/me/notification-settings')
+  Future<NotificationSettings> updateNotificationSettings(@Body() NotificationSettings body);
+
+  /// Hủy phiên của thiết bị hiện tại ở máy chủ (APP-42 A2).
+  @POST('/app/auth/logout')
+  Future<void> logout();
+
+  /// Liên kết Google (APP-42 AC-02, BR-02).
+  @POST('/app/me/identities/google')
+  Future<void> linkGoogle(@Body() LinkGoogleRequest body);
+
+  /// Hủy liên kết Google (APP-42 AC-05).
+  @DELETE('/app/me/identities/google')
+  Future<void> unlinkGoogle();
+
+  /// Gửi mã xác thực lại cho tài khoản chưa có mật khẩu (APP-42 BR-10).
+  @POST('/app/me/deletion/otp')
+  Future<DeletionOtpSent> sendDeletionOtp(@Body() DeviceOnlyRequest body);
+
+  /// Xác nhận xóa tài khoản: chờ xóa 30 ngày, mọi phiên bị hủy (APP-42 AC-12).
+  @POST('/app/me/deletion')
+  Future<void> deleteAccount(@Body() DeleteAccountRequest body);
+
   /// Đổi mật khẩu, nhận phiên mới cho thiết bị hiện tại (APP-51 AC-04, BR-05).
   @POST('/app/me/password')
   Future<SessionTokens> changePassword(@Body() ChangePasswordRequest body);

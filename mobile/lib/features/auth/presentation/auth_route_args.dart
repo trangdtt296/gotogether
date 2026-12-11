@@ -27,6 +27,7 @@ class App03LoginArgs {
     this.notice,
     this.prefillIdentifier,
     this.passwordResetDone = false,
+    this.accountDeletionRequested = false,
   });
 
   /// Chấp nhận cả [LoginNotice] lẫn [App03LoginArgs]; kiểu khác (hoặc không có) dùng mặc định.
@@ -46,6 +47,9 @@ class App03LoginArgs {
 
   /// A6: đặt lại mật khẩu xong → toast MSG-50-03.
   final bool passwordResetDone;
+
+  /// A3 của APP-42: vừa yêu cầu xóa tài khoản → toast MSG-42-05.
+  final bool accountDeletionRequested;
 }
 
 // ---------------------------------------------------------------------------------------------

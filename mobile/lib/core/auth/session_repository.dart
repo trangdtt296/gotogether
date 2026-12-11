@@ -17,7 +17,7 @@ class SessionRepository {
   /// Máy đang giữ phiên (còn refresh token); phiên có còn hiệu lực hay không do máy chủ quyết định.
   Future<bool> hasSession() async => await _tokens.readRefreshToken() != null;
 
-  /// Xóa phiên trên máy. Gọi API hủy phiên khi đăng xuất làm cùng APP-42.
+  /// Xóa phiên trên máy (đăng xuất ở APP-42 gọi API hủy phiên trước, xem App42SettingsController).
   Future<void> clear() => _tokens.clear();
 }
 
