@@ -636,6 +636,87 @@ paths:
           description: Mật khẩu mới trùng mật khẩu hiện tại (MSG-51-05); tài khoản chưa có mật khẩu
         "423":
           description: Tài khoản đang bị khóa tạm (MSG-51-04)
+  /app/me/identities/google:
+    post:
+      tags: [App – Cài đặt]
+      operationId: linkMyGoogle
+      summary: Liên kết Google (APP-42 AC-02, A1)
+      description: Tài khoản Google phải có email (chuẩn hóa) trùng email tài khoản và chưa gắn với tài khoản khác (BR-02).
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LinkGoogleRequest"
+      responses:
+        "204":
+          description: Đã liên kết (MSG-42-01)
+        "401":
+          description: Token Google không hợp lệ (MSG-03-07)
+        "409":
+          description: Tài khoản Google đã thuộc tài khoản khác hoặc email khác email tài khoản (MSG-42-02)
+    delete:
+      tags: [App – Cài đặt]
+      operationId: unlinkMyGoogle
+      summary: Hủy liên kết Google (APP-42 AC-05, A4)
+      security:
+        - bearerAuth: []
+      responses:
+        "204":
+          description: Đã hủy liên kết (hoặc chưa liên kết)
+        "409":
+          description: Tài khoản chưa có mật khẩu, không hủy được liên kết cuối cùng (MSG-42-07)
+  /app/me/deletion/otp:
+    post:
+      tags: [App – Cài đặt]
+      operationId: sendMyDeletionOtp
+      summary: Gửi mã xác thực lại để xóa tài khoản chưa có mật khẩu (APP-42 BR-10)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeviceOnlyRequest"
+      responses:
+        "200":
+          description: Đã gửi mã tới email tài khoản
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResendOtpResponse"
+        "409":
+          description: Tài khoản có mật khẩu (xác thực bằng mật khẩu)
+        "429":
+          description: Vượt giới hạn gửi mã (MSG-04-05)
+        "503":
+          description: Dịch vụ email lỗi (MSG-04-09)
+  /app/me/deletion:
+    post:
+      tags: [App – Cài đặt]
+      operationId: deleteMyAccount
+      summary: Xác nhận xóa tài khoản, chờ xóa 30 ngày (APP-42 AC-12, A3)
+      description: |
+        Xác thực lại bằng mật khẩu (tài khoản có mật khẩu) hoặc mã OTP (tài khoản chưa có mật khẩu) (BR-10). Đúng thì
+        tài khoản chờ xóa 30 ngày (BR-11), mọi phiên bị hủy, gửi email xác nhận kèm ngày xóa vĩnh viễn.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeleteAccountRequest"
+      responses:
+        "204":
+          description: Đã chuyển sang chờ xóa (MSG-42-05)
+        "400":
+          description: Mật khẩu hoặc mã sai (MSG-42-12, params `n`); mã sai quá số lần (MSG-04-02); mã hết hạn (MSG-04-03)
+        "423":
+          description: Sai mật khẩu quá số lần, khóa tạm (MSG-51-04)
   /app/me/avatar:
     post:
       tags: [App – Hồ sơ]
@@ -2378,6 +2459,24 @@ components:
         currentPassword: { type: string, maxLength: 100, description: "Mật khẩu hiện tại (V-03)" }
         newPassword: { type: string, maxLength: 100, description: "Mật khẩu mới, máy chủ băm ngay" }
         device: { $ref: "#/components/schemas/LoginDevice" }
+    LinkGoogleRequest:
+      type: object
+      required: [idToken, device]
+      properties:
+        idToken: { type: string, maxLength: 4096, description: "ID token Google (không ghi log)" }
+        device: { $ref: "#/components/schemas/LoginDevice" }
+    DeviceOnlyRequest:
+      type: object
+      required: [device]
+      properties:
+        device: { $ref: "#/components/schemas/LoginDevice" }
+    DeleteAccountRequest:
+      type: object
+      required: [device]
+      properties:
+        password: { type: [string, "null"], maxLength: 100, description: "Mật khẩu hiện tại, với tài khoản có mật khẩu" }
+        code: { type: [string, "null"], maxLength: 10, description: "Mã 6 số gửi tới email, với tài khoản chưa có mật khẩu" }
+        device: { $ref: "#/components/schemas/LoginDevice" }
     NotificationSettingsRequest:
       type: object
       required: [newMission, groupActivity, proposalBadgeVoucher, eventTicket]
@@ -2396,11 +2495,14 @@ components:
         eventTicket: { type: boolean }
     AccountSummaryResponse:
       type: object
-      required: [hasPassword]
+      required: [hasPassword, googleLinked, identityCount]
       properties:
         username: { type: [string, "null"] }
         email: { type: [string, "null"] }
         hasPassword: { type: boolean, description: "BR-09 (APP-42): true thì hiện \"Đổi mật khẩu\", false thì \"Tạo mật khẩu\"" }
+        googleLinked: { type: boolean, description: "Đã liên kết Google (STT 10)" }
+        googleEmail: { type: [string, "null"], description: "Email Google đã liên kết" }
+        identityCount: { type: integer, description: "Số liên kết Google / Apple; tài khoản chưa có mật khẩu còn 1 liên kết thì không hủy được (BR-02)" }
     ResetPasswordRequest:
       type: object
       required: [resetToken, device]

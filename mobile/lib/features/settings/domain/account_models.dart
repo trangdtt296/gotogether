@@ -12,9 +12,21 @@ abstract class AccountSummary with _$AccountSummary {
     required bool hasPassword,
     String? username,
     String? email,
+
+    /// STT 10: đã liên kết Google, email Google đã liên kết.
+    @Default(false) bool googleLinked,
+    String? googleEmail,
+
+    /// Số liên kết Google / Apple; chưa có mật khẩu và chỉ còn 1 liên kết thì không hủy được (BR-02).
+    @Default(0) int identityCount,
   }) = _AccountSummary;
 
+  const AccountSummary._();
+
   factory AccountSummary.fromJson(Map<String, dynamic> json) => _$AccountSummaryFromJson(json);
+
+  /// A4 bước 2, MSG-42-07: tài khoản chưa có mật khẩu giữ liên kết cuối cùng.
+  bool get canUnlinkGoogle => hasPassword || identityCount > 1;
 }
 
 /// `POST /app/me/password` (APP-51 AC-04). Xác nhận mật khẩu (V-04) chỉ kiểm tra ở app.
@@ -70,4 +82,49 @@ enum NotificationToggle {
     proposalBadgeVoucher => s.copyWith(proposalBadgeVoucher: value),
     eventTicket => s.copyWith(eventTicket: value),
   };
+}
+
+/// `POST /app/me/identities/google` (APP-42 AC-02).
+@freezed
+abstract class LinkGoogleRequest with _$LinkGoogleRequest {
+  const factory LinkGoogleRequest({required String idToken, required LoginDevice device}) =
+      _LinkGoogleRequest;
+
+  factory LinkGoogleRequest.fromJson(Map<String, dynamic> json) =>
+      _$LinkGoogleRequestFromJson(json);
+}
+
+/// Thao tác chỉ gửi thông tin thiết bị (gửi mã xóa tài khoản, BR-10 của APP-42).
+@freezed
+abstract class DeviceOnlyRequest with _$DeviceOnlyRequest {
+  const factory DeviceOnlyRequest({required LoginDevice device}) = _DeviceOnlyRequest;
+
+  factory DeviceOnlyRequest.fromJson(Map<String, dynamic> json) =>
+      _$DeviceOnlyRequestFromJson(json);
+}
+
+/// `POST /app/me/deletion` (APP-42 AC-12): mật khẩu hoặc mã OTP (BR-10). App không lưu.
+@freezed
+abstract class DeleteAccountRequest with _$DeleteAccountRequest {
+  @JsonSerializable(includeIfNull: false)
+  const factory DeleteAccountRequest({
+    required LoginDevice device,
+    String? password,
+    String? code,
+  }) = _DeleteAccountRequest;
+
+  factory DeleteAccountRequest.fromJson(Map<String, dynamic> json) =>
+      _$DeleteAccountRequestFromJson(json);
+}
+
+/// Đã gửi mã xóa tài khoản. Thời điểm theo giờ máy chủ.
+@freezed
+abstract class DeletionOtpSent with _$DeletionOtpSent {
+  const factory DeletionOtpSent({
+    required DateTime codeSentAt,
+    required DateTime codeExpiresAt,
+    required DateTime resendAvailableAt,
+  }) = _DeletionOtpSent;
+
+  factory DeletionOtpSent.fromJson(Map<String, dynamic> json) => _$DeletionOtpSentFromJson(json);
 }

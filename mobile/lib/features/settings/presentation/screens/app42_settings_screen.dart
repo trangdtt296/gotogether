@@ -1,8 +1,9 @@
 /// APP-42 Cài đặt – docs/srs/APP-42.md
 ///
-/// Đợt 1: Thông báo (4 công tắc), Tài khoản (thông tin, Đổi / Tạo mật khẩu), Khác, Đăng xuất, số
-/// phiên bản. Liên kết Google và Xóa tài khoản làm ở đợt 2. Không làm: dòng Apple (tạm bỏ đăng nhập
-/// Apple, quyết định 08/12), Gói Premium (BR-12, QĐ-65), Báo cáo sự cố (chờ APP-43).
+/// Thông báo (4 công tắc), Tài khoản (thông tin, Đổi / Tạo mật khẩu, liên kết Google), Khác, Đăng
+/// xuất, Xóa tài khoản, số phiên bản. Không làm: dòng Apple (tạm bỏ đăng nhập Apple, quyết định
+/// 08/12), Gói Premium (BR-12, QĐ-65), Báo cáo sự cố (chờ APP-43); MSG-42-04 chỉ có đoạn chung vì
+/// Premium, vé là phát triển sau (BR-12) và chưa có nhóm.
 library;
 
 import 'dart:async';
@@ -10,6 +11,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:gotogether/app/router/routes.dart';
+import 'package:gotogether/core/analytics/analytics_tracker.dart';
 import 'package:gotogether/core/error/error_banner.dart';
 import 'package:gotogether/core/messages/msg.dart';
 import 'package:gotogether/core/messages/msg_catalog.g.dart';
@@ -17,11 +19,13 @@ import 'package:gotogether/core/permissions/app_permissions.dart';
 import 'package:gotogether/core/version/app_version.dart';
 import 'package:gotogether/design_system/design_system.dart';
 import 'package:gotogether/features/auth/presentation/auth_route_args.dart';
+import 'package:gotogether/features/auth/presentation/widgets/login_dialogs.dart';
 import 'package:gotogether/features/legal/domain/legal_document.dart';
 import 'package:gotogether/features/legal/presentation/open_legal_document.dart';
 import 'package:gotogether/features/settings/data/settings_api.dart';
 import 'package:gotogether/features/settings/domain/account_models.dart';
 import 'package:gotogether/features/settings/presentation/controllers/app42_settings_controller.dart';
+import 'package:gotogether/features/settings/presentation/widgets/app42_delete_account_sheet.dart';
 import 'package:gotogether/features/system_status/presentation/controllers/system_overlay_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -58,7 +62,7 @@ class App42SettingsScreen extends ConsumerWidget {
           switch (account) {
             AsyncData(:final value) => GtCard(
               padding: EdgeInsets.zero,
-              child: _AccountSection(account: value),
+              child: _AccountSection(account: value, googleBusy: state.googleBusy),
             ),
             AsyncError() => const GtCard(
               padding: EdgeInsets.zero,
@@ -67,7 +71,7 @@ class App42SettingsScreen extends ConsumerWidget {
             // Đang tải: khối skeleton đặt thẳng trên nền như trang chủ (HomeSkeleton), cùng cỡ thẻ 2 dòng
             _ => Semantics(
               label: 'Đang tải thông tin tài khoản',
-              child: const GtSkeleton(height: 129, radius: GtRadius.md),
+              child: const GtSkeleton(height: 3 * 64 + 2, radius: GtRadius.md),
             ),
           },
           const SizedBox(height: GtSpace.s6),
@@ -80,6 +84,12 @@ class App42SettingsScreen extends ConsumerWidget {
             variant: GtButtonVariant.secondary,
             isLoading: state.loggingOut,
             onPressed: () => unawaited(_logout(context, ref)),
+          ),
+          const SizedBox(height: GtSpace.s3),
+          // STT 5, AC-04
+          GtButton.ghost(
+            label: 'Xóa tài khoản',
+            onPressed: account.hasValue ? () => unawaited(_delete(context, account.value!)) : null,
           ),
           const SizedBox(height: GtSpace.s4),
           Center(
@@ -110,6 +120,27 @@ class App42SettingsScreen extends ConsumerWidget {
     if (!context.mounted) return;
     context.go(Routes.app03Login, extra: const App03LoginArgs(source: LoginSource.logout));
   }
+}
+
+/// A3: MSG-42-04 (đoạn chung, BR-07, BR-12) → bảng xác thực lại → APP-03 kèm toast MSG-42-05.
+Future<void> _delete(BuildContext context, AccountSummary account) async {
+  final msg = msgInfo(MsgCode.MSG_42_04);
+  final buttons = msg.buttonLabels; // [Hủy, Tiếp tục]
+  // BR-12: bỏ câu nhắc Premium, vé; chưa có nhóm nên chưa có câu nhắc trưởng nhóm
+  final cut = msg.body.indexOf(' [');
+  final confirmed = await showGtDialog(
+    context,
+    title: msg.title,
+    body: cut < 0 ? msg.body : msg.body.substring(0, cut),
+    confirmLabel: buttons.last,
+    cancelLabel: buttons.first,
+    icon: GtIconName.trash,
+    tone: GtTone.danger,
+  );
+  if (!(confirmed ?? false) || !context.mounted) return;
+  final deleted = await showDeleteAccountSheet(context, account);
+  if (!deleted || !context.mounted) return;
+  context.go(Routes.app03Login, extra: const App03LoginArgs(accountDeletionRequested: true));
 }
 
 /// STT 1, AC-01, BR-01, BR-08.
@@ -216,9 +247,63 @@ class _OtherSection extends ConsumerWidget {
 
 /// STT 2, STT 9.
 class _AccountSection extends ConsumerWidget {
-  const _AccountSection({required this.account});
+  const _AccountSection({required this.account, required this.googleBusy});
 
   final AccountSummary account;
+  final bool googleBusy;
+
+  // AC-02, A1
+  Future<void> _linkGoogle(BuildContext context, WidgetRef ref) async {
+    final result = await ref.read(app42SettingsControllerProvider.notifier).linkGoogle();
+    if (!context.mounted) return;
+    await _show(context, result);
+  }
+
+  // AC-05, A4: chưa có mật khẩu và đây là liên kết cuối cùng thì MSG-42-07
+  Future<void> _unlinkGoogle(BuildContext context, WidgetRef ref) async {
+    if (!account.canUnlinkGoogle) {
+      showGtToast(msgBody(MsgCode.MSG_42_07), tone: GtTone.warning);
+      return;
+    }
+    final msg = msgInfo(MsgCode.MSG_42_06);
+    final buttons = msg.buttonLabels; // [Hủy, Hủy liên kết]
+    final confirmed = await showGtDialog(
+      context,
+      title: msg.title,
+      body: msg.body,
+      confirmLabel: buttons.last,
+      cancelLabel: buttons.first,
+      icon: GtIconName.link,
+      tone: GtTone.danger,
+    );
+    if (!(confirmed ?? false) || !context.mounted) return;
+    final result = await ref.read(app42SettingsControllerProvider.notifier).unlinkGoogle();
+    if (!context.mounted) return;
+    await _show(context, result);
+  }
+
+  Future<void> _show(BuildContext context, GoogleLinkResult result) async {
+    switch (result) {
+      case GoogleLinkDone(:final toastCode?):
+        showGtToast(msgBody(toastCode));
+      case GoogleLinkDone():
+        break;
+      case GoogleLinkError(msgCode: MsgCode.MSG_42_07):
+        showGtToast(msgBody(MsgCode.MSG_42_07), tone: GtTone.warning);
+      case GoogleLinkError(msgCode: MsgCode.MSG_03_07):
+        await showLoginErrorDialog(context, MsgCode.MSG_03_07);
+      case GoogleLinkError(:final msgCode):
+        final msg = msgInfo(msgCode);
+        await showGtDialog(
+          context,
+          title: msg.title,
+          body: msg.body,
+          confirmLabel: msg.buttonLabels.first,
+          icon: GtIconName.warning,
+          tone: GtTone.danger,
+        );
+    }
+  }
 
   // A8, AC-09: APP-51; đổi thành công thì toast MSG-51-06
   Future<void> _changePassword(BuildContext context) async {
@@ -228,6 +313,7 @@ class _AccountSection extends ConsumerWidget {
 
   // A9, AC-10: APP-48 với email điền sẵn và khóa; xong thì APP-50 hiện toast MSG-50-09
   Future<void> _createPassword(BuildContext context, WidgetRef ref) async {
+    ref.read(analyticsTrackerProvider).track('create_password_open');
     await context.push<void>(
       Routes.app48ForgotPassword,
       extra: App48Args(email: account.email, source: ForgotPasswordSource.createPassword),
@@ -253,6 +339,27 @@ class _AccountSection extends ConsumerWidget {
             subtitle: 'Để đăng nhập bằng tên đăng nhập / email và mật khẩu',
             onTap: () => unawaited(_createPassword(context, ref)),
           ),
+        const GtListDivider(indent: 0),
+        // STT 10, AC-02, AC-05
+        GtListTile(
+          title: 'Google',
+          subtitle: account.googleLinked ? (account.googleEmail ?? 'Đã liên kết') : 'Chưa liên kết',
+          trailing: account.googleLinked
+              ? Opacity(
+                  // Liên kết cuối cùng của tài khoản chưa có mật khẩu: nút mờ, bấm thì MSG-42-07
+                  opacity: account.canUnlinkGoogle ? 1 : GtOpacity.disabled,
+                  child: GtButton.ghost(
+                    label: 'Hủy liên kết',
+                    isLoading: googleBusy,
+                    onPressed: () => unawaited(_unlinkGoogle(context, ref)),
+                  ),
+                )
+              : GtButton.ghost(
+                  label: 'Liên kết',
+                  isLoading: googleBusy,
+                  onPressed: () => unawaited(_linkGoogle(context, ref)),
+                ),
+        ),
       ],
     );
   }

@@ -58,8 +58,53 @@ public class OtpVerificationService {
     String email = cleanEmail(rawEmail);
     String emailNormalized = EmailNormalizer.normalize(email);
     Instant now = Instant.now(clock);
-    int maxAttempts = params.getInt(ParamKey.AUTH_OTP_MAX_ATTEMPTS);
+    EmailOtp otp = check(emailNormalized, purpose, code, now);
 
+    VerificationSession session = new VerificationSession();
+    if (purpose == OtpPurpose.RESET_PASSWORD) {
+      // V-07, E6: mã đúng nhưng tài khoản bị Admin khóa → MSG-01-05; mã bị hủy
+      LoginAccount account = resetAccount(emailNormalized, now, otp);
+      session.setUserId(account.id());
+    } else {
+      // BR-12: phiên đăng ký mang theo đồng ý điều khoản đã tích ở APP-49 (BR-09, BR-10)
+      session.setTermsVersionId(otp.getTermsVersionId());
+      session.setSensitiveVersionId(otp.getSensitiveVersionId());
+      session.setConsentedAt(otp.getConsentedAt());
+    }
+    otp.setVerifiedAt(now);
+
+    // BR-07 (luồng 2, 10 phút) / BR-12 (luồng 1, 30 phút): phiên dùng 1 lần
+    int minutes =
+        params.getInt(
+            purpose == OtpPurpose.REGISTER
+                ? ParamKey.AUTH_REGISTER_SESSION_MINUTES
+                : ParamKey.AUTH_RESET_SESSION_MINUTES);
+    String token = SecureTokens.newToken();
+    session.setTokenHash(SecureTokens.hash(token));
+    session.setPurpose(purpose);
+    session.setEmail(email);
+    session.setEmailNormalized(emailNormalized);
+    session.setOtpId(otp.getId());
+    session.setCreatedAt(now);
+    session.setExpiresAt(now.plus(Duration.ofMinutes(minutes)));
+    sessions.save(session);
+    return new IssuedVerification(purpose, token, session.getExpiresAt());
+  }
+
+  /**
+   * Kiểm tra mã và đánh dấu đã dùng mà không cấp phiên xác thực: dùng khi xác thực lại ngay trong 1
+   * thao tác (xóa tài khoản, BR-10 của APP-42). Lần nhập sai vẫn được lưu nên nơi gọi không được
+   * rollback khi gặp {@link BusinessException}.
+   */
+  public void consume(String rawEmail, OtpPurpose purpose, String code) {
+    String emailNormalized = EmailNormalizer.normalize(cleanEmail(rawEmail));
+    Instant now = Instant.now(clock);
+    check(emailNormalized, purpose, code, now).setVerifiedAt(now);
+  }
+
+  /** Kiểm tra mã gần nhất của email và mục đích (V-02, V-03, V-04 của APP-04). */
+  private EmailOtp check(String emailNormalized, OtpPurpose purpose, String code, Instant now) {
+    int maxAttempts = params.getInt(ParamKey.AUTH_OTP_MAX_ATTEMPTS);
     // BR-01: mã gắn với email và mục đích; chỉ mã gửi gần nhất còn hiệu lực (BR-02)
     EmailOtp otp =
         otps.findFirstByEmailNormalizedAndPurposeOrderBySentAtDescIdDesc(emailNormalized, purpose)
@@ -92,36 +137,7 @@ public class OtpVerificationService {
       }
       throw new BusinessException(MsgCode.MSG_04_01).param("n", maxAttempts - failed);
     }
-
-    VerificationSession session = new VerificationSession();
-    if (purpose == OtpPurpose.RESET_PASSWORD) {
-      // V-07, E6: mã đúng nhưng tài khoản bị Admin khóa → MSG-01-05; mã bị hủy
-      LoginAccount account = resetAccount(emailNormalized, now, otp);
-      session.setUserId(account.id());
-    } else {
-      // BR-12: phiên đăng ký mang theo đồng ý điều khoản đã tích ở APP-49 (BR-09, BR-10)
-      session.setTermsVersionId(otp.getTermsVersionId());
-      session.setSensitiveVersionId(otp.getSensitiveVersionId());
-      session.setConsentedAt(otp.getConsentedAt());
-    }
-    otp.setVerifiedAt(now);
-
-    // BR-07 (luồng 2, 10 phút) / BR-12 (luồng 1, 30 phút): phiên dùng 1 lần
-    int minutes =
-        params.getInt(
-            purpose == OtpPurpose.REGISTER
-                ? ParamKey.AUTH_REGISTER_SESSION_MINUTES
-                : ParamKey.AUTH_RESET_SESSION_MINUTES);
-    String token = SecureTokens.newToken();
-    session.setTokenHash(SecureTokens.hash(token));
-    session.setPurpose(purpose);
-    session.setEmail(email);
-    session.setEmailNormalized(emailNormalized);
-    session.setOtpId(otp.getId());
-    session.setCreatedAt(now);
-    session.setExpiresAt(now.plus(Duration.ofMinutes(minutes)));
-    sessions.save(session);
-    return new IssuedVerification(purpose, token, session.getExpiresAt());
+    return otp;
   }
 
   /**
