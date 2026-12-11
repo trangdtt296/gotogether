@@ -49,6 +49,14 @@ public interface UserAccountApi {
    */
   LoginAccount createEmailAccount(NewEmailAccount account);
 
+  /**
+   * Đặt mật khẩu mới ở APP-50: thay mật khẩu đã băm, đưa bộ đếm sai mật khẩu về 0 và gỡ khóa tạm
+   * (BR-05 của APP-50).
+   *
+   * @param passwordHash mật khẩu đã băm ở module auth
+   */
+  void resetPassword(long userId, String passwordHash);
+
   /** Khôi phục tài khoản đang chờ xóa: hủy yêu cầu xóa (A8 của APP-03). */
   void cancelDeletion(long userId, Instant now);
 

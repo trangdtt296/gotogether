@@ -117,7 +117,10 @@ class _App52RegisterCredentialsScreenState extends ConsumerState<App52RegisterCr
         final choice = await showEmailExistsDialog(context);
         if (!mounted || choice == null) return;
         if (choice == EmailExistsChoice.forgotPassword) {
-          context.go(Routes.app48ForgotPassword, extra: widget.args.email);
+          context.go(
+            Routes.app48ForgotPassword,
+            extra: App48Args(email: widget.args.email, source: ForgotPasswordSource.register),
+          );
         } else {
           context.go(
             Routes.app03Login,

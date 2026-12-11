@@ -493,7 +493,6 @@ export function ScheduleScreen() {
                   <span className={styles.sideCount}>{candidates.data.length}</span>
                 )}
               </h2>
-              {city && <p className={styles.sideCity}>{city.name}</p>}
               <div className={styles.sideFilters}>
                 <Input
                   label="Tìm"

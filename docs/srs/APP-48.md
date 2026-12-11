@@ -128,7 +128,7 @@ APP-48 bắt đầu luồng đặt lại mật khẩu: người dùng nhập Ema
 | BR-01 | Ô Email theo cùng quy tắc với BR-03 của APP-49: nhận mọi email hợp lệ, bỏ khoảng trắng đầu, cuối, không phân biệt hoa thường; khi tìm tài khoản máy chủ dùng email chuẩn hóa (với Gmail: bỏ dấu chấm, bỏ phần từ dấu + trở đi, googlemail.com = gmail.com). |
 | BR-02 | APP-48 báo rõ khi email chưa đăng ký (MSG-48-03) để người dùng biết nhập nhầm email. Rủi ro dò email đã đăng ký được chấp nhận vì APP-49 cũng báo email đã có tài khoản; giới hạn gửi mã theo email, thiết bị, IP (BR-03 của APP-04) hạn chế việc dò hàng loạt (QĐ-40). |
 | BR-03 | Mỗi lần bấm “Gửi mã xác nhận” thành công tính vào giới hạn gửi mã chung của email (BR-03 của APP-04). |
-| BR-04 | Tài khoản tạo qua Google hoặc Apple chưa có mật khẩu vẫn dùng được APP-48 để đặt mật khẩu lần đầu, từ “Quên mật khẩu?” ở APP-03 hoặc “Tạo mật khẩu” ở APP-42 (QĐ-43). |
+| BR-04 | Tài khoản tạo qua Google hoặc Apple chưa có mật khẩu vẫn dùng được APP-48 để đặt mật khẩu lần đầu, từ “Quên mật khẩu?” ở APP-03 hoặc “Tạo mật khẩu” ở APP-42 (QĐ-43). Lưu mật khẩu lần đầu không đăng xuất thiết bị nào (BR-06 của APP-50). |
 | BR-05 | Yêu cầu đặt lại không làm thay đổi mật khẩu hiện tại và không đăng xuất thiết bị nào cho tới khi người dùng lưu mật khẩu mới ở APP-50. |
 | BR-06 | Tài khoản đang bị khóa tạm do sai mật khẩu (BR-05 của APP-03) vẫn dùng được APP-48; đặt lại thành công thì gỡ khóa ngay. |
 | BR-07 | Nút “Gửi mã xác nhận” khóa tạm trong lúc đang xử lý, tránh gửi trùng. |

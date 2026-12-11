@@ -77,10 +77,55 @@ class App49Result {
 }
 
 // ---------------------------------------------------------------------------------------------
+// APP-48 Quên mật khẩu
+
+/// Nguồn mở APP-48 (sự kiện `forgot_view`, mục 12).
+enum ForgotPasswordSource {
+  login('login'),
+  lockPopup('lock_popup'),
+  register('register'),
+  resetExpired('reset_expired'),
+
+  /// A4: "Quên mật khẩu hiện tại?" ở APP-51, đang đăng nhập.
+  changePassword('change_password'),
+
+  /// A4: "Tạo mật khẩu" ở APP-42, đang đăng nhập.
+  createPassword('create_password');
+
+  ForgotPasswordSource(this.analyticsValue);
+
+  final String analyticsValue;
+
+  /// A4: mở lúc đang đăng nhập (APP-51, APP-42): khóa ô Email, ẩn "Quay lại đăng nhập", hủy thì
+  /// về đúng màn hình đã mở luồng.
+  bool get signedIn => this == changePassword || this == createPassword;
+}
+
+class App48Args {
+  const App48Args({this.email, this.source = ForgotPasswordSource.login});
+
+  /// Chấp nhận [App48Args] hoặc chuỗi email (điền sẵn); kiểu khác dùng mặc định.
+  factory App48Args.from(Object? extra) => switch (extra) {
+    final App48Args args => args,
+    final String email => App48Args(email: email),
+    _ => const App48Args(),
+  };
+
+  /// Email điền sẵn (luồng chính bước 1).
+  final String? email;
+  final ForgotPasswordSource source;
+}
+
+// ---------------------------------------------------------------------------------------------
 // APP-04 Nhập mã OTP
 
 class App04OtpArgs {
-  const App04OtpArgs({required this.sent, required this.flow, this.canChangeEmail = true});
+  const App04OtpArgs({
+    required this.sent,
+    required this.flow,
+    this.canChangeEmail = true,
+    this.forgotSource = ForgotPasswordSource.login,
+  });
 
   /// Mã vừa gửi ở APP-49 / APP-48.
   final OtpSent sent;
@@ -88,6 +133,9 @@ class App04OtpArgs {
 
   /// Mục 6 STT 5: ẩn "Đổi email" khi mở từ APP-48 lúc đang đăng nhập (A4 của APP-48).
   final bool canChangeEmail;
+
+  /// Luồng 2: nguồn mở APP-48, chuyển tiếp sang APP-50 để biết hủy / xong thì về đâu.
+  final ForgotPasswordSource forgotSource;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -101,4 +149,24 @@ class App52Args {
 
   /// Phiên đăng ký dùng 1 lần, 30 phút (BR-12 của APP-04). Chỉ giữ trong bộ nhớ.
   final VerifyOtpResponse session;
+}
+
+// ---------------------------------------------------------------------------------------------
+// APP-50 Đặt mật khẩu mới
+
+class App50Args {
+  const App50Args({
+    required this.email,
+    required this.session,
+    this.source = ForgotPasswordSource.login,
+  });
+
+  /// Email của tài khoản (mục 6 STT 3), để điền sẵn ở APP-03 / APP-48.
+  final String email;
+
+  /// Phiên đặt lại dùng 1 lần, 10 phút (BR-04). Chỉ giữ trong bộ nhớ.
+  final VerifyOtpResponse session;
+
+  /// Nguồn mở APP-48 (A1, A2 của APP-50; A4 của APP-48).
+  final ForgotPasswordSource source;
 }

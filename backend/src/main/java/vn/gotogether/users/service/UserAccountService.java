@@ -77,6 +77,15 @@ class UserAccountService implements UserAccountApi {
   }
 
   @Override
+  public void resetPassword(long userId, String passwordHash) {
+    AppUser u = load(userId);
+    u.setPasswordHash(passwordHash);
+    // BR-05 (APP-50), BR-06 (APP-48): gỡ khóa tạm do sai mật khẩu
+    u.setFailedPasswordCount(0);
+    u.setPasswordLockedUntil(null);
+  }
+
+  @Override
   public void linkIdentity(
       long userId, IdentityProvider provider, String subject, String providerEmail) {
     // BR-06: mỗi tài khoản chỉ có 1 liên kết cho mỗi nhà cung cấp

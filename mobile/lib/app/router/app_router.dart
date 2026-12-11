@@ -2,7 +2,6 @@ import 'package:go_router/go_router.dart';
 import 'package:gotogether/app/launch/app_launch.dart';
 import 'package:gotogether/app/router/routes.dart';
 import 'package:gotogether/app/shell/main_tab_shell.dart';
-import 'package:gotogether/features/auth/domain/otp_models.dart';
 import 'package:gotogether/features/auth/presentation/auth_route_args.dart';
 import 'package:gotogether/features/auth/presentation/screens/app03_login_screen.dart';
 import 'package:gotogether/features/auth/presentation/screens/app04_otp_screen.dart';
@@ -73,9 +72,8 @@ GoRouter appRouter(Ref ref) {
           ),
           GoRoute(
             path: Routes.app48ForgotPassword,
-            builder: (context, state) => App48ForgotPasswordScreen(
-              prefillEmail: state.extra is String ? state.extra! as String : null,
-            ),
+            builder: (context, state) =>
+                App48ForgotPasswordScreen(args: App48Args.from(state.extra)),
           ),
           GoRoute(
             path: Routes.app49Register,
@@ -95,9 +93,8 @@ GoRouter appRouter(Ref ref) {
           ),
           GoRoute(
             path: Routes.app50ResetPassword,
-            redirect: _requireExtra<VerifyOtpResponse>(Routes.app48ForgotPassword),
-            builder: (context, state) =>
-                App50ResetPasswordScreen(session: state.extra! as VerifyOtpResponse),
+            redirect: _requireExtra<App50Args>(Routes.app48ForgotPassword),
+            builder: (context, state) => App50ResetPasswordScreen(args: state.extra! as App50Args),
           ),
           GoRoute(
             path: Routes.app05ProfileSetup,

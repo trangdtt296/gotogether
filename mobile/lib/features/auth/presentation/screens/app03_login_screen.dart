@@ -94,7 +94,17 @@ class _App03LoginScreenState extends ConsumerState<App03LoginScreen> {
     _controller.trackForgotOpen(source);
     final id = _identifier.text.trim().toLowerCase();
     // A2: ô thứ nhất là email thì điền sẵn sang APP-48
-    unawaited(context.push(Routes.app48ForgotPassword, extra: id.contains('@') ? id : null));
+    unawaited(
+      context.push(
+        Routes.app48ForgotPassword,
+        extra: App48Args(
+          email: id.contains('@') ? id : null,
+          source: source == 'lock_popup'
+              ? ForgotPasswordSource.lockPopup
+              : ForgotPasswordSource.login,
+        ),
+      ),
+    );
   }
 
   // AC-07
@@ -106,7 +116,12 @@ class _App03LoginScreenState extends ConsumerState<App03LoginScreen> {
     _identifier.text = result.email;
     _password.clear();
     if (result.forgotPassword) {
-      unawaited(context.push(Routes.app48ForgotPassword, extra: result.email));
+      unawaited(
+        context.push(
+          Routes.app48ForgotPassword,
+          extra: App48Args(email: result.email, source: ForgotPasswordSource.register),
+        ),
+      );
     }
   }
 

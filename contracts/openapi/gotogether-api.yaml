@@ -280,6 +280,117 @@ paths:
       responses:
         "204":
           description: Đã hủy (hoặc phiên không còn)
+  /auth/password/forgot:
+    post:
+      tags: [App – Quên mật khẩu]
+      operationId: forgotPassword
+      summary: Gửi mã đặt lại mật khẩu (APP-48 AC-02)
+      description: |
+        Kiểm tra lại V-01, V-02; chuẩn hóa email (BR-01, QĐ-44), kiểm tra email thuộc một tài khoản (V-03), tài
+        khoản không bị khóa do vi phạm (V-04; khóa tạm do sai mật khẩu vẫn dùng được, BR-06), chưa vượt giới hạn
+        gửi mã chung của APP-04 (V-05, BR-03); tạo mã OTP mục đích "đặt lại mật khẩu" và gửi email. Chưa đổi gì ở
+        tài khoản (BR-05). Tài khoản Google / Apple chưa có mật khẩu vẫn dùng được (BR-04).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ForgotPasswordRequest"
+      responses:
+        "200":
+          description: Đã gửi mã; app chuyển APP-04 luồng 2
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForgotPasswordResponse"
+        "400":
+          description: Ô trống (MSG-48-01), sai định dạng (MSG-48-02), email chưa đăng ký (MSG-48-03)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "403":
+          description: Tài khoản bị khóa do vi phạm (MSG-01-05)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "429":
+          description: Vượt giới hạn gửi mã theo email, IP hoặc thiết bị (MSG-48-04, params `số phút`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: Dịch vụ email lỗi, không tính vào giới hạn (MSG-48-07)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /auth/password/reset:
+    post:
+      tags: [App – Quên mật khẩu]
+      operationId: resetPassword
+      summary: Đặt mật khẩu mới bằng phiên đặt lại (APP-50 AC-03)
+      description: |
+        Kiểm tra lại V-01, V-02 (QĐ-70); phiên đặt lại còn hiệu lực, chưa dùng (V-04, BR-04); mật khẩu mới khác
+        mật khẩu hiện tại (V-05, BR-03; bỏ qua khi tài khoản chưa có mật khẩu). Lưu mật khẩu đã băm, hủy phiên đặt
+        lại, đưa bộ đếm sai mật khẩu về 0 và gỡ khóa tạm (BR-05), đăng xuất mọi thiết bị (BR-06; trừ khi tạo mật
+        khẩu lần đầu, A2), gửi email thông báo (BR-07).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResetPasswordRequest"
+      responses:
+        "200":
+          description: Đã lưu mật khẩu mới
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResetPasswordResponse"
+        "400":
+          description: Ô trống (MSG-50-01), mật khẩu chưa đạt (MSG-50-02)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "403":
+          description: Tài khoản bị khóa do vi phạm (MSG-01-05)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "409":
+          description: Mật khẩu mới giống mật khẩu hiện tại (MSG-50-04)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "410":
+          description: Phiên đặt lại hết hạn hoặc đã dùng (MSG-50-05)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /auth/password/reset/cancel:
+    post:
+      tags: [App – Quên mật khẩu]
+      operationId: cancelResetPassword
+      summary: Hủy phiên đặt lại mật khẩu (APP-50 A1)
+      description: |
+        Người dùng chọn "Hủy" ở MSG-50-06: hủy phiên đặt lại, mật khẩu cũ giữ nguyên. Phiên không có, hết hạn
+        hoặc đã dùng thì bỏ qua, vẫn trả 204.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CancelResetPasswordRequest"
+      responses:
+        "204":
+          description: Đã hủy (hoặc phiên không còn)
   /auth/otp/verify:
     post:
       tags: [App – Mã OTP]
@@ -2169,6 +2280,37 @@ components:
       required: [verificationToken]
       properties:
         verificationToken: { type: string, maxLength: 200, description: "Mã phiên đăng ký nhận ở APP-04" }
+    ForgotPasswordRequest:
+      type: object
+      required: [device]
+      properties:
+        email: { type: string, maxLength: 150, description: "Email đã đăng ký (tối đa 100 ký tự sau khi bỏ khoảng trắng, QĐ-73)" }
+        device: { $ref: "#/components/schemas/LoginDevice" }
+    ForgotPasswordResponse:
+      type: object
+      required: [email, codeSentAt, codeExpiresAt, resendAvailableAt]
+      properties:
+        email: { type: string, description: "Email nhận mã" }
+        codeSentAt: { type: string, format: date-time, description: "Mã được gửi lúc này (giờ máy chủ)" }
+        codeExpiresAt: { type: string, format: date-time, description: "Mã hết hạn (BR-01 của APP-04)" }
+        resendAvailableAt: { type: string, format: date-time, description: "Được gửi lại mã từ lúc này (BR-02 của APP-04)" }
+    ResetPasswordRequest:
+      type: object
+      required: [resetToken, device]
+      properties:
+        resetToken: { type: string, maxLength: 200, description: "Mã phiên đặt lại nhận ở APP-04 luồng 2 (BR-07 của APP-04), dùng 1 lần" }
+        password: { type: string, maxLength: 100, description: "Mật khẩu mới, chỉ gửi qua HTTPS, máy chủ băm ngay (BR-01)" }
+        device: { $ref: "#/components/schemas/LoginDevice" }
+    ResetPasswordResponse:
+      type: object
+      required: [passwordCreated]
+      properties:
+        passwordCreated: { type: boolean, description: "true: tài khoản Google / Apple chưa có mật khẩu vừa tạo mật khẩu lần đầu (A2), không đăng xuất thiết bị nào; false: mọi phiên đăng nhập đã bị hủy (BR-06)" }
+    CancelResetPasswordRequest:
+      type: object
+      required: [resetToken]
+      properties:
+        resetToken: { type: string, maxLength: 200, description: "Mã phiên đặt lại nhận ở APP-04 luồng 2" }
     OtpFlow:
       type: string
       enum: [REGISTER, RESET_PASSWORD]
