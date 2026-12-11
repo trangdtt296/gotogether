@@ -30,3 +30,44 @@ abstract class ChangePasswordRequest with _$ChangePasswordRequest {
   factory ChangePasswordRequest.fromJson(Map<String, dynamic> json) =>
       _$ChangePasswordRequestFromJson(json);
 }
+
+/// `GET / PUT /app/me/notification-settings`: 4 công tắc thông báo (APP-42 STT 1, BR-01).
+@freezed
+abstract class NotificationSettings with _$NotificationSettings {
+  const factory NotificationSettings({
+    @Default(true) bool newMission,
+    @Default(true) bool groupActivity,
+    @Default(true) bool proposalBadgeVoucher,
+    @Default(true) bool eventTicket,
+  }) = _NotificationSettings;
+
+  factory NotificationSettings.fromJson(Map<String, dynamic> json) =>
+      _$NotificationSettingsFromJson(json);
+}
+
+/// Bốn công tắc theo thứ tự hiển thị (BR-01); [analyticsValue] cho sự kiện `settings_toggle`.
+enum NotificationToggle {
+  newMission('Nhiệm vụ mới và nhắc hạn', 'new_mission'),
+  groupActivity('Hoạt động của nhóm', 'group_activity'),
+  proposalBadgeVoucher('Đề xuất, huy hiệu, voucher', 'proposal_badge_voucher'),
+  eventTicket('Sự kiện và vé', 'event_ticket');
+
+  NotificationToggle(this.label, this.analyticsValue);
+
+  final String label;
+  final String analyticsValue;
+
+  bool valueOf(NotificationSettings s) => switch (this) {
+    newMission => s.newMission,
+    groupActivity => s.groupActivity,
+    proposalBadgeVoucher => s.proposalBadgeVoucher,
+    eventTicket => s.eventTicket,
+  };
+
+  NotificationSettings apply(NotificationSettings s, bool value) => switch (this) {
+    newMission => s.copyWith(newMission: value),
+    groupActivity => s.copyWith(groupActivity: value),
+    proposalBadgeVoucher => s.copyWith(proposalBadgeVoucher: value),
+    eventTicket => s.copyWith(eventTicket: value),
+  };
+}

@@ -18,6 +18,18 @@ abstract class SettingsApi {
   @GET('/app/me/account')
   Future<AccountSummary> account();
 
+  /// 4 công tắc thông báo (APP-42 BR-01).
+  @GET('/app/me/notification-settings')
+  Future<NotificationSettings> notificationSettings();
+
+  /// Lưu ngay khi gạt công tắc, gửi đủ 4 công tắc (APP-42 AC-01).
+  @PUT('/app/me/notification-settings')
+  Future<NotificationSettings> updateNotificationSettings(@Body() NotificationSettings body);
+
+  /// Hủy phiên của thiết bị hiện tại ở máy chủ (APP-42 A2).
+  @POST('/app/auth/logout')
+  Future<void> logout();
+
   /// Đổi mật khẩu, nhận phiên mới cho thiết bị hiện tại (APP-51 AC-04, BR-05).
   @POST('/app/me/password')
   Future<SessionTokens> changePassword(@Body() ChangePasswordRequest body);
