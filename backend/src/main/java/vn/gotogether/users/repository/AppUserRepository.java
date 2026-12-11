@@ -20,6 +20,11 @@ public interface AppUserRepository extends JpaRepository<AppUser, Long> {
   @Query("select u from AppUser u where u.emailNormalized = :email and u.status <> 'DELETED'")
   Optional<AppUser> lockByEmailNormalized(@Param("email") String emailNormalized);
 
+  /** Khóa dòng khi đổi mật khẩu ở APP-51 (bộ đếm sai mật khẩu chung với APP-03, BR-04). */
+  @Lock(LockModeType.PESSIMISTIC_WRITE)
+  @Query("select u from AppUser u where u.id = :id and u.status <> 'DELETED'")
+  Optional<AppUser> lockActiveById(@Param("id") long id);
+
   @Query("select u from AppUser u where u.emailNormalized = :email and u.status <> 'DELETED'")
   Optional<AppUser> findActiveByEmailNormalized(@Param("email") String emailNormalized);
 

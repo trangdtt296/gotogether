@@ -82,6 +82,25 @@ public class AppSessionService {
     return issue(s, newToken);
   }
 
+  /**
+   * Cấp lại phiên cho thiết bị hiện tại sau khi đổi mật khẩu (BR-05 của APP-51): đổi refresh token
+   * tại chỗ, refresh token cũ của thiết bị này không dùng được nữa.
+   */
+  @Transactional
+  public IssuedSession reissue(long userId, long sessionId) {
+    Instant now = Instant.now(clock);
+    UserSession s =
+        repository
+            .findById(sessionId)
+            .filter(x -> x.getUserId() == userId && x.isActive(now))
+            .orElseThrow(this::expired);
+    String newToken = SecureTokens.newToken();
+    s.setTokenHash(SecureTokens.hash(newToken));
+    s.setLastUsedAt(now);
+    s.setExpiresAt(now.plus(idleTimeout()));
+    return issue(s, newToken);
+  }
+
   /** Đăng xuất thiết bị hiện tại (APP-42). Phiên đã hủy thì bỏ qua. */
   @Transactional
   public void logout(long userId, long sessionId) {

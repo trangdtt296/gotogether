@@ -90,7 +90,7 @@ APP-51 cho người dùng đang đăng nhập đổi mật khẩu: nhập Mật 
 
 ### Luồng ngoại lệ – E2. Sai mật khẩu hiện tại
 
-1. Máy chủ báo sai: hiện MSG-51-03 dưới ô Mật khẩu hiện tại kèm số lần thử còn lại, xóa ô đó. Lần sai này tính vào bộ đếm sai mật khẩu của tài khoản (BR-04).
+1. Máy chủ báo sai: hiện MSG-51-03 dưới ô Mật khẩu hiện tại kèm số lần thử còn lại, giữ nguyên nội dung các ô để người dùng sửa. Lần sai này tính vào bộ đếm sai mật khẩu của tài khoản (BR-04).
 
 ### Luồng ngoại lệ – E3. Tài khoản bị khóa tạm
 

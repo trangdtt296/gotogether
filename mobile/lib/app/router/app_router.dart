@@ -14,6 +14,9 @@ import 'package:gotogether/features/onboarding/domain/onboarding_page.dart';
 import 'package:gotogether/features/onboarding/presentation/screens/app02_onboarding_screen.dart';
 import 'package:gotogether/features/onboarding/presentation/screens/app05_profile_setup_screen.dart';
 import 'package:gotogether/features/onboarding/presentation/screens/app06_permissions_screen.dart';
+import 'package:gotogether/features/profile/presentation/screens/app40_profile_screen.dart';
+import 'package:gotogether/features/settings/presentation/screens/app42_settings_screen.dart';
+import 'package:gotogether/features/settings/presentation/screens/app51_change_password_screen.dart';
 import 'package:gotogether/features/system_status/presentation/widgets/system_overlay_host.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -39,7 +42,10 @@ GoRouterRedirect _requireExtra<T>(String fallback) =>
 
 /// Tab đang chọn theo đường dẫn của màn hình chính. Thêm nhánh khi có route của APP-11, APP-22,
 /// APP-27, APP-40.
-MainTab _tabOf(String path) => MainTab.thisWeek;
+MainTab _tabOf(String path) => switch (path) {
+  Routes.app40Profile => MainTab.profile,
+  _ => MainTab.thisWeek,
+};
 
 @Riverpod(keepAlive: true)
 GoRouter appRouter(Ref ref) {
@@ -116,7 +122,21 @@ GoRouter appRouter(Ref ref) {
             ),
             routes: [
               GoRoute(path: Routes.app07Home, builder: (context, state) => const App07HomeScreen()),
+              GoRoute(
+                path: Routes.app40Profile,
+                builder: (context, state) => const App40ProfileScreen(),
+              ),
             ],
+          ),
+          GoRoute(
+            path: Routes.app42Settings,
+            builder: (context, state) => const App42SettingsScreen(),
+          ),
+          GoRoute(
+            path: Routes.app51ChangePassword,
+            builder: (context, state) => App51ChangePasswordScreen(
+              email: state.extra is String ? state.extra! as String : null,
+            ),
           ),
         ],
       ),

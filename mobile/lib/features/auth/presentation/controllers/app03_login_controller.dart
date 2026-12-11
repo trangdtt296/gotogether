@@ -266,9 +266,9 @@ class App03LoginController extends _$App03LoginController {
         return const LoginNoEffect();
       case MsgCode.MSG_03_03:
       case MsgCode.MSG_03_05:
-        // E2: báo dưới ô mật khẩu, xóa trống ô mật khẩu, giữ ô thứ nhất
+        // E2: báo dưới ô mật khẩu, giữ nguyên nội dung cả 2 ô để người dùng sửa
         state = state.copyWith(passwordError: f.message);
-        return const LoginNoEffect(clearPassword: true);
+        return const LoginNoEffect();
       case MsgCode.MSG_03_04:
         return LoginShowDialog(MsgCode.MSG_03_04, params: f.params);
       case MsgCode.MSG_01_05:
