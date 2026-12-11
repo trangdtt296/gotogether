@@ -559,6 +559,50 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+  /app/me/account:
+    get:
+      tags: [App – Cài đặt]
+      operationId: getMyAccount
+      summary: Thông tin tài khoản ở mục Tài khoản (APP-42 STT 2, BR-09)
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccountSummaryResponse"
+  /app/me/password:
+    post:
+      tags: [App – Đổi mật khẩu]
+      operationId: changeMyPassword
+      summary: Đổi mật khẩu khi đang đăng nhập (APP-51 AC-02)
+      description: |
+        Kiểm tra đủ 3 ô (V-01), quy tắc mật khẩu (V-02), khóa tạm (BR-04), mật khẩu hiện tại (V-03, sai tính vào bộ
+        đếm chung với đăng nhập), mật khẩu mới khác mật khẩu hiện tại (V-05). Thành công: lưu mật khẩu mới, đăng xuất
+        các thiết bị khác (BR-05), cấp lại phiên cho thiết bị đang dùng, gửi email thông báo (BR-06).
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangePasswordRequest"
+      responses:
+        "200":
+          description: Đã đổi; app lưu phiên mới thay phiên cũ
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionTokensResponse"
+        "400":
+          description: Thiếu ô (MSG-51-01), không đạt quy tắc (MSG-51-02), mật khẩu hiện tại sai (MSG-51-03, params `n` = số lần thử còn lại)
+        "409":
+          description: Mật khẩu mới trùng mật khẩu hiện tại (MSG-51-05); tài khoản chưa có mật khẩu
+        "423":
+          description: Tài khoản đang bị khóa tạm (MSG-51-04)
   /app/me/avatar:
     post:
       tags: [App – Hồ sơ]
@@ -2294,6 +2338,20 @@ components:
         codeSentAt: { type: string, format: date-time, description: "Mã được gửi lúc này (giờ máy chủ)" }
         codeExpiresAt: { type: string, format: date-time, description: "Mã hết hạn (BR-01 của APP-04)" }
         resendAvailableAt: { type: string, format: date-time, description: "Được gửi lại mã từ lúc này (BR-02 của APP-04)" }
+    ChangePasswordRequest:
+      type: object
+      required: [device]
+      properties:
+        currentPassword: { type: string, maxLength: 100, description: "Mật khẩu hiện tại (V-03)" }
+        newPassword: { type: string, maxLength: 100, description: "Mật khẩu mới, máy chủ băm ngay" }
+        device: { $ref: "#/components/schemas/LoginDevice" }
+    AccountSummaryResponse:
+      type: object
+      required: [hasPassword]
+      properties:
+        username: { type: [string, "null"] }
+        email: { type: [string, "null"] }
+        hasPassword: { type: boolean, description: "BR-09 (APP-42): true thì hiện \"Đổi mật khẩu\", false thì \"Tạo mật khẩu\"" }
     ResetPasswordRequest:
       type: object
       required: [resetToken, device]

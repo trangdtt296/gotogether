@@ -1,4 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:gotogether/app/router/routes.dart';
 import 'package:gotogether/design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -50,7 +52,16 @@ class MainTabShell extends ConsumerWidget {
             ref.read(tabReselectProvider.notifier).reselect(tab);
             return;
           }
-          // TODO(KAN-42): mở APP-11, APP-22, APP-27, APP-40 khi các màn này có route.
+          switch (tab) {
+            case MainTab.thisWeek:
+              context.go(Routes.app07Home);
+            case MainTab.profile:
+              context.go(Routes.app40Profile);
+            case MainTab.groups:
+            case MainTab.passport:
+            case MainTab.leaderboard:
+            // TODO(KAN-42): mở APP-11, APP-22, APP-27 khi các màn này có route.
+          }
         },
       ),
     );

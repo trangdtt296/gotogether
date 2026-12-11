@@ -6,9 +6,12 @@ import 'package:material_ui/material_ui.dart';
 /// đổi sang dấu tích xanh khi đạt, chưa đạt thì chấm xám. Trình đọc màn hình đọc từng điều kiện kèm
 /// "đạt" / "chưa đạt" (mục 12).
 class PasswordRequirementList extends StatelessWidget {
-  const PasswordRequirementList({super.key, required this.rules});
+  const PasswordRequirementList({super.key, required this.rules, this.differentFromCurrent});
 
   final PasswordRules rules;
+
+  /// APP-51 luồng chính bước 3: thêm điều kiện "Khác mật khẩu hiện tại"; `null` thì không hiện.
+  final bool? differentFromCurrent;
 
   @override
   Widget build(BuildContext context) {
@@ -18,6 +21,8 @@ class PasswordRequirementList extends StatelessWidget {
       children: [
         _Requirement(label: '$passwordMinLength–$passwordMaxLength ký tự', met: rules.lengthOk),
         _Requirement(label: 'Chữ hoa, chữ thường, số, ký tự đặc biệt', met: rules.complexityOk),
+        if (differentFromCurrent case final different?)
+          _Requirement(label: 'Khác mật khẩu hiện tại', met: different),
       ],
     );
   }

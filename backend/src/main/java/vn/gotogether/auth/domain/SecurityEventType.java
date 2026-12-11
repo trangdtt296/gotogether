@@ -34,7 +34,11 @@ public enum SecurityEventType {
   /** Đặt mật khẩu mới thành công (APP-50); kèm thiết bị để tra soát. */
   PASSWORD_RESET,
   /** Tạo mật khẩu lần đầu cho tài khoản Google / Apple (A2 của APP-50). */
-  PASSWORD_CREATED;
+  PASSWORD_CREATED,
+  /** Đổi mật khẩu thành công ở APP-51. */
+  PASSWORD_CHANGED,
+  /** Nhập sai mật khẩu hiện tại ở APP-51 (tính vào bộ đếm chung với APP-03, BR-04). */
+  PASSWORD_CHANGE_FAILED;
 
   /** Các lần đăng nhập thất bại tính vào ngưỡng theo IP / thiết bị (BR-13). */
   public static final List<SecurityEventType> COUNTED_FAILURES =

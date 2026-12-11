@@ -22,6 +22,9 @@ public interface UserAccountApi {
 
   Optional<LoginAccount> findByEmailNormalized(String emailNormalized);
 
+  /** Tài khoản đang đăng nhập, khóa dòng để cập nhật bộ đếm sai mật khẩu (APP-51 BR-04). */
+  Optional<LoginAccount> lockById(long userId);
+
   /** Ghi bộ đếm sai mật khẩu và thời điểm hết khóa tạm (BR-05 của APP-03). */
   void updatePasswordFailures(long userId, int failedCount, Instant lockedUntil);
 

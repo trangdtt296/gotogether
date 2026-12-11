@@ -34,7 +34,7 @@ import vn.gotogether.shared.mail.AppMailSender;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-class LockAlertNotifier {
+public class LockAlertNotifier {
 
   static final String SUBJECT = "GoTogether: tạm khóa đăng nhập bằng mật khẩu";
 
@@ -48,7 +48,8 @@ class LockAlertNotifier {
   /** Yêu cầu gửi email cảnh báo, chỉ được xử lý khi giao dịch đăng nhập đã commit. */
   record LockAlertRequested(String email, int maxFailures, int lockMinutes) {}
 
-  void notifyLocked(long userId, String email, int maxFailures, int lockMinutes, LoginContext ctx) {
+  public void notifyLocked(
+      long userId, String email, int maxFailures, int lockMinutes, LoginContext ctx) {
     if (email == null || email.isBlank()) {
       return;
     }

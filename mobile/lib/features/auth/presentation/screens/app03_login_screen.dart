@@ -129,8 +129,8 @@ class _App03LoginScreenState extends ConsumerState<App03LoginScreen> {
   Future<void> _handle(LoginEffect effect) async {
     if (!mounted) return;
     switch (effect) {
-      case LoginNoEffect(:final clearPassword):
-        if (clearPassword) _password.clear(); // E2
+      case LoginNoEffect():
+        break;
       case LoginNavigate(:final path):
         // TODO(KAN-24): MSG-03-14 (toastMsgCode): gọi showGtToast trước context.go
         context.go(path);

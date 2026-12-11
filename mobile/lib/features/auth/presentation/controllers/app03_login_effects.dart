@@ -11,10 +11,7 @@ sealed class LoginEffect {
 
 /// Không cần làm gì thêm (lỗi đã hiện trong state, hoặc người dùng hủy).
 class LoginNoEffect extends LoginEffect {
-  const LoginNoEffect({this.clearPassword = false});
-
-  /// E2: xóa trống ô mật khẩu sau khi sai thông tin.
-  final bool clearPassword;
+  const LoginNoEffect();
 }
 
 /// Đăng nhập xong: chuyển màn hình theo BR-08, kèm toast (MSG-03-14) nếu có.

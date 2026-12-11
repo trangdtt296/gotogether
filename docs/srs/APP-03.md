@@ -142,7 +142,7 @@ Tài khoản mới tạo bằng Google hoặc Apple phải tích đồng ý đi�
 
 ### Luồng ngoại lệ – E2. Sai thông tin đăng nhập
 
-1. Tên đăng nhập / email không tồn tại, hoặc mật khẩu sai: hiện MSG-03-03 dưới ô mật khẩu, xóa trống ô mật khẩu, giữ nguyên ô thứ nhất. Dùng chung một thông báo cho cả 2 trường hợp (BR-04).
+1. Tên đăng nhập / email không tồn tại, hoặc mật khẩu sai: hiện MSG-03-03 dưới ô mật khẩu, giữ nguyên nội dung cả 2 ô để người dùng sửa (không xóa ô mật khẩu). Dùng chung một thông báo cho cả 2 trường hợp (BR-04).
 2. Từ lần sai thứ {ngưỡng cảnh báo} liên tiếp (tham số ADM-22, mặc định 3) của một tài khoản có thật, thông báo đổi thành MSG-03-05 kèm số lần thử còn lại. Định danh không tồn tại luôn nhận MSG-03-03, không hiện số lần thử còn lại (BR-04).
 
 ### Luồng ngoại lệ – E3. Tạm khóa do sai mật khẩu quá số lần cho phép

@@ -60,6 +60,11 @@ class UserAccountService implements UserAccountApi {
   }
 
   @Override
+  public Optional<LoginAccount> lockById(long userId) {
+    return users.lockActiveById(userId).map(this::toAccount);
+  }
+
+  @Override
   public void updatePasswordFailures(long userId, int failedCount, Instant lockedUntil) {
     AppUser u = load(userId);
     u.setFailedPasswordCount(failedCount);

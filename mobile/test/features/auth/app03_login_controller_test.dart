@@ -128,8 +128,7 @@ Matcher _navigate(String path, {String? toast}) => isA<LoginNavigate>()
     .having((e) => e.path, 'path', path)
     .having((e) => e.toastMsgCode, 'toastMsgCode', toast);
 
-Matcher _noEffect({bool clearPassword = false}) =>
-    isA<LoginNoEffect>().having((e) => e.clearPassword, 'clearPassword', clearPassword);
+Matcher _noEffect() => isA<LoginNoEffect>();
 
 Matcher _dialog(String msgCode, {SocialProvider? provider}) => isA<LoginShowDialog>()
     .having((e) => e.msgCode, 'msgCode', msgCode)
@@ -374,14 +373,14 @@ void main() {
 
   group('APP-03 lỗi đăng nhập bằng mật khẩu', () {
     test('AT-03 E2, BR-04: định danh không tồn tại, sai 3 lần đều chỉ hiện MSG-03-03 dưới ô mật '
-        'khẩu và xóa ô mật khẩu', () async {
+        'khẩu, giữ nguyên ô mật khẩu', () async {
       when(() => api.login(any())).thenThrow(_server(MsgCode.MSG_03_03));
       final c = createContainer();
 
       for (var i = 0; i < 3; i++) {
         final effect = await controllerOf(c).submit('khongtontai', 'Sai@123');
 
-        expect(effect, _noEffect(clearPassword: true));
+        expect(effect, _noEffect());
         expect(stateOf(c).passwordError, msgBody(MsgCode.MSG_03_03));
         expect(stateOf(c).identifierError, isNull);
         expect(stateOf(c).isSubmitting, isFalse);
@@ -394,17 +393,20 @@ void main() {
       ]);
     });
 
-    test('E2: từ lần sai thứ 3 hiện MSG-03-05 kèm số lần thử còn lại, xóa ô mật khẩu', () async {
-      when(() => api.login(any()))
-          .thenThrow(_server(MsgCode.MSG_03_05, {'n': 2, 'số phút khóa': 15}));
-      final c = createContainer();
+    test(
+      'E2: từ lần sai thứ 3 hiện MSG-03-05 kèm số lần thử còn lại, giữ nguyên ô mật khẩu',
+      () async {
+        when(() => api.login(any()))
+            .thenThrow(_server(MsgCode.MSG_03_05, {'n': 2, 'số phút khóa': 15}));
+        final c = createContainer();
 
-      final effect = await controllerOf(c).submit('minhanh_hn', 'Sai@123');
+        final effect = await controllerOf(c).submit('minhanh_hn', 'Sai@123');
 
-      expect(effect, _noEffect(clearPassword: true));
-      expect(stateOf(c).passwordError, msgBody(MsgCode.MSG_03_05, {'n': 2, 'số phút khóa': 15}));
-      expect(stateOf(c).passwordError, contains('còn 2 lần thử'));
-    });
+        expect(effect, _noEffect());
+        expect(stateOf(c).passwordError, msgBody(MsgCode.MSG_03_05, {'n': 2, 'số phút khóa': 15}));
+        expect(stateOf(c).passwordError, contains('còn 2 lần thử'));
+      },
+    );
 
     test('AT-01 E3: sai lần thứ 5 thì popup MSG-03-04 kèm tham số, ghi login_lock; đang khóa nhập '
         'đúng vẫn MSG-03-04 nhưng Google vẫn đăng nhập được', () async {
