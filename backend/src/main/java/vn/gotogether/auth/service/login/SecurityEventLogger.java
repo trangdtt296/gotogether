@@ -15,14 +15,14 @@ import vn.gotogether.auth.repository.SecurityEventRepository;
  */
 @Component
 @RequiredArgsConstructor
-class SecurityEventLogger {
+public class SecurityEventLogger {
 
   private static final int USER_AGENT_MAX = 300;
 
   private final SecurityEventRepository repository;
   private final Clock clock;
 
-  void log(
+  public void log(
       SecurityEventType type,
       Long userId,
       String identifier,

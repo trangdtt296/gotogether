@@ -94,7 +94,14 @@ class _App04OtpScreenState extends ConsumerState<App04OtpScreen> {
             extra: App52Args(email: ref.read(_provider).email, session: session),
           );
         } else {
-          context.pushReplacement(Routes.app50ResetPassword, extra: session);
+          context.pushReplacement(
+            Routes.app50ResetPassword,
+            extra: App50Args(
+              email: ref.read(_provider).email,
+              session: session,
+              source: widget.args.forgotSource,
+            ),
+          );
         }
       case OtpResent(:final email):
         // A1 bước 2: xóa các ô, toast MSG-04-04
@@ -130,7 +137,10 @@ class _App04OtpScreenState extends ConsumerState<App04OtpScreen> {
     if (widget.args.flow == OtpFlow.register) {
       context.go(Routes.app49Register);
     } else {
-      context.go(Routes.app48ForgotPassword, extra: email);
+      context.go(
+        Routes.app48ForgotPassword,
+        extra: App48Args(email: email, source: widget.args.forgotSource),
+      );
     }
   }
 

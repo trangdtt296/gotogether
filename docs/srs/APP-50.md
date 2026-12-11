@@ -58,7 +58,7 @@ APP-50 cho người dùng đặt mật khẩu mới sau khi đã xác thực ema
 
 **Kết quả sau khi hoàn thành**
 
-- Lưu thành công: mật khẩu mới thay mật khẩu cũ, phiên đặt lại hết hiệu lực, bộ đếm sai mật khẩu về 0 và gỡ khóa tạm, mọi thiết bị bị đăng xuất, email thông báo đã gửi; người dùng ở APP-03 với toast MSG-50-03.
+- Lưu thành công: mật khẩu mới thay mật khẩu cũ, phiên đặt lại hết hiệu lực, bộ đếm sai mật khẩu về 0 và gỡ khóa tạm, mọi thiết bị bị đăng xuất (trừ tài khoản chưa từng có mật khẩu, BR-06), email thông báo đã gửi; người dùng ở APP-03 với toast MSG-50-03 (hoặc APP-42 với toast MSG-50-09 ở A2).
 - Hủy: mật khẩu cũ giữ nguyên, người dùng về màn hình đã mở luồng (APP-03, hoặc APP-51 / APP-42 nếu đang đăng nhập).
 
 ## 3. Luồng xử lý
@@ -82,6 +82,7 @@ APP-50 cho người dùng đặt mật khẩu mới sau khi đã xác thực ema
 
 1. Tài khoản Google / Apple chưa có mật khẩu, đang đăng nhập: tiêu đề màn hình đổi thành “Tạo mật khẩu”, nút đổi thành “Lưu mật khẩu”.
 2. Lưu thành công: không đăng xuất thiết bị đang dùng (vì chưa từng có mật khẩu để lộ), các thiết bị khác cũng giữ phiên; app về APP-42 kèm toast MSG-50-09; APP-42 đổi mục “Tạo mật khẩu” thành “Đổi mật khẩu”.
+3. Tài khoản Google / Apple chưa có mật khẩu đặt mật khẩu qua “Quên mật khẩu?” ở APP-03 (BR-04 của APP-48): cũng không đăng xuất thiết bị nào (BR-06); app về APP-03 kèm toast MSG-50-03 như luồng chính.
 
 ### Luồng ngoại lệ – E1. Ô trống
 
@@ -116,8 +117,8 @@ APP-50 cho người dùng đặt mật khẩu mới sau khi đã xác thực ema
 | BR-03 | Mật khẩu mới phải khác mật khẩu hiện tại của tài khoản (máy chủ so bằng giá trị băm). Tài khoản chưa có mật khẩu (tạo qua Google hoặc Apple) không áp dụng quy tắc này. |
 | BR-04 | Phiên đặt lại chỉ dùng 1 lần, hiệu lực 10 phút (BR-07 của APP-04). Không có đường quay lại APP-04 từ APP-50. |
 | BR-05 | Lưu thành công thì đưa bộ đếm sai mật khẩu về 0 và gỡ khóa tạm (BR-05 của APP-03). |
-| BR-06 | Lưu thành công thì tài khoản bị đăng xuất trên mọi thiết bị, kể cả thiết bị đang dùng (nếu mở từ APP-51). App không tự đăng nhập; người dùng đăng nhập lại ở APP-03 bằng mật khẩu mới. Ngoại lệ: tạo mật khẩu lần đầu từ APP-42 (A2) không đăng xuất. |
-| BR-07 | Hệ thống gửi email thông báo bảo mật “Mật khẩu GoTogether của bạn vừa được thay đổi”, kèm thời gian, loại thiết bị và hướng dẫn liên hệ hotro@gotogether.vn nếu không phải bạn thực hiện. |
+| BR-06 | Lưu thành công thì tài khoản bị đăng xuất trên mọi thiết bị, kể cả thiết bị đang dùng (nếu mở từ APP-51). App không tự đăng nhập; người dùng đăng nhập lại ở APP-03 bằng mật khẩu mới. Ngoại lệ: tài khoản chưa từng có mật khẩu (tạo qua Google / Apple) đặt mật khẩu lần đầu thì không đăng xuất thiết bị nào, dù mở từ APP-42 (A2) hay APP-03 (quyết định 11/12/2026). Máy chủ xác định theo việc tài khoản đã có mật khẩu trước đó hay chưa và trả kết quả để app chọn màn hình đích. |
+| BR-07 | Lưu thành công (cả đặt lại lẫn tạo mật khẩu lần đầu) thì hệ thống gửi email thông báo bảo mật. Tiêu đề: “Mật khẩu GoTogether của bạn vừa được thay đổi”. Nội dung: “Xin chào, Mật khẩu GoTogether của bạn vừa được thay đổi. Thời gian: {giờ:phút ngày dd/MM/yyyy, giờ Việt Nam}. Thiết bị: {tên máy} ({hệ điều hành}). Nếu không phải bạn thực hiện, hãy liên hệ ngay hotro@gotogether.vn để được hỗ trợ. GoTogether” (quyết định 11/12/2026). Email gửi sau khi lưu xong; gửi lỗi không làm hủy việc đổi mật khẩu. |
 | BR-08 | Mỗi ô mật khẩu có nút ẩn / hiện riêng, mặc định ẩn. Nút “Lưu mật khẩu” khóa tạm trong lúc đang xử lý. |
 
 ## 5. Thiết kế màn hình (wireframe)

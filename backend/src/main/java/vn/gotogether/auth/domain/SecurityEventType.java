@@ -28,7 +28,13 @@ public enum SecurityEventType {
   /** Tự liên kết Google / Apple vào tài khoản trùng email (BR-06). */
   SOCIAL_IDENTITY_LINKED,
   /** Tạo tài khoản mới qua Google / Apple (A1, A9). */
-  SOCIAL_SIGNUP;
+  SOCIAL_SIGNUP,
+  /** Gửi mã đặt lại mật khẩu (APP-48). */
+  PASSWORD_RESET_REQUESTED,
+  /** Đặt mật khẩu mới thành công (APP-50); kèm thiết bị để tra soát. */
+  PASSWORD_RESET,
+  /** Tạo mật khẩu lần đầu cho tài khoản Google / Apple (A2 của APP-50). */
+  PASSWORD_CREATED;
 
   /** Các lần đăng nhập thất bại tính vào ngưỡng theo IP / thiết bị (BR-13). */
   public static final List<SecurityEventType> COUNTED_FAILURES =

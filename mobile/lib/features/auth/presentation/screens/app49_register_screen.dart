@@ -106,7 +106,10 @@ class _App49RegisterScreenState extends ConsumerState<App49RegisterScreen> {
     }
     // Mở APP-49 không qua APP-03 (vd từ APP-52): thay bằng màn hình đích
     if (result?.forgotPassword ?? false) {
-      context.go(Routes.app48ForgotPassword, extra: result!.email);
+      context.go(
+        Routes.app48ForgotPassword,
+        extra: App48Args(email: result!.email, source: ForgotPasswordSource.register),
+      );
       return;
     }
     context.go(Routes.app03Login, extra: App03LoginArgs(prefillIdentifier: result?.email));
