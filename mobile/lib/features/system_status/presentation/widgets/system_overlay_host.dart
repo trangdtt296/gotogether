@@ -25,7 +25,35 @@ class SystemOverlayHost extends ConsumerStatefulWidget {
   ConsumerState<SystemOverlayHost> createState() => _SystemOverlayHostState();
 }
 
-class _SystemOverlayHostState extends ConsumerState<SystemOverlayHost> {
+class _SystemOverlayHostState extends ConsumerState<SystemOverlayHost> with WidgetsBindingObserver {
+  String? _shownCode;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  // APP-47 BR-08: quay lại màn hình trước mặt sau hơn 5 phút thì gọi lại cấu hình
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final controller = ref.read(systemOverlayControllerProvider.notifier);
+    switch (state) {
+      case AppLifecycleState.paused:
+        controller.onAppPaused();
+      case AppLifecycleState.resumed:
+        controller.onAppResumed();
+      case AppLifecycleState.inactive || AppLifecycleState.hidden || AppLifecycleState.detached:
+        break;
+    }
+  }
+
   @override
   void didUpdateWidget(SystemOverlayHost oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -44,6 +72,15 @@ class _SystemOverlayHostState extends ConsumerState<SystemOverlayHost> {
     final controller = ref.read(systemOverlayControllerProvider.notifier);
     final version = ref.watch(appVersionProvider);
     final activeCode = controller.activeOverlayMsgCode(version);
+    if (activeCode != _shownCode) {
+      _shownCode = activeCode;
+      if (activeCode != null) {
+        final path = widget.currentPath;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) controller.trackShown(activeCode, path);
+        });
+      }
+    }
 
     return Stack(
       children: [
@@ -89,8 +126,14 @@ class _BannerOverlay extends StatelessWidget {
       title: msg.title,
       message: msg.body,
       retryErrorText: state.bannerRetryFailed ? msgBody(MsgCode.MSG_47_06) : null,
-      onRetry: controller.retryBanner,
-      onDismiss: controller.dismissBanner,
+      onRetry: () {
+        controller.trackAction(code, 'retry');
+        unawaited(controller.retryBanner());
+      },
+      onDismiss: () {
+        controller.trackAction(code, 'close');
+        controller.dismissBanner();
+      },
     );
   }
 }
@@ -126,11 +169,21 @@ class _BlockingDialogOverlay extends StatelessWidget {
             title: msg.title,
             body: body,
             primaryLabel: isMaintenance ? 'Thử lại' : 'Cập nhật',
-            onPrimary: isMaintenance
-                ? () => unawaited(controller.refreshConfig(userInitiated: true))
-                : controller.openStore,
+            onPrimary: () {
+              controller.trackAction(code, isMaintenance ? 'retry' : 'update');
+              if (isMaintenance) {
+                unawaited(controller.refreshConfig(userInitiated: true));
+              } else {
+                unawaited(controller.openStore());
+              }
+            },
             secondaryLabel: isOptional ? 'Để sau' : null,
-            onSecondary: isOptional ? controller.snoozeOptionalUpdate : null,
+            onSecondary: isOptional
+                ? () {
+                    controller.trackAction(code, 'later');
+                    unawaited(controller.snoozeOptionalUpdate());
+                  }
+                : null,
             footerText: isMaintenance && state.maintenanceRetryFailed
                 ? msgBody(MsgCode.MSG_47_06)
                 : null,

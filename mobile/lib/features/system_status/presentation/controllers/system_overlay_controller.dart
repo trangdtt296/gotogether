@@ -15,6 +15,7 @@ import 'package:gotogether/features/system_status/data/system_status_api.dart';
 import 'package:gotogether/features/system_status/domain/app_config.dart';
 import 'package:intl/intl.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 part 'system_overlay_controller.freezed.dart';
 part 'system_overlay_controller.g.dart';
@@ -36,10 +37,29 @@ abstract class SystemOverlayState with _$SystemOverlayState {
   }) = _SystemOverlayState;
 }
 
-/// Callback mở cửa hàng ứng dụng (cắm `url_launcher` ở KAN-45; test có thể override).
+/// Đường dẫn cửa hàng đóng gói sẵn trong app, dùng khi cấu hình không có (APP-47 V-03).
+/// iOS chưa có mã App Store nên chưa có đường dẫn dự phòng: cấu hình ADM-22 phải điền.
+const _bundledAndroidStoreUrl =
+    'https://play.google.com/store/apps/details?id=vn.gotogether.gotogether';
+
+/// Mở cửa hàng ứng dụng (APP-47 AC-03, V-03); trả `false` khi không mở được (E4). Test override được.
 @Riverpod(keepAlive: true)
-Future<bool> Function(String? storeUrl) storeLauncher(Ref ref) =>
-    (_) async => false;
+Future<bool> Function(String? storeUrl) storeLauncher(Ref ref) {
+  final platform = ref.watch(clientPlatformProvider);
+  return (storeUrl) async {
+    final configured = storeUrl?.trim();
+    final raw = (configured != null && configured.isNotEmpty)
+        ? configured
+        : (platform == ClientPlatform.android ? _bundledAndroidStoreUrl : null);
+    final uri = raw == null ? null : Uri.tryParse(raw);
+    if (uri == null || !uri.hasScheme) return false;
+    try {
+      return await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } on Object {
+      return false;
+    }
+  };
+}
 
 /// Quản lý 4 trạng thái dùng chung của APP-47 sau khi màn hình đầu tiên đã hiện (APP-47 BR-11, QĐ-72).
 @Riverpod(keepAlive: true)
@@ -48,7 +68,10 @@ class SystemOverlayController extends _$SystemOverlayController {
   static const _snoozeDuration = Duration(days: 7);
 
   @override
-  SystemOverlayState build() => const SystemOverlayState();
+  SystemOverlayState build() {
+    ref.onDispose(() => _timer?.cancel());
+    return const SystemOverlayState();
+  }
 
   /// Gọi `/public/app-config` ở chế độ nền (sau khi màn hình đầu tiên đã hiện, APP-47 BR-11).
   Future<void> refreshConfig({bool userInitiated = false}) async {
@@ -71,6 +94,7 @@ class SystemOverlayController extends _$SystemOverlayController {
         maintenanceRetryFailed: false,
         optionalUpdateSnoozed: snoozed,
       );
+      _scheduleNext(Duration(minutes: cfg.configSchedule.refreshMinutes));
     } on Object {
       sw.stop();
       ref.read(analyticsTrackerProvider).track('sys_config_fetched', {
@@ -83,7 +107,53 @@ class SystemOverlayController extends _$SystemOverlayController {
       if (userInitiated) {
         state = state.copyWith(maintenanceRetryFailed: true);
       }
+      // E1: thử lại ở lần kiểm tra kế tiếp theo BR-08 (chưa có cấu hình thì dùng mặc định 30 phút)
+      _scheduleNext(Duration(minutes: state.config?.configSchedule.refreshMinutes ?? 30));
     }
+  }
+
+  Timer? _timer;
+  DateTime? _pausedAt;
+
+  /// APP-47 BR-08: gọi lại cấu hình định kỳ khi app đang mở. Mỗi lần gọi xong hẹn lần kế tiếp.
+  void _scheduleNext(Duration after) {
+    _timer?.cancel();
+    if (after <= Duration.zero) return;
+    _timer = Timer(after, () => unawaited(refreshConfig()));
+  }
+
+  /// App xuống nền (BR-08): ghi mốc để biết lúc quay lại đã quá hạn hay chưa.
+  void onAppPaused() => _pausedAt = DateTime.now();
+
+  /// App quay lại màn hình trước mặt: gọi lại cấu hình nếu đã ở nền quá `resumeMinutes` (mặc định 5).
+  void onAppResumed() {
+    final paused = _pausedAt;
+    _pausedAt = null;
+    if (paused == null) return;
+    final limit = Duration(minutes: state.config?.configSchedule.resumeMinutes ?? 5);
+    if (DateTime.now().difference(paused) > limit) unawaited(refreshConfig());
+  }
+
+  /// APP-47 BR-10: bảo trì hoặc bắt buộc cập nhật đang hiện thì app dừng mọi lệnh gọi máy chủ khác.
+  bool get blocksApiCalls {
+    final code = activeOverlayMsgCode(ref.read(appVersionProvider));
+    return code == MsgCode.MSG_47_02 || code == MsgCode.MSG_47_03;
+  }
+
+  /// Ghi `sys_overlay_shown` khi một thông báo mới hiện (màn hình đang mở: [screen]).
+  void trackShown(String msgCode, String screen) {
+    ref.read(analyticsTrackerProvider).track('sys_overlay_shown', {
+      'msg': msgCode,
+      'screen': screen,
+    });
+  }
+
+  /// Ghi `sys_overlay_action` khi bấm nút trên banner hoặc hộp thoại.
+  void trackAction(String msgCode, String button) {
+    ref.read(analyticsTrackerProvider).track('sys_overlay_action', {
+      'msg': msgCode,
+      'button': button,
+    });
   }
 
   /// Số lần [showBanner] được gọi, để [retryBanner] biết thao tác thử lại có lỗi tiếp không.
@@ -134,10 +204,16 @@ class SystemOverlayController extends _$SystemOverlayController {
   }
 
   Future<void> openStore() async {
+    final platform = ref.read(clientPlatformProvider).apiValue;
     final ok = await ref.read(storeLauncherProvider)(state.config?.version.storeUrl);
     if (!ok) {
       state = state.copyWith(storeOpenFailed: true);
+      return;
     }
+    ref.read(analyticsTrackerProvider).track('sys_update_store_opened', {
+      'platform': platform,
+      'targetVersion': state.config?.version.latestVersion,
+    });
   }
 
   void dismissStoreError() {
