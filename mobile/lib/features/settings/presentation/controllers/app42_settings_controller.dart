@@ -9,6 +9,7 @@ import 'package:gotogether/core/messages/msg_catalog.g.dart';
 import 'package:gotogether/core/network/api_guard.dart';
 import 'package:gotogether/features/auth/data/login_device_provider.dart';
 import 'package:gotogether/features/auth/data/social_sign_in.dart';
+import 'package:gotogether/features/settings/data/push_registrar.dart';
 import 'package:gotogether/features/settings/data/settings_api.dart';
 import 'package:gotogether/features/settings/domain/account_models.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -57,6 +58,8 @@ class App42SettingsController extends _$App42SettingsController {
   @override
   App42State build() {
     unawaited(Future.microtask(load));
+    // Người dùng có thể vừa bật thông báo trong Cài đặt điện thoại: đăng ký lại mã của máy
+    unawaited(Future.microtask(ref.read(pushRegistrarProvider).sync));
     return const App42State();
   }
 
@@ -161,6 +164,8 @@ class App42SettingsController extends _$App42SettingsController {
   Future<void> logout() async {
     if (state.loggingOut) return;
     state = state.copyWith(loggingOut: true);
+    // Máy này thôi nhận push của tài khoản đang đăng xuất (cần phiên còn hiệu lực nên gọi trước)
+    await ref.read(pushRegistrarProvider).unregister();
     try {
       await guardApi(_api.logout);
     } on Object {

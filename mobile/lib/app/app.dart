@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gotogether/app/env/app_env.dart';
 import 'package:gotogether/app/router/app_router.dart';
@@ -7,6 +9,7 @@ import 'package:gotogether/design_system/theme/gt_theme.dart';
 import 'package:gotogether/design_system/tokens/gt_tokens.g.dart';
 import 'package:gotogether/features/auth/domain/login_notice.dart';
 import 'package:gotogether/features/auth/presentation/auth_route_args.dart';
+import 'package:gotogether/features/settings/data/push_registrar.dart';
 import 'package:material_ui/material_ui.dart';
 
 class GoTogetherApp extends ConsumerWidget {
@@ -20,6 +23,9 @@ class GoTogetherApp extends ConsumerWidget {
     ref.listen(sessionExpiryProvider, (_, _) {
       router.go(Routes.app03Login, extra: const App03LoginArgs(notice: LoginNotice.sessionExpired));
     });
+    // Thông báo đẩy: đăng ký mã của máy khi mở app đã có phiên và mỗi khi bắt đầu phiên mới
+    final registrar = ref.watch(pushRegistrarProvider);
+    ref.listen(sessionStartedProvider, (_, _) => unawaited(registrar.sync()));
     return MaterialApp.router(
       title: env.isDev ? 'GoTogether Dev' : 'GoTogether',
       theme: GtTheme.light(),

@@ -573,6 +573,34 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/AccountSummaryResponse"
+  /app/me/device:
+    put:
+      tags: [App – Cài đặt]
+      operationId: registerMyDevice
+      summary: Đăng ký mã nhận thông báo đẩy của máy này (APP-06, APP-42); gọi lại thì cập nhật
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterDeviceRequest"
+      responses:
+        "204":
+          description: Đã lưu
+  /app/me/device/{deviceId}:
+    delete:
+      tags: [App – Cài đặt]
+      operationId: unregisterMyDevice
+      summary: Gỡ mã nhận thông báo đẩy của máy này, vd khi đăng xuất (APP-42 A2); không có máy thì bỏ qua
+      security:
+        - bearerAuth: []
+      parameters:
+        - { name: deviceId, in: path, required: true, schema: { type: string } }
+      responses:
+        "204":
+          description: Đã gỡ
   /app/me/notification-settings:
     get:
       tags: [App – Cài đặt]
@@ -2477,6 +2505,14 @@ components:
         password: { type: [string, "null"], maxLength: 100, description: "Mật khẩu hiện tại, với tài khoản có mật khẩu" }
         code: { type: [string, "null"], maxLength: 10, description: "Mã 6 số gửi tới email, với tài khoản chưa có mật khẩu" }
         device: { $ref: "#/components/schemas/LoginDevice" }
+    RegisterDeviceRequest:
+      type: object
+      required: [deviceId, platform, pushToken]
+      properties:
+        deviceId: { type: string, minLength: 1, maxLength: 100, description: "Mã thiết bị app tự tạo, cùng giá trị gửi lúc đăng nhập" }
+        platform: { type: string, enum: [IOS, ANDROID] }
+        pushToken: { type: string, minLength: 1, maxLength: 500, description: "Firebase Installation ID (FID)" }
+        appVersion: { type: string, maxLength: 20 }
     NotificationSettingsRequest:
       type: object
       required: [newMission, groupActivity, proposalBadgeVoucher, eventTicket]

@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:gotogether/core/platform/client_platform.dart';
 import 'package:gotogether/features/auth/domain/login_models.dart';
 
 part 'account_models.freezed.dart';
@@ -127,4 +128,19 @@ abstract class DeletionOtpSent with _$DeletionOtpSent {
   }) = _DeletionOtpSent;
 
   factory DeletionOtpSent.fromJson(Map<String, dynamic> json) => _$DeletionOtpSentFromJson(json);
+}
+
+/// `PUT /app/me/device`: mã nhận thông báo đẩy (FID) của máy này (APP-42, APP-06).
+@freezed
+abstract class RegisterDeviceRequest with _$RegisterDeviceRequest {
+  @JsonSerializable(includeIfNull: false)
+  const factory RegisterDeviceRequest({
+    required String deviceId,
+    required ClientPlatform platform,
+    required String pushToken,
+    String? appVersion,
+  }) = _RegisterDeviceRequest;
+
+  factory RegisterDeviceRequest.fromJson(Map<String, dynamic> json) =>
+      _$RegisterDeviceRequestFromJson(json);
 }
