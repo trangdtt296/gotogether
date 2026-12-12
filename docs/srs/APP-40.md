@@ -76,7 +76,7 @@ APP-40 là trang của người dùng và cửa vào các phần cá nhân: bộ
 | BR-01 | Ngày sinh và giới tính không hiển thị ở đây (chỉ ở APP-41). |
 | BR-02 | Nhãn số trên “Ví voucher” là số voucher còn dùng được. |
 | BR-03 | Quy chuẩn avatar Premium (QĐ-37): viền ngoài màu vàng #FFC83A dày 2–2,5px kèm vòng sáng nhẹ bao quanh hình tròn avatar; huy hiệu tròn nhỏ nền #FFC83A, viền trắng 1,5px, chứa biểu tượng vương miện màu mực #1E2A4A, đè nhẹ lên góc trên bên phải của khung avatar. Không đặt vương miện dạng ký tự cạnh tên. Hiện ngay sau khi máy chủ xác thực giao dịch Premium thành công (APP-34, QĐ-54) và mất khi quyền lợi kết thúc (Hết hạn hoặc Hoàn tiền, BR-07 của APP-34). |
-| BR-04 | Phạm vi MVP (QĐ-65): ẩn các mục “Vé của tôi”, “Chung kết mùa”, “Premium” và khung avatar viền vàng Premium (BR-03); phát triển sau cùng Premium và bán vé. |
+| BR-04 | Phạm vi MVP (QĐ-65): ẩn các mục “Vé của tôi”, “Chung kết mùa”, “Premium” và khung avatar viền vàng Premium (BR-03); phát triển sau cùng Premium và bán vé. MVP cũng ẩn mục “Ví voucher” (APP-32 phát triển sau, quyết định ngày 04/12/2026). |
 
 ## 5. Thiết kế màn hình (wireframe)
 

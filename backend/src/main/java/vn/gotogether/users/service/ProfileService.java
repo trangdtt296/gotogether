@@ -35,6 +35,7 @@ import vn.gotogether.users.domain.UserIdentity;
 import vn.gotogether.users.dto.request.CompleteProfileRequest;
 import vn.gotogether.users.dto.request.CompleteProfileRequest.AvatarAction;
 import vn.gotogether.users.dto.response.AccountSummaryResponse;
+import vn.gotogether.users.dto.response.MeOverviewResponse;
 import vn.gotogether.users.dto.response.ProfileResponse;
 import vn.gotogether.users.dto.response.ProfileResponse.SignupMethod;
 import vn.gotogether.users.repository.AppUserRepository;
@@ -79,6 +80,22 @@ public class ProfileService {
   @Transactional(readOnly = true)
   public ProfileResponse get(long userId) {
     return toResponse(load(userId));
+  }
+
+  /**
+   * Tab "Tôi" (APP-40): tên, ảnh, thành phố chính, ngày tham gia và 3 ô số. Ngày sinh, giới tính
+   * không có ở đây (BR-01). Module tem và nhóm chưa có nên 3 ô số trả 0 (E3); nối số thật khi có
+   * APP-22 (tem) và APP-11 (nhóm).
+   */
+  @Transactional(readOnly = true)
+  public MeOverviewResponse overview(long userId) {
+    AppUser u = load(userId);
+    String cityName =
+        u.getMainCityId() == null
+            ? null
+            : cities.find(u.getMainCityId()).map(CityApi.CitySummary::name).orElse(null);
+    return new MeOverviewResponse(
+        u.getDisplayName(), avatarViewUrl(u.getAvatarUrl()), cityName, u.getCreatedAt(), 0, 0, 0);
   }
 
   /** Mục Tài khoản ở APP-42 (STT 2): tên đăng nhập, email, đã có mật khẩu chưa (BR-09). */

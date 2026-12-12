@@ -510,6 +510,20 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/CityResponse"
+  /app/me/overview:
+    get:
+      tags: [App – Hồ sơ]
+      operationId: getMyOverview
+      summary: "Nội dung tab Tôi: tên, ảnh, thành phố, ngày tham gia, 3 ô số (APP-40)"
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MeOverviewResponse"
   /app/me/profile:
     get:
       tags: [App – Hồ sơ]
@@ -2815,6 +2829,17 @@ components:
         mainCityId: { type: [integer, "null"], format: int64 }
         signupMethod: { type: string, enum: [EMAIL_PASSWORD, GOOGLE, APPLE] }
         profileCompleted: { type: boolean }
+    MeOverviewResponse:
+      type: object
+      required: [joinedAt, stampCount, groupCount, badgeCount]
+      properties:
+        displayName: { type: [string, "null"] }
+        avatarUrl: { type: [string, "null"], description: Địa chỉ xem được của ảnh đại diện }
+        cityName: { type: [string, "null"], description: Tên thành phố chính }
+        joinedAt: { type: string, format: date-time, description: Thời điểm tạo tài khoản (UTC) }
+        stampCount: { type: integer, format: int32, description: Số tem (0 khi chưa có) }
+        groupCount: { type: integer, format: int32, description: Số nhóm đang tham gia (0 khi chưa có) }
+        badgeCount: { type: integer, format: int32, description: Số huy hiệu (0 khi chưa có) }
     CompleteProfileRequest:
       type: object
       properties:

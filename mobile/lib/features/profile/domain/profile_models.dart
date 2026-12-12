@@ -107,3 +107,20 @@ abstract class AvatarUpload with _$AvatarUpload {
 
   factory AvatarUpload.fromJson(Map<String, dynamic> json) => _$AvatarUploadFromJson(json);
 }
+
+/// `GET /app/me/overview`: nội dung tab "Tôi" (APP-40). Không có ngày sinh, giới tính (BR-01).
+@freezed
+abstract class MeOverview with _$MeOverview {
+  const factory MeOverview({
+    /// Thời điểm tạo tài khoản (UTC).
+    required DateTime joinedAt,
+    String? displayName,
+    String? avatarUrl,
+    String? cityName,
+    @Default(0) int stampCount,
+    @Default(0) int groupCount,
+    @Default(0) int badgeCount,
+  }) = _MeOverview;
+
+  factory MeOverview.fromJson(Map<String, dynamic> json) => _$MeOverviewFromJson(json);
+}

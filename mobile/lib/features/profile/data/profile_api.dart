@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:gotogether/core/network/api_client.dart';
+import 'package:gotogether/core/network/api_guard.dart';
 import 'package:gotogether/features/profile/domain/profile_models.dart';
 import 'package:retrofit/retrofit.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -14,6 +15,10 @@ abstract class ProfileApi {
   /// Hồ sơ hiện tại, kèm tên và ảnh điền sẵn từ Google (APP-05 BR-06, A2).
   @GET('/app/me/profile')
   Future<Profile> getProfile();
+
+  /// Nội dung tab "Tôi": tên, ảnh, thành phố, ngày tham gia, 3 ô số (APP-40).
+  @GET('/app/me/overview')
+  Future<MeOverview> getOverview();
 
   /// Lưu hồ sơ ở lần đăng nhập đầu (APP-05 AC-08).
   @PUT('/app/me/profile')
@@ -31,3 +36,7 @@ abstract class ProfileApi {
 
 @riverpod
 ProfileApi profileApi(Ref ref) => ProfileApi(ref.watch(dioProvider));
+
+/// Nội dung tab "Tôi" (APP-40). Tự hủy khi rời tab nên mỗi lần mở tab lấy lại từ máy chủ (NFR, QĐ-15).
+@riverpod
+Future<MeOverview> meOverview(Ref ref) => guardApi(ref.watch(profileApiProvider).getOverview);
