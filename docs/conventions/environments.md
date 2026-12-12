@@ -37,5 +37,20 @@
 ## Nhánh ↔ môi trường
 - `develop` → bản dev; `main` → bản prod (hoặc tag `v*`).
 
+## Push iOS: việc cần làm khi có tài khoản Apple Developer
+Đã làm sẵn trong code (KAN-16, APP-42): `ios/Runner/Runner.entitlements` (`aps-environment`), `UIBackgroundModes: remote-notification` và `FirebaseMessagingInstallationIdEnabled` trong `Info.plist`, app đăng ký mã máy qua `PUT /app/me/device`. Chưa có tài khoản Apple Developer trả phí thì chỉ thử được hiển thị bằng `xcrun simctl push` (xem cuối mục); gửi qua FCM tới iOS báo `Invalid APNs credential`.
+
+Khi có tài khoản, làm theo thứ tự:
+
+1. **Apple Developer** (web): đăng ký App ID `vn.gotogether.app.dev` và `vn.gotogether.app`, bật capability **Push Notifications** cho cả hai; tạo một **APNs Authentication Key** (`.p8`, tải được một lần, ghi lại Key ID và Team ID). Một khóa dùng chung cho dev và prod.
+2. **Firebase Console**: Project settings → Cloud Messaging → APNs Authentication Key → upload `.p8` cùng Key ID, Team ID. Làm ở project dev (`gotogether-dev-8065e`) và project prod. App iOS trong Firebase phải đúng bundle id của flavor.
+3. **Xcode**: target Runner → Signing & Capabilities → chọn Team cho cả hai flavor; kiểm tra có **Push Notifications** và **Background Modes → Remote notifications**, khớp với `Runner.entitlements` và `Info.plist`. `aps-environment` để `development`; bản TestFlight / App Store được Xcode đổi sang `production` khi ký.
+4. **Backend prod**: `FIREBASE_CREDENTIALS_JSON` là khóa service account của project Firebase prod, đặt bằng biến môi trường trên server, không dùng chung khóa dev, không commit.
+5. **Mobile prod**: điền thông số Firebase prod vào `env/prod.json` (mẫu `prod.example.json`, không commit).
+6. **Thử**: chạy flavor dev trên iPhone thật, cho phép thông báo, mở APP-42 để đăng ký mã máy, kiểm tra `user_device.push_token`, rồi gửi thử bằng FCM. Trước khi phát hành, thử lại bằng bản TestFlight vì APNs sandbox và production là hai môi trường riêng.
+7. **Cùng lúc**: bật lại đăng nhập bằng Apple (`APPLE_SIGN_IN_ENABLED=true`, quyết định hoãn ngày 08/12/2026), vì App Store Guideline 4.8 yêu cầu có lựa chọn này khi app có đăng nhập Google.
+
+Thử hiển thị thông báo trên iOS Simulator (không qua Firebase, chỉ kiểm tra giao diện): app chạy ở nền rồi `xcrun simctl push booted payload.json`, trong file có `"Simulator Target Bundle": "vn.gotogether.app.dev"` và khối `aps` (`alert`, `badge`, `sound`).
+
 ## Dịch vụ ngoài
 Cách đăng ký Email, Google / Apple, kho ảnh + CDN, push, bản đồ và biến môi trường tương ứng: [architecture/external-services.md](../architecture/external-services.md) (KAN-16).

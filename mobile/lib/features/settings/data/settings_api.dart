@@ -26,6 +26,14 @@ abstract class SettingsApi {
   @PUT('/app/me/notification-settings')
   Future<NotificationSettings> updateNotificationSettings(@Body() NotificationSettings body);
 
+  /// Đăng ký mã nhận thông báo đẩy của máy này (APP-06, APP-42).
+  @PUT('/app/me/device')
+  Future<void> registerDevice(@Body() RegisterDeviceRequest body);
+
+  /// Gỡ mã nhận thông báo đẩy của máy này, vd khi đăng xuất (APP-42 A2).
+  @DELETE('/app/me/device/{deviceId}')
+  Future<void> unregisterDevice(@Path('deviceId') String deviceId);
+
   /// Hủy phiên của thiết bị hiện tại ở máy chủ (APP-42 A2).
   @POST('/app/auth/logout')
   Future<void> logout();

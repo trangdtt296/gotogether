@@ -6,13 +6,18 @@ part 'session_repository.g.dart';
 /// Một chỗ duy nhất bắt đầu / kết thúc phiên đăng nhập trên máy. Màn hình và controller không
 /// đọc / ghi [TokenStorage] trực tiếp (trừ `AuthInterceptor` làm mới token).
 class SessionRepository {
-  SessionRepository(this._tokens);
+  SessionRepository(this._tokens, {this.onStarted});
 
   final TokenStorage _tokens;
 
+  /// Gọi sau khi lưu phiên mới.
+  final void Function()? onStarted;
+
   /// Lưu phiên sau khi đăng nhập (APP-03 BR-09) hoặc đăng ký xong (APP-52 bước 7).
-  Future<void> start({required String accessToken, required String refreshToken}) =>
-      _tokens.save(access: accessToken, refresh: refreshToken);
+  Future<void> start({required String accessToken, required String refreshToken}) async {
+    await _tokens.save(access: accessToken, refresh: refreshToken);
+    onStarted?.call();
+  }
 
   /// Máy đang giữ phiên (còn refresh token); phiên có còn hiệu lực hay không do máy chủ quyết định.
   Future<bool> hasSession() async => await _tokens.readRefreshToken() != null;
@@ -22,7 +27,20 @@ class SessionRepository {
 }
 
 @Riverpod(keepAlive: true)
-SessionRepository sessionRepository(Ref ref) => SessionRepository(ref.watch(tokenStorageProvider));
+SessionRepository sessionRepository(Ref ref) => SessionRepository(
+  ref.watch(tokenStorageProvider),
+  onStarted: () => ref.read(sessionStartedProvider.notifier).started(),
+);
+
+/// Tín hiệu vừa bắt đầu phiên đăng nhập (đăng nhập, đăng ký xong, đổi mật khẩu): `GoTogetherApp`
+/// nghe để đăng ký nhận thông báo đẩy cho máy này. Giá trị là số lần, chỉ để báo thay đổi.
+@Riverpod(keepAlive: true)
+class SessionStarted extends _$SessionStarted {
+  @override
+  int build() => 0;
+
+  void started() => state++;
+}
 
 /// Tín hiệu phiên hết hạn / bị hủy: `AuthInterceptor` làm mới token bị máy chủ từ chối thì gọi
 /// [expired]; `GoTogetherApp` nghe và đưa người dùng về APP-03 kèm toast MSG-01-04 (APP-07 BR-14).
