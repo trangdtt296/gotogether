@@ -538,6 +538,37 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ProfileResponse"
+    patch:
+      tags: [App – Hồ sơ]
+      operationId: updateMyProfile
+      summary: Sửa hồ sơ - tên, giới tính, thành phố chính, ảnh; không sửa ngày sinh (APP-41)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProfileRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProfileResponse"
+        "400":
+          description: Ô không hợp lệ (code MSG-05-xx) hoặc khóa ảnh sai (ERR_VALIDATION)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "409":
+          description: Hồ sơ chưa được tạo (ERR_CONFLICT)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
     put:
       tags: [App – Hồ sơ]
       operationId: completeMyProfile
@@ -2852,6 +2883,17 @@ components:
           type: string
           enum: [KEEP, REMOVE, SET]
           description: KEEP giữ ảnh hiện có (ảnh Google điền sẵn), REMOVE xóa ảnh, SET dùng avatarKey
+        avatarKey: { type: string, description: "Khóa trả về từ POST /app/me/avatar, bắt buộc khi SET" }
+    UpdateProfileRequest:
+      type: object
+      properties:
+        displayName: { type: string, description: "2–30 ký tự: chữ, số, khoảng trắng, . _ - (APP-05 BR-02)" }
+        gender:
+          $ref: "#/components/schemas/Gender"
+        mainCityId: { type: integer, format: int64 }
+        avatarAction:
+          type: string
+          enum: [KEEP, REMOVE, SET]
         avatarKey: { type: string, description: "Khóa trả về từ POST /app/me/avatar, bắt buộc khi SET" }
     AvatarUploadResponse:
       type: object

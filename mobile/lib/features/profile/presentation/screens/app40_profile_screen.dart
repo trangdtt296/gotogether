@@ -1,7 +1,7 @@
 /// APP-40 Hồ sơ cá nhân (tab "Tôi") – docs/srs/APP-40.md
 ///
 /// Phạm vi MVP (BR-04, QĐ-65, quyết định 04/12/2026): ẩn "Vé của tôi", "Chung kết mùa", "Premium",
-/// khung avatar Premium và "Ví voucher". Mục chưa có màn hình đích (APP-26, APP-31, APP-41) chưa
+/// khung avatar Premium và "Ví voucher". Mục chưa có màn hình đích (APP-26, APP-31) chưa
 /// nối route, đánh dấu ở từng chỗ.
 library;
 
@@ -144,8 +144,7 @@ class _Header extends StatelessWidget {
           GtButton.secondary(
             label: 'Sửa',
             expand: false,
-            // TODO(KAN-80): AC-01 mở APP-41 khi màn này có route.
-            onPressed: () {},
+            onPressed: () => unawaited(context.push(Routes.app41EditProfile)),
           ),
         ],
       ),

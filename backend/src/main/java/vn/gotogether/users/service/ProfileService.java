@@ -34,6 +34,7 @@ import vn.gotogether.users.domain.DisplayNamePolicy;
 import vn.gotogether.users.domain.UserIdentity;
 import vn.gotogether.users.dto.request.CompleteProfileRequest;
 import vn.gotogether.users.dto.request.CompleteProfileRequest.AvatarAction;
+import vn.gotogether.users.dto.request.UpdateProfileRequest;
 import vn.gotogether.users.dto.response.AccountSummaryResponse;
 import vn.gotogether.users.dto.response.MeOverviewResponse;
 import vn.gotogether.users.dto.response.ProfileResponse;
@@ -178,6 +179,34 @@ public class ProfileService {
     user.setMainCityId(req.mainCityId());
     applyAvatar(user, req.avatarAction(), req.avatarKey());
     user.setProfileCompletedAt(Instant.now(clock));
+    return toResponse(user);
+  }
+
+  /**
+   * Sửa hồ sơ ở APP-41: tên, giới tính, thành phố chính, ảnh. Ngày sinh không đổi được (BR-04,
+   * QĐ-48). Hồ sơ chưa hoàn tất thì phải tạo ở APP-05 trước.
+   */
+  @Transactional
+  public ProfileResponse update(long userId, UpdateProfileRequest req) {
+    AppUser user = load(userId);
+    if (user.getProfileCompletedAt() == null) {
+      throw new ApiException(ErrorCode.CONFLICT, "Hồ sơ chưa được tạo.");
+    }
+    String displayName = DisplayNamePolicy.normalize(req.displayName());
+    MsgCode nameError = DisplayNamePolicy.check(displayName);
+    if (nameError != null) {
+      throw new BusinessException(nameError); // V-01, V-02, V-03
+    }
+    if (req.gender() == null) {
+      throw new BusinessException(MsgCode.MSG_05_12); // V-09
+    }
+    if (req.mainCityId() == null || !cities.exists(req.mainCityId())) {
+      throw new BusinessException(MsgCode.MSG_05_07); // V-07
+    }
+    user.setDisplayName(displayName);
+    user.setGender(req.gender());
+    user.setMainCityId(req.mainCityId());
+    applyAvatar(user, req.avatarAction(), req.avatarKey());
     return toResponse(user);
   }
 
