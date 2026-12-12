@@ -18,6 +18,7 @@ import vn.gotogether.shared.security.CurrentPrincipal;
 import vn.gotogether.shared.web.ApiPaths;
 import vn.gotogether.users.dto.request.CompleteProfileRequest;
 import vn.gotogether.users.dto.response.AvatarUploadResponse;
+import vn.gotogether.users.dto.response.MeOverviewResponse;
 import vn.gotogether.users.dto.response.ProfileResponse;
 import vn.gotogether.users.service.ProfileService;
 
@@ -34,6 +35,12 @@ public class AppProfileController {
   @GetMapping(ApiPaths.APP + "/me/profile")
   public ProfileResponse get() {
     return profiles.get(CurrentPrincipal.accountId());
+  }
+
+  @Operation(summary = "Nội dung tab Tôi: tên, ảnh, thành phố, ngày tham gia, 3 ô số (APP-40)")
+  @GetMapping(ApiPaths.APP + "/me/overview")
+  public MeOverviewResponse overview() {
+    return profiles.overview(CurrentPrincipal.accountId());
   }
 
   @Operation(summary = "Tải ảnh đại diện lên ngay khi chọn (APP-05 A1, BR-05, V-08)")
