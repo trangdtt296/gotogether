@@ -681,7 +681,7 @@ const Map<String, MsgInfo> msgCatalog = {
   "MSG-48-04": MsgInfo(code: "MSG-48-04", screen: "APP-48", type: "Lỗi", display: "Dòng báo lỗi dưới ô", title: "", body: "Bạn đã yêu cầu mã quá nhiều lần. Thử lại sau {số phút} phút nhé.", buttons: ""),
   "MSG-48-05": MsgInfo(code: "MSG-48-05", screen: "APP-48", type: "(đã gộp)", display: "Dùng MSG-01-05 (thông báo khóa tài khoản dùng chung)", title: "", body: "", buttons: ""),
   "MSG-48-06": MsgInfo(code: "MSG-48-06", screen: "APP-48", type: "(đã bỏ)", display: "Bỏ theo QĐ-42: không còn email chưa hoàn tất đăng ký", title: "", body: "", buttons: ""),
-  "MSG-48-07": MsgInfo(code: "MSG-48-07", screen: "APP-48", type: "Lỗi", display: "Popup", title: "Chưa gửi được mã", body: "Hệ thống chưa gửi được email xác nhận. Bạn thử lại sau ít phút nhé.", buttons: "Thử lại"),
+  "MSG-48-07": MsgInfo(code: "MSG-48-07", screen: "APP-48", type: "Lỗi", display: "Popup", title: "Chưa gửi được mã", body: "Hệ thống chưa gửi được email xác nhận. Bạn thử lại sau ít phút nhé.", buttons: "Đóng, Thử lại"),
   "MSG-48-08": MsgInfo(code: "MSG-48-08", screen: "APP-48", type: "Lỗi", display: "Banner đầu màn hình — dùng MSG-47-01 của APP-47 (không khóa app)", title: "Mất kết nối mạng", body: "Bạn kiểm tra Wi-Fi hoặc dữ liệu di động rồi thử lại nhé.", buttons: "Thử lại"),
   "MSG-49-01": MsgInfo(code: "MSG-49-01", screen: "APP-49", type: "Lỗi", display: "Dòng báo lỗi dưới ô", title: "", body: "Bạn nhập email nhé.", buttons: ""),
   "MSG-49-02": MsgInfo(code: "MSG-49-02", screen: "APP-49", type: "(đã chuyển)", display: "Chuyển sang MSG-52-02 của APP-52", title: "", body: "", buttons: ""),

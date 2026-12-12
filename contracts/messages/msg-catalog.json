@@ -2479,7 +2479,7 @@
       "display": "Popup",
       "title": "Chưa gửi được mã",
       "body": "Hệ thống chưa gửi được email xác nhận. Bạn thử lại sau ít phút nhé.",
-      "buttons": "Thử lại",
+      "buttons": "Đóng, Thử lại",
       "deferred": false
     },
     {

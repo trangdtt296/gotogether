@@ -72,7 +72,7 @@ class _App48ForgotPasswordScreenState extends ConsumerState<App48ForgotPasswordS
         );
       case ForgotShowDialog(:final msgCode):
         if (msgCode == MsgCode.MSG_48_07) {
-          // E6: "Thử lại" gửi lại; lần lỗi không tính vào giới hạn (máy chủ)
+          // E6: "Thử lại" gửi lại, "Đóng" ở lại màn hình; lần lỗi không tính vào giới hạn (máy chủ)
           final retry = await showForgotSendFailedDialog(context);
           if (mounted && retry) await _submit();
         } else {
