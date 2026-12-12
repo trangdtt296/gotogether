@@ -7,7 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:gotogether/app/router/routes.dart';
 import 'package:gotogether/core/auth/session_repository.dart';
-import 'package:gotogether/core/messages/msg.dart';
 import 'package:gotogether/core/messages/msg_catalog.g.dart';
 import 'package:gotogether/design_system/design_system.dart';
 import 'package:gotogether/features/auth/domain/credential_rules.dart';
@@ -35,9 +34,6 @@ class _App50ResetPasswordScreenState extends ConsumerState<App50ResetPasswordScr
   final _confirm = TextEditingController();
   final _passwordFocus = FocusNode();
   final _confirmFocus = FocusNode();
-
-  /// A2: tạo mật khẩu lần đầu từ APP-42.
-  bool get _creating => widget.args.source == ForgotPasswordSource.createPassword;
 
   @override
   void dispose() {
@@ -74,8 +70,8 @@ class _App50ResetPasswordScreenState extends ConsumerState<App50ResetPasswordScr
           _confirm.clear();
         }
         (field == ResetField.password ? _passwordFocus : _confirmFocus).requestFocus();
-      case ResetDone(:final passwordCreated):
-        await _finish(passwordCreated: passwordCreated);
+      case ResetDone():
+        await _finish();
       case ResetSessionExpired():
         // E5: "Gửi lại mã" mở APP-48 với email điền sẵn
         await showResetSessionExpiredDialog(context);
@@ -88,14 +84,8 @@ class _App50ResetPasswordScreenState extends ConsumerState<App50ResetPasswordScr
     }
   }
 
-  /// Luồng chính bước 7; A2.
-  Future<void> _finish({required bool passwordCreated}) async {
-    if (passwordCreated && widget.args.source.signedIn) {
-      // A2: giữ phiên, về APP-42 kèm toast MSG-50-09
-      showGtToast(msgBody(MsgCode.MSG_50_09));
-      _returnToOrigin();
-      return;
-    }
+  /// Luồng chính bước 7.
+  Future<void> _finish() async {
     if (widget.args.source.signedIn) {
       // BR-06: máy chủ đã hủy mọi phiên, kể cả thiết bị đang dùng; app không tự đăng nhập
       await ref.read(sessionRepositoryProvider).clear();
@@ -173,7 +163,7 @@ class _App50ResetPasswordScreenState extends ConsumerState<App50ResetPasswordScr
             child: AuthBackButton(onPressed: busy ? null : _askLeave),
           ),
           const SizedBox(height: GtSpace.s4),
-          _ResetHeader(email: widget.args.email, creating: _creating),
+          _ResetHeader(email: widget.args.email),
           const SizedBox(height: GtSpace.s6),
           // STT 4, 5: Mật khẩu mới + danh sách điều kiện
           GtTextField(
@@ -216,12 +206,11 @@ class _App50ResetPasswordScreenState extends ConsumerState<App50ResetPasswordScr
   }
 }
 
-/// STT 2, 3: tiêu đề ("Tạo mật khẩu" ở A2), mô tả kèm email in đậm.
+/// STT 2, 3: tiêu đề, mô tả kèm email in đậm.
 class _ResetHeader extends StatelessWidget {
-  const _ResetHeader({required this.email, required this.creating});
+  const _ResetHeader({required this.email});
 
   final String email;
-  final bool creating;
 
   @override
   Widget build(BuildContext context) {
@@ -233,7 +222,7 @@ class _ResetHeader extends StatelessWidget {
         Semantics(
           header: true,
           child: Text(
-            creating ? 'Tạo mật khẩu' : 'Đặt mật khẩu mới',
+            'Đặt mật khẩu mới',
             style: GtTextStyles.displayXl.copyWith(color: c.textPrimary),
           ),
         ),

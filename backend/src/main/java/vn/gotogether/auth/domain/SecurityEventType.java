@@ -33,7 +33,7 @@ public enum SecurityEventType {
   PASSWORD_RESET_REQUESTED,
   /** Đặt mật khẩu mới thành công (APP-50); kèm thiết bị để tra soát. */
   PASSWORD_RESET,
-  /** Tạo mật khẩu lần đầu cho tài khoản Google / Apple (A2 của APP-50). */
+  /** Đặt mật khẩu lần đầu cho tài khoản Google / Apple qua "Quên mật khẩu?" (APP-48, APP-50). */
   PASSWORD_CREATED,
   /** Đổi mật khẩu thành công ở APP-51. */
   PASSWORD_CHANGED,

@@ -42,14 +42,15 @@ Future<bool> showPendingDeletionDialog(BuildContext context, Map<String, dynamic
   return restore ?? false;
 }
 
-/// Popup MSG-49-11 (E9). Trả `true` khi bấm "Thử lại".
+/// Popup MSG-49-11 (E9). Nút [Đóng, Thử lại]; trả `true` khi bấm "Thử lại".
 Future<bool> showSendFailedDialog(BuildContext context) async {
   final msg = msgInfo(MsgCode.MSG_49_11);
   final retry = await showGtDialog(
     context,
     title: msg.title,
     body: msg.body,
-    confirmLabel: msg.buttonLabels.first,
+    confirmLabel: msg.buttonLabels.last,
+    cancelLabel: msg.buttonLabels.first,
     icon: GtIconName.mail,
     tone: GtTone.warning,
     barrierDismissible: true,

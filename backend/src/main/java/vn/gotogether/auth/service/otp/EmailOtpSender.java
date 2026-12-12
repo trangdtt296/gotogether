@@ -140,7 +140,7 @@ public class EmailOtpSender {
     return switch (purpose) {
       case REGISTER -> "Mã xác nhận đăng ký GoTogether: " + code;
       case RESET_PASSWORD -> "Mã đặt lại mật khẩu GoTogether: " + code;
-      case DELETE_ACCOUNT, CREATE_PASSWORD -> "Mã xác nhận GoTogether: " + code;
+      case DELETE_ACCOUNT -> "Mã xác nhận GoTogether: " + code;
     };
   }
 

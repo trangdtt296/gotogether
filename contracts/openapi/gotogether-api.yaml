@@ -2499,7 +2499,7 @@ components:
       properties:
         username: { type: [string, "null"] }
         email: { type: [string, "null"] }
-        hasPassword: { type: boolean, description: "BR-09 (APP-42): true thì hiện \"Đổi mật khẩu\", false thì \"Tạo mật khẩu\"" }
+        hasPassword: { type: boolean, description: "BR-09 (APP-42): true thì hiện \"Đổi mật khẩu\", false thì ẩn mục này" }
         googleLinked: { type: boolean, description: "Đã liên kết Google (STT 10)" }
         googleEmail: { type: [string, "null"], description: "Email Google đã liên kết" }
         identityCount: { type: integer, description: "Số liên kết Google / Apple; tài khoản chưa có mật khẩu còn 1 liên kết thì không hủy được (BR-02)" }
@@ -2514,7 +2514,7 @@ components:
       type: object
       required: [passwordCreated]
       properties:
-        passwordCreated: { type: boolean, description: "true: tài khoản Google / Apple chưa có mật khẩu vừa tạo mật khẩu lần đầu (A2), không đăng xuất thiết bị nào; false: mọi phiên đăng nhập đã bị hủy (BR-06)" }
+        passwordCreated: { type: boolean, description: "true: tài khoản Google / Apple chưa có mật khẩu vừa đặt mật khẩu lần đầu, không đăng xuất thiết bị nào; false: mọi phiên đăng nhập đã bị hủy (BR-06)" }
     CancelResetPasswordRequest:
       type: object
       required: [resetToken]

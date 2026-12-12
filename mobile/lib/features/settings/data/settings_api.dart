@@ -54,7 +54,7 @@ abstract class SettingsApi {
 @riverpod
 SettingsApi settingsApi(Ref ref) => SettingsApi(ref.watch(dioProvider));
 
-/// Thông tin tài khoản cho APP-42. Làm mới sau khi tạo mật khẩu (A9 của APP-42).
+/// Thông tin tài khoản cho APP-42. Làm mới sau khi đổi mật khẩu.
 @riverpod
 Future<AccountSummary> accountSummary(Ref ref) {
   final api = ref.watch(settingsApiProvider);

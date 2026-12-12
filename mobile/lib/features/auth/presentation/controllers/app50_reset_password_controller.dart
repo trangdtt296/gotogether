@@ -57,7 +57,7 @@ class ResetFieldError extends ResetEffect {
   final bool clearFields;
 }
 
-/// Lưu thành công (luồng chính bước 7). [passwordCreated]: tạo mật khẩu lần đầu (A2), máy chủ không
+/// Lưu thành công (luồng chính bước 7). [passwordCreated]: đặt mật khẩu lần đầu, máy chủ không
 /// đăng xuất thiết bị nào.
 class ResetDone extends ResetEffect {
   const ResetDone({required this.passwordCreated});

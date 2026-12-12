@@ -73,7 +73,7 @@ public class PasswordChangeService {
         users
             .lockById(userId)
             .orElseThrow(() -> new BusinessException(MsgCode.MSG_01_04, HttpStatus.UNAUTHORIZED));
-    // BR-01: chỉ tài khoản có mật khẩu (tài khoản chưa có mật khẩu dùng "Tạo mật khẩu", APP-48)
+    // BR-01: chỉ tài khoản có mật khẩu (tài khoản chưa có mật khẩu không có mục này ở APP-42)
     if (account.passwordHash() == null) {
       throw new ApiException(ErrorCode.CONFLICT, "Tài khoản chưa có mật khẩu.");
     }

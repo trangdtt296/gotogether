@@ -93,7 +93,8 @@ public class PasswordResetService {
    * APP-50 AC-03, luồng chính bước 5, 6. Mọi lỗi kiểm tra ném {@link BusinessException} trước khi
    * ghi gì, nên mật khẩu cũ giữ nguyên.
    *
-   * @return {@code true} khi tài khoản chưa có mật khẩu vừa tạo mật khẩu lần đầu (A2)
+   * @return {@code true} khi tài khoản chưa có mật khẩu vừa đặt mật khẩu lần đầu qua "Quên mật
+   *     khẩu?"
    */
   @Transactional
   public boolean reset(String resetToken, String password, LoginContext ctx) {
@@ -138,7 +139,7 @@ public class PasswordResetService {
       // BR-06: đăng xuất mọi thiết bị
       appSessions.revokeAll(account.id(), null, SessionRevokeReason.PASSWORD_RESET);
     }
-    // A2: tạo mật khẩu lần đầu không đăng xuất thiết bị nào (chưa từng có mật khẩu để lộ)
+    // BR-06: đặt mật khẩu lần đầu không đăng xuất thiết bị nào (chưa từng có mật khẩu để lộ)
     securityEvents.log(
         hadPassword ? SecurityEventType.PASSWORD_RESET : SecurityEventType.PASSWORD_CREATED,
         account.id(),
