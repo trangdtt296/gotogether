@@ -93,7 +93,7 @@ APP-41 sửa ảnh đại diện, tên hiển thị, giới tính, thành phố 
 | --- | --- |
 | BR-01 | Quy tắc các trường như BR-01 tới BR-10 của APP-05. |
 | BR-02 | Nút “Lưu thay đổi” chỉ bấm được khi có thay đổi. |
-| BR-03 | Tên đăng nhập, email, mật khẩu và liên kết Google / Apple không sửa ở đây: xem và quản lý ở APP-42 (đổi mật khẩu ở APP-51, tạo mật khẩu qua APP-48). |
+| BR-03 | Tên đăng nhập, email, mật khẩu và liên kết Google / Apple không sửa ở đây: xem và quản lý ở APP-42 (đổi mật khẩu ở APP-51). |
 | BR-04 | Ngày sinh bị khóa sau khi lưu ở APP-05 (QĐ-48): ô ngày sinh hiện dạng chỉ đọc kèm dòng “Cần sửa ngày sinh? Gửi yêu cầu qua Báo cáo sự cố và Hỗ trợ” (mở APP-43, danh mục “Khác”). Đội vận hành sửa trên ADM-16 sau khi xác minh; máy chủ vẫn kiểm tra tuổi theo BR-11 của APP-05. |
 
 ## 5. Thiết kế màn hình (wireframe)

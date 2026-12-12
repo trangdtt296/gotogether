@@ -133,7 +133,7 @@ Nhận mọi địa chỉ email hợp lệ, không chỉ Gmail (QĐ-43). Ngườ
 
 ### Luồng ngoại lệ – E9. Không gửi được email
 
-1. Dịch vụ gửi email lỗi: hiện popup MSG-49-11, người dùng bấm “Thử lại”. Lần lỗi này không tính vào giới hạn gửi mã.
+1. Dịch vụ gửi email lỗi: hiện popup MSG-49-11, người dùng bấm “Thử lại”, hoặc “Đóng” để ở lại màn hình với nội dung đã nhập. Lần lỗi này không tính vào giới hạn gửi mã.
 
 ### Luồng ngoại lệ – E10. Mất mạng, máy chủ lỗi
 
@@ -251,7 +251,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | MSG-49-08 | (đã chuyển) | Chuyển sang MSG-52-06 của APP-52 |  |  |  |
 | MSG-49-09 | Lỗi | Dòng báo lỗi phía trên nút “Gửi mã xác nhận” |  | Bạn đã yêu cầu mã quá nhiều lần. Thử lại sau {số phút} phút nhé. |  |
 | MSG-49-10 | Lỗi | Banner đầu màn hình — dùng MSG-47-01 của APP-47 (không khóa app) | Mất kết nối mạng | Bạn kiểm tra Wi-Fi hoặc dữ liệu di động rồi thử lại nhé. | Thử lại |
-| MSG-49-11 | Lỗi | Popup | Chưa gửi được mã | Hệ thống chưa gửi được email xác nhận. Bạn thử lại sau ít phút nhé. | Thử lại |
+| MSG-49-11 | Lỗi | Popup | Chưa gửi được mã | Hệ thống chưa gửi được email xác nhận. Bạn thử lại sau ít phút nhé. | Đóng, Thử lại |
 | MSG-49-12 | Lỗi | Dòng báo lỗi dưới ô tích |  | Bạn cần đồng ý mục này để tạo tài khoản. |  |
 | MSG-49-13 | Thông báo | Popup | Tài khoản đang chờ xóa | Email này thuộc một tài khoản đang chờ xóa. Bạn đăng nhập để khôi phục tài khoản, hoặc đăng ký lại sau ngày {ngày xóa vĩnh viễn}. | Đã hiểu, Đăng nhập để khôi phục |
 

@@ -1,6 +1,6 @@
 /// APP-42 Cài đặt – docs/srs/APP-42.md
 ///
-/// Thông báo (4 công tắc), Tài khoản (thông tin, Đổi / Tạo mật khẩu, liên kết Google), Khác, Đăng
+/// Thông báo (4 công tắc), Tài khoản (thông tin, Đổi mật khẩu, liên kết Google), Khác, Đăng
 /// xuất, Xóa tài khoản, số phiên bản. Không làm: dòng Apple (tạm bỏ đăng nhập Apple, quyết định
 /// 08/12), Gói Premium (BR-12, QĐ-65), Báo cáo sự cố (chờ APP-43); MSG-42-04 chỉ có đoạn chung vì
 /// Premium, vé là phát triển sau (BR-12) và chưa có nhóm.
@@ -11,7 +11,6 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:gotogether/app/router/routes.dart';
-import 'package:gotogether/core/analytics/analytics_tracker.dart';
 import 'package:gotogether/core/error/error_banner.dart';
 import 'package:gotogether/core/messages/msg.dart';
 import 'package:gotogether/core/messages/msg_catalog.g.dart';
@@ -87,15 +86,12 @@ class App42SettingsScreen extends ConsumerWidget {
           ),
           const SizedBox(height: GtSpace.s3),
           // STT 5, AC-04
-          GtButton.ghost(
-            label: 'Xóa tài khoản',
-            onPressed: account.hasValue ? () => unawaited(_delete(context, account.value!)) : null,
-          ),
-          const SizedBox(height: GtSpace.s4),
           Center(
-            child: Text(
-              'Phiên bản ${ref.watch(appVersionProvider)}',
-              style: GtTextStyles.caption.copyWith(color: c.textSecondary),
+            child: GtButton.ghost(
+              label: 'Xóa tài khoản',
+              onPressed: account.hasValue
+                  ? () => unawaited(_delete(context, account.value!))
+                  : null,
             ),
           ),
         ],
@@ -239,6 +235,14 @@ class _OtherSection extends ConsumerWidget {
             ),
             onTap: () => unawaited(openLegalDocument(context, LegalDocumentType.termsPrivacy)),
           ),
+          const GtListDivider(indent: 0),
+          GtListTile(
+            title: 'Phiên bản',
+            trailing: Text(
+              ref.watch(appVersionProvider),
+              style: GtTextStyles.bodyMd.copyWith(color: context.gt.textSecondary),
+            ),
+          ),
         ],
       ),
     );
@@ -311,49 +315,40 @@ class _AccountSection extends ConsumerWidget {
     if (changed ?? false) showGtToast(msgBody(MsgCode.MSG_51_06));
   }
 
-  // A9, AC-10: APP-48 với email điền sẵn và khóa; xong thì APP-50 hiện toast MSG-50-09
-  Future<void> _createPassword(BuildContext context, WidgetRef ref) async {
-    ref.read(analyticsTrackerProvider).track('create_password_open');
-    await context.push<void>(
-      Routes.app48ForgotPassword,
-      extra: App48Args(email: account.email, source: ForgotPasswordSource.createPassword),
-    );
-    // Tạo xong thì mục đổi thành "Đổi mật khẩu"
-    ref.invalidate(accountSummaryProvider);
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final info = [account.username, account.email].whereType<String>().join(' · ');
     return Column(
       children: [
-        // STT 2: chỉ để xem (BR-02)
-        GtListTile(title: 'Tài khoản', subtitle: info.isEmpty ? '–' : info),
+        // STT 2: chỉ để xem (BR-02). Ảnh và tên nằm ở tab "Tôi" (APP-40) nên không lặp lại ở đây
+        GtListTile(title: 'Email', subtitle: account.email ?? '–'),
+        if (account.hasPassword && account.username != null) ...[
+          const GtListDivider(indent: 0),
+          GtListTile(title: 'Tên đăng nhập', subtitle: account.username),
+        ],
         const GtListDivider(indent: 0),
-        // STT 9, BR-09
-        if (account.hasPassword)
-          GtListTile(title: 'Đổi mật khẩu', onTap: () => unawaited(_changePassword(context)))
-        else
-          GtListTile(
-            title: 'Tạo mật khẩu',
-            subtitle: 'Để đăng nhập bằng tên đăng nhập / email và mật khẩu',
-            onTap: () => unawaited(_createPassword(context, ref)),
-          ),
-        const GtListDivider(indent: 0),
+        // STT 9, BR-09: chỉ tài khoản đã có mật khẩu mới thấy "Đổi mật khẩu"
+        if (account.hasPassword) ...[
+          GtListTile(title: 'Đổi mật khẩu', onTap: () => unawaited(_changePassword(context))),
+          const GtListDivider(indent: 0),
+        ],
         // STT 10, AC-02, AC-05
         GtListTile(
           title: 'Google',
-          subtitle: account.googleLinked ? (account.googleEmail ?? 'Đã liên kết') : 'Chưa liên kết',
+          // Cùng email với tài khoản thì không lặp lại
+          subtitle: !account.googleLinked
+              ? 'Chưa liên kết'
+              : (account.googleEmail == null || account.googleEmail == account.email)
+              ? 'Đã liên kết'
+              : account.googleEmail,
+          // Google là cách đăng nhập duy nhất (chưa có mật khẩu, 1 liên kết): ẩn "Hủy liên kết"
           trailing: account.googleLinked
-              ? Opacity(
-                  // Liên kết cuối cùng của tài khoản chưa có mật khẩu: nút mờ, bấm thì MSG-42-07
-                  opacity: account.canUnlinkGoogle ? 1 : GtOpacity.disabled,
-                  child: GtButton.ghost(
-                    label: 'Hủy liên kết',
-                    isLoading: googleBusy,
-                    onPressed: () => unawaited(_unlinkGoogle(context, ref)),
-                  ),
-                )
+              ? (account.canUnlinkGoogle
+                    ? GtButton.ghost(
+                        label: 'Hủy liên kết',
+                        isLoading: googleBusy,
+                        onPressed: () => unawaited(_unlinkGoogle(context, ref)),
+                      )
+                    : null)
               : GtButton.ghost(
                   label: 'Liên kết',
                   isLoading: googleBusy,

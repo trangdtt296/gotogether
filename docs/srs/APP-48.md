@@ -7,7 +7,7 @@
 - **Phân hệ:** Bắt đầu và tài khoản
 - **Màn hình làm gì:** Bắt đầu đặt lại mật khẩu (hoặc tạo mật khẩu lần đầu) qua email.
 - **Thành phần chính:** Ô Email đã đăng ký, nút Gửi mã xác nhận, liên kết Quay lại đăng nhập.
-- **Ghi chú từ danh sách màn hình:** Gửi OTP đặt lại mật khẩu qua email rồi sang APP-04 (luồng 2). Email chưa đăng ký thì báo rõ. Tài khoản Google / Apple dùng được để tạo mật khẩu lần đầu (mở từ APP-03 hoặc mục “Tạo mật khẩu” ở APP-42).
+- **Ghi chú từ danh sách màn hình:** Gửi OTP đặt lại mật khẩu qua email rồi sang APP-04 (luồng 2). Email chưa đăng ký thì báo rõ. Tài khoản Google / Apple dùng được để đặt mật khẩu lần đầu (mở từ “Quên mật khẩu?” ở APP-03).
 - **Phiên bản SRS:** 1.2 · Cập nhật theo review SRS v1.1 (QĐ-42, QĐ-43) · cập nhật 30/11/2026
 
 ## 0. Checklist cho lập trình
@@ -38,9 +38,9 @@
 | Tên màn hình | Quên mật khẩu |
 | Phân hệ | Bắt đầu và tài khoản |
 | Nền tảng | App iOS, Android (chỉ hướng dọc) |
-| Người dùng | Người dùng quên mật khẩu (chưa đăng nhập); người dùng đang đăng nhập bấm “Quên mật khẩu hiện tại?” ở APP-51; hoặc tài khoản Google / Apple bấm “Tạo mật khẩu” ở APP-42 |
-| Màn hình trước | APP-03 Đăng nhập (“Quên mật khẩu?”, popup MSG-03-04), APP-49 (popup MSG-49-06), APP-51 Đổi mật khẩu, APP-42 Cài đặt (“Tạo mật khẩu”), APP-04 (quay lại ở luồng 2), APP-50 (popup MSG-50-05) |
-| Màn hình tiếp theo | APP-04 Nhập mã OTP (luồng 2: đặt lại mật khẩu); APP-03 Đăng nhập (“Quay lại đăng nhập”); APP-51 hoặc APP-42 (quay lại khi mở từ đó) |
+| Người dùng | Người dùng quên mật khẩu (chưa đăng nhập); người dùng đang đăng nhập bấm “Quên mật khẩu hiện tại?” ở APP-51 |
+| Màn hình trước | APP-03 Đăng nhập (“Quên mật khẩu?”, popup MSG-03-04), APP-49 (popup MSG-49-06), APP-51 Đổi mật khẩu, APP-04 (quay lại ở luồng 2), APP-50 (popup MSG-50-05) |
+| Màn hình tiếp theo | APP-04 Nhập mã OTP (luồng 2: đặt lại mật khẩu); APP-03 Đăng nhập (“Quay lại đăng nhập”); APP-51 (quay lại khi mở từ đó) |
 | Màn hình liên quan | ADM-22 Tham số hệ thống (giới hạn gửi mã) |
 | Thiết kế | Bản mô phỏng theo bộ nhận diện GoTogether để làm prototype; team design hoàn thiện sau |
 
@@ -57,7 +57,6 @@ APP-48 bắt đầu luồng đặt lại mật khẩu: người dùng nhập Ema
 - Bấm “Quên mật khẩu?” ở APP-03 hoặc trong popup MSG-03-04.
 - Bấm “Quên mật khẩu?” trong popup MSG-49-06 ở APP-49.
 - Bấm “Quên mật khẩu hiện tại?” ở APP-51.
-- Bấm “Tạo mật khẩu” ở APP-42 (tài khoản Google / Apple chưa có mật khẩu).
 - Bấm “Gửi lại mã” trong popup MSG-50-05 ở APP-50.
 
 **Kết quả sau khi hoàn thành**
@@ -68,7 +67,7 @@ APP-48 bắt đầu luồng đặt lại mật khẩu: người dùng nhập Ema
 
 ### Luồng chính
 
-1. App hiển thị ô Email (điền sẵn nếu mang theo email từ APP-03, APP-49, APP-50, APP-51 hoặc APP-42) và nút “Gửi mã xác nhận”.
+1. App hiển thị ô Email (điền sẵn nếu mang theo email từ APP-03, APP-49, APP-50 hoặc APP-51) và nút “Gửi mã xác nhận”.
 2. Người dùng nhập email đã đăng ký.
 3. Người dùng bấm “Gửi mã xác nhận”. App kiểm tra ô không trống và đúng định dạng email (V-01 → MSG-48-01, V-02 → MSG-48-02).
 4. App gửi yêu cầu lên máy chủ. Máy chủ chuẩn hóa email (BR-03 của APP-49), kiểm tra email thuộc một tài khoản (V-03 → MSG-48-03), tài khoản không bị khóa do vi phạm (V-04 → MSG-01-05), chưa vượt giới hạn gửi mã (V-05 → MSG-48-04); tạo mã OTP mục đích “đặt lại mật khẩu” và gửi tới email.
@@ -76,22 +75,21 @@ APP-48 bắt đầu luồng đặt lại mật khẩu: người dùng nhập Ema
 
 ### Luồng thay thế – A1. Quay lại đăng nhập
 
-1. Người dùng bấm “Quay lại đăng nhập” hoặc nút quay lại: về APP-03 (khi mở từ APP-51 thì về APP-51; khi mở từ APP-42 thì về APP-42).
+1. Người dùng bấm “Quay lại đăng nhập” hoặc nút quay lại: về APP-03 (khi mở từ APP-51 thì về APP-51).
 
 ### Luồng thay thế – A2. Tài khoản chỉ đăng nhập bằng Google
 
-1. Email thuộc tài khoản tạo qua Google, chưa có mật khẩu: vẫn gửi mã bình thường. Sau khi lưu ở APP-50, tài khoản có thêm mật khẩu, đăng nhập được bằng cả 2 cách và APP-42 đổi mục “Tạo mật khẩu” thành “Đổi mật khẩu” (BR-04).
+1. Email thuộc tài khoản tạo qua Google, chưa có mật khẩu: vẫn gửi mã bình thường. Sau khi lưu ở APP-50, tài khoản có thêm mật khẩu, đăng nhập được bằng cả 2 cách (BR-04); lúc đó APP-42 hiện mục “Đổi mật khẩu”.
 
 ### Luồng thay thế – A3. (đã bỏ) Email chưa hoàn tất đăng ký
 
 1. Bỏ theo QĐ-42: không còn bản đăng ký chưa kích hoạt.
 
-### Luồng thay thế – A4. Mở từ APP-51 hoặc APP-42 khi đang đăng nhập
+### Luồng thay thế – A4. Mở từ APP-51 khi đang đăng nhập
 
 1. Ô Email điền sẵn email của tài khoản và khóa không sửa được; ẩn liên kết “Quay lại đăng nhập” và “Đổi email” ở APP-04.
 2. Mở từ APP-51 (quên mật khẩu hiện tại): sau khi đặt mật khẩu mới thành công ở APP-50, mọi thiết bị bị đăng xuất, kể cả thiết bị đang dùng (BR-06 của APP-50); người dùng đăng nhập lại ở APP-03.
-3. Mở từ APP-42 (“Tạo mật khẩu”, tài khoản chưa có mật khẩu): lưu thành công ở APP-50 thì giữ phiên đăng nhập trên thiết bị đang dùng, về APP-42 kèm toast MSG-50-09 (A2 của APP-50).
-4. Người dùng hủy ở APP-04 hoặc APP-50 (bấm quay lại): về đúng màn hình đã mở luồng (APP-51 hoặc APP-42), không về APP-03.
+4. Người dùng hủy ở APP-04 hoặc APP-50 (bấm quay lại): về đúng màn hình đã mở luồng (APP-51), không về APP-03.
 
 ### Luồng ngoại lệ – E1. Ô Email trống
 
@@ -128,7 +126,7 @@ APP-48 bắt đầu luồng đặt lại mật khẩu: người dùng nhập Ema
 | BR-01 | Ô Email theo cùng quy tắc với BR-03 của APP-49: nhận mọi email hợp lệ, bỏ khoảng trắng đầu, cuối, không phân biệt hoa thường; khi tìm tài khoản máy chủ dùng email chuẩn hóa (với Gmail: bỏ dấu chấm, bỏ phần từ dấu + trở đi, googlemail.com = gmail.com). |
 | BR-02 | APP-48 báo rõ khi email chưa đăng ký (MSG-48-03) để người dùng biết nhập nhầm email. Rủi ro dò email đã đăng ký được chấp nhận vì APP-49 cũng báo email đã có tài khoản; giới hạn gửi mã theo email, thiết bị, IP (BR-03 của APP-04) hạn chế việc dò hàng loạt (QĐ-40). |
 | BR-03 | Mỗi lần bấm “Gửi mã xác nhận” thành công tính vào giới hạn gửi mã chung của email (BR-03 của APP-04). |
-| BR-04 | Tài khoản tạo qua Google hoặc Apple chưa có mật khẩu vẫn dùng được APP-48 để đặt mật khẩu lần đầu, từ “Quên mật khẩu?” ở APP-03 hoặc “Tạo mật khẩu” ở APP-42 (QĐ-43). Lưu mật khẩu lần đầu không đăng xuất thiết bị nào (BR-06 của APP-50). |
+| BR-04 | Tài khoản tạo qua Google hoặc Apple chưa có mật khẩu vẫn dùng được APP-48 để đặt mật khẩu lần đầu, từ “Quên mật khẩu?” ở APP-03 (QĐ-43; mục “Tạo mật khẩu” ở APP-42 đã bỏ). Lưu mật khẩu lần đầu không đăng xuất thiết bị nào (BR-06 của APP-50). |
 | BR-05 | Yêu cầu đặt lại không làm thay đổi mật khẩu hiện tại và không đăng xuất thiết bị nào cho tới khi người dùng lưu mật khẩu mới ở APP-50. |
 | BR-06 | Tài khoản đang bị khóa tạm do sai mật khẩu (BR-05 của APP-03) vẫn dùng được APP-48; đặt lại thành công thì gỡ khóa ngay. |
 | BR-07 | Nút “Gửi mã xác nhận” khóa tạm trong lúc đang xử lý, tránh gửi trùng. |
@@ -161,7 +159,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | 4 | Ô “Email đã đăng ký” | Ô nhập (input) | Có | Có | Trống hoặc email mang theo; gợi ý mờ “ten@email.com” | Bàn phím email, tối đa 100 ký tự (QĐ-73), có nút xóa nhanh. Khóa không sửa khi mở từ APP-51 hoặc APP-42 (A4). |
 | 5 | Dòng báo lỗi | Text | Không | Không | Ẩn | MSG-48-01 tới MSG-48-04, hiện dưới ô. |
 | 6 | Nút “Gửi mã xác nhận” | Nút chính | Có | Không | “Gửi mã xác nhận” | Luôn bấm được (trừ lúc đang xử lý). |
-| 7 | Liên kết “Quay lại đăng nhập” | Nút chữ | Có (ẩn khi mở từ APP-51, APP-42) | Không | “Quay lại đăng nhập” | Về APP-03 (A1). |
+| 7 | Liên kết “Quay lại đăng nhập” | Nút chữ | Có (ẩn khi mở từ APP-51) | Không | “Quay lại đăng nhập” | Về APP-03 (A1). |
 | 8 | Thông báo | Popup | Không | Không | Ẩn | MSG-01-05, MSG-48-07. |
 
 ## 7. Mô tả hành động
@@ -213,7 +211,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 
 | Tên sự kiện | Khi nào ghi nhận | Thông tin kèm theo |
 | --- | --- | --- |
-| forgot_view | Mở APP-48 | Nguồn (login, lock_popup, register, change_password, create_password, reset_expired) |
+| forgot_view | Mở APP-48 | Nguồn (login, lock_popup, register, change_password, reset_expired) |
 | forgot_submit | Kết quả bấm “Gửi mã xác nhận” | Kết quả (thành công / chưa đăng ký / giới hạn / bị khóa / lỗi) |
 
 ## 13. Màn hình liên quan

@@ -91,18 +91,15 @@ enum ForgotPasswordSource {
   resetExpired('reset_expired'),
 
   /// A4: "Quên mật khẩu hiện tại?" ở APP-51, đang đăng nhập.
-  changePassword('change_password'),
-
-  /// A4: "Tạo mật khẩu" ở APP-42, đang đăng nhập.
-  createPassword('create_password');
+  changePassword('change_password');
 
   ForgotPasswordSource(this.analyticsValue);
 
   final String analyticsValue;
 
-  /// A4: mở lúc đang đăng nhập (APP-51, APP-42): khóa ô Email, ẩn "Quay lại đăng nhập", hủy thì
+  /// A4: mở lúc đang đăng nhập (APP-51): khóa ô Email, ẩn "Quay lại đăng nhập", hủy thì
   /// về đúng màn hình đã mở luồng.
-  bool get signedIn => this == changePassword || this == createPassword;
+  bool get signedIn => this == changePassword;
 }
 
 class App48Args {
