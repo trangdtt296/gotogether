@@ -309,7 +309,7 @@
       "display": "Popup",
       "title": "Chưa gửi được mã",
       "body": "Hệ thống chưa gửi được email xác nhận. Bạn thử lại sau ít phút nhé.",
-      "buttons": "Thử lại",
+      "buttons": "Đóng, Thử lại",
       "deferred": false
     },
     {
@@ -2599,7 +2599,7 @@
       "display": "Popup",
       "title": "Chưa gửi được mã",
       "body": "Hệ thống chưa gửi được email xác nhận. Bạn thử lại sau ít phút nhé.",
-      "buttons": "Thử lại",
+      "buttons": "Đóng, Thử lại",
       "deferred": false
     },
     {
@@ -2700,16 +2700,6 @@
       "title": "Mất kết nối mạng",
       "body": "Bạn kiểm tra Wi-Fi hoặc dữ liệu di động rồi thử lại nhé.",
       "buttons": "Thử lại",
-      "deferred": false
-    },
-    {
-      "code": "MSG-50-09",
-      "screen": "APP-50",
-      "type": "Thông báo",
-      "display": "Toast ở đầu APP-42, tự ẩn sau 3 giây",
-      "title": "",
-      "body": "Đã tạo mật khẩu. Từ nay bạn đăng nhập được bằng tên đăng nhập / email và mật khẩu.",
-      "buttons": "",
       "deferred": false
     },
     {

@@ -9,7 +9,7 @@ part 'account_models.g.dart';
 @freezed
 abstract class AccountSummary with _$AccountSummary {
   const factory AccountSummary({
-    /// BR-09: có mật khẩu thì "Đổi mật khẩu", chưa có thì "Tạo mật khẩu".
+    /// BR-09: có mật khẩu thì hiện "Đổi mật khẩu", chưa có thì không hiện mục mật khẩu.
     required bool hasPassword,
     String? username,
     String? email,

@@ -51,6 +51,9 @@ abstract final class GtTheme {
       // Tắt ripple tím mặc định; nhấn dùng action-pressed nhạt (design system · Flutter)
       splashColor: c.actionPressed.withValues(alpha: 0.12),
       highlightColor: Colors.transparent,
+      // App cảm ứng: không tô nền khi rê chuột / giữ focus (iOS Simulator dùng chuột)
+      hoverColor: Colors.transparent,
+      focusColor: Colors.transparent,
       dividerTheme: DividerThemeData(color: c.borderHairline, thickness: 1, space: 1),
       appBarTheme: AppBarTheme(
         backgroundColor: c.surfacePage,

@@ -120,7 +120,7 @@ Màn hình dùng chung cho 2 luồng: (1) Xác thực email đăng ký từ APP-
 
 ### Luồng ngoại lệ – E7. Không gửi được email
 
-1. Bấm “Gửi lại mã” mà dịch vụ email lỗi: hiện popup MSG-04-09; lần lỗi này không tính vào giới hạn BR-03.
+1. Bấm “Gửi lại mã” mà dịch vụ email lỗi: hiện popup MSG-04-09 (nút “Thử lại” hoặc “Đóng” để ở lại màn hình); lần lỗi này không tính vào giới hạn BR-03.
 
 ### Luồng ngoại lệ – E8. Mất mạng
 
@@ -231,7 +231,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | MSG-04-06 | (đã bỏ) | Bỏ theo QĐ-42; phiên đăng ký hết hạn dùng MSG-52-09 |  |  |  |
 | MSG-04-07 | Lỗi | Banner đầu màn hình — dùng MSG-47-01 của APP-47 (không khóa app) | Mất kết nối mạng | Bạn kiểm tra Wi-Fi hoặc dữ liệu di động rồi thử lại nhé. | Thử lại |
 | MSG-04-08 | (đã gộp) | Dùng MSG-01-05 (thông báo khóa tài khoản dùng chung) |  |  |  |
-| MSG-04-09 | Lỗi | Popup | Chưa gửi được mã | Hệ thống chưa gửi được email xác nhận. Bạn thử lại sau ít phút nhé. | Thử lại |
+| MSG-04-09 | Lỗi | Popup | Chưa gửi được mã | Hệ thống chưa gửi được email xác nhận. Bạn thử lại sau ít phút nhé. | Đóng, Thử lại |
 | MSG-04-10 | (đã chuyển) | Chuyển sang MSG-52-08 của APP-52 |  |  |  |
 
 ## 10. Tiêu chí nghiệm thu (Given / When / Then)

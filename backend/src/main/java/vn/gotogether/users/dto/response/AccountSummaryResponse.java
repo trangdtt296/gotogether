@@ -5,8 +5,8 @@ package vn.gotogether.users.dto.response;
  *
  * @param username tên đăng nhập; tài khoản Google / Apple chưa đặt thì có thể trống
  * @param email email tài khoản
- * @param hasPassword tài khoản đã có mật khẩu: hiện "Đổi mật khẩu", chưa có thì "Tạo mật khẩu"
- *     (BR-09 của APP-42)
+ * @param hasPassword tài khoản đã có mật khẩu: hiện "Đổi mật khẩu", chưa có thì ẩn mục này (BR-09
+ *     của APP-42)
  * @param googleLinked đã liên kết Google (STT 10)
  * @param googleEmail email Google đã liên kết, {@code null} khi chưa liên kết
  * @param identityCount số liên kết Google / Apple; tài khoản chưa có mật khẩu chỉ còn 1 liên kết

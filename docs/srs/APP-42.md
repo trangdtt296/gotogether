@@ -6,7 +6,7 @@
 - **Nền tảng:** App người dùng (mobile)
 - **Phân hệ:** Cá nhân và thông báo
 - **Màn hình làm gì:** Tùy chỉnh app và quản lý tài khoản.
-- **Thành phần chính:** 4 công tắc thông báo, thông tin tài khoản (tên đăng nhập, email), Đổi mật khẩu (tài khoản có mật khẩu) hoặc Tạo mật khẩu (tài khoản Google / Apple), liên kết / hủy liên kết Google và Apple (iOS), Gói Premium của tôi, Báo cáo sự cố và Hỗ trợ, hướng dẫn, đăng xuất, xóa tài khoản.
+- **Thành phần chính:** 4 công tắc thông báo, thông tin tài khoản (tên đăng nhập, email), Đổi mật khẩu (chỉ tài khoản có mật khẩu), liên kết / hủy liên kết Google và Apple (iOS), Gói Premium của tôi, Báo cáo sự cố và Hỗ trợ, hướng dẫn, số phiên bản, đăng xuất, xóa tài khoản.
 - **Ghi chú từ danh sách màn hình:** Xóa tài khoản phải xác thực lại bằng mật khẩu hoặc OTP; cảnh báo theo vai trò (Premium, trưởng nhóm, vé chưa dùng); chờ xóa 30 ngày, đăng nhập lại để khôi phục. Bảng ánh xạ thông báo dùng chung bảng gốc ở APP-39.
 - **Phiên bản SRS:** 1.2 · Cập nhật theo review SRS v1.1 (QĐ-43, QĐ-46, GT-004, GT-053, GT-084) · cập nhật 30/11/2026
 
@@ -40,13 +40,13 @@
 | Nền tảng | App iOS, Android (chỉ hướng dọc) |
 | Người dùng | Người dùng đã đăng nhập |
 | Màn hình trước | APP-40 |
-| Màn hình tiếp theo | APP-02 (Hướng dẫn cách chơi), APP-51 Đổi mật khẩu, APP-48 Quên mật khẩu (mục “Tạo mật khẩu” cho tài khoản Google / Apple), APP-43 Báo cáo sự cố và Hỗ trợ, APP-34 (Gói Premium của tôi khi chưa có gói), Cài đặt điện thoại, trang điều khoản, APP-03 (sau đăng xuất) |
+| Màn hình tiếp theo | APP-02 (Hướng dẫn cách chơi), APP-51 Đổi mật khẩu, APP-43 Báo cáo sự cố và Hỗ trợ, APP-34 (Gói Premium của tôi khi chưa có gói), Cài đặt điện thoại, trang điều khoản, APP-03 (sau đăng xuất) |
 | Màn hình liên quan | APP-39 |
 | Thiết kế | Bản mô phỏng theo bộ nhận diện GoTogether để làm prototype; team design hoàn thiện sau |
 
 ## 2. Mô tả nghiệp vụ
 
-APP-42 cho bật tắt từng loại thông báo, quản lý tài khoản (xem tên đăng nhập và email, đổi mật khẩu hoặc tạo mật khẩu, liên kết và hủy liên kết Google, Apple trên iOS), xem gói Premium đang đăng ký, mở Báo cáo sự cố và Hỗ trợ (APP-43), xem hướng dẫn và điều khoản, đăng xuất, xóa tài khoản.
+APP-42 cho bật tắt từng loại thông báo, quản lý tài khoản (xem tên đăng nhập và email, đổi mật khẩu, liên kết và hủy liên kết Google, Apple trên iOS), xem gói Premium đang đăng ký, mở Báo cáo sự cố và Hỗ trợ (APP-43), xem hướng dẫn và điều khoản, đăng xuất, xóa tài khoản.
 
 **Sự kiện kích hoạt**
 
@@ -56,7 +56,7 @@ APP-42 cho bật tắt từng loại thông báo, quản lý tài khoản (xem t
 
 ### Luồng chính
 
-1. 4 nhóm: Thông báo (4 công tắc, kèm dòng ghi chú về nhóm thông báo luôn gửi), Tài khoản (dòng thông tin tên đăng nhập và email chỉ để xem; “Đổi mật khẩu” với tài khoản có mật khẩu, “Tạo mật khẩu” với tài khoản chưa có mật khẩu (BR-09); dòng Google và dòng Apple (chỉ iOS) có Liên kết / Hủy liên kết; Gói Premium của tôi), Hỗ trợ (Báo cáo sự cố và Hỗ trợ), Khác (hướng dẫn, quyền truy cập, điều khoản); cuối là “Đăng xuất”, “Xóa tài khoản” và số phiên bản. Không còn dòng số điện thoại (QĐ-40).
+1. 4 nhóm: Thông báo (4 công tắc, kèm dòng ghi chú về nhóm thông báo luôn gửi), Tài khoản (dòng thông tin tên đăng nhập và email chỉ để xem; “Đổi mật khẩu” chỉ hiện với tài khoản có mật khẩu (BR-09); dòng Google và dòng Apple (chỉ iOS) có Liên kết / Hủy liên kết; Gói Premium của tôi), Hỗ trợ (Báo cáo sự cố và Hỗ trợ), Khác (hướng dẫn, quyền truy cập, điều khoản, số phiên bản ở dòng cuối, chỉ để xem); cuối màn hình là “Đăng xuất” và “Xóa tài khoản” (căn giữa). Không còn dòng số điện thoại (QĐ-40).
 
 ### Luồng thay thế – A1. Liên kết Google
 
@@ -76,7 +76,7 @@ APP-42 cho bật tắt từng loại thông báo, quản lý tài khoản (xem t
 ### Luồng thay thế – A4. Hủy liên kết Google
 
 1. Bấm “Hủy liên kết” ở dòng Google: xác nhận MSG-42-06; xác nhận thì gỡ liên kết, người dùng tiếp tục đăng nhập bằng tên đăng nhập / email và mật khẩu.
-2. Tài khoản chưa có mật khẩu (chỉ đăng nhập bằng Google): nút hiện mờ, bấm vào thì hiện MSG-42-07 (BR-02).
+2. Tài khoản chưa có mật khẩu và đây là liên kết cuối cùng (chỉ đăng nhập bằng Google): ẩn nút “Hủy liên kết”, MSG-42-07 không còn dùng ở app (BR-02); máy chủ vẫn chặn nếu gọi trực tiếp.
 
 ### Luồng thay thế – A5. (đã bỏ) Đổi số điện thoại hoặc email
 
@@ -94,10 +94,9 @@ APP-42 cho bật tắt từng loại thông báo, quản lý tài khoản (xem t
 
 1. Bấm “Đổi mật khẩu” (chỉ có ở tài khoản có mật khẩu, BR-09): mở APP-51. Đổi thành công thì về APP-42 với toast MSG-51-06.
 
-### Luồng thay thế – A9. Tạo mật khẩu (tài khoản Google / Apple)
+### Luồng thay thế – A9. Tạo mật khẩu (đã bỏ)
 
-1. Bấm “Tạo mật khẩu” (chỉ có ở tài khoản chưa có mật khẩu, BR-09): mở APP-48 với email tài khoản điền sẵn và khóa (A4 của APP-48), rồi APP-04 luồng 2, APP-50.
-2. Lưu thành công ở APP-50: về APP-42 với toast MSG-50-09, mục đổi thành “Đổi mật khẩu”; không đăng xuất (A2 của APP-50). Hủy giữa chừng: về APP-42.
+Không còn mục “Tạo mật khẩu” ở APP-42. Tài khoản chỉ đăng nhập bằng Google muốn có mật khẩu thì dùng “Quên mật khẩu?” ở APP-03 (APP-48, BR-04).
 
 ### Luồng thay thế – A10. Liên kết / hủy liên kết Apple (chỉ iOS)
 
@@ -132,7 +131,7 @@ APP-42 cho bật tắt từng loại thông báo, quản lý tài khoản (xem t
 | BR-06 | Mục “Báo cáo sự cố và Hỗ trợ” mở APP-43. |
 | BR-08 | Bảng ánh xạ thông báo có một bảng gốc duy nhất ở mục Quy tắc nghiệp vụ của APP-39 (BR-01, BR-05 của APP-39, GT-084): mỗi loại thông báo gắn với đúng 1 trong 4 công tắc; nhóm thông báo luôn gửi (xem APP-39) không có công tắc và không tắt được. APP-42 không lặp lại bảng. |
 | BR-07 | Nội dung MSG-42-04 theo vai trò: nếu tài khoản đang có gói Premium còn hiệu lực thì thêm câu nhắc tự hủy gia hạn trong cửa hàng ứng dụng vì xóa tài khoản không tự hủy gói; nếu là trưởng nhóm của một hay nhiều nhóm thì nói rõ tên người sẽ tự động nhận quyền trưởng nhóm ở từng nhóm theo BR-08 của APP-16, hoặc nhóm sẽ giải tán nếu là thành viên cuối cùng; nếu còn vé chung kết chưa dùng (sự kiện chưa diễn ra) thì nhắc số vé, tên sự kiện và nói rõ vé vẫn dùng được nếu khôi phục trong 30 ngày, quá hạn thì vé bị hủy và không hoàn tiền (trừ khi Ban tổ chức hủy sự kiện, QĐ-39). |
-| BR-09 | Mục mật khẩu đổi theo tài khoản (QĐ-43): tài khoản có đặt mật khẩu (đăng ký qua APP-49, APP-52, hoặc tài khoản Google / Apple đã tạo mật khẩu) thấy “Đổi mật khẩu” (mở APP-51); tài khoản chưa có mật khẩu (chỉ Google / Apple) thấy “Tạo mật khẩu” (mở APP-48 → APP-04 → APP-50, A9). |
+| BR-09 | Mục mật khẩu đổi theo tài khoản (QĐ-43): tài khoản có đặt mật khẩu (đăng ký qua APP-49, APP-52, hoặc tài khoản Google / Apple đã tạo mật khẩu) thấy “Đổi mật khẩu” (mở APP-51); tài khoản chưa có mật khẩu (chỉ Google / Apple) không thấy mục mật khẩu nào, không còn “Tạo mật khẩu” (đã bỏ). |
 | BR-10 | Xác thực lại trước khi xóa tài khoản (GT-004): bắt buộc nhập mật khẩu hiện tại, hoặc mã OTP gửi tới email tài khoản nếu tài khoản chưa có mật khẩu. Thiếu bước này thì máy chủ từ chối yêu cầu xóa. |
 | BR-11 | Thời gian chờ xóa 30 ngày: tài khoản ở trạng thái “Chờ xóa”, không hiện với người khác như thành viên đang hoạt động (vẫn giữ chỗ trong nhóm như A8 của APP-03 mô tả), không nhận thông báo đẩy. Đăng nhập lại trong 30 ngày thì được hỏi khôi phục (A8, BR-15 của APP-03); dữ liệu khôi phục và không khôi phục theo BR-15 của APP-03. Email không đăng ký tài khoản mới được trong 30 ngày (BR-12 của APP-49). Hết 30 ngày: xóa vĩnh viễn theo BR-03. Thời gian chờ cố định 30 ngày (ghi trong MSG-42-04, MSG-42-05), không phải tham số ADM-22. |
 | BR-13 | Email xác nhận yêu cầu xóa (A3 bước 3), gửi sau khi đã lưu yêu cầu; gửi lỗi thì yêu cầu xóa vẫn giữ. Tiêu đề: “Yêu cầu xóa tài khoản GoTogether”. Nội dung: “Xin chào, Chúng tôi đã nhận yêu cầu xóa tài khoản GoTogether của bạn. Thông tin cá nhân của bạn sẽ bị xóa vĩnh viễn vào ngày {dd/MM/yyyy}. Trước ngày này, bạn chỉ cần đăng nhập lại và chọn “Khôi phục tài khoản” để hủy yêu cầu xóa. Nếu không phải bạn thực hiện, hãy đăng nhập lại ngay để khôi phục và liên hệ hotro@gotogether.vn. GoTogether”. Ngày theo giờ Việt Nam. |
@@ -162,14 +161,14 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 
 ## 6. Mô tả thành phần
 
-> APP-42 chỉ có công tắc; ô nhập duy nhất nằm trong bảng xác thực lại khi xóa tài khoản (mục 12). Đổi mật khẩu thực hiện ở APP-51, tạo mật khẩu ở APP-48 → APP-50.
+> APP-42 chỉ có công tắc; ô nhập duy nhất nằm trong bảng xác thực lại khi xóa tài khoản (mục 12). Đổi mật khẩu thực hiện ở APP-51.
 
 | STT | Thành phần | Loại | Luôn hiển thị | Người dùng sửa được | Nội dung / giá trị mặc định | Mô tả |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Công tắc thông báo | 4 công tắc + dòng ghi chú | Có | Có | Bật | Nhiệm vụ mới và nhắc hạn; Hoạt động của nhóm; Đề xuất, huy hiệu, voucher; Sự kiện và vé. Dưới cùng ghi “Thông báo về Premium, lượt hoàn thành bị hủy và tài khoản luôn được gửi.” (BR-08). |
-| 2 | Thông tin tài khoản | Dòng thông tin | Có | Không | “Tài khoản” + “{tên đăng nhập} · {email}” | Chỉ để xem, không bấm được (BR-02). |
-| 9 | Đổi mật khẩu / Tạo mật khẩu | Dòng có thể bấm | Có | Không | “Đổi mật khẩu” (tài khoản có mật khẩu) hoặc “Tạo mật khẩu” (tài khoản chưa có mật khẩu) | Mở APP-51 (A8) hoặc APP-48 (A9) theo BR-09. |
-| 10 | Google | Dòng có nút | Có | Không | “Google” + email Google đã liên kết, nút “Hủy liên kết” ở bên phải dòng; chưa liên kết thì ghi “Chưa liên kết” kèm nút “Liên kết” | A1, A4. Tài khoản chưa có mật khẩu và đây là liên kết cuối cùng: nút “Hủy liên kết” hiện mờ (MSG-42-07). |
+| 2 | Thông tin tài khoản | Dòng thông tin | Có | Không | “Email” + {email}; tài khoản có mật khẩu thêm dòng “Tên đăng nhập” + {tên đăng nhập} | Chỉ để xem, không bấm được (BR-02). Ảnh và tên hiển thị nằm ở APP-40, không lặp lại ở đây; tài khoản Google không hiện tên đăng nhập tự sinh. |
+| 9 | Đổi mật khẩu | Dòng có thể bấm | Có | Không | “Đổi mật khẩu”; ẩn với tài khoản chưa có mật khẩu | Mở APP-51 (A8), theo BR-09. |
+| 10 | Google | Dòng có nút | Có | Không | “Google” + email Google đã liên kết, nút “Hủy liên kết” ở bên phải dòng; chưa liên kết thì ghi “Chưa liên kết” kèm nút “Liên kết” | A1, A4. Tài khoản chưa có mật khẩu và đây là liên kết cuối cùng: nút “Hủy liên kết” bị ẩn. |
 | 11 | Apple (chỉ iOS) | Dòng có nút | Chỉ trên iOS | Không | “Apple” + email Apple đã liên kết (có thể là email ẩn), nút “Hủy liên kết”; chưa liên kết thì nút “Liên kết” | A10. |
 | 12 | Bảng xác thực lại | Bảng trượt (bottom sheet) | Không | Có | Ẩn | MSG-42-11: ô mật khẩu hiện tại, hoặc với tài khoản chưa có mật khẩu: câu “Bấm “Gửi mã” để nhận mã 6 số qua email {email}.” + nút “Gửi mã”, gửi xong thì 6 ô mã OTP và “Gửi lại mã” đếm ngược (BR-10). |
 | 7 | Gói Premium của tôi | Dòng có thể bấm | Có | Không | Trạng thái gói theo 6 trạng thái ở BR-07 của APP-34, hoặc “Chưa có” | Theo A6, BR-05. Chưa có gói thì mở APP-34. |
@@ -187,12 +186,12 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | AC-02 | Bấm “Liên kết” ở dòng Google | Chưa liên kết Google | A1. |
 | AC-03 | Bấm “Đăng xuất” | Bất kỳ | A2. |
 | AC-04 | Bấm “Xóa tài khoản” | Bất kỳ | A3, MSG-42-04 theo vai trò (BR-07). |
-| AC-05 | Bấm “Hủy liên kết” ở dòng Google | Tài khoản có mật khẩu | A4, MSG-42-06; tài khoản chưa có mật khẩu thì MSG-42-07. |
+| AC-05 | Bấm “Hủy liên kết” ở dòng Google | Tài khoản có mật khẩu | A4, MSG-42-06; tài khoản chưa có mật khẩu thì không có nút này. |
 | AC-06 | (đã bỏ) Bấm “Đổi” số điện thoại / email |  | Đã bỏ theo QĐ-40. |
 | AC-07 | Bấm “Gói Premium của tôi” | Bất kỳ | A6: có gói thì hiện trạng thái và nút quản lý; chưa có thì mở APP-34. |
 | AC-08 | Bấm “Báo cáo sự cố và Hỗ trợ” | Bất kỳ | Mở APP-43 (A7). |
 | AC-09 | Bấm “Đổi mật khẩu” | Tài khoản có mật khẩu | Mở APP-51 (A8). |
-| AC-10 | Bấm “Tạo mật khẩu” | Tài khoản chưa có mật khẩu | Mở APP-48 (A9). |
+| AC-10 | (đã bỏ) | | |
 | AC-11 | Bấm “Liên kết” / “Hủy liên kết” ở dòng Apple | iOS | A10. |
 | AC-12 | Bấm “Xác nhận xóa” trong bảng xác thực lại | Đã nhập mật khẩu hoặc đủ 6 số mã | Máy chủ kiểm tra (BR-10); đúng thì chờ xóa và đăng xuất (A3); sai thì MSG-42-12. |
 
@@ -231,7 +230,6 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | account_delete | Yêu cầu xóa |  |
 | google_link | Liên kết / hủy liên kết Google | Hành động, kết quả |
 | apple_link | Liên kết / hủy liên kết Apple | Hành động, kết quả |
-| create_password_open | Bấm “Tạo mật khẩu” |  |
 
 ## 12. Câu hỏi mở (chưa chốt, không tự đoán khi code)
 

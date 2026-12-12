@@ -89,6 +89,9 @@ class GtListTile extends StatelessWidget {
             : GtIcon(GtIconName.chevronRight, size: GtSize.iconSm, color: c.textSecondary));
     return InkWell(
       onTap: onTap,
+      // App cảm ứng: không giữ focus sau khi chạm, tránh dòng bị tô xám mãi (focus highlight)
+      canRequestFocus: false,
+      hoverColor: Colors.transparent,
       highlightColor: c.surfaceSunken,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 64),

@@ -7,7 +7,7 @@
 - **Phân hệ:** Bắt đầu và tài khoản
 - **Màn hình làm gì:** Đặt mật khẩu mới sau khi xác thực OTP.
 - **Thành phần chính:** Ô Mật khẩu mới, Xác nhận mật khẩu mới (có nút ẩn / hiện), danh sách điều kiện, nút Lưu mật khẩu.
-- **Ghi chú từ danh sách màn hình:** Mật khẩu mới khác mật khẩu cũ. Lưu xong: gỡ khóa tạm, đăng xuất mọi thiết bị, gửi email thông báo, về APP-03. Tạo mật khẩu lần đầu từ APP-42 thì không đăng xuất, về APP-42. Hủy thì về đúng màn hình đã mở luồng. Phiên đặt lại hiệu lực 10 phút.
+- **Ghi chú từ danh sách màn hình:** Mật khẩu mới khác mật khẩu cũ. Lưu xong: gỡ khóa tạm, đăng xuất mọi thiết bị, gửi email thông báo, về APP-03. Tài khoản Google / Apple đặt mật khẩu lần đầu thì không đăng xuất. Hủy thì về đúng màn hình đã mở luồng. Phiên đặt lại hiệu lực 10 phút.
 - **Phiên bản SRS:** 1.2 · Cập nhật theo review SRS v1.1 (GT-025, GT-031) · cập nhật 01/12/2026
 
 ## 0. Checklist cho lập trình
@@ -40,7 +40,7 @@
 | Nền tảng | App iOS, Android (chỉ hướng dọc) |
 | Người dùng | Người dùng vừa xác thực đúng mã OTP đặt lại mật khẩu ở APP-04 |
 | Màn hình trước | APP-04 Nhập mã OTP (luồng 2) |
-| Màn hình tiếp theo | APP-03 Đăng nhập (lưu thành công, hoặc hủy khi chưa đăng nhập); APP-51 Đổi mật khẩu hoặc APP-42 Cài đặt (hủy, hoặc tạo mật khẩu thành công, khi luồng được mở lúc đang đăng nhập); APP-48 Quên mật khẩu (phiên đặt lại hết hạn) |
+| Màn hình tiếp theo | APP-03 Đăng nhập (lưu thành công, hoặc hủy khi chưa đăng nhập); APP-51 Đổi mật khẩu (hủy, khi luồng được mở lúc đang đăng nhập); APP-48 Quên mật khẩu (phiên đặt lại hết hạn) |
 | Màn hình liên quan | ADM-22 Tham số hệ thống (thời hạn phiên đặt lại) |
 | Thiết kế | Bản mô phỏng theo bộ nhận diện GoTogether để làm prototype; team design hoàn thiện sau |
 
@@ -58,8 +58,8 @@ APP-50 cho người dùng đặt mật khẩu mới sau khi đã xác thực ema
 
 **Kết quả sau khi hoàn thành**
 
-- Lưu thành công: mật khẩu mới thay mật khẩu cũ, phiên đặt lại hết hiệu lực, bộ đếm sai mật khẩu về 0 và gỡ khóa tạm, mọi thiết bị bị đăng xuất (trừ tài khoản chưa từng có mật khẩu, BR-06), email thông báo đã gửi; người dùng ở APP-03 với toast MSG-50-03 (hoặc APP-42 với toast MSG-50-09 ở A2).
-- Hủy: mật khẩu cũ giữ nguyên, người dùng về màn hình đã mở luồng (APP-03, hoặc APP-51 / APP-42 nếu đang đăng nhập).
+- Lưu thành công: mật khẩu mới thay mật khẩu cũ, phiên đặt lại hết hiệu lực, bộ đếm sai mật khẩu về 0 và gỡ khóa tạm, mọi thiết bị bị đăng xuất (trừ tài khoản chưa từng có mật khẩu, BR-06), email thông báo đã gửi; người dùng ở APP-03 với toast MSG-50-03.
+- Hủy: mật khẩu cũ giữ nguyên, người dùng về màn hình đã mở luồng (APP-03, hoặc APP-51 nếu đang đăng nhập).
 
 ## 3. Luồng xử lý
 
@@ -76,12 +76,12 @@ APP-50 cho người dùng đặt mật khẩu mới sau khi đã xác thực ema
 ### Luồng thay thế – A1. Hủy đặt lại mật khẩu
 
 1. Người dùng bấm nút quay lại hoặc Back (Android): hiện xác nhận MSG-50-06.
-2. Bấm “Hủy”: phiên đặt lại bị hủy, mật khẩu cũ giữ nguyên. Luồng mở từ APP-51 thì về APP-51; mở từ APP-42 (“Tạo mật khẩu”) thì về APP-42; còn lại về APP-03. Bấm “Ở lại”: đóng popup, giữ nội dung đã nhập.
+2. Bấm “Hủy”: phiên đặt lại bị hủy, mật khẩu cũ giữ nguyên. Luồng mở từ APP-51 thì về APP-51; còn lại về APP-03. Bấm “Ở lại”: đóng popup, giữ nội dung đã nhập.
 
-### Luồng thay thế – A2. Tạo mật khẩu lần đầu (mở từ APP-42)
+### Luồng thay thế – A2. Đặt mật khẩu lần đầu (tài khoản Google / Apple)
 
-1. Tài khoản Google / Apple chưa có mật khẩu, đang đăng nhập: tiêu đề màn hình đổi thành “Tạo mật khẩu”, nút đổi thành “Lưu mật khẩu”.
-2. Lưu thành công: không đăng xuất thiết bị đang dùng (vì chưa từng có mật khẩu để lộ), các thiết bị khác cũng giữ phiên; app về APP-42 kèm toast MSG-50-09; APP-42 đổi mục “Tạo mật khẩu” thành “Đổi mật khẩu”.
+1. (đã bỏ) Mở từ mục “Tạo mật khẩu” ở APP-42: mục này không còn.
+2. (đã bỏ) Toast MSG-50-09 không còn dùng.
 3. Tài khoản Google / Apple chưa có mật khẩu đặt mật khẩu qua “Quên mật khẩu?” ở APP-03 (BR-04 của APP-48): cũng không đăng xuất thiết bị nào (BR-06); app về APP-03 kèm toast MSG-50-03 như luồng chính.
 
 ### Luồng ngoại lệ – E1. Ô trống
@@ -197,7 +197,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | MSG-50-06 | Xác nhận | Popup | Hủy đặt lại mật khẩu? | Mật khẩu hiện tại của bạn sẽ được giữ nguyên. | Ở lại, Hủy |
 | MSG-50-07 | Lỗi | Dòng báo lỗi dưới ô |  | Mật khẩu xác nhận chưa khớp. |  |
 | MSG-50-08 | Lỗi | Banner đầu màn hình — dùng MSG-47-01 của APP-47 (không khóa app) | Mất kết nối mạng | Bạn kiểm tra Wi-Fi hoặc dữ liệu di động rồi thử lại nhé. | Thử lại |
-| MSG-50-09 | Thông báo | Toast ở đầu APP-42, tự ẩn sau 3 giây |  | Đã tạo mật khẩu. Từ nay bạn đăng nhập được bằng tên đăng nhập / email và mật khẩu. |  |
+| MSG-50-09 | (đã bỏ) | Toast ở APP-42 sau khi tạo mật khẩu; không còn dùng |  |  |  |
 
 ## 10. Dữ liệu sử dụng
 

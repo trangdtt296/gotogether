@@ -30,7 +30,7 @@ abstract class ResetPasswordRequest with _$ResetPasswordRequest {
       _$ResetPasswordRequestFromJson(json);
 }
 
-/// Đã lưu mật khẩu mới. [passwordCreated]: tài khoản Google / Apple vừa tạo mật khẩu lần đầu (A2),
+/// Đã lưu mật khẩu mới. [passwordCreated]: tài khoản Google / Apple vừa đặt mật khẩu lần đầu,
 /// máy chủ không đăng xuất thiết bị nào.
 @freezed
 abstract class ResetPasswordResponse with _$ResetPasswordResponse {

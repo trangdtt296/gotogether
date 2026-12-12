@@ -283,7 +283,6 @@ abstract final class MsgCode {
   static const MSG_50_06 = "MSG-50-06";
   static const MSG_50_07 = "MSG-50-07";
   static const MSG_50_08 = "MSG-50-08";
-  static const MSG_50_09 = "MSG-50-09";
   static const MSG_51_01 = "MSG-51-01";
   static const MSG_51_02 = "MSG-51-02";
   static const MSG_51_03 = "MSG-51-03";
@@ -465,7 +464,7 @@ const Map<String, MsgInfo> msgCatalog = {
   "MSG-04-06": MsgInfo(code: "MSG-04-06", screen: "APP-04", type: "(đã bỏ)", display: "Bỏ theo QĐ-42; phiên đăng ký hết hạn dùng MSG-52-09", title: "", body: "", buttons: ""),
   "MSG-04-07": MsgInfo(code: "MSG-04-07", screen: "APP-04", type: "Lỗi", display: "Banner đầu màn hình — dùng MSG-47-01 của APP-47 (không khóa app)", title: "Mất kết nối mạng", body: "Bạn kiểm tra Wi-Fi hoặc dữ liệu di động rồi thử lại nhé.", buttons: "Thử lại"),
   "MSG-04-08": MsgInfo(code: "MSG-04-08", screen: "APP-04", type: "(đã gộp)", display: "Dùng MSG-01-05 (thông báo khóa tài khoản dùng chung)", title: "", body: "", buttons: ""),
-  "MSG-04-09": MsgInfo(code: "MSG-04-09", screen: "APP-04", type: "Lỗi", display: "Popup", title: "Chưa gửi được mã", body: "Hệ thống chưa gửi được email xác nhận. Bạn thử lại sau ít phút nhé.", buttons: "Thử lại"),
+  "MSG-04-09": MsgInfo(code: "MSG-04-09", screen: "APP-04", type: "Lỗi", display: "Popup", title: "Chưa gửi được mã", body: "Hệ thống chưa gửi được email xác nhận. Bạn thử lại sau ít phút nhé.", buttons: "Đóng, Thử lại"),
   "MSG-04-10": MsgInfo(code: "MSG-04-10", screen: "APP-04", type: "(đã chuyển)", display: "Chuyển sang MSG-52-08 của APP-52", title: "", body: "", buttons: ""),
   "MSG-05-01": MsgInfo(code: "MSG-05-01", screen: "APP-05", type: "Lỗi", display: "Dòng báo lỗi dưới ô", title: "", body: "Bạn nhập tên hiển thị nhé.", buttons: ""),
   "MSG-05-02": MsgInfo(code: "MSG-05-02", screen: "APP-05", type: "Lỗi", display: "Dòng báo lỗi dưới ô", title: "", body: "Tên cần từ 2 đến 30 ký tự.", buttons: ""),
@@ -694,7 +693,7 @@ const Map<String, MsgInfo> msgCatalog = {
   "MSG-49-08": MsgInfo(code: "MSG-49-08", screen: "APP-49", type: "(đã chuyển)", display: "Chuyển sang MSG-52-06 của APP-52", title: "", body: "", buttons: ""),
   "MSG-49-09": MsgInfo(code: "MSG-49-09", screen: "APP-49", type: "Lỗi", display: "Dòng báo lỗi phía trên nút “Gửi mã xác nhận”", title: "", body: "Bạn đã yêu cầu mã quá nhiều lần. Thử lại sau {số phút} phút nhé.", buttons: ""),
   "MSG-49-10": MsgInfo(code: "MSG-49-10", screen: "APP-49", type: "Lỗi", display: "Banner đầu màn hình — dùng MSG-47-01 của APP-47 (không khóa app)", title: "Mất kết nối mạng", body: "Bạn kiểm tra Wi-Fi hoặc dữ liệu di động rồi thử lại nhé.", buttons: "Thử lại"),
-  "MSG-49-11": MsgInfo(code: "MSG-49-11", screen: "APP-49", type: "Lỗi", display: "Popup", title: "Chưa gửi được mã", body: "Hệ thống chưa gửi được email xác nhận. Bạn thử lại sau ít phút nhé.", buttons: "Thử lại"),
+  "MSG-49-11": MsgInfo(code: "MSG-49-11", screen: "APP-49", type: "Lỗi", display: "Popup", title: "Chưa gửi được mã", body: "Hệ thống chưa gửi được email xác nhận. Bạn thử lại sau ít phút nhé.", buttons: "Đóng, Thử lại"),
   "MSG-49-12": MsgInfo(code: "MSG-49-12", screen: "APP-49", type: "Lỗi", display: "Dòng báo lỗi dưới ô tích", title: "", body: "Bạn cần đồng ý mục này để tạo tài khoản.", buttons: ""),
   "MSG-49-13": MsgInfo(code: "MSG-49-13", screen: "APP-49", type: "Thông báo", display: "Popup", title: "Tài khoản đang chờ xóa", body: "Email này thuộc một tài khoản đang chờ xóa. Bạn đăng nhập để khôi phục tài khoản, hoặc đăng ký lại sau ngày {ngày xóa vĩnh viễn}.", buttons: "Đã hiểu, Đăng nhập để khôi phục"),
   "MSG-50-01": MsgInfo(code: "MSG-50-01", screen: "APP-50", type: "Lỗi", display: "Dòng báo lỗi dưới ô", title: "", body: "Bạn nhập {mật khẩu mới / xác nhận mật khẩu mới} nhé.", buttons: ""),
@@ -705,7 +704,6 @@ const Map<String, MsgInfo> msgCatalog = {
   "MSG-50-06": MsgInfo(code: "MSG-50-06", screen: "APP-50", type: "Xác nhận", display: "Popup", title: "Hủy đặt lại mật khẩu?", body: "Mật khẩu hiện tại của bạn sẽ được giữ nguyên.", buttons: "Ở lại, Hủy"),
   "MSG-50-07": MsgInfo(code: "MSG-50-07", screen: "APP-50", type: "Lỗi", display: "Dòng báo lỗi dưới ô", title: "", body: "Mật khẩu xác nhận chưa khớp.", buttons: ""),
   "MSG-50-08": MsgInfo(code: "MSG-50-08", screen: "APP-50", type: "Lỗi", display: "Banner đầu màn hình — dùng MSG-47-01 của APP-47 (không khóa app)", title: "Mất kết nối mạng", body: "Bạn kiểm tra Wi-Fi hoặc dữ liệu di động rồi thử lại nhé.", buttons: "Thử lại"),
-  "MSG-50-09": MsgInfo(code: "MSG-50-09", screen: "APP-50", type: "Thông báo", display: "Toast ở đầu APP-42, tự ẩn sau 3 giây", title: "", body: "Đã tạo mật khẩu. Từ nay bạn đăng nhập được bằng tên đăng nhập / email và mật khẩu.", buttons: ""),
   "MSG-51-01": MsgInfo(code: "MSG-51-01", screen: "APP-51", type: "Lỗi", display: "Dòng báo lỗi dưới ô", title: "", body: "Bạn nhập {mật khẩu hiện tại / mật khẩu mới / xác nhận mật khẩu mới} nhé.", buttons: ""),
   "MSG-51-02": MsgInfo(code: "MSG-51-02", screen: "APP-51", type: "Lỗi", display: "Dòng báo lỗi dưới ô", title: "", body: "Mật khẩu cần 8–20 ký tự, có chữ hoa, chữ thường, số và ký tự đặc biệt, không chứa dấu cách.", buttons: ""),
   "MSG-51-03": MsgInfo(code: "MSG-51-03", screen: "APP-51", type: "Lỗi", display: "Dòng báo lỗi dưới ô", title: "", body: "Mật khẩu hiện tại chưa đúng. Bạn còn {n} lần thử.", buttons: ""),
