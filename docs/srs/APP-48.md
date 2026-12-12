@@ -113,7 +113,7 @@ APP-48 bắt đầu luồng đặt lại mật khẩu: người dùng nhập Ema
 
 ### Luồng ngoại lệ – E6. Không gửi được email
 
-1. Hiện popup MSG-48-07, bấm “Thử lại” để gửi lại; lần lỗi này không tính vào giới hạn.
+1. Hiện popup MSG-48-07, bấm “Thử lại” để gửi lại, hoặc “Đóng” để ở lại màn hình với nội dung đã nhập; lần lỗi này không tính vào giới hạn.
 
 ### Luồng ngoại lệ – E7. Mất mạng, máy chủ lỗi
 
@@ -192,7 +192,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | MSG-48-04 | Lỗi | Dòng báo lỗi dưới ô |  | Bạn đã yêu cầu mã quá nhiều lần. Thử lại sau {số phút} phút nhé. |  |
 | MSG-48-05 | (đã gộp) | Dùng MSG-01-05 (thông báo khóa tài khoản dùng chung) |  |  |  |
 | MSG-48-06 | (đã bỏ) | Bỏ theo QĐ-42: không còn email chưa hoàn tất đăng ký |  |  |  |
-| MSG-48-07 | Lỗi | Popup | Chưa gửi được mã | Hệ thống chưa gửi được email xác nhận. Bạn thử lại sau ít phút nhé. | Thử lại |
+| MSG-48-07 | Lỗi | Popup | Chưa gửi được mã | Hệ thống chưa gửi được email xác nhận. Bạn thử lại sau ít phút nhé. | Đóng, Thử lại |
 | MSG-48-08 | Lỗi | Banner đầu màn hình — dùng MSG-47-01 của APP-47 (không khóa app) | Mất kết nối mạng | Bạn kiểm tra Wi-Fi hoặc dữ liệu di động rồi thử lại nhé. | Thử lại |
 
 ## 10. Dữ liệu sử dụng
