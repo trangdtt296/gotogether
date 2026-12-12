@@ -24,6 +24,10 @@ abstract class ProfileApi {
   @PUT('/app/me/profile')
   Future<Profile> completeProfile(@Body() CompleteProfileRequest body);
 
+  /// Sửa hồ sơ (APP-41): tên, giới tính, thành phố chính, ảnh.
+  @PATCH('/app/me/profile')
+  Future<Profile> updateProfile(@Body() UpdateProfileRequest body);
+
   /// Tải ảnh đại diện đã cắt vuông, nén lên ngay khi chọn (APP-05 A1, BR-05).
   @POST('/app/me/avatar')
   @MultiPart()

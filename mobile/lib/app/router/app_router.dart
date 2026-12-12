@@ -15,6 +15,7 @@ import 'package:gotogether/features/onboarding/presentation/screens/app02_onboar
 import 'package:gotogether/features/onboarding/presentation/screens/app05_profile_setup_screen.dart';
 import 'package:gotogether/features/onboarding/presentation/screens/app06_permissions_screen.dart';
 import 'package:gotogether/features/profile/presentation/screens/app40_profile_screen.dart';
+import 'package:gotogether/features/profile/presentation/screens/app41_edit_profile_screen.dart';
 import 'package:gotogether/features/settings/presentation/screens/app42_settings_screen.dart';
 import 'package:gotogether/features/settings/presentation/screens/app51_change_password_screen.dart';
 import 'package:gotogether/features/system_status/presentation/widgets/system_overlay_host.dart';
@@ -127,6 +128,10 @@ GoRouter appRouter(Ref ref) {
                 builder: (context, state) => const App40ProfileScreen(),
               ),
             ],
+          ),
+          GoRoute(
+            path: Routes.app41EditProfile,
+            builder: (context, state) => const App41EditProfileScreen(),
           ),
           GoRoute(
             path: Routes.app42Settings,

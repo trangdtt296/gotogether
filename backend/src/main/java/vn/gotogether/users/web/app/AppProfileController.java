@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -17,6 +18,7 @@ import vn.gotogether.shared.security.AuthenticatedAccess;
 import vn.gotogether.shared.security.CurrentPrincipal;
 import vn.gotogether.shared.web.ApiPaths;
 import vn.gotogether.users.dto.request.CompleteProfileRequest;
+import vn.gotogether.users.dto.request.UpdateProfileRequest;
 import vn.gotogether.users.dto.response.AvatarUploadResponse;
 import vn.gotogether.users.dto.response.MeOverviewResponse;
 import vn.gotogether.users.dto.response.ProfileResponse;
@@ -54,5 +56,12 @@ public class AppProfileController {
   @PutMapping(ApiPaths.APP + "/me/profile")
   public ProfileResponse complete(@RequestBody CompleteProfileRequest body) {
     return profiles.complete(CurrentPrincipal.accountId(), body);
+  }
+
+  @Operation(
+      summary = "Sửa hồ sơ: tên, giới tính, thành phố chính, ảnh; không sửa ngày sinh (APP-41)")
+  @PatchMapping(ApiPaths.APP + "/me/profile")
+  public ProfileResponse update(@RequestBody UpdateProfileRequest body) {
+    return profiles.update(CurrentPrincipal.accountId(), body);
   }
 }

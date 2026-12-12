@@ -11,6 +11,7 @@ abstract final class Routes {
   static const app06Permissions = '/permissions';
   static const app07Home = '/home';
   static const app40Profile = '/me';
+  static const app41EditProfile = '/me/edit';
   static const app42Settings = '/settings';
   static const app51ChangePassword = '/settings/change-password';
 }

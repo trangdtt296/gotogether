@@ -124,3 +124,18 @@ abstract class MeOverview with _$MeOverview {
 
   factory MeOverview.fromJson(Map<String, dynamic> json) => _$MeOverviewFromJson(json);
 }
+
+/// `PATCH /app/me/profile` (APP-41): sửa tên, giới tính, thành phố, ảnh. Không có ngày sinh (BR-04).
+@freezed
+abstract class UpdateProfileRequest with _$UpdateProfileRequest {
+  const factory UpdateProfileRequest({
+    required String displayName,
+    required Gender gender,
+    required int mainCityId,
+    required AvatarAction avatarAction,
+    String? avatarKey,
+  }) = _UpdateProfileRequest;
+
+  factory UpdateProfileRequest.fromJson(Map<String, dynamic> json) =>
+      _$UpdateProfileRequestFromJson(json);
+}
