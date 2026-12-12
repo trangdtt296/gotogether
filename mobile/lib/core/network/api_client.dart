@@ -3,7 +3,9 @@ import 'package:gotogether/app/env/app_env.dart';
 import 'package:gotogether/core/auth/session_repository.dart';
 import 'package:gotogether/core/network/auth_interceptor.dart';
 import 'package:gotogether/core/network/safe_log_interceptor.dart';
+import 'package:gotogether/core/network/system_block_interceptor.dart';
 import 'package:gotogether/core/storage/token_storage.dart';
+import 'package:gotogether/features/system_status/presentation/controllers/system_overlay_controller.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'api_client.g.dart';
@@ -19,6 +21,12 @@ Dio dio(Ref ref) {
       connectTimeout: const Duration(seconds: 10),
       receiveTimeout: const Duration(seconds: 20),
       headers: {'Accept': 'application/json', 'Accept-Language': 'vi'},
+    ),
+  );
+  // APP-47 BR-10: bảo trì / bắt buộc cập nhật đang hiện thì dừng mọi lệnh gọi khác ngoài cấu hình
+  dio.interceptors.add(
+    SystemBlockInterceptor(
+      isBlocked: () => ref.read(systemOverlayControllerProvider.notifier).blocksApiCalls,
     ),
   );
   dio.interceptors.add(
