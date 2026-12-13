@@ -17,5 +17,8 @@ public final class ApiPaths {
   public static final String PUBLIC = "/public";
   public static final String AUTH = "/auth";
 
+  /** Ảnh công khai phát từ thư mục local ở máy dev ({@code LocalFileController}). */
+  public static final String PUBLIC_FILES = PUBLIC + "/files";
+
   private ApiPaths() {}
 }

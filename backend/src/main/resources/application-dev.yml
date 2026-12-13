@@ -15,6 +15,9 @@ spring:
 
 app:
   env: dev
+  storage:
+    # Chưa có CDN thì backend tự phát ảnh đại diện, ảnh nhóm trong storage-dev (chỉ dùng ở dev)
+    serve-local-files: ${STORAGE_SERVE_LOCAL_FILES:true}
   jwt:
     secret: ${JWT_SECRET:dev-only-secret-change-me-at-least-32-bytes}
   admin-auth:
