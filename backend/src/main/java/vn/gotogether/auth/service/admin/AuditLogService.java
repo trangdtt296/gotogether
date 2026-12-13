@@ -50,7 +50,8 @@ public class AuditLogService {
                WHEN 'CITY' THEN (SELECT c.name FROM city c WHERE c.id::text = l.target_id)
                WHEN 'MISSION' THEN
                  (SELECT m.code || ' – ' || m.title FROM mission m WHERE m.id::text = l.target_id)
-               WHEN 'SEASON' THEN (SELECT s.name FROM season s WHERE s.id::text = l.target_id)
+               WHEN 'SEASON' THEN (SELECT s.name || ' (' || c.name || ')' FROM season s
+                       JOIN city c ON c.id = s.city_id WHERE s.id::text = l.target_id)
                WHEN 'LEGAL_DOCUMENT_VERSION' THEN
                  (SELECT CASE d.doc_type
                            WHEN 'SENSITIVE_DATA' THEN 'Chính sách dữ liệu nhạy cảm'

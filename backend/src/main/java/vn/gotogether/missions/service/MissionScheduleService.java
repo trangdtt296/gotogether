@@ -210,8 +210,8 @@ public class MissionScheduleService {
   }
 
   private CitySummary requireSeasonAndCity(long seasonId, long cityId) {
-    if (!schedule.seasonExists(seasonId)) {
-      throw new NotFoundException("Không có mùa " + seasonId);
+    if (!schedule.seasonExists(seasonId, cityId)) {
+      throw new NotFoundException("Thành phố này không có mùa " + seasonId);
     }
     return cities
         .find(cityId)

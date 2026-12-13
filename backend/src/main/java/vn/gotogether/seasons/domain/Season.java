@@ -10,7 +10,7 @@ import lombok.Getter;
 import lombok.Setter;
 import vn.gotogether.shared.persistence.BaseEntity;
 
-/** Mùa chơi 4–52 tuần (bảng {@code season}, ADM-19; ba-notes 08/12/2026). */
+/** Mùa chơi 4–52 tuần của một thành phố (bảng {@code season}, ADM-19; QĐ-74, QĐ-77). */
 @Getter
 @Setter
 @Entity
@@ -19,6 +19,10 @@ public class Season extends BaseEntity {
 
   public static final int MIN_WEEKS = 4;
   public static final int MAX_WEEKS = 52;
+
+  /** QĐ-77: mỗi thành phố có mùa riêng. */
+  @Column(name = "city_id", nullable = false, updatable = false)
+  private Long cityId;
 
   @Column(name = "name", nullable = false, length = 40)
   private String name;

@@ -5,7 +5,6 @@ import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -21,30 +20,33 @@ public class GroupProgressRepository {
 
   public record Standing(int points, int rank) {}
 
-  /** Tuần chơi chứa {@code now} (QĐ-75); rỗng khi đang ngoài mùa. */
-  public Optional<CurrentWeek> currentWeek(Instant now) {
-    return jdbc
-        .query(
-            """
-            SELECT w.season_id, w.id FROM season_week w
-            JOIN season s ON s.id = w.season_id AND NOT s.deleted
-            WHERE w.start_at <= :now AND :now < w.end_at + INTERVAL '1 second'
-            """,
-            Map.of("now", Timestamp.from(now)),
-            (rs, i) -> new CurrentWeek(rs.getLong(1), rs.getLong(2)))
-        .stream()
-        .findFirst();
+  /** Tuần chơi chứa {@code now} theo mùa của thành phố từng nhóm; ngoài mùa thì không có mục. */
+  public Map<Long, CurrentWeek> currentWeeks(Instant now, List<Long> groupIds) {
+    Map<Long, CurrentWeek> result = new HashMap<>();
+    jdbc.query(
+        """
+        SELECT g.id, w.season_id, w.id FROM player_group g
+        JOIN season s ON s.city_id = g.city_id AND NOT s.deleted
+        JOIN season_week w ON w.season_id = s.id
+        WHERE g.id IN (:ids)
+          AND w.start_at <= :now AND :now < w.end_at + INTERVAL '1 second'
+        """,
+        Map.of("now", Timestamp.from(now), "ids", groupIds),
+        rs -> {
+          result.put(rs.getLong(1), new CurrentWeek(rs.getLong(2), rs.getLong(3)));
+        });
+    return result;
   }
 
-  public Map<Long, Integer> weekCompletedCounts(long seasonWeekId, List<Long> groupIds) {
+  public Map<Long, Integer> weekCompletedCounts(List<Long> seasonWeekIds, List<Long> groupIds) {
     Map<Long, Integer> result = new HashMap<>();
     jdbc.query(
         """
         SELECT group_id, COUNT(*) FROM mission_completion
-        WHERE season_week_id = :week AND status = 'VALID' AND group_id IN (:ids)
+        WHERE season_week_id IN (:weeks) AND status = 'VALID' AND group_id IN (:ids)
         GROUP BY group_id
         """,
-        Map.of("week", seasonWeekId, "ids", groupIds),
+        Map.of("weeks", seasonWeekIds, "ids", groupIds),
         rs -> {
           result.put(rs.getLong(1), rs.getInt(2));
         });
@@ -56,7 +58,7 @@ public class GroupProgressRepository {
    * nhiều nhiệm vụ Khó hơn → nhóm tạo sớm hơn. Nhóm giải tán không nằm trong bảng đang chạy
    * (BR-10).
    */
-  public Map<Long, Standing> standings(long seasonId, List<Long> groupIds) {
+  public Map<Long, Standing> standings(List<Long> seasonIds, List<Long> groupIds) {
     Map<Long, Standing> result = new HashMap<>();
     jdbc.query(
         """
@@ -74,7 +76,7 @@ public class GroupProgressRepository {
                        COUNT(*) FILTER (WHERE c.difficulty = 'HARD') AS hard_count
                 FROM mission_completion c
                 JOIN player_group g ON g.id = c.group_id
-                WHERE c.season_id = :season AND c.status = 'VALID'
+                WHERE c.season_id IN (:seasons) AND c.status = 'VALID'
                   AND g.status = 'ACTIVE' AND NOT g.deleted
                   AND c.city_id IN (SELECT city_id FROM player_group WHERE id IN (:ids))
                 GROUP BY c.city_id, g.id, g.created_at
@@ -82,7 +84,7 @@ public class GroupProgressRepository {
         ) ranked
         WHERE ranked.group_id IN (:ids)
         """,
-        Map.of("season", seasonId, "ids", groupIds),
+        Map.of("seasons", seasonIds, "ids", groupIds),
         rs -> {
           result.put(rs.getLong(1), new Standing(rs.getInt(2), rs.getInt(3)));
         });

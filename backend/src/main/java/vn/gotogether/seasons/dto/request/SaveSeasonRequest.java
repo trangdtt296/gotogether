@@ -10,6 +10,7 @@ import vn.gotogether.seasons.domain.Season;
 
 /** Biểu mẫu tạo / sửa mùa (ADM-19 thành phần 2). */
 public record SaveSeasonRequest(
+    @NotNull Long cityId,
     @NotBlank @Size(max = 40) String name,
     @NotNull LocalDate startDate,
     @NotNull @Min(Season.MIN_WEEKS) @Max(Season.MAX_WEEKS) Integer weeks) {}

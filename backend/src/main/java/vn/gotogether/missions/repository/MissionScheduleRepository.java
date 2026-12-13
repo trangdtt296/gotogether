@@ -32,7 +32,7 @@ public class MissionScheduleRepository {
   public List<ScheduleSeasonResponse> seasons(Instant now) {
     return jdbc.sql(
             """
-            SELECT s.id, s.name, s.start_date, s.end_date, COUNT(w.id) AS weeks,
+            SELECT s.id, s.city_id, s.name, s.start_date, s.end_date, COUNT(w.id) AS weeks,
                    CASE
                      WHEN s.finalized_at IS NOT NULL THEN 'FINALIZED'
                      WHEN :now < MIN(w.start_at) THEN 'UPCOMING'
@@ -50,6 +50,7 @@ public class MissionScheduleRepository {
             (rs, row) ->
                 new ScheduleSeasonResponse(
                     rs.getLong("id"),
+                    rs.getLong("city_id"),
                     rs.getString("name"),
                     rs.getDate("start_date").toLocalDate(),
                     rs.getDate("end_date").toLocalDate(),
@@ -58,9 +59,13 @@ public class MissionScheduleRepository {
         .list();
   }
 
-  public boolean seasonExists(long seasonId) {
-    return jdbc.sql("SELECT EXISTS (SELECT 1 FROM season WHERE id = :id AND deleted = FALSE)")
+  /** QĐ-77: mùa phải thuộc đúng thành phố đang xếp lịch. */
+  public boolean seasonExists(long seasonId, long cityId) {
+    return jdbc.sql(
+            "SELECT EXISTS (SELECT 1 FROM season"
+                + " WHERE id = :id AND city_id = :city AND deleted = FALSE)")
         .param("id", seasonId)
+        .param("city", cityId)
         .query(Boolean.class)
         .single();
   }

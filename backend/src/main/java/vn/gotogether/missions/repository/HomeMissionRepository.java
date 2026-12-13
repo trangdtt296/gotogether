@@ -25,14 +25,14 @@ public class HomeMissionRepository {
       String missionType,
       String address) {}
 
-  /** Tuần chơi chứa {@code now} (QĐ-75); rỗng khi đang ngoài mùa. */
-  public Optional<Week> currentWeek(Instant now) {
+  /** Tuần chơi chứa {@code now} của mùa thành phố (QĐ-75, QĐ-77); rỗng khi thành phố ngoài mùa. */
+  public Optional<Week> currentWeek(long cityId, Instant now) {
     Timestamp at = Timestamp.from(now);
     return jdbc
         .query(
             """
             SELECT w.id, w.start_at, w.end_at FROM season_week w
-            JOIN season s ON s.id = w.season_id AND NOT s.deleted
+            JOIN season s ON s.id = w.season_id AND NOT s.deleted AND s.city_id = ?
             WHERE w.start_at <= ? AND ? < w.end_at + INTERVAL '1 second'
             """,
             (rs, i) ->
@@ -40,6 +40,7 @@ public class HomeMissionRepository {
                     rs.getLong("id"),
                     rs.getTimestamp("start_at").toInstant(),
                     rs.getTimestamp("end_at").toInstant()),
+            cityId,
             at,
             at)
         .stream()
