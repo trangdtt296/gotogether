@@ -102,9 +102,7 @@ public class HomeService {
         groupId == null && groups.hasPendingRequest(userId, city.id()),
         parameters.getInt(ParamKey.GROUP_MAX_MEMBERS),
         rows.stream().map(r -> toMission(r, city, doneSchedules)).toList(),
-        week == null || (rows.isEmpty() && !missions.hasOpened(week.id(), city.id()))
-            ? MissionAreaStatus.NO_SEASON
-            : areaStatus(rows.size(), week, now),
+        week == null ? MissionAreaStatus.NO_SEASON : areaStatus(rows.size(), week, now),
         done.stream().mapToInt(Completion::points).sum(),
         week == null ? null : week.endAt(),
         now,

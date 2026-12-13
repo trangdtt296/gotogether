@@ -154,9 +154,9 @@ Từ CR-01 (QĐ-71), APP-01 không gọi API. Vì vậy khi vào từ APP-01, AP
 
 ### Luồng ngoại lệ – E6. Thành phố chưa mở mùa
 
-1. “Chưa mở mùa”: đang không có mùa nào chạy, hoặc thành phố chưa được xếp nhiệm vụ cho tuần nào từ đầu mùa tới tuần hiện tại.
+1. “Chưa mở mùa”: thành phố đang không có mùa nào chạy.
 2. Hiện MSG-07-06 ở giữa màn hình, thay tiêu đề “Nhiệm vụ tuần này”, đồng hồ đếm ngược và 3 thẻ nhiệm vụ. Chọn thành phố, chuông và thẻ nhóm giữ nguyên.
-3. Thành phố đã mở mùa mà thiếu nhiệm vụ của tuần thì vẫn theo E3 (MSG-07-05).
+3. Mùa đang chạy mà thiếu nhiệm vụ (kể cả chưa xếp nhiệm vụ nào) thì theo E3 (MSG-07-05).
 
 ## 4. Quy tắc nghiệp vụ
 
