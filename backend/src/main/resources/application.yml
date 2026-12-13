@@ -58,6 +58,9 @@ app:
     access-ttl: PT15M
     refresh-ttl: P30D
   # Dịch vụ ngoài (KAN-16). Cách đăng ký và lấy khóa: docs/architecture/external-services.md
+  invite:
+    # Đầu đường dẫn mời vào nhóm (APP-13 BR-05): <base-url>/join/<mã>
+    base-url: ${INVITE_BASE_URL:${ADMIN_WEB_BASE_URL:http://localhost:3000}}
   storage:
     mode: ${STORAGE_MODE:local} # local | s3
     local-dir: ${STORAGE_DIR:./storage-dev}

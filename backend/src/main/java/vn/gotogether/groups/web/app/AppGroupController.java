@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestPart;
@@ -16,14 +17,16 @@ import vn.gotogether.groups.dto.request.CreateGroupRequest;
 import vn.gotogether.groups.dto.response.CreateGroupOptionsResponse;
 import vn.gotogether.groups.dto.response.CreateGroupResponse;
 import vn.gotogether.groups.dto.response.GroupAvatarUploadResponse;
+import vn.gotogether.groups.dto.response.GroupInviteResponse;
 import vn.gotogether.groups.dto.response.MyGroupsResponse;
 import vn.gotogether.groups.service.CreateGroupService;
+import vn.gotogether.groups.service.GroupInviteService;
 import vn.gotogether.groups.service.MyGroupService;
 import vn.gotogether.shared.security.AuthenticatedAccess;
 import vn.gotogether.shared.security.CurrentPrincipal;
 import vn.gotogether.shared.web.ApiPaths;
 
-/** Nhóm của người đang đăng nhập (APP-11, APP-12). */
+/** Nhóm của người đang đăng nhập (APP-11 tới APP-13). */
 @Tag(name = "App – Nhóm")
 @RestController
 @RequiredArgsConstructor
@@ -32,6 +35,7 @@ public class AppGroupController {
 
   private final MyGroupService groups;
   private final CreateGroupService creation;
+  private final GroupInviteService invites;
 
   @Operation(summary = "Thành phố còn trống và đã có nhóm để tạo nhóm (APP-12 BR-07, A2)")
   @GetMapping(ApiPaths.APP + "/groups/create-options")
@@ -53,6 +57,12 @@ public class AppGroupController {
   @ResponseStatus(HttpStatus.CREATED)
   public CreateGroupResponse create(@RequestBody CreateGroupRequest body) {
     return creation.create(CurrentPrincipal.accountId(), body);
+  }
+
+  @Operation(summary = "Mã và đường dẫn mời của nhóm, chỉ thành viên xem được (APP-13)")
+  @GetMapping(ApiPaths.APP + "/groups/{groupId}/invite")
+  public GroupInviteResponse invite(@PathVariable long groupId) {
+    return invites.invite(CurrentPrincipal.accountId(), groupId);
   }
 
   @Operation(summary = "Nhóm đang tham gia, kèm tiến độ tuần, điểm và hạng mùa (APP-11)")

@@ -25,6 +25,10 @@ abstract class GroupsApi {
   @MultiPart()
   Future<GroupAvatarUpload> uploadGroupAvatar(@Part(name: 'file') MultipartFile file);
 
+  /// Mã và đường dẫn mời (APP-13).
+  @GET('/app/groups/{groupId}/invite')
+  Future<GroupInvite> getInvite(@Path() int groupId);
+
   /// Tạo nhóm (APP-12 AC-03).
   @POST('/app/groups')
   Future<CreatedGroup> createGroup(@Body() CreateGroupRequest body);
@@ -36,3 +40,8 @@ GroupsApi groupsApi(Ref ref) => GroupsApi(ref.watch(dioProvider));
 /// Danh sách nhóm của APP-11. Tự hủy khi rời tab nên mỗi lần mở tab lấy lại từ máy chủ (QĐ-15).
 @riverpod
 Future<MyGroups> myGroups(Ref ref) => guardApi(ref.watch(groupsApiProvider).getMyGroups);
+
+/// APP-13: mỗi lần mở lấy lại từ máy chủ (QĐ-15, QĐ-16).
+@riverpod
+Future<GroupInvite> groupInvite(Ref ref, int groupId) =>
+    guardApi(() => ref.watch(groupsApiProvider).getInvite(groupId));

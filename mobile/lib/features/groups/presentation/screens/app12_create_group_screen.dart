@@ -1,6 +1,6 @@
 /// APP-12 Tạo nhóm – docs/srs/APP-12.md
 ///
-/// APP-13 chưa có nên tạo xong thì về màn xuất phát (đánh dấu TODO(KAN-48) bên dưới).
+/// Tạo xong chuyển sang APP-13 Mời thành viên của nhóm vừa tạo.
 library;
 
 import 'dart:async';
@@ -139,13 +139,13 @@ class _App12CreateGroupScreenState extends ConsumerState<App12CreateGroupScreen>
   // AC-03
   Future<void> _submit() async {
     FocusScope.of(context).unfocus();
-    final created = await _controller.submit(_name.text);
-    if (!mounted || !created) return;
+    final groupId = await _controller.submit(_name.text);
+    if (!mounted || groupId == null) return;
     ref
       ..invalidate(myGroupsProvider)
       ..invalidate(meOverviewProvider);
-    // TODO(KAN-48): chuyển sang APP-13 Mời thành viên của nhóm vừa tạo.
-    context.pop();
+    // Sang APP-13 thay chỗ màn này: bấm "Xong" là về đúng màn xuất phát (APP-13 BR-07)
+    context.pushReplacement(Routes.app13Invite(groupId));
   }
 
   // AC-04, A1: đã nhập thì hỏi MSG-12-05
