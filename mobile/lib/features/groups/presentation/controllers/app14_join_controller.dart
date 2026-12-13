@@ -50,20 +50,19 @@ class JoinAlreadyMember extends JoinOutcome {
   const JoinAlreadyMember();
 }
 
-/// Popup lỗi; [leave] = đóng màn hình sau khi bấm "Đã hiểu".
+/// Popup lỗi.
 class JoinAlert extends JoinOutcome {
-  const JoinAlert({required this.title, required this.body, this.leave = false});
+  const JoinAlert({required this.title, required this.body});
 
   final String title;
   final String body;
-  final bool leave;
 }
 
-/// APP-14 Tham gia nhóm. [linkCode] là mã trong link mời; `null` là chế độ nhập mã.
+/// APP-14 Tham gia nhóm bằng mã (QĐ-76).
 @riverpod
 class App14JoinController extends _$App14JoinController {
   @override
-  App14State build(String? linkCode) => const App14State();
+  App14State build() => const App14State();
 
   GroupsApi get _api => ref.read(groupsApiProvider);
 
@@ -81,11 +80,11 @@ class App14JoinController extends _$App14JoinController {
     if (state.codeError != null) state = state.copyWith(codeError: null);
   }
 
-  /// Luồng chính bước 1 (mở từ link) và AC-02 (bấm "Tìm nhóm").
+  /// AC-02: bấm "Tìm nhóm".
   Future<JoinOutcome> find(String code) async {
     if (state.busy) return const JoinDone();
     // V-01
-    if (linkCode == null && code.length != groupCodeLength) {
+    if (code.length != groupCodeLength) {
       state = state.copyWith(codeError: msgBody(MsgCode.MSG_14_02));
       return const JoinDone();
     }
@@ -140,23 +139,16 @@ class App14JoinController extends _$App14JoinController {
       return const JoinDone();
     }
     _track('group_join_fail', {'code': f.msgCode});
-    final fromLink = linkCode != null;
     switch (f.msgCode) {
       case MsgCode.MSG_14_02 || MsgCode.MSG_14_05 || MsgCode.MSG_14_06 || MsgCode.MSG_14_11:
-        // E1: mở từ link mà mã sai thì popup MSG-14-03
-        final code = f.msgCode == MsgCode.MSG_14_02 && fromLink ? MsgCode.MSG_14_03 : f.msgCode!;
-        final message = msgBody(code, f.params);
-        // Chế độ nhập mã chưa có thẻ nhóm: hiện dòng dưới ô (STT 7)
-        if (!fromLink && state.preview == null) {
+        final message = msgBody(f.msgCode!, f.params);
+        // Chưa có thẻ nhóm: hiện dòng dưới ô (STT 7)
+        if (state.preview == null) {
           state = state.copyWith(codeError: message);
           return const JoinDone();
         }
-        final title = msgInfo(code).title;
-        return JoinAlert(
-          title: title.isEmpty ? 'Chưa mở được nhóm' : title,
-          body: message,
-          leave: true,
-        );
+        final title = msgInfo(f.msgCode!).title;
+        return JoinAlert(title: title.isEmpty ? 'Chưa gửi được yêu cầu' : title, body: message);
     }
     // Hết lượt đổi nhóm (BR-10), trưởng nhóm cũ chưa chuyển quyền: hiện detail của máy chủ
     final detail = f.clientErrorDetail;

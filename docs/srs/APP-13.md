@@ -6,7 +6,7 @@
 - **Nền tảng:** App người dùng (mobile)
 - **Phân hệ:** Nhóm
 - **Màn hình làm gì:** Kéo bạn bè vào nhóm.
-- **Thành phần chính:** Mã QR, mã nhóm 6 ký tự, nút sao chép, nút Chia sẻ link mời.
+- **Thành phần chính:** Mã nhóm 6 ký tự, nút “Sao chép mã” (QĐ-76).
 - **Ghi chú từ danh sách màn hình:** Mỗi nhóm có đúng 1 mã mời cố định, không có chức năng đổi mã. Nhóm tối đa 10 thành viên.
 - **Phiên bản SRS:** 1.0 · Đã cập nhật theo review · cập nhật 27/11/2026
 
@@ -46,7 +46,7 @@
 
 ## 2. Mô tả nghiệp vụ
 
-APP-13 giúp kéo bạn bè vào nhóm bằng 3 cách: quét mã QR khi đang ở cạnh nhau, gửi link mời qua Zalo, Messenger, hoặc đọc mã nhóm 6 ký tự. Mọi thành viên đều mời được để nhóm lan nhanh.
+APP-13 giúp kéo bạn bè vào nhóm bằng mã nhóm 6 ký tự: đọc cho nhau hoặc sao chép rồi gửi qua ứng dụng nhắn tin. Không có link mời hay QR (QĐ-76). Mọi thành viên đều mời được để nhóm lan nhanh.
 
 **Điều kiện trước**
 
@@ -59,28 +59,19 @@ APP-13 giúp kéo bạn bè vào nhóm bằng 3 cách: quét mã QR khi đang �
 
 **Kết quả sau khi hoàn thành**
 
-- Link, mã hoặc QR được gửi tới người được mời; người đó vào nhóm qua APP-14.
+- Mã nhóm được gửi tới người được mời; người đó vào nhóm qua APP-14.
 
 ## 3. Luồng xử lý
 
 ### Luồng chính
 
-1. App hiển thị ảnh, tên nhóm, mã QR, mã nhóm và nút “Chia sẻ link mời”.
-2. Người dùng bấm “Chia sẻ link mời”: mở bảng chia sẻ của điện thoại với link và câu mời “Vào nhóm {tên nhóm} trên GoTogether để cùng đi chơi mỗi tuần nhé! {link}”.
-3. Người dùng chọn Zalo, Messenger hoặc ứng dụng khác để gửi.
-4. Bấm “Xong”: về đúng màn hình xuất phát (BR-07).
-
-### Luồng thay thế – A1. Sao chép mã
-
-1. Bấm biểu tượng sao chép cạnh mã: mã được chép vào bộ nhớ tạm, hiện MSG-13-01.
-
-### Luồng thay thế – A2. Quét QR trực tiếp
-
-1. Bạn bè mở camera điện thoại quét QR: mở link mời, tức APP-14 (đã cài app) hoặc trang tải app (chưa cài).
+1. App hiển thị ảnh, tên nhóm, mã nhóm và nút “Sao chép mã”.
+2. Người dùng bấm “Sao chép mã”: mã được chép vào bộ nhớ tạm, hiện MSG-13-01. Người dùng tự gửi mã cho bạn bè.
+3. Bấm “Xong”: về đúng màn hình xuất phát (BR-07).
 
 ### Luồng ngoại lệ – E1. Lỗi mạng khi tải nội dung
 
-1. Mã mời, QR và link đều lấy từ máy chủ nên chưa tải được thì khu mã để rỗng và hiện banner MSG-13-04 (dùng MSG-47-01) ở đầu màn hình (QĐ-15, QĐ-16).
+1. Mã mời lấy từ máy chủ nên chưa tải được thì khu mã để rỗng và hiện banner MSG-13-04 (dùng MSG-47-01) ở đầu màn hình (QĐ-15, QĐ-16).
 
 ## 4. Quy tắc nghiệp vụ
 
@@ -90,13 +81,15 @@ APP-13 giúp kéo bạn bè vào nhóm bằng 3 cách: quét mã QR khi đang �
 | BR-02 | Mã mời không hết hạn. Việc kiểm soát ai vào nhóm do trưởng nhóm thực hiện ở bước phê duyệt (BR-03), không dựa vào việc đổi mã. |
 | BR-03 | Người nhập đúng mã sẽ gửi yêu cầu tham gia ở trạng thái “Chờ duyệt”, chưa phải là thành viên. Trưởng nhóm duyệt hoặc từ chối trong APP-16. Chỉ sau khi được duyệt người đó mới vào nhóm. |
 | BR-04 | Người đã bị trưởng nhóm xóa khỏi nhóm được ghi vào danh sách chặn của nhóm đó: nhập lại mã vẫn gửi được yêu cầu nhưng trưởng nhóm thấy nhãn “Đã từng bị xóa khỏi nhóm”. Trưởng nhóm bỏ chặn bằng cách duyệt lại. |
-| BR-05 | Đường dẫn mời chứa mã nhóm, mở ra APP-14. Người chưa cài app được đưa tới cửa hàng ứng dụng, cài xong mở app thì vào thẳng APP-14 (A1 của APP-01). |
+| BR-05 | (đã bỏ) Đường dẫn mời. Người được mời tự nhập mã ở APP-14 (QĐ-76). |
 | BR-07 | Bấm “Xong” hoặc quay lại thì về đúng màn hình xuất phát: APP-07 / APP-09 / APP-11 nếu APP-13 mở ngay sau APP-12, APP-15 nếu mở từ nút “Mời bạn”. |
-| BR-06 | Nhóm đã đủ 10 thành viên thì mã mời tạm ngừng nhận yêu cầu mới: người nhập mã ở APP-14 thấy MSG-14-11; APP-13 hiện dòng MSG-13-05 thay cho nút chia sẻ. |
+| BR-06 | Nhóm đã đủ 10 thành viên thì mã mời tạm ngừng nhận yêu cầu mới: người nhập mã ở APP-14 thấy MSG-14-11; APP-13 hiện dòng MSG-13-05 thay cho nút “Sao chép mã”. |
 
 ## 5. Thiết kế màn hình (wireframe)
 
 UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8 px), vùng màn hình bo góc 48 px; CSS các class (`screen`, `sb`, `hi`, `btn-p`, `btn-s`, `dlg`…) nằm trong file Quy tắc chung. Để xem trước: dán HTML vào trong `<div class="device">…</div>` cùng CSS đó.
+
+> **QĐ-76:** chỉ còn mã nhóm, bỏ link mời, QR và nút chia sẻ. Wireframe bên dưới còn vẽ các phần đã bỏ, không làm theo phần đó.
 
 ### 5.1 Trạng thái: Mặc định (người mời là trưởng nhóm) (`ginvite`)
 
@@ -118,17 +111,17 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Nút “Xong” | Nút chữ | Có | Không | “Xong” | Về màn hình xuất phát (BR-07). |
 | 2 | Thông tin nhóm | Ảnh + text | Có | Không | Ảnh nhóm, tên nhóm, số thành viên dạng “x thành viên” |  |
-| 3 | Mã QR | Ảnh | Có | Không | QR chứa link mời, logo GoTogether ở giữa | Tạo trên máy từ link mời. |
+| 3 | (đã bỏ) Mã QR |  |  |  |  | QĐ-76. |
 | 4 | Mã nhóm | Text | Có | Không | Mã 6 ký tự, ví dụ “K7M2QP” | Chữ to, giãn cách để dễ đọc cho nhau. |
-| 5 | Nút sao chép mã | Nút biểu tượng | Có | Không |  | Theo A1. |
-| 6 | Nút “Chia sẻ link mời” | Nút chính | Có | Không | “Chia sẻ link mời” | Mở bảng chia sẻ của điện thoại. |
+| 5 | Nút “Sao chép mã” | Nút chính | Khi nhóm chưa đủ người | Không | “Sao chép mã” | Theo luồng chính bước 2. Nhóm đủ người thì thay bằng dòng MSG-13-05. |
+| 6 | (đã bỏ) Nút “Chia sẻ link mời” |  |  |  |  | QĐ-76. |
 | 7 | Thông báo | Toast | Không | Không | Ẩn | MSG-13-01; lỗi mạng dùng banner MSG-47-01 của APP-47. |
 
 ## 7. Mô tả hành động
 
 | Mã | Hành động | Điều kiện | Kết quả |
 | --- | --- | --- | --- |
-| AC-01 | Bấm “Chia sẻ link mời” | Bất kỳ | Mở bảng chia sẻ với link và câu mời. |
+| AC-01 | (đã bỏ) Chia sẻ link mời |  | QĐ-76. |
 | AC-02 | Bấm sao chép mã | Bất kỳ | Chép mã, hiện MSG-13-01. |
 | AC-03 | Bấm “Xong” / quay lại | Bất kỳ | Về màn hình xuất phát (BR-07). |
 
@@ -146,25 +139,23 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | MSG-13-02 | (đã bỏ) |  |  | Xác nhận đổi mã mời đã bỏ cùng với chức năng đổi mã (QĐ-17). |  |
 | MSG-13-03 | (đã bỏ) |  |  | Thông báo đã đổi mã mời đã bỏ cùng với chức năng đổi mã (QĐ-17). |  |
 | MSG-13-04 | Lỗi | Banner đầu màn hình — dùng MSG-47-01 của APP-47 (không khóa app) | Mất kết nối mạng | Bạn kiểm tra Wi-Fi hoặc dữ liệu di động rồi thử lại nhé. | Thử lại, × |
-| MSG-13-05 | Thông báo | Dòng thay nút chia sẻ |  | Nhóm đã đủ 10 thành viên nên tạm ngừng nhận người mới. |  |
+| MSG-13-05 | Thông báo | Dòng thay nút sao chép mã |  | Nhóm đã đủ 10 thành viên nên tạm ngừng nhận người mới. |  |
 
 ## 10. Dữ liệu sử dụng
 
 | Nguồn | Dữ liệu |
 | --- | --- |
-| Máy chủ | Mã mời, link mời của nhóm, vai trò người dùng. |
-| Tạo trên máy | Ảnh QR từ link mời. |
+| Máy chủ | Mã mời của nhóm, vai trò người dùng. |
 
 ## 11. Yêu cầu phi chức năng riêng
 
-- QR quét được ở độ sáng màn hình bình thường, khoảng cách 20–50 cm.
+- Không có yêu cầu riêng.
 
 ## 12. Sự kiện đo lường
 
 | Tên sự kiện | Khi nào ghi nhận | Thông tin kèm theo |
 | --- | --- | --- |
 | invite_view | Mở APP-13 | Vai trò |
-| invite_share | Bấm chia sẻ | Ứng dụng được chọn (nếu biết) |
 | invite_copy | Sao chép mã |  |
 
 ## 13. Màn hình liên quan

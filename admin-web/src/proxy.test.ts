@@ -14,7 +14,6 @@ describe("proxy (chặn trang quản trị khi chưa đăng nhập)", () => {
     expect(isPublicPath("/delete-account")).toBe(true);
     expect(isPublicPath("/terms")).toBe(true);
     expect(isPublicPath("/sensitive-data-policy")).toBe(true);
-    expect(isPublicPath("/join/K7M2QX")).toBe(true);
     expect(isPublicPath("/forgot-password")).toBe(true);
     expect(isPublicPath("/reset-password")).toBe(true);
     expect(isPublicPath("/favicon.ico")).toBe(true);

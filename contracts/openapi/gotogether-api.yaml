@@ -592,7 +592,7 @@ paths:
     get:
       tags: [App – Nhóm]
       operationId: getGroupInvite
-      summary: Mã và đường dẫn mời của nhóm, chỉ thành viên xem được (APP-13)
+      summary: Mã mời của nhóm, chỉ thành viên xem được (APP-13)
       security:
         - bearerAuth: []
       parameters:
@@ -3091,7 +3091,7 @@ components:
         groupName: { type: string }
     GroupInviteResponse:
       type: object
-      required: [id, name, memberCount, maxMembers, leader, inviteCode, inviteLink]
+      required: [id, name, memberCount, maxMembers, leader, inviteCode]
       properties:
         id: { type: integer, format: int64 }
         name: { type: string }
@@ -3100,7 +3100,6 @@ components:
         maxMembers: { type: integer, format: int32 }
         leader: { type: boolean }
         inviteCode: { type: string, description: Mã mời 6 ký tự (BR-01) }
-        inviteLink: { type: string, description: Đường dẫn mời chứa mã (BR-05) }
     JoinGroupRequest:
       type: object
       required: [code]

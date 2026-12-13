@@ -15,9 +15,7 @@ abstract final class Routes {
   static const app13InvitePattern = '/groups/:groupId/invite';
   static String app13Invite(int groupId) => '/groups/$groupId/invite';
 
-  /// APP-14 chế độ nhập mã; link mời và QR mở `/join/<mã>` (cùng đường dẫn với trang web).
   static const app14Join = '/join';
-  static const app14JoinCodePattern = '/join/:code';
   static const app40Profile = '/me';
   static const app41EditProfile = '/me/edit';
   static const app42Settings = '/settings';

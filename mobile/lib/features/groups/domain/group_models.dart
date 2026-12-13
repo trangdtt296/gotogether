@@ -54,9 +54,6 @@ abstract class GroupInvite with _$GroupInvite {
 
     /// Mã 6 ký tự, cố định (BR-01).
     required String inviteCode,
-
-    /// Đường dẫn chứa mã, dùng để chia sẻ và tạo QR (BR-05).
-    required String inviteLink,
     String? avatarUrl,
   }) = _GroupInvite;
 

@@ -40,11 +40,6 @@ dependencies:
   permission_handler: ^13.0.2
   # APP-06 A3: biết người dùng chỉ cho vị trí gần đúng; APP-17 dùng lấy tọa độ check-in
   geolocator: ^14.1.2
-  qr_flutter: ^4.1.0
-  share_plus: ^13.3.1
-  # Thêm khi làm tính năng tương ứng:
-  # google_mlkit_face_detection, camera (APP-18) · flutter_map (APP-17)
-
 dev_dependencies:
   flutter_test:
     sdk: flutter

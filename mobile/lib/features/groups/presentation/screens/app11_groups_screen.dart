@@ -91,7 +91,7 @@ class _App11GroupsScreenState extends ConsumerState<App11GroupsScreen> {
               GtEmptyState(
                 title: 'Bạn chưa có nhóm nào',
                 description:
-                    'Tạo nhóm rồi gửi link cho bạn bè, hoặc nhập mã nhóm bạn được mời. Mỗi nhóm '
+                    'Tạo nhóm rồi gửi mã cho bạn bè, hoặc nhập mã nhóm bạn được mời. Mỗi nhóm '
                     'có từ ${data.minMembers} tới ${data.maxMembers} thành viên, mỗi thành phố '
                     'bạn ở 1 nhóm.',
                 primaryAction: const _GroupActions(),

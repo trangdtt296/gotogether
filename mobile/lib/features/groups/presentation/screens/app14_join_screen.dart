@@ -19,10 +19,7 @@ import 'package:gotogether/features/system_status/presentation/controllers/syste
 import 'package:material_ui/material_ui.dart';
 
 class App14JoinScreen extends ConsumerStatefulWidget {
-  const App14JoinScreen({this.code, super.key});
-
-  /// Mã trong link mời hoặc QR; `null` là chế độ nhập mã (A1).
-  final String? code;
+  const App14JoinScreen({super.key});
 
   @override
   ConsumerState<App14JoinScreen> createState() => _App14JoinScreenState();
@@ -31,19 +28,13 @@ class App14JoinScreen extends ConsumerStatefulWidget {
 class _App14JoinScreenState extends ConsumerState<App14JoinScreen> {
   final _input = TextEditingController();
 
-  bool get _fromLink => widget.code != null;
-
-  App14JoinController get _controller =>
-      ref.read(app14JoinControllerProvider(widget.code).notifier);
+  App14JoinController get _controller => ref.read(app14JoinControllerProvider.notifier);
 
   @override
   void initState() {
     super.initState();
-    // Mục 13: group_join_view kèm nguồn
-    ref.read(analyticsTrackerProvider).track('group_join_view', {
-      'source': _fromLink ? 'link' : 'code',
-    });
-    if (_fromLink) WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_find()));
+    // Mục 13: group_join_view
+    ref.read(analyticsTrackerProvider).track('group_join_view');
   }
 
   @override
@@ -52,12 +43,12 @@ class _App14JoinScreenState extends ConsumerState<App14JoinScreen> {
     super.dispose();
   }
 
-  // AC-03, bước 5: về màn xuất phát; mở từ link thì về APP-07
+  // AC-03, bước 5: về màn xuất phát
   void _close() => context.canPop() ? context.pop() : context.go(Routes.app07Home);
 
   Future<void> _find() async {
     FocusScope.of(context).unfocus();
-    await _handle(await _controller.find(widget.code ?? _input.text));
+    await _handle(await _controller.find(_input.text));
   }
 
   // AC-01, A4: đang ở nhóm khác cùng thành phố thì hỏi MSG-14-07 trước
@@ -85,7 +76,7 @@ class _App14JoinScreenState extends ConsumerState<App14JoinScreen> {
     if (!mounted) return;
     switch (outcome) {
       case JoinDone():
-        if (ref.read(app14JoinControllerProvider(widget.code)).sent) {
+        if (ref.read(app14JoinControllerProvider).sent) {
           ref
             ..invalidate(myGroupsProvider)
             ..invalidate(meOverviewProvider);
@@ -93,7 +84,7 @@ class _App14JoinScreenState extends ConsumerState<App14JoinScreen> {
       case JoinAlreadyMember():
         // A2. TODO(KAN-50): mở APP-15 của nhóm khi màn này có route.
         context.go(Routes.app11Groups);
-      case JoinAlert(:final title, :final body, :final leave):
+      case JoinAlert(:final title, :final body):
         await showGtDialog(
           context,
           title: title,
@@ -102,19 +93,17 @@ class _App14JoinScreenState extends ConsumerState<App14JoinScreen> {
           tone: GtTone.warning,
           confirmLabel: 'Đã hiểu',
         );
-        if (leave && mounted) _close();
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final provider = app14JoinControllerProvider(widget.code);
-    final state = ref.watch(provider);
+    final state = ref.watch(app14JoinControllerProvider);
     // E5: banner MSG-14-08 (dùng MSG-47-01), không khóa app
     ref.listenErrorBanner(
-      provider.select((s) => s.banner),
+      app14JoinControllerProvider.select((s) => s.banner),
       onRetry: () async {
-        final preview = ref.read(provider).preview;
+        final preview = ref.read(app14JoinControllerProvider).preview;
         await (preview == null ? _find() : _send(preview));
       },
     );
@@ -125,46 +114,25 @@ class _App14JoinScreenState extends ConsumerState<App14JoinScreen> {
 
     return Scaffold(
       backgroundColor: c.surfacePage,
-      // Mở từ link thì không có màn trước, vẫn phải có nút quay lại (AC-03)
-      appBar: GtAppBar(title: 'Tham gia nhóm', showBack: true, onBack: _close),
+      appBar: GtAppBar(title: 'Tham gia nhóm', onBack: _close),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(GtSpace.s6, GtSpace.s4, GtSpace.s6, GtSpace.s4),
-        child: preview != null
-            ? _PreviewCard(group: preview)
-            : _fromLink
-            // Mở từ link: đang tải thẻ nhóm; lỗi mạng thì để trống, banner có "Thử lại"
-            ? (state.busy ? const Center(child: GtLoadingDots()) : const SizedBox.shrink())
-            : _codeEntry(state),
+        child: preview != null ? _PreviewCard(group: preview) : _codeEntry(state),
       ),
-      bottomNavigationBar: _fromLink && preview == null
-          ? null
-          : SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(GtSpace.s6, GtSpace.s3, GtSpace.s6, GtSpace.s4),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (preview == null)
-                      // STT 8
-                      GtButton(label: 'Tìm nhóm', isLoading: state.busy, onPressed: _find)
-                    else ...[
-                      // STT 4
-                      GtButton(
-                        label: 'Gửi yêu cầu tham gia',
-                        isLoading: state.busy,
-                        onPressed: () => _send(preview),
-                      ),
-                      // STT 5, A3
-                      if (_fromLink)
-                        Center(
-                          child: GtButton.ghost(label: 'Để sau', onPressed: _close),
-                        ),
-                    ],
-                  ],
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(GtSpace.s6, GtSpace.s3, GtSpace.s6, GtSpace.s4),
+          child: preview == null
+              // STT 8
+              ? GtButton(label: 'Tìm nhóm', isLoading: state.busy, onPressed: _find)
+              // STT 4
+              : GtButton(
+                  label: 'Gửi yêu cầu tham gia',
+                  isLoading: state.busy,
+                  onPressed: () => _send(preview),
                 ),
-              ),
-            ),
+        ),
+      ),
     );
   }
 
@@ -192,19 +160,6 @@ class _App14JoinScreenState extends ConsumerState<App14JoinScreen> {
           inputFormatters: [_CodeFormatter()],
           onChanged: (_) => _controller.onCodeChanged(),
           onSubmitted: (_) => _find(),
-        ),
-        const SizedBox(height: GtSpace.s4),
-        Row(
-          children: [
-            GtIcon(GtIconName.camera, size: 22, color: c.textSecondary),
-            const SizedBox(width: GtSpace.s2),
-            Expanded(
-              child: Text(
-                'Có mã QR? Mở camera điện thoại để quét.',
-                style: GtTextStyles.bodySm.copyWith(color: c.textSecondary),
-              ),
-            ),
-          ],
         ),
       ],
     );

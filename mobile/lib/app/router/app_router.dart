@@ -2,8 +2,6 @@ import 'package:go_router/go_router.dart';
 import 'package:gotogether/app/launch/app_launch.dart';
 import 'package:gotogether/app/router/routes.dart';
 import 'package:gotogether/app/shell/main_tab_shell.dart';
-import 'package:gotogether/core/storage/local_prefs_storage.dart';
-import 'package:gotogether/core/storage/token_storage.dart';
 import 'package:gotogether/features/auth/presentation/auth_route_args.dart';
 import 'package:gotogether/features/auth/presentation/screens/app03_login_screen.dart';
 import 'package:gotogether/features/auth/presentation/screens/app04_otp_screen.dart';
@@ -153,21 +151,6 @@ GoRouter appRouter(Ref ref) {
                 App13InviteScreen(groupId: int.parse(state.pathParameters['groupId']!)),
           ),
           GoRoute(path: Routes.app14Join, builder: (context, state) => const App14JoinScreen()),
-          GoRoute(
-            path: Routes.app14JoinCodePattern,
-            // Mở từ link khi chưa đăng nhập: giữ link, mở lại sau khi đăng nhập (APP-14 mục 2)
-            redirect: (context, state) async {
-              final token = await ref.read(tokenStorageProvider).readRefreshToken();
-              if (token != null && token.isNotEmpty) return null;
-              await ref.read(localPrefsStorageProvider).savePendingDeepLink(state.uri.path);
-              return Routes.app03Login;
-            },
-            // key theo mã: mở link khác khi đang ở màn này thì tải lại từ đầu
-            builder: (context, state) => App14JoinScreen(
-              key: ValueKey(state.pathParameters['code']),
-              code: state.pathParameters['code'],
-            ),
-          ),
           GoRoute(
             path: Routes.app41EditProfile,
             builder: (context, state) => const App41EditProfileScreen(),

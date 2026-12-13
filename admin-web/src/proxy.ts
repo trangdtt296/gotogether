@@ -14,7 +14,7 @@ import {
 
 /**
  * Không cần cookie phiên: ADM-01 Đăng nhập, Quên / đặt lại mật khẩu (A1, A2), ADM-24 Xóa tài khoản
- * (công khai), ADM-26 Điều khoản / Chính sách (công khai, app mở bằng trình duyệt), link mời nhóm (APP-14), và BFF `/api` (backend tự kiểm tra token, trả 401 dạng JSON thay vì chuyển trang).
+ * (công khai), ADM-26 Điều khoản / Chính sách (công khai, app mở bằng trình duyệt), và BFF `/api` (backend tự kiểm tra token, trả 401 dạng JSON thay vì chuyển trang).
  */
 const PUBLIC_PATHS = [
   "/login",
@@ -23,7 +23,6 @@ const PUBLIC_PATHS = [
   "/delete-account",
   "/terms",
   "/sensitive-data-policy",
-  "/join",
   "/api",
 ];
 

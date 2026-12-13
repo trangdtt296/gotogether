@@ -846,7 +846,7 @@
       "code": "MSG-13-05",
       "screen": "APP-13",
       "type": "Thông báo",
-      "display": "Dòng thay nút chia sẻ",
+      "display": "Dòng thay nút sao chép mã",
       "title": "",
       "body": "Nhóm đã đủ 10 thành viên nên tạm ngừng nhận người mới.",
       "buttons": "",
@@ -875,11 +875,11 @@
     {
       "code": "MSG-14-03",
       "screen": "APP-14",
-      "type": "Lỗi",
-      "display": "Popup",
-      "title": "Link mời không đúng",
-      "body": "Bạn xin lại link mời từ người trong nhóm nhé.",
-      "buttons": "Đã hiểu",
+      "type": "(đã bỏ)",
+      "display": "",
+      "title": "",
+      "body": "Không còn link mời, chỉ nhập mã (QĐ-76).",
+      "buttons": "",
       "deferred": false
     },
     {

@@ -63,7 +63,7 @@ public class AppGroupController {
     return creation.create(CurrentPrincipal.accountId(), body);
   }
 
-  @Operation(summary = "Mã và đường dẫn mời của nhóm, chỉ thành viên xem được (APP-13)")
+  @Operation(summary = "Mã mời của nhóm, chỉ thành viên xem được (APP-13)")
   @GetMapping(ApiPaths.APP + "/groups/{groupId}/invite")
   public GroupInviteResponse invite(@PathVariable long groupId) {
     return invites.invite(CurrentPrincipal.accountId(), groupId);
