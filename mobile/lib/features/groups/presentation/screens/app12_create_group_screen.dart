@@ -234,7 +234,7 @@ class _App12CreateGroupScreenState extends ConsumerState<App12CreateGroupScreen>
                         const SizedBox(height: GtSpace.s4),
                         GtBanner(
                           message:
-                              'Bạn sẽ là trưởng nhóm. Tạo xong, mời bạn bè bằng link, mã hoặc QR. '
+                              'Bạn sẽ là trưởng nhóm. Tạo xong, mời bạn bè bằng mã nhóm. '
                               'Mỗi nhóm có từ ${options.minMembers} tới ${options.maxMembers} '
                               'thành viên.',
                         ),

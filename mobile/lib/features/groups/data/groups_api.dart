@@ -29,6 +29,14 @@ abstract class GroupsApi {
   @GET('/app/groups/{groupId}/invite')
   Future<GroupInvite> getInvite(@Path() int groupId);
 
+  /// Xem trước nhóm theo mã (APP-14 AC-02).
+  @POST('/app/groups/join-preview')
+  Future<GroupPreview> previewJoin(@Body() JoinGroupRequest body);
+
+  /// Gửi yêu cầu tham gia (APP-14 AC-01).
+  @POST('/app/groups/join-requests')
+  Future<GroupPreview> requestJoin(@Body() JoinGroupRequest body);
+
   /// Tạo nhóm (APP-12 AC-03).
   @POST('/app/groups')
   Future<CreatedGroup> createGroup(@Body() CreateGroupRequest body);

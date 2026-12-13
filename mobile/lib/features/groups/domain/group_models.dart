@@ -13,6 +13,9 @@ abstract class MyGroups with _$MyGroups {
 
     /// Đã xếp theo hoạt động gần nhất (BR-02).
     required List<MyGroup> groups,
+
+    /// Yêu cầu vào nhóm đang chờ trưởng nhóm duyệt (APP-14 bước 5).
+    @Default(<PendingRequest>[]) List<PendingRequest> pendingRequests,
   }) = _MyGroups;
 
   factory MyGroups.fromJson(Map<String, dynamic> json) => _$MyGroupsFromJson(json);
@@ -51,9 +54,6 @@ abstract class GroupInvite with _$GroupInvite {
 
     /// Mã 6 ký tự, cố định (BR-01).
     required String inviteCode,
-
-    /// Đường dẫn chứa mã, dùng để chia sẻ và tạo QR (BR-05).
-    required String inviteLink,
     String? avatarUrl,
   }) = _GroupInvite;
 
@@ -135,4 +135,55 @@ abstract class CreatedGroup with _$CreatedGroup {
   }) = _CreatedGroup;
 
   factory CreatedGroup.fromJson(Map<String, dynamic> json) => _$CreatedGroupFromJson(json);
+}
+
+@freezed
+abstract class PendingRequest with _$PendingRequest {
+  const factory PendingRequest({
+    required int groupId,
+    required String groupName,
+    required String cityName,
+  }) = _PendingRequest;
+
+  factory PendingRequest.fromJson(Map<String, dynamic> json) => _$PendingRequestFromJson(json);
+}
+
+/// Thẻ nhóm ở màn Tham gia nhóm (APP-14); không có danh sách thành viên (QĐ-38).
+@freezed
+abstract class GroupPreview with _$GroupPreview {
+  const factory GroupPreview({
+    required int id,
+    required String name,
+    required int memberCount,
+    required int cityId,
+    required String cityName,
+    required String leaderName,
+    required bool alreadyMember,
+    String? avatarUrl,
+
+    /// Nhóm khác đang ở trong cùng thành phố (A4).
+    CurrentGroup? currentGroup,
+  }) = _GroupPreview;
+
+  factory GroupPreview.fromJson(Map<String, dynamic> json) => _$GroupPreviewFromJson(json);
+}
+
+@freezed
+abstract class CurrentGroup with _$CurrentGroup {
+  const factory CurrentGroup({required int id, required String name}) = _CurrentGroup;
+
+  factory CurrentGroup.fromJson(Map<String, dynamic> json) => _$CurrentGroupFromJson(json);
+}
+
+@freezed
+abstract class JoinGroupRequest with _$JoinGroupRequest {
+  const factory JoinGroupRequest({
+    required String code,
+    String? deviceId,
+
+    /// Nhóm cũ đã đồng ý rời ở MSG-14-07.
+    int? leaveGroupId,
+  }) = _JoinGroupRequest;
+
+  factory JoinGroupRequest.fromJson(Map<String, dynamic> json) => _$JoinGroupRequestFromJson(json);
 }

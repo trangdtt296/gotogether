@@ -14,19 +14,22 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import vn.gotogether.groups.dto.request.CreateGroupRequest;
+import vn.gotogether.groups.dto.request.JoinGroupRequest;
 import vn.gotogether.groups.dto.response.CreateGroupOptionsResponse;
 import vn.gotogether.groups.dto.response.CreateGroupResponse;
 import vn.gotogether.groups.dto.response.GroupAvatarUploadResponse;
 import vn.gotogether.groups.dto.response.GroupInviteResponse;
+import vn.gotogether.groups.dto.response.GroupPreviewResponse;
 import vn.gotogether.groups.dto.response.MyGroupsResponse;
 import vn.gotogether.groups.service.CreateGroupService;
 import vn.gotogether.groups.service.GroupInviteService;
+import vn.gotogether.groups.service.JoinGroupService;
 import vn.gotogether.groups.service.MyGroupService;
 import vn.gotogether.shared.security.AuthenticatedAccess;
 import vn.gotogether.shared.security.CurrentPrincipal;
 import vn.gotogether.shared.web.ApiPaths;
 
-/** Nhóm của người đang đăng nhập (APP-11 tới APP-13). */
+/** Nhóm của người đang đăng nhập (APP-11 tới APP-14). */
 @Tag(name = "App – Nhóm")
 @RestController
 @RequiredArgsConstructor
@@ -36,6 +39,7 @@ public class AppGroupController {
   private final MyGroupService groups;
   private final CreateGroupService creation;
   private final GroupInviteService invites;
+  private final JoinGroupService joining;
 
   @Operation(summary = "Thành phố còn trống và đã có nhóm để tạo nhóm (APP-12 BR-07, A2)")
   @GetMapping(ApiPaths.APP + "/groups/create-options")
@@ -59,10 +63,23 @@ public class AppGroupController {
     return creation.create(CurrentPrincipal.accountId(), body);
   }
 
-  @Operation(summary = "Mã và đường dẫn mời của nhóm, chỉ thành viên xem được (APP-13)")
+  @Operation(summary = "Mã mời của nhóm, chỉ thành viên xem được (APP-13)")
   @GetMapping(ApiPaths.APP + "/groups/{groupId}/invite")
   public GroupInviteResponse invite(@PathVariable long groupId) {
     return invites.invite(CurrentPrincipal.accountId(), groupId);
+  }
+
+  @Operation(summary = "Xem trước nhóm theo mã mời (APP-14 AC-02)")
+  @PostMapping(ApiPaths.APP + "/groups/join-preview")
+  public GroupPreviewResponse joinPreview(@RequestBody JoinGroupRequest body) {
+    return joining.preview(CurrentPrincipal.accountId(), body);
+  }
+
+  @Operation(summary = "Gửi yêu cầu tham gia nhóm (APP-14 AC-01)")
+  @PostMapping(ApiPaths.APP + "/groups/join-requests")
+  @ResponseStatus(HttpStatus.CREATED)
+  public GroupPreviewResponse requestJoin(@RequestBody JoinGroupRequest body) {
+    return joining.request(CurrentPrincipal.accountId(), body);
   }
 
   @Operation(summary = "Nhóm đang tham gia, kèm tiến độ tuần, điểm và hạng mùa (APP-11)")

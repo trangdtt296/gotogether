@@ -592,7 +592,7 @@ paths:
     get:
       tags: [App – Nhóm]
       operationId: getGroupInvite
-      summary: Mã và đường dẫn mời của nhóm, chỉ thành viên xem được (APP-13)
+      summary: Mã mời của nhóm, chỉ thành viên xem được (APP-13)
       security:
         - bearerAuth: []
       parameters:
@@ -609,6 +609,70 @@ paths:
                 $ref: "#/components/schemas/GroupInviteResponse"
         "404":
           description: Không phải thành viên của nhóm
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /app/groups/join-preview:
+    post:
+      tags: [App – Nhóm]
+      operationId: previewJoinGroup
+      summary: Xem trước nhóm theo mã mời (APP-14 AC-02)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JoinGroupRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GroupPreviewResponse"
+        "400":
+          description: MSG-14-02, 05, 11
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "429":
+          description: Thử sai quá nhiều lần (MSG-14-06)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /app/groups/join-requests:
+    post:
+      tags: [App – Nhóm]
+      operationId: requestJoinGroup
+      summary: Gửi yêu cầu tham gia nhóm (APP-14 AC-01)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JoinGroupRequest"
+      responses:
+        "201":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GroupPreviewResponse"
+        "400":
+          description: MSG-14-02, 05, 07, 11
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "429":
+          description: Thử sai quá nhiều lần (MSG-14-06)
           content:
             application/problem+json:
               schema:
@@ -3027,7 +3091,7 @@ components:
         groupName: { type: string }
     GroupInviteResponse:
       type: object
-      required: [id, name, memberCount, maxMembers, leader, inviteCode, inviteLink]
+      required: [id, name, memberCount, maxMembers, leader, inviteCode]
       properties:
         id: { type: integer, format: int64 }
         name: { type: string }
@@ -3036,10 +3100,45 @@ components:
         maxMembers: { type: integer, format: int32 }
         leader: { type: boolean }
         inviteCode: { type: string, description: Mã mời 6 ký tự (BR-01) }
-        inviteLink: { type: string, description: Đường dẫn mời chứa mã (BR-05) }
+    JoinGroupRequest:
+      type: object
+      required: [code]
+      properties:
+        code: { type: string, description: "Mã nhóm, không phân biệt hoa thường" }
+        deviceId: { type: [string, "null"], description: Mã thiết bị của app (BR-07) }
+        leaveGroupId: { type: [integer, "null"], format: int64, description: Nhóm cũ đồng ý rời (MSG-14-07) }
+    GroupPreviewResponse:
+      type: object
+      required: [id, name, memberCount, cityId, cityName, leaderName, alreadyMember]
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+        avatarUrl: { type: [string, "null"] }
+        memberCount: { type: integer, format: int32 }
+        cityId: { type: integer, format: int64 }
+        cityName: { type: string }
+        leaderName: { type: string }
+        alreadyMember: { type: boolean }
+        currentGroup:
+          oneOf:
+            - $ref: "#/components/schemas/CurrentGroup"
+            - type: "null"
+    CurrentGroup:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+    PendingRequest:
+      type: object
+      required: [groupId, groupName, cityName]
+      properties:
+        groupId: { type: integer, format: int64 }
+        groupName: { type: string }
+        cityName: { type: string }
     MyGroupsResponse:
       type: object
-      required: [minMembers, maxMembers, groups]
+      required: [minMembers, maxMembers, groups, pendingRequests]
       properties:
         minMembers: { type: integer, format: int32 }
         maxMembers: { type: integer, format: int32 }
@@ -3047,6 +3146,10 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/MyGroup"
+        pendingRequests:
+          type: array
+          items:
+            $ref: "#/components/schemas/PendingRequest"
     MyGroup:
       type: object
       required: [id, name, cityId, cityName, memberCount, leader, weekCompletedCount, seasonPoints]

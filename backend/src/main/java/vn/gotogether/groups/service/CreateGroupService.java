@@ -35,7 +35,6 @@ import vn.gotogether.shared.error.ErrorCode;
 import vn.gotogether.shared.error.MsgCode;
 import vn.gotogether.shared.storage.FileStorage;
 import vn.gotogether.shared.storage.ImageFormat;
-import vn.gotogether.shared.time.GameWeekService;
 
 /** Lập nhóm mới (APP-12). */
 @Service
@@ -60,7 +59,7 @@ public class CreateGroupService {
   private final SystemParameterApi parameters;
   private final BannedWordApi bannedWords;
   private final FileStorage storage;
-  private final GameWeekService gameWeeks;
+  private final GroupSwitchService switching;
   private final Clock clock;
   private final SecureRandom random = new SecureRandom();
 
@@ -142,9 +141,9 @@ public class CreateGroupService {
       throw new BusinessException(MsgCode.MSG_12_10);
     }
     Instant now = Instant.now(clock);
-    checkSwitchLimit(userId, cityId, now);
+    switching.checkLimit(userId, cityId, now);
     if (current != null) {
-      leave(userId, current, now);
+      switching.leave(userId, current, now);
     }
 
     String code = newInviteCode();
@@ -157,37 +156,6 @@ public class CreateGroupService {
       throw new ApiException(ErrorCode.CONFLICT, "Chưa tạo được nhóm. Bạn thử lại nhé.");
     }
     return new CreateGroupResponse(groupId, name, cityId, code);
-  }
-
-  /** BR-05, BR-10 của APP-14: tạo nhóm ở thành phố đã từng có nhóm tính là 1 lần đổi trong tuần. */
-  private void checkSwitchLimit(long userId, long cityId, Instant now) {
-    if (!groups.hasJoinedCity(userId, cityId)) {
-      return;
-    }
-    Instant weekStart =
-        groups
-            .currentSeasonWeekStart(now)
-            .orElseGet(() -> gameWeeks.weekOf(now).start().toInstant());
-    if (groups.countSwitches(userId, cityId, weekStart)
-        >= parameters.getInt(ParamKey.GROUP_SWITCH_PER_WEEK)) {
-      // SRS ghi MSG-14-11 nhưng mã này đang trùng với "Nhóm đã đủ người" (docs/ba-notes.md)
-      throw new ApiException(
-          ErrorCode.CONFLICT, "Mỗi tuần bạn chỉ được đổi nhóm 1 lần ở mỗi thành phố.");
-    }
-  }
-
-  private void leave(long userId, Membership current, Instant now) {
-    groups.lockGroup(current.groupId());
-    // TODO(KAN-51): trưởng nhóm chọn người kế nhiệm ở APP-16 (BR-07 của APP-16) rồi mới rời
-    if (current.leader() && current.memberCount() > 1) {
-      throw new ApiException(
-          ErrorCode.CONFLICT,
-          "Bạn đang là trưởng nhóm " + current.groupName() + ". Cần chuyển quyền trước khi rời.");
-    }
-    groups.leave(current.groupId(), userId, now);
-    if (current.memberCount() <= 1) {
-      groups.dissolve(current.groupId(), now);
-    }
   }
 
   private String newInviteCode() {

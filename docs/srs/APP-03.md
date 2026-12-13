@@ -112,7 +112,7 @@ Tài khoản mới tạo bằng Google hoặc Apple phải tích đồng ý đi�
 
 ### Luồng thay thế – A7. Có link đang chờ mở
 
-1. Link do APP-01 lưu (ví dụ link mời nhóm) được giữ nguyên trong suốt luồng đăng nhập, đăng ký và mở ngay sau khi đăng nhập, tạo hồ sơ xong.
+1. Link do APP-01 lưu (ví dụ link từ thông báo đẩy) được giữ nguyên trong suốt luồng đăng nhập, đăng ký và mở ngay sau khi đăng nhập, tạo hồ sơ xong.
 
 ### Luồng thay thế – A8. Tài khoản đang chờ xóa (khôi phục)
 

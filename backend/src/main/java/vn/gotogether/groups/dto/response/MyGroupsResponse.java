@@ -8,8 +8,12 @@ import java.util.List;
  * @param minMembers số thành viên tối thiểu để làm nhiệm vụ (ADM-22, BR-05)
  * @param maxMembers số thành viên tối đa (ADM-22, BR-05)
  * @param groups nhóm có hoạt động gần nhất đứng đầu (BR-02)
+ * @param pendingRequests yêu cầu vào nhóm đang chờ trưởng nhóm duyệt (APP-14 bước 5)
  */
-public record MyGroupsResponse(int minMembers, int maxMembers, List<MyGroup> groups) {
+public record MyGroupsResponse(
+    int minMembers, int maxMembers, List<MyGroup> groups, List<PendingRequest> pendingRequests) {
+
+  public record PendingRequest(long groupId, String groupName, String cityName) {}
 
   /**
    * Một thẻ nhóm (BR-03).

@@ -91,7 +91,7 @@ Màn hình có 2 cách mở. Cách 1: app tự mở cho người dùng chưa đ�
 
 ### Luồng thay thế – A4. Có link đang chờ mở
 
-1. APP-01 đã lưu link (người dùng mở app từ link mời nhóm).
+1. APP-01 đã lưu link (người dùng mở app từ link).
 2. Khi người dùng bấm “Bắt đầu” hoặc “Bỏ qua”, app giữ nguyên link và chuyển tới APP-03. Link được mở sau khi đăng nhập, tạo hồ sơ xong.
 
 ### Luồng ngoại lệ – E1. App bị tắt giữa chừng

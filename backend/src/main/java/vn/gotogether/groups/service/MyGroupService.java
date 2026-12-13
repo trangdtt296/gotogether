@@ -67,7 +67,13 @@ public class MyGroupService implements GroupApi {
     return new MyGroupsResponse(
         parameters.getInt(ParamKey.GROUP_MIN_MEMBERS_FOR_MISSION),
         parameters.getInt(ParamKey.GROUP_MAX_MEMBERS),
-        items);
+        items,
+        groups.findPendingRequests(userId).stream()
+            .map(
+                r ->
+                    new MyGroupsResponse.PendingRequest(
+                        r.groupId(), r.groupName(), cityNames.getOrDefault(r.cityId(), "")))
+            .toList());
   }
 
   @Override

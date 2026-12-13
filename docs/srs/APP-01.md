@@ -62,7 +62,7 @@ Người dùng không cần thao tác gì trên màn hình này. APP-01 không h
 
 - Người dùng bấm biểu tượng app khi app đang tắt.
 - Người dùng bấm một thông báo đẩy khi app đang tắt.
-- Người dùng mở link mời nhóm hoặc link chia sẻ của GoTogether khi app đang tắt.
+- Người dùng mở link chia sẻ của GoTogether khi app đang tắt.
 
 **Kết quả sau khi hoàn thành**
 
@@ -204,8 +204,8 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | --- | --- | --- | --- |
 | AT-01 | Máy chưa có phiên, `hasSeenOnboarding` = false, đang tắt mạng | Mở app | Sau 1–1,2 giây chuyển sang APP-02; không có lệnh gọi mạng nào khi APP-01 đang hiện; không hiện thông báo lỗi mạng |
 | AT-02 | Máy có token phiên (kể cả token đã hết hạn ở máy chủ), không có link đang chờ | Mở app | APP-01 không gọi API nào, chuyển sang APP-07 sau tối thiểu 1 giây; việc phát hiện phiên hết hạn xảy ra ở APP-07 (AT-01 của APP-07) |
-| AT-03 | Máy có token phiên, app được mở từ link mời nhóm | Mở app | Chuyển thẳng sang APP-14 của nhóm trong link sau tối thiểu 1 giây |
-| AT-04 | Máy chưa có phiên, đã xem giới thiệu, có link mời nhóm | Mở app | Chuyển sang APP-03; link được giữ và mở sau khi đăng nhập, tạo hồ sơ xong |
+| AT-03 | (đã bỏ) Mở app từ link mời nhóm (QĐ-76) |  |  |
+| AT-04 | (đã bỏ) Link mời nhóm khi chưa đăng nhập (QĐ-76) |  |  |
 
 ## 11. Dữ liệu sử dụng
 

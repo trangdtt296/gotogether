@@ -77,6 +77,11 @@ public enum ParamKey {
   /** Số lần đổi nhóm mỗi tuần mỗi thành phố. */
   GROUP_SWITCH_PER_WEEK("group.switch_per_week", ParamValueType.INT, "1"),
 
+  /** Số lần nhập sai mã nhóm tối đa trong cửa sổ (APP-14 BR-07). */
+  GROUP_CODE_MAX_ATTEMPTS("group.code.max_attempts", ParamValueType.INT, "10"),
+  /** Cửa sổ đếm và thời gian khóa nhập mã nhóm (phút). */
+  GROUP_CODE_LOCK_MINUTES("group.code.lock_minutes", ParamValueType.INT, "10"),
+
   // --- Mùa chơi (ADM-19)
   /** Số tuần điền sẵn khi tạo mùa mới. */
   SEASON_DEFAULT_WEEKS("season.default_weeks", ParamValueType.INT, "12"),

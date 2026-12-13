@@ -5,7 +5,7 @@
 
 - **Nền tảng:** App người dùng (mobile)
 - **Phân hệ:** Nhóm
-- **Màn hình làm gì:** Xem trước nhóm và gửi yêu cầu tham gia từ link, QR hoặc mã.
+- **Màn hình làm gì:** Xem trước nhóm và gửi yêu cầu tham gia bằng mã (QĐ-76).
 - **Thành phần chính:** Thông tin nhóm, thành viên hiện có, nút Gửi yêu cầu tham gia, màn hình chờ duyệt.
 - **Ghi chú từ danh sách màn hình:** Nhập đúng mã chỉ tạo yêu cầu “Chờ duyệt” (MSG-14-09), rồi quay về màn hình xuất phát với trạng thái “Đang chờ trưởng nhóm duyệt”. Đã có nhóm ở cùng thành phố thì phải rời nhóm đó (có cảnh báo hệ quả). Đổi nhóm trong cùng thành phố tối đa 1 lần mỗi tuần (QĐ-52).
 - **Phiên bản SRS:** 1.2 · Cập nhật theo review SRS v1.1 (GT-011, GT-036, GT-038) · cập nhật 30/11/2026
@@ -38,22 +38,21 @@
 | Phân hệ | Nhóm |
 | Nền tảng | App iOS, Android (chỉ hướng dọc) |
 | Người dùng | Người dùng đã đăng nhập, được mời vào nhóm |
-| Màn hình trước | Link mời / QR (qua APP-01), APP-11, APP-07 hoặc APP-09 (nút “Nhập mã nhóm” / “Tham gia nhóm”) |
+| Màn hình trước | APP-11, APP-07 hoặc APP-09 (nút “Nhập mã nhóm” / “Tham gia nhóm”) |
 | Màn hình tiếp theo | Màn hình xuất phát (APP-07, APP-09 hoặc APP-11) sau khi gửi yêu cầu; APP-15 Chi tiết nhóm sau khi trưởng nhóm duyệt |
 | Màn hình liên quan | APP-13 (phía người mời), APP-16 (trưởng nhóm duyệt yêu cầu) |
 | Thiết kế | Bản mô phỏng theo bộ nhận diện GoTogether để làm prototype; team design hoàn thiện sau |
 
 ## 2. Mô tả nghiệp vụ
 
-APP-14 cho người được mời xem trước nhóm rồi bấm vào nhóm. Có 2 chế độ: mở từ link hoặc QR (thông tin nhóm hiện ngay), và tự nhập mã nhóm 6 ký tự.
+APP-14 cho người được mời xem trước nhóm rồi bấm vào nhóm. Người dùng tự nhập mã nhóm 6 ký tự; không mở từ link hay QR (QĐ-76).
 
 **Điều kiện trước**
 
-- Người dùng đã đăng nhập và hồ sơ hoàn tất (nếu chưa, link mời được giữ lại tới khi xong, theo APP-01).
+- Người dùng đã đăng nhập và hồ sơ hoàn tất.
 
 **Sự kiện kích hoạt**
 
-- Mở link mời hoặc quét QR.
 - Bấm “Nhập mã nhóm”.
 
 **Kết quả sau khi hoàn thành**
@@ -64,25 +63,16 @@ APP-14 cho người được mời xem trước nhóm rồi bấm vào nhóm. C�
 
 ### Luồng chính
 
-1. Mở từ link: app lấy mã trong link và tải thông tin nhóm.
+1. Người dùng gõ mã (tự chuyển chữ in hoa, bỏ khoảng trắng) và bấm “Tìm nhóm”.
 2. App hiển thị thẻ nhóm: ảnh nhóm (hoặc avatar mặc định của nhóm), tên, số thành viên, thành phố của nhóm, tên trưởng nhóm. Không hiện avatar thành viên (QĐ-38).
 3. Người dùng bấm “Gửi yêu cầu tham gia”.
 4. Máy chủ tạo yêu cầu ở trạng thái “Chờ duyệt” và gửi thông báo cho trưởng nhóm (BR-05).
 5. App hiện màn hình chờ duyệt MSG-14-09; bấm “Về trang chủ” (hoặc quay lại) thì về đúng màn hình xuất phát: APP-07, APP-09 hoặc APP-11 (khi mở từ tab Nhóm). Màn hình xuất phát hiện trạng thái “Đang chờ trưởng nhóm duyệt” (GT-038).
 6. Trưởng nhóm duyệt ở APP-16: người dùng nhận thông báo đẩy, vào nhóm và thấy MSG-14-01 khi mở APP-15. Trưởng nhóm từ chối: người dùng nhận MSG-14-10.
 
-### Luồng thay thế – A1. Nhập mã
-
-1. Chế độ nhập mã: người dùng gõ mã (tự chuyển chữ in hoa, bỏ khoảng trắng) và bấm “Tìm nhóm”.
-2. Tìm thấy: chuyển sang hiển thị thẻ nhóm như bước 2.
-
 ### Luồng thay thế – A2. Đã là thành viên
 
-1. Mở link của nhóm mình đã ở: không hiện nút “Gửi yêu cầu tham gia” mà mở thẳng APP-15.
-
-### Luồng thay thế – A3. Để sau
-
-1. Bấm “Để sau”: về đúng màn hình xuất phát (APP-07, APP-09 hoặc APP-11; mở từ link thì về APP-07), không gửi yêu cầu.
+1. Nhập mã của nhóm mình đã ở: không hiện nút “Gửi yêu cầu tham gia” mà mở thẳng APP-15.
 
 ### Luồng thay thế – A4. Đã có nhóm ở cùng thành phố
 
@@ -92,7 +82,7 @@ APP-14 cho người được mời xem trước nhóm rồi bấm vào nhóm. C�
 
 ### Luồng ngoại lệ – E1. Mã sai / không tồn tại
 
-1. Hiện MSG-14-02 dưới ô (nhập mã) hoặc popup MSG-14-03 (mở từ link).
+1. Hiện MSG-14-02 dưới ô.
 
 ### Luồng ngoại lệ – E2. Nhóm đã giải tán
 
@@ -133,6 +123,8 @@ APP-14 cho người được mời xem trước nhóm rồi bấm vào nhóm. C�
 
 UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8 px), vùng màn hình bo góc 48 px; CSS các class (`screen`, `sb`, `hi`, `btn-p`, `btn-s`, `dlg`…) nằm trong file Quy tắc chung. Để xem trước: dán HTML vào trong `<div class="device">…</div>` cùng CSS đó.
 
+> **QĐ-76:** chỉ còn mã nhóm, bỏ chế độ mở từ link / QR, nút “Để sau” và dòng “Có mã QR?”. Wireframe bên dưới còn vẽ các phần đã bỏ, không làm theo phần đó.
+
 ### 5.1 Trạng thái: Mở từ link mời hoặc QR (`gjoin`)
 
 ```html
@@ -167,7 +159,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | 2 | Tên nhóm và số thành viên | Text | Khi đã có thông tin nhóm | Không | “{tên nhóm}”; “{số} thành viên, ở {thành phố của nhóm}” |  |
 | 3 | Trưởng nhóm | Text | Khi đã có thông tin nhóm | Không | “Trưởng nhóm: {tên}” | Không hiện avatar thành viên (QĐ-38). |
 | 4 | Nút “Gửi yêu cầu tham gia” | Nút chính | Khi chưa là thành viên | Không | “Gửi yêu cầu tham gia” | Vào nhóm phải được trưởng nhóm duyệt (BR-02, BR-05). |
-| 5 | Nút “Để sau” | Nút chữ | Khi mở từ link | Không | “Để sau” | Về APP-07. |
+| 5 | (đã bỏ) Nút “Để sau” |  |  |  |  | Chỉ dùng khi mở từ link (QĐ-76). |
 | 6 | Ô mã nhóm | Ô nhập (input) | Chế độ nhập mã | Có | Trống; gợi ý mờ “Ví dụ: K7M2QP” | Tối đa 6 ký tự chữ và số, tự in hoa. |
 | 7 | Dòng báo lỗi | Text | Không | Không | Ẩn | MSG-14-02, 05, 06, 11. |
 | 8 | Nút “Tìm nhóm” | Nút chính | Chế độ nhập mã | Không | “Tìm nhóm” |  |
@@ -179,14 +171,14 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | --- | --- | --- | --- |
 | AC-01 | Bấm “Gửi yêu cầu tham gia” | Chưa là thành viên | Tạo yêu cầu ở trạng thái “Chờ duyệt”, báo cho trưởng nhóm (BR-05), hiện MSG-14-09 rồi về APP-07. Trưởng nhóm duyệt thì người dùng vào nhóm và thấy MSG-14-01 ở APP-15. |
 | AC-02 | Bấm “Tìm nhóm” | Chế độ nhập mã | Kiểm tra định dạng, tìm nhóm, hiện thẻ nhóm hoặc lỗi. |
-| AC-03 | Bấm “Để sau” / quay lại | Bất kỳ | Về màn hình trước (APP-07 nếu mở từ link). |
+| AC-03 | Bấm quay lại | Bất kỳ | Về màn hình trước. |
 
 ## 8. Kiểm tra dữ liệu
 
 | Mã | Nội dung kiểm tra | Điều kiện hợp lệ | Khi không hợp lệ |
 | --- | --- | --- | --- |
 | V-01 | Định dạng mã | Đủ 6 chữ cái hoặc số. | MSG-14-02 |
-| V-02 | Mã tồn tại | Có nhóm khớp mã. | MSG-14-02 / MSG-14-03 |
+| V-02 | Mã tồn tại | Có nhóm khớp mã. | MSG-14-02 |
 | V-03 | (đã bỏ) Mã còn hiệu lực | Mã mời cố định, không bị đổi (QĐ-17). |  |
 | V-04 | Nhóm còn hoạt động | Chưa giải tán. | MSG-14-05 |
 | V-05 | Số lần thử | Dưới 10 lần trong 10 phút. | MSG-14-06 |
@@ -198,7 +190,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | --- | --- | --- | --- | --- | --- |
 | MSG-14-01 | Thông báo | Toast trên APP-15 |  | Đã vào nhóm {tên nhóm}. Rủ cả nhóm đi làm nhiệm vụ thôi! |  |
 | MSG-14-02 | Lỗi | Dòng báo lỗi dưới ô |  | Không tìm thấy nhóm với mã này. Bạn kiểm tra lại nhé. |  |
-| MSG-14-03 | Lỗi | Popup | Link mời không đúng | Bạn xin lại link mời từ người trong nhóm nhé. | Đã hiểu |
+| MSG-14-03 | (đã bỏ) |  |  | Không còn link mời, chỉ nhập mã (QĐ-76). |  |
 | MSG-14-04 | (đã bỏ) |  |  | Mã mời cố định suốt vòng đời nhóm nên không còn trường hợp link hết hiệu lực do đổi mã (QĐ-17). |  |
 | MSG-14-05 | Lỗi | Dòng báo lỗi / Popup | Nhóm không còn hoạt động | Nhóm này đã giải tán. | Đã hiểu |
 | MSG-14-06 | Lỗi | Dòng báo lỗi dưới ô |  | Bạn thử sai quá nhiều lần. Thử lại sau 10 phút nhé. |  |
@@ -220,17 +212,16 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | Nguồn | Dữ liệu |
 | --- | --- |
 | Máy chủ | Thông tin xem trước của nhóm theo mã (ảnh nhóm, tên, số thành viên, thành phố, trưởng nhóm), trạng thái nhóm; tạo yêu cầu tham gia “Chờ duyệt”. |
-| Lưu trên điện thoại | Link mời đang chờ (khi chưa đăng nhập). |
 
 ## 12. Yêu cầu phi chức năng riêng
 
-- Thẻ nhóm hiển thị trong 1,5 giây sau khi mở link.
+- Thẻ nhóm hiển thị trong 1,5 giây sau khi bấm “Tìm nhóm”.
 
 ## 13. Sự kiện đo lường
 
 | Tên sự kiện | Khi nào ghi nhận | Thông tin kèm theo |
 | --- | --- | --- |
-| group_join_view | Mở APP-14 | Nguồn (link / QR / nhập mã) |
+| group_join_view | Mở APP-14 |  |
 | group_join_request | Gửi yêu cầu tham gia thành công | Số thành viên hiện tại, có rời nhóm cũ hay không |
 | group_join | Được duyệt vào nhóm | Số thành viên sau khi vào |
 | group_join_fail | Lỗi | Mã lỗi |
