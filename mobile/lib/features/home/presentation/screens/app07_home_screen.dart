@@ -343,19 +343,27 @@ class _HomeContent extends ConsumerWidget {
             onCreate: () => context.push(Routes.app12CreateGroup),
             onJoin: () => context.push(Routes.app14Join),
           ),
-        const SizedBox(height: GtSpace.s6),
-        MissionSectionHeader(weekEndsAt: data.weekEndsAt, clockOffset: data.clockOffset),
-        const SizedBox(height: GtSpace.s3),
-        MissionList(
-          missions: data.missions,
-          status: data.missionAreaStatus,
-          cityName: data.city.name,
-          showCompleted: group != null,
-          onMissionTap: (m) {
-            ref.read(app07HomeControllerProvider.notifier).trackMissionTap(m);
-            // TODO(APP-09): AC-05 mở APP-09 của nhiệm vụ.
-          },
-        ),
+        // E6: chưa mở mùa thì chỉ có thông báo ở giữa phần còn lại của màn hình
+        if (data.missionAreaStatus == MissionAreaStatus.noSeason)
+          GtEmptyState(
+            title: msgInfo(MsgCode.MSG_07_06).title,
+            description: fillMsgParams(msgBody(MsgCode.MSG_07_06), {'thành phố': data.city.name}),
+          )
+        else ...[
+          const SizedBox(height: GtSpace.s6),
+          MissionSectionHeader(weekEndsAt: data.weekEndsAt, clockOffset: data.clockOffset),
+          const SizedBox(height: GtSpace.s3),
+          MissionList(
+            missions: data.missions,
+            status: data.missionAreaStatus,
+            cityName: data.city.name,
+            showCompleted: group != null,
+            onMissionTap: (m) {
+              ref.read(app07HomeControllerProvider.notifier).trackMissionTap(m);
+              // TODO(APP-09): AC-05 mở APP-09 của nhiệm vụ.
+            },
+          ),
+        ],
       ],
     );
   }

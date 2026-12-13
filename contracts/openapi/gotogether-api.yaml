@@ -2644,7 +2644,7 @@ components:
               cityFree: { type: boolean }
               place: { type: string }
               completed: { type: boolean }
-        missionAreaStatus: { type: string, enum: [READY, WEEK_ROLLOVER, INCOMPLETE] }
+        missionAreaStatus: { type: string, enum: [READY, WEEK_ROLLOVER, INCOMPLETE, NO_SEASON] }
         weekPoints: { type: integer }
         weekEndsAt: { type: string, format: date-time, description: Không có khi đang ngoài mùa }
         serverTime: { type: string, format: date-time }

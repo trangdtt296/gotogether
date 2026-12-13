@@ -102,7 +102,9 @@ public class HomeService {
         groupId == null && groups.hasPendingRequest(userId, city.id()),
         parameters.getInt(ParamKey.GROUP_MAX_MEMBERS),
         rows.stream().map(r -> toMission(r, city, doneSchedules)).toList(),
-        areaStatus(rows.size(), week, now),
+        week == null || (rows.isEmpty() && !missions.hasOpened(week.id(), city.id()))
+            ? MissionAreaStatus.NO_SEASON
+            : areaStatus(rows.size(), week, now),
         done.stream().mapToInt(Completion::points).sum(),
         week == null ? null : week.endAt(),
         now,
@@ -113,7 +115,7 @@ public class HomeService {
     if (count >= 3) {
       return MissionAreaStatus.READY;
     }
-    return week != null && now.isBefore(week.startAt().plus(ROLLOVER_WINDOW))
+    return now.isBefore(week.startAt().plus(ROLLOVER_WINDOW))
         ? MissionAreaStatus.WEEK_ROLLOVER
         : MissionAreaStatus.INCOMPLETE;
   }

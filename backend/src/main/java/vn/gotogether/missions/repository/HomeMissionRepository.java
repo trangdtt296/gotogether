@@ -46,6 +46,22 @@ public class HomeMissionRepository {
         .findFirst();
   }
 
+  /** E6: thành phố đã được xếp nhiệm vụ cho một tuần nào từ đầu mùa tới tuần hiện tại chưa. */
+  public boolean hasOpened(long currentWeekId, long cityId) {
+    return Boolean.TRUE.equals(
+        jdbc.queryForObject(
+            """
+            SELECT EXISTS (
+                SELECT 1 FROM season_week cur
+                JOIN season_week w ON w.season_id = cur.season_id AND w.week_no <= cur.week_no
+                JOIN mission_schedule ms ON ms.season_week_id = w.id
+                WHERE cur.id = ? AND ms.city_id = ? AND ms.slot <> 'SECRET')
+            """,
+            Boolean.class,
+            currentWeekId,
+            cityId));
+  }
+
   /** Nhiệm vụ đã xếp theo thứ tự Dễ, Vừa, Khó (BR-02); không lấy nhiệm vụ bí mật (BR-13). */
   public List<Row> scheduled(long seasonWeekId, long cityId) {
     return jdbc.query(

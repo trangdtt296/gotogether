@@ -563,6 +563,16 @@
       "deferred": false
     },
     {
+      "code": "MSG-07-06",
+      "screen": "APP-07",
+      "type": "Thông báo",
+      "display": "Giữa màn hình, thay khu nhiệm vụ và đồng hồ",
+      "title": "Chưa có mùa ở thành phố này",
+      "body": "{thành phố} chưa mở mùa chơi nên chưa có nhiệm vụ. Bạn quay lại sau nhé.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
       "code": "MSG-08-01",
       "screen": "APP-08",
       "type": "Gợi ý",

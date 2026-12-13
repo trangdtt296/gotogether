@@ -27,11 +27,15 @@ public record HomeResponse(
     Instant serverTime,
     int unreadNotifications) {
 
-  /** V-01: đủ 3 nhiệm vụ / đang giao tuần (MSG-07-02) / chưa xếp đủ (MSG-07-05). */
+  /**
+   * V-01: đủ 3 nhiệm vụ / đang giao tuần (MSG-07-02) / chưa xếp đủ (MSG-07-05) / thành phố chưa mở
+   * mùa (MSG-07-06).
+   */
   public enum MissionAreaStatus {
     READY,
     WEEK_ROLLOVER,
-    INCOMPLETE
+    INCOMPLETE,
+    NO_SEASON
   }
 
   public record HomeCity(long id, String name) {}

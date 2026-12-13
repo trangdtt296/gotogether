@@ -66,6 +66,10 @@ enum MissionAreaStatus {
   /// Ngoài khung giao tuần mà admin chưa xếp đủ 3 nhiệm vụ: MSG-07-05 (E3).
   @JsonValue('INCOMPLETE')
   incomplete,
+
+  /// Thành phố chưa mở mùa: MSG-07-06 (E6).
+  @JsonValue('NO_SEASON')
+  noSeason,
 }
 
 /// Toàn bộ dữ liệu một lần tải Trang chủ.
