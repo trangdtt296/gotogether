@@ -1,6 +1,6 @@
 /// APP-07 Trang chủ (Tuần này) – docs/srs/APP-07.md
 ///
-/// Chưa làm: điều hướng sang các màn chưa có (APP-08, 09, 39). Banner Premium, chung kết, nhiệm vụ
+/// Chưa làm: điều hướng sang các màn chưa có (APP-09, 39). Banner Premium, chung kết, nhiệm vụ
 /// bí mật ẩn ở MVP (BR-13, QĐ-65).
 library;
 
@@ -23,6 +23,7 @@ import 'package:gotogether/features/auth/presentation/controllers/session_check_
 import 'package:gotogether/features/auth/presentation/widgets/login_dialogs.dart';
 import 'package:gotogether/features/home/domain/home_models.dart';
 import 'package:gotogether/features/home/presentation/controllers/app07_home_controller.dart';
+import 'package:gotogether/features/home/presentation/widgets/city_picker_sheet.dart';
 import 'package:gotogether/features/home/presentation/widgets/group_cards.dart';
 import 'package:gotogether/features/home/presentation/widgets/group_picker_sheet.dart';
 import 'package:gotogether/features/home/presentation/widgets/home_header.dart';
@@ -177,6 +178,19 @@ class _App07HomeScreenState extends ConsumerState<App07HomeScreen> {
     }
   }
 
+  // AC-01: mở APP-08.
+  Future<void> _openCityPicker(HomeData data) async {
+    final pick = await showCityPickerSheet(
+      context,
+      currentCityId: data.city.id,
+      knownNearby: data.nearbyCity,
+    );
+    if (pick == null || !mounted) return;
+    await ref
+        .read(app07HomeControllerProvider.notifier)
+        .selectCity(pick.id, fromLocation: pick.fromLocation);
+  }
+
   // AC-04 / A2: mở bảng chọn nhóm.
   Future<void> _openGroupPicker(HomeData data) async {
     final result = await showGroupPickerSheet(
@@ -240,6 +254,7 @@ class _App07HomeScreenState extends ConsumerState<App07HomeScreen> {
                         AsyncValue(:final value?) when error == null && passed => _HomeContent(
                           data: value,
                           onSwitchGroup: () => unawaited(_openGroupPicker(value)),
+                          onPickCity: () => unawaited(_openCityPicker(value)),
                         ),
                         // E1, E2: khu nhiệm vụ và thẻ nhóm để rỗng (QĐ-15, QĐ-16)
                         _ when error != null => const SizedBox.shrink(),
@@ -289,10 +304,11 @@ class _ErrorBannerView extends StatelessWidget {
 }
 
 class _HomeContent extends ConsumerWidget {
-  const _HomeContent({required this.data, required this.onSwitchGroup});
+  const _HomeContent({required this.data, required this.onSwitchGroup, required this.onPickCity});
 
   final HomeData data;
   final VoidCallback onSwitchGroup;
+  final VoidCallback onPickCity;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -317,8 +333,8 @@ class _HomeContent extends ConsumerWidget {
           cityName: data.city.name,
           displayName: data.displayName,
           hasUnread: data.unreadNotifications > 0,
-          // TODO(KAN-43): AC-01 mở APP-08, AC-02 mở APP-39 khi các màn này có route.
-          onCityTap: () {},
+          onCityTap: onPickCity,
+          // TODO(KAN-78): AC-02 mở APP-39 khi màn này có route.
           onBellTap: () {},
         ),
         const SizedBox(height: GtSpace.s4),

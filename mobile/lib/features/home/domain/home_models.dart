@@ -16,6 +16,33 @@ abstract class HomeCity with _$HomeCity {
   factory HomeCity.fromJson(Map<String, dynamic> json) => _$HomeCityFromJson(json);
 }
 
+/// Một dòng ở bảng chọn thành phố (APP-08 STT 3).
+@freezed
+abstract class HomeCityOption with _$HomeCityOption {
+  const factory HomeCityOption({
+    required int id,
+    required String name,
+
+    /// Số nhiệm vụ tuần này (BR-04); `null` khi thành phố chưa mở mùa (QĐ-77).
+    int? missionCount,
+  }) = _HomeCityOption;
+
+  factory HomeCityOption.fromJson(Map<String, dynamic> json) => _$HomeCityOptionFromJson(json);
+}
+
+/// Dữ liệu bảng chọn thành phố (APP-08).
+@freezed
+abstract class HomeCityList with _$HomeCityList {
+  const factory HomeCityList({
+    required List<HomeCityOption> cities,
+
+    /// Thành phố chứa vị trí hiện tại (BR-03); `null` khi ở ngoài hoặc không gửi vị trí.
+    int? nearbyCityId,
+  }) = _HomeCityList;
+
+  factory HomeCityList.fromJson(Map<String, dynamic> json) => _$HomeCityListFromJson(json);
+}
+
 /// Một nhóm của người dùng (BR-04, BR-12). Mỗi thành phố người dùng có tối đa 1 nhóm.
 @freezed
 abstract class HomeGroup with _$HomeGroup {

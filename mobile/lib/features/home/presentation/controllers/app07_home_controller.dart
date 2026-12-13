@@ -58,6 +58,19 @@ class App07HomeController extends _$App07HomeController {
     await _showCity(group.city.id);
   }
 
+  /// APP-08 AC-01, AC-02: chọn thành phố ở bảng. Chọn lại thành phố đang xem thì không tải lại
+  /// (BR-05); thành phố chính trong hồ sơ giữ nguyên (BR-02).
+  Future<void> selectCity(int cityId, {required bool fromLocation}) async {
+    final current = state.value?.city.id;
+    if (cityId == current) return;
+    ref.read(analyticsTrackerProvider).track('city_change', {
+      'from': ?current,
+      'to': cityId,
+      'source': fromLocation ? 'location' : 'list',
+    });
+    await _showCity(cityId);
+  }
+
   /// AC-08: bấm "Xem" trên banner thành phố khác.
   Future<void> viewNearbyCity(HomeCity city) => _showCity(city.id);
 

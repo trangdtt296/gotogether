@@ -29,6 +29,10 @@ class HomeRepository {
     return data.copyWith(clockOffset: data.serverTime.difference(DateTime.now()));
   }
 
+  /// APP-08: danh sách thành phố; gửi vị trí thì máy chủ trả thêm thành phố đang đứng.
+  Future<HomeCityList> cities({double? latitude, double? longitude}) =>
+      guardApi(() => _api.getCities(latitude: latitude, longitude: longitude));
+
   /// AC-04, AC-08: lưu thành phố người dùng tự chọn; nhóm đang chọn theo thành phố (BR-04).
   Future<void> chooseCity(int cityId) => _prefs.saveHomeCityId(cityId);
 }
