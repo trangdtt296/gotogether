@@ -4,7 +4,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.ByteBuffer;
-import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -12,8 +11,6 @@ import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.HexFormat;
 import java.util.List;
-import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Pattern;
 import lombok.RequiredArgsConstructor;
@@ -28,6 +25,7 @@ import vn.gotogether.shared.error.BusinessException;
 import vn.gotogether.shared.error.ErrorCode;
 import vn.gotogether.shared.error.MsgCode;
 import vn.gotogether.shared.storage.FileStorage;
+import vn.gotogether.shared.storage.ImageFormat;
 import vn.gotogether.users.api.AccountStatus;
 import vn.gotogether.users.api.IdentityProvider;
 import vn.gotogether.users.domain.AppUser;
@@ -67,9 +65,6 @@ public class ProfileService {
       Pattern.compile("avatars/\\d{4}/\\d{2}/[0-9a-f]{32}\\.(jpg|png|heic)");
 
   private static final DateTimeFormatter KEY_MONTH = DateTimeFormatter.ofPattern("yyyy/MM");
-
-  private static final Set<String> HEIC_BRANDS =
-      Set.of("heic", "heix", "hevc", "hevx", "mif1", "msf1");
 
   private final AppUserRepository users;
   private final UserIdentityRepository identities;
@@ -143,16 +138,17 @@ public class ProfileService {
     if (file == null || file.isEmpty() || file.getSize() > MAX_AVATAR_BYTES) {
       throw new BusinessException(MsgCode.MSG_05_08);
     }
-    ImageType type = detect(file).orElseThrow(() -> new BusinessException(MsgCode.MSG_05_08));
+    ImageFormat type =
+        ImageFormat.detect(file).orElseThrow(() -> new BusinessException(MsgCode.MSG_05_08));
     String key =
         "avatars/"
             + YearMonth.now(clock).format(KEY_MONTH)
             + "/"
             + HexFormat.of().formatHex(randomBytes())
             + "."
-            + type.extension;
+            + type.extension();
     try (InputStream in = file.getInputStream()) {
-      return storage.save(key, in, file.getSize(), type.contentType);
+      return storage.save(key, in, file.getSize(), type.contentType());
     } catch (IOException e) {
       throw new UncheckedIOException(e);
     }
@@ -303,50 +299,5 @@ public class ProfileService {
         .putLong(id.getMostSignificantBits())
         .putLong(id.getLeastSignificantBits())
         .array();
-  }
-
-  /** Nhận diện JPG, PNG, HEIC theo vài byte đầu file, không tin tên file / Content-Type (V-08). */
-  private static Optional<ImageType> detect(MultipartFile file) {
-    byte[] head = new byte[12];
-    int read;
-    try (InputStream in = file.getInputStream()) {
-      read = in.readNBytes(head, 0, head.length);
-    } catch (IOException e) {
-      return Optional.empty();
-    }
-    if (read >= 3
-        && (head[0] & 0xFF) == 0xFF
-        && (head[1] & 0xFF) == 0xD8
-        && (head[2] & 0xFF) == 0xFF) {
-      return Optional.of(ImageType.JPEG);
-    }
-    if (read >= 8
-        && (head[0] & 0xFF) == 0x89
-        && head[1] == 'P'
-        && head[2] == 'N'
-        && head[3] == 'G') {
-      return Optional.of(ImageType.PNG);
-    }
-    if (read >= 12 && head[4] == 'f' && head[5] == 't' && head[6] == 'y' && head[7] == 'p') {
-      String brand = new String(head, 8, 4, StandardCharsets.US_ASCII);
-      if (HEIC_BRANDS.contains(brand)) {
-        return Optional.of(ImageType.HEIC);
-      }
-    }
-    return Optional.empty();
-  }
-
-  private enum ImageType {
-    JPEG("jpg", "image/jpeg"),
-    PNG("png", "image/png"),
-    HEIC("heic", "image/heic");
-
-    private final String extension;
-    private final String contentType;
-
-    ImageType(String extension, String contentType) {
-      this.extension = extension;
-      this.contentType = contentType;
-    }
   }
 }

@@ -10,6 +10,7 @@ import 'package:gotogether/features/auth/presentation/screens/app49_register_scr
 import 'package:gotogether/features/auth/presentation/screens/app50_reset_password_screen.dart';
 import 'package:gotogether/features/auth/presentation/screens/app52_register_credentials_screen.dart';
 import 'package:gotogether/features/groups/presentation/screens/app11_groups_screen.dart';
+import 'package:gotogether/features/groups/presentation/screens/app12_create_group_screen.dart';
 import 'package:gotogether/features/home/presentation/screens/app07_home_screen.dart';
 import 'package:gotogether/features/onboarding/domain/onboarding_page.dart';
 import 'package:gotogether/features/onboarding/presentation/screens/app02_onboarding_screen.dart';
@@ -133,6 +134,10 @@ GoRouter appRouter(Ref ref) {
                 builder: (context, state) => const App40ProfileScreen(),
               ),
             ],
+          ),
+          GoRoute(
+            path: Routes.app12CreateGroup,
+            builder: (context, state) => const App12CreateGroupScreen(),
           ),
           GoRoute(
             path: Routes.app41EditProfile,

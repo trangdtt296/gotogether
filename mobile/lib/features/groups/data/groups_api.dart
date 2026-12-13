@@ -15,6 +15,19 @@ abstract class GroupsApi {
   /// Nhóm đang tham gia, kèm tiến độ tuần, điểm và hạng mùa (APP-11).
   @GET('/app/me/groups')
   Future<MyGroups> getMyGroups();
+
+  /// Thành phố còn trống và đã có nhóm (APP-12 BR-07, A2).
+  @GET('/app/groups/create-options')
+  Future<CreateGroupOptions> getCreateOptions();
+
+  /// Tải ảnh nhóm đã cắt vuông, nén (APP-12 BR-02).
+  @POST('/app/groups/avatar')
+  @MultiPart()
+  Future<GroupAvatarUpload> uploadGroupAvatar(@Part(name: 'file') MultipartFile file);
+
+  /// Tạo nhóm (APP-12 AC-03).
+  @POST('/app/groups')
+  Future<CreatedGroup> createGroup(@Body() CreateGroupRequest body);
 }
 
 @riverpod
