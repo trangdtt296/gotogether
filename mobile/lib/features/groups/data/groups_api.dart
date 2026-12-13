@@ -25,7 +25,11 @@ abstract class GroupsApi {
   @MultiPart()
   Future<GroupAvatarUpload> uploadGroupAvatar(@Part(name: 'file') MultipartFile file);
 
-  /// Mã và đường dẫn mời (APP-13).
+  /// Trang chung của nhóm (APP-15).
+  @GET('/app/groups/{groupId}')
+  Future<GroupDetail> getDetail(@Path() int groupId);
+
+  /// Mã mời (APP-13).
   @GET('/app/groups/{groupId}/invite')
   Future<GroupInvite> getInvite(@Path() int groupId);
 
@@ -53,3 +57,8 @@ Future<MyGroups> myGroups(Ref ref) => guardApi(ref.watch(groupsApiProvider).getM
 @riverpod
 Future<GroupInvite> groupInvite(Ref ref, int groupId) =>
     guardApi(() => ref.watch(groupsApiProvider).getInvite(groupId));
+
+/// APP-15: mỗi lần mở lấy lại từ máy chủ (QĐ-15, QĐ-16).
+@riverpod
+Future<GroupDetail> groupDetail(Ref ref, int groupId) =>
+    guardApi(() => ref.watch(groupsApiProvider).getDetail(groupId));

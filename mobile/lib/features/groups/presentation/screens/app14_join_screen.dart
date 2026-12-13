@@ -81,9 +81,9 @@ class _App14JoinScreenState extends ConsumerState<App14JoinScreen> {
             ..invalidate(myGroupsProvider)
             ..invalidate(meOverviewProvider);
         }
-      case JoinAlreadyMember():
-        // A2. TODO(KAN-50): mở APP-15 của nhóm khi màn này có route.
-        context.go(Routes.app11Groups);
+      case JoinAlreadyMember(:final groupId):
+        // A2: mở APP-15 của nhóm
+        context.pushReplacement(Routes.app15Group(groupId));
       case JoinAlert(:final title, :final body):
         await showGtDialog(
           context,

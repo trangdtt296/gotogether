@@ -47,7 +47,9 @@ class JoinDone extends JoinOutcome {
 
 /// A2: đã là thành viên.
 class JoinAlreadyMember extends JoinOutcome {
-  const JoinAlreadyMember();
+  const JoinAlreadyMember(this.groupId);
+
+  final int groupId;
 }
 
 /// Popup lỗi.
@@ -93,7 +95,7 @@ class App14JoinController extends _$App14JoinController {
       final body = await _request(code);
       final preview = await guardApi(() => _api.previewJoin(body));
       if (!ref.mounted) return const JoinDone();
-      if (preview.alreadyMember) return const JoinAlreadyMember();
+      if (preview.alreadyMember) return JoinAlreadyMember(preview.id);
       state = state.copyWith(code: code, preview: preview);
       return const JoinDone();
     } on AppFailure catch (f) {
@@ -113,7 +115,7 @@ class App14JoinController extends _$App14JoinController {
       final body = await _request(code, leaveGroupId: leaveGroupId);
       final result = await guardApi(() => _api.requestJoin(body));
       if (!ref.mounted) return const JoinDone();
-      if (result.alreadyMember) return const JoinAlreadyMember();
+      if (result.alreadyMember) return JoinAlreadyMember(result.id);
       _track('group_join_request', {
         'member_count': preview.memberCount,
         'left_old_group': leaveGroupId != null,

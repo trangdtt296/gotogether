@@ -187,3 +187,45 @@ abstract class JoinGroupRequest with _$JoinGroupRequest {
 
   factory JoinGroupRequest.fromJson(Map<String, dynamic> json) => _$JoinGroupRequestFromJson(json);
 }
+
+/// Trang chung của nhóm (APP-15).
+@freezed
+abstract class GroupDetail with _$GroupDetail {
+  const factory GroupDetail({
+    required int id,
+    required String name,
+    required int cityId,
+    required String cityName,
+    required int minMembers,
+    required int maxMembers,
+    required bool leader,
+    required int weekCompletedCount,
+    required int seasonPoints,
+
+    /// Đã xếp sẵn: trưởng nhóm đứng đầu (BR-01).
+    required List<GroupMember> members,
+    String? avatarUrl,
+
+    /// `null`: chưa xếp hạng.
+    int? rank,
+  }) = _GroupDetail;
+
+  const GroupDetail._();
+
+  factory GroupDetail.fromJson(Map<String, dynamic> json) => _$GroupDetailFromJson(json);
+
+  /// A1: chưa đủ người để làm nhiệm vụ.
+  bool get needsMembers => members.length < minMembers;
+}
+
+@freezed
+abstract class GroupMember with _$GroupMember {
+  const factory GroupMember({
+    required String name,
+    required bool leader,
+    required bool me,
+    String? avatarUrl,
+  }) = _GroupMember;
+
+  factory GroupMember.fromJson(Map<String, dynamic> json) => _$GroupMemberFromJson(json);
+}

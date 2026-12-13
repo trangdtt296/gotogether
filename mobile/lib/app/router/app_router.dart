@@ -13,6 +13,7 @@ import 'package:gotogether/features/groups/presentation/screens/app11_groups_scr
 import 'package:gotogether/features/groups/presentation/screens/app12_create_group_screen.dart';
 import 'package:gotogether/features/groups/presentation/screens/app13_invite_screen.dart';
 import 'package:gotogether/features/groups/presentation/screens/app14_join_screen.dart';
+import 'package:gotogether/features/groups/presentation/screens/app15_group_screen.dart';
 import 'package:gotogether/features/home/presentation/screens/app07_home_screen.dart';
 import 'package:gotogether/features/onboarding/domain/onboarding_page.dart';
 import 'package:gotogether/features/onboarding/presentation/screens/app02_onboarding_screen.dart';
@@ -151,6 +152,16 @@ GoRouter appRouter(Ref ref) {
                 App13InviteScreen(groupId: int.parse(state.pathParameters['groupId']!)),
           ),
           GoRoute(path: Routes.app14Join, builder: (context, state) => const App14JoinScreen()),
+          // Đặt sau '/groups/new' để "new" không bị hiểu là mã số nhóm
+          GoRoute(
+            path: Routes.app15GroupPattern,
+            redirect: (context, state) =>
+                int.tryParse(state.pathParameters['groupId'] ?? '') == null
+                ? Routes.app11Groups
+                : null,
+            builder: (context, state) =>
+                App15GroupScreen(groupId: int.parse(state.pathParameters['groupId']!)),
+          ),
           GoRoute(
             path: Routes.app41EditProfile,
             builder: (context, state) => const App41EditProfileScreen(),
