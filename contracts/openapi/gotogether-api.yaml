@@ -528,6 +528,26 @@ paths:
           description: Đã lưu
         "409":
           description: Điều khoản vừa đổi phiên bản (code MSG-03-13)
+  /app/home/cities:
+    get:
+      tags: [App – Trang chủ]
+      operationId: getHomeCities
+      summary: Danh sách thành phố để đổi (APP-08)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: latitude
+          in: query
+          schema: { type: number, format: double }
+        - name: longitude
+          in: query
+          schema: { type: number, format: double }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HomeCityListResponse" }
   /app/home:
     get:
       tags: [App – Trang chủ]
@@ -2607,6 +2627,19 @@ components:
       properties:
         id: { type: integer, format: int64 }
         name: { type: string }
+    HomeCityListResponse:
+      type: object
+      required: [cities]
+      properties:
+        cities: { type: array, items: { $ref: "#/components/schemas/HomeCityOption" } }
+        nearbyCityId: { type: integer, format: int64, description: "Thành phố chứa vị trí hiện tại (BR-03); vắng khi không gửi vị trí hoặc ở ngoài" }
+    HomeCityOption:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+        missionCount: { type: integer, description: "Số nhiệm vụ tuần này (BR-04); vắng khi thành phố chưa mở mùa (QĐ-77)" }
     HomeResponse:
       type: object
       required: [displayName, city, groups, pendingApproval, maxMembers, missions, missionAreaStatus, weekPoints, serverTime, unreadNotifications]

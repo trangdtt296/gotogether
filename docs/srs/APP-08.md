@@ -102,7 +102,7 @@ Người dùng làm được nhiệm vụ của thành phố mình đang có m�
 | BR-01 | Danh sách gồm các thành phố đang hoạt động trong ADM-18, sắp theo thứ tự admin đặt (hiện tại: Hà Nội, TP. Hồ Chí Minh, Đà Nẵng). Thêm thành phố mới không cần cập nhật app. |
 | BR-02 | Chọn thành phố đổi thành phố đang xem (lưu trên máy) và tự chuyển nhóm đang chọn sang nhóm của thành phố đó (nếu có); không đổi thành phố chính trong hồ sơ. |
 | BR-03 | Xác định “Bạn đang ở”: vị trí hiện tại nằm trong vùng địa lý của thành phố nào (ADM-18) thì là thành phố đó. |
-| BR-04 | Mỗi dòng hiện số nhiệm vụ tuần này của thành phố (thường là “3 nhiệm vụ tuần này”). |
+| BR-04 | Mỗi dòng hiện số nhiệm vụ tuần này của thành phố (thường là “3 nhiệm vụ tuần này”). Thành phố chưa mở mùa thì ghi “Chưa mở mùa” (QĐ-77). |
 | BR-05 | Chọn lại đúng thành phố đang xem: chỉ đóng bảng, không tải lại. |
 
 ## 5. Thiết kế màn hình (wireframe)

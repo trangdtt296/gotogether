@@ -17,6 +17,7 @@ import vn.gotogether.cities.api.CityApi;
 import vn.gotogether.cities.api.CityApi.CitySummary;
 import vn.gotogether.groups.api.GroupApi;
 import vn.gotogether.groups.api.GroupApi.ActiveGroup;
+import vn.gotogether.missions.dto.response.HomeCityListResponse;
 import vn.gotogether.missions.dto.response.HomeResponse;
 import vn.gotogether.missions.dto.response.HomeResponse.MissionAreaStatus;
 import vn.gotogether.missions.repository.HomeMissionRepository;
@@ -107,6 +108,26 @@ public class HomeService {
         week == null ? null : week.endAt(),
         now,
         notifications.countUnread(userId));
+  }
+
+  /** APP-08: thành phố theo thứ tự admin đặt (BR-01), số nhiệm vụ tuần này, vị trí (BR-03). */
+  @Transactional(readOnly = true)
+  public HomeCityListResponse cityOptions(Double latitude, Double longitude) {
+    Instant now = Instant.now(clock);
+    CitySummary nearby = cityAt(latitude, longitude);
+    return new HomeCityListResponse(
+        cities.list().stream()
+            .map(
+                c ->
+                    new HomeCityListResponse.HomeCityOption(
+                        c.id(),
+                        c.name(),
+                        missions
+                            .currentWeek(c.id(), now)
+                            .map(w -> missions.scheduled(w.id(), c.id()).size())
+                            .orElse(null)))
+            .toList(),
+        nearby == null ? null : nearby.id());
   }
 
   private static MissionAreaStatus areaStatus(int count, Week week, Instant now) {

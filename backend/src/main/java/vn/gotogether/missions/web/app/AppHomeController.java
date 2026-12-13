@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import vn.gotogether.missions.dto.response.HomeCityListResponse;
 import vn.gotogether.missions.dto.response.HomeResponse;
 import vn.gotogether.missions.service.HomeService;
 import vn.gotogether.shared.security.AuthenticatedAccess;
@@ -28,5 +29,14 @@ public class AppHomeController {
       @RequestParam(required = false) Double latitude,
       @RequestParam(required = false) Double longitude) {
     return home.load(CurrentPrincipal.accountId(), cityId, latitude, longitude);
+  }
+
+  @AuthenticatedAccess
+  @Operation(summary = "Danh sách thành phố để đổi (APP-08)")
+  @GetMapping(ApiPaths.APP + "/home/cities")
+  public HomeCityListResponse cities(
+      @RequestParam(required = false) Double latitude,
+      @RequestParam(required = false) Double longitude) {
+    return home.cityOptions(latitude, longitude);
   }
 }

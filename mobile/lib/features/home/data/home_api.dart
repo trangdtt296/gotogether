@@ -11,6 +11,12 @@ part 'home_api.g.dart';
 abstract class HomeApi {
   factory HomeApi(Dio dio, {String? baseUrl}) = _HomeApi;
 
+  @GET('/app/home/cities')
+  Future<HomeCityList> getCities({
+    @Query('latitude') double? latitude,
+    @Query('longitude') double? longitude,
+  });
+
   @GET('/app/home')
   Future<HomeData> getHome({
     @Query('cityId') int? cityId,
