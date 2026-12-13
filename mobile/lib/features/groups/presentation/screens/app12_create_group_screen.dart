@@ -144,8 +144,10 @@ class _App12CreateGroupScreenState extends ConsumerState<App12CreateGroupScreen>
     ref
       ..invalidate(myGroupsProvider)
       ..invalidate(meOverviewProvider);
-    // Sang APP-13 thay chỗ màn này: bấm "Xong" là về đúng màn xuất phát (APP-13 BR-07)
-    context.pushReplacement(Routes.app13Invite(groupId));
+    // APP-13 BR-07: APP-15 của nhóm mới thay chỗ màn này, APP-13 nằm trên nó nên bấm "Xong" hoặc
+    // quay lại là tới Chi tiết nhóm
+    final router = GoRouter.of(context)..pushReplacement(Routes.app15Group(groupId)).ignore();
+    router.push(Routes.app13Invite(groupId)).ignore();
   }
 
   // AC-04, A1: đã nhập thì hỏi MSG-12-05

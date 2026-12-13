@@ -143,6 +143,6 @@ Các quyết định đã chốt nhưng **chưa có trong SRS** (`docs/srs/`). K
 | 13/12/2026 | APP-14 mục 9 | Hết lượt đổi nhóm trong tuần hiện popup "Chưa gửi được yêu cầu" kèm câu của máy chủ. Câu SRS "quay lại từ Thứ Hai tuần sau" không còn đúng với QĐ-75; MSG-14-06 và MSG-14-11 ghi cứng số 10. | Sửa câu chữ MSG-14-06, 11 và thông báo đổi nhóm | Chờ BA |
 | 13/12/2026 | APP-13, APP-14 | Chỉ mời bằng mã nhóm: bỏ link mời, QR, chia sẻ link (người dùng chốt, QĐ-76). | Ghi QĐ-76; wireframe APP-13, APP-14 còn vẽ phần đã bỏ | Đã sửa SRS (còn wireframe) |
 | 13/12/2026 | APP-15 AC-01, AC-02 | Bánh răng (APP-16) và lối tắt Hộ chiếu, Album, Poster mùa (APP-22, APP-24, APP-25) chưa mở được vì các màn đích chưa làm. Chỉ "Mời bạn" mở APP-13. Thẻ nhóm ở APP-07 chưa mở APP-15 vì APP-07 còn dùng dữ liệu xem trước (KAN-42). | Không cần sửa SRS | Chờ KAN-51, 58, 60, 61, 42 |
-| 13/12/2026 | APP-15 BR-05 | Chưa làm avatar viền vàng và vương miện Premium (Premium phát triển sau, QĐ-65). | Gắn nhãn "Phát triển sau" cho BR-05 | Chờ BA |
-| 13/12/2026 | APP-15 mục 3, APP-13 BR-07 | APP-15 ghi "bấm Xong ở APP-13" thì mở APP-15, còn APP-13 BR-07 ghi về màn xuất phát. Đang làm theo APP-13 BR-07. | Thống nhất 2 màn | Chờ BA |
+| 13/12/2026 | APP-15 BR-05 | Chưa làm avatar viền vàng và vương miện Premium (Premium phát triển sau, QĐ-65). | Đã sửa SRS | Đã xong |
+| 13/12/2026 | APP-13 BR-07, APP-12 bước 6 | Tạo nhóm xong, bấm "Xong" hoặc quay lại ở APP-13 thì mở APP-15 của nhóm vừa tạo (người dùng chốt); mở APP-13 từ chỗ khác vẫn về màn xuất phát. | Đã sửa SRS | Đã xong |
 | 13/12/2026 | APP-15 STT 5 | Nhãn "Trưởng nhóm" dùng kiểu nhãn vàng có ngôi sao của design system (wireframe vẽ nhãn đỏ nhạt). | Cập nhật wireframe nếu đồng ý | Chờ cập nhật |

@@ -40,7 +40,7 @@
 | Nền tảng | App iOS, Android (chỉ hướng dọc) |
 | Người dùng | Người dùng đã đăng nhập |
 | Màn hình trước | APP-11, APP-07 (thẻ “Bạn chưa có nhóm”, bảng đổi nhóm), APP-09 (nút “Tạo nhóm”) |
-| Màn hình tiếp theo | APP-13 Mời thành viên (ngay sau khi tạo); bấm “Xong” ở APP-13 thì về đúng màn hình xuất phát (APP-07, APP-09 hoặc APP-11) |
+| Màn hình tiếp theo | APP-13 Mời thành viên (ngay sau khi tạo); bấm “Xong” ở APP-13 thì sang APP-15 của nhóm vừa tạo (APP-13 BR-07) |
 | Màn hình liên quan | ADM-17 Nhóm, ADM-22 (danh sách từ cấm) |
 | Thiết kế | Bản mô phỏng theo bộ nhận diện GoTogether để làm prototype; team design hoàn thiện sau |
 
@@ -69,7 +69,7 @@ APP-12 tạo một nhóm mới với thành phố của nhóm (bắt buộc, ch�
 3. Người dùng nhập tên nhóm; bộ đếm ký tự cập nhật.
 4. Người dùng bấm “Tạo nhóm”. App kiểm tra thành phố và tên (V-05 → MSG-12-10; V-01 tới V-03 → MSG-12-01 tới MSG-12-03).
 5. Máy chủ kiểm tra từ cấm, tạo nhóm, sinh mã mời 6 ký tự.
-6. App chuyển sang APP-13 của nhóm vừa tạo; nhóm cũng trở thành nhóm đang chọn ở APP-07. Bấm “Xong” ở APP-13 thì về đúng màn hình xuất phát (APP-07 hoặc APP-09 hoặc APP-11).
+6. App chuyển sang APP-13 của nhóm vừa tạo; nhóm cũng trở thành nhóm đang chọn ở APP-07. Bấm “Xong” ở APP-13 thì sang APP-15 của nhóm vừa tạo (APP-13 BR-07).
 
 ### Luồng thay thế – A1. Thoát giữa chừng
 
