@@ -22,7 +22,10 @@ import 'package:gotogether/features/system_status/presentation/controllers/syste
 import 'package:material_ui/material_ui.dart';
 
 class App12CreateGroupScreen extends ConsumerStatefulWidget {
-  const App12CreateGroupScreen({super.key});
+  const App12CreateGroupScreen({super.key, this.returnToCaller = false});
+
+  /// APP-09 A5: sau APP-13 quay lại màn đã mở, thay vì sang Chi tiết nhóm.
+  final bool returnToCaller;
 
   @override
   ConsumerState<App12CreateGroupScreen> createState() => _App12CreateGroupScreenState();
@@ -146,7 +149,12 @@ class _App12CreateGroupScreenState extends ConsumerState<App12CreateGroupScreen>
       ..invalidate(meOverviewProvider);
     // APP-13 BR-07: APP-15 của nhóm mới thay chỗ màn này, APP-13 nằm trên nó nên bấm "Xong" hoặc
     // quay lại là tới Chi tiết nhóm
-    final router = GoRouter.of(context)..pushReplacement(Routes.app15Group(groupId)).ignore();
+    final router = GoRouter.of(context);
+    if (widget.returnToCaller) {
+      router.pushReplacement(Routes.app13Invite(groupId)).ignore();
+      return;
+    }
+    router.pushReplacement(Routes.app15Group(groupId)).ignore();
     router.push(Routes.app13Invite(groupId)).ignore();
   }
 

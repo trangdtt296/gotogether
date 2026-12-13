@@ -3,6 +3,7 @@
   "API_BASE_URL": "http://localhost:8088/api/v1",
   "WEB_BASE_URL": "http://localhost:3000",
   "APP_VERSION": "0.1.0",
+  "MAP_TILE_URL": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
   "GOOGLE_SERVER_CLIENT_ID": "758053938219-7a8mg953kk8aga5pfl4h78k0p1l0f1vp.apps.googleusercontent.com",
   "GOOGLE_IOS_CLIENT_ID": "758053938219-ddl2keu8g7rrmmden511lmomejr1deub.apps.googleusercontent.com",
   "APPLE_SIGN_IN_ENABLED": false,

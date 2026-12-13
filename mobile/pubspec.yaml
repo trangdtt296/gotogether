@@ -40,6 +40,9 @@ dependencies:
   permission_handler: ^13.0.2
   # APP-06 A3: biết người dùng chỉ cho vị trí gần đúng; APP-17 dùng lấy tọa độ check-in
   geolocator: ^14.1.2
+  flutter_map: ^8.4.0
+  latlong2: ^0.10.1
+  share_plus: ^13.3.1
 dev_dependencies:
   flutter_test:
     sdk: flutter

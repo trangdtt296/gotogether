@@ -528,6 +528,24 @@ paths:
           description: Đã lưu
         "409":
           description: Điều khoản vừa đổi phiên bản (code MSG-03-13)
+  /app/missions/{missionId}:
+    get:
+      tags: [App – Nhiệm vụ]
+      operationId: getAppMission
+      summary: Chi tiết nhiệm vụ (APP-09)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: missionId
+          in: path
+          required: true
+          schema: { type: integer, format: int64 }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AppMissionResponse" }
   /app/home/cities:
     get:
       tags: [App – Trang chủ]
@@ -2627,6 +2645,44 @@ components:
       properties:
         id: { type: integer, format: int64 }
         name: { type: string }
+    AppMissionResponse:
+      type: object
+      required: [id, cityId, cityName, title, description, difficulty, points, singlePoint, deadline, groupStatus]
+      properties:
+        id: { type: integer, format: int64 }
+        cityId: { type: integer, format: int64 }
+        cityName: { type: string }
+        title: { type: string }
+        description: { type: string }
+        difficulty: { type: string, enum: [EASY, MEDIUM, HARD] }
+        points: { type: integer }
+        singlePoint: { type: boolean, description: "BR-01: false là nhiệm vụ tự do trong thành phố" }
+        address: { type: string }
+        latitude: { type: number, format: double }
+        longitude: { type: number, format: double }
+        radiusM: { type: integer }
+        area: { $ref: "#/components/schemas/AppMissionArea" }
+        deadline: { type: string, format: date-time }
+        proposerName: { type: string }
+        groupStatus: { type: string, enum: [COMPLETED, EXPIRED, PENDING_APPROVAL, OTHER_CITY, NO_GROUP, NEED_MEMBERS, READY] }
+        group: { $ref: "#/components/schemas/AppMissionGroup" }
+        otherGroupName: { type: string }
+        otherGroupCityName: { type: string }
+        completedAt: { type: string, format: date-time }
+    AppMissionGroup:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+    AppMissionArea:
+      type: object
+      required: [minLat, minLng, maxLat, maxLng]
+      properties:
+        minLat: { type: number, format: double }
+        minLng: { type: number, format: double }
+        maxLat: { type: number, format: double }
+        maxLng: { type: number, format: double }
     HomeCityListResponse:
       type: object
       required: [cities]
