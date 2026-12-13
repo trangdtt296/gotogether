@@ -59,6 +59,7 @@ public enum MsgCode {
   MSG_07_03("MSG-07-03"),
   MSG_07_04("MSG-07-04"),
   MSG_07_05("MSG-07-05"),
+  MSG_07_06("MSG-07-06"),
   MSG_08_01("MSG-08-01"),
   MSG_08_02("MSG-08-02"),
   MSG_09_01("MSG-09-01"),

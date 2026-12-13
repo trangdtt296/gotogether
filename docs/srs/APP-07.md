@@ -152,6 +152,12 @@ Từ CR-01 (QĐ-71), APP-01 không gọi API. Vì vậy khi vào từ APP-01, AP
 2. App xóa phiên trên máy, chuyển về APP-03 và hiện popup MSG-01-05 kèm kênh liên hệ hỗ trợ.
 3. Người dùng bấm “Đã hiểu”: đóng popup, ở lại APP-03.
 
+### Luồng ngoại lệ – E6. Thành phố chưa mở mùa
+
+1. “Chưa mở mùa”: thành phố đang không có mùa nào chạy.
+2. Hiện MSG-07-06 ở giữa màn hình, thay tiêu đề “Nhiệm vụ tuần này”, đồng hồ đếm ngược và 3 thẻ nhiệm vụ. Chọn thành phố, chuông và thẻ nhóm giữ nguyên.
+3. Mùa đang chạy mà thiếu nhiệm vụ (kể cả chưa xếp nhiệm vụ nào) thì theo E3 (MSG-07-05).
+
 ## 4. Quy tắc nghiệp vụ
 
 | Mã | Quy tắc |
@@ -235,7 +241,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 
 | Mã | Nội dung kiểm tra | Điều kiện hợp lệ | Khi không hợp lệ |
 | --- | --- | --- | --- |
-| V-01 | Dữ liệu nhiệm vụ tuần | Có đủ 3 nhiệm vụ đang trong hạn của thành phố. | MSG-07-02 (trong vài giây giao tuần lúc 00:00:00 Thứ Hai khi máy chủ chưa trả nhiệm vụ mới) / MSG-07-05 (ngoài khung giao tuần) |
+| V-01 | Dữ liệu nhiệm vụ tuần | Có đủ 3 nhiệm vụ đang trong hạn của thành phố. | MSG-07-02 (trong vài giây giao tuần lúc 00:00:00 Thứ Hai khi máy chủ chưa trả nhiệm vụ mới) / MSG-07-05 (ngoài khung giao tuần); MSG-07-06 (thành phố chưa mở mùa, E6) |
 | V-02 | Kết nối mạng | Gọi được máy chủ khi tải. | MSG-47-01 của APP-47, khu nhiệm vụ để rỗng (QĐ-16) |
 | V-03 | Vị trí so với thành phố đang xem | Vị trí hiện tại cùng thành phố đang xem. | MSG-07-03 |
 | V-04 | Phiên đăng nhập (chuyển từ V-05 của APP-01) | Máy chủ xác nhận phiên trên máy còn hiệu lực và tài khoản không ở trạng thái `PENDING_DELETION`. | E4: về APP-03, kèm MSG-01-04 nếu phiên hết hạn |
@@ -251,6 +257,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | MSG-07-02 | Thông báo | Thay khu nhiệm vụ | Đang cập nhật nhiệm vụ mới | Nhiệm vụ tuần mới sắp có, bạn quay lại sau ít phút nhé. |  |
 | MSG-07-03 | Gợi ý | Banner đầu màn hình |  | Bạn đang ở {thành phố}. Xem nhiệm vụ {thành phố}? | Xem, × |
 | MSG-07-05 | Thông báo | Thay khu nhiệm vụ còn thiếu | Nhiệm vụ tuần này chưa đủ | Nhiệm vụ của {thành phố} đang được cập nhật. Bạn quay lại sau nhé, nhiệm vụ đã có vẫn làm được bình thường. |  |
+| MSG-07-06 | Thông báo | Giữa màn hình, thay khu nhiệm vụ và đồng hồ | Chưa có mùa ở thành phố này | {thành phố} chưa mở mùa chơi nên chưa có nhiệm vụ. Bạn quay lại sau nhé. |  |
 | MSG-07-04 | (đã bỏ) |  |  | Màn hình không còn khối báo lỗi riêng. Máy chủ lỗi thì hiện banner MSG-47-08, lỗi mạng thì MSG-47-01; danh sách phía dưới để rỗng (QĐ-16). |  |
 
 ## 10. Tiêu chí nghiệm thu (Given / When / Then)

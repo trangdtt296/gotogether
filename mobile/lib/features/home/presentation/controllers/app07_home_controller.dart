@@ -1,4 +1,5 @@
 import 'package:gotogether/core/analytics/analytics_tracker.dart';
+import 'package:gotogether/core/state/viewed_city.dart';
 import 'package:gotogether/features/home/data/home_repository.dart';
 import 'package:gotogether/features/home/domain/home_models.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -10,18 +11,17 @@ part 'app07_home_controller.g.dart';
 /// Không lưu dữ liệu nhiệm vụ trên máy (QĐ-15). Điều hướng do màn hình làm.
 @riverpod
 class App07HomeController extends _$App07HomeController {
-  // TODO(KAN-42): lưu thành phố / nhóm đang chọn trên máy (BR-01, AC-04).
-  int? _cityId;
-  int? _groupId;
   bool _viewTracked = false;
 
   @override
   Future<HomeData> build() => _load();
 
+  HomeRepository get _repository => ref.read(homeRepositoryProvider);
+
   Future<HomeData> _load() async {
-    final data = await ref.read(homeRepositoryProvider).load(cityId: _cityId, groupId: _groupId);
-    _cityId = data.city.id;
-    _groupId = data.selectedGroupId;
+    final data = await _repository.load();
+    if (!ref.mounted) return data;
+    ref.read(viewedCityProvider.notifier).set(data.city.id);
     if (!_viewTracked) {
       _viewTracked = true;
       ref.read(analyticsTrackerProvider).track('home_view', {
@@ -35,7 +35,19 @@ class App07HomeController extends _$App07HomeController {
 
   /// AC-09: kéo xuống để tải lại; giữ dữ liệu cũ trên màn hình trong lúc tải.
   Future<void> refresh() async {
-    state = await AsyncValue.guard(_load);
+    final next = await AsyncValue.guard(_load);
+    if (ref.mounted) state = next;
+  }
+
+  /// A3 bước 2: quay về từ màn khác; vừa có nhóm mới thì chọn nhóm đó (và thành phố của nó).
+  Future<void> reloadAfterReturn() async {
+    final before = state.value?.groups.map((g) => g.id).toSet();
+    await refresh();
+    if (!ref.mounted) return;
+    final data = state.value;
+    if (before == null || data == null) return;
+    final added = data.groups.where((g) => !before.contains(g.id)).firstOrNull;
+    if (added != null && added.id != data.selectedGroupId) await _showCity(added.city.id);
   }
 
   /// AC-04: chọn nhóm khác ở bảng "Đổi nhóm"; thành phố đang xem đổi theo nhóm (BR-04).
@@ -43,10 +55,17 @@ class App07HomeController extends _$App07HomeController {
     ref.read(analyticsTrackerProvider).track('group_switch', {
       'groupCount': state.value?.groups.length ?? 0,
     });
-    _groupId = group.id;
-    _cityId = group.city.id;
+    await _showCity(group.city.id);
+  }
+
+  /// AC-08: bấm "Xem" trên banner thành phố khác.
+  Future<void> viewNearbyCity(HomeCity city) => _showCity(city.id);
+
+  Future<void> _showCity(int cityId) async {
+    await _repository.chooseCity(cityId);
+    if (!ref.mounted) return;
     state = const AsyncLoading<HomeData>();
-    state = await AsyncValue.guard(_load);
+    await refresh();
   }
 
   /// AC-05: sự kiện bấm thẻ nhiệm vụ.
@@ -55,5 +74,17 @@ class App07HomeController extends _$App07HomeController {
       'missionId': mission.id,
       'difficulty': mission.difficulty.name,
     });
+  }
+}
+
+/// A4: banner MSG-07-03 hiện tối đa 1 lần mỗi lần mở app. `true` là đã xem / đã đóng.
+@Riverpod(keepAlive: true)
+class CityBannerDone extends _$CityBannerDone {
+  @override
+  bool build() => false;
+
+  void done(String action) {
+    state = true;
+    ref.read(analyticsTrackerProvider).track('city_banner', {'action': action});
   }
 }

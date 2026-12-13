@@ -9,6 +9,7 @@ import 'package:gotogether/core/error/error_banner.dart';
 import 'package:gotogether/core/messages/msg.dart';
 import 'package:gotogether/core/messages/msg_catalog.g.dart';
 import 'package:gotogether/core/network/api_guard.dart';
+import 'package:gotogether/core/state/viewed_city.dart';
 import 'package:gotogether/features/groups/data/groups_api.dart';
 import 'package:gotogether/features/groups/domain/group_models.dart';
 import 'package:gotogether/features/onboarding/presentation/controllers/app05_profile_setup_controller.dart'
@@ -66,8 +67,12 @@ class App12CreateGroupController extends _$App12CreateGroupController {
       final mainCityId = await _mainCityId();
       if (!ref.mounted) return;
       final free = options.freeCities.map((c) => c.id).toList();
-      // Mặc định: thành phố chính nếu còn trống, không thì thành phố trống đầu tiên
-      final preferred = free.contains(mainCityId) ? mainCityId : free.firstOrNull;
+      // Mặc định: thành phố đang xem, rồi thành phố chính nếu còn trống, không thì thành phố trống
+      // đầu tiên
+      final viewed = ref.read(viewedCityProvider);
+      final preferred = free.contains(viewed)
+          ? viewed
+          : (free.contains(mainCityId) ? mainCityId : free.firstOrNull);
       state = state.copyWith(
         options: options,
         cityId: free.contains(state.cityId) || state.replacing != null ? state.cityId : preferred,

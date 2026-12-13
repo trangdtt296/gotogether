@@ -1,10 +1,7 @@
 /// APP-07 Trang chủ (Tuần này) – docs/srs/APP-07.md
 ///
-/// Khung màn hình (KAN-42): bố cục, trạng thái, đổi nhóm, đếm ngược, kéo làm mới. Dữ liệu tạm lấy
-/// từ PreviewHomeRepository cho tới khi có API. Chưa làm: kiểm tra phiên khi mở app (A7–A9, E4,
-/// E5, BR-14, BR-15), thành phố theo vị trí và banner MSG-07-03 (BR-01, A4), điều hướng sang các
-/// màn chưa có (APP-08, 09, 12, 14, 15, 39). Banner Premium, chung kết, nhiệm vụ bí mật ẩn ở MVP
-/// (BR-13, QĐ-65).
+/// Chưa làm: điều hướng sang các màn chưa có (APP-08, 09, 39). Banner Premium, chung kết, nhiệm vụ
+/// bí mật ẩn ở MVP (BR-13, QĐ-65).
 library;
 
 import 'dart:async';
@@ -13,8 +10,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:gotogether/app/router/routes.dart';
 import 'package:gotogether/app/shell/main_tab_shell.dart';
+import 'package:gotogether/core/error/app_failure.dart';
 import 'package:gotogether/core/error/error_banner.dart';
+import 'package:gotogether/core/messages/msg.dart';
+import 'package:gotogether/core/messages/msg_catalog.g.dart';
+import 'package:gotogether/core/time/vn_time.dart';
 import 'package:gotogether/design_system/design_system.dart';
+import 'package:gotogether/features/auth/domain/login_notice.dart';
+import 'package:gotogether/features/auth/domain/session_models.dart';
+import 'package:gotogether/features/auth/presentation/auth_route_args.dart';
+import 'package:gotogether/features/auth/presentation/controllers/session_check_controller.dart';
+import 'package:gotogether/features/auth/presentation/widgets/login_dialogs.dart';
 import 'package:gotogether/features/home/domain/home_models.dart';
 import 'package:gotogether/features/home/presentation/controllers/app07_home_controller.dart';
 import 'package:gotogether/features/home/presentation/widgets/group_cards.dart';
@@ -39,6 +45,8 @@ class _App07HomeScreenState extends ConsumerState<App07HomeScreen> {
   DateTime? _pausedAt;
   Timer? _weekRolloverTimer;
   bool _bannerDismissed = false;
+  bool _covered = false;
+  bool _consentShowing = false;
 
   @override
   void initState() {
@@ -53,6 +61,79 @@ class _App07HomeScreenState extends ConsumerState<App07HomeScreen> {
         }
       },
     );
+    // BR-14: xử lý kết quả kiểm tra phiên, kể cả khi đã có sẵn lúc mở màn
+    ref.listenManual(sessionCheckProvider, (_, next) {
+      if (next case AsyncData(:final value) when !next.isLoading) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_handleSession(value)));
+      }
+    }, fireImmediately: true);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Màn bị màn khác che thì ticker tắt; bật lại nghĩa là vừa quay về (A3 bước 2)
+    final visible = TickerMode.valuesOf(context).enabled;
+    if (visible && _covered) {
+      unawaited(ref.read(app07HomeControllerProvider.notifier).reloadAfterReturn());
+    }
+    _covered = !visible;
+  }
+
+  Future<void> _handleSession(SessionGate gate) async {
+    if (!mounted) return;
+    final session = ref.read(sessionCheckProvider.notifier);
+    switch (gate) {
+      case SessionGate.ok:
+        break;
+      // E4: không hiện toast
+      case SessionGate.pendingDeletion:
+        await session.signOut();
+        if (mounted) context.go(Routes.app03Login);
+      // E5: popup MSG-01-05 ở APP-03
+      case SessionGate.locked:
+        await session.signOut();
+        if (mounted) {
+          context.go(
+            Routes.app03Login,
+            extra: const App03LoginArgs(notice: LoginNotice.accountLocked),
+          );
+        }
+      case SessionGate.consentRequired:
+        await _askConsent();
+      // A9: thay APP-07 bằng APP-05
+      case SessionGate.profileIncomplete:
+        context.go(Routes.app05ProfileSetup);
+    }
+  }
+
+  /// A8: bảng đồng ý MSG-03-13 đè lên trang chủ; đồng ý hoặc đăng xuất.
+  Future<void> _askConsent() async {
+    final session = ref.read(sessionCheckProvider.notifier);
+    final update = session.consentUpdate;
+    if (update == null || _consentShowing) return;
+    _consentShowing = true;
+    final date = formatDayMonthYear(update.updatedAt.toLocal());
+    final notice =
+        'Điều khoản đã cập nhật ngày $date. '
+        'Tóm tắt thay đổi: ${update.changeSummary ?? ''}';
+    while (true) {
+      if (!mounted) return;
+      final agreed = await showConsentSheet(context, update.documents, updateNotice: notice);
+      if (!mounted) return;
+      if (agreed == null) {
+        await session.signOut(callServer: true);
+        if (mounted) context.go(Routes.app03Login);
+        break;
+      }
+      try {
+        await session.agree(update);
+        break;
+      } on AppFailure catch (e) {
+        showGtToast(ErrorBanner.fromError(e).msg.body, tone: GtTone.warning);
+      }
+    }
+    _consentShowing = false;
   }
 
   @override
@@ -65,13 +146,23 @@ class _App07HomeScreenState extends ConsumerState<App07HomeScreen> {
 
   Future<void> _refresh() {
     setState(() => _bannerDismissed = false);
+    // E1 bước 2: gọi lại cả kiểm tra phiên lẫn nội dung
+    if (ref.read(sessionCheckProvider).hasError) ref.invalidate(sessionCheckProvider);
     return ref.read(app07HomeControllerProvider.notifier).refresh();
   }
 
-  /// A6: đúng 00:00:00 Thứ Hai (sau hạn chót tuần), màn hình đang mở thì tự tải lại.
-  void _scheduleWeekRollover(DateTime weekEndsAt) {
+  /// A6: qua hạn chót tuần mà màn hình đang mở thì tự tải lại; máy chủ chưa trả nhiệm vụ mới thì
+  /// thử lại sau ít giây.
+  void _scheduleWeekRollover(HomeData data) {
     _weekRolloverTimer?.cancel();
-    final wait = weekEndsAt.difference(DateTime.now()) + const Duration(seconds: 1);
+    final Duration wait;
+    if (data.missionAreaStatus == MissionAreaStatus.weekRollover) {
+      wait = const Duration(seconds: 10);
+    } else if (data.weekEndsAt case final endsAt?) {
+      wait = endsAt.difference(DateTime.now().add(data.clockOffset)) + const Duration(seconds: 1);
+    } else {
+      return;
+    }
     if (wait.isNegative) return;
     _weekRolloverTimer = Timer(wait, () => unawaited(_refresh()));
   }
@@ -92,6 +183,7 @@ class _App07HomeScreenState extends ConsumerState<App07HomeScreen> {
       context,
       groups: data.groups,
       selectedGroupId: data.selectedGroupId,
+      maxMembers: data.maxMembers,
     );
     switch (result) {
       case GroupPicked(:final group) when group.id != data.selectedGroupId:
@@ -110,12 +202,17 @@ class _App07HomeScreenState extends ConsumerState<App07HomeScreen> {
       if (next.tab == MainTab.thisWeek) _scrollToTop();
     });
     ref.listen(app07HomeControllerProvider, (_, next) {
-      if (next case AsyncData(:final value)) _scheduleWeekRollover(value.weekEndsAt);
+      if (next case AsyncData(:final value)) _scheduleWeekRollover(value);
     });
 
     final state = ref.watch(app07HomeControllerProvider);
     final c = context.gt;
-    final error = state.hasError && !state.isLoading ? state.error : null;
+    final session = ref.watch(sessionCheckProvider);
+    // Dữ liệu chỉ thay khung chờ sau khi kiểm tra phiên trả về ổn (A7 bước 4)
+    final passed = session.value == SessionGate.ok;
+    final error = session.hasError && !session.isLoading
+        ? session.error
+        : (state.hasError && !state.isLoading ? state.error : null);
 
     return ColoredBox(
       color: c.surfacePage,
@@ -140,7 +237,7 @@ class _App07HomeScreenState extends ConsumerState<App07HomeScreen> {
                     ),
                     sliver: SliverToBoxAdapter(
                       child: switch (state) {
-                        AsyncValue(:final value?) when error == null => _HomeContent(
+                        AsyncValue(:final value?) when error == null && passed => _HomeContent(
                           data: value,
                           onSwitchGroup: () => unawaited(_openGroupPicker(value)),
                         ),
@@ -203,11 +300,24 @@ class _HomeContent extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // A4: đang đứng ở thành phố khác thành phố đang xem
+        if (data.nearbyCity case final nearby? when !ref.watch(cityBannerDoneProvider)) ...[
+          GtBanner(
+            message: fillMsgParams(msgBody(MsgCode.MSG_07_03), {'thành phố': nearby.name}),
+            actionLabel: 'Xem',
+            onAction: () {
+              ref.read(cityBannerDoneProvider.notifier).done('view');
+              unawaited(ref.read(app07HomeControllerProvider.notifier).viewNearbyCity(nearby));
+            },
+            onDismiss: () => ref.read(cityBannerDoneProvider.notifier).done('close'),
+          ),
+          const SizedBox(height: GtSpace.s3),
+        ],
         HomeHeader(
           cityName: data.city.name,
           displayName: data.displayName,
           hasUnread: data.unreadNotifications > 0,
-          // TODO(KAN-42): AC-01 mở APP-08, AC-02 mở APP-39 khi các màn này có route.
+          // TODO(KAN-43): AC-01 mở APP-08, AC-02 mở APP-39 khi các màn này có route.
           onCityTap: () {},
           onBellTap: () {},
         ),
@@ -215,36 +325,45 @@ class _HomeContent extends ConsumerWidget {
         if (group != null)
           GroupCard(
             group: group,
+            maxMembers: data.maxMembers,
             completedCount: data.completedCount,
             weekPoints: data.weekPoints,
             canSwitch: data.canSwitchGroup,
-            // TODO(KAN-42): AC-03 mở APP-15 của nhóm đang chọn.
-            onTap: () {},
+            // AC-03
+            onTap: () => context.push(Routes.app15Group(group.id)),
             onSwitch: onSwitchGroup,
           )
         else
           NoGroupCard(
             cityName: data.city.name,
-            status: data.noGroupStatus,
+            pending: data.pendingApproval,
             canSwitch: data.canSwitchGroup,
             onSwitch: onSwitchGroup,
             // AC-07
             onCreate: () => context.push(Routes.app12CreateGroup),
             onJoin: () => context.push(Routes.app14Join),
           ),
-        const SizedBox(height: GtSpace.s6),
-        MissionSectionHeader(weekEndsAt: data.weekEndsAt),
-        const SizedBox(height: GtSpace.s3),
-        MissionList(
-          missions: data.missions,
-          status: data.missionAreaStatus,
-          cityName: data.city.name,
-          showCompleted: group != null,
-          onMissionTap: (m) {
-            ref.read(app07HomeControllerProvider.notifier).trackMissionTap(m);
-            // TODO(KAN-42): AC-05 mở APP-09 của nhiệm vụ.
-          },
-        ),
+        // E6: chưa mở mùa thì chỉ có thông báo ở giữa phần còn lại của màn hình
+        if (data.missionAreaStatus == MissionAreaStatus.noSeason)
+          GtEmptyState(
+            title: msgInfo(MsgCode.MSG_07_06).title,
+            description: fillMsgParams(msgBody(MsgCode.MSG_07_06), {'thành phố': data.city.name}),
+          )
+        else ...[
+          const SizedBox(height: GtSpace.s6),
+          MissionSectionHeader(weekEndsAt: data.weekEndsAt, clockOffset: data.clockOffset),
+          const SizedBox(height: GtSpace.s3),
+          MissionList(
+            missions: data.missions,
+            status: data.missionAreaStatus,
+            cityName: data.city.name,
+            showCompleted: group != null,
+            onMissionTap: (m) {
+              ref.read(app07HomeControllerProvider.notifier).trackMissionTap(m);
+              // TODO(APP-09): AC-05 mở APP-09 của nhiệm vụ.
+            },
+          ),
+        ],
       ],
     );
   }

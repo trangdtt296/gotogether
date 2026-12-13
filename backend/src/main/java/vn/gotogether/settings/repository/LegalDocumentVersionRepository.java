@@ -30,4 +30,11 @@ public interface LegalDocumentVersionRepository extends JpaRepository<LegalDocum
   @Lock(LockModeType.PESSIMISTIC_WRITE)
   Optional<LegalDocumentVersion> findFirstByDocTypeOrderByVersionNoDescVersionMinorDesc(
       LegalDocumentType docType);
+
+  Optional<LegalDocumentVersion>
+      findFirstByDocTypeAndRequireReconsentTrueAndEffectiveAtLessThanEqualOrderByVersionNoDescVersionMinorDesc(
+          LegalDocumentType docType, Instant now);
+
+  List<LegalDocumentVersion> findByDocTypeAndVersionNoGreaterThanEqual(
+      LegalDocumentType docType, int versionNo);
 }

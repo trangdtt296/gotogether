@@ -1,136 +1,120 @@
-/// Dữ liệu Trang chủ APP-07 (mục 11 Dữ liệu sử dụng của docs/srs/APP-07.md).
+/// Dữ liệu Trang chủ APP-07 (mục 11 Dữ liệu sử dụng của docs/srs/APP-07.md). Không lưu trên máy
+/// (QĐ-15).
 library;
 
+import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:gotogether/design_system/design_system.dart';
 
-/// Thành phố đang xem (BR-01).
-class HomeCity {
-  const HomeCity({required this.id, required this.name});
+part 'home_models.freezed.dart';
+part 'home_models.g.dart';
 
-  final int id;
-  final String name;
+/// Thành phố (BR-01).
+@freezed
+abstract class HomeCity with _$HomeCity {
+  const factory HomeCity({required int id, required String name}) = _HomeCity;
+
+  factory HomeCity.fromJson(Map<String, dynamic> json) => _$HomeCityFromJson(json);
 }
 
 /// Một nhóm của người dùng (BR-04, BR-12). Mỗi thành phố người dùng có tối đa 1 nhóm.
-class HomeGroup {
-  const HomeGroup({
-    required this.id,
-    required this.name,
-    required this.city,
-    required this.memberCount,
-    required this.maxMembers,
-    this.avatarUrl,
-  });
+@freezed
+abstract class HomeGroup with _$HomeGroup {
+  const factory HomeGroup({
+    required int id,
+    required String name,
+    required HomeCity city,
+    required int memberCount,
 
-  final int id;
-  final String name;
-  final HomeCity city;
-  final int memberCount;
+    /// Ảnh nhóm do trưởng nhóm đặt (APP-12, APP-16); `null` thì dùng avatar mặc định (BR-12).
+    String? avatarUrl,
+  }) = _HomeGroup;
 
-  /// Số thành viên tối đa, đọc từ tham số hệ thống (ADM-22), không ghi cứng.
-  final int maxMembers;
-
-  /// Ảnh nhóm do trưởng nhóm đặt (APP-12, APP-16); `null` thì dùng avatar mặc định (BR-12).
-  final String? avatarUrl;
+  factory HomeGroup.fromJson(Map<String, dynamic> json) => _$HomeGroupFromJson(json);
 }
 
-/// Loại nhiệm vụ: một điểm (hiện địa điểm) hoặc tự do trong thành phố (hiện khu vực) – BR-06.
-enum MissionKind { singlePoint, cityFree }
+GtDifficulty _difficulty(String value) => GtDifficulty.values.byName(value.toLowerCase());
 
 /// Một thẻ nhiệm vụ tuần (BR-02, BR-06).
-class HomeMission {
-  const HomeMission({
-    required this.id,
-    required this.difficulty,
-    required this.points,
-    required this.title,
-    required this.kind,
-    required this.place,
-    this.completed = false,
-  });
+@freezed
+abstract class HomeMission with _$HomeMission {
+  const factory HomeMission({
+    required int id,
+    @JsonKey(fromJson: _difficulty) required GtDifficulty difficulty,
+    required int points,
+    required String title,
 
-  final int id;
-  final GtDifficulty difficulty;
-  final int points;
-  final String title;
-  final MissionKind kind;
+    /// Địa điểm (nhiệm vụ một điểm) hoặc khu vực (nhiệm vụ tự do).
+    required String place,
 
-  /// Địa điểm (nhiệm vụ một điểm) hoặc khu vực (nhiệm vụ tự do).
-  final String place;
+    /// Nhóm đang chọn đã hoàn thành nhiệm vụ này (dấu "Đã xong").
+    @Default(false) bool completed,
+  }) = _HomeMission;
 
-  /// Nhóm đang chọn đã hoàn thành nhiệm vụ này (dấu "Đã xong").
-  final bool completed;
-
-  HomeMission copyWith({bool? completed}) => HomeMission(
-    id: id,
-    difficulty: difficulty,
-    points: points,
-    title: title,
-    kind: kind,
-    place: place,
-    completed: completed ?? this.completed,
-  );
+  factory HomeMission.fromJson(Map<String, dynamic> json) => _$HomeMissionFromJson(json);
 }
 
 /// Trạng thái khu nhiệm vụ (V-01).
 enum MissionAreaStatus {
   /// Đủ 3 nhiệm vụ.
+  @JsonValue('READY')
   ready,
 
-  /// Vài giây giao tuần lúc 00:00:00 Thứ Hai, máy chủ chưa trả nhiệm vụ mới: MSG-07-02 (A6).
+  /// Vài giây giao tuần, máy chủ chưa trả nhiệm vụ mới: MSG-07-02 (A6).
+  @JsonValue('WEEK_ROLLOVER')
   weekRollover,
 
   /// Ngoài khung giao tuần mà admin chưa xếp đủ 3 nhiệm vụ: MSG-07-05 (E3).
+  @JsonValue('INCOMPLETE')
   incomplete,
-}
 
-/// Trạng thái thẻ nhóm khi chưa có nhóm ở thành phố đang xem (A3).
-enum NoGroupStatus {
-  /// Thẻ "Bạn chưa có nhóm" với 2 nút "Tạo nhóm", "Nhập mã nhóm".
-  none,
-
-  /// Đã gửi yêu cầu tham gia (APP-14), chờ trưởng nhóm duyệt (GT-038).
-  pendingApproval,
+  /// Thành phố chưa mở mùa: MSG-07-06 (E6).
+  @JsonValue('NO_SEASON')
+  noSeason,
 }
 
 /// Toàn bộ dữ liệu một lần tải Trang chủ.
-class HomeData {
-  const HomeData({
-    required this.displayName,
-    required this.city,
-    required this.groups,
-    required this.selectedGroupId,
-    required this.noGroupStatus,
-    required this.missions,
-    required this.missionAreaStatus,
-    required this.weekPoints,
-    required this.weekEndsAt,
-    required this.unreadNotifications,
-  });
+@freezed
+abstract class HomeData with _$HomeData {
+  const factory HomeData({
+    required String displayName,
+    required HomeCity city,
 
-  final String displayName;
-  final HomeCity city;
+    /// Mọi nhóm của người dùng, kể cả ở thành phố khác (BR-04).
+    required List<HomeGroup> groups,
 
-  /// Mọi nhóm của người dùng, kể cả ở thành phố khác (BR-04).
-  final List<HomeGroup> groups;
+    /// Số thành viên tối đa, đọc từ tham số hệ thống (ADM-22).
+    required int maxMembers,
 
-  /// Nhóm của thành phố đang xem; `null` khi chưa có nhóm ở thành phố này.
-  final int? selectedGroupId;
-  final NoGroupStatus noGroupStatus;
+    /// Nhiệm vụ đã xếp, theo thứ tự Dễ, Vừa, Khó (BR-02).
+    required List<HomeMission> missions,
+    required MissionAreaStatus missionAreaStatus,
 
-  /// Nhiệm vụ đã xếp, theo thứ tự Dễ, Vừa, Khó (BR-02). Có thể thiếu khi [missionAreaStatus] khác
-  /// [MissionAreaStatus.ready].
-  final List<HomeMission> missions;
-  final MissionAreaStatus missionAreaStatus;
+    /// Tổng điểm tuần của nhóm đang chọn (BR-05).
+    required int weekPoints,
+    required DateTime serverTime,
 
-  /// Tổng điểm tuần của nhóm đang chọn (BR-05).
-  final int weekPoints;
+    /// Số thông báo chưa đọc (BR-09).
+    required int unreadNotifications,
 
-  /// Hạn chót tuần: 23:59:59 Chủ nhật giờ Việt Nam (BR-02, QĐ-50).
-  final DateTime weekEndsAt;
+    /// Nhóm của thành phố đang xem; `null` khi chưa có nhóm ở thành phố này.
+    int? selectedGroupId,
 
-  /// Số thông báo chưa đọc (BR-09).
-  final int unreadNotifications;
+    /// Đã gửi yêu cầu vào nhóm ở thành phố này, chờ trưởng nhóm duyệt (GT-038).
+    @Default(false) bool pendingApproval,
+
+    /// Thành phố đang đứng khi khác thành phố đang xem (A4).
+    HomeCity? nearbyCity,
+
+    /// Hạn chót tuần theo mùa (QĐ-75); `null` khi đang ngoài mùa.
+    DateTime? weekEndsAt,
+
+    /// Giờ máy chủ trừ giờ máy, để đếm ngược theo giờ máy chủ (mục 12).
+    @Default(Duration.zero) Duration clockOffset,
+  }) = _HomeData;
+
+  const HomeData._();
+
+  factory HomeData.fromJson(Map<String, dynamic> json) => _$HomeDataFromJson(json);
 
   HomeGroup? get selectedGroup {
     for (final g in groups) {

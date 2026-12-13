@@ -1,3 +1,4 @@
+import 'package:gotogether/core/storage/local_prefs_storage.dart';
 import 'package:gotogether/core/storage/token_storage.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -6,12 +7,15 @@ part 'session_repository.g.dart';
 /// Một chỗ duy nhất bắt đầu / kết thúc phiên đăng nhập trên máy. Màn hình và controller không
 /// đọc / ghi [TokenStorage] trực tiếp (trừ `AuthInterceptor` làm mới token).
 class SessionRepository {
-  SessionRepository(this._tokens, {this.onStarted});
+  SessionRepository(this._tokens, {this.onStarted, this.onCleared});
 
   final TokenStorage _tokens;
 
   /// Gọi sau khi lưu phiên mới.
   final void Function()? onStarted;
+
+  /// Gọi sau khi đăng xuất, để xóa lựa chọn gắn với tài khoản (APP-07 BR-01).
+  final Future<void> Function()? onCleared;
 
   /// Lưu phiên sau khi đăng nhập (APP-03 BR-09) hoặc đăng ký xong (APP-52 bước 7).
   Future<void> start({required String accessToken, required String refreshToken}) async {
@@ -23,13 +27,17 @@ class SessionRepository {
   Future<bool> hasSession() async => await _tokens.readRefreshToken() != null;
 
   /// Xóa phiên trên máy (đăng xuất ở APP-42 gọi API hủy phiên trước, xem App42SettingsController).
-  Future<void> clear() => _tokens.clear();
+  Future<void> clear() async {
+    await _tokens.clear();
+    await onCleared?.call();
+  }
 }
 
 @Riverpod(keepAlive: true)
 SessionRepository sessionRepository(Ref ref) => SessionRepository(
   ref.watch(tokenStorageProvider),
   onStarted: () => ref.read(sessionStartedProvider.notifier).started(),
+  onCleared: () => ref.read(localPrefsStorageProvider).clearHomeCity(),
 );
 
 /// Tín hiệu vừa bắt đầu phiên đăng nhập (đăng nhập, đăng ký xong, đổi mật khẩu): `GoTogetherApp`

@@ -10,12 +10,17 @@ Future<T?> showGtBottomSheet<T>(
   BuildContext context, {
   required String title,
   required WidgetBuilder builder,
+  bool dismissible = true,
 }) {
   final c = context.gt;
   return showModalBottomSheet<T>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
+    // Bảng bắt buộc (vd đồng ý điều khoản mới) phủ cả thanh tab và không đóng được bằng cử chỉ
+    isDismissible: dismissible,
+    enableDrag: dismissible,
+    useRootNavigator: !dismissible,
     showDragHandle: false,
     backgroundColor: c.surfaceCard,
     barrierColor: c.surfaceScrim,
@@ -28,29 +33,35 @@ Future<T?> showGtBottomSheet<T>(
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(GtRadius.xl)),
     ),
-    builder: (context) => Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Center(
-          child: Container(
-            margin: const EdgeInsets.only(top: GtSpace.s3, bottom: GtSpace.s2),
-            width: 40,
-            height: 4,
-            decoration: BoxDecoration(
-              color: context.gt.borderDefault,
-              borderRadius: BorderRadius.circular(GtRadius.pill),
+    builder: (context) => PopScope(
+      canPop: dismissible,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Center(
+            child: Container(
+              margin: const EdgeInsets.only(top: GtSpace.s3, bottom: GtSpace.s2),
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: context.gt.borderDefault,
+                borderRadius: BorderRadius.circular(GtRadius.pill),
+              ),
             ),
           ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(GtSpace.s4, GtSpace.s2, GtSpace.s4, GtSpace.s3),
-          child: Text(title, style: GtTextStyles.displaySm.copyWith(color: context.gt.textPrimary)),
-        ),
-        Flexible(
-          child: SafeArea(top: false, child: SingleChildScrollView(child: builder(context))),
-        ),
-      ],
+          Padding(
+            padding: const EdgeInsets.fromLTRB(GtSpace.s4, GtSpace.s2, GtSpace.s4, GtSpace.s3),
+            child: Text(
+              title,
+              style: GtTextStyles.displaySm.copyWith(color: context.gt.textPrimary),
+            ),
+          ),
+          Flexible(
+            child: SafeArea(top: false, child: SingleChildScrollView(child: builder(context))),
+          ),
+        ],
+      ),
     ),
   );
 }

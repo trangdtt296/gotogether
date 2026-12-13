@@ -70,22 +70,28 @@ String _formatDate(DateTime? date) => date == null ? '' : formatDayMonthYear(dat
 
 /// Bảng đồng ý điều khoản MSG-03-13 (A10, BR-10, STT 15). Trả danh sách văn bản đã đồng ý, hoặc
 /// `null` khi người dùng đóng bảng (không tạo tài khoản).
+///
+/// Khi điều khoản đổi (APP-07 A8) truyền [updateNotice]: bảng không đóng được, có thêm nút
+/// "Đăng xuất" (trả `null`).
 Future<List<ConsentDocument>?> showConsentSheet(
   BuildContext context,
-  List<ConsentDocument> documents,
-) {
+  List<ConsentDocument> documents, {
+  String? updateNotice,
+}) {
   final msg = msgInfo(MsgCode.MSG_03_13);
   return showGtBottomSheet<List<ConsentDocument>>(
     context,
     title: msg.title,
-    builder: (_) => _ConsentSheetBody(documents: documents),
+    dismissible: updateNotice == null,
+    builder: (_) => _ConsentSheetBody(documents: documents, updateNotice: updateNotice),
   );
 }
 
 class _ConsentSheetBody extends StatefulWidget {
-  const _ConsentSheetBody({required this.documents});
+  const _ConsentSheetBody({required this.documents, this.updateNotice});
 
   final List<ConsentDocument> documents;
+  final String? updateNotice;
 
   @override
   State<_ConsentSheetBody> createState() => _ConsentSheetBodyState();
@@ -115,6 +121,10 @@ class _ConsentSheetBodyState extends State<_ConsentSheetBody> {
             'Bạn đọc và đồng ý các điều khoản dưới đây để dùng GoTogether.',
             style: GtTextStyles.bodyMd.copyWith(color: c.textSecondary),
           ),
+          if (widget.updateNotice case final notice?) ...[
+            const SizedBox(height: GtSpace.s3),
+            GtBanner(message: notice),
+          ],
           const SizedBox(height: GtSpace.s4),
           GtCheckbox(
             value: _terms,
@@ -157,6 +167,15 @@ class _ConsentSheetBodyState extends State<_ConsentSheetBody> {
                 ? () => Navigator.of(context).pop(widget.documents)
                 : null,
           ),
+          if (widget.updateNotice != null) ...[
+            const SizedBox(height: GtSpace.s2),
+            Center(
+              child: GtButton.ghost(
+                label: 'Đăng xuất',
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+            ),
+          ],
         ],
       ),
     );

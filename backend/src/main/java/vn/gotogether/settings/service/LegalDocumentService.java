@@ -5,6 +5,7 @@ import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,6 +39,30 @@ class LegalDocumentService implements LegalDocumentApi, ReservedUsernameApi {
                     .map(LegalDocumentService::toRef)
                     .orElseThrow(
                         () -> new IllegalStateException("Chưa đăng phiên bản văn bản " + type)))
+        .toList();
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public List<ReconsentRequirement> reconsentRequirements() {
+    Instant now = Instant.now(clock);
+    return currentVersions().stream()
+        .flatMap(
+            current ->
+                versions
+                    .findFirstByDocTypeAndRequireReconsentTrueAndEffectiveAtLessThanEqualOrderByVersionNoDescVersionMinorDesc(
+                        current.type(), now)
+                    .map(
+                        v ->
+                            new ReconsentRequirement(
+                                current,
+                                versions
+                                    .findByDocTypeAndVersionNoGreaterThanEqual(
+                                        current.type(), v.getVersionNo())
+                                    .stream()
+                                    .map(LegalDocumentVersion::getId)
+                                    .collect(Collectors.toSet())))
+                    .stream())
         .toList();
   }
 

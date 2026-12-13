@@ -3,6 +3,7 @@ package vn.gotogether.users.api;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * Tài khoản người chơi cho module auth (đăng nhập APP-03). Các hàm tra cứu bỏ qua tài khoản đã xóa
@@ -60,6 +61,15 @@ public interface UserAccountApi {
    */
   void resetPassword(long userId, String passwordHash);
 
+  /** Tên hiển thị, thành phố chính và trạng thái tài khoản (APP-07). */
+  Optional<UserProfile> findProfile(long userId);
+
+  /** Id các phiên bản văn bản người dùng đã đồng ý (QĐ-45). */
+  Set<Long> consentedDocumentIds(long userId);
+
+  /** Đồng ý lại điều khoản mới ở bảng MSG-03-13 (APP-07 A8). */
+  void recordReconsent(long userId, List<Long> documentIds, Instant now, String ipAddress);
+
   /** Khôi phục tài khoản đang chờ xóa: hủy yêu cầu xóa (A8 của APP-03). */
   void cancelDeletion(long userId, Instant now);
 
@@ -81,6 +91,10 @@ public interface UserAccountApi {
 
   /** Liên kết Google / Apple của tài khoản. */
   record LinkedIdentity(long userId, IdentityProvider provider, String subject, String email) {}
+
+  /** Thông tin tài khoản và hồ sơ dùng ở Trang chủ. */
+  record UserProfile(
+      String displayName, Long mainCityId, AccountStatus status, boolean profileCompleted) {}
 
   /** Kết quả kiểm tra tên đăng nhập (V-03 của APP-52). */
   enum UsernameAvailability {
