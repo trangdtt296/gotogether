@@ -40,11 +40,13 @@ class GroupSwitchService {
   /** Rời nhóm cũ; người cuối cùng rời thì nhóm giải tán (APP-14 BR-09). */
   void leave(long userId, Membership current, Instant now) {
     groups.lockGroup(current.groupId());
-    // TODO(KAN-51): trưởng nhóm chọn người kế nhiệm ở APP-16 (BR-07 của APP-16) rồi mới rời
+    // APP-16 BR-07: trưởng nhóm phải chuyển quyền ở APP-16 rồi mới rời được
     if (current.leader() && current.memberCount() > 1) {
       throw new ApiException(
           ErrorCode.CONFLICT,
-          "Bạn đang là trưởng nhóm " + current.groupName() + ". Cần chuyển quyền trước khi rời.");
+          "Bạn đang là trưởng nhóm "
+              + current.groupName()
+              + ". Hãy chuyển quyền ở Quản lý nhóm trước khi rời.");
     }
     groups.leave(current.groupId(), userId, now);
     if (current.memberCount() <= 1) {

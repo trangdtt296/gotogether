@@ -208,6 +208,9 @@ abstract class GroupDetail with _$GroupDetail {
 
     /// `null`: chưa xếp hạng.
     int? rank,
+
+    /// Lần đầu mở sau khi được duyệt: hiện MSG-14-01.
+    @Default(false) bool justJoined,
   }) = _GroupDetail;
 
   const GroupDetail._();
@@ -228,4 +231,72 @@ abstract class GroupMember with _$GroupMember {
   }) = _GroupMember;
 
   factory GroupMember.fromJson(Map<String, dynamic> json) => _$GroupMemberFromJson(json);
+}
+
+/// Màn Quản lý nhóm (APP-16).
+@freezed
+abstract class GroupManage with _$GroupManage {
+  const factory GroupManage({
+    required int id,
+    required String name,
+    required int maxMembers,
+    required bool leader,
+
+    /// Trưởng nhóm đứng đầu.
+    required List<ManagedMember> members,
+
+    /// Chỉ trưởng nhóm có (BR-01).
+    required List<JoinRequestItem> requests,
+    String? avatarUrl,
+  }) = _GroupManage;
+
+  const GroupManage._();
+
+  factory GroupManage.fromJson(Map<String, dynamic> json) => _$GroupManageFromJson(json);
+
+  List<ManagedMember> get others => [
+    for (final m in members)
+      if (!m.me) m,
+  ];
+}
+
+@freezed
+abstract class ManagedMember with _$ManagedMember {
+  const factory ManagedMember({
+    required int userId,
+    required String name,
+    required bool leader,
+    required bool me,
+    String? avatarUrl,
+  }) = _ManagedMember;
+
+  factory ManagedMember.fromJson(Map<String, dynamic> json) => _$ManagedMemberFromJson(json);
+}
+
+@freezed
+abstract class JoinRequestItem with _$JoinRequestItem {
+  const factory JoinRequestItem({
+    required int id,
+    required String name,
+    required DateTime requestedAt,
+    required bool wasRemovedBefore,
+    String? avatarUrl,
+  }) = _JoinRequestItem;
+
+  factory JoinRequestItem.fromJson(Map<String, dynamic> json) => _$JoinRequestItemFromJson(json);
+}
+
+@freezed
+abstract class RenameGroupRequest with _$RenameGroupRequest {
+  const factory RenameGroupRequest({required String name}) = _RenameGroupRequest;
+
+  factory RenameGroupRequest.fromJson(Map<String, dynamic> json) =>
+      _$RenameGroupRequestFromJson(json);
+}
+
+@freezed
+abstract class SuccessorRequest with _$SuccessorRequest {
+  const factory SuccessorRequest({int? userId}) = _SuccessorRequest;
+
+  factory SuccessorRequest.fromJson(Map<String, dynamic> json) => _$SuccessorRequestFromJson(json);
 }

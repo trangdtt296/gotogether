@@ -14,6 +14,8 @@ abstract final class Routes {
   static const app12CreateGroup = '/groups/new';
   static const app15GroupPattern = '/groups/:groupId';
   static String app15Group(int groupId) => '/groups/$groupId';
+  static const app16ManagePattern = '/groups/:groupId/manage';
+  static String app16Manage(int groupId) => '/groups/$groupId/manage';
   static const app13InvitePattern = '/groups/:groupId/invite';
   static String app13Invite(int groupId) => '/groups/$groupId/invite';
 

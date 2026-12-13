@@ -918,8 +918,8 @@
       "type": "Xác nhận",
       "display": "Popup",
       "title": "Bạn đang ở nhóm {tên nhóm cũ}",
-      "body": "Mỗi thành phố bạn chỉ ở 1 nhóm. {Tên nhóm mới} là nhóm ở {thành phố}, muốn vào thì bạn phải rời {tên nhóm cũ}. Bạn vẫn giữ 100% tem trong Hộ chiếu của tôi và vẫn xem được ảnh của các tem đã đạt trước khi rời. Bạn sẽ mất quyền dùng các voucher chưa dùng của nhóm và không xem được album nhóm từ lúc rời. Nếu bạn là thành viên cuối cùng, nhóm sẽ giải tán và điểm mùa bị xóa.",
-      "buttons": "Hủy, Rời và vào nhóm",
+      "body": "Bạn sẽ rời {tên nhóm cũ} ngay khi gửi yêu cầu, kể cả khi {Tên nhóm mới} chưa duyệt hoặc từ chối. Mỗi thành phố bạn chỉ ở 1 nhóm. Bạn vẫn giữ 100% tem trong Hộ chiếu của tôi và vẫn xem được ảnh của các tem đã đạt trước khi rời, nhưng không xem được album nhóm từ lúc rời. Nếu bạn là thành viên cuối cùng, nhóm sẽ giải tán và điểm mùa bị xóa.",
+      "buttons": "Hủy, Rời và gửi yêu cầu",
       "deferred": false
     },
     {
@@ -1028,7 +1028,7 @@
       "type": "Xác nhận",
       "display": "Popup",
       "title": "Giải tán nhóm?",
-      "body": "Nhóm, album ảnh và điểm mùa của nhóm sẽ bị xóa. Cả nhóm sẽ mất quyền dùng {n} voucher chưa dùng (voucher bị thu hồi, không chuyển sang nhóm khác). Mỗi thành viên vẫn giữ tem trong Hộ chiếu cá nhân. Không thể hoàn tác.",
+      "body": "Nhóm, album ảnh và điểm mùa của nhóm sẽ bị xóa. Mỗi thành viên vẫn giữ tem trong Hộ chiếu cá nhân. Không thể hoàn tác.",
       "buttons": "Hủy, Giải tán",
       "deferred": false
     },
@@ -1038,7 +1038,7 @@
       "type": "Xác nhận",
       "display": "Popup",
       "title": "Rời nhóm {tên nhóm}?",
-      "body": "Bạn vẫn giữ 100% tem trong Hộ chiếu của tôi và vẫn xem được ảnh của các tem đã đạt trước khi rời. Bạn sẽ mất quyền dùng các voucher chưa dùng của nhóm và không xem được album nhóm từ lúc rời. Nếu bạn là thành viên cuối cùng, nhóm sẽ giải tán và điểm mùa bị xóa. Bạn vào lại được bằng mã mời nếu trưởng nhóm duyệt.",
+      "body": "Bạn vẫn giữ 100% tem trong Hộ chiếu của tôi và vẫn xem được ảnh của các tem đã đạt trước khi rời. Bạn sẽ không xem được album nhóm từ lúc rời. Nếu bạn là thành viên cuối cùng, nhóm sẽ giải tán và điểm mùa bị xóa. Bạn vào lại được bằng mã mời nếu trưởng nhóm duyệt.",
       "buttons": "Hủy, Rời nhóm",
       "deferred": false
     },
@@ -1048,7 +1048,7 @@
       "type": "Xác nhận",
       "display": "Popup",
       "title": "Chọn trưởng nhóm mới trước khi rời",
-      "body": "Bạn đang là trưởng nhóm. Chọn 1 thành viên để nhận quyền trưởng nhóm và danh sách yêu cầu chờ duyệt. Bạn vẫn giữ tem trong Hộ chiếu cá nhân, mất quyền dùng các voucher chưa dùng của nhóm và không còn xem được Album ảnh nhóm từ lúc rời.",
+      "body": "Bạn đang là trưởng nhóm. Chọn 1 thành viên để nhận quyền trưởng nhóm và danh sách yêu cầu chờ duyệt. Bạn vẫn giữ tem trong Hộ chiếu cá nhân và không còn xem được Album ảnh nhóm từ lúc rời.",
       "buttons": "Hủy, Chuyển quyền và rời nhóm",
       "deferred": false
     },
@@ -1087,8 +1087,8 @@
       "screen": "APP-16",
       "type": "Lỗi",
       "display": "Popup",
-      "title": "Nhóm đã đủ 10 người",
-      "body": "Nhóm chỉ nhận tối đa 10 thành viên (BR-09). Bạn xóa bớt thành viên rồi duyệt lại nhé.",
+      "title": "Nhóm đã đủ {số} người",
+      "body": "Nhóm chỉ nhận tối đa {số} thành viên. Bạn xóa bớt thành viên rồi duyệt lại nhé.",
       "buttons": "Đã hiểu",
       "deferred": false
     },

@@ -10,6 +10,7 @@ import java.util.List;
  * @param leader người đang xem là trưởng nhóm
  * @param rank hạng trong thành phố ở mùa hiện tại; {@code null} là chưa xếp hạng
  * @param members trưởng nhóm đứng đầu, còn lại theo thứ tự vào nhóm (BR-01)
+ * @param justJoined lần đầu mở nhóm sau khi được duyệt (MSG-14-01)
  */
 public record GroupDetailResponse(
     long id,
@@ -23,7 +24,8 @@ public record GroupDetailResponse(
     int weekCompletedCount,
     int seasonPoints,
     Integer rank,
-    List<Member> members) {
+    List<Member> members,
+    boolean justJoined) {
 
   /**
    * @param avatarUrl {@code null} khi chưa có ảnh hoặc ảnh đã bị ẩn
