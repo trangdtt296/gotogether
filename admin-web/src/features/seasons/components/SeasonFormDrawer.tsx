@@ -3,12 +3,12 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { FormRootError } from "@/components/form";
 import { useConfirmClose } from "@/components/feedback/UnsavedChanges/UnsavedChanges";
-import { Banner, Button, ConfirmDialog, Drawer, Input, toast } from "@/components/ui";
-import { formatDate, seasonEndDate } from "@/features/seasons/dates";
+import { Banner, Button, ConfirmDialog, Drawer, Input, Select, toast } from "@/components/ui";
+import { formatDate, seasonEndDate, suggestedStartDate } from "@/features/seasons/dates";
 import { SEASON_MSG, seasonToast } from "@/features/seasons/messages";
 import { SEASON_NAME_MAX, type Season, type SeasonDefaults } from "@/features/seasons/types";
 import { api, unwrap } from "@/lib/api/client";
@@ -17,6 +17,7 @@ import styles from "./seasons.module.css";
 
 const schema = ({ minWeeks, maxWeeks }: SeasonDefaults) =>
   z.object({
+    cityId: z.number({ error: "Chọn thành phố." }),
     name: z.string().trim().min(1, "Nhập tên mùa.").max(SEASON_NAME_MAX),
     // V-01: chồng lấn, khoảng cách giữa các mùa do máy chủ kiểm tra
     startDate: z.string().min(1, "Chọn ngày bắt đầu."),
@@ -28,18 +29,22 @@ const schema = ({ minWeeks, maxWeeks }: SeasonDefaults) =>
   });
 type Values = z.infer<ReturnType<typeof schema>>;
 
-export type SeasonFormMode =
-  { kind: "create"; startDate: string } | { kind: "edit"; season: Season };
+export type SeasonFormMode = { kind: "create" } | { kind: "edit"; season: Season };
 
 /** Biểu mẫu tạo mùa (AC-01); sửa mùa Sắp tới, rút ngắn mùa Đang chạy (AC-04). */
 export function SeasonFormDrawer({
   mode,
   defaults,
+  cities,
+  seasons,
   onClose,
   onSaved,
 }: {
   mode: SeasonFormMode;
   defaults: SeasonDefaults;
+  cities: { id: number; name: string }[];
+  /** Mùa đã có, mới nhất trước: dùng để gợi ý ngày bắt đầu theo thành phố. */
+  seasons: Season[];
   onClose: () => void;
   onSaved: () => void;
 }) {
@@ -56,8 +61,9 @@ export function SeasonFormDrawer({
   const form = useForm<Values>({
     resolver: zodResolver(schema(limits)),
     defaultValues: {
+      cityId: editing?.cityId,
       name: editing?.name ?? "",
-      startDate: mode.kind === "edit" ? mode.season.startDate : mode.startDate,
+      startDate: editing?.startDate ?? "",
       weeks: editing?.weeks ?? defaults.defaultWeeks,
     },
   });
@@ -75,11 +81,17 @@ export function SeasonFormDrawer({
     onError: (error) => {
       setPending(null);
       applyApiErrorToForm(error, form.setError, {
-        fields: ["name", "startDate", "weeks"],
+        fields: ["cityId", "name", "startDate", "weeks"],
         codeToField: { [SEASON_MSG.invalidStartDate]: "startDate" },
       });
     },
   });
+  // Gợi ý nối tiếp mùa cuối của thành phố vừa chọn, trừ khi người dùng đã tự nhập ngày
+  const suggestStart = (cityId: number) => {
+    if (form.getFieldState("startDate").isDirty) return;
+    const lastEnd = seasons.find((s) => s.cityId === cityId)?.endDate;
+    form.setValue("startDate", lastEnd ? suggestedStartDate(lastEnd) : "");
+  };
   const submit = (v: Values) => {
     if (running && v.weeks < editing.weeks) setPending(v);
     else save.mutate(v);
@@ -107,11 +119,28 @@ export function SeasonFormDrawer({
     >
       <form id={formId} className={styles.form} noValidate onSubmit={form.handleSubmit(submit)}>
         <FormRootError errors={errors} />
-        <p className={styles.summary}>Áp dụng cho tất cả thành phố.</p>
+        <Controller
+          control={form.control}
+          name="cityId"
+          render={({ field }) => (
+            <Select
+              label="Thành phố"
+              required
+              placeholder="Chọn thành phố"
+              options={cities.map((c) => ({ value: String(c.id), label: c.name }))}
+              value={field.value === undefined ? "" : String(field.value)}
+              onValueChange={(v) => {
+                field.onChange(Number(v));
+                suggestStart(Number(v));
+              }}
+              lockedReason={editing ? "Không đổi được thành phố của mùa." : undefined}
+              error={errors.cityId?.message}
+            />
+          )}
+        />
         <Input
           label="Tên mùa"
           required
-          autoFocus
           maxLength={SEASON_NAME_MAX}
           hint={`Tối đa ${SEASON_NAME_MAX} ký tự.`}
           error={errors.name?.message}
@@ -121,7 +150,7 @@ export function SeasonFormDrawer({
           label="Ngày bắt đầu"
           type="date"
           required
-          hint="Không trùng mùa khác. Mỗi tuần tính 7 ngày từ ngày này."
+          hint="Không trùng mùa khác của thành phố này. Mỗi tuần tính 7 ngày từ ngày này."
           readOnly={startLocked}
           lockedReason={
             running ? "Mùa đang chạy." : startLocked ? "Mùa đã xếp lịch nhiệm vụ." : undefined

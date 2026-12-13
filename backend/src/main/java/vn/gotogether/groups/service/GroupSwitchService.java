@@ -27,7 +27,7 @@ class GroupSwitchService {
     }
     Instant weekStart =
         groups
-            .currentSeasonWeekStart(now)
+            .currentSeasonWeekStart(cityId, now)
             .orElseGet(() -> gameWeeks.weekOf(now).start().toInstant());
     if (groups.countSwitches(userId, cityId, weekStart)
         >= parameters.getInt(ParamKey.GROUP_SWITCH_PER_WEEK)) {

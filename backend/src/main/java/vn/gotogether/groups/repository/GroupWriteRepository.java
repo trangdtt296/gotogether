@@ -79,12 +79,18 @@ public class GroupWriteRepository {
     return count == null ? 0 : count;
   }
 
-  /** Thời điểm bắt đầu tuần chơi đang diễn ra của mùa (QĐ-75); rỗng khi ngoài mùa. */
-  public Optional<Instant> currentSeasonWeekStart(Instant now) {
+  /** Thời điểm bắt đầu tuần chơi đang diễn ra của mùa thành phố (QĐ-75, QĐ-77). */
+  public Optional<Instant> currentSeasonWeekStart(long cityId, Instant now) {
     return jdbc
         .query(
-            "SELECT start_at FROM season_week WHERE start_at <= ? AND end_at >= ? LIMIT 1",
+            """
+            SELECT w.start_at FROM season_week w
+            JOIN season s ON s.id = w.season_id AND NOT s.deleted AND s.city_id = ?
+            WHERE w.start_at <= ? AND w.end_at >= ?
+            LIMIT 1
+            """,
             (rs, i) -> rs.getTimestamp("start_at").toInstant(),
+            cityId,
             Timestamp.from(now),
             Timestamp.from(now))
         .stream()

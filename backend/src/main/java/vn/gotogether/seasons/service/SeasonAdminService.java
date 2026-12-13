@@ -6,10 +6,14 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import vn.gotogether.cities.api.CityApi;
+import vn.gotogether.cities.api.CityApi.CitySummary;
 import vn.gotogether.leaderboard.api.LeaderboardSnapshotApi;
 import vn.gotogether.seasons.domain.Season;
 import vn.gotogether.seasons.domain.SeasonStatus;
@@ -39,6 +43,7 @@ public class SeasonAdminService {
 
   private final SeasonRepository seasons;
   private final SeasonWeekRepository weeks;
+  private final CityApi cities;
   private final LeaderboardSnapshotApi leaderboard;
   private final AdminAuditLogger audit;
   private final SystemParameterApi params;
@@ -49,8 +54,12 @@ public class SeasonAdminService {
 
   @Transactional(readOnly = true)
   public List<AdminSeasonResponse> list() {
-    List<Season> all = seasons.findByDeletedFalseOrderByStartDateDesc();
-    return all.stream().map(this::toResponse).toList();
+    Set<Long> active = cities.list().stream().map(CitySummary::id).collect(Collectors.toSet());
+    // Thành phố đã xóa thì mùa của nó không còn hiện
+    return seasons.findByDeletedFalseOrderByStartDateDesc().stream()
+        .filter(s -> active.contains(s.getCityId()))
+        .map(this::toResponse)
+        .toList();
   }
 
   /** Số tuần điền sẵn lấy từ tham số hệ thống (ADM-22). */
@@ -63,8 +72,12 @@ public class SeasonAdminService {
   /** AC-01. BR-01: ngày kết thúc tự tính (AT-01). */
   public AdminSeasonResponse create(SaveSeasonRequest body, Actor actor) {
     weeks.lockCalendar();
-    checkDates(body.startDate(), body.weeks(), null);
+    if (!cities.exists(body.cityId())) {
+      throw new ApiException(ErrorCode.BAD_REQUEST, "Thành phố không tồn tại");
+    }
+    checkDates(body.cityId(), body.startDate(), body.weeks(), null);
     Season season = new Season();
+    season.setCityId(body.cityId());
     season.setName(normalize(body.name()));
     season.setStartDate(body.startDate());
     season.setEndDate(Season.endDateOf(body.startDate(), body.weeks()));
@@ -78,6 +91,9 @@ public class SeasonAdminService {
   public AdminSeasonResponse update(long id, SaveSeasonRequest body, Actor actor) {
     weeks.lockCalendar();
     Season season = find(id);
+    if (!season.getCityId().equals(body.cityId())) {
+      throw new ApiException(ErrorCode.CONFLICT, "Không đổi được thành phố của mùa.");
+    }
     SeasonStatus status = season.statusAt(Instant.now(clock), clock.getZone());
     if (status == SeasonStatus.RUNNING) {
       return updateRunning(season, body, actor);
@@ -88,7 +104,7 @@ public class SeasonAdminService {
         !Objects.equals(season.getStartDate(), body.startDate()) || season.weeks() != body.weeks();
     if (moved) {
       requireNoSchedule(id);
-      checkDates(body.startDate(), body.weeks(), id);
+      checkDates(season.getCityId(), body.startDate(), body.weeks(), id);
       // Xóa tuần cũ trước khi đổi số tuần
       weeks.deleteWeeks(id);
       season.setStartDate(body.startDate());
@@ -172,12 +188,12 @@ public class SeasonAdminService {
     return toResponse(season);
   }
 
-  /** V-01, BR-02: các mùa không được chồng lấn; được sát nhau (AT-02). */
-  private void checkDates(LocalDate start, int weekCount, Long excludeId) {
+  /** V-01, BR-02: các mùa của một thành phố không chồng lấn; được sát nhau (AT-02, QĐ-77). */
+  private void checkDates(long cityId, LocalDate start, int weekCount, Long excludeId) {
     LocalDate end = Season.endDateOf(start, weekCount);
     boolean overlaps =
         seasons.findByDeletedFalseOrderByStartDateDesc().stream()
-            .filter(s -> !s.getId().equals(excludeId))
+            .filter(s -> s.getCityId() == cityId && !s.getId().equals(excludeId))
             .anyMatch(s -> !s.getStartDate().isAfter(end) && !s.getEndDate().isBefore(start));
     if (overlaps) {
       throw new BusinessException(MsgCode.MSG_A19_01, HttpStatus.UNPROCESSABLE_CONTENT);
@@ -214,6 +230,8 @@ public class SeasonAdminService {
     boolean editable = status == SeasonStatus.UPCOMING && !weeks.hasSchedule(s.getId());
     return new AdminSeasonResponse(
         s.getId(),
+        s.getCityId(),
+        cityName(s),
         s.getName(),
         s.getStartDate(),
         s.getEndDate(),
@@ -230,9 +248,14 @@ public class SeasonAdminService {
     return name.trim().replaceAll("\\s+", " ");
   }
 
-  private static String describe(Season s) {
-    return "%s (%s – %s)"
-        .formatted(s.getName(), DATE.format(s.getStartDate()), DATE.format(s.getEndDate()));
+  private String cityName(Season s) {
+    return cities.find(s.getCityId()).map(CitySummary::name).orElse("");
+  }
+
+  private String describe(Season s) {
+    return "%s, %s (%s – %s)"
+        .formatted(
+            s.getName(), cityName(s), DATE.format(s.getStartDate()), DATE.format(s.getEndDate()));
   }
 
   private void log(Actor actor, String action, Season season, String before, String after) {
@@ -245,6 +268,6 @@ public class SeasonAdminService {
         String.valueOf(season.getId()),
         before,
         after,
-        season.getName());
+        season.getName() + " (" + cityName(season) + ")");
   }
 }

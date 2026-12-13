@@ -60,7 +60,7 @@ erDiagram
 | users | `app_user`, `user_identity`, `user_device`, `user_notification_setting`, `user_consent` (KAN-34 thêm chỉ mục theo `document_version_id`, đếm số người đồng ý ở ADM-26), `account_deletion_request`, `data_export_request` | APP-03, 05, 06, 41, 42, 52, ADM-16, ADM-24 |
 | auth (app) | `email_otp` (KAN-25 thêm `terms_version_id`, `sensitive_version_id`, `consented_at`: phiên bản điều khoản tích ở APP-49, BR-09, BR-10), `verification_session`, `user_session`, `security_event_log` (KAN-24 thêm `attestation_status`: VALID / UNSUPPORTED / INVALID, BR-13 của APP-03) | APP-03, 04, 48, 49, 50, 51, 52 |
 | cities | `city` (có từ trước) | ADM-18 |
-| seasons | `season`, `season_week` | ADM-19, QĐ-50, QĐ-74 |
+| seasons | `season`, `season_week` | ADM-19, QĐ-50, QĐ-74, QĐ-77 (`season.city_id`) |
 | missions | `mission`, `mission_schedule` | ADM-03, 04, 05, APP-07, 09 |
 | groups | `player_group`, `group_member`, `group_join_request` | APP-11 tới 16, ADM-17, QĐ-01, QĐ-20, QĐ-52 |
 | checkins | `mission_attempt`, `mission_completion`, `completion_participant` | APP-17, 18, 19, 21, QĐ-50, QĐ-68 |

@@ -86,13 +86,14 @@ export function ScheduleScreen() {
   });
 
   // Ô 1: mặc định mùa đang chạy, không có thì mùa sắp tới gần nhất, không thì mùa mới nhất
-  const list = seasons.data ?? [];
+  // Mỗi thành phố một mùa riêng (QĐ-77) nên chọn thành phố trước, ô mùa chỉ liệt kê mùa của nó
+  const cityId = chosenCity ?? cities.data?.[0]?.id ?? null;
+  const list = (seasons.data ?? []).filter((s) => s.cityId === cityId);
   const defaultSeason =
     list.find((s) => s.status === "RUNNING") ??
     [...list].reverse().find((s) => s.status === "UPCOMING") ??
     list[0];
   const seasonId = chosenSeason ?? defaultSeason?.id ?? null;
-  const cityId = chosenCity ?? cities.data?.[0]?.id ?? null;
 
   const ready = seasonId !== null && cityId !== null;
   const grid = useQuery({
@@ -204,7 +205,7 @@ export function ScheduleScreen() {
   const remove = (week: ScheduleWeek, slot: SlotName) =>
     grid.data && setDraft(setSlot(draft, grid.data, week.id, slot, null));
 
-  const seasonOptions = (seasons.data ?? []).map((s) => ({
+  const seasonOptions = list.map((s) => ({
     value: String(s.id),
     label: `${s.name} (${SEASON_STATUS_LABEL[s.status]})`,
   }));
@@ -228,7 +229,7 @@ export function ScheduleScreen() {
   );
 
   const loading = seasons.isLoading || cities.isLoading || (ready && grid.isLoading);
-  const noSeason = seasons.isSuccess && seasons.data.length === 0;
+  const noSeason = seasons.isSuccess && cityId !== null && list.length === 0;
 
   return (
     <>
@@ -251,6 +252,20 @@ export function ScheduleScreen() {
         <div className={styles.toolbar}>
           <div className={styles.toolbarField}>
             <Select
+              label="Thành phố"
+              options={cityOptions}
+              value={cityId === null ? "" : String(cityId)}
+              onValueChange={(v) =>
+                guarded(() => {
+                  resetEditing();
+                  setSeasonId(null);
+                  setCityId(Number(v));
+                })
+              }
+            />
+          </div>
+          <div className={styles.toolbarField}>
+            <Select
               label="Mùa"
               options={seasonOptions}
               value={seasonId === null ? "" : String(seasonId)}
@@ -258,19 +273,6 @@ export function ScheduleScreen() {
                 guarded(() => {
                   resetEditing();
                   setSeasonId(Number(v));
-                })
-              }
-            />
-          </div>
-          <div className={styles.toolbarField}>
-            <Select
-              label="Thành phố"
-              options={cityOptions}
-              value={cityId === null ? "" : String(cityId)}
-              onValueChange={(v) =>
-                guarded(() => {
-                  resetEditing();
-                  setCityId(Number(v));
                 })
               }
             />
@@ -304,8 +306,8 @@ export function ScheduleScreen() {
         {noSeason ? (
           <EmptyState
             icon="calendar"
-            title="Chưa có mùa chơi"
-            description="Tạo mùa ở màn Mùa chơi trước, rồi quay lại xếp nhiệm vụ."
+            title={`${city?.name ?? "Thành phố"} chưa có mùa chơi`}
+            description="Tạo mùa cho thành phố này ở màn Mùa chơi, rồi quay lại xếp nhiệm vụ."
           />
         ) : (
           <div className={styles.layout}>

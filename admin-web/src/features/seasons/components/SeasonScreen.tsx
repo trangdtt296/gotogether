@@ -14,7 +14,8 @@ import {
 import { PageHeader } from "@/components/layout";
 import { Badge, Banner, Button, ConfirmDialog, toast, type Tone } from "@/components/ui";
 import { auditLogHref } from "@/features/audit/link";
-import { formatDate, suggestedStartDate } from "@/features/seasons/dates";
+import { cityQueryKeys } from "@/features/cities/types";
+import { formatDate } from "@/features/seasons/dates";
 import {
   deleteConfirm,
   finalizeConfirm,
@@ -48,10 +49,14 @@ const run = async ({ kind, season }: Command) => {
 
 const DONE = { finalize: "finalized", poster: "posterOpened", delete: "deleted" } as const;
 
+/** Nhiều thành phố có thể đặt tên mùa giống nhau nên luôn kèm tên thành phố. */
+const seasonLabel = (s: Season) => `${s.name} (${s.cityName})`;
+
 /** Chữ hộp xác nhận (MSG-A19-02 tới 04). */
 function confirmTexts({ kind, season }: Command) {
-  if (kind === "finalize") return finalizeConfirm(season.name);
-  return kind === "poster" ? posterConfirm(season.name) : deleteConfirm(season.name, season.weeks);
+  const name = seasonLabel(season);
+  if (kind === "finalize") return finalizeConfirm(name);
+  return kind === "poster" ? posterConfirm(name) : deleteConfirm(name, season.weeks);
 }
 
 /** ADM-19 Mùa chơi: danh sách mùa, tạo mùa, chốt bảng xếp hạng, mở poster cuối mùa. */
@@ -71,12 +76,16 @@ export function SeasonScreen() {
     queryKey: seasonQueryKeys.defaults,
     queryFn: () => unwrap(api.GET("/admin/seasons/defaults")),
   });
+  const cities = useQuery({
+    queryKey: cityQueryKeys.list,
+    queryFn: () => unwrap(api.GET("/admin/cities")),
+  });
   const refresh = () => void queryClient.invalidateQueries({ queryKey: seasonQueryKeys.list });
 
   const command = useMutation({
     mutationFn: run,
     onSuccess: (_, c) =>
-      toast({ tone: "success", title: seasonToast(DONE[c.kind], c.season.name) }),
+      toast({ tone: "success", title: seasonToast(DONE[c.kind], seasonLabel(c.season)) }),
     onError: (error) => {
       // Mất mạng, 5xx, hết phiên đã báo chung
       if (error instanceof ApiError && error.status < 500 && ![401, 403].includes(error.status)) {
@@ -137,6 +146,13 @@ export function SeasonScreen() {
   };
 
   const columns: Column<Season>[] = [
+    {
+      key: "city",
+      header: "Thành phố",
+      width: 180,
+      sortValue: (s) => s.cityName,
+      cell: (s) => s.cityName,
+    },
     { key: "name", header: "Tên mùa", sortValue: (s) => s.name, cell: (s) => s.name },
     {
       key: "start",
@@ -182,11 +198,17 @@ export function SeasonScreen() {
     },
   ];
 
-  // Mỗi năm khoảng 4 mùa, API trả đủ một lần nên lọc, phân trang ngay trên trình duyệt
+  // Mỗi thành phố khoảng 4 mùa một năm, API trả đủ một lần nên lọc, phân trang ngay trên trình duyệt
   const view = useClientTable(seasons, {
     columns,
     searchText: (s) => s.name,
     filters: [
+      {
+        key: "city",
+        label: "Thành phố",
+        options: (cities.data ?? []).map((c) => ({ value: String(c.id), label: c.name })),
+        match: (s, v) => String(s.cityId) === v,
+      },
       {
         key: "status",
         label: "Trạng thái",
@@ -202,15 +224,11 @@ export function SeasonScreen() {
       ? list.error.displayMessage
       : requireMsg(COMMON_MSG.serverBusy).body);
 
-  // Danh sách xếp mới nhất trước
-  const lastEnd = seasons?.[0]?.endDate;
   const createButton = (
     <Button
       icon="plus"
-      disabled={list.isPending || !defaults.data}
-      onClick={() =>
-        setForm({ kind: "create", startDate: lastEnd ? suggestedStartDate(lastEnd) : "" })
-      }
+      disabled={list.isPending || !defaults.data || !cities.data}
+      onClick={() => setForm({ kind: "create" })}
     >
       Tạo mùa
     </Button>
@@ -223,13 +241,13 @@ export function SeasonScreen() {
     <>
       <PageHeader
         title="Mùa chơi"
-        description="Mùa gồm các tuần liên tiếp. Các mùa không được trùng thời gian."
+        description="Mỗi thành phố có mùa riêng, gồm các tuần liên tiếp. Các mùa của cùng một thành phố không được trùng thời gian."
         actions={createButton}
       />
       <div className={styles.content}>
         {pending.map((s) => (
           <Banner key={s.id} tone="warning">
-            {s.name} đã kết thúc lúc 23:59:59 ngày {formatDate(s.endDate)}. Chốt bảng xếp hạng trong
+            {seasonLabel(s)} đã kết thúc lúc 23:59:59 ngày {formatDate(s.endDate)}. Chốt bảng xếp hạng trong
             tối đa 1 ngày.
           </Banner>
         ))}
@@ -258,6 +276,8 @@ export function SeasonScreen() {
         <SeasonFormDrawer
           mode={form}
           defaults={defaults.data}
+          cities={cities.data ?? []}
+          seasons={seasons ?? []}
           onClose={() => setForm(null)}
           onSaved={() => {
             setForm(null);

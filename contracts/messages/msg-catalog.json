@@ -3798,7 +3798,7 @@
       "type": "Lỗi",
       "display": "Dòng lỗi",
       "title": "",
-      "body": "Thời gian của mùa không được trùng với mùa khác.",
+      "body": "Thời gian của mùa không được trùng với mùa khác của thành phố này.",
       "buttons": "",
       "deferred": false
     },

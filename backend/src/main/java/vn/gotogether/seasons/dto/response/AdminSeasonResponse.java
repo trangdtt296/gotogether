@@ -8,6 +8,8 @@ import vn.gotogether.seasons.domain.SeasonStatus;
 /** Một dòng trong danh sách mùa (ADM-19). */
 public record AdminSeasonResponse(
     @Schema(requiredMode = Schema.RequiredMode.REQUIRED) long id,
+    @Schema(requiredMode = Schema.RequiredMode.REQUIRED) long cityId,
+    @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String cityName,
     @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String name,
     @Schema(requiredMode = Schema.RequiredMode.REQUIRED) LocalDate startDate,
     @Schema(requiredMode = Schema.RequiredMode.REQUIRED) LocalDate endDate,

@@ -6,6 +6,7 @@ import java.time.LocalDate;
 /** Một mùa trong ô "Chọn mùa" của ADM-05. */
 public record ScheduleSeasonResponse(
     @Schema(requiredMode = Schema.RequiredMode.REQUIRED) long id,
+    @Schema(requiredMode = Schema.RequiredMode.REQUIRED) long cityId,
     @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String name,
     @Schema(requiredMode = Schema.RequiredMode.REQUIRED) LocalDate startDate,
     @Schema(requiredMode = Schema.RequiredMode.REQUIRED) LocalDate endDate,

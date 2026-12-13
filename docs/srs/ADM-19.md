@@ -7,7 +7,7 @@
 - **Phân hệ:** Cấu hình
 - **Màn hình làm gì:** Quản lý mùa.
 - **Thành phần chính:** Tạo mùa, ngày bắt đầu và kết thúc, nút Chốt bảng xếp hạng, nút Mở poster cuối mùa.
-- **Ghi chú từ danh sách màn hình:** Một mùa = 4–52 tuần liên tiếp, mặc định 12 (QĐ-74), bắt đầu ngày bất kỳ (QĐ-75); dùng chung cho mọi thành phố; các mùa được sát nhau, không trùng thời gian (QĐ-75). Điểm bảng xếp hạng reset khi sang mùa mới.
+- **Ghi chú từ danh sách màn hình:** Một mùa = 4–52 tuần liên tiếp, mặc định 12 (QĐ-74), bắt đầu ngày bất kỳ (QĐ-75); mỗi thành phố có mùa riêng (QĐ-77); các mùa của một thành phố được sát nhau, không trùng thời gian (QĐ-75). Điểm bảng xếp hạng reset khi sang mùa mới.
 - **Phiên bản SRS:** 1.2 · Hoàn thiện theo SRS v1.2 · cập nhật 30/11/2026
 
 ## 0. Checklist cho lập trình
@@ -43,7 +43,7 @@
 
 ## 2. Mô tả nghiệp vụ
 
-ADM-19 tạo mùa chơi, chốt bảng xếp hạng cuối mùa và mở poster cuối mùa. 1 mùa = 4–52 tuần liên tiếp (QĐ-74); các mùa được sát nhau, không trùng thời gian (QĐ-75). Mùa dùng chung cho mọi thành phố.
+ADM-19 tạo mùa chơi, chốt bảng xếp hạng cuối mùa và mở poster cuối mùa. 1 mùa = 4–52 tuần liên tiếp (QĐ-74); mỗi thành phố có mùa riêng với ngày bắt đầu và số tuần riêng (QĐ-77); các mùa của một thành phố được sát nhau, không trùng thời gian (QĐ-75).
 
 **Sự kiện kích hoạt**
 
@@ -53,8 +53,8 @@ ADM-19 tạo mùa chơi, chốt bảng xếp hạng cuối mùa và mở poster 
 
 ### Luồng chính
 
-1. Danh sách mùa: tên, ngày bắt đầu, kết thúc, trạng thái (Sắp tới, Đang chạy, Chờ chốt, Đã chốt).
-2. Tạo mùa: tên, ngày bắt đầu, số tuần (điền sẵn theo ADM-22); hệ thống tự tính ngày kết thúc = ngày bắt đầu + số tuần × 7 − 1.
+1. Danh sách mùa (lọc được theo thành phố): thành phố, tên, ngày bắt đầu, kết thúc, trạng thái (Sắp tới, Đang chạy, Chờ chốt, Đã chốt).
+2. Tạo mùa: thành phố, tên, ngày bắt đầu, số tuần (điền sẵn theo ADM-22); hệ thống tự tính ngày kết thúc = ngày bắt đầu + số tuần × 7 − 1.
 3. Hết 23:59:59 ngày kết thúc: mùa sang Chờ chốt, APP-27 hiện MSG-27-02.
 4. Bấm “Chốt bảng xếp hạng” trong tối đa 1 ngày (BR-09 của APP-27): xác nhận MSG-A19-02, thứ hạng và điểm cố định theo tiêu chí QĐ-59.
 5. Bấm “Mở poster cuối mùa”: người dùng đủ điều kiện nhận thông báo và thấy nút “Poster mùa của tôi” (APP-22, APP-26).
@@ -68,9 +68,9 @@ ADM-19 tạo mùa chơi, chốt bảng xếp hạng cuối mùa và mở poster 
 | Mã | Quy tắc |
 | --- | --- |
 | BR-01 | Mùa bắt đầu 00:00:00 ngày bắt đầu, kết thúc 23:59:59 ngày cuối; mỗi tuần 7 ngày tính từ ngày bắt đầu; dài 4–52 tuần (QĐ-74, QĐ-75). |
-| BR-02 | Các mùa không trùng thời gian; được sát nhau, không bắt buộc nghỉ giữa 2 mùa (QĐ-75). |
+| BR-02 | Mỗi mùa thuộc một thành phố, không đổi được thành phố sau khi tạo. Các mùa của cùng thành phố không trùng thời gian; được sát nhau, không bắt buộc nghỉ giữa 2 mùa (QĐ-75, QĐ-77). |
 | BR-03 | Chốt bảng ghi nhật ký quản trị (NFR-08); sau khi chốt không đổi điểm, hạng. |
-| BR-04 | Quá 1 ngày chưa chốt thì email nhắc Quản trị mỗi 6 giờ: gửi mọi tài khoản Quản trị đang hoạt động, tiêu đề “GoTogether: chưa chốt bảng xếp hạng {tên mùa}”. |
+| BR-04 | Quá 1 ngày chưa chốt thì email nhắc Quản trị mỗi 6 giờ: gửi mọi tài khoản Quản trị đang hoạt động, tiêu đề “GoTogether: chưa chốt bảng xếp hạng {tên mùa} ({tên thành phố})”. |
 
 ## 5. Thiết kế màn hình (wireframe)
 
@@ -87,7 +87,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | STT | Thành phần | Loại | Luôn hiển thị | Người dùng sửa được | Nội dung / giá trị mặc định | Mô tả |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Danh sách mùa | Bảng | Có | Không |  |  |
-| 2 | Biểu mẫu tạo mùa | Biểu mẫu | Khi tạo | Có |  | Tên ≤ 40 ký tự, ngày bắt đầu, số tuần 4–52. Ghi dòng “Áp dụng cho tất cả thành phố.” |
+| 2 | Biểu mẫu tạo mùa | Biểu mẫu | Khi tạo | Có |  | Thành phố (khóa khi sửa), tên ≤ 40 ký tự, ngày bắt đầu (gợi ý nối tiếp mùa cuối của thành phố), số tuần 4–52. |
 | 3 | Nút Chốt bảng xếp hạng, Mở poster cuối mùa | Thao tác trên dòng (hiện khi trỏ vào) | Theo trạng thái | Không |  | Mở poster có xác nhận. Bảng có thêm cột Ngày chốt, Mở poster. |
 
 ## 7. Mô tả hành động
@@ -104,14 +104,14 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 
 | Mã | Nội dung kiểm tra | Điều kiện hợp lệ | Khi không hợp lệ |
 | --- | --- | --- | --- |
-| V-01 | Ngày bắt đầu, số tuần | Không chồng lấn mùa khác. | MSG-A19-01 |
+| V-01 | Ngày bắt đầu, số tuần | Không chồng lấn mùa khác của cùng thành phố. | MSG-A19-01 |
 | V-02 | Ngày bắt đầu | Được chọn ngày trong quá khứ (quyết định 10/12/2026). |  |
 
 ## 9. Thông báo
 
 | Mã | Loại | Cách hiển thị | Tiêu đề | Nội dung | Nút |
 | --- | --- | --- | --- | --- | --- |
-| MSG-A19-01 | Lỗi | Dòng lỗi |  | Thời gian của mùa không được trùng với mùa khác. |  |
+| MSG-A19-01 | Lỗi | Dòng lỗi |  | Thời gian của mùa không được trùng với mùa khác của thành phố này. |  |
 | MSG-A19-02 | Xác nhận | Popup | Chốt bảng xếp hạng mùa {x}? | Sau khi chốt, điểm và hạng không đổi nữa. | Hủy, Chốt |
 | MSG-A19-03 | Xác nhận | Popup | Mở poster cuối mùa {x}? | Người dùng đủ điều kiện sẽ thấy poster mùa của mình. Không đóng lại được. | Hủy, Mở poster |
 | MSG-A19-04 | Xác nhận | Popup | Xóa {x}? | Mùa và {n} tuần của mùa sẽ bị xóa. | Hủy, Xóa |
@@ -125,7 +125,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
 | --- | --- | --- | --- |
 | AT-01 | Mùa 1 bắt đầu Thứ Hai 07/09/2026 | Tạo mùa 1 | Ngày kết thúc tự tính Chủ nhật 29/11/2026 (mùa 12 tuần, 84 ngày) |
-| AT-02 | Mùa 2 dự kiến bắt đầu khi mùa 1 chưa kết thúc | Lưu | Hiện MSG-A19-01 |
+| AT-02 | Mùa 2 dự kiến bắt đầu khi mùa 1 của cùng thành phố chưa kết thúc | Lưu | Hiện MSG-A19-01 |
 | AT-03 | Mùa 1 đã chốt | Admin hủy một lượt cũ của mùa 1 ở ADM-15 | Bảng mùa 1 không đổi |
 
 ## 11. Dữ liệu sử dụng

@@ -9,6 +9,7 @@ import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import vn.gotogether.auth.api.AdminDirectoryApi;
+import vn.gotogether.cities.api.CityApi;
 import vn.gotogether.seasons.domain.Season;
 import vn.gotogether.seasons.repository.SeasonRepository;
 import vn.gotogether.shared.mail.AppMailSender;
@@ -26,6 +27,7 @@ class FinalizeReminderJob {
   private static final Duration INTERVAL = Duration.ofHours(6);
 
   private final SeasonRepository seasons;
+  private final CityApi cities;
   private final AdminDirectoryApi admins;
   private final AppMailSender mailSender;
   private final Clock clock;
@@ -35,7 +37,7 @@ class FinalizeReminderJob {
   void remind() {
     Instant now = Instant.now(clock);
     seasons.findByDeletedFalseOrderByStartDateDesc().stream()
-        .filter(s -> isDue(s, now))
+        .filter(s -> isDue(s, now) && cities.exists(s.getCityId()))
         .forEach(
             s -> {
               send(s);
@@ -52,7 +54,10 @@ class FinalizeReminderJob {
   }
 
   private void send(Season season) {
-    String subject = "GoTogether: chưa chốt bảng xếp hạng " + season.getName();
+    String name =
+        season.getName()
+            + cities.find(season.getCityId()).map(c -> " (" + c.name() + ")").orElse("");
+    String subject = "GoTogether: chưa chốt bảng xếp hạng " + name;
     String body =
         """
         Xin chào,
@@ -62,7 +67,7 @@ class FinalizeReminderJob {
 
         GoTogether
         """
-            .formatted(season.getName());
+            .formatted(name);
     for (String email : admins.activeAdministratorEmails()) {
       try {
         mailSender.send(email, subject, body);

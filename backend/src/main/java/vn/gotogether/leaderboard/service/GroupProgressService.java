@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.gotogether.leaderboard.api.GroupProgressApi;
 import vn.gotogether.leaderboard.repository.GroupProgressRepository;
+import vn.gotogether.leaderboard.repository.GroupProgressRepository.CurrentWeek;
 import vn.gotogether.leaderboard.repository.GroupProgressRepository.Standing;
 
 /** Số liệu mùa đang chạy của nhóm, theo giờ máy chủ. */
@@ -29,12 +30,18 @@ class GroupProgressService implements GroupProgressApi {
       return Map.of();
     }
     List<Long> ids = List.copyOf(groupIds);
-    var week = repository.currentWeek(Instant.now(clock)).orElse(null);
-    // Ngoài mùa: tiến độ 0, điểm 0, chưa xếp hạng
+    // Mỗi thành phố một mùa (QĐ-77); ngoài mùa: tiến độ 0, điểm 0, chưa xếp hạng
+    var weeks = repository.currentWeeks(Instant.now(clock), ids);
     Map<Long, Integer> done =
-        week == null ? Map.of() : repository.weekCompletedCounts(week.seasonWeekId(), ids);
+        weeks.isEmpty()
+            ? Map.of()
+            : repository.weekCompletedCounts(
+                weeks.values().stream().map(CurrentWeek::seasonWeekId).distinct().toList(), ids);
     Map<Long, Standing> standings =
-        week == null ? Map.of() : repository.standings(week.seasonId(), ids);
+        weeks.isEmpty()
+            ? Map.of()
+            : repository.standings(
+                weeks.values().stream().map(CurrentWeek::seasonId).distinct().toList(), ids);
     Map<Long, Instant> last = repository.lastCompletedAt(ids);
     return ids.stream()
         .collect(

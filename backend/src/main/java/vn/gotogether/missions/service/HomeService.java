@@ -78,7 +78,7 @@ public class HomeService {
             .findFirst()
             .orElse(null);
 
-    Week week = missions.currentWeek(now).orElse(null);
+    Week week = missions.currentWeek(city.id(), now).orElse(null);
     List<Row> rows = week == null ? List.of() : missions.scheduled(week.id(), city.id());
     List<Completion> done =
         week == null || groupId == null ? List.of() : missions.completions(week.id(), groupId);
