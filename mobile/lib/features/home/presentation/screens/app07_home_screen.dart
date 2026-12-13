@@ -228,9 +228,9 @@ class _HomeContent extends ConsumerWidget {
             status: data.noGroupStatus,
             canSwitch: data.canSwitchGroup,
             onSwitch: onSwitchGroup,
-            // AC-07. TODO(KAN-49): "Nhập mã" mở APP-14 khi màn này có route.
+            // AC-07
             onCreate: () => context.push(Routes.app12CreateGroup),
-            onJoin: () {},
+            onJoin: () => context.push(Routes.app14Join),
           ),
         const SizedBox(height: GtSpace.s6),
         MissionSectionHeader(weekEndsAt: data.weekEndsAt),

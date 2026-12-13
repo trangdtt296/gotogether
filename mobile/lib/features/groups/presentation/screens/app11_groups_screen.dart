@@ -1,6 +1,6 @@
 /// APP-11 Nhóm của tôi (tab "Nhóm") – docs/srs/APP-11.md
 ///
-/// Màn APP-14, APP-15 chưa có nên AC-02, AC-03 chưa nối route, đánh dấu ở từng chỗ.
+/// Màn APP-15 chưa có nên AC-03 chưa nối route, đánh dấu ở chỗ xử lý.
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -73,7 +73,7 @@ class _App11GroupsScreenState extends ConsumerState<App11GroupsScreen> {
     final state = ref.watch(myGroupsProvider);
     final data = state.hasError ? null : state.asData?.value;
     final c = context.gt;
-    final empty = data != null && data.groups.isEmpty;
+    final empty = data != null && data.groups.isEmpty && data.pendingRequests.isEmpty;
 
     return Scaffold(
       backgroundColor: c.surfacePage,
@@ -99,6 +99,12 @@ class _App11GroupsScreenState extends ConsumerState<App11GroupsScreen> {
             else ...[
               const _GroupActions(),
               const SizedBox(height: GtSpace.s4),
+              // APP-14 bước 5 (GT-038): yêu cầu đã gửi, chờ trưởng nhóm duyệt
+              if (data != null)
+                for (final r in data.pendingRequests) ...[
+                  _PendingCard(request: r),
+                  const SizedBox(height: GtSpace.s3),
+                ],
               if (data != null)
                 for (final g in data.groups) ...[
                   MyGroupCard(group: g, onTap: () => _openGroup(g)),
@@ -133,10 +139,26 @@ class _GroupActions extends StatelessWidget {
         ),
         const SizedBox(width: GtSpace.s2),
         Expanded(
-          // AC-02. TODO(KAN-49): mở APP-14 chế độ nhập mã khi màn này có route.
-          child: GtButton.secondary(label: 'Nhập mã nhóm', compact: true, onPressed: () {}),
+          child: GtButton.secondary(
+            label: 'Nhập mã nhóm',
+            compact: true,
+            onPressed: () => context.push(Routes.app14Join), // AC-02
+          ),
         ),
       ],
     );
   }
+}
+
+class _PendingCard extends StatelessWidget {
+  const _PendingCard({required this.request});
+
+  final PendingRequest request;
+
+  @override
+  Widget build(BuildContext context) => GtBanner(
+    title: '${request.groupName} · ${request.cityName}',
+    message: 'Đang chờ trưởng nhóm duyệt',
+    tone: GtTone.warning,
+  );
 }

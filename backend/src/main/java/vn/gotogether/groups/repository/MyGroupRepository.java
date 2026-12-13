@@ -37,6 +37,22 @@ public class MyGroupRepository {
   public record InviteRow(
       long id, String name, String avatarKey, int memberCount, boolean leader, String inviteCode) {}
 
+  public record PendingRow(long groupId, String groupName, long cityId) {}
+
+  /** Yêu cầu vào nhóm đang chờ duyệt, mới nhất đứng đầu (APP-14 bước 5). */
+  public List<PendingRow> findPendingRequests(long userId) {
+    return jdbc.query(
+        """
+        SELECT g.id, g.name, r.city_id
+        FROM group_join_request r
+        JOIN player_group g ON g.id = r.group_id AND g.status = 'ACTIVE' AND NOT g.deleted
+        WHERE r.user_id = ? AND r.status = 'PENDING'
+        ORDER BY r.requested_at DESC
+        """,
+        (rs, i) -> new PendingRow(rs.getLong("id"), rs.getString("name"), rs.getLong("city_id")),
+        userId);
+  }
+
   public List<MyGroupRow> findActive(long userId) {
     return jdbc.query(
         """

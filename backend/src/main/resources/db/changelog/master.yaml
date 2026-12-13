@@ -61,4 +61,6 @@ databaseChangeLog:
   - include: { file: db/changelog/proposals/202612091710-drop-proposal-unused-columns.sql }
   - include: { file: db/changelog/missions/202612101500-schedule-mission-once.sql }
   - include: { file: db/changelog/settings/202612101700-enable-unaccent.sql }
+  - include: { file: db/changelog/groups/202612131400-create-group-code-failure.sql }
+  - include: { file: db/changelog/settings/202612131401-add-group-code-params.sql }
   - include: { file: db/changelog/dev-seed/202612101600-seed-more-ready-missions.sql }

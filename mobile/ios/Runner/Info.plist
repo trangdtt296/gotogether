@@ -40,6 +40,15 @@
           <string>$(GOOGLE_IOS_URL_SCHEME)</string>
         </array>
       </dict>
+      <!-- Link mời nhóm: gotogether://app/join/<mã> (APP-14) -->
+      <dict>
+        <key>CFBundleTypeRole</key>
+        <string>Editor</string>
+        <key>CFBundleURLSchemes</key>
+        <array>
+          <string>gotogether</string>
+        </array>
+      </dict>
     </array>
     <key>LSRequiresIPhoneOS</key>
     <true/>
