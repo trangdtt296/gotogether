@@ -26,6 +26,7 @@ import vn.gotogether.groups.dto.response.CreateGroupOptionsResponse;
 import vn.gotogether.groups.dto.response.CreateGroupResponse;
 import vn.gotogether.groups.repository.GroupWriteRepository;
 import vn.gotogether.groups.repository.GroupWriteRepository.Membership;
+import vn.gotogether.groups.repository.JoinGroupRepository;
 import vn.gotogether.settings.api.BannedWordApi;
 import vn.gotogether.settings.api.ParamKey;
 import vn.gotogether.settings.api.SystemParameterApi;
@@ -44,7 +45,7 @@ public class CreateGroupService {
   /** BR-02, V-04: ảnh nhóm tối đa 10 MB. */
   private static final long MAX_AVATAR_BYTES = 10L * 1024 * 1024;
 
-  private static final Pattern AVATAR_KEY =
+  static final Pattern AVATAR_KEY =
       Pattern.compile("group-avatars/\\d{4}/\\d{2}/[0-9a-f]{32}\\.(jpg|png|heic)");
 
   private static final DateTimeFormatter KEY_MONTH = DateTimeFormatter.ofPattern("yyyy/MM");
@@ -60,6 +61,7 @@ public class CreateGroupService {
   private final BannedWordApi bannedWords;
   private final FileStorage storage;
   private final GroupSwitchService switching;
+  private final JoinGroupRepository requests;
   private final Clock clock;
   private final SecureRandom random = new SecureRandom();
 
@@ -145,6 +147,9 @@ public class CreateGroupService {
     if (current != null) {
       switching.leave(userId, current, now);
     }
+
+    // APP-14 BR-08: đã có nhóm ở thành phố này thì yêu cầu đang chờ không còn ý nghĩa
+    requests.cancelPending(userId, cityId, now);
 
     String code = newInviteCode();
     long groupId;

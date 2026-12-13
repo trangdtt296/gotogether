@@ -14,6 +14,7 @@ import 'package:gotogether/features/groups/presentation/screens/app12_create_gro
 import 'package:gotogether/features/groups/presentation/screens/app13_invite_screen.dart';
 import 'package:gotogether/features/groups/presentation/screens/app14_join_screen.dart';
 import 'package:gotogether/features/groups/presentation/screens/app15_group_screen.dart';
+import 'package:gotogether/features/groups/presentation/screens/app16_manage_screen.dart';
 import 'package:gotogether/features/home/presentation/screens/app07_home_screen.dart';
 import 'package:gotogether/features/onboarding/domain/onboarding_page.dart';
 import 'package:gotogether/features/onboarding/presentation/screens/app02_onboarding_screen.dart';
@@ -161,6 +162,15 @@ GoRouter appRouter(Ref ref) {
                 : null,
             builder: (context, state) =>
                 App15GroupScreen(groupId: int.parse(state.pathParameters['groupId']!)),
+          ),
+          GoRoute(
+            path: Routes.app16ManagePattern,
+            redirect: (context, state) =>
+                int.tryParse(state.pathParameters['groupId'] ?? '') == null
+                ? Routes.app11Groups
+                : null,
+            builder: (context, state) =>
+                App16ManageScreen(groupId: int.parse(state.pathParameters['groupId']!)),
           ),
           GoRoute(
             path: Routes.app41EditProfile,

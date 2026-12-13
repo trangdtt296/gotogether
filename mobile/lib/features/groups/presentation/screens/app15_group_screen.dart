@@ -1,6 +1,6 @@
 /// APP-15 Chi tiết nhóm – docs/srs/APP-15.md
 ///
-/// APP-16, APP-22, APP-24, APP-25 chưa có nên bánh răng và 3 lối tắt chưa nối route. Avatar viền
+/// APP-22, APP-24, APP-25 chưa có nên 3 lối tắt chưa nối route. Avatar viền
 /// vàng (BR-05) thuộc Premium, phát triển sau (QĐ-65).
 library;
 
@@ -17,6 +17,7 @@ import 'package:gotogether/core/messages/msg_catalog.g.dart';
 import 'package:gotogether/design_system/design_system.dart';
 import 'package:gotogether/features/groups/data/groups_api.dart';
 import 'package:gotogether/features/groups/domain/group_models.dart';
+import 'package:gotogether/features/groups/presentation/widgets/group_member_row.dart';
 import 'package:gotogether/features/system_status/presentation/controllers/system_overlay_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -43,6 +44,12 @@ class _App15GroupScreenState extends ConsumerState<App15GroupScreen> {
   // AC-04; lỗi thì banner chung đã báo
   Future<void> _refresh() =>
       ref.refresh(groupDetailProvider(widget.groupId).future).then((_) {}, onError: (_) {});
+
+  // AC-01. Về lại thì tải lại vì tên, thành viên có thể đã đổi.
+  Future<void> _manage() async {
+    await context.push(Routes.app16Manage(widget.groupId));
+    if (mounted) await _refresh();
+  }
 
   // AC-02, AC-03. Về lại thì tải lại vì số thành viên có thể đã đổi.
   Future<void> _invite() async {
@@ -78,7 +85,12 @@ class _App15GroupScreenState extends ConsumerState<App15GroupScreen> {
         return;
       }
       final g = next.asData?.value;
-      if (g == null || _viewTracked) return;
+      if (g == null || next.isLoading) return;
+      // APP-14 bước 6: vừa được duyệt vào nhóm
+      if (g.justJoined && previous?.asData?.value.justJoined != true) {
+        showGtToast(msgBody(MsgCode.MSG_14_01, {'tên nhóm': g.name}));
+      }
+      if (_viewTracked) return;
       _viewTracked = true;
       _track('group_detail_view', {
         'member_count': g.members.length,
@@ -104,8 +116,8 @@ class _App15GroupScreenState extends ConsumerState<App15GroupScreen> {
         showBack: true,
         onBack: _back,
         actions: [
-          // STT 1, AC-01. TODO(KAN-51): mở APP-16.
-          GtIconButton(icon: GtIconName.settings, tooltip: 'Cài đặt nhóm', onPressed: () {}),
+          // STT 1, AC-01
+          GtIconButton(icon: GtIconName.settings, tooltip: 'Cài đặt nhóm', onPressed: _manage),
         ],
       ),
       body: RefreshIndicator(
@@ -160,7 +172,7 @@ class _App15GroupScreenState extends ConsumerState<App15GroupScreen> {
           children: [
             for (final (i, m) in g.members.indexed) ...[
               if (i > 0) const GtListDivider(),
-              _MemberRow(member: m),
+              GroupMemberRow(name: m.name, avatarUrl: m.avatarUrl, leader: m.leader, me: m.me),
             ],
           ],
         ),
@@ -325,45 +337,6 @@ class _Shortcut extends StatelessWidget {
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _MemberRow extends StatelessWidget {
-  const _MemberRow({required this.member});
-
-  final GroupMember member;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.gt;
-    return MergeSemantics(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: GtSpace.s2),
-        child: Row(
-          children: [
-            GtAvatar(size: 40, url: member.avatarUrl, name: member.name),
-            const SizedBox(width: GtSpace.s3),
-            Expanded(
-              child: Text.rich(
-                TextSpan(
-                  text: member.name,
-                  children: [
-                    if (member.me)
-                      TextSpan(
-                        text: ' (bạn)',
-                        style: TextStyle(color: c.textSecondary),
-                      ),
-                  ],
-                ),
-                style: GtTextStyles.labelMd.copyWith(color: c.textPrimary),
-              ),
-            ),
-            if (member.leader)
-              const GtBadge(label: 'Trưởng nhóm', icon: GtIconName.star, tone: GtTone.warning),
-          ],
         ),
       ),
     );

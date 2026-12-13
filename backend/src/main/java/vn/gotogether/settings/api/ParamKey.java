@@ -77,6 +77,9 @@ public enum ParamKey {
   /** Số lần đổi nhóm mỗi tuần mỗi thành phố. */
   GROUP_SWITCH_PER_WEEK("group.switch_per_week", ParamValueType.INT, "1"),
 
+  /** Số ngày yêu cầu vào nhóm chờ duyệt trước khi hết hạn (APP-16 BR-10). */
+  GROUP_JOIN_REQUEST_EXPIRE_DAYS("group.join_request.expire_days", ParamValueType.INT, "14"),
+
   /** Số lần nhập sai mã nhóm tối đa trong cửa sổ (APP-14 BR-07). */
   GROUP_CODE_MAX_ATTEMPTS("group.code.max_attempts", ParamValueType.INT, "10"),
   /** Cửa sổ đếm và thời gian khóa nhập mã nhóm (phút). */

@@ -213,13 +213,13 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | MSG-16-02 | (đã bỏ) |  |  | Thông báo đổi mã mời đã bỏ cùng với chức năng đổi mã (QĐ-17). |  |
 | MSG-16-03 | Xác nhận | Popup | Chuyển quyền trưởng nhóm? | {tên} sẽ thành trưởng nhóm. Bạn sẽ là thành viên thường. | Hủy, Chuyển quyền |
 | MSG-16-04 | Xác nhận | Popup | Xóa {tên} khỏi nhóm? | {tên} vẫn giữ tem đã nhận. Người này vẫn gửi được yêu cầu mới; bạn từ chối yêu cầu để chặn. | Hủy, Xóa |
-| MSG-16-05 | Xác nhận | Popup | Giải tán nhóm? | Nhóm, album ảnh và điểm mùa của nhóm sẽ bị xóa. Cả nhóm sẽ mất quyền dùng {n} voucher chưa dùng (voucher bị thu hồi, không chuyển sang nhóm khác). Mỗi thành viên vẫn giữ tem trong Hộ chiếu cá nhân. Không thể hoàn tác. | Hủy, Giải tán |
-| MSG-16-06 | Xác nhận | Popup | Rời nhóm {tên nhóm}? | Bạn vẫn giữ 100% tem trong Hộ chiếu của tôi và vẫn xem được ảnh của các tem đã đạt trước khi rời. Bạn sẽ mất quyền dùng các voucher chưa dùng của nhóm và không xem được album nhóm từ lúc rời. Nếu bạn là thành viên cuối cùng, nhóm sẽ giải tán và điểm mùa bị xóa. Bạn vào lại được bằng mã mời nếu trưởng nhóm duyệt. | Hủy, Rời nhóm |
-| MSG-16-07 | Xác nhận | Popup | Chọn trưởng nhóm mới trước khi rời | Bạn đang là trưởng nhóm. Chọn 1 thành viên để nhận quyền trưởng nhóm và danh sách yêu cầu chờ duyệt. Bạn vẫn giữ tem trong Hộ chiếu cá nhân, mất quyền dùng các voucher chưa dùng của nhóm và không còn xem được Album ảnh nhóm từ lúc rời. | Hủy, Chuyển quyền và rời nhóm |
+| MSG-16-05 | Xác nhận | Popup | Giải tán nhóm? | Nhóm, album ảnh và điểm mùa của nhóm sẽ bị xóa. Mỗi thành viên vẫn giữ tem trong Hộ chiếu cá nhân. Không thể hoàn tác. | Hủy, Giải tán |
+| MSG-16-06 | Xác nhận | Popup | Rời nhóm {tên nhóm}? | Bạn vẫn giữ 100% tem trong Hộ chiếu của tôi và vẫn xem được ảnh của các tem đã đạt trước khi rời. Bạn sẽ không xem được album nhóm từ lúc rời. Nếu bạn là thành viên cuối cùng, nhóm sẽ giải tán và điểm mùa bị xóa. Bạn vào lại được bằng mã mời nếu trưởng nhóm duyệt. | Hủy, Rời nhóm |
+| MSG-16-07 | Xác nhận | Popup | Chọn trưởng nhóm mới trước khi rời | Bạn đang là trưởng nhóm. Chọn 1 thành viên để nhận quyền trưởng nhóm và danh sách yêu cầu chờ duyệt. Bạn vẫn giữ tem trong Hộ chiếu cá nhân và không còn xem được Album ảnh nhóm từ lúc rời. | Hủy, Chuyển quyền và rời nhóm |
 | MSG-16-08 | Lỗi | Toast |  | Thành viên này đã rời nhóm. |  |
 | MSG-16-09 | Thông báo | Toast |  | Đã cập nhật yêu cầu tham gia. |  |
 | MSG-16-10 | Lỗi | Toast |  | Chỉ trưởng nhóm làm được việc này. |  |
-| MSG-16-11 | Lỗi | Popup | Nhóm đã đủ 10 người | Nhóm chỉ nhận tối đa 10 thành viên (BR-09). Bạn xóa bớt thành viên rồi duyệt lại nhé. | Đã hiểu |
+| MSG-16-11 | Lỗi | Popup | Nhóm đã đủ {số} người | Nhóm chỉ nhận tối đa {số} thành viên. Bạn xóa bớt thành viên rồi duyệt lại nhé. | Đã hiểu |
 | MSG-16-12 | Lỗi | Banner đầu màn hình — dùng MSG-47-01 của APP-47 (không khóa app) | Mất kết nối mạng | Bạn kiểm tra Wi-Fi hoặc dữ liệu di động rồi thử lại nhé. | Thử lại, × |
 | MSG-16-13 | Thông báo | Toast trên APP-11 |  | Đã chuyển quyền cho {tên} và rời nhóm {tên nhóm}. |  |
 

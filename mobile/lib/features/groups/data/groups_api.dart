@@ -29,6 +29,34 @@ abstract class GroupsApi {
   @GET('/app/groups/{groupId}')
   Future<GroupDetail> getDetail(@Path() int groupId);
 
+  /// Quản lý nhóm (APP-16).
+  @GET('/app/groups/{groupId}/manage')
+  Future<GroupManage> getManage(@Path() int groupId);
+
+  @PUT('/app/groups/{groupId}/name')
+  Future<void> renameGroup(@Path() int groupId, @Body() RenameGroupRequest body);
+
+  @PUT('/app/groups/{groupId}/avatar')
+  Future<void> changeAvatar(@Path() int groupId, @Body() GroupAvatarUpload body);
+
+  @PUT('/app/groups/{groupId}/leader')
+  Future<void> transferLeader(@Path() int groupId, @Body() SuccessorRequest body);
+
+  @DELETE('/app/groups/{groupId}/members/{userId}')
+  Future<void> removeMember(@Path() int groupId, @Path() int userId);
+
+  @POST('/app/groups/{groupId}/leave')
+  Future<void> leaveGroup(@Path() int groupId, @Body() SuccessorRequest body);
+
+  @DELETE('/app/groups/{groupId}')
+  Future<void> dissolveGroup(@Path() int groupId);
+
+  @POST('/app/groups/{groupId}/join-requests/{requestId}/approve')
+  Future<void> approveRequest(@Path() int groupId, @Path() int requestId);
+
+  @POST('/app/groups/{groupId}/join-requests/{requestId}/reject')
+  Future<void> rejectRequest(@Path() int groupId, @Path() int requestId);
+
   /// Mã mời (APP-13).
   @GET('/app/groups/{groupId}/invite')
   Future<GroupInvite> getInvite(@Path() int groupId);
@@ -62,3 +90,8 @@ Future<GroupInvite> groupInvite(Ref ref, int groupId) =>
 @riverpod
 Future<GroupDetail> groupDetail(Ref ref, int groupId) =>
     guardApi(() => ref.watch(groupsApiProvider).getDetail(groupId));
+
+/// APP-16: mỗi lần mở và sau mỗi thao tác lấy lại từ máy chủ (QĐ-15).
+@riverpod
+Future<GroupManage> groupManage(Ref ref, int groupId) =>
+    guardApi(() => ref.watch(groupsApiProvider).getManage(groupId));

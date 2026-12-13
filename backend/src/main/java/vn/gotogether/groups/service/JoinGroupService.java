@@ -37,6 +37,7 @@ public class JoinGroupService {
   private final JoinGroupRepository requests;
   private final GroupWriteRepository groups;
   private final GroupSwitchService switching;
+  private final JoinRequestExpiry expiry;
   private final CityApi cities;
   private final SystemParameterApi parameters;
   private final FileStorage storage;
@@ -78,6 +79,7 @@ public class JoinGroupService {
     if (current != null) {
       switching.leave(userId, current, now);
     }
+    expiry.expire(now); // yêu cầu quá hạn không chặn việc gửi lại
     if (!requests.hasPendingRequest(userId, group.id())) {
       requests.cancelPending(userId, group.cityId(), now); // BR-08
       try {
@@ -87,7 +89,7 @@ public class JoinGroupService {
         // Bấm 2 lần hoặc 2 máy cùng gửi: chỉ mục duy nhất chặn yêu cầu thứ hai
         throw new ApiException(ErrorCode.CONFLICT, "Chưa gửi được yêu cầu. Bạn thử lại nhé.");
       }
-      // TODO(KAN-51, APP-39): báo cho trưởng nhóm có yêu cầu mới (BR-05)
+      // TODO(APP-39): báo cho trưởng nhóm có yêu cầu mới (BR-05)
     }
     return response(group, null, false);
   }

@@ -1,5 +1,6 @@
 package vn.gotogether.groups.service;
 
+import java.time.Clock;
 import java.time.Instant;
 import java.util.Comparator;
 import java.util.List;
@@ -30,9 +31,12 @@ public class MyGroupService implements GroupApi {
   private final CityApi cities;
   private final SystemParameterApi parameters;
   private final FileStorage storage;
+  private final JoinRequestExpiry expiry;
+  private final Clock clock;
 
-  @Transactional(readOnly = true)
+  @Transactional
   public MyGroupsResponse list(long userId) {
+    expiry.expire(Instant.now(clock));
     List<MyGroupRow> rows = groups.findActive(userId);
     Map<Long, GroupProgress> stats =
         progress.currentProgress(rows.stream().map(MyGroupRow::id).toList());
