@@ -10,6 +10,8 @@ library;
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:gotogether/app/router/routes.dart';
 import 'package:gotogether/app/shell/main_tab_shell.dart';
 import 'package:gotogether/core/error/error_banner.dart';
 import 'package:gotogether/design_system/design_system.dart';
@@ -94,10 +96,9 @@ class _App07HomeScreenState extends ConsumerState<App07HomeScreen> {
     switch (result) {
       case GroupPicked(:final group) when group.id != data.selectedGroupId:
         await ref.read(app07HomeControllerProvider.notifier).selectGroup(group);
-      case CreateGroupPicked():
-        // TODO(KAN-42): mở APP-12 Tạo nhóm khi màn này có route.
-        break;
-      case GroupPicked() || null:
+      case CreateGroupPicked() when mounted:
+        await context.push(Routes.app12CreateGroup);
+      case CreateGroupPicked() || GroupPicked() || null:
         break;
     }
   }
@@ -227,8 +228,8 @@ class _HomeContent extends ConsumerWidget {
             status: data.noGroupStatus,
             canSwitch: data.canSwitchGroup,
             onSwitch: onSwitchGroup,
-            // TODO(KAN-42): AC-07 mở thẳng APP-12 / APP-14.
-            onCreate: () {},
+            // AC-07. TODO(KAN-49): "Nhập mã" mở APP-14 khi màn này có route.
+            onCreate: () => context.push(Routes.app12CreateGroup),
             onJoin: () {},
           ),
         const SizedBox(height: GtSpace.s6),

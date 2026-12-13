@@ -1,9 +1,11 @@
 /// APP-11 Nhóm của tôi (tab "Nhóm") – docs/srs/APP-11.md
 ///
-/// Màn APP-12, APP-14, APP-15 chưa có nên AC-01, AC-02, AC-03 chưa nối route, đánh dấu ở từng chỗ.
+/// Màn APP-14, APP-15 chưa có nên AC-02, AC-03 chưa nối route, đánh dấu ở từng chỗ.
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:gotogether/app/router/routes.dart';
 import 'package:gotogether/app/shell/main_tab_shell.dart';
 import 'package:gotogether/core/analytics/analytics_tracker.dart';
 import 'package:gotogether/core/error/error_banner.dart';
@@ -122,12 +124,11 @@ class _GroupActions extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          // AC-01. TODO(KAN-47): mở APP-12 khi màn này có route.
           child: GtButton(
             label: 'Tạo nhóm',
             icon: GtIconName.plus,
             compact: true,
-            onPressed: () {},
+            onPressed: () => context.push(Routes.app12CreateGroup), // AC-01
           ),
         ),
         const SizedBox(width: GtSpace.s2),

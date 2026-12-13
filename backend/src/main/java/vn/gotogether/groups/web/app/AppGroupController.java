@@ -3,15 +3,27 @@ package vn.gotogether.groups.web.app;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestPart;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+import vn.gotogether.groups.dto.request.CreateGroupRequest;
+import vn.gotogether.groups.dto.response.CreateGroupOptionsResponse;
+import vn.gotogether.groups.dto.response.CreateGroupResponse;
+import vn.gotogether.groups.dto.response.GroupAvatarUploadResponse;
 import vn.gotogether.groups.dto.response.MyGroupsResponse;
+import vn.gotogether.groups.service.CreateGroupService;
 import vn.gotogether.groups.service.MyGroupService;
 import vn.gotogether.shared.security.AuthenticatedAccess;
 import vn.gotogether.shared.security.CurrentPrincipal;
 import vn.gotogether.shared.web.ApiPaths;
 
-/** Nhóm của người đang đăng nhập (APP-11). */
+/** Nhóm của người đang đăng nhập (APP-11, APP-12). */
 @Tag(name = "App – Nhóm")
 @RestController
 @RequiredArgsConstructor
@@ -19,6 +31,29 @@ import vn.gotogether.shared.web.ApiPaths;
 public class AppGroupController {
 
   private final MyGroupService groups;
+  private final CreateGroupService creation;
+
+  @Operation(summary = "Thành phố còn trống và đã có nhóm để tạo nhóm (APP-12 BR-07, A2)")
+  @GetMapping(ApiPaths.APP + "/groups/create-options")
+  public CreateGroupOptionsResponse createOptions() {
+    return creation.options(CurrentPrincipal.accountId());
+  }
+
+  @Operation(summary = "Tải ảnh nhóm trước khi tạo nhóm (APP-12 BR-02, V-04)")
+  @PostMapping(
+      path = ApiPaths.APP + "/groups/avatar",
+      consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+  @ResponseStatus(HttpStatus.CREATED)
+  public GroupAvatarUploadResponse uploadAvatar(@RequestPart("file") MultipartFile file) {
+    return new GroupAvatarUploadResponse(creation.uploadAvatar(file));
+  }
+
+  @Operation(summary = "Tạo nhóm, người tạo là trưởng nhóm (APP-12 AC-03)")
+  @PostMapping(ApiPaths.APP + "/groups")
+  @ResponseStatus(HttpStatus.CREATED)
+  public CreateGroupResponse create(@RequestBody CreateGroupRequest body) {
+    return creation.create(CurrentPrincipal.accountId(), body);
+  }
 
   @Operation(summary = "Nhóm đang tham gia, kèm tiến độ tuần, điểm và hạng mùa (APP-11)")
   @GetMapping(ApiPaths.APP + "/me/groups")

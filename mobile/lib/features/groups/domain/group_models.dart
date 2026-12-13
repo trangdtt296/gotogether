@@ -38,3 +38,75 @@ abstract class MyGroup with _$MyGroup {
 
   factory MyGroup.fromJson(Map<String, dynamic> json) => _$MyGroupFromJson(json);
 }
+
+/// Dữ liệu của màn Tạo nhóm (APP-12).
+@freezed
+abstract class CreateGroupOptions with _$CreateGroupOptions {
+  const factory CreateGroupOptions({
+    required int minMembers,
+    required int maxMembers,
+
+    /// Thành phố chưa có nhóm (BR-07).
+    required List<FreeCity> freeCities,
+
+    /// Thành phố đã có nhóm (A2).
+    required List<OccupiedCity> occupiedCities,
+  }) = _CreateGroupOptions;
+
+  factory CreateGroupOptions.fromJson(Map<String, dynamic> json) =>
+      _$CreateGroupOptionsFromJson(json);
+}
+
+@freezed
+abstract class FreeCity with _$FreeCity {
+  const factory FreeCity({required int id, required String name}) = _FreeCity;
+
+  factory FreeCity.fromJson(Map<String, dynamic> json) => _$FreeCityFromJson(json);
+}
+
+@freezed
+abstract class OccupiedCity with _$OccupiedCity {
+  const factory OccupiedCity({
+    required int id,
+    required String name,
+    required int groupId,
+    required String groupName,
+  }) = _OccupiedCity;
+
+  factory OccupiedCity.fromJson(Map<String, dynamic> json) => _$OccupiedCityFromJson(json);
+}
+
+@freezed
+abstract class GroupAvatarUpload with _$GroupAvatarUpload {
+  const factory GroupAvatarUpload({required String avatarKey}) = _GroupAvatarUpload;
+
+  factory GroupAvatarUpload.fromJson(Map<String, dynamic> json) =>
+      _$GroupAvatarUploadFromJson(json);
+}
+
+@freezed
+abstract class CreateGroupRequest with _$CreateGroupRequest {
+  const factory CreateGroupRequest({
+    required String name,
+    required int cityId,
+    String? avatarKey,
+
+    /// Nhóm cũ đã đồng ý rời ở MSG-12-09.
+    int? leaveGroupId,
+  }) = _CreateGroupRequest;
+
+  factory CreateGroupRequest.fromJson(Map<String, dynamic> json) =>
+      _$CreateGroupRequestFromJson(json);
+}
+
+@freezed
+abstract class CreatedGroup with _$CreatedGroup {
+  const factory CreatedGroup({
+    required int id,
+    required String name,
+    required int cityId,
+    required String inviteCode,
+  }) = _CreatedGroup;
+
+  factory CreatedGroup.fromJson(Map<String, dynamic> json) => _$CreatedGroupFromJson(json);
+}
