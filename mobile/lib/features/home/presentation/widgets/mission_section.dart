@@ -9,9 +9,11 @@ import 'package:material_ui/material_ui.dart';
 
 /// Tiêu đề "Nhiệm vụ tuần này" và đồng hồ đếm ngược (STT 7).
 class MissionSectionHeader extends StatelessWidget {
-  const MissionSectionHeader({super.key, required this.weekEndsAt});
+  const MissionSectionHeader({super.key, required this.weekEndsAt, required this.clockOffset});
 
-  final DateTime weekEndsAt;
+  /// `null` khi đang ngoài mùa: không có đồng hồ.
+  final DateTime? weekEndsAt;
+  final Duration clockOffset;
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +26,8 @@ class MissionSectionHeader extends StatelessWidget {
             style: GtTextStyles.displaySm.copyWith(color: c.textPrimary),
           ),
         ),
-        WeekCountdownChip(weekEndsAt: weekEndsAt),
+        if (weekEndsAt case final endsAt?)
+          WeekCountdownChip(weekEndsAt: endsAt, clockOffset: clockOffset),
       ],
     );
   }
@@ -32,9 +35,12 @@ class MissionSectionHeader extends StatelessWidget {
 
 /// STT 7, BR-03: nhãn "Còn x ngày y giờ" / "Còn x giờ y phút", cập nhật mỗi phút.
 class WeekCountdownChip extends StatefulWidget {
-  const WeekCountdownChip({super.key, required this.weekEndsAt});
+  const WeekCountdownChip({super.key, required this.weekEndsAt, required this.clockOffset});
 
   final DateTime weekEndsAt;
+
+  /// Giờ máy chủ trừ giờ máy (mục 12).
+  final Duration clockOffset;
 
   @override
   State<WeekCountdownChip> createState() => _WeekCountdownChipState();
@@ -58,8 +64,8 @@ class _WeekCountdownChipState extends State<WeekCountdownChip> {
   @override
   Widget build(BuildContext context) {
     final c = context.gt;
-    // TODO(KAN-42): tính theo giờ máy chủ (NFR mục 12) khi có API trang chủ.
-    final text = formatWeekCountdown(widget.weekEndsAt.difference(DateTime.now()));
+    final serverNow = DateTime.now().add(widget.clockOffset);
+    final text = formatWeekCountdown(widget.weekEndsAt.difference(serverNow));
     return Container(
       height: 28,
       padding: const EdgeInsets.symmetric(horizontal: GtSpace.s2),

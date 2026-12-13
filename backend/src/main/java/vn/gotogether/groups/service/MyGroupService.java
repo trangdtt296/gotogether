@@ -82,6 +82,28 @@ public class MyGroupService implements GroupApi {
 
   @Override
   @Transactional(readOnly = true)
+  public List<ActiveGroup> activeGroups(long userId) {
+    return groups.findActive(userId).stream()
+        .map(
+            r ->
+                new ActiveGroup(
+                    r.id(),
+                    r.name(),
+                    r.avatarKey() == null ? null : storage.publicUrl(r.avatarKey()).orElse(null),
+                    r.cityId(),
+                    r.memberCount()))
+        .toList();
+  }
+
+  @Override
+  @Transactional
+  public boolean hasPendingRequest(long userId, long cityId) {
+    expiry.expire(Instant.now(clock));
+    return groups.findPendingRequests(userId).stream().anyMatch(r -> r.cityId() == cityId);
+  }
+
+  @Override
+  @Transactional(readOnly = true)
   public int countActiveGroups(long userId) {
     return groups.countActive(userId);
   }

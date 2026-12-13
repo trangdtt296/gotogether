@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -232,6 +233,46 @@ class UserAccountService implements UserAccountApi {
   private static LinkedIdentity toLinked(UserIdentity i) {
     return new LinkedIdentity(
         i.getUserId(), i.getProvider(), i.getProviderSubject(), i.getProviderEmail());
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public Optional<UserProfile> findProfile(long userId) {
+    return users
+        .findById(userId)
+        .filter(u -> u.getStatus() != AccountStatus.DELETED)
+        .map(
+            u ->
+                new UserProfile(
+                    u.getDisplayName(),
+                    u.getMainCityId(),
+                    u.getStatus(),
+                    u.getProfileCompletedAt() != null));
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public Set<Long> consentedDocumentIds(long userId) {
+    return consents.findDocumentVersionIds(userId);
+  }
+
+  @Override
+  @Transactional
+  public void recordReconsent(long userId, List<Long> documentIds, Instant now, String ipAddress) {
+    Set<Long> consented = consents.findDocumentVersionIds(userId);
+    for (Long docId : documentIds) {
+      if (consented.contains(docId)) {
+        continue;
+      }
+      UserConsent c = new UserConsent();
+      c.setUserId(userId);
+      c.setDocumentVersionId(docId);
+      c.setSource(UserConsent.Source.RECONSENT);
+      c.setConsentedAt(now);
+      c.setIpAddress(ipAddress);
+      c.setCreatedAt(now);
+      consents.save(c);
+    }
   }
 
   private AppUser load(long userId) {

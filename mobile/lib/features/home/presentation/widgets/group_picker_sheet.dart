@@ -23,6 +23,7 @@ Future<GroupPickResult?> showGroupPickerSheet(
   BuildContext context, {
   required List<HomeGroup> groups,
   required int? selectedGroupId,
+  required int maxMembers,
 }) {
   return showGtBottomSheet<GroupPickResult>(
     context,
@@ -38,7 +39,7 @@ Future<GroupPickResult?> showGroupPickerSheet(
               GtListTile(
                 leading: GtGroupAvatar(url: g.avatarUrl, size: GtSize.avatar),
                 title: g.name,
-                subtitle: '${g.city.name}, ${g.memberCount}/${g.maxMembers} thành viên',
+                subtitle: '${g.city.name}, ${g.memberCount}/$maxMembers thành viên',
                 trailing: g.id == selectedGroupId
                     ? GtIcon(GtIconName.check, color: c.successText)
                     : const SizedBox.shrink(),

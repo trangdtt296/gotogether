@@ -7,6 +7,7 @@ class GroupCard extends StatelessWidget {
   const GroupCard({
     super.key,
     required this.group,
+    required this.maxMembers,
     required this.completedCount,
     required this.weekPoints,
     required this.canSwitch,
@@ -15,6 +16,9 @@ class GroupCard extends StatelessWidget {
   });
 
   final HomeGroup group;
+
+  /// Số thành viên tối đa, đọc từ máy chủ (ADM-22).
+  final int maxMembers;
   final int completedCount;
   final int weekPoints;
   final bool canSwitch;
@@ -45,7 +49,7 @@ class GroupCard extends StatelessWidget {
                       style: GtTextStyles.labelMd.copyWith(color: c.textPrimary),
                     ),
                     Text(
-                      '${group.city.name}, ${group.memberCount}/${group.maxMembers} thành viên',
+                      '${group.city.name}, ${group.memberCount}/$maxMembers thành viên',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: GtTextStyles.caption.copyWith(color: c.textSecondary),
@@ -153,7 +157,7 @@ class NoGroupCard extends StatelessWidget {
   const NoGroupCard({
     super.key,
     required this.cityName,
-    required this.status,
+    required this.pending,
     required this.canSwitch,
     required this.onSwitch,
     required this.onCreate,
@@ -161,7 +165,9 @@ class NoGroupCard extends StatelessWidget {
   });
 
   final String cityName;
-  final NoGroupStatus status;
+
+  /// Đã gửi yêu cầu tham gia, chờ duyệt (GT-038).
+  final bool pending;
   final bool canSwitch;
   final VoidCallback onSwitch;
   final VoidCallback? onCreate;
@@ -170,7 +176,6 @@ class NoGroupCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.gt;
-    final pending = status == NoGroupStatus.pendingApproval;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: c.warningTint,

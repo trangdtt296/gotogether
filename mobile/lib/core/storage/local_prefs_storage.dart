@@ -59,6 +59,15 @@ class LocalPrefsStorage {
     return id;
   }
 
+  static const _homeCityKey = 'home_city_id';
+
+  /// APP-07 BR-01, AC-04: thành phố người dùng tự chọn. Nhóm đang chọn suy ra từ thành phố.
+  Future<int?> readHomeCityId() async => int.tryParse(await _storage.read(key: _homeCityKey) ?? '');
+
+  Future<void> saveHomeCityId(int cityId) => _storage.write(key: _homeCityKey, value: '$cityId');
+
+  Future<void> clearHomeCity() => _storage.delete(key: _homeCityKey);
+
   /// APP-47 BR-06: mốc hoãn gợi ý cập nhật theo số phiên bản (7 ngày).
   Future<({String version, DateTime dismissedAt})?> readDismissedUpdate() async {
     final version = await _storage.read(key: _dismissedVersionKey);
