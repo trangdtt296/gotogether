@@ -40,7 +40,7 @@
 | Nền tảng | App iOS, Android (chỉ hướng dọc) |
 | Người dùng | Mọi thành viên của nhóm |
 | Màn hình trước | APP-12 (ngay sau khi tạo), APP-15 (nút “Mời bạn”), APP-09 (nút “Mời thêm bạn”), APP-21 (MSG-21-10) |
-| Màn hình tiếp theo | Bấm “Xong”: về đúng màn hình xuất phát (APP-07, APP-09, APP-11 khi mở sau APP-12; APP-15 khi mở từ APP-15) |
+| Màn hình tiếp theo | Bấm “Xong”: APP-15 của nhóm vừa tạo khi mở sau APP-12; còn lại về đúng màn hình xuất phát |
 | Màn hình liên quan | APP-14 Tham gia nhóm (phía người được mời), APP-16 Quản lý nhóm |
 | Thiết kế | Bản mô phỏng theo bộ nhận diện GoTogether để làm prototype; team design hoàn thiện sau |
 
@@ -67,7 +67,7 @@ APP-13 giúp kéo bạn bè vào nhóm bằng mã nhóm 6 ký tự: đọc cho n
 
 1. App hiển thị ảnh, tên nhóm, mã nhóm và nút “Sao chép mã”.
 2. Người dùng bấm “Sao chép mã”: mã được chép vào bộ nhớ tạm, hiện MSG-13-01. Người dùng tự gửi mã cho bạn bè.
-3. Bấm “Xong”: về đúng màn hình xuất phát (BR-07).
+3. Bấm “Xong”: sang màn tiếp theo theo BR-07.
 
 ### Luồng ngoại lệ – E1. Lỗi mạng khi tải nội dung
 
@@ -82,7 +82,7 @@ APP-13 giúp kéo bạn bè vào nhóm bằng mã nhóm 6 ký tự: đọc cho n
 | BR-03 | Người nhập đúng mã sẽ gửi yêu cầu tham gia ở trạng thái “Chờ duyệt”, chưa phải là thành viên. Trưởng nhóm duyệt hoặc từ chối trong APP-16. Chỉ sau khi được duyệt người đó mới vào nhóm. |
 | BR-04 | Người đã bị trưởng nhóm xóa khỏi nhóm được ghi vào danh sách chặn của nhóm đó: nhập lại mã vẫn gửi được yêu cầu nhưng trưởng nhóm thấy nhãn “Đã từng bị xóa khỏi nhóm”. Trưởng nhóm bỏ chặn bằng cách duyệt lại. |
 | BR-05 | (đã bỏ) Đường dẫn mời. Người được mời tự nhập mã ở APP-14 (QĐ-76). |
-| BR-07 | Bấm “Xong” hoặc quay lại thì về đúng màn hình xuất phát: APP-07 / APP-09 / APP-11 nếu APP-13 mở ngay sau APP-12, APP-15 nếu mở từ nút “Mời bạn”. |
+| BR-07 | Bấm “Xong” hoặc quay lại: nếu APP-13 mở ngay sau APP-12 thì sang APP-15 của nhóm vừa tạo (quay lại từ APP-15 mới về màn hình bắt đầu tạo nhóm); còn lại về đúng màn hình xuất phát (APP-15, APP-09, APP-21). |
 | BR-06 | Nhóm đã đủ 10 thành viên thì mã mời tạm ngừng nhận yêu cầu mới: người nhập mã ở APP-14 thấy MSG-14-11; APP-13 hiện dòng MSG-13-05 thay cho nút “Sao chép mã”. |
 
 ## 5. Thiết kế màn hình (wireframe)
@@ -109,7 +109,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 
 | STT | Thành phần | Loại | Luôn hiển thị | Người dùng sửa được | Nội dung / giá trị mặc định | Mô tả |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Nút “Xong” | Nút chữ | Có | Không | “Xong” | Về màn hình xuất phát (BR-07). |
+| 1 | Nút “Xong” | Nút chữ | Có | Không | “Xong” | Theo BR-07. |
 | 2 | Thông tin nhóm | Ảnh + text | Có | Không | Ảnh nhóm, tên nhóm, số thành viên dạng “x thành viên” |  |
 | 3 | (đã bỏ) Mã QR |  |  |  |  | QĐ-76. |
 | 4 | Mã nhóm | Text | Có | Không | Mã 6 ký tự, ví dụ “K7M2QP” | Chữ to, giãn cách để dễ đọc cho nhau. |
@@ -123,7 +123,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | --- | --- | --- | --- |
 | AC-01 | (đã bỏ) Chia sẻ link mời |  | QĐ-76. |
 | AC-02 | Bấm sao chép mã | Bất kỳ | Chép mã, hiện MSG-13-01. |
-| AC-03 | Bấm “Xong” / quay lại | Bất kỳ | Về màn hình xuất phát (BR-07). |
+| AC-03 | Bấm “Xong” / quay lại | Bất kỳ | Theo BR-07. |
 
 ## 8. Kiểm tra dữ liệu
 

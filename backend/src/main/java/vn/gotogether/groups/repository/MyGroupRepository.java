@@ -104,6 +104,28 @@ public class MyGroupRepository {
         .findFirst();
   }
 
+  public record MemberRow(long userId, String name, String avatar, boolean leader) {}
+
+  /** APP-15 BR-01: trưởng nhóm đứng đầu, còn lại theo thứ tự vào nhóm. */
+  public List<MemberRow> findMembers(long groupId) {
+    return jdbc.query(
+        """
+        SELECT m.user_id, u.display_name, m.role = 'LEADER' AS leader,
+               CASE WHEN u.avatar_hidden THEN NULL ELSE u.avatar_url END AS avatar
+        FROM group_member m
+        JOIN app_user u ON u.id = m.user_id
+        WHERE m.group_id = ? AND m.left_at IS NULL
+        ORDER BY (m.role = 'LEADER') DESC, m.joined_at, m.id
+        """,
+        (rs, i) ->
+            new MemberRow(
+                rs.getLong("user_id"),
+                rs.getString("display_name"),
+                rs.getString("avatar"),
+                rs.getBoolean("leader")),
+        groupId);
+  }
+
   public int countActive(long userId) {
     Integer count =
         jdbc.queryForObject("SELECT COUNT(*) " + ACTIVE_MEMBERSHIP, Integer.class, userId);

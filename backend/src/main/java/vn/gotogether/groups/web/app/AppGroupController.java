@@ -18,10 +18,12 @@ import vn.gotogether.groups.dto.request.JoinGroupRequest;
 import vn.gotogether.groups.dto.response.CreateGroupOptionsResponse;
 import vn.gotogether.groups.dto.response.CreateGroupResponse;
 import vn.gotogether.groups.dto.response.GroupAvatarUploadResponse;
+import vn.gotogether.groups.dto.response.GroupDetailResponse;
 import vn.gotogether.groups.dto.response.GroupInviteResponse;
 import vn.gotogether.groups.dto.response.GroupPreviewResponse;
 import vn.gotogether.groups.dto.response.MyGroupsResponse;
 import vn.gotogether.groups.service.CreateGroupService;
+import vn.gotogether.groups.service.GroupDetailService;
 import vn.gotogether.groups.service.GroupInviteService;
 import vn.gotogether.groups.service.JoinGroupService;
 import vn.gotogether.groups.service.MyGroupService;
@@ -29,7 +31,7 @@ import vn.gotogether.shared.security.AuthenticatedAccess;
 import vn.gotogether.shared.security.CurrentPrincipal;
 import vn.gotogether.shared.web.ApiPaths;
 
-/** Nhóm của người đang đăng nhập (APP-11 tới APP-14). */
+/** Nhóm của người đang đăng nhập (APP-11 tới APP-15). */
 @Tag(name = "App – Nhóm")
 @RestController
 @RequiredArgsConstructor
@@ -40,6 +42,7 @@ public class AppGroupController {
   private final CreateGroupService creation;
   private final GroupInviteService invites;
   private final JoinGroupService joining;
+  private final GroupDetailService details;
 
   @Operation(summary = "Thành phố còn trống và đã có nhóm để tạo nhóm (APP-12 BR-07, A2)")
   @GetMapping(ApiPaths.APP + "/groups/create-options")
@@ -61,6 +64,12 @@ public class AppGroupController {
   @ResponseStatus(HttpStatus.CREATED)
   public CreateGroupResponse create(@RequestBody CreateGroupRequest body) {
     return creation.create(CurrentPrincipal.accountId(), body);
+  }
+
+  @Operation(summary = "Trang chung của nhóm, chỉ thành viên xem được (APP-15)")
+  @GetMapping(ApiPaths.APP + "/groups/{groupId}")
+  public GroupDetailResponse detail(@PathVariable long groupId) {
+    return details.detail(CurrentPrincipal.accountId(), groupId);
   }
 
   @Operation(summary = "Mã mời của nhóm, chỉ thành viên xem được (APP-13)")

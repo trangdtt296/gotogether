@@ -1,7 +1,7 @@
 /// APP-11 Nhóm của tôi (tab "Nhóm") – docs/srs/APP-11.md
-///
-/// Màn APP-15 chưa có nên AC-03 chưa nối route, đánh dấu ở chỗ xử lý.
 library;
+
+import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -46,11 +46,14 @@ class _App11GroupsScreenState extends ConsumerState<App11GroupsScreen> {
     }
   }
 
-  // AC-03. TODO(KAN-50): mở APP-15 khi màn này có route.
-  void _openGroup(MyGroup group) => ref.read(analyticsTrackerProvider).track('group_open', {
-    'group_id': group.id,
-    'role': group.leader ? 'leader' : 'member',
-  });
+  // AC-03
+  void _openGroup(MyGroup group) {
+    ref.read(analyticsTrackerProvider).track('group_open', {
+      'group_id': group.id,
+      'role': group.leader ? 'leader' : 'member',
+    });
+    unawaited(context.push(Routes.app15Group(group.id)));
+  }
 
   @override
   Widget build(BuildContext context) {
