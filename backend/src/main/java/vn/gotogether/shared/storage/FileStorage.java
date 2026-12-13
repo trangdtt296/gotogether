@@ -31,4 +31,9 @@ public interface FileStorage {
    * Chỉ dùng cho file công khai (poster, hình tem); ảnh riêng tư của nhóm không trả địa chỉ này.
    */
   Optional<String> publicUrl(String key);
+
+  /** Chỉ ảnh đại diện và ảnh nhóm được xem công khai; ảnh check-in, album là riêng tư (NFR-06). */
+  static boolean isPublic(String key) {
+    return key.startsWith("avatars/") || key.startsWith("group-avatars/");
+  }
 }

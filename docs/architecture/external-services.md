@@ -57,6 +57,8 @@ Cần tài khoản Apple Developer trả phí. ADR-001 ghi giai đoạn hiện t
 
 Code: `shared.storage.FileStorage`, gồm `S3FileStorage` (`STORAGE_MODE=s3`) và `LocalFileStorage` (dev).
 
+**Dev không cần đăng ký gì:** file nằm ở `backend/storage-dev`, backend tự phát ảnh đại diện và ảnh nhóm qua `/api/v1/public/files/...` (`app.storage.serve-local-files`, chỉ bật ở profile `dev`; đặt `STORAGE_PUBLIC_BASE_URL` thì dùng địa chỉ đó thay thế).
+
 1. Chọn kho **S3-compatible**: AWS S3, Cloudflare R2, Viettel / FPT / VNG Cloud Object Storage hoặc MinIO. Backend dùng AWS SDK nên chạy được với mọi nhà cung cấp hỗ trợ API S3.
 2. Tạo bucket riêng cho từng môi trường: `gotogether-dev`, `gotogether-prod`. Để bucket **riêng tư**: không cho đọc công khai, chặn liệt kê file. Bật mã hóa phía máy chủ nếu nhà cung cấp có.
 3. Tạo access key **chỉ có quyền trên bucket đó** (`s3:PutObject`, `s3:GetObject`, `s3:DeleteObject`). Đặt `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_BUCKET`, `S3_REGION`, và `S3_ENDPOINT` khi không dùng AWS. Ví dụ R2: `https://<account-id>.r2.cloudflarestorage.com`, `S3_REGION=auto`. MinIO thì đặt thêm `S3_PATH_STYLE=true`. Nếu server chạy trên AWS và có IAM role thì để trống 2 biến khóa.
