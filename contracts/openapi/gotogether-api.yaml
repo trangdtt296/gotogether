@@ -510,6 +510,20 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/CityResponse"
+  /app/me/groups:
+    get:
+      tags: [App – Nhóm]
+      operationId: getMyGroups
+      summary: Nhóm đang tham gia, kèm tiến độ tuần, điểm và hạng mùa (APP-11)
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MyGroupsResponse"
   /app/me/overview:
     get:
       tags: [App – Hồ sơ]
@@ -2860,6 +2874,30 @@ components:
         mainCityId: { type: [integer, "null"], format: int64 }
         signupMethod: { type: string, enum: [EMAIL_PASSWORD, GOOGLE, APPLE] }
         profileCompleted: { type: boolean }
+    MyGroupsResponse:
+      type: object
+      required: [minMembers, maxMembers, groups]
+      properties:
+        minMembers: { type: integer, format: int32 }
+        maxMembers: { type: integer, format: int32 }
+        groups:
+          type: array
+          items:
+            $ref: "#/components/schemas/MyGroup"
+    MyGroup:
+      type: object
+      required: [id, name, cityId, cityName, memberCount, leader, weekCompletedCount, seasonPoints]
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+        avatarUrl: { type: [string, "null"] }
+        cityId: { type: integer, format: int64 }
+        cityName: { type: string }
+        memberCount: { type: integer, format: int32 }
+        leader: { type: boolean }
+        weekCompletedCount: { type: integer, format: int32 }
+        seasonPoints: { type: integer, format: int32 }
+        rank: { type: [integer, "null"], format: int32 }
     MeOverviewResponse:
       type: object
       required: [joinedAt, stampCount, groupCount, badgeCount]

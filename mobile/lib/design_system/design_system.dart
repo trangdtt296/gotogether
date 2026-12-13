@@ -19,6 +19,7 @@ export 'widgets/gt_dialog.dart';
 export 'widgets/gt_empty_state.dart';
 export 'widgets/gt_field_label.dart';
 export 'widgets/gt_focus_ring.dart';
+export 'widgets/gt_group_avatar.dart';
 export 'widgets/gt_icon.dart';
 export 'widgets/gt_inline_error.dart';
 export 'widgets/gt_linked_text.dart';

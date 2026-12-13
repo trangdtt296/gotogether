@@ -30,6 +30,7 @@ class GtButton extends StatefulWidget {
     this.isLoading = false,
     this.icon,
     this.expand = true,
+    this.compact = false,
   });
 
   const GtButton.secondary({
@@ -39,6 +40,7 @@ class GtButton extends StatefulWidget {
     this.isLoading = false,
     this.icon,
     this.expand = true,
+    this.compact = false,
   }) : variant = GtButtonVariant.secondary;
 
   const GtButton.ghost({
@@ -48,6 +50,7 @@ class GtButton extends StatefulWidget {
     this.isLoading = false,
     this.icon,
     this.expand = false,
+    this.compact = false,
   }) : variant = GtButtonVariant.ghost;
 
   const GtButton.destructive({
@@ -57,6 +60,7 @@ class GtButton extends StatefulWidget {
     this.isLoading = false,
     this.icon,
     this.expand = true,
+    this.compact = false,
   }) : variant = GtButtonVariant.destructive;
 
   final String label;
@@ -67,6 +71,9 @@ class GtButton extends StatefulWidget {
 
   /// Chiếm đủ bề rộng (mặc định với nút ở vùng hành động dưới đáy).
   final bool expand;
+
+  /// Hai nút đặt cạnh nhau: cao 48, nhãn label-md, lề hẹp để chữ không bị cắt.
+  final bool compact;
 
   @override
   State<GtButton> createState() => _GtButtonState();
@@ -113,7 +120,8 @@ class _GtButtonState extends State<GtButton> {
                   widget.label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: (ghost ? GtTextStyles.labelMd : GtTextStyles.labelLg).copyWith(color: fg),
+                  style: (ghost || widget.compact ? GtTextStyles.labelMd : GtTextStyles.labelLg)
+                      .copyWith(color: fg),
                 ),
               ),
             ],
@@ -127,10 +135,16 @@ class _GtButtonState extends State<GtButton> {
         duration: GtDurations.instant,
         curve: GtEasing.standard,
         constraints: BoxConstraints(
-          minHeight: ghost ? GtSize.controlSm : GtSize.controlLg,
+          minHeight: ghost
+              ? GtSize.controlSm
+              : widget.compact
+              ? GtSize.touchMin
+              : GtSize.controlLg,
           minWidth: widget.expand ? double.infinity : GtSize.touchMin,
         ),
-        padding: EdgeInsets.symmetric(horizontal: ghost ? GtSpace.s3 : GtSpace.s6),
+        padding: EdgeInsets.symmetric(
+          horizontal: ghost || widget.compact ? GtSpace.s3 : GtSpace.s6,
+        ),
         decoration: BoxDecoration(
           color: _pressed ? bgPressed : bg,
           borderRadius: radius,

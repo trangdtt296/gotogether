@@ -32,7 +32,7 @@ class GroupCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              GroupAvatar(avatarUrl: group.avatarUrl),
+              GtGroupAvatar(url: group.avatarUrl),
               const SizedBox(width: GtSpace.s3),
               Expanded(
                 child: Column(
@@ -62,39 +62,6 @@ class GroupCard extends StatelessWidget {
           const SizedBox(height: GtSpace.s3),
           WeekProgress(completedCount: completedCount, weekPoints: weekPoints),
         ],
-      ),
-    );
-  }
-}
-
-/// BR-12: ảnh nhóm; chưa có ảnh thì biểu tượng nhóm trên nền màu của nhóm.
-class GroupAvatar extends StatelessWidget {
-  const GroupAvatar({super.key, this.avatarUrl, this.size = 44});
-
-  final String? avatarUrl;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.gt;
-    final radius = BorderRadius.circular(size * 0.3);
-    final url = avatarUrl;
-    return ClipRRect(
-      borderRadius: radius,
-      child: SizedBox.square(
-        dimension: size,
-        child: url == null
-            ? ColoredBox(
-                color: c.action,
-                child: Center(
-                  child: GtIcon(GtIconName.group, size: size / 2, color: c.textOnBrand),
-                ),
-              )
-            : Image.network(
-                url,
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => ColoredBox(color: c.surfaceSunken),
-              ),
       ),
     );
   }
@@ -237,11 +204,15 @@ class NoGroupCard extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: GtButton(label: 'Tạo nhóm', onPressed: onCreate),
+                    child: GtButton(label: 'Tạo nhóm', compact: true, onPressed: onCreate),
                   ),
                   const SizedBox(width: GtSpace.s2),
                   Expanded(
-                    child: GtButton.secondary(label: 'Nhập mã nhóm', onPressed: onJoin),
+                    child: GtButton.secondary(
+                      label: 'Nhập mã nhóm',
+                      compact: true,
+                      onPressed: onJoin,
+                    ),
                   ),
                 ],
               ),
