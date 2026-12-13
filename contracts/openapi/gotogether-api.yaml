@@ -588,6 +588,31 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/CreateGroupOptionsResponse"
+  /app/groups/{groupId}/invite:
+    get:
+      tags: [App – Nhóm]
+      operationId: getGroupInvite
+      summary: Mã và đường dẫn mời của nhóm, chỉ thành viên xem được (APP-13)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: groupId
+          in: path
+          required: true
+          schema: { type: integer, format: int64 }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GroupInviteResponse"
+        "404":
+          description: Không phải thành viên của nhóm
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /app/me/groups:
     get:
       tags: [App – Nhóm]
@@ -3000,6 +3025,18 @@ components:
         name: { type: string }
         groupId: { type: integer, format: int64 }
         groupName: { type: string }
+    GroupInviteResponse:
+      type: object
+      required: [id, name, memberCount, maxMembers, leader, inviteCode, inviteLink]
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+        avatarUrl: { type: [string, "null"] }
+        memberCount: { type: integer, format: int32 }
+        maxMembers: { type: integer, format: int32 }
+        leader: { type: boolean }
+        inviteCode: { type: string, description: Mã mời 6 ký tự (BR-01) }
+        inviteLink: { type: string, description: Đường dẫn mời chứa mã (BR-05) }
     MyGroupsResponse:
       type: object
       required: [minMembers, maxMembers, groups]

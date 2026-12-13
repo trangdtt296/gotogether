@@ -39,6 +39,32 @@ abstract class MyGroup with _$MyGroup {
   factory MyGroup.fromJson(Map<String, dynamic> json) => _$MyGroupFromJson(json);
 }
 
+/// Nội dung màn Mời thành viên (APP-13).
+@freezed
+abstract class GroupInvite with _$GroupInvite {
+  const factory GroupInvite({
+    required int id,
+    required String name,
+    required int memberCount,
+    required int maxMembers,
+    required bool leader,
+
+    /// Mã 6 ký tự, cố định (BR-01).
+    required String inviteCode,
+
+    /// Đường dẫn chứa mã, dùng để chia sẻ và tạo QR (BR-05).
+    required String inviteLink,
+    String? avatarUrl,
+  }) = _GroupInvite;
+
+  const GroupInvite._();
+
+  factory GroupInvite.fromJson(Map<String, dynamic> json) => _$GroupInviteFromJson(json);
+
+  /// Đủ người thì tạm ngừng nhận (BR-06).
+  bool get full => memberCount >= maxMembers;
+}
+
 /// Dữ liệu của màn Tạo nhóm (APP-12).
 @freezed
 abstract class CreateGroupOptions with _$CreateGroupOptions {

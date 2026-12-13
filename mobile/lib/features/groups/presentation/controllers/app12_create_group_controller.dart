@@ -121,10 +121,10 @@ class App12CreateGroupController extends _$App12CreateGroupController {
 
   void removePhoto() => state = state.copyWith(photo: null);
 
-  /// AC-03. Trả `true` khi đã tạo nhóm.
-  Future<bool> submit(String rawName) async {
+  /// AC-03. Trả id nhóm vừa tạo, `null` khi chưa tạo được.
+  Future<int?> submit(String rawName) async {
     final options = state.options;
-    if (state.isSubmitting || options == null) return false;
+    if (state.isSubmitting || options == null) return null;
     final name = rawName.trim();
     final length = name.runes.length;
     final nameCode = name.isEmpty
@@ -135,14 +135,14 @@ class App12CreateGroupController extends _$App12CreateGroupController {
       nameError: nameCode == null ? null : msgBody(nameCode),
       cityError: cityId == null ? msgBody(MsgCode.MSG_12_10) : null,
     );
-    if (nameCode != null || cityId == null) return false;
+    if (nameCode != null || cityId == null) return null;
 
     state = state.copyWith(isSubmitting: true, banner: null);
     try {
       final photo = state.photo;
       final avatarKey = photo == null ? null : await _upload(photo);
       final leaving = state.replacing;
-      await guardApi(
+      final group = await guardApi(
         () => _api.createGroup(
           CreateGroupRequest(
             name: name,
@@ -162,10 +162,10 @@ class App12CreateGroupController extends _$App12CreateGroupController {
       // E3: nhóm đã tạo nhưng ảnh chưa lên được
       if (photo != null && avatarKey == null) showMsgToast(MsgCode.MSG_12_08);
       state = state.copyWith(created: true);
-      return true;
+      return group.id;
     } on AppFailure catch (f) {
       _handleFailure(f);
-      return false;
+      return null;
     } finally {
       if (ref.mounted) state = state.copyWith(isSubmitting: false);
     }

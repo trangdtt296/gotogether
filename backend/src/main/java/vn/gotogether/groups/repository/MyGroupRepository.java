@@ -2,6 +2,7 @@ package vn.gotogether.groups.repository;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -33,6 +34,9 @@ public class MyGroupRepository {
       boolean leader,
       Instant lastJoinedAt) {}
 
+  public record InviteRow(
+      long id, String name, String avatarKey, int memberCount, boolean leader, String inviteCode) {}
+
   public List<MyGroupRow> findActive(long userId) {
     return jdbc.query(
         """
@@ -55,6 +59,33 @@ public class MyGroupRepository {
                 rs.getBoolean("leader"),
                 rs.getTimestamp("last_joined_at").toInstant()),
         userId);
+  }
+
+  /** Thông tin mời của một nhóm; rỗng khi người này không phải thành viên đang hoạt động. */
+  public Optional<InviteRow> findInvite(long groupId, long userId) {
+    return jdbc
+        .query(
+            """
+            SELECT g.id, g.name, g.invite_code,
+                   CASE WHEN g.avatar_hidden THEN NULL ELSE g.avatar_url END AS avatar_key,
+                   (SELECT COUNT(*) FROM group_member m
+                     WHERE m.group_id = g.id AND m.left_at IS NULL) AS member_count,
+                   me.role = 'LEADER' AS leader
+            """
+                + ACTIVE_MEMBERSHIP
+                + " AND g.id = ?",
+            (rs, i) ->
+                new InviteRow(
+                    rs.getLong("id"),
+                    rs.getString("name"),
+                    rs.getString("avatar_key"),
+                    rs.getInt("member_count"),
+                    rs.getBoolean("leader"),
+                    rs.getString("invite_code")),
+            userId,
+            groupId)
+        .stream()
+        .findFirst();
   }
 
   public int countActive(long userId) {
