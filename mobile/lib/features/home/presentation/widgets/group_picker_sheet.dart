@@ -1,6 +1,5 @@
 import 'package:gotogether/design_system/design_system.dart';
 import 'package:gotogether/features/home/domain/home_models.dart';
-import 'package:gotogether/features/home/presentation/widgets/group_cards.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Kết quả bảng chọn nhóm (STT 14, A2): một nhóm, hoặc "Tạo nhóm mới".
@@ -37,7 +36,7 @@ Future<GroupPickResult?> showGroupPickerSheet(
           children: [
             for (final g in groups)
               GtListTile(
-                leading: GroupAvatar(avatarUrl: g.avatarUrl, size: GtSize.avatar),
+                leading: GtGroupAvatar(url: g.avatarUrl, size: GtSize.avatar),
                 title: g.name,
                 subtitle: '${g.city.name}, ${g.memberCount}/${g.maxMembers} thành viên',
                 trailing: g.id == selectedGroupId

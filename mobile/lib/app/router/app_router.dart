@@ -9,6 +9,7 @@ import 'package:gotogether/features/auth/presentation/screens/app48_forgot_passw
 import 'package:gotogether/features/auth/presentation/screens/app49_register_screen.dart';
 import 'package:gotogether/features/auth/presentation/screens/app50_reset_password_screen.dart';
 import 'package:gotogether/features/auth/presentation/screens/app52_register_credentials_screen.dart';
+import 'package:gotogether/features/groups/presentation/screens/app11_groups_screen.dart';
 import 'package:gotogether/features/home/presentation/screens/app07_home_screen.dart';
 import 'package:gotogether/features/onboarding/domain/onboarding_page.dart';
 import 'package:gotogether/features/onboarding/presentation/screens/app02_onboarding_screen.dart';
@@ -41,9 +42,9 @@ CustomTransitionPage<void> _fadePage(BuildContext context, GoRouterState state, 
 GoRouterRedirect _requireExtra<T>(String fallback) =>
     (context, state) => state.extra is T ? null : fallback;
 
-/// Tab đang chọn theo đường dẫn của màn hình chính. Thêm nhánh khi có route của APP-11, APP-22,
-/// APP-27, APP-40.
+/// Tab đang chọn theo đường dẫn của màn hình chính. Thêm nhánh khi có route của APP-22, APP-27.
 MainTab _tabOf(String path) => switch (path) {
+  Routes.app11Groups => MainTab.groups,
   Routes.app40Profile => MainTab.profile,
   _ => MainTab.thisWeek,
 };
@@ -123,6 +124,10 @@ GoRouter appRouter(Ref ref) {
             ),
             routes: [
               GoRoute(path: Routes.app07Home, builder: (context, state) => const App07HomeScreen()),
+              GoRoute(
+                path: Routes.app11Groups,
+                builder: (context, state) => const App11GroupsScreen(),
+              ),
               GoRoute(
                 path: Routes.app40Profile,
                 builder: (context, state) => const App40ProfileScreen(),

@@ -1,0 +1,141 @@
+/// APP-11 Nhóm của tôi (tab "Nhóm") – docs/srs/APP-11.md
+///
+/// Màn APP-12, APP-14, APP-15 chưa có nên AC-01, AC-02, AC-03 chưa nối route, đánh dấu ở từng chỗ.
+library;
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gotogether/app/shell/main_tab_shell.dart';
+import 'package:gotogether/core/analytics/analytics_tracker.dart';
+import 'package:gotogether/core/error/error_banner.dart';
+import 'package:gotogether/design_system/design_system.dart';
+import 'package:gotogether/features/groups/data/groups_api.dart';
+import 'package:gotogether/features/groups/domain/group_models.dart';
+import 'package:gotogether/features/groups/presentation/widgets/my_group_card.dart';
+import 'package:gotogether/features/system_status/presentation/controllers/system_overlay_controller.dart';
+import 'package:material_ui/material_ui.dart';
+
+class App11GroupsScreen extends ConsumerStatefulWidget {
+  const App11GroupsScreen({super.key});
+
+  @override
+  ConsumerState<App11GroupsScreen> createState() => _App11GroupsScreenState();
+}
+
+class _App11GroupsScreenState extends ConsumerState<App11GroupsScreen> {
+  final _scroll = ScrollController();
+  bool _viewTracked = false;
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  // AC-04, A3: kéo xuống để tải lại; lỗi thì banner chung đã báo
+  Future<void> _refresh() => ref.refresh(myGroupsProvider.future).then((_) {}, onError: (_) {});
+
+  // AC-05: bấm lại tab "Nhóm" thì cuộn lên đầu
+  void _scrollToTop() {
+    if (!_scroll.hasClients) return;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _scroll.jumpTo(0);
+    } else {
+      _scroll.animateTo(0, duration: GtDurations.slow, curve: GtEasing.standard);
+    }
+  }
+
+  // AC-03. TODO(KAN-50): mở APP-15 khi màn này có route.
+  void _openGroup(MyGroup group) => ref.read(analyticsTrackerProvider).track('group_open', {
+    'group_id': group.id,
+    'role': group.leader ? 'leader' : 'member',
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    ref.listen(tabReselectProvider, (_, next) {
+      if (next.tab == MainTab.groups) _scrollToTop();
+    });
+    // Mục 11: groups_view khi mở APP-11, kèm số nhóm (ghi khi có dữ liệu)
+    ref.listen(myGroupsProvider, (_, next) {
+      final data = next.asData?.value;
+      if (data == null || _viewTracked) return;
+      _viewTracked = true;
+      ref.read(analyticsTrackerProvider).track('groups_view', {'group_count': data.groups.length});
+    });
+    // V-01, E1, E2: banner chung MSG-47-01 / MSG-47-08, không khóa app
+    ref.listenErrorBanner(
+      myGroupsProvider.select((s) => s.hasError ? ErrorBanner.fromError(s.error!) : null),
+      onRetry: () => ref.refresh(myGroupsProvider.future),
+    );
+
+    final state = ref.watch(myGroupsProvider);
+    final data = state.hasError ? null : state.asData?.value;
+    final c = context.gt;
+    final empty = data != null && data.groups.isEmpty;
+
+    return Scaffold(
+      backgroundColor: c.surfacePage,
+      appBar: const GtAppBar(title: 'Nhóm của tôi', showBack: false),
+      body: RefreshIndicator(
+        onRefresh: _refresh,
+        color: c.action,
+        child: ListView(
+          controller: _scroll,
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(GtSpace.s5, GtSpace.s3, GtSpace.s5, GtSpace.s8),
+          children: [
+            // A1, STT 7: trạng thái trống đặt 2 nút dưới lời hướng dẫn
+            if (empty)
+              GtEmptyState(
+                title: 'Bạn chưa có nhóm nào',
+                description:
+                    'Tạo nhóm rồi gửi link cho bạn bè, hoặc nhập mã nhóm bạn được mời. Mỗi nhóm '
+                    'có từ ${data.minMembers} tới ${data.maxMembers} thành viên, mỗi thành phố '
+                    'bạn ở 1 nhóm.',
+                primaryAction: const _GroupActions(),
+              )
+            else ...[
+              const _GroupActions(),
+              const SizedBox(height: GtSpace.s4),
+              if (data != null)
+                for (final g in data.groups) ...[
+                  MyGroupCard(group: g, onTap: () => _openGroup(g)),
+                  const SizedBox(height: GtSpace.s3),
+                ]
+              // E1, E2: lỗi thì danh sách để rỗng (QĐ-15, QĐ-16)
+              else if (state.isLoading)
+                const MyGroupsSkeleton(),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// STT 2, 3: "Tạo nhóm" và "Nhập mã nhóm".
+class _GroupActions extends StatelessWidget {
+  const _GroupActions();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          // AC-01. TODO(KAN-47): mở APP-12 khi màn này có route.
+          child: GtButton(
+            label: 'Tạo nhóm',
+            icon: GtIconName.plus,
+            compact: true,
+            onPressed: () {},
+          ),
+        ),
+        const SizedBox(width: GtSpace.s2),
+        Expanded(
+          // AC-02. TODO(KAN-49): mở APP-14 chế độ nhập mã khi màn này có route.
+          child: GtButton.secondary(label: 'Nhập mã nhóm', compact: true, onPressed: () {}),
+        ),
+      ],
+    );
+  }
+}

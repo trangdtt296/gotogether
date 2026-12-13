@@ -1,0 +1,65 @@
+package vn.gotogether.groups.repository;
+
+import java.time.Instant;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Repository;
+
+/** Truy vấn đọc các nhóm một người đang tham gia ({@code player_group}, {@code group_member}). */
+@Repository
+@RequiredArgsConstructor
+public class MyGroupRepository {
+
+  private static final String ACTIVE_MEMBERSHIP =
+      """
+      FROM group_member me
+      JOIN player_group g ON g.id = me.group_id AND g.status = 'ACTIVE' AND NOT g.deleted
+      WHERE me.user_id = ? AND me.left_at IS NULL
+      """;
+
+  private final JdbcTemplate jdbc;
+
+  /**
+   * @param avatarKey khóa file ảnh nhóm; {@code null} khi chưa có hoặc đã bị ẩn (ADM-17)
+   * @param lastJoinedAt lần gần nhất có người vào nhóm (BR-02)
+   */
+  public record MyGroupRow(
+      long id,
+      String name,
+      String avatarKey,
+      long cityId,
+      int memberCount,
+      boolean leader,
+      Instant lastJoinedAt) {}
+
+  public List<MyGroupRow> findActive(long userId) {
+    return jdbc.query(
+        """
+        SELECT g.id, g.name,
+               CASE WHEN g.avatar_hidden THEN NULL ELSE g.avatar_url END AS avatar_key,
+               g.city_id,
+               (SELECT COUNT(*) FROM group_member m
+                 WHERE m.group_id = g.id AND m.left_at IS NULL) AS member_count,
+               me.role = 'LEADER' AS leader,
+               (SELECT MAX(m.joined_at) FROM group_member m WHERE m.group_id = g.id) AS last_joined_at
+        """
+            + ACTIVE_MEMBERSHIP,
+        (rs, i) ->
+            new MyGroupRow(
+                rs.getLong("id"),
+                rs.getString("name"),
+                rs.getString("avatar_key"),
+                rs.getLong("city_id"),
+                rs.getInt("member_count"),
+                rs.getBoolean("leader"),
+                rs.getTimestamp("last_joined_at").toInstant()),
+        userId);
+  }
+
+  public int countActive(long userId) {
+    Integer count =
+        jdbc.queryForObject("SELECT COUNT(*) " + ACTIVE_MEMBERSHIP, Integer.class, userId);
+    return count == null ? 0 : count;
+  }
+}
