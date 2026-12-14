@@ -3898,8 +3898,8 @@
       "type": "Xác nhận",
       "display": "Popup",
       "title": "Hủy {x}?",
-      "body": "Mùa không diễn ra, không khôi phục được. Nhiệm vụ đã xếp ({n}) trở về kho, lịch phải xếp lại.",
-      "buttons": "Đóng, Hủy mùa",
+      "body": "Mùa đã hủy không khôi phục được. Nhiệm vụ đã xếp trở về lại kho. Bạn có chắc chắn hủy không?",
+      "buttons": "Đóng, Hủy",
       "deferred": false
     },
     {
@@ -3918,8 +3918,8 @@
       "type": "Xác nhận",
       "display": "Popup",
       "title": "Hủy bản nháp {x}?",
-      "body": "Bản nháp chuyển sang Đã hủy, không khôi phục được. Nhiệm vụ đã xếp ({n}) trở về kho.",
-      "buttons": "Đóng, Hủy mùa",
+      "body": "Bản nháp chuyển sang Đã hủy. Bạn có chắc chắn hủy không?",
+      "buttons": "Đóng, Hủy",
       "deferred": false
     },
     {

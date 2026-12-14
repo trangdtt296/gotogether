@@ -201,3 +201,4 @@ Các quyết định đã chốt nhưng **chưa có trong SRS** (`docs/srs/`). K
 | 14/12/2026 | ADM-19 AC-05, AC-07, BR-06 | Mùa Nháp không xóa hẳn: nút “Hủy mùa” chuyển sang Đã hủy, còn trong danh sách (người dùng chốt). | Sửa AC-07 | Đã sửa SRS |
 | 14/12/2026 | ADM-19 AC-07, MSG-A19-12 | Mùa Sắp diễn ra cũng hủy được (để bỏ mùa không muốn chạy nữa); hộp xác nhận ghi số nhiệm vụ trở về kho (người dùng chốt). | Sửa AC-07 | Đã sửa SRS |
 | 14/12/2026 | ADM-19 AC-07, MSG-A19-14 | Hủy mùa Nháp dùng hộp xác nhận riêng, khác mùa Sắp diễn ra (người dùng yêu cầu). | Thêm MSG-A19-14 | Đã sửa SRS |
+| 14/12/2026 | ADM-19 MSG-A19-12, 14; hộp xác nhận chung | Đổi nội dung 2 câu xác nhận hủy mùa, nút “Hủy”. Hộp xác nhận nguy hiểm: nút đồng ý là nút chính (nền đậm) thay vì viền đỏ, áp dụng cho mọi màn (người dùng chốt). | Đổi nội dung, kiểu nút | Đã sửa SRS |

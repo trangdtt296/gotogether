@@ -50,15 +50,6 @@ public class SeasonWeekRepository {
     return schedules;
   }
 
-  /** Số ô đã xếp nhiệm vụ của mùa, để báo trước khi hủy mùa. */
-  public int countSchedules(long seasonId) {
-    return jdbc.queryForObject(
-        "SELECT count(*) FROM mission_schedule s JOIN season_week w ON w.id = s.season_week_id"
-            + " WHERE w.season_id = ?",
-        Integer.class,
-        seasonId);
-  }
-
   /** Mùa đã xếp lịch nhiệm vụ (ADM-05) thì không đổi ngày, không xóa. */
   public boolean hasSchedule(long seasonId) {
     return Boolean.TRUE.equals(

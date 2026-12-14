@@ -25,12 +25,8 @@ function confirmOf(code: string, title: MsgParams, body: MsgParams = {}) {
 }
 
 /** MSG-A19-12 (Sắp diễn ra), MSG-A19-14 (Nháp). */
-export const cancelConfirm = (name: string, scheduled: number, draft: boolean) =>
-  confirmOf(
-    draft ? SEASON_MSG.confirmCancelDraft : SEASON_MSG.confirmCancel,
-    { x: name },
-    { n: scheduled },
-  );
+export const cancelConfirm = (name: string, draft: boolean) =>
+  confirmOf(draft ? SEASON_MSG.confirmCancelDraft : SEASON_MSG.confirmCancel, { x: name });
 
 /** MSG-A19-09; đã qua ngày bắt đầu thì MSG-A19-10 (`startDate` dạng dd/MM/yyyy). */
 export const publishConfirm = (name: string, startedOn: string | null) =>

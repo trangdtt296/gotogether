@@ -101,7 +101,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | AC-03 | Tự mở poster | Cùng lúc chốt bảng | Lưu thời điểm mở. Thông báo cho người chơi làm cùng APP-39. |
 | AC-04 | Sửa mùa | Nháp: sửa tên, ngày bắt đầu, số tuần; lịch đã xếp giữ theo số tuần, tuần bị bớt thì bỏ lịch. Sắp diễn ra (đã xếp lịch nhiệm vụ thì chỉ sửa tên); Đang chạy chỉ đổi tên hoặc kết thúc sớm | Lưu, kiểm tra V-01. Kết thúc sớm (xác nhận trước): giảm số tuần, sớm nhất là ngày cuối của tuần hiện tại và không dưới 4 tuần; xóa lịch nhiệm vụ của các tuần bị bỏ; không kéo dài lại được. Mùa sau giữ nguyên ngày, admin tự sửa. |
 | AC-05 | Xóa mùa | (đã thay thế) bằng AC-07: không xóa hẳn mùa. | |
-| AC-07 | Hủy mùa | Mùa Nháp (xác nhận MSG-A19-14) hoặc Sắp diễn ra (MSG-A19-12); {n} = số ô đã xếp nhiệm vụ | Mùa sang Đã hủy, còn trong danh sách; bỏ lịch đã xếp, nhiệm vụ trở về kho; ghi nhật ký quản trị, hiện MSG-A19-13. |
+| AC-07 | Hủy mùa | Mùa Nháp (xác nhận MSG-A19-14) hoặc Sắp diễn ra (MSG-A19-12) | Mùa sang Đã hủy, còn trong danh sách; bỏ lịch đã xếp, nhiệm vụ trở về kho; ghi nhật ký quản trị, hiện MSG-A19-13. |
 | AC-06 | Công bố mùa | Nháp, chưa qua ngày kết thúc; xác nhận MSG-A19-09, đã qua ngày bắt đầu thì MSG-A19-10 | Mùa sang Sắp diễn ra / Đang chạy, ghi nhật ký quản trị, hiện MSG-A19-11. |
 | AC-08 | Bấm vào dòng một mùa | | Mùa Nháp, Sắp diễn ra, Đang chạy: mở thẳng biểu mẫu sửa (AC-04), đầu biểu mẫu có nhãn trạng thái. Mùa khác: mở bảng chi tiết chỉ xem (trạng thái, thành phố, ngày bắt đầu, kết thúc, số tuần). |
 
@@ -127,9 +127,9 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | MSG-A19-09 | Xác nhận | Popup | Công bố {x}? | Người dùng sẽ thấy mùa này trên app. Không đưa về Nháp được. | Hủy, Công bố |
 | MSG-A19-10 | Xác nhận | Popup | Công bố {x}? | Mùa đã qua ngày bắt đầu {d}. Công bố xong mùa chạy ngay từ tuần hiện tại, tuần đã qua không chơi bù. Không đưa về Nháp được. | Hủy, Công bố |
 | MSG-A19-11 | Thông báo | Toast |  | Đã công bố {x}. |  |
-| MSG-A19-12 | Xác nhận | Popup | Hủy {x}? | Mùa không diễn ra, không khôi phục được. Nhiệm vụ đã xếp ({n}) trở về kho, lịch phải xếp lại. | Đóng, Hủy mùa |
+| MSG-A19-12 | Xác nhận | Popup | Hủy {x}? | Mùa đã hủy không khôi phục được. Nhiệm vụ đã xếp trở về lại kho. Bạn có chắc chắn hủy không? | Đóng, Hủy |
 | MSG-A19-13 | Thông báo | Toast |  | Đã hủy {x}. |  |
-| MSG-A19-14 | Xác nhận | Popup | Hủy bản nháp {x}? | Bản nháp chuyển sang Đã hủy, không khôi phục được. Nhiệm vụ đã xếp ({n}) trở về kho. | Đóng, Hủy mùa |
+| MSG-A19-14 | Xác nhận | Popup | Hủy bản nháp {x}? | Bản nháp chuyển sang Đã hủy. Bạn có chắc chắn hủy không? | Đóng, Hủy |
 
 ## 10. Tiêu chí nghiệm thu (Given / When / Then)
 

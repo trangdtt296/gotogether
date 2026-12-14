@@ -2731,7 +2731,7 @@ components:
         hard: { type: integer }
     AdminSeasonResponse:
       type: object
-      required: [id, cityId, cityName, name, startDate, endDate, weeks, shortestWeeks, status, startDateEditable, scheduledCount]
+      required: [id, cityId, cityName, name, startDate, endDate, weeks, shortestWeeks, status, startDateEditable]
       properties:
         id: { type: integer, format: int64 }
         cityId: { type: integer, format: int64 }
@@ -2745,7 +2745,6 @@ components:
         finalizedAt: { type: string, format: date-time }
         posterOpenedAt: { type: string, format: date-time }
         startDateEditable: { type: boolean, description: "Mùa Nháp, hoặc Sắp diễn ra chưa xếp lịch nhiệm vụ" }
-        scheduledCount: { type: integer, description: "Số ô đã xếp nhiệm vụ; hủy mùa thì các nhiệm vụ này trở về kho" }
     SaveSeasonRequest:
       type: object
       required: [cityId, name, startDate, weeks]

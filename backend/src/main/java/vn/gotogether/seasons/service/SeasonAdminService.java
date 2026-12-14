@@ -306,8 +306,7 @@ public class SeasonAdminService {
         status,
         s.getFinalizedAt(),
         s.getPosterOpenedAt(),
-        editable,
-        weeks.countSchedules(s.getId()));
+        editable);
   }
 
   private static String normalize(String name) {
