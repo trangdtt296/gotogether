@@ -1,6 +1,8 @@
 import 'package:gotogether/design_system/theme/gt_theme.dart';
 import 'package:gotogether/design_system/tokens/gt_tokens.g.dart';
+import 'package:gotogether/design_system/widgets/gt_card.dart';
 import 'package:gotogether/design_system/widgets/gt_icon.dart';
+import 'package:gotogether/design_system/widgets/gt_icon_tile.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Bảng trượt từ đáy (design system · BottomSheet) cho lựa chọn nhanh: chọn nhóm (APP-46), chọn
@@ -66,8 +68,9 @@ Future<T?> showGtBottomSheet<T>(
   );
 }
 
-/// Một lựa chọn trong sheet: cao ≥ 56, lựa chọn đang dùng có dấu ✓ VÀ chữ đậm.
-/// [destructive] = chữ danger-text (vẫn phải qua dialog xác nhận).
+/// Một lựa chọn trong sheet, cùng kiểu với bảng "Thêm nhóm": icon trong ô màu, đường kẻ chừa lề;
+/// lựa chọn đang dùng có dấu ✓. [destructive] = màu danger (vẫn phải qua dialog xác nhận).
+/// Không có [icon] là nút phụ (vd "Hủy"): chữ xám ở giữa.
 class GtSheetOption extends StatelessWidget {
   const GtSheetOption({
     super.key,
@@ -87,35 +90,40 @@ class GtSheetOption extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.gt;
-    final color = destructive ? c.dangerText : c.textPrimary;
-    return Semantics(
-      selected: selected,
-      button: true,
-      child: InkWell(
+    if (icon == null) {
+      return InkWell(
         onTap: onTap,
         child: Container(
           constraints: const BoxConstraints(minHeight: 56),
-          // Đường kẻ chừa lề 2 bên, thẳng với nội dung
-          margin: const EdgeInsets.symmetric(horizontal: GtSpace.s4),
-          decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: c.borderHairline)),
-          ),
-          child: Row(
-            children: [
-              if (icon != null) ...[GtIcon(icon!, color: color), const SizedBox(width: GtSpace.s3)],
-              Expanded(
-                child: Text(
-                  label,
-                  style: GtTextStyles.bodyMd.copyWith(
-                    color: color,
-                    fontWeight: selected ? FontWeight.w700 : null,
-                  ),
-                ),
-              ),
-              if (selected) GtIcon(GtIconName.check, color: c.successText),
-            ],
-          ),
+          margin: const EdgeInsets.only(bottom: GtSpace.s2),
+          alignment: Alignment.center,
+          child: Text(label, style: GtTextStyles.labelLg.copyWith(color: c.textSecondary)),
         ),
+      );
+    }
+    final (foreground, background) = destructive
+        ? (c.dangerText, c.dangerTint)
+        : switch (icon) {
+            GtIconName.image => (c.infoText, c.infoTint),
+            GtIconName.star => (c.warningText, c.warningTint),
+            _ => (c.actionText, c.actionTint),
+          };
+    return Semantics(
+      selected: selected,
+      button: true,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          GtListTile(
+            title: label,
+            leading: GtIconTile(icon: icon!, color: foreground, background: background),
+            trailing: selected
+                ? GtIcon(GtIconName.check, color: c.successText)
+                : const SizedBox.shrink(),
+            onTap: onTap,
+          ),
+          const GtListDivider(indent: GtSpace.s4, endIndent: GtSpace.s4),
+        ],
       ),
     );
   }
