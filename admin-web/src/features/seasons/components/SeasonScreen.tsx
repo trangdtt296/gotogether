@@ -78,16 +78,8 @@ function confirmTexts({ kind, season }: Command) {
 
 const editable = (s: Season) => ["DRAFT", "UPCOMING", "RUNNING"].includes(s.status);
 
-/** Chi tiết một mùa khi bấm vào dòng; chỉ xem, sửa thì sang biểu mẫu. */
-function SeasonDetailDrawer({
-  season,
-  onClose,
-  onEdit,
-}: {
-  season: Season;
-  onClose: () => void;
-  onEdit: () => void;
-}) {
+/** Chi tiết chỉ xem của mùa không sửa được nữa (bấm vào dòng). */
+function SeasonDetailDrawer({ season, onClose }: { season: Season; onClose: () => void }) {
   const rows: [string, React.ReactNode][] = [
     [
       "Trạng thái",
@@ -108,16 +100,9 @@ function SeasonDetailDrawer({
       onOpenChange={(open) => !open && onClose()}
       title={season.name}
       footer={
-        <>
-          <Button variant="secondary" onClick={onClose}>
-            Đóng
-          </Button>
-          {editable(season) && (
-            <Button icon="edit" onClick={onEdit}>
-              Sửa
-            </Button>
-          )}
-        </>
+        <Button variant="secondary" onClick={onClose}>
+          Đóng
+        </Button>
       }
     >
       <dl className={styles.detail}>
@@ -360,22 +345,23 @@ export function SeasonScreen() {
             action: createButton,
           }}
           rowActions={rowActions}
-          onRowClick={(s) => setViewingId(s.id)}
-          activeRowId={viewing ? String(viewing.id) : undefined}
+          // Mùa còn sửa được thì vào thẳng biểu mẫu sửa, còn lại mở bảng chỉ xem
+          onRowClick={(s) => {
+            if (!editable(s)) setViewingId(s.id);
+            else if (defaults.data) setForm({ kind: "edit", season: s });
+          }}
+          activeRowId={
+            viewing
+              ? String(viewing.id)
+              : form?.kind === "edit"
+                ? String(form.season.id)
+                : undefined
+          }
         />
         <Pagination {...view.pagination} />
       </div>
 
-      {viewing && (
-        <SeasonDetailDrawer
-          season={viewing}
-          onClose={() => setViewingId(null)}
-          onEdit={() => {
-            setViewingId(null);
-            setForm({ kind: "edit", season: viewing });
-          }}
-        />
-      )}
+      {viewing && <SeasonDetailDrawer season={viewing} onClose={() => setViewingId(null)} />}
 
       {form && defaults.data && (
         <SeasonFormDrawer

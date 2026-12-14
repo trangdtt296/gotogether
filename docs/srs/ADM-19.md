@@ -103,7 +103,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | AC-05 | Xóa mùa | Chỉ mùa Nháp (xóa kèm lịch đã xếp); xác nhận. Mùa Sắp diễn ra không xóa, chỉ hủy (AC-07). | Xóa. |
 | AC-07 | Hủy mùa | Sắp diễn ra; xác nhận MSG-A19-12 | Mùa sang Đã hủy, ghi nhật ký quản trị, hiện MSG-A19-13. |
 | AC-06 | Công bố mùa | Nháp, chưa qua ngày kết thúc; xác nhận MSG-A19-09, đã qua ngày bắt đầu thì MSG-A19-10 | Mùa sang Sắp diễn ra / Đang chạy, ghi nhật ký quản trị, hiện MSG-A19-11. |
-| AC-08 | Bấm vào dòng một mùa | | Mở bảng chi tiết (trạng thái, thành phố, ngày bắt đầu, kết thúc, số tuần, ngày chốt, mở poster); mùa còn sửa được thì có nút “Sửa”. |
+| AC-08 | Bấm vào dòng một mùa | | Mùa Nháp, Sắp diễn ra, Đang chạy: mở thẳng biểu mẫu sửa (AC-04). Mùa khác: mở bảng chi tiết chỉ xem (trạng thái, thành phố, ngày bắt đầu, kết thúc, số tuần, ngày chốt, mở poster). |
 
 ## 8. Kiểm tra dữ liệu
 
