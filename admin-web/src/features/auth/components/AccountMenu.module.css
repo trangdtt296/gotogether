@@ -4,7 +4,8 @@
   align-items: center;
   gap: var(--space-3);
   min-height: var(--size-admin-control);
-  padding: 0 var(--space-2) 0 var(--space-3);
+  /* Chừa đều quanh avatar để nền khi rê chuột không bó sát */
+  padding: var(--space-2) var(--space-4) var(--space-2) var(--space-2);
   border: 0;
   border-radius: var(--radius-pill);
   background: transparent;
