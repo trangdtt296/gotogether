@@ -16,6 +16,7 @@ import styles from "./Sidebar.module.css";
 export function Sidebar({ collapsed = false }: { collapsed?: boolean }) {
   const pathname = usePathname();
   const menu = menuForRole(useSession().role)
+    .filter((group) => !group.hidden)
     .map((group) => ({
       ...group,
       items: group.items.filter((item) => item.code !== NOTIFICATION_SCREEN),

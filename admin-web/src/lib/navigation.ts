@@ -26,6 +26,8 @@ export interface MenuGroup {
   items: MenuItem[];
   /** Nhóm chỉ có một mục: hiện thẳng thành một mục ngang hàng nhóm, tên là tên nhóm (không thu gọn). */
   flat?: boolean;
+  /** Tạm ẩn khỏi menu trái (phần phát triển sau); đường dẫn vẫn mở được. */
+  hidden?: boolean;
 }
 
 /** Menu trái theo mockup admin (5 nhóm). Lọc theo vai trò bằng `menuForRole`. */
@@ -45,6 +47,7 @@ export const ADMIN_MENU: MenuGroup[] = [
   },
   {
     label: "Tài trợ",
+    hidden: true,
     items: [
       { code: "ADM-08", label: "Nhà tài trợ", href: "/sponsors", icon: "passport", deferred: true },
       { code: "ADM-09", label: "Voucher", href: "/vouchers", icon: "ticket", deferred: true },

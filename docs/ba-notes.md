@@ -183,3 +183,4 @@ Các quyết định đã chốt nhưng **chưa có trong SRS** (`docs/srs/`). K
 | 14/12/2026 | ADM-01 A4 | Menu tài khoản Web admin thêm mục “Hồ sơ”: xem họ tên, email, vai trò (người dùng chốt thêm mục; nội dung chỉ xem). | Thêm luồng | Đã sửa SRS |
 | 14/12/2026 | ADM-19 | Đổi tên trạng thái mùa "Sắp tới" thành "Sắp diễn ra" (người dùng chốt). | Đổi chữ | Đã sửa SRS |
 | 14/12/2026 | ADM-19 (QĐ-78) | Thêm trạng thái mùa **Đã hủy**: chỉ hủy được mùa Sắp diễn ra, không khôi phục; lịch đã xếp bị bỏ (người dùng chốt). | Thêm trạng thái | Đã sửa SRS |
+| 14/12/2026 | Khung Web admin, nhóm Tài trợ (ADM-08..14) | Tạm ẩn cả nhóm khỏi menu trái, khi làm thì hiện lại (người dùng chốt). | Ẩn tạm | Ghi nhận ở đây |
