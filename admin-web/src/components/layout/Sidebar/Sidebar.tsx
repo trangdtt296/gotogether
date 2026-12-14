@@ -33,7 +33,7 @@ export function Sidebar({ collapsed = false }: { collapsed?: boolean }) {
       aria-label="Menu quản trị"
     >
       <div className={styles.header}>
-        <Logo size={44} textSize={17} suffix="Admin" tone="dark" showWordmark={!collapsed} />
+        <Logo size={44} textSize={16} suffix="Admin" tone="dark" showWordmark={!collapsed} />
       </div>
       <div className={styles.groups}>
         {menu.map((group) => (
