@@ -487,7 +487,7 @@ export function ScheduleScreen() {
                         ) : (
                           <span className={styles.cellHint}>
                             <Icon name="plus" size={16} />
-                            {warning ? "Còn trống" : "Thêm nhiệm vụ"}
+                            Thêm nhiệm vụ
                           </span>
                         )}
                       </button>
