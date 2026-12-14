@@ -161,7 +161,7 @@ export function SeasonScreen() {
       actions.push({
         key: "cancel",
         label: "Hủy mùa",
-        icon: "close",
+        icon: "trash",
         tone: "danger",
         onSelect: () => setConfirming({ kind: "cancel", season: s }),
       });

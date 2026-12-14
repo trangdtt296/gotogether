@@ -14,10 +14,11 @@ export const SEASON_NAME_MAX = 40;
 
 /** Nhãn trạng thái mùa, dùng ở danh sách, chi tiết và biểu mẫu sửa. */
 export const STATUS: Record<Season["status"], { label: string; tone: Tone }> = {
-  DRAFT: { label: "Nháp", tone: "warning" },
+  DRAFT: { label: "Nháp", tone: "neutral" },
   UPCOMING: { label: "Sắp diễn ra", tone: "info" },
   RUNNING: { label: "Đang chạy", tone: "success" },
-  ENDED: { label: "Đã kết thúc", tone: "neutral" },
+  // Màu tím chỉ để phân biệt với Nháp (xám)
+  ENDED: { label: "Đã kết thúc", tone: "premium" },
   CANCELLED: { label: "Đã hủy", tone: "danger" },
 };
 
