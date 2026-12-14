@@ -9,6 +9,7 @@ import { FormRootError } from "@/components/form";
 import { UnsavedChangesGuard } from "@/components/feedback/UnsavedChanges/UnsavedChanges";
 import { PageHeader } from "@/components/layout";
 import {
+  Badge,
   Banner,
   Button,
   Card,
@@ -28,6 +29,7 @@ import { MISSION_MSG, missionMsg } from "@/features/missions/messages";
 import {
   DESCRIPTION_MAX,
   DESCRIPTION_MIN,
+  STATUS,
   TITLE_MAX,
   TITLE_MIN,
   missionQueryKeys,
@@ -280,14 +282,14 @@ function Editor({
     if (validate(values, status)) save.mutate({ values, status });
   };
 
-  const statusLabel = mission ? STATUS_TEXT[mission.status] : "Mới";
+  const status = mission ? STATUS[mission.status] : null;
   const busy = save.isPending;
 
   return (
     <div className={styles.editorPage}>
       <PageHeader
         title={mission ? `${mission.code} · Sửa nhiệm vụ` : "Tạo nhiệm vụ"}
-        description={mission ? statusLabel : undefined}
+        description={status && <Badge tone={status.tone}>{status.label}</Badge>}
         actions={
           <>
             <Button variant="secondary" onClick={() => router.push("/missions")} disabled={busy}>
@@ -555,10 +557,3 @@ function Editor({
     </div>
   );
 }
-
-const STATUS_TEXT: Record<MissionDetail["status"], string> = {
-  DRAFT: "Nháp",
-  READY: "Sẵn sàng",
-  SCHEDULED: "Đã lên lịch",
-  PUBLISHED: "Đã phát hành",
-};

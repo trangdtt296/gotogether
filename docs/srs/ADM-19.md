@@ -54,7 +54,7 @@ ADM-19 tạo mùa chơi, chốt bảng xếp hạng cuối mùa và mở poster 
 ### Luồng chính
 
 1. Danh sách mùa (lọc được theo thành phố): thành phố, tên, ngày bắt đầu, kết thúc, trạng thái (Nháp, Sắp diễn ra, Đang chạy, Chờ chốt, Đã chốt, Đã hủy).
-2. Tạo mùa: thành phố, tên, ngày bắt đầu, số tuần (điền sẵn theo ADM-22); hệ thống tự tính ngày kết thúc = ngày bắt đầu + số tuần × 7 − 1. Khi tạo phải chọn trạng thái: “Nháp” (xếp lịch xong mới bấm “Công bố”) hoặc công bố ngay thành Sắp diễn ra / Đang chạy (xác nhận MSG-A19-09 / MSG-A19-10) (QĐ-78).
+2. Tạo mùa: thành phố, tên, ngày bắt đầu, số tuần (điền sẵn theo ADM-22); hệ thống tự tính ngày kết thúc = ngày bắt đầu + số tuần × 7 − 1. Biểu mẫu tạo mùa và sửa mùa Nháp có 2 nút: “Lưu nháp” (xếp lịch xong mới bấm “Công bố”) và “Lưu và công bố” để thành Sắp diễn ra / Đang chạy ngay (xác nhận MSG-A19-09 / MSG-A19-10) (QĐ-78).
 3. Hết 23:59:59 ngày kết thúc: mùa sang Chờ chốt, APP-27 hiện MSG-27-02.
 4. Bấm “Chốt bảng xếp hạng” trong tối đa 1 ngày (BR-09 của APP-27): xác nhận MSG-A19-02, thứ hạng và điểm cố định theo tiêu chí QĐ-59.
 5. Bấm “Mở poster cuối mùa”: người dùng đủ điều kiện nhận thông báo và thấy nút “Poster mùa của tôi” (APP-22, APP-26).

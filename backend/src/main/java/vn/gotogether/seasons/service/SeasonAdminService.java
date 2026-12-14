@@ -146,12 +146,22 @@ public class SeasonAdminService {
     season.setName(normalize(body.name()));
     season.setStartDate(body.startDate());
     season.setEndDate(Season.endDateOf(body.startDate(), body.weeks()));
+    // Nút "Lưu và công bố": lưu và công bố trong cùng một lần
+    boolean publish = Boolean.TRUE.equals(body.publish());
+    if (publish) {
+      Instant now = Instant.now(clock);
+      requireNotEnded(season, now);
+      season.setPublishedAt(now);
+    }
     seasons.saveAndFlush(season);
     weeks.createWeeks(season, clock.getZone());
     String after = describe(season);
     if (!before.equals(after)) {
       String removed = schedules > 0 ? ", bỏ " + schedules + " lịch nhiệm vụ" : "";
       log(actor, "SEASON_UPDATE", season, before, after + removed);
+    }
+    if (publish) {
+      log(actor, "SEASON_PUBLISH", season, null, after);
     }
     return toResponse(season);
   }

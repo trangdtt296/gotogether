@@ -26,8 +26,6 @@ const schema = ({ minWeeks, maxWeeks }: SeasonDefaults) =>
       .int("Số tuần là số nguyên.")
       .min(minWeeks, `Mùa tối thiểu ${minWeeks} tuần.`)
       .max(maxWeeks, `Mùa tối đa ${maxWeeks} tuần.`),
-    // Chỉ có ở form tạo: người dùng phải chọn, không mặc định
-    status: z.enum(["DRAFT", "PUBLISH"], { error: "Chọn trạng thái." }).optional(),
   });
 type Values = z.infer<ReturnType<typeof schema>>;
 
@@ -60,7 +58,7 @@ export function SeasonFormDrawer({
     : defaults;
   /** Giá trị chờ xác nhận khi kết thúc sớm mùa đang chạy. */
   const [pending, setPending] = useState<Values | null>(null);
-  /** Giá trị chờ xác nhận khi tạo và công bố ngay (không đưa về Nháp được). */
+  /** Giá trị chờ xác nhận khi công bố (không đưa về Nháp được). */
   const [publishing, setPublishing] = useState<Values | null>(null);
   const form = useForm<Values>({
     resolver: zodResolver(schema(limits)),
@@ -69,20 +67,18 @@ export function SeasonFormDrawer({
       name: editing?.name ?? "",
       startDate: editing?.startDate ?? "",
       weeks: editing?.weeks ?? defaults.defaultWeeks,
-      status: undefined,
     },
   });
   const startDate = useWatch({ control: form.control, name: "startDate" });
 
   const save = useMutation({
-    mutationFn: ({ status, ...values }: Values) => {
-      const body = { ...values, publish: status === "PUBLISH" };
+    mutationFn: (body: Values & { publish: boolean }) => {
       return editing
         ? unwrap(api.PUT("/admin/seasons/{id}", { params: { path: { id: editing.id } }, body }))
         : unwrap(api.POST("/admin/seasons", { body }));
     },
-    onSuccess: (season) => {
-      toast({ tone: "success", title: seasonToast("saved", season.name) });
+    onSuccess: (season, { publish }) => {
+      toast({ tone: "success", title: seasonToast(publish ? "published" : "saved", season.name) });
       onSaved();
     },
     onError: (error) => {
@@ -101,18 +97,14 @@ export function SeasonFormDrawer({
     form.setValue("startDate", lastEnd ? suggestedStartDate(lastEnd) : "");
   };
   const submit = (v: Values) => {
-    if (!editing && !v.status) {
-      form.setError("status", { message: "Chọn trạng thái." });
-    } else if (!editing && v.status === "PUBLISH") setPublishing(v);
-    else if (running && v.weeks < editing.weeks) setPending(v);
-    else save.mutate(v);
+    if (running && v.weeks < editing.weeks) setPending(v);
+    else save.mutate({ ...v, publish: false });
   };
+  // Tạo mới và sửa mùa Nháp: chọn Lưu nháp hoặc Lưu và công bố
+  const draft = !editing || editing.status === "DRAFT";
   const weeks = useWatch({ control: form.control, name: "weeks" });
   const { requestClose, dialog: leaveDialog } = useConfirmClose(form.formState.isDirty, onClose);
   const errors = form.formState.errors;
-  const status = useWatch({ control: form.control, name: "status" });
-  // Công bố ngay mà ngày bắt đầu đã tới thì mùa chạy luôn
-  const startsNow = !!startDate && startDate <= today();
   const publishAsk =
     publishing &&
     publishConfirm(
@@ -131,9 +123,20 @@ export function SeasonFormDrawer({
           <Button variant="secondary" onClick={requestClose} disabled={save.isPending}>
             Hủy
           </Button>
-          <Button type="submit" form={formId} loading={save.isPending}>
-            {editing ? "Lưu" : "Tạo mùa"}
-          </Button>
+          {draft ? (
+            <>
+              <Button type="submit" form={formId} variant="secondary" loading={save.isPending}>
+                Lưu nháp
+              </Button>
+              <Button onClick={form.handleSubmit(setPublishing)} disabled={save.isPending}>
+                Lưu và công bố
+              </Button>
+            </>
+          ) : (
+            <Button type="submit" form={formId} loading={save.isPending}>
+              Lưu
+            </Button>
+          )}
         </>
       }
     >
@@ -195,35 +198,6 @@ export function SeasonFormDrawer({
           error={errors.weeks?.message}
           {...form.register("weeks", { valueAsNumber: true })}
         />
-        {!editing && (
-          <Controller
-            control={form.control}
-            name="status"
-            render={({ field }) => (
-              <Select
-                label="Trạng thái"
-                required
-                placeholder="Chọn trạng thái"
-                options={[
-                  { value: "DRAFT", label: "Nháp (app chưa thấy)" },
-                  {
-                    value: "PUBLISH",
-                    label: `${startsNow ? "Đang chạy" : "Sắp diễn ra"} (công bố ngay)`,
-                  },
-                ]}
-                value={field.value ?? ""}
-                onValueChange={(v) => {
-                  field.onChange(v);
-                  form.clearErrors("status");
-                }}
-                error={errors.status?.message}
-              />
-            )}
-          />
-        )}
-        {status === "DRAFT" && (
-          <Banner tone="info">Bản Nháp: app chưa thấy cho tới khi bạn Công bố.</Banner>
-        )}
         {startDate && weeks >= limits.minWeeks && weeks <= limits.maxWeeks && (
           <p className={styles.summary} aria-live="polite">
             Kết thúc ngày {formatDate(seasonEndDate(startDate, weeks))} ({weeks} tuần, {weeks * 7}{" "}
@@ -245,7 +219,7 @@ export function SeasonFormDrawer({
           description={`Mùa sẽ kết thúc ngày ${formatDate(seasonEndDate(editing.startDate, pending.weeks))} thay vì ${formatDate(editing.endDate)}. Lịch nhiệm vụ của các tuần bị bỏ sẽ bị xóa. Không kéo dài lại được.`}
           confirmLabel="Kết thúc sớm"
           loading={save.isPending}
-          onConfirm={() => save.mutate(pending)}
+          onConfirm={() => save.mutate({ ...pending, publish: false })}
         />
       )}
       {publishing && publishAsk && (
@@ -257,7 +231,7 @@ export function SeasonFormDrawer({
           cancelLabel={publishAsk.cancel}
           confirmLabel={publishAsk.confirm}
           loading={save.isPending}
-          onConfirm={() => save.mutate(publishing)}
+          onConfirm={() => save.mutate({ ...publishing, publish: true })}
         />
       )}
       {leaveDialog}

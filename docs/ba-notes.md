@@ -188,3 +188,4 @@ Các quyết định đã chốt nhưng **chưa có trong SRS** (`docs/srs/`). K
 | 14/12/2026 | APP-15 STT 4 | Nhóm 1 người thì ẩn lối tắt “Mời bạn” vì trùng nút trên thẻ mời (người dùng chốt). | Sửa STT 4 | Đã sửa SRS |
 | 14/12/2026 | ADM-19 AC-05, AC-07 | Mỗi mùa chỉ một nút: Nháp thì “Xóa”, Sắp diễn ra thì “Hủy mùa” (bỏ Xóa ở mùa Sắp diễn ra) (người dùng chốt). | Sửa AC-05 | Đã sửa SRS |
 | 14/12/2026 | ADM-19 AC-01 (QĐ-78) | Form tạo mùa có ô “Trạng thái” bắt buộc chọn: Nháp hoặc công bố ngay, không mặc định Nháp (người dùng chốt). | Sửa AC-01 | Đã sửa SRS |
+| 14/12/2026 | ADM-19 AC-01 (QĐ-78) | Thay ô “Trạng thái” bằng 2 nút “Lưu nháp” và “Lưu và công bố” như Kho nhiệm vụ, dùng cả khi sửa mùa Nháp (người dùng chốt). | Sửa AC-01 | Đã sửa SRS |

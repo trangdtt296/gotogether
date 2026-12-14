@@ -2815,7 +2815,7 @@ components:
         name: { type: string, maxLength: 40 }
         startDate: { type: string, format: date }
         weeks: { type: integer, minimum: 4, maximum: 52 }
-        publish: { type: boolean, description: "Chỉ dùng khi tạo: true thì công bố ngay, bỏ trống hoặc false là Nháp" }
+        publish: { type: boolean, description: "Dùng khi tạo mùa hoặc sửa mùa Nháp: true thì công bố ngay, bỏ trống hoặc false là Nháp" }
     SeasonDefaultsResponse:
       type: object
       required: [defaultWeeks, minWeeks, maxWeeks]

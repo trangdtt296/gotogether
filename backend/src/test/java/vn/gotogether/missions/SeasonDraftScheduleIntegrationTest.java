@@ -164,4 +164,14 @@ class SeasonDraftScheduleIntegrationTest {
         new SaveSeasonRequest(cityId, "ZT ngay", LocalDate.now(clock).plusDays(7), 4, true);
     assertThat(seasons.create(future, admin).status()).isEqualTo(SeasonStatus.UPCOMING);
   }
+
+  @Test
+  void suaMuaNhapVaCongBoTrongMotLan() {
+    var draft = seasons.create(body(4), admin);
+    var publish =
+        new SaveSeasonRequest(cityId, "ZT đổi", LocalDate.now(clock).plusDays(7), 4, true);
+    var published = seasons.update(draft.id(), publish, admin);
+    assertThat(published.status()).isEqualTo(SeasonStatus.UPCOMING);
+    assertThat(published.name()).isEqualTo("ZT đổi");
+  }
 }
