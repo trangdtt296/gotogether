@@ -12,7 +12,9 @@
     color-mix(in srgb, var(--warning-tint) 65%, var(--surface-card))
   );
 }
+/* Chữ chiếm phần còn lại và tự xuống dòng, nút giữ bên phải; chỉ màn hẹp nút mới xuống dưới */
 .text {
+  flex: 1 1 320px;
   min-width: 0;
 }
 .title {
