@@ -336,7 +336,7 @@ export function ScheduleScreen() {
               data-secret={SECRET_SLOT_VISIBLE ? "" : undefined}
             >
               <div className={`${styles.row} ${styles.head}`} aria-hidden>
-                <span />
+                <span className={styles.headWeek}>Tuần</span>
                 {SLOTS.map((slot) => (
                   <span key={slot} className={styles.headSlot} data-diff={diff(slot)}>
                     <span className={styles.headLabel}>{SLOT_LABEL[slot]}</span>

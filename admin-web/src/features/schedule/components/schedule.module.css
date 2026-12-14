@@ -126,6 +126,10 @@
   box-shadow: inset 4px 0 0 var(--success);
 }
 
+.row[data-running] .cell[data-empty]:not([data-warning], [data-drop]) {
+  background: var(--surface-card);
+}
+
 .running {
   align-self: flex-start;
   margin-top: var(--space-1);
@@ -142,14 +146,27 @@
   top: 0;
   z-index: 1;
   padding-top: var(--space-3);
-  padding-bottom: 0;
+  padding-bottom: var(--space-3);
   border-top: 0;
+  border-bottom: var(--size-hairline) solid var(--border-default);
   background: var(--surface-card);
   font: var(--type-admin-label);
   color: var(--text-secondary);
-  align-items: end;
-  /* Che các hàng cuộn qua khe phía trên tiêu đề khi cả trang cuộn */
-  box-shadow: 0 calc(-1 * var(--space-6)) 0 var(--surface-card);
+  align-items: center;
+  /* Bóng trên che các hàng cuộn qua khe phía trên; bóng dưới tách tiêu đề khỏi lưới */
+  box-shadow:
+    0 calc(-1 * var(--space-6)) 0 var(--surface-card),
+    var(--shadow-card);
+}
+/* Đường kẻ dưới đã nằm ở tiêu đề */
+.head + .row {
+  border-top: 0;
+}
+
+.headWeek {
+  font: var(--type-admin-label);
+  font-weight: 800;
+  color: var(--text-muted);
 }
 
 .headSecret {
@@ -500,27 +517,29 @@ button.cell {
   overflow-wrap: anywhere;
 }
 
-/* Tiêu đề cột Dễ / Vừa / Khó: chữ lớn, điểm bên phải, vạch màu độ khó bên dưới (cùng màu vạch trái của ô) */
+/* Tiêu đề cột Dễ / Vừa / Khó: khối nền nhạt theo độ khó, điểm ở viên trắng bên phải */
 .headSlot {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  padding: var(--space-1) var(--space-1) var(--space-2);
-  border-bottom: 3px solid var(--border-strong);
-  color: var(--text-primary);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
 }
 
 .headSlot[data-diff="easy"] {
-  border-bottom-color: var(--diff-easy);
+  background: var(--success-tint);
+  color: var(--diff-easy-text);
 }
 
 .headSlot[data-diff="medium"] {
-  border-bottom-color: var(--diff-medium);
+  background: var(--warning-tint);
+  color: var(--diff-medium-text);
 }
 
 .headSlot[data-diff="hard"] {
-  border-bottom-color: var(--diff-hard);
+  background: var(--action-tint);
+  color: var(--diff-hard-text);
 }
 
 .headLabel {
@@ -528,29 +547,15 @@ button.cell {
   font-weight: 800;
 }
 
-/* Điểm +1 / +2 / +3: viên màu theo độ khó */
+/* Điểm +1 / +2 / +3 */
 .pts {
   display: inline-flex;
   align-items: center;
   padding: 2px var(--space-2);
   border-radius: var(--radius-pill);
+  background: var(--surface-card);
   font: var(--type-label-md);
-  font-weight: 700;
-}
-
-.pts[data-diff="easy"] {
-  background: var(--success-tint);
-  color: var(--diff-easy-text);
-}
-
-.pts[data-diff="medium"] {
-  background: var(--warning-tint);
-  color: var(--diff-medium-text);
-}
-
-.pts[data-diff="hard"] {
-  background: var(--action-tint);
-  color: var(--diff-hard-text);
+  font-weight: 800;
 }
 
 .cellTop {
