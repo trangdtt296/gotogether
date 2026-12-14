@@ -31,7 +31,7 @@ import vn.gotogether.shared.error.ErrorCode;
 import vn.gotogether.shared.error.MsgCode;
 import vn.gotogether.shared.error.NotFoundException;
 
-/** ADM-19 Mùa chơi: danh sách, tạo (Nháp), công bố, sửa / xóa, chốt bảng xếp hạng, mở poster. */
+/** ADM-19 Mùa chơi: danh sách, tạo (Nháp), công bố, sửa / xóa, tự chốt khi hết mùa. */
 @Service
 @RequiredArgsConstructor
 @Transactional
@@ -51,6 +51,9 @@ public class SeasonAdminService {
 
   /** Người thao tác, ghi vào nhật ký quản trị (ADM-25). */
   public record Actor(String accountId, String role, String ipAddress) {}
+
+  /** Việc tự động, không có người thao tác. */
+  private static final Actor SYSTEM = new Actor("Hệ thống", null, null);
 
   @Transactional(readOnly = true)
   public List<AdminSeasonResponse> list() {
@@ -244,33 +247,26 @@ public class SeasonAdminService {
     log(actor, "SEASON_DELETE", season, before, null);
   }
 
-  /** AC-02, BR-03: chỉ khi Chờ chốt; ghi nhật ký quản trị. */
-  public AdminSeasonResponse finalizeRanking(long id, Actor actor) {
-    Season season = find(id);
+  /**
+   * AC-02, AC-03: mùa kết thúc đủ 1 ngày thì hệ thống tự chốt bảng xếp hạng (BR-03) và mở poster.
+   */
+  public void closeEndedSeasons() {
+    weeks.lockCalendar();
     Instant now = Instant.now(clock);
-    if (season.statusAt(now, clock.getZone()) != SeasonStatus.PENDING_FINALIZE) {
-      throw new ApiException(ErrorCode.CONFLICT, "Chỉ chốt được mùa đang Chờ chốt.");
-    }
-    int ranked = leaderboard.finalizeSeason(id, season.endsAt(clock.getZone()), now);
-    season.setFinalizedAt(now);
-    season.setFinalizedBy(actor.accountId());
-    seasons.saveAndFlush(season);
-    log(actor, "SEASON_FINALIZE", season, null, "Số nhóm được xếp hạng: " + ranked);
-    return toResponse(season);
+    seasons.findByDeletedFalseOrderByStartDateDesc().stream()
+        .filter(s -> s.isDueToClose(now, clock.getZone()))
+        .forEach(s -> close(s, now));
   }
 
-  /** AC-03: mở poster cuối mùa cho mùa Đã chốt. */
-  public AdminSeasonResponse openPoster(long id, Actor actor) {
-    Season season = find(id);
-    if (season.getFinalizedAt() == null || season.getPosterOpenedAt() != null) {
-      throw new ApiException(
-          ErrorCode.CONFLICT, "Chỉ mở poster 1 lần, sau khi mùa đã chốt bảng xếp hạng.");
-    }
-    season.setPosterOpenedAt(Instant.now(clock));
+  private void close(Season season, Instant now) {
+    int ranked = leaderboard.finalizeSeason(season.getId(), season.endsAt(clock.getZone()), now);
+    season.setFinalizedAt(now);
+    season.setFinalizedBy(SYSTEM.accountId());
+    season.setPosterOpenedAt(now);
     seasons.saveAndFlush(season);
     // TODO APP-39 (AC-03): gửi thông báo "Poster mùa đã sẵn sàng" cho người đủ điều kiện
-    log(actor, "SEASON_POSTER_OPEN", season, null, null);
-    return toResponse(season);
+    log(SYSTEM, "SEASON_FINALIZE", season, null, "Số nhóm được xếp hạng: " + ranked);
+    log(SYSTEM, "SEASON_POSTER_OPEN", season, null, null);
   }
 
   /** V-01, BR-02: các mùa của một thành phố không chồng lấn; được sát nhau (AT-02, QĐ-77). */

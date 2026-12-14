@@ -117,7 +117,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 
 | STT | Thành phần | Loại | Luôn hiển thị | Người dùng sửa được | Nội dung / giá trị mặc định | Mô tả |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Chọn mùa | Danh sách chọn | Có | Có | Mùa đang chạy | Không liệt kê mùa đã chốt. |
+| 1 | Chọn mùa | Danh sách chọn | Có | Có | Mùa đang chạy | Không liệt kê mùa đã kết thúc. |
 | 2 | Lưới tuần × thành phố | Lưới kéo thả | Có | Có |  |  |
 | 3 | Danh sách nhiệm vụ Sẵn sàng | Bảng có lọc | Có | Không |  | Tiêu đề "Nhiệm vụ Sẵn sàng" kèm số lượng, không lặp tên thành phố (đã có ở ô Thành phố đầu trang). |
 | 4 | Nút “Lưu lịch” | Nút chính | Có | Không |  | Khóa khi không có thay đổi. |

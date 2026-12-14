@@ -2282,50 +2282,6 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
-  /admin/seasons/{id}/finalize:
-    post:
-      tags: [Admin – Mùa chơi]
-      security:
-        - bearerAuth: []
-      operationId: finalizeSeason
-      summary: Chốt bảng xếp hạng (ADM-19 AC-02, BR-03).
-      parameters:
-        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
-      responses:
-        "200":
-          description: Đã chốt
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/AdminSeasonResponse"
-        "409":
-          description: Mùa không ở trạng thái Chờ chốt
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/Problem"
-  /admin/seasons/{id}/open-poster:
-    post:
-      tags: [Admin – Mùa chơi]
-      security:
-        - bearerAuth: []
-      operationId: openSeasonPoster
-      summary: Mở poster cuối mùa (ADM-19 AC-03).
-      parameters:
-        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
-      responses:
-        "200":
-          description: Đã mở
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/AdminSeasonResponse"
-        "409":
-          description: Mùa chưa chốt hoặc đã mở poster
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/Problem"
   /admin/missions:
     get:
       tags: [Admin – Kho nhiệm vụ]
@@ -2802,7 +2758,7 @@ components:
         endDate: { type: string, format: date }
         weeks: { type: integer }
         shortestWeeks: { type: integer, description: "Mùa đang chạy rút ngắn được tới số tuần này" }
-        status: { type: string, enum: [DRAFT, UPCOMING, RUNNING, PENDING_FINALIZE, FINALIZED, CANCELLED] }
+        status: { type: string, enum: [DRAFT, UPCOMING, RUNNING, ENDED, CANCELLED] }
         finalizedAt: { type: string, format: date-time }
         posterOpenedAt: { type: string, format: date-time }
         startDateEditable: { type: boolean, description: "Mùa Nháp, hoặc Sắp diễn ra chưa xếp lịch nhiệm vụ" }

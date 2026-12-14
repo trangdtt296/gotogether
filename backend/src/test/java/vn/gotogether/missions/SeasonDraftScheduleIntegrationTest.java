@@ -3,9 +3,12 @@ package vn.gotogether.missions;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import jakarta.persistence.EntityManager;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,6 +22,7 @@ import vn.gotogether.missions.service.MissionLibraryService;
 import vn.gotogether.missions.service.MissionScheduleService;
 import vn.gotogether.seasons.domain.SeasonStatus;
 import vn.gotogether.seasons.dto.request.SaveSeasonRequest;
+import vn.gotogether.seasons.dto.response.AdminSeasonResponse;
 import vn.gotogether.seasons.service.SeasonAdminService;
 import vn.gotogether.shared.error.ApiException;
 import vn.gotogether.shared.error.BusinessException;
@@ -33,6 +37,7 @@ class SeasonDraftScheduleIntegrationTest {
   @Autowired MissionLibraryService library;
   @Autowired JdbcTemplate jdbc;
   @Autowired Clock clock;
+  @Autowired EntityManager entityManager;
 
   private final SeasonAdminService.Actor admin = new SeasonAdminService.Actor("1", "ADMIN", "::1");
   private final MissionLibraryService.Actor editor =
@@ -173,5 +178,31 @@ class SeasonDraftScheduleIntegrationTest {
     var published = seasons.update(draft.id(), publish, admin);
     assertThat(published.status()).isEqualTo(SeasonStatus.UPCOMING);
     assertThat(published.name()).isEqualTo("ZT đổi");
+  }
+
+  @Test
+  void ketThucDuMotNgayThiTuChotVaMoPoster() {
+    long old = publishedSeason("ZT cũ", LocalDate.now(clock).minusDays(60));
+    // Kết thúc hôm qua: chưa đủ 1 ngày
+    long justEnded = publishedSeason("ZT vừa xong", LocalDate.now(clock).minusDays(28));
+
+    seasons.closeEndedSeasons();
+
+    var byId =
+        seasons.list().stream()
+            .collect(Collectors.toMap(AdminSeasonResponse::id, Function.identity()));
+    assertThat(byId.get(old).status()).isEqualTo(SeasonStatus.ENDED);
+    assertThat(byId.get(old).finalizedAt()).isNotNull();
+    assertThat(byId.get(old).posterOpenedAt()).isNotNull();
+    assertThat(byId.get(justEnded).status()).isEqualTo(SeasonStatus.ENDED);
+    assertThat(byId.get(justEnded).finalizedAt()).isNull();
+  }
+
+  private long publishedSeason(String name, LocalDate start) {
+    var request = new SaveSeasonRequest(cityId, name, start, 4, false);
+    long id = seasons.create(request, admin).id();
+    jdbc.update("UPDATE season SET published_at = now() WHERE id = ?", id);
+    entityManager.clear();
+    return id;
   }
 }

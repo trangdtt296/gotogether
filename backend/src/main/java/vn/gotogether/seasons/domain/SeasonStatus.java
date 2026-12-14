@@ -1,15 +1,13 @@
 package vn.gotogether.seasons.domain;
 
-/**
- * Trạng thái mùa (ADM-19 luồng chính bước 1), suy ra từ thời điểm công bố, ngày và thời điểm chốt.
- */
+/** Trạng thái mùa (ADM-19 luồng chính bước 1), suy ra từ thời điểm công bố và ngày. */
 public enum SeasonStatus {
   /** Chưa công bố: app không thấy. */
   DRAFT,
   UPCOMING,
   RUNNING,
-  PENDING_FINALIZE,
-  FINALIZED,
+  /** Đã qua ngày kết thúc; chốt bảng xếp hạng và mở poster do hệ thống tự làm. */
+  ENDED,
   /** Hủy trước khi diễn ra. */
   CANCELLED
 }

@@ -83,18 +83,6 @@ public class SeasonAdminController {
     service.delete(id, actor(request));
   }
 
-  @Operation(summary = "Chốt bảng xếp hạng (ADM-19 AC-02, BR-03)")
-  @PostMapping(BASE + "/{id}/finalize")
-  public AdminSeasonResponse finalizeRanking(@PathVariable long id, HttpServletRequest request) {
-    return service.finalizeRanking(id, actor(request));
-  }
-
-  @Operation(summary = "Mở poster cuối mùa (ADM-19 AC-03)")
-  @PostMapping(BASE + "/{id}/open-poster")
-  public AdminSeasonResponse openPoster(@PathVariable long id, HttpServletRequest request) {
-    return service.openPoster(id, actor(request));
-  }
-
   private static Actor actor(HttpServletRequest request) {
     return new Actor(
         String.valueOf(CurrentPrincipal.accountId()),
