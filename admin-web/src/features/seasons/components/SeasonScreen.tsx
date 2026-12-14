@@ -17,7 +17,7 @@ import { auditLogHref } from "@/features/audit/link";
 import { cityQueryKeys } from "@/features/cities/types";
 import { formatDate, today } from "@/features/seasons/dates";
 import { deleteConfirm, publishConfirm, seasonToast } from "@/features/seasons/messages";
-import { seasonQueryKeys, STATUS, type Season } from "@/features/seasons/types";
+import { seasonQueryKeys, STATUS, statusOf, type Season } from "@/features/seasons/types";
 import { api, unwrap } from "@/lib/api/client";
 import { useCan } from "@/lib/auth/session-context";
 import { ApiError } from "@/lib/http";
@@ -58,8 +58,8 @@ function SeasonDetailDrawer({ season, onClose }: { season: Season; onClose: () =
   const rows: [string, React.ReactNode][] = [
     [
       "Trạng thái",
-      <Badge key="status" tone={STATUS[season.status].tone}>
-        {STATUS[season.status].label}
+      <Badge key="status" tone={statusOf(season.status).tone}>
+        {statusOf(season.status).label}
       </Badge>,
     ],
     ["Thành phố", season.cityName],
@@ -204,7 +204,7 @@ export function SeasonScreen() {
       key: "status",
       header: "Trạng thái",
       width: 150,
-      cell: (s) => <Badge tone={STATUS[s.status].tone}>{STATUS[s.status].label}</Badge>,
+      cell: (s) => <Badge tone={statusOf(s.status).tone}>{statusOf(s.status).label}</Badge>,
     },
   ];
 

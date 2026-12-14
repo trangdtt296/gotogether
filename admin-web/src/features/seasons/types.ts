@@ -20,3 +20,6 @@ export const STATUS: Record<Season["status"], { label: string; tone: Tone }> = {
   ENDED: { label: "Đã kết thúc", tone: "neutral" },
   CANCELLED: { label: "Đã hủy", tone: "danger" },
 };
+
+/** Giá trị lạ (vd dữ liệu từ backend bản cũ) coi là đã kết thúc, không làm sập trang. */
+export const statusOf = (status: Season["status"]) => STATUS[status] ?? STATUS.ENDED;

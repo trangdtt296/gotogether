@@ -21,7 +21,7 @@ import { formatDate, seasonEndDate, suggestedStartDate, today } from "@/features
 import { publishConfirm, SEASON_MSG, seasonToast } from "@/features/seasons/messages";
 import {
   SEASON_NAME_MAX,
-  STATUS,
+  statusOf,
   type Season,
   type SeasonDefaults,
 } from "@/features/seasons/types";
@@ -133,7 +133,9 @@ export function SeasonFormDrawer({
       onOpenChange={(open) => !open && !save.isPending && requestClose()}
       title={editing ? `Sửa ${editing.name}` : "Tạo mùa"}
       description={
-        editing && <Badge tone={STATUS[editing.status].tone}>{STATUS[editing.status].label}</Badge>
+        editing && (
+          <Badge tone={statusOf(editing.status).tone}>{statusOf(editing.status).label}</Badge>
+        )
       }
       footer={
         <>
