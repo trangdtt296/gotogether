@@ -185,3 +185,4 @@ Các quyết định đã chốt nhưng **chưa có trong SRS** (`docs/srs/`). K
 | 14/12/2026 | ADM-19 (QĐ-78) | Thêm trạng thái mùa **Đã hủy**: chỉ hủy được mùa Sắp diễn ra, không khôi phục; lịch đã xếp bị bỏ (người dùng chốt). | Thêm trạng thái | Đã sửa SRS |
 | 14/12/2026 | Khung Web admin, nhóm Tài trợ (ADM-08..14) | Tạm ẩn cả nhóm khỏi menu trái, khi làm thì hiện lại (người dùng chốt). | Ẩn tạm | Ghi nhận ở đây |
 | 14/12/2026 | ADM-03 A2, BR-03, ADM-04 A3 | Bỏ “Lưu trữ”, chỉ còn “Xóa”; nhiệm vụ đã xếp vào lịch thì không xóa được (người dùng chốt). Bản đã lưu trữ: chưa xếp lịch thì xóa, đã xếp thì về Sẵn sàng. | Đổi nghiệp vụ | Đã sửa SRS |
+| 14/12/2026 | APP-15 STT 4 | Nhóm 1 người thì ẩn lối tắt “Mời bạn” vì trùng nút trên thẻ mời (người dùng chốt). | Sửa STT 4 | Đã sửa SRS |

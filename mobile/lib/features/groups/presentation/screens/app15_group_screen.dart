@@ -149,7 +149,8 @@ class _App15GroupScreenState extends ConsumerState<App15GroupScreen> {
       Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _Shortcut(icon: GtIconName.plus, label: 'Mời bạn', onTap: _invite),
+          // Thẻ mời đang hiện đã có nút "Mời bạn", không lặp lại ở lối tắt
+          if (!g.needsMembers) _Shortcut(icon: GtIconName.plus, label: 'Mời bạn', onTap: _invite),
           _Shortcut(
             icon: GtIconName.passport,
             label: 'Hộ chiếu',
