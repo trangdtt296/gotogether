@@ -3,6 +3,20 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-lg);
+  /* Nền nhạt để khối tiêu đề tách khỏi nền trang */
+  background: linear-gradient(
+    110deg,
+    color-mix(in srgb, var(--action-tint) 75%, var(--surface-card)),
+    color-mix(in srgb, var(--warning-tint) 65%, var(--surface-card))
+  );
+}
+/* Nằm trong khối đã có nền (vd cùng thanh tab) */
+.plain {
+  padding: 0;
+  border-radius: 0;
+  background: none;
 }
 .text {
   min-width: 0;

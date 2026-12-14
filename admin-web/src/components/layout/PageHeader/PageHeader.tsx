@@ -5,13 +5,16 @@ export function PageHeader({
   title,
   description,
   actions,
+  plain,
 }: {
   title: string;
   description?: React.ReactNode;
   actions?: React.ReactNode;
+  /** Không nền riêng: dùng khi nằm trong khối đầu trang của `Tabs`. */
+  plain?: boolean;
 }) {
   return (
-    <div className={styles.header}>
+    <div className={[styles.header, plain ? styles.plain : ""].join(" ")}>
       <div className={styles.text}>
         <h1 className={styles.title}>{title}</h1>
         {description && <p className={styles.description}>{description}</p>}

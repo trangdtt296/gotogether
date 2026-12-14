@@ -325,12 +325,15 @@ export function LegalDocumentsScreen({ initialType }: { initialType: LegalDocume
 
   return (
     <>
-      <PageHeader
-        title="Điều khoản và chính sách"
-        description="Mỗi văn bản luôn có đúng 1 phiên bản đang hiệu lực. Phiên bản đã đăng không sửa được: soạn bản nháp rồi đăng thành phiên bản mới."
-        actions={createButton}
-      />
       <Tabs
+        header={
+          <PageHeader
+            plain
+            title="Điều khoản và chính sách"
+            description="Mỗi văn bản luôn có đúng 1 phiên bản đang hiệu lực. Phiên bản đã đăng không sửa được: soạn bản nháp rồi đăng thành phiên bản mới."
+            actions={createButton}
+          />
+        }
         label="Chọn văn bản"
         items={LEGAL_DOCUMENTS.map((d) => ({
           id: d.type,
