@@ -239,10 +239,10 @@ export function ScheduleScreen() {
       .map((s) => missingMessage(w.weekNo, city?.name ?? "", SLOT_LABEL[s.slot])),
   );
 
-  // Tiến độ các tuần còn sửa được: số chỗ đã có nhiệm vụ trên tổng số chỗ (tính cả thay đổi chưa lưu)
-  const openWeeks = (grid.data?.weeks ?? []).filter((w) => !w.locked);
-  const totalSlots = openWeeks.length * SLOTS.length;
-  const filledSlots = openWeeks.reduce(
+  // Tiến độ cả mùa: số chỗ đã có nhiệm vụ trên tổng số chỗ (tính cả thay đổi chưa lưu)
+  const weeks = grid.data?.weeks ?? [];
+  const totalSlots = weeks.length * SLOTS.length;
+  const filledSlots = weeks.reduce(
     (n, w) => n + SLOTS.filter((s) => missionAt(w, s, viewDraft)).length,
     0,
   );
@@ -301,7 +301,7 @@ export function ScheduleScreen() {
             {totalSlots > 0 && (
               <div
                 className={styles.progress}
-                title="Số chỗ đã có nhiệm vụ ở các tuần còn sửa được"
+                title="Số chỗ đã có nhiệm vụ trên tổng số chỗ của mùa"
               >
                 <span>
                   <strong>{filledSlots}</strong>/{totalSlots} chỗ đã xếp
@@ -378,6 +378,7 @@ export function ScheduleScreen() {
                   className={styles.row}
                   key={week.id}
                   data-locked={week.locked ? "" : undefined}
+                  data-running={week.addOnly ? "" : undefined}
                 >
                   <div className={styles.weekLabel}>
                     <span className={styles.weekNo}>Tuần {week.weekNo}</span>
@@ -390,7 +391,7 @@ export function ScheduleScreen() {
                         Đã phát hành
                       </span>
                     )}
-                    {week.addOnly && <span className={styles.released}>Đang chạy</span>}
+                    {week.addOnly && <span className={styles.running}>Đang chạy</span>}
                   </div>
                   {SLOTS.map((slot) => {
                     const key = slotKey(week.id, slot);

@@ -120,6 +120,23 @@
   background: var(--surface-sunken);
 }
 
+/* Tuần đang phát hành: nền nhạt và vạch trái để nhận ra ngay giữa các tuần khác */
+.row[data-running] {
+  background: var(--success-tint);
+  box-shadow: inset 4px 0 0 var(--success);
+}
+
+.running {
+  align-self: flex-start;
+  margin-top: var(--space-1);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--success);
+  color: var(--text-primary);
+  font: var(--type-caption);
+  font-weight: 800;
+}
+
 .head {
   position: sticky;
   top: 0;
