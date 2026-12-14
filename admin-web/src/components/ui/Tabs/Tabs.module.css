@@ -1,50 +1,60 @@
 .list {
   display: flex;
-  /* Hẹp thì cuộn ngang, không xuống dòng làm lệch đường kẻ */
+  /* Hẹp thì cuộn ngang, không xuống dòng */
   overflow-x: auto;
   margin-bottom: var(--space-4);
-}
-
-/* Đường kẻ kéo tiếp từ tab cuối tới hết chiều rộng */
-.list::after {
-  flex: 1;
-  border-bottom: 2px solid var(--action-strong);
-  content: "";
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-card);
 }
 
 .tab {
+  position: relative;
   display: inline-flex;
-  flex: none;
+  flex: 1 0 auto;
+  justify-content: center;
   align-items: center;
   gap: var(--space-2);
-  min-height: 48px;
-  padding: 0 var(--space-3);
-  /* Chỉ vẽ cạnh cần thấy: viền trong suốt sẽ làm đường kẻ đứt ở mép tab */
-  border: solid var(--action-strong);
-  border-width: 0 0 2px;
+  min-height: 52px;
+  padding: 0 var(--space-4);
+  border: 0;
   background: none;
-  color: var(--text-primary);
-  font: inherit;
-  /* Đậm hơn chữ mô tả trang để nhận ra là nút bấm */
-  font-weight: 600;
+  color: var(--text-muted);
+  font: var(--type-admin-table);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   cursor: pointer;
+  transition: color var(--duration-micro) var(--easing-standard);
 }
 
 .tab:hover {
-  color: var(--action-strong);
+  color: var(--text-primary);
 }
 
-/* Không vẽ vòng focus (trông như viền thứ hai); dùng bàn phím thì đổi nền để biết đang ở tab nào */
+/* Không vẽ vòng focus quanh tab; dùng bàn phím thì đổi nền để biết đang ở tab nào */
 .tab:focus-visible {
   outline: none;
   background: var(--surface-app);
 }
 
 .tab[data-state="active"] {
-  border-width: 2px 2px 0;
-  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
-  color: var(--action-strong);
-  font-weight: 700;
+  color: var(--text-primary);
+  font-weight: 800;
+}
+
+/* Vạch dưới tab đang chọn: chuyển từ cam sang vàng, có quầng nhẹ phía trên */
+.tab[data-state="active"]::after {
+  position: absolute;
+  right: 20%;
+  bottom: 0;
+  left: 20%;
+  height: 3px;
+  border-radius: var(--radius-pill) var(--radius-pill) 0 0;
+  background: linear-gradient(90deg, var(--action), var(--warning));
+  box-shadow: 0 -4px 10px color-mix(in srgb, var(--warning) 45%, transparent);
+  content: "";
 }
 
 .dot {

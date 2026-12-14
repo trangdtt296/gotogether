@@ -15,7 +15,6 @@ import {
   Switch,
   TabPanel,
   Tabs,
-  type IconName,
   Textarea,
   toast,
 } from "@/components/ui";
@@ -42,14 +41,6 @@ const WORD_LISTS = [
   { id: "reservedUsernames", label: "Tên đăng nhập dành riêng" },
   { id: "bannedWords", label: "Từ cấm" },
 ] as const;
-
-const GROUP_ICONS: Record<string, IconName> = {
-  AUTH: "lock",
-  MISSION: "pin",
-  GROUP: "group",
-  COMMUNITY: "star",
-  SYSTEM: "settings",
-};
 
 type WordListId = (typeof WORD_LISTS)[number]["id"];
 
@@ -175,9 +166,9 @@ function SettingsForm({ data }: { data: SystemParameters }) {
     ...(changedWords.length > 0 ? ["WORDS"] : []),
   ]);
   const tabs = [
-    ...groups.map((g) => ({ id: g.code, label: g.label, icon: GROUP_ICONS[g.code]! })),
-    { id: "WORDS", label: "Danh sách từ", icon: "list-bullet" as const },
-    { id: "APP_VERSION", label: "Bảo trì và phiên bản", icon: "warning" as const },
+    ...groups.map((g) => ({ id: g.code, label: g.label })),
+    { id: "WORDS", label: "Danh sách từ" },
+    { id: "APP_VERSION", label: "Bảo trì và phiên bản" },
   ].map((t) => ({ ...t, changed: changedGroups.has(t.id) }));
 
   return (

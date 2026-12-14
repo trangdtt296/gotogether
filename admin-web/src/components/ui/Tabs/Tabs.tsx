@@ -1,19 +1,18 @@
 "use client";
 
 import { Tabs as RadixTabs } from "radix-ui";
-import { Icon, type IconName } from "@/components/ui/Icon/Icon";
 import styles from "./Tabs.module.css";
 
 export interface TabItem {
   id: string;
   label: string;
-  icon: IconName;
   /** Hiện chấm báo tab có thay đổi chưa lưu. */
   changed?: boolean;
 }
 
 /**
- * Thanh tab: icon + nhãn, đường kẻ ngang ôm quanh tab đang chọn (chữ cam). Nội dung từng tab là
+ * Thanh tab: chữ in hoa xám trải đều trên dải nền, tab đang chọn chữ đậm có vạch chuyển màu bên
+ * dưới. Nội dung từng tab là
  * `<TabPanel value={id}>` đặt trong `children` (phím mũi tên chuyển tab – Radix lo hành vi).
  */
 export function Tabs({
@@ -40,7 +39,6 @@ export function Tabs({
       <RadixTabs.List className={styles.list} aria-label={label}>
         {items.map((t) => (
           <RadixTabs.Trigger key={t.id} value={t.id} className={styles.tab}>
-            <Icon name={t.icon} size={20} />
             {t.label}
             {t.changed && (
               <span className={styles.dot} role="img" aria-label="có thay đổi chưa lưu" />
