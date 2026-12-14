@@ -34,8 +34,10 @@
   display: grid;
   place-items: center;
   flex: none;
-  width: var(--size-admin-control-sm);
-  height: var(--size-admin-control-sm);
+  /* Nhỏ hơn logo (28px) để logo là điểm nhìn chính */
+  width: var(--space-6);
+  height: var(--space-6);
+  padding: 0;
   border: 0;
   border-radius: var(--radius-xs);
   background: var(--surface-card);

@@ -60,7 +60,7 @@ export function Sidebar() {
           aria-expanded={!collapsed}
           onClick={() => setCollapsed(!collapsed)}
         >
-          <Icon name={collapsed ? "chevrons-right" : "chevrons-left"} size={20} />
+          <Icon name={collapsed ? "chevrons-right" : "chevrons-left"} size={16} />
         </button>
       </div>
       <div className={styles.groups}>
