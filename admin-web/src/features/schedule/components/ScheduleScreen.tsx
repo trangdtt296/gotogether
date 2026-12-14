@@ -486,10 +486,13 @@ export function ScheduleScreen() {
                         {fixed ? (
                           <span className={styles.cellHint}>—</span>
                         ) : (
-                          <span className={styles.cellHint}>
-                            <Icon name="plus" size={16} />
-                            Thêm nhiệm vụ
-                          </span>
+                          <>
+                            <span className={styles.cellHint}>
+                              <Icon name="plus" size={16} />
+                              Thêm nhiệm vụ
+                            </span>
+                            <span className={styles.dragHint}>hoặc kéo thả vào đây</span>
+                          </>
                         )}
                       </button>
                     );
