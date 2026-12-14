@@ -15,7 +15,7 @@ import { PageHeader } from "@/components/layout";
 import { Badge, Banner, Button, ConfirmDialog, toast, type Tone } from "@/components/ui";
 import { auditLogHref } from "@/features/audit/link";
 import { cityQueryKeys } from "@/features/cities/types";
-import { formatDate } from "@/features/seasons/dates";
+import { formatDate, today } from "@/features/seasons/dates";
 import {
   cancelConfirm,
   deleteConfirm,
@@ -60,9 +60,6 @@ const DONE = {
   poster: "posterOpened",
   delete: "deleted",
 } as const;
-
-/** Ngày hôm nay theo giờ Việt Nam, dạng yyyy-MM-dd. */
-const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Ho_Chi_Minh" });
 
 /** Nhiều thành phố có thể đặt tên mùa giống nhau nên luôn kèm tên thành phố. */
 const seasonLabel = (s: Season) => `${s.name} (${s.cityName})`;

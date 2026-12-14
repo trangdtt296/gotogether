@@ -8,8 +8,8 @@ import { z } from "zod";
 import { FormRootError } from "@/components/form";
 import { useConfirmClose } from "@/components/feedback/UnsavedChanges/UnsavedChanges";
 import { Banner, Button, ConfirmDialog, Drawer, Input, Select, toast } from "@/components/ui";
-import { formatDate, seasonEndDate, suggestedStartDate } from "@/features/seasons/dates";
-import { SEASON_MSG, seasonToast } from "@/features/seasons/messages";
+import { formatDate, seasonEndDate, suggestedStartDate, today } from "@/features/seasons/dates";
+import { publishConfirm, SEASON_MSG, seasonToast } from "@/features/seasons/messages";
 import { SEASON_NAME_MAX, type Season, type SeasonDefaults } from "@/features/seasons/types";
 import { api, unwrap } from "@/lib/api/client";
 import { applyApiErrorToForm } from "@/lib/form/api-error-to-form";
@@ -26,6 +26,8 @@ const schema = ({ minWeeks, maxWeeks }: SeasonDefaults) =>
       .int("Số tuần là số nguyên.")
       .min(minWeeks, `Mùa tối thiểu ${minWeeks} tuần.`)
       .max(maxWeeks, `Mùa tối đa ${maxWeeks} tuần.`),
+    // Chỉ có ở form tạo: người dùng phải chọn, không mặc định
+    status: z.enum(["DRAFT", "PUBLISH"], { error: "Chọn trạng thái." }).optional(),
   });
 type Values = z.infer<ReturnType<typeof schema>>;
 
@@ -58,6 +60,8 @@ export function SeasonFormDrawer({
     : defaults;
   /** Giá trị chờ xác nhận khi kết thúc sớm mùa đang chạy. */
   const [pending, setPending] = useState<Values | null>(null);
+  /** Giá trị chờ xác nhận khi tạo và công bố ngay (không đưa về Nháp được). */
+  const [publishing, setPublishing] = useState<Values | null>(null);
   const form = useForm<Values>({
     resolver: zodResolver(schema(limits)),
     defaultValues: {
@@ -65,21 +69,25 @@ export function SeasonFormDrawer({
       name: editing?.name ?? "",
       startDate: editing?.startDate ?? "",
       weeks: editing?.weeks ?? defaults.defaultWeeks,
+      status: undefined,
     },
   });
   const startDate = useWatch({ control: form.control, name: "startDate" });
 
   const save = useMutation({
-    mutationFn: (body: Values) =>
-      editing
+    mutationFn: ({ status, ...values }: Values) => {
+      const body = { ...values, publish: status === "PUBLISH" };
+      return editing
         ? unwrap(api.PUT("/admin/seasons/{id}", { params: { path: { id: editing.id } }, body }))
-        : unwrap(api.POST("/admin/seasons", { body })),
+        : unwrap(api.POST("/admin/seasons", { body }));
+    },
     onSuccess: (season) => {
       toast({ tone: "success", title: seasonToast("saved", season.name) });
       onSaved();
     },
     onError: (error) => {
       setPending(null);
+      setPublishing(null);
       applyApiErrorToForm(error, form.setError, {
         fields: ["cityId", "name", "startDate", "weeks"],
         codeToField: { [SEASON_MSG.invalidStartDate]: "startDate" },
@@ -93,12 +101,24 @@ export function SeasonFormDrawer({
     form.setValue("startDate", lastEnd ? suggestedStartDate(lastEnd) : "");
   };
   const submit = (v: Values) => {
-    if (running && v.weeks < editing.weeks) setPending(v);
+    if (!editing && !v.status) {
+      form.setError("status", { message: "Chọn trạng thái." });
+    } else if (!editing && v.status === "PUBLISH") setPublishing(v);
+    else if (running && v.weeks < editing.weeks) setPending(v);
     else save.mutate(v);
   };
   const weeks = useWatch({ control: form.control, name: "weeks" });
   const { requestClose, dialog: leaveDialog } = useConfirmClose(form.formState.isDirty, onClose);
   const errors = form.formState.errors;
+  const status = useWatch({ control: form.control, name: "status" });
+  // Công bố ngay mà ngày bắt đầu đã tới thì mùa chạy luôn
+  const startsNow = !!startDate && startDate <= today();
+  const publishAsk =
+    publishing &&
+    publishConfirm(
+      publishing.name,
+      publishing.startDate < today() ? formatDate(publishing.startDate) : null,
+    );
   const formId = "season-form";
 
   return (
@@ -119,9 +139,6 @@ export function SeasonFormDrawer({
     >
       <form id={formId} className={styles.form} noValidate onSubmit={form.handleSubmit(submit)}>
         <FormRootError errors={errors} />
-        {!editing && (
-          <Banner tone="info">Mùa mới là bản Nháp: app chưa thấy cho tới khi bạn Công bố.</Banner>
-        )}
         <Controller
           control={form.control}
           name="cityId"
@@ -178,6 +195,35 @@ export function SeasonFormDrawer({
           error={errors.weeks?.message}
           {...form.register("weeks", { valueAsNumber: true })}
         />
+        {!editing && (
+          <Controller
+            control={form.control}
+            name="status"
+            render={({ field }) => (
+              <Select
+                label="Trạng thái"
+                required
+                placeholder="Chọn trạng thái"
+                options={[
+                  { value: "DRAFT", label: "Nháp (app chưa thấy)" },
+                  {
+                    value: "PUBLISH",
+                    label: `${startsNow ? "Đang chạy" : "Sắp diễn ra"} (công bố ngay)`,
+                  },
+                ]}
+                value={field.value ?? ""}
+                onValueChange={(v) => {
+                  field.onChange(v);
+                  form.clearErrors("status");
+                }}
+                error={errors.status?.message}
+              />
+            )}
+          />
+        )}
+        {status === "DRAFT" && (
+          <Banner tone="info">Bản Nháp: app chưa thấy cho tới khi bạn Công bố.</Banner>
+        )}
         {startDate && weeks >= limits.minWeeks && weeks <= limits.maxWeeks && (
           <p className={styles.summary} aria-live="polite">
             Kết thúc ngày {formatDate(seasonEndDate(startDate, weeks))} ({weeks} tuần, {weeks * 7}{" "}
@@ -200,6 +246,18 @@ export function SeasonFormDrawer({
           confirmLabel="Kết thúc sớm"
           loading={save.isPending}
           onConfirm={() => save.mutate(pending)}
+        />
+      )}
+      {publishing && publishAsk && (
+        <ConfirmDialog
+          open
+          onOpenChange={(open) => !open && !save.isPending && setPublishing(null)}
+          title={publishAsk.title}
+          description={publishAsk.body}
+          cancelLabel={publishAsk.cancel}
+          confirmLabel={publishAsk.confirm}
+          loading={save.isPending}
+          onConfirm={() => save.mutate(publishing)}
         />
       )}
       {leaveDialog}

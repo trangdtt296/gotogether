@@ -65,7 +65,7 @@ class SeasonDraftScheduleIntegrationTest {
 
   /** Mùa Nháp bắt đầu từ 8 ngày trước: tuần 1 đã qua, tuần 2 đang chạy. */
   private SaveSeasonRequest body(int weeks) {
-    return new SaveSeasonRequest(cityId, "ZT mùa", LocalDate.now(clock).minusDays(8), weeks);
+    return new SaveSeasonRequest(cityId, "ZT mùa", LocalDate.now(clock).minusDays(8), weeks, null);
   }
 
   private ScheduleGridResponse put(long seasonId, ScheduleGridResponse grid, int weekNo, Long id) {
@@ -128,7 +128,8 @@ class SeasonDraftScheduleIntegrationTest {
 
   @Test
   void huyMuaSapDienRa_boLichVaTraLaiKhoangThoiGian() {
-    var future = new SaveSeasonRequest(cityId, "ZT sau", LocalDate.now(clock).plusDays(7), 4);
+    var future =
+        new SaveSeasonRequest(cityId, "ZT sau", LocalDate.now(clock).plusDays(7), 4, false);
     var season = seasons.create(future, admin);
     seasons.publish(season.id(), admin);
     put(season.id(), schedule.grid(season.id(), cityId), 1, easy);
@@ -155,5 +156,12 @@ class SeasonDraftScheduleIntegrationTest {
             jdbc.queryForObject(
                 "SELECT deleted FROM mission WHERE id = ?", Boolean.class, otherEasy))
         .isTrue();
+  }
+
+  @Test
+  void taoMuaChonCongBoNgayThiKhongQuaNhap() {
+    var future =
+        new SaveSeasonRequest(cityId, "ZT ngay", LocalDate.now(clock).plusDays(7), 4, true);
+    assertThat(seasons.create(future, admin).status()).isEqualTo(SeasonStatus.UPCOMING);
   }
 }

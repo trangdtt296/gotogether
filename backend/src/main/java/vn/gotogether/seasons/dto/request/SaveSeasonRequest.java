@@ -1,5 +1,6 @@
 package vn.gotogether.seasons.dto.request;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -13,4 +14,6 @@ public record SaveSeasonRequest(
     @NotNull Long cityId,
     @NotBlank @Size(max = 40) String name,
     @NotNull LocalDate startDate,
-    @NotNull @Min(Season.MIN_WEEKS) @Max(Season.MAX_WEEKS) Integer weeks) {}
+    @NotNull @Min(Season.MIN_WEEKS) @Max(Season.MAX_WEEKS) Integer weeks,
+    @Schema(description = "Chỉ dùng khi tạo: true thì công bố ngay, bỏ trống hoặc false là Nháp")
+        Boolean publish) {}

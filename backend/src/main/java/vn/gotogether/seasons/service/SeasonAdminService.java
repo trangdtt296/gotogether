@@ -81,11 +81,19 @@ public class SeasonAdminService {
     season.setName(normalize(body.name()));
     season.setStartDate(body.startDate());
     season.setEndDate(Season.endDateOf(body.startDate(), body.weeks()));
-    // Mùa mới là Nháp tới khi bấm Công bố
-    season.setPublishedAt(null);
+    // Người tạo chọn Nháp hoặc công bố ngay
+    boolean publish = Boolean.TRUE.equals(body.publish());
+    Instant now = Instant.now(clock);
+    if (publish) {
+      requireNotEnded(season, now);
+    }
+    season.setPublishedAt(publish ? now : null);
     seasons.saveAndFlush(season);
     weeks.createWeeks(season, clock.getZone());
     log(actor, "SEASON_CREATE", season, null, describe(season));
+    if (publish) {
+      log(actor, "SEASON_PUBLISH", season, null, describe(season));
+    }
     return toResponse(season);
   }
 
@@ -97,14 +105,18 @@ public class SeasonAdminService {
     if (season.statusAt(now, clock.getZone()) != SeasonStatus.DRAFT) {
       throw new ApiException(ErrorCode.CONFLICT, "Chỉ công bố được mùa đang là Nháp.");
     }
-    if (!now.isBefore(season.endsAt(clock.getZone()))) {
-      throw new ApiException(
-          ErrorCode.CONFLICT, "Mùa đã qua ngày kết thúc. Đổi ngày bắt đầu rồi công bố.");
-    }
+    requireNotEnded(season, now);
     season.setPublishedAt(now);
     seasons.saveAndFlush(season);
     log(actor, "SEASON_PUBLISH", season, null, describe(season));
     return toResponse(season);
+  }
+
+  private void requireNotEnded(Season season, Instant now) {
+    if (!now.isBefore(season.endsAt(clock.getZone()))) {
+      throw new ApiException(
+          ErrorCode.CONFLICT, "Mùa đã qua ngày kết thúc. Đổi ngày bắt đầu rồi công bố.");
+    }
   }
 
   /**

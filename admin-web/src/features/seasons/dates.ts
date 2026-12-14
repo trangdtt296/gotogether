@@ -14,3 +14,6 @@ export const seasonEndDate = (startDate: string, weeks: number) =>
 
 /** Ngày gợi ý cho mùa mới: ngay sau mùa cuối. */
 export const suggestedStartDate = (lastEndDate: string) => addDays(lastEndDate, 1);
+
+/** Ngày hôm nay theo giờ Việt Nam, dạng yyyy-MM-dd. */
+export const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Ho_Chi_Minh" });
