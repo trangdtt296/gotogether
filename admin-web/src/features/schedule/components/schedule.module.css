@@ -131,6 +131,8 @@
   font: var(--type-admin-label);
   color: var(--text-secondary);
   align-items: end;
+  /* Che các hàng cuộn qua khe phía trên tiêu đề khi cả trang cuộn */
+  box-shadow: 0 calc(-1 * var(--space-6)) 0 var(--surface-card);
 }
 
 .headSecret {
@@ -206,6 +208,14 @@
   background: transparent;
   box-shadow: none;
   color: var(--text-muted);
+  align-items: center;
+}
+button.cell[data-empty]:not(:disabled):hover,
+button.cell[data-empty]:focus-visible {
+  border-color: var(--action);
+  color: var(--action);
+}
+button.cell:disabled {
   cursor: default;
 }
 
@@ -414,6 +424,35 @@ button.cell {
   flex-direction: column;
   gap: var(--space-2);
   padding: var(--space-3);
+}
+
+/* Popup chọn nhiệm vụ cho ô trống */
+.picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.picker .list {
+  max-height: 50vh;
+}
+.pick {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: var(--size-hairline) solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  font: var(--type-admin-table);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+.pick:hover {
+  border-color: var(--action);
+  background: var(--action-tint);
 }
 
 /* Popup xem nhanh nhiệm vụ (AC-04) */

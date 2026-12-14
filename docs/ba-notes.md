@@ -178,3 +178,4 @@ Các quyết định đã chốt nhưng **chưa có trong SRS** (`docs/srs/`). K
 | 14/12/2026 | APP-09 STT 11 | Nhóm làm được nhiệm vụ thì bỏ câu "… chưa làm. Chụp ảnh kép tại nơi làm nhiệm vụ là xong.", chỉ còn nút. Các trạng thái không làm được vẫn có câu giải thích (người dùng chốt). | Sửa STT 11 | Đã sửa SRS |
 | 14/12/2026 | ADM-19 (QĐ-78) | Thêm trạng thái mùa **Nháp**: mùa mới là Nháp, bấm “Công bố” mới hiện trên app; không quay lại Nháp (người dùng chốt). | Thêm trạng thái | Đã sửa SRS |
 | 14/12/2026 | ADM-05 BR-03 (QĐ-78) | Tuần đang chạy được xếp thêm vào ô còn trống (hỏi xác nhận); ô đã có giữ nguyên; tuần đã qua chỉ xem (người dùng chốt). | Sửa BR-03 | Đã sửa SRS |
+| 14/12/2026 | ADM-05 AC-05 | Ô trống có dấu “+”, bấm mở popup chọn nhiệm vụ; kéo thả vẫn giữ (người dùng chốt). | Thêm thao tác | Đã sửa SRS |

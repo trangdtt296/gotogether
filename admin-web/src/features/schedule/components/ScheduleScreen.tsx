@@ -51,6 +51,7 @@ import { api, unwrap } from "@/lib/api/client";
 import { ApiError } from "@/lib/http";
 import { formatDayMonth } from "@/lib/format";
 import { msgButtons, requireMsg } from "@/lib/messages";
+import { MissionPickerDialog } from "./MissionPickerDialog";
 import { MissionPreviewDialog } from "./MissionPreviewDialog";
 import styles from "./schedule.module.css";
 
@@ -76,6 +77,8 @@ export function ScheduleScreen() {
   const [held, setHeld] = useState<Held | null>(null);
   const [over, setOver] = useState<string | null>(null);
   const [preview, setPreview] = useState<ScheduleMission | null>(null);
+  /** Ô đang chọn nhiệm vụ bằng dấu + */
+  const [picking, setPicking] = useState<{ week: ScheduleWeek; slot: SlotName } | null>(null);
   const [keyword, setKeyword] = useState("");
   const [difficulty, setDifficulty] = useState("");
   // Đổi mùa / thành phố khi còn thay đổi chưa lưu thì hỏi trước (MSG-A26-12)
@@ -460,31 +463,31 @@ export function ScheduleScreen() {
                         </div>
                       );
                     }
-                    const canPlace = !!held && !fixed;
                     return (
                       <button
                         key={slot}
                         type="button"
                         className={styles.cell}
                         data-empty=""
-                        disabled={!canPlace}
+                        disabled={fixed}
                         aria-label={`Tuần ${week.weekNo}, ${SLOT_LABEL[slot]}: trống`}
                         title={
                           warning
                             ? missingMessage(week.weekNo, city?.name ?? "", SLOT_LABEL[slot])
                             : undefined
                         }
-                        onClick={() => held && place(week, slot, held)}
+                        onClick={() =>
+                          held ? place(week, slot, held) : setPicking({ week, slot })
+                        }
                         {...attrs}
                         {...dropProps}
                       >
-                        {warning ? (
-                          <span className={styles.cellHint}>
-                            <Icon name="warning" size={16} /> Còn trống
-                          </span>
+                        {fixed ? (
+                          <span className={styles.cellHint}>—</span>
                         ) : (
                           <span className={styles.cellHint}>
-                            {week.locked ? "—" : "Kéo nhiệm vụ vào"}
+                            <Icon name="plus" size={16} />
+                            {warning ? "Còn trống" : "Thêm nhiệm vụ"}
                           </span>
                         )}
                       </button>
@@ -585,6 +588,21 @@ export function ScheduleScreen() {
           </div>
         )}
       </div>
+
+      {picking && ready && (
+        <MissionPickerDialog
+          seasonId={seasonId}
+          cityId={cityId}
+          weekNo={picking.week.weekNo}
+          slot={picking.slot}
+          placed={placed}
+          onClose={() => setPicking(null)}
+          onPick={(c) => {
+            place(picking.week, picking.slot, { mission: toMission(c) });
+            setPicking(null);
+          }}
+        />
+      )}
 
       {preview && <MissionPreviewDialog mission={preview} onClose={() => setPreview(null)} />}
 
