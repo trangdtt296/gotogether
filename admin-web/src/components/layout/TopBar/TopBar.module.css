@@ -1,12 +1,23 @@
+/* Cùng nền tối và cùng chiều cao phần logo của menu trái: nhìn liền một dải */
 .bar {
+  /* Chữ, đường kẻ, nền rê chuột bên trong lấy theo nền tối (cả đường dẫn và nút tài khoản) */
+  --bar-line: color-mix(in srgb, var(--text-on-inverse) 16%, transparent);
+  --surface-sunken: color-mix(in srgb, var(--text-on-inverse) 10%, transparent);
+  --text-secondary: color-mix(in srgb, var(--text-on-inverse) 85%, transparent);
+  --text-muted: color-mix(in srgb, var(--text-on-inverse) 65%, transparent);
+  --text-primary: var(--text-on-inverse);
   display: flex;
   flex: none;
   align-items: center;
   gap: var(--space-3);
-  min-height: 56px;
-  padding: var(--space-2) var(--space-6);
-  border-bottom: var(--size-hairline) solid var(--border-hairline);
-  background: var(--surface-card);
+  height: var(--space-16);
+  padding: 0 var(--space-6);
+  border-bottom: 1px solid var(--bar-line);
+  background: var(--surface-inverse);
+  color: var(--text-primary);
+}
+.bar a:hover {
+  color: var(--text-primary);
 }
 
 .actions {
@@ -29,12 +40,12 @@
   background: var(--surface-sunken);
 }
 .bell:focus-visible {
-  outline: var(--size-focus-ring) solid var(--border-focus);
+  outline: var(--size-focus-ring) solid var(--text-primary);
   outline-offset: 2px;
 }
-.bell[aria-current="page"] {
-  background: var(--action-tint);
-  color: var(--action-text);
+.bar .bell[aria-current="page"] {
+  background: var(--action-strong);
+  color: var(--text-on-brand);
 }
 
 .avatar {
