@@ -100,7 +100,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | AC-02 | Chốt bảng xếp hạng | Chờ chốt | Cố định hạng. |
 | AC-03 | Mở poster | Đã chốt | Xác nhận MSG-A19-03; mở 1 lần, lưu thời điểm mở, hiện MSG-A19-06. Thông báo cho người chơi làm cùng APP-39. |
 | AC-04 | Sửa mùa | Nháp: sửa tên, ngày bắt đầu, số tuần; lịch đã xếp giữ theo số tuần, tuần bị bớt thì bỏ lịch. Sắp diễn ra (đã xếp lịch nhiệm vụ thì chỉ sửa tên); Đang chạy chỉ đổi tên hoặc kết thúc sớm | Lưu, kiểm tra V-01. Kết thúc sớm (xác nhận trước): giảm số tuần, sớm nhất là ngày cuối của tuần hiện tại và không dưới 4 tuần; xóa lịch nhiệm vụ của các tuần bị bỏ; không kéo dài lại được. Mùa sau giữ nguyên ngày, admin tự sửa. |
-| AC-05 | Xóa mùa | Nháp (xóa kèm lịch đã xếp), hoặc Sắp diễn ra chưa xếp lịch; xác nhận | Xóa. |
+| AC-05 | Xóa mùa | Chỉ mùa Nháp (xóa kèm lịch đã xếp); xác nhận. Mùa Sắp diễn ra không xóa, chỉ hủy (AC-07). | Xóa. |
 | AC-07 | Hủy mùa | Sắp diễn ra; xác nhận MSG-A19-12 | Mùa sang Đã hủy, ghi nhật ký quản trị, hiện MSG-A19-13. |
 | AC-06 | Công bố mùa | Nháp, chưa qua ngày kết thúc; xác nhận MSG-A19-09, đã qua ngày bắt đầu thì MSG-A19-10 | Mùa sang Sắp diễn ra / Đang chạy, ghi nhật ký quản trị, hiện MSG-A19-11. |
 

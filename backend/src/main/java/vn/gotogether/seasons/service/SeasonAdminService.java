@@ -208,17 +208,15 @@ public class SeasonAdminService {
     return toResponse(season);
   }
 
-  /** AC-05: xóa mùa Nháp (kèm lịch đã xếp), hoặc mùa Sắp diễn ra chưa xếp lịch. */
+  /** AC-05: chỉ xóa mùa Nháp (kèm lịch đã xếp). Mùa đã công bố thì hủy ({@link #cancel}). */
   public void delete(long id, Actor actor) {
     weeks.lockCalendar();
     Season season = find(id);
-    if (season.statusAt(Instant.now(clock), clock.getZone()) == SeasonStatus.DRAFT) {
-      weeks.deleteWeeksAfter(id, 0);
-    } else {
-      requireUpcoming(season);
-      requireNoSchedule(id);
-      weeks.deleteWeeks(id);
+    if (season.statusAt(Instant.now(clock), clock.getZone()) != SeasonStatus.DRAFT) {
+      throw new ApiException(
+          ErrorCode.CONFLICT, "Chỉ xóa được mùa Nháp. Mùa Sắp diễn ra thì dùng Hủy mùa.");
     }
+    weeks.deleteWeeksAfter(id, 0);
     String before = describe(season);
     seasons.delete(season);
     log(actor, "SEASON_DELETE", season, before, null);
@@ -304,7 +302,7 @@ public class SeasonAdminService {
         s.getFinalizedAt(),
         s.getPosterOpenedAt(),
         editable,
-        editable);
+        status == SeasonStatus.DRAFT);
   }
 
   private static String normalize(String name) {
