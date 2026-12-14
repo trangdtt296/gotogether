@@ -122,8 +122,8 @@
 
 /* Tuần đang phát hành: nền nhạt và vạch trái để nhận ra ngay giữa các tuần khác */
 .row[data-running] {
-  background: var(--success-tint);
-  box-shadow: inset 4px 0 0 var(--success);
+  background: var(--info-tint);
+  box-shadow: inset 4px 0 0 var(--info);
 }
 
 .row[data-running] .cell[data-empty]:not([data-warning], [data-drop]) {
@@ -135,7 +135,7 @@
   margin-top: var(--space-1);
   padding: 2px var(--space-2);
   border-radius: var(--radius-pill);
-  background: var(--success);
+  background: var(--info);
   color: var(--text-primary);
   font: var(--type-caption);
   font-weight: 800;
