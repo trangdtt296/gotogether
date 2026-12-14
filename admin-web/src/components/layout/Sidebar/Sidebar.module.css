@@ -141,11 +141,13 @@
   box-shadow: var(--shadow-raised);
 }
 /* Thu gọn: chỉ còn icon; chữ vẫn đọc được bằng trình đọc màn hình */
+/* Đủ chỗ cho logo và nút mở rộng nằm cạnh nhau */
 .collapsed {
-  width: 72px;
+  width: 88px;
 }
 .collapsed .header {
-  justify-content: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-2);
 }
 .collapsed .groupLabel {
   display: none;

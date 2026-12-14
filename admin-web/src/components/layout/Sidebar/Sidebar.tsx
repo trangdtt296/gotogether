@@ -52,7 +52,7 @@ export function Sidebar() {
       aria-label="Menu quản trị"
     >
       <div className={styles.header}>
-        {!collapsed && <Logo size={28} suffix="Admin" tone="dark" />}
+        <Logo size={28} suffix="Admin" tone="dark" showWordmark={!collapsed} />
         <button
           type="button"
           className={styles.collapseButton}
@@ -60,7 +60,7 @@ export function Sidebar() {
           aria-expanded={!collapsed}
           onClick={() => setCollapsed(!collapsed)}
         >
-          <Icon name={collapsed ? "chevron-right" : "arrow-left"} size={16} />
+          <Icon name={collapsed ? "chevrons-right" : "chevrons-left"} size={20} />
         </button>
       </div>
       <div className={styles.groups}>
