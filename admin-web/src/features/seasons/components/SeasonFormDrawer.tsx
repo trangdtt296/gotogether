@@ -31,7 +31,7 @@ type Values = z.infer<ReturnType<typeof schema>>;
 
 export type SeasonFormMode = { kind: "create" } | { kind: "edit"; season: Season };
 
-/** Biểu mẫu tạo mùa (AC-01); sửa mùa Sắp tới, rút ngắn mùa Đang chạy (AC-04). */
+/** Biểu mẫu tạo mùa (AC-01); sửa mùa Nháp, Sắp tới, rút ngắn mùa Đang chạy (AC-04). */
 export function SeasonFormDrawer({
   mode,
   defaults,
@@ -119,6 +119,9 @@ export function SeasonFormDrawer({
     >
       <form id={formId} className={styles.form} noValidate onSubmit={form.handleSubmit(submit)}>
         <FormRootError errors={errors} />
+        {!editing && (
+          <Banner tone="info">Mùa mới là bản Nháp: app chưa thấy cho tới khi bạn Công bố.</Banner>
+        )}
         <Controller
           control={form.control}
           name="cityId"

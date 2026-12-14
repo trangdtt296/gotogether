@@ -2193,7 +2193,7 @@ paths:
       security:
         - bearerAuth: []
       operationId: updateSeason
-      summary: Sửa mùa Sắp tới, hoặc rút ngắn mùa Đang chạy (ADM-19 AC-04, QĐ-74).
+      summary: Sửa mùa Nháp hoặc Sắp tới, hoặc rút ngắn mùa Đang chạy (ADM-19 AC-04, QĐ-74).
       parameters:
         - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
       requestBody:
@@ -2226,7 +2226,7 @@ paths:
       security:
         - bearerAuth: []
       operationId: deleteSeason
-      summary: Xóa mùa Sắp tới (ADM-19 AC-05).
+      summary: Xóa mùa Nháp hoặc Sắp tới chưa xếp lịch (ADM-19 AC-05).
       parameters:
         - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
       responses:
@@ -2234,6 +2234,28 @@ paths:
           description: Đã xóa
         "409":
           description: Không xóa được mùa này
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /admin/seasons/{id}/publish:
+    post:
+      tags: [Admin – Mùa chơi]
+      security:
+        - bearerAuth: []
+      operationId: publishSeason
+      summary: Công bố mùa Nháp để app nhìn thấy (ADM-19). Không đưa về Nháp được.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "200":
+          description: Đã công bố
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminSeasonResponse"
+        "409":
+          description: Mùa không phải Nháp, hoặc đã qua ngày kết thúc
           content:
             application/problem+json:
               schema:
@@ -2759,11 +2781,11 @@ components:
         endDate: { type: string, format: date }
         weeks: { type: integer }
         shortestWeeks: { type: integer, description: "Mùa đang chạy rút ngắn được tới số tuần này" }
-        status: { type: string, enum: [UPCOMING, RUNNING, PENDING_FINALIZE, FINALIZED] }
+        status: { type: string, enum: [DRAFT, UPCOMING, RUNNING, PENDING_FINALIZE, FINALIZED] }
         finalizedAt: { type: string, format: date-time }
         posterOpenedAt: { type: string, format: date-time }
-        startDateEditable: { type: boolean, description: "Mùa Sắp tới, chưa xếp lịch nhiệm vụ" }
-        deletable: { type: boolean, description: "Mùa Sắp tới, chưa xếp lịch nhiệm vụ" }
+        startDateEditable: { type: boolean, description: "Mùa Nháp, hoặc Sắp tới chưa xếp lịch nhiệm vụ" }
+        deletable: { type: boolean, description: "Mùa Nháp, hoặc Sắp tới chưa xếp lịch nhiệm vụ" }
     SaveSeasonRequest:
       type: object
       required: [cityId, name, startDate, weeks]
@@ -2953,7 +2975,7 @@ components:
         startDate: { type: string, format: date }
         endDate: { type: string, format: date }
         weeks: { type: integer }
-        status: { type: string, enum: [UPCOMING, RUNNING, ENDED, FINALIZED] }
+        status: { type: string, enum: [DRAFT, UPCOMING, RUNNING, ENDED, FINALIZED] }
     ScheduleGridResponse:
       type: object
       required: [seasonId, cityId, weeks]
@@ -2963,13 +2985,14 @@ components:
         weeks: { type: array, items: { $ref: "#/components/schemas/ScheduleWeek" } }
     ScheduleWeek:
       type: object
-      required: [id, weekNo, startAt, endAt, locked, slots]
+      required: [id, weekNo, startAt, endAt, locked, addOnly, slots]
       properties:
         id: { type: integer, format: int64 }
         weekNo: { type: integer }
         startAt: { type: string, format: date-time }
         endAt: { type: string, format: date-time }
-        locked: { type: boolean, description: "BR-03: từ 00:00:00 ngày đầu tuần, tuần này và các tuần trước chỉ xem" }
+        locked: { type: boolean, description: "BR-03: tuần đã kết thúc, chỉ xem" }
+        addOnly: { type: boolean, description: "BR-03: tuần đang chạy, chỉ thêm được vào chỗ còn trống" }
         slots: { type: array, items: { $ref: "#/components/schemas/ScheduleSlot" }, description: "3 chỗ thường Dễ, Vừa, Khó; chỗ Bí mật khóa ở MVP nên không trả (BR-07)" }
     ScheduleSlot:
       type: object

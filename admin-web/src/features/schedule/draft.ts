@@ -16,6 +16,12 @@ export const slotKey = (weekId: number, slot: SlotName) => `${weekId}:${slot}`;
 const serverMission = (week: ScheduleWeek, slot: SlotName) =>
   week.slots.find((s) => s.slot === slot)?.mission ?? null;
 
+/**
+ * Ô không sửa được (BR-03): tuần đã kết thúc, hoặc tuần đang chạy mà ô đã có nhiệm vụ trên máy chủ.
+ */
+export const isFixed = (week: ScheduleWeek, slot: SlotName) =>
+  week.locked || (week.addOnly && serverMission(week, slot) !== null);
+
 /** Nhiệm vụ đang nằm trong ô, tính cả thay đổi chưa lưu. */
 export function missionAt(week: ScheduleWeek, slot: SlotName, draft: Draft) {
   const key = slotKey(week.id, slot);
@@ -69,7 +75,10 @@ export function checkPlacement(
   mission: ScheduleMission,
   from?: { weekId: number; slot: SlotName },
 ): PlaceCheck {
-  if (target.week.locked) return { ok: false, reason: "locked" };
+  const source = from && grid.weeks.find((w) => w.id === from.weekId);
+  if (isFixed(target.week, target.slot) || (source && isFixed(source, from.slot))) {
+    return { ok: false, reason: "locked" };
+  }
   if (mission.difficulty !== target.slot) return { ok: false, reason: "wrongSlot" };
   let working = draft;
   if (from) working = setSlot(working, grid, from.weekId, from.slot, null);

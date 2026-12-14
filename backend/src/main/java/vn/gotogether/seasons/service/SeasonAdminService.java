@@ -31,7 +31,7 @@ import vn.gotogether.shared.error.ErrorCode;
 import vn.gotogether.shared.error.MsgCode;
 import vn.gotogether.shared.error.NotFoundException;
 
-/** ADM-19 Mùa chơi: danh sách, tạo, sửa / xóa mùa Sắp tới, chốt bảng xếp hạng, mở poster. */
+/** ADM-19 Mùa chơi: danh sách, tạo (Nháp), công bố, sửa / xóa, chốt bảng xếp hạng, mở poster. */
 @Service
 @RequiredArgsConstructor
 @Transactional
@@ -81,9 +81,47 @@ public class SeasonAdminService {
     season.setName(normalize(body.name()));
     season.setStartDate(body.startDate());
     season.setEndDate(Season.endDateOf(body.startDate(), body.weeks()));
+    // Mùa mới là Nháp tới khi bấm Công bố
+    season.setPublishedAt(null);
     seasons.saveAndFlush(season);
     weeks.createWeeks(season, clock.getZone());
     log(actor, "SEASON_CREATE", season, null, describe(season));
+    return toResponse(season);
+  }
+
+  /** Nháp → Sắp tới / Đang chạy. Công bố rồi thì không quay lại Nháp. */
+  public AdminSeasonResponse publish(long id, Actor actor) {
+    weeks.lockCalendar();
+    Season season = find(id);
+    Instant now = Instant.now(clock);
+    if (season.statusAt(now, clock.getZone()) != SeasonStatus.DRAFT) {
+      throw new ApiException(ErrorCode.CONFLICT, "Chỉ công bố được mùa đang là Nháp.");
+    }
+    if (!now.isBefore(season.endsAt(clock.getZone()))) {
+      throw new ApiException(
+          ErrorCode.CONFLICT, "Mùa đã qua ngày kết thúc. Đổi ngày bắt đầu rồi công bố.");
+    }
+    season.setPublishedAt(now);
+    seasons.saveAndFlush(season);
+    log(actor, "SEASON_PUBLISH", season, null, describe(season));
+    return toResponse(season);
+  }
+
+  /** Mùa Nháp sửa được mọi thứ; lịch đã xếp đi theo số tuần, tuần bị bớt thì bỏ lịch của nó. */
+  private AdminSeasonResponse updateDraft(Season season, SaveSeasonRequest body, Actor actor) {
+    checkDates(season.getCityId(), body.startDate(), body.weeks(), season.getId());
+    String before = describe(season);
+    int schedules = weeks.deleteWeeksAfter(season.getId(), body.weeks());
+    season.setName(normalize(body.name()));
+    season.setStartDate(body.startDate());
+    season.setEndDate(Season.endDateOf(body.startDate(), body.weeks()));
+    seasons.saveAndFlush(season);
+    weeks.createWeeks(season, clock.getZone());
+    String after = describe(season);
+    if (!before.equals(after)) {
+      String removed = schedules > 0 ? ", bỏ " + schedules + " lịch nhiệm vụ" : "";
+      log(actor, "SEASON_UPDATE", season, before, after + removed);
+    }
     return toResponse(season);
   }
 
@@ -95,6 +133,9 @@ public class SeasonAdminService {
       throw new ApiException(ErrorCode.CONFLICT, "Không đổi được thành phố của mùa.");
     }
     SeasonStatus status = season.statusAt(Instant.now(clock), clock.getZone());
+    if (status == SeasonStatus.DRAFT) {
+      return updateDraft(season, body, actor);
+    }
     if (status == SeasonStatus.RUNNING) {
       return updateRunning(season, body, actor);
     }
@@ -148,13 +189,18 @@ public class SeasonAdminService {
     return toResponse(season);
   }
 
-  /** AC-05: xóa mùa Sắp tới chưa xếp lịch. */
+  /** AC-05: xóa mùa Nháp (kèm lịch đã xếp), hoặc mùa Sắp tới chưa xếp lịch. */
   public void delete(long id, Actor actor) {
     weeks.lockCalendar();
-    Season season = findUpcoming(id);
-    requireNoSchedule(id);
+    Season season = find(id);
+    if (season.statusAt(Instant.now(clock), clock.getZone()) == SeasonStatus.DRAFT) {
+      weeks.deleteWeeksAfter(id, 0);
+    } else {
+      requireUpcoming(season);
+      requireNoSchedule(id);
+      weeks.deleteWeeks(id);
+    }
     String before = describe(season);
-    weeks.deleteWeeks(id);
     seasons.delete(season);
     log(actor, "SEASON_DELETE", season, before, null);
   }
@@ -206,12 +252,6 @@ public class SeasonAdminService {
         .orElseThrow(() -> new NotFoundException("Không có mùa " + id));
   }
 
-  private Season findUpcoming(long id) {
-    Season season = find(id);
-    requireUpcoming(season);
-    return season;
-  }
-
   private void requireUpcoming(Season season) {
     if (season.statusAt(Instant.now(clock), clock.getZone()) != SeasonStatus.UPCOMING) {
       throw new ApiException(ErrorCode.CONFLICT, "Mùa đã kết thúc không sửa, không xóa được.");
@@ -227,7 +267,9 @@ public class SeasonAdminService {
 
   private AdminSeasonResponse toResponse(Season s) {
     SeasonStatus status = s.statusAt(Instant.now(clock), clock.getZone());
-    boolean editable = status == SeasonStatus.UPCOMING && !weeks.hasSchedule(s.getId());
+    boolean editable =
+        status == SeasonStatus.DRAFT
+            || (status == SeasonStatus.UPCOMING && !weeks.hasSchedule(s.getId()));
     return new AdminSeasonResponse(
         s.getId(),
         s.getCityId(),

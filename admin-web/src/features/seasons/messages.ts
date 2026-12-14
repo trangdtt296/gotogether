@@ -10,6 +10,9 @@ export const SEASON_MSG = {
   posterOpened: "MSG-A19-06",
   deleted: "MSG-A19-07",
   saved: "MSG-A19-08",
+  confirmPublish: "MSG-A19-09",
+  confirmLatePublish: "MSG-A19-10",
+  published: "MSG-A19-11",
 } as const;
 
 /** Hộp xác nhận (MSG-A19-02 tới 04): tiêu đề, nội dung, 2 nút [hủy, đồng ý]. */
@@ -36,5 +39,13 @@ export const posterConfirm = (name: string) =>
 export const deleteConfirm = (name: string, weeks: number) =>
   confirmOf(SEASON_MSG.confirmDelete, { x: name }, { n: weeks });
 
-export const seasonToast = (code: "finalized" | "posterOpened" | "deleted" | "saved", x: string) =>
-  fillMsgParams(requireMsg(SEASON_MSG[code]).body, { x });
+/** MSG-A19-09; đã qua ngày bắt đầu thì MSG-A19-10 (`startDate` dạng dd/MM/yyyy). */
+export const publishConfirm = (name: string, startedOn: string | null) =>
+  startedOn
+    ? confirmOf(SEASON_MSG.confirmLatePublish, { x: name }, { d: startedOn })
+    : confirmOf(SEASON_MSG.confirmPublish, { x: name });
+
+export const seasonToast = (
+  code: "finalized" | "posterOpened" | "deleted" | "saved" | "published",
+  x: string,
+) => fillMsgParams(requireMsg(SEASON_MSG[code]).body, { x });

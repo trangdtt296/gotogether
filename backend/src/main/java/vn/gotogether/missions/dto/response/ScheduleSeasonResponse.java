@@ -13,5 +13,5 @@ public record ScheduleSeasonResponse(
     @Schema(requiredMode = Schema.RequiredMode.REQUIRED) int weeks,
     @Schema(
             requiredMode = Schema.RequiredMode.REQUIRED,
-            allowableValues = {"UPCOMING", "RUNNING", "ENDED", "FINALIZED"})
+            allowableValues = {"DRAFT", "UPCOMING", "RUNNING", "ENDED", "FINALIZED"})
         String status) {}

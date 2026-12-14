@@ -3303,6 +3303,16 @@
       "deferred": false
     },
     {
+      "code": "MSG-A05-08",
+      "screen": "ADM-05",
+      "type": "Xác nhận",
+      "display": "Popup",
+      "title": "Thêm vào tuần đang chạy?",
+      "body": "Nhiệm vụ sẽ hiện ngay trên app và không đổi được nữa.",
+      "buttons": "Hủy, Lưu lịch",
+      "deferred": false
+    },
+    {
       "code": "MSG-A06-01",
       "screen": "ADM-06",
       "type": "Lỗi",
@@ -3869,6 +3879,36 @@
       "display": "Toast",
       "title": "",
       "body": "Đã lưu {x}.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A19-09",
+      "screen": "ADM-19",
+      "type": "Xác nhận",
+      "display": "Popup",
+      "title": "Công bố {x}?",
+      "body": "Người dùng sẽ thấy mùa này trên app. Không đưa về Nháp được.",
+      "buttons": "Hủy, Công bố",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A19-10",
+      "screen": "ADM-19",
+      "type": "Xác nhận",
+      "display": "Popup",
+      "title": "Công bố {x}?",
+      "body": "Mùa đã qua ngày bắt đầu {d}. Công bố xong mùa chạy ngay từ tuần hiện tại, tuần đã qua không chơi bù. Không đưa về Nháp được.",
+      "buttons": "Hủy, Công bố",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A19-11",
+      "screen": "ADM-19",
+      "type": "Thông báo",
+      "display": "Toast",
+      "title": "",
+      "body": "Đã công bố {x}.",
       "buttons": "",
       "deferred": false
     },

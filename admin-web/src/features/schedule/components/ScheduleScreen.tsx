@@ -21,6 +21,7 @@ import { cityQueryKeys } from "@/features/cities/types";
 import {
   changesOf,
   checkPlacement,
+  isFixed,
   missionAt,
   placedWeeks,
   setSlot,
@@ -29,7 +30,12 @@ import {
 } from "@/features/schedule/draft";
 import { setDragGhost } from "@/features/schedule/dragGhost";
 import { missionQueryKeys } from "@/features/missions/types";
-import { missingMessage, rejectMessage, secretMessage } from "@/features/schedule/messages";
+import {
+  missingMessage,
+  rejectMessage,
+  SCHEDULE_MSG,
+  secretMessage,
+} from "@/features/schedule/messages";
 import {
   SECRET_SLOT_VISIBLE,
   SEASON_STATUS_LABEL,
@@ -74,6 +80,7 @@ export function ScheduleScreen() {
   const [difficulty, setDifficulty] = useState("");
   // Đổi mùa / thành phố khi còn thay đổi chưa lưu thì hỏi trước (MSG-A26-12)
   const [pendingSelect, setPendingSelect] = useState<(() => void) | null>(null);
+  const [confirmingSave, setConfirmingSave] = useState(false);
 
   const seasons = useQuery({
     queryKey: scheduleQueryKeys.seasons,
@@ -92,6 +99,7 @@ export function ScheduleScreen() {
   const defaultSeason =
     list.find((s) => s.status === "RUNNING") ??
     [...list].reverse().find((s) => s.status === "UPCOMING") ??
+    list.find((s) => s.status === "DRAFT") ??
     list[0];
   const seasonId = chosenSeason ?? defaultSeason?.id ?? null;
 
@@ -168,6 +176,7 @@ export function ScheduleScreen() {
       setDraft({});
       toast({ tone: "success", title: "Đã lưu lịch." });
     },
+    onSettled: () => setConfirmingSave(false),
     onError: (error) => {
       // MSG-A05-01, 03, 04, 07 từ máy chủ; mất mạng / 5xx / hết phiên đã báo chung (E3), giữ nguyên bản nháp
       if (error instanceof ApiError && error.status < 500 && ![401, 403].includes(error.status)) {
@@ -177,6 +186,13 @@ export function ScheduleScreen() {
       }
     },
   });
+
+  // BR-03: thêm vào tuần đang chạy thì hiện ngay trên app và không đổi lại được, hỏi trước
+  const fillsRunningWeek = changes.some((c) =>
+    grid.data?.weeks.some((w) => w.id === c.weekId && w.addOnly),
+  );
+  const fill = requireMsg(SCHEDULE_MSG.confirmFill);
+  const [fillCancel = "", fillConfirm = ""] = msgButtons(fill);
 
   const guarded = (action: () => void) => {
     if (dirty) setPendingSelect(() => action);
@@ -236,13 +252,13 @@ export function ScheduleScreen() {
       <UnsavedChangesGuard dirty={dirty} />
       <PageHeader
         title="Lịch nhiệm vụ"
-        description="Xếp nhiệm vụ Sẵn sàng vào 3 chỗ Dễ / Vừa / Khó của từng tuần. Tuần tự phát hành lúc 00:00:00 ngày đầu tuần; tuần đã bắt đầu thì chỉ xem."
+        description="Xếp nhiệm vụ Sẵn sàng vào 3 chỗ Dễ / Vừa / Khó của từng tuần. Tuần tự phát hành lúc 00:00:00 ngày đầu tuần; tuần đang chạy chỉ thêm vào chỗ còn trống, tuần đã qua chỉ xem."
         actions={
           <Button
             icon="check"
             disabled={!dirty}
             loading={save.isPending}
-            onClick={() => save.mutate()}
+            onClick={() => (fillsRunningWeek ? setConfirmingSave(true) : save.mutate())}
           >
             Lưu lịch
           </Button>
@@ -282,7 +298,7 @@ export function ScheduleScreen() {
             {totalSlots > 0 && (
               <div
                 className={styles.progress}
-                title="Số chỗ đã có nhiệm vụ ở các tuần chưa phát hành"
+                title="Số chỗ đã có nhiệm vụ ở các tuần còn sửa được"
               >
                 <span>
                   <strong>{filledSlots}</strong>/{totalSlots} chỗ đã xếp
@@ -371,22 +387,24 @@ export function ScheduleScreen() {
                         Đã phát hành
                       </span>
                     )}
+                    {week.addOnly && <span className={styles.released}>Đang chạy</span>}
                   </div>
                   {SLOTS.map((slot) => {
                     const key = slotKey(week.id, slot);
                     const mission = missionAt(week, slot, viewDraft);
                     const warning = !mission && !!week.slots.find((s) => s.slot === slot)?.warning;
+                    const fixed = isFixed(week, slot);
                     // Cầm nhiệm vụ mà ô này không nhận được: làm mờ
                     const reject =
-                      held && !week.locked && held.mission.difficulty !== slot ? "" : undefined;
+                      held && !fixed && held.mission.difficulty !== slot ? "" : undefined;
                     const attrs = {
                       [`data-${diff(slot)}`]: "",
-                      "data-locked": week.locked ? "" : undefined,
+                      "data-locked": fixed ? "" : undefined,
                       "data-warning": warning ? "" : undefined,
                       "data-drop": over === key ? "" : undefined,
                       "data-reject": reject,
                     };
-                    const dropProps = week.locked
+                    const dropProps = fixed
                       ? {}
                       : {
                           onDragOver: (e: React.DragEvent) => {
@@ -405,7 +423,7 @@ export function ScheduleScreen() {
                         <div
                           key={slot}
                           className={styles.cell}
-                          draggable={!week.locked}
+                          draggable={!fixed}
                           onDragStart={(e) => {
                             setDragGhost(e);
                             e.dataTransfer.setData(DRAG_TYPE, String(mission.id));
@@ -429,7 +447,7 @@ export function ScheduleScreen() {
                             </button>
                           </span>
                           <span className={styles.cellTitle}>{mission.title}</span>
-                          {!week.locked && (
+                          {!fixed && (
                             <button
                               type="button"
                               className={styles.remove}
@@ -442,7 +460,7 @@ export function ScheduleScreen() {
                         </div>
                       );
                     }
-                    const canPlace = !!held && !week.locked;
+                    const canPlace = !!held && !fixed;
                     return (
                       <button
                         key={slot}
@@ -569,6 +587,19 @@ export function ScheduleScreen() {
       </div>
 
       {preview && <MissionPreviewDialog mission={preview} onClose={() => setPreview(null)} />}
+
+      {confirmingSave && (
+        <ConfirmDialog
+          open
+          onOpenChange={(o) => !o && !save.isPending && setConfirmingSave(false)}
+          title={fill.title}
+          description={fill.body}
+          cancelLabel={fillCancel}
+          confirmLabel={fillConfirm}
+          loading={save.isPending}
+          onConfirm={() => save.mutate()}
+        />
+      )}
 
       {pendingSelect && (
         <ConfirmDialog

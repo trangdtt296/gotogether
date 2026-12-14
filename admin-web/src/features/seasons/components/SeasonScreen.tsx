@@ -20,6 +20,7 @@ import {
   deleteConfirm,
   finalizeConfirm,
   posterConfirm,
+  publishConfirm,
   seasonToast,
 } from "@/features/seasons/messages";
 import { seasonQueryKeys, type Season } from "@/features/seasons/types";
@@ -32,29 +33,43 @@ import { SeasonFormDrawer, type SeasonFormMode } from "./SeasonFormDrawer";
 import styles from "./seasons.module.css";
 
 const STATUS: Record<Season["status"], { label: string; tone: Tone }> = {
+  DRAFT: { label: "Nháp", tone: "neutral" },
   UPCOMING: { label: "Sắp tới", tone: "info" },
   RUNNING: { label: "Đang chạy", tone: "success" },
   PENDING_FINALIZE: { label: "Chờ chốt", tone: "warning" },
   FINALIZED: { label: "Đã chốt", tone: "neutral" },
 };
 
-type Command = { kind: "finalize" | "poster" | "delete"; season: Season };
+type Command = { kind: "publish" | "finalize" | "poster" | "delete"; season: Season };
 
 const run = async ({ kind, season }: Command) => {
   const params = { path: { id: season.id } };
-  if (kind === "finalize") await unwrap(api.POST("/admin/seasons/{id}/finalize", { params }));
+  if (kind === "publish") await unwrap(api.POST("/admin/seasons/{id}/publish", { params }));
+  else if (kind === "finalize") await unwrap(api.POST("/admin/seasons/{id}/finalize", { params }));
   else if (kind === "poster") await unwrap(api.POST("/admin/seasons/{id}/open-poster", { params }));
   else await unwrap(api.DELETE("/admin/seasons/{id}", { params }));
 };
 
-const DONE = { finalize: "finalized", poster: "posterOpened", delete: "deleted" } as const;
+const DONE = {
+  publish: "published",
+  finalize: "finalized",
+  poster: "posterOpened",
+  delete: "deleted",
+} as const;
+
+/** Ngày hôm nay theo giờ Việt Nam, dạng yyyy-MM-dd. */
+const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Ho_Chi_Minh" });
 
 /** Nhiều thành phố có thể đặt tên mùa giống nhau nên luôn kèm tên thành phố. */
 const seasonLabel = (s: Season) => `${s.name} (${s.cityName})`;
 
-/** Chữ hộp xác nhận (MSG-A19-02 tới 04). */
+/** Chữ hộp xác nhận (MSG-A19-02 tới 04, 09, 10). */
 function confirmTexts({ kind, season }: Command) {
   const name = seasonLabel(season);
+  if (kind === "publish") {
+    const late = season.startDate < today();
+    return publishConfirm(name, late ? formatDate(season.startDate) : null);
+  }
   if (kind === "finalize") return finalizeConfirm(name);
   return kind === "poster" ? posterConfirm(name) : deleteConfirm(name, season.weeks);
 }
@@ -100,6 +115,14 @@ export function SeasonScreen() {
 
   const rowActions = (s: Season): RowAction[] => {
     const actions: RowAction[] = [];
+    if (s.status === "DRAFT") {
+      actions.push({
+        key: "publish",
+        label: "Công bố",
+        icon: "check",
+        onSelect: () => setConfirming({ kind: "publish", season: s }),
+      });
+    }
     // AC-02, AC-03: thao tác cuối mùa theo trạng thái
     if (s.status === "PENDING_FINALIZE") {
       actions.push({
@@ -117,7 +140,7 @@ export function SeasonScreen() {
         onSelect: () => setConfirming({ kind: "poster", season: s }),
       });
     }
-    if (s.status === "UPCOMING" || s.status === "RUNNING") {
+    if (s.status === "DRAFT" || s.status === "UPCOMING" || s.status === "RUNNING") {
       actions.push({
         key: "edit",
         label: "Sửa",
@@ -247,8 +270,8 @@ export function SeasonScreen() {
       <div className={styles.content}>
         {pending.map((s) => (
           <Banner key={s.id} tone="warning">
-            {seasonLabel(s)} đã kết thúc lúc 23:59:59 ngày {formatDate(s.endDate)}. Chốt bảng xếp hạng trong
-            tối đa 1 ngày.
+            {seasonLabel(s)} đã kết thúc lúc 23:59:59 ngày {formatDate(s.endDate)}. Chốt bảng xếp
+            hạng trong tối đa 1 ngày.
           </Banner>
         ))}
         <FilterPanel

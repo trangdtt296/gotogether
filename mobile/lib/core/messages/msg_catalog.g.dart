@@ -343,6 +343,7 @@ abstract final class MsgCode {
   static const MSG_A05_05 = "MSG-A05-05";
   static const MSG_A05_06 = "MSG-A05-06";
   static const MSG_A05_07 = "MSG-A05-07";
+  static const MSG_A05_08 = "MSG-A05-08";
   static const MSG_A06_01 = "MSG-A06-01";
   static const MSG_A06_02 = "MSG-A06-02";
   static const MSG_A07_01 = "MSG-A07-01";
@@ -400,6 +401,9 @@ abstract final class MsgCode {
   static const MSG_A19_06 = "MSG-A19-06";
   static const MSG_A19_07 = "MSG-A19-07";
   static const MSG_A19_08 = "MSG-A19-08";
+  static const MSG_A19_09 = "MSG-A19-09";
+  static const MSG_A19_10 = "MSG-A19-10";
+  static const MSG_A19_11 = "MSG-A19-11";
   static const MSG_A20_01 = "MSG-A20-01";
   static const MSG_A21_01 = "MSG-A21-01";
   static const MSG_A21_02 = "MSG-A21-02";
@@ -765,6 +769,7 @@ const Map<String, MsgInfo> msgCatalog = {
   "MSG-A05-05": MsgInfo(code: "MSG-A05-05", screen: "ADM-05", type: "Cảnh báo", display: "Viền ô + email", title: "", body: "Tuần {x} ở {thành phố} còn thiếu nhiệm vụ {độ khó}.", buttons: ""),
   "MSG-A05-06": MsgInfo(code: "MSG-A05-06", screen: "ADM-05", type: "Lỗi", display: "Banner đầu trang", title: "Mất kết nối", body: "Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại.", buttons: "Thử lại"),
   "MSG-A05-07": MsgInfo(code: "MSG-A05-07", screen: "ADM-05", type: "Thông báo", display: "Toast", title: "", body: "Nhiệm vụ bí mật sẽ có ở giai đoạn sau.", buttons: ""),
+  "MSG-A05-08": MsgInfo(code: "MSG-A05-08", screen: "ADM-05", type: "Xác nhận", display: "Popup", title: "Thêm vào tuần đang chạy?", body: "Nhiệm vụ sẽ hiện ngay trên app và không đổi được nữa.", buttons: "Hủy, Lưu lịch"),
   "MSG-A06-01": MsgInfo(code: "MSG-A06-01", screen: "ADM-06", type: "Lỗi", display: "Banner đầu trang", title: "Mất kết nối", body: "Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại.", buttons: "Thử lại"),
   "MSG-A06-02": MsgInfo(code: "MSG-A06-02", screen: "ADM-06", type: "Lỗi", display: "Banner đầu trang", title: "Hệ thống đang bận", body: "Máy chủ chưa phản hồi. Bạn thử lại sau ít phút.", buttons: "Thử lại"),
   "MSG-A07-01": MsgInfo(code: "MSG-A07-01", screen: "ADM-07", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Bạn nhập ghi chú cho người gửi (10–300 ký tự).", buttons: ""),
@@ -822,6 +827,9 @@ const Map<String, MsgInfo> msgCatalog = {
   "MSG-A19-06": MsgInfo(code: "MSG-A19-06", screen: "ADM-19", type: "Thông báo", display: "Toast", title: "", body: "Đã mở poster cuối mùa {x}.", buttons: ""),
   "MSG-A19-07": MsgInfo(code: "MSG-A19-07", screen: "ADM-19", type: "Thông báo", display: "Toast", title: "", body: "Đã xóa {x}.", buttons: ""),
   "MSG-A19-08": MsgInfo(code: "MSG-A19-08", screen: "ADM-19", type: "Thông báo", display: "Toast", title: "", body: "Đã lưu {x}.", buttons: ""),
+  "MSG-A19-09": MsgInfo(code: "MSG-A19-09", screen: "ADM-19", type: "Xác nhận", display: "Popup", title: "Công bố {x}?", body: "Người dùng sẽ thấy mùa này trên app. Không đưa về Nháp được.", buttons: "Hủy, Công bố"),
+  "MSG-A19-10": MsgInfo(code: "MSG-A19-10", screen: "ADM-19", type: "Xác nhận", display: "Popup", title: "Công bố {x}?", body: "Mùa đã qua ngày bắt đầu {d}. Công bố xong mùa chạy ngay từ tuần hiện tại, tuần đã qua không chơi bù. Không đưa về Nháp được.", buttons: "Hủy, Công bố"),
+  "MSG-A19-11": MsgInfo(code: "MSG-A19-11", screen: "ADM-19", type: "Thông báo", display: "Toast", title: "", body: "Đã công bố {x}.", buttons: ""),
   "MSG-A20-01": MsgInfo(code: "MSG-A20-01", screen: "ADM-20", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Tệp chưa đúng định dạng hoặc kích thước khung chuẩn.", buttons: ""),
   "MSG-A21-01": MsgInfo(code: "MSG-A21-01", screen: "ADM-21", type: "Xác nhận", display: "Popup", title: "Gửi thông báo?", body: "Dự kiến {n} người nhận đẩy (đã trừ người tắt loại này).", buttons: "Hủy, Gửi"),
   "MSG-A21-02": MsgInfo(code: "MSG-A21-02", screen: "ADM-21", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Tiêu đề tối đa 50 ký tự, nội dung tối đa 150 ký tự.", buttons: ""),

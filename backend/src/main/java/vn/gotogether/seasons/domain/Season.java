@@ -33,6 +33,10 @@ public class Season extends BaseEntity {
   @Column(name = "end_date", nullable = false)
   private LocalDate endDate;
 
+  /** {@code null} khi còn Nháp. */
+  @Column(name = "published_at")
+  private Instant publishedAt;
+
   @Column(name = "finalized_at")
   private Instant finalizedAt;
 
@@ -71,6 +75,9 @@ public class Season extends BaseEntity {
   }
 
   public SeasonStatus statusAt(Instant now, ZoneId zone) {
+    if (publishedAt == null) {
+      return SeasonStatus.DRAFT;
+    }
     if (finalizedAt != null) {
       return SeasonStatus.FINALIZED;
     }

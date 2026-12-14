@@ -47,7 +47,9 @@ class FinalizeReminderJob {
   }
 
   private boolean isDue(Season s, Instant now) {
-    return s.getFinalizedAt() == null
+    // Mùa Nháp chưa từng chạy nên không có bảng để chốt
+    return s.getPublishedAt() != null
+        && s.getFinalizedAt() == null
         && now.isAfter(s.endsAt(clock.getZone()).plus(GRACE))
         && (s.getFinalizeRemindedAt() == null
             || !now.isBefore(s.getFinalizeRemindedAt().plus(INTERVAL)));

@@ -11,7 +11,8 @@ public record ScheduleGridResponse(
     @Schema(requiredMode = Schema.RequiredMode.REQUIRED) List<Week> weeks) {
 
   /**
-   * @param locked BR-03: từ 00:00:00 ngày đầu tuần, tuần này và các tuần trước chỉ xem
+   * @param locked BR-03: tuần đã qua của mùa đã công bố, chỉ xem
+   * @param addOnly BR-03: tuần đang phát hành, chỉ xếp thêm vào ô trống
    * @param slots 3 chỗ thường Dễ, Vừa, Khó; chỗ Bí mật khóa ở MVP nên không trả (BR-07)
    */
   public record Week(
@@ -20,6 +21,7 @@ public record ScheduleGridResponse(
       @Schema(requiredMode = Schema.RequiredMode.REQUIRED) Instant startAt,
       @Schema(requiredMode = Schema.RequiredMode.REQUIRED) Instant endAt,
       @Schema(requiredMode = Schema.RequiredMode.REQUIRED) boolean locked,
+      @Schema(requiredMode = Schema.RequiredMode.REQUIRED) boolean addOnly,
       @Schema(requiredMode = Schema.RequiredMode.REQUIRED) List<Slot> slots) {}
 
   /**

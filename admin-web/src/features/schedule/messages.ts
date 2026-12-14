@@ -9,6 +9,7 @@ export const SCHEDULE_MSG = {
   missing: "MSG-A05-05",
   offline: "MSG-A05-06",
   secret: "MSG-A05-07",
+  confirmFill: "MSG-A05-08",
 } as const;
 
 /** Chữ toast khi thả sai (E1: MSG-A05-01, 03, 04). */

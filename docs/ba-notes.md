@@ -176,3 +176,5 @@ Các quyết định đã chốt nhưng **chưa có trong SRS** (`docs/srs/`). K
 | 14/12/2026 | APP-09 STT 9 | Nút "Chỉ đường" đổi từ chữ đỏ sang biểu tượng mũi tên rẽ trong ô màu (người dùng chốt). Trình đọc màn hình vẫn đọc "Chỉ đường". | Đổi nút | Đã sửa SRS (còn wireframe) |
 | 14/12/2026 | APP-09 BR-01, mục 6 | Màn chi tiết thêm dòng "Phạm vi chụp: Trong {bán kính} m quanh ghim trên bản đồ" cho nhiệm vụ một điểm (người dùng chốt), vì chỉ nhìn vòng tròn trên bản đồ không biết rộng bao nhiêu. | Thêm thành phần | Đã sửa SRS (còn wireframe) |
 | 14/12/2026 | APP-09 STT 11 | Nhóm làm được nhiệm vụ thì bỏ câu "… chưa làm. Chụp ảnh kép tại nơi làm nhiệm vụ là xong.", chỉ còn nút. Các trạng thái không làm được vẫn có câu giải thích (người dùng chốt). | Sửa STT 11 | Đã sửa SRS |
+| 14/12/2026 | ADM-19 (QĐ-78) | Thêm trạng thái mùa **Nháp**: mùa mới là Nháp, bấm “Công bố” mới hiện trên app; không quay lại Nháp (người dùng chốt). | Thêm trạng thái | Đã sửa SRS |
+| 14/12/2026 | ADM-05 BR-03 (QĐ-78) | Tuần đang chạy được xếp thêm vào ô còn trống (hỏi xác nhận); ô đã có giữ nguyên; tuần đã qua chỉ xem (người dùng chốt). | Sửa BR-03 | Đã sửa SRS |

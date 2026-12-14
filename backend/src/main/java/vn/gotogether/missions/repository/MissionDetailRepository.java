@@ -42,7 +42,7 @@ public class MissionDetailRepository {
             FROM mission m
             JOIN mission_schedule ms ON ms.mission_id = m.id AND ms.slot <> 'SECRET'
             JOIN season_week w ON w.id = ms.season_week_id AND w.start_at <= ?
-            JOIN season s ON s.id = w.season_id AND NOT s.deleted
+            JOIN season s ON s.id = w.season_id AND NOT s.deleted AND s.published_at IS NOT NULL
             LEFT JOIN mission_proposal p ON p.id = m.proposal_id AND m.show_proposer_name
             WHERE m.id = ? AND NOT m.deleted
             ORDER BY w.start_at DESC

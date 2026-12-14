@@ -86,6 +86,7 @@ public class GroupWriteRepository {
             """
             SELECT w.start_at FROM season_week w
             JOIN season s ON s.id = w.season_id AND NOT s.deleted AND s.city_id = ?
+                AND s.published_at IS NOT NULL
             WHERE w.start_at <= ? AND w.end_at >= ?
             LIMIT 1
             """,

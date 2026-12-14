@@ -71,6 +71,10 @@ ADM-05 xếp nhiệm vụ cho từng tuần và từng thành phố: chọn thà
 
 1. Kéo đè hoặc bấm “×”.
 
+### Luồng thay thế – A3. Bù nhiệm vụ cho tuần đang chạy (QĐ-78)
+
+1. Kéo nhiệm vụ vào ô còn trống của tuần đang chạy, bấm “Lưu lịch”: xác nhận MSG-A05-08; lưu xong nhiệm vụ hiện ngay trên app, hạn làm vẫn là cuối tuần đó.
+
 ### Luồng thay thế – A2. Sao chép tuần (đã bỏ)
 
 1. (đã bỏ, quyết định 10/12/2026) Một nhiệm vụ chỉ xếp một lần (BR-04). Muốn lặp lại nhiệm vụ thì nhân bản ở ADM-03 (A1, chọn được cả thành phố hiện tại) rồi kéo bản mới vào tuần.
@@ -93,7 +97,7 @@ ADM-05 xếp nhiệm vụ cho từng tuần và từng thành phố: chọn thà
 | --- | --- |
 | BR-01 | Mỗi tuần mỗi thành phố đúng 3 nhiệm vụ thường: Dễ (+1), Vừa (+2), Khó (+3). |
 | BR-02 | (đã bỏ) Không giới hạn nhiệm vụ tài trợ mỗi tuần và không kiểm tra đợt voucher khi xếp lịch; không bắt buộc tuần nào cũng có nhiệm vụ tài trợ (quyết định 04/12/2026). |
-| BR-03 | Từ 00:00:00 ngày đầu tuần, ô tuần đó và các tuần trước bị khóa, chỉ xem. |
+| BR-03 | Tuần đã kết thúc: chỉ xem. Tuần đang chạy: chỉ xếp thêm vào ô còn trống, ô đã có nhiệm vụ không đổi, không gỡ. Tuần chưa phát hành: sửa tự do. Mùa Nháp (ADM-19) chưa phát hành nên mọi tuần sửa tự do (QĐ-78). |
 | BR-04 | Một nhiệm vụ chỉ xếp một lần trong toàn bộ các mùa (QĐ-52). Nhiệm vụ đã xếp ở mùa khác không hiện trong danh sách Sẵn sàng; muốn lặp lại thì nhân bản ở ADM-03 thành nhiệm vụ mới. |
 | BR-05 | Phát hành tự động theo giờ máy chủ: mở 00:00:00 ngày đầu tuần, đóng 23:59:59 ngày cuối tuần (QĐ-75); thông báo 07:00 ngày đầu tuần do ADM-21 gửi. |
 | BR-06 | Mọi thay đổi lịch ghi nhật ký quản trị (người sửa, thời gian, ô, cũ → mới). |
@@ -122,8 +126,8 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 
 | Mã | Hành động | Điều kiện | Kết quả |
 | --- | --- | --- | --- |
-| AC-01 | Kéo nhiệm vụ vào chỗ trống | Tuần chưa khóa | Kiểm tra V-01 tới V-05. |
-| AC-02 | Bấm “×” | Tuần chưa khóa | Gỡ. |
+| AC-01 | Kéo nhiệm vụ vào chỗ trống | Tuần chưa khóa (kể cả tuần đang chạy) | Kiểm tra V-01 tới V-05. |
+| AC-02 | Bấm “×” | Tuần chưa phát hành, hoặc ô chưa lưu | Gỡ. |
 | AC-03 | Bấm “Lưu lịch” | Có thay đổi | Lưu, ghi nhật ký. |
 | AC-04 | Bấm mã nhiệm vụ (chữ xanh) ở ô đã xếp, hoặc ở danh sách Sẵn sàng bên phải; tên nhiệm vụ không bấm được | Bất kỳ | Mở popup xem chi tiết nhiệm vụ (chỉ xem) ngay tại màn này, không rời trang nên không mất thay đổi chưa lưu. Popup chỉ xem, chỉ có nút “Đóng”; muốn sửa nhiệm vụ thì vào Kho nhiệm vụ (ADM-03 / ADM-04). Điểm +1 / +2 / +3 hiện nổi bật ở đầu cột Dễ / Vừa / Khó và trong từng ô. |
 
@@ -133,9 +137,10 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | --- | --- | --- | --- |
 | V-01 | Đúng độ khó, đúng thành phố |  | MSG-A05-01 |
 | V-02 | Chỗ Bí mật | Khóa ở MVP. | MSG-A05-07 |
+| MSG-A05-08 | Xác nhận | Popup | Thêm vào tuần đang chạy? | Nhiệm vụ sẽ hiện ngay trên app và không đổi được nữa. | Hủy, Lưu lịch |
 | V-03 | (đã bỏ) |  |  |
 | V-04 | Không trùng trong mùa, không dùng lại nhiệm vụ của mùa khác | BR-04. | MSG-A05-02, MSG-A05-03 |
-| V-05 | Tuần chưa khóa | BR-03. | MSG-A05-04 |
+| V-05 | Tuần chưa kết thúc; tuần đang chạy chỉ ô trống | BR-03. | MSG-A05-04 |
 
 ## 9. Thông báo
 
