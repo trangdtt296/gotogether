@@ -194,3 +194,4 @@ Các quyết định đã chốt nhưng **chưa có trong SRS** (`docs/srs/`). K
 | 14/12/2026 | ADM-05 STT 1 | Mùa đã chốt không hiện trong ô chọn mùa ở Lịch nhiệm vụ (người dùng chốt). | Sửa STT 1 | Đã sửa SRS |
 | 14/12/2026 | ADM-19 AC-08 | Bấm vào dòng ở Mùa chơi mở bảng chi tiết mùa (người dùng yêu cầu). | Thêm AC-08 | Đã sửa SRS |
 | 14/12/2026 | ADM-19 AC-08 | Bấm vào dòng mùa còn sửa được thì vào thẳng biểu mẫu sửa (người dùng chốt). | Sửa AC-08 | Đã sửa SRS |
+| 14/12/2026 | ADM-19 AC-04 | Đầu biểu mẫu sửa mùa hiện nhãn trạng thái (người dùng yêu cầu). | Sửa AC-08 | Đã sửa SRS |

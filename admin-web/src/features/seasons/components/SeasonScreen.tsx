@@ -12,7 +12,7 @@ import {
   type RowAction,
 } from "@/components/data";
 import { PageHeader } from "@/components/layout";
-import { Badge, Banner, Button, ConfirmDialog, Drawer, toast, type Tone } from "@/components/ui";
+import { Badge, Banner, Button, ConfirmDialog, Drawer, toast } from "@/components/ui";
 import { auditLogHref } from "@/features/audit/link";
 import { cityQueryKeys } from "@/features/cities/types";
 import { formatDate, today } from "@/features/seasons/dates";
@@ -24,7 +24,7 @@ import {
   publishConfirm,
   seasonToast,
 } from "@/features/seasons/messages";
-import { seasonQueryKeys, type Season } from "@/features/seasons/types";
+import { seasonQueryKeys, STATUS, type Season } from "@/features/seasons/types";
 import { api, unwrap } from "@/lib/api/client";
 import { useCan } from "@/lib/auth/session-context";
 import { formatDay } from "@/lib/format";
@@ -32,15 +32,6 @@ import { ApiError } from "@/lib/http";
 import { COMMON_MSG, requireMsg } from "@/lib/messages";
 import { SeasonFormDrawer, type SeasonFormMode } from "./SeasonFormDrawer";
 import styles from "./seasons.module.css";
-
-const STATUS: Record<Season["status"], { label: string; tone: Tone }> = {
-  DRAFT: { label: "Nháp", tone: "neutral" },
-  UPCOMING: { label: "Sắp diễn ra", tone: "info" },
-  RUNNING: { label: "Đang chạy", tone: "success" },
-  PENDING_FINALIZE: { label: "Chờ chốt", tone: "warning" },
-  FINALIZED: { label: "Đã chốt", tone: "neutral" },
-  CANCELLED: { label: "Đã hủy", tone: "danger" },
-};
 
 type Command = { kind: "publish" | "cancel" | "finalize" | "poster" | "delete"; season: Season };
 

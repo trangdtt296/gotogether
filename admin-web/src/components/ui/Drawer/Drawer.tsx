@@ -8,7 +8,7 @@ export interface DrawerProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
-  description?: string;
+  description?: React.ReactNode;
   children: React.ReactNode;
   /** Nút dính đáy, vd [Hủy] [Lưu]. */
   footer?: React.ReactNode;

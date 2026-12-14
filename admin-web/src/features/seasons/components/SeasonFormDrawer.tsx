@@ -7,10 +7,24 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { FormRootError } from "@/components/form";
 import { useConfirmClose } from "@/components/feedback/UnsavedChanges/UnsavedChanges";
-import { Banner, Button, ConfirmDialog, Drawer, Input, Select, toast } from "@/components/ui";
+import {
+  Badge,
+  Banner,
+  Button,
+  ConfirmDialog,
+  Drawer,
+  Input,
+  Select,
+  toast,
+} from "@/components/ui";
 import { formatDate, seasonEndDate, suggestedStartDate, today } from "@/features/seasons/dates";
 import { publishConfirm, SEASON_MSG, seasonToast } from "@/features/seasons/messages";
-import { SEASON_NAME_MAX, type Season, type SeasonDefaults } from "@/features/seasons/types";
+import {
+  SEASON_NAME_MAX,
+  STATUS,
+  type Season,
+  type SeasonDefaults,
+} from "@/features/seasons/types";
 import { api, unwrap } from "@/lib/api/client";
 import { applyApiErrorToForm } from "@/lib/form/api-error-to-form";
 import styles from "./seasons.module.css";
@@ -118,6 +132,9 @@ export function SeasonFormDrawer({
       open
       onOpenChange={(open) => !open && !save.isPending && requestClose()}
       title={editing ? `Sửa ${editing.name}` : "Tạo mùa"}
+      description={
+        editing && <Badge tone={STATUS[editing.status].tone}>{STATUS[editing.status].label}</Badge>
+      }
       footer={
         <>
           <Button variant="secondary" onClick={requestClose} disabled={save.isPending}>
