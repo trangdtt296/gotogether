@@ -11,13 +11,35 @@
   align-items: center;
   gap: var(--space-3);
   height: var(--space-16);
-  padding: 0 var(--space-6);
+  padding: 0 var(--space-6) 0 var(--space-3);
   border-bottom: 1px solid var(--bar-line);
   background: var(--surface-inverse);
   color: var(--text-primary);
 }
 .bar a:hover {
   color: var(--text-primary);
+}
+
+/* Nút thu gọn menu: nhỏ, sát mép menu trái */
+.toggle {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--space-6);
+  height: var(--space-6);
+  padding: 0;
+  border: 1px solid var(--bar-line);
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.toggle:hover {
+  background: var(--surface-sunken);
+}
+.toggle:focus-visible {
+  outline: var(--size-focus-ring) solid var(--text-primary);
+  outline-offset: 2px;
 }
 
 .actions {

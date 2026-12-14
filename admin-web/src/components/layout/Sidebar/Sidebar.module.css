@@ -30,28 +30,6 @@
   padding: 0 var(--space-3);
   border-bottom: 1px solid var(--border-hairline);
 }
-.collapseButton {
-  display: grid;
-  place-items: center;
-  flex: none;
-  /* Nhỏ hơn logo (28px) để logo là điểm nhìn chính */
-  width: var(--space-6);
-  height: var(--space-6);
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-xs);
-  background: var(--surface-card);
-  color: var(--text-primary);
-  cursor: pointer;
-}
-.collapseButton:hover {
-  background: var(--surface-sunken);
-}
-.collapseButton:focus-visible {
-  outline: var(--size-focus-ring) solid var(--nav-text);
-  outline-offset: 2px;
-}
-
 .groups {
   flex: 1;
   overflow-y: auto;
@@ -143,13 +121,12 @@
   box-shadow: var(--shadow-raised);
 }
 /* Thu gọn: chỉ còn icon; chữ vẫn đọc được bằng trình đọc màn hình */
-/* Đủ chỗ cho logo và nút mở rộng nằm cạnh nhau */
 .collapsed {
-  width: 88px;
+  width: 72px;
 }
 .collapsed .header {
-  gap: var(--space-1);
-  padding: 0 var(--space-2);
+  justify-content: center;
+  padding: 0;
 }
 .collapsed .groupLabel {
   display: none;
