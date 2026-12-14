@@ -98,7 +98,8 @@ export function ScheduleScreen() {
   // Ô 1: mặc định mùa đang chạy, không có thì mùa sắp diễn ra gần nhất, không thì mùa mới nhất
   // Mỗi thành phố một mùa riêng (QĐ-77) nên chọn thành phố trước, ô mùa chỉ liệt kê mùa của nó
   const cityId = chosenCity ?? cities.data?.[0]?.id ?? null;
-  const list = (seasons.data ?? []).filter((s) => s.cityId === cityId);
+  // Mùa đã chốt không còn gì để xếp nên không liệt kê
+  const list = (seasons.data ?? []).filter((s) => s.cityId === cityId && s.status !== "FINALIZED");
   const defaultSeason =
     list.find((s) => s.status === "RUNNING") ??
     [...list].reverse().find((s) => s.status === "UPCOMING") ??
@@ -325,7 +326,7 @@ export function ScheduleScreen() {
         {noSeason ? (
           <EmptyState
             icon="calendar"
-            title={`${city?.name ?? "Thành phố"} chưa có mùa chơi`}
+            title={`${city?.name ?? "Thành phố"} chưa có mùa để xếp lịch`}
             description="Tạo mùa cho thành phố này ở màn Mùa chơi, rồi quay lại xếp nhiệm vụ."
           />
         ) : (
