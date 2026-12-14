@@ -181,3 +181,4 @@ Các quyết định đã chốt nhưng **chưa có trong SRS** (`docs/srs/`). K
 | 14/12/2026 | ADM-05 AC-05 | Ô trống có dấu “+”, bấm mở popup chọn nhiệm vụ; kéo thả vẫn giữ (người dùng chốt). | Thêm thao tác | Đã sửa SRS |
 | 14/12/2026 | Khung Web admin, ADM-21 | Tài khoản admin chuyển từ đáy menu trái lên góc trên phải; mục “Thông báo” bỏ khỏi menu, mở bằng chuông cạnh tài khoản (người dùng chốt). | Đổi vị trí | Đã sửa SRS |
 | 14/12/2026 | ADM-01 A4 | Menu tài khoản Web admin thêm mục “Hồ sơ”: xem họ tên, email, vai trò (người dùng chốt thêm mục; nội dung chỉ xem). | Thêm luồng | Đã sửa SRS |
+| 14/12/2026 | ADM-19 | Đổi tên trạng thái mùa "Sắp tới" thành "Sắp diễn ra" (người dùng chốt). | Đổi chữ | Đã sửa SRS |

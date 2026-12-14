@@ -31,7 +31,7 @@ type Values = z.infer<ReturnType<typeof schema>>;
 
 export type SeasonFormMode = { kind: "create" } | { kind: "edit"; season: Season };
 
-/** Biểu mẫu tạo mùa (AC-01); sửa mùa Nháp, Sắp tới, rút ngắn mùa Đang chạy (AC-04). */
+/** Biểu mẫu tạo mùa (AC-01); sửa mùa Nháp, Sắp diễn ra, rút ngắn mùa Đang chạy (AC-04). */
 export function SeasonFormDrawer({
   mode,
   defaults,

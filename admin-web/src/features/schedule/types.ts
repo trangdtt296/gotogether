@@ -29,7 +29,7 @@ export const SLOT_LABEL: Record<SlotName, string> = { EASY: "Dễ", MEDIUM: "V�
 
 export const SEASON_STATUS_LABEL: Record<ScheduleSeason["status"], string> = {
   DRAFT: "nháp",
-  UPCOMING: "sắp tới",
+  UPCOMING: "sắp diễn ra",
   RUNNING: "đang chạy",
   ENDED: "chờ chốt",
   FINALIZED: "đã chốt",

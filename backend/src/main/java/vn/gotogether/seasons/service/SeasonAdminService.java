@@ -89,7 +89,7 @@ public class SeasonAdminService {
     return toResponse(season);
   }
 
-  /** Nháp → Sắp tới / Đang chạy. Công bố rồi thì không quay lại Nháp. */
+  /** Nháp → Sắp diễn ra / Đang chạy. Công bố rồi thì không quay lại Nháp. */
   public AdminSeasonResponse publish(long id, Actor actor) {
     weeks.lockCalendar();
     Season season = find(id);
@@ -125,7 +125,7 @@ public class SeasonAdminService {
     return toResponse(season);
   }
 
-  /** AC-04: sửa mùa Sắp tới; mùa Đang chạy chỉ đổi tên hoặc kết thúc sớm hơn (QĐ-74). */
+  /** AC-04: sửa mùa Sắp diễn ra; mùa Đang chạy chỉ đổi tên hoặc kết thúc sớm hơn (QĐ-74). */
   public AdminSeasonResponse update(long id, SaveSeasonRequest body, Actor actor) {
     weeks.lockCalendar();
     Season season = find(id);
@@ -189,7 +189,7 @@ public class SeasonAdminService {
     return toResponse(season);
   }
 
-  /** AC-05: xóa mùa Nháp (kèm lịch đã xếp), hoặc mùa Sắp tới chưa xếp lịch. */
+  /** AC-05: xóa mùa Nháp (kèm lịch đã xếp), hoặc mùa Sắp diễn ra chưa xếp lịch. */
   public void delete(long id, Actor actor) {
     weeks.lockCalendar();
     Season season = find(id);

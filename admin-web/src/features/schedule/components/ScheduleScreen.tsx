@@ -95,7 +95,7 @@ export function ScheduleScreen() {
     queryFn: () => unwrap(api.GET("/admin/cities")),
   });
 
-  // Ô 1: mặc định mùa đang chạy, không có thì mùa sắp tới gần nhất, không thì mùa mới nhất
+  // Ô 1: mặc định mùa đang chạy, không có thì mùa sắp diễn ra gần nhất, không thì mùa mới nhất
   // Mỗi thành phố một mùa riêng (QĐ-77) nên chọn thành phố trước, ô mùa chỉ liệt kê mùa của nó
   const cityId = chosenCity ?? cities.data?.[0]?.id ?? null;
   const list = (seasons.data ?? []).filter((s) => s.cityId === cityId);

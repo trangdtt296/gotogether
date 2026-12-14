@@ -2193,7 +2193,7 @@ paths:
       security:
         - bearerAuth: []
       operationId: updateSeason
-      summary: Sửa mùa Nháp hoặc Sắp tới, hoặc rút ngắn mùa Đang chạy (ADM-19 AC-04, QĐ-74).
+      summary: Sửa mùa Nháp hoặc Sắp diễn ra, hoặc rút ngắn mùa Đang chạy (ADM-19 AC-04, QĐ-74).
       parameters:
         - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
       requestBody:
@@ -2226,7 +2226,7 @@ paths:
       security:
         - bearerAuth: []
       operationId: deleteSeason
-      summary: Xóa mùa Nháp hoặc Sắp tới chưa xếp lịch (ADM-19 AC-05).
+      summary: Xóa mùa Nháp hoặc Sắp diễn ra chưa xếp lịch (ADM-19 AC-05).
       parameters:
         - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
       responses:
@@ -2784,8 +2784,8 @@ components:
         status: { type: string, enum: [DRAFT, UPCOMING, RUNNING, PENDING_FINALIZE, FINALIZED] }
         finalizedAt: { type: string, format: date-time }
         posterOpenedAt: { type: string, format: date-time }
-        startDateEditable: { type: boolean, description: "Mùa Nháp, hoặc Sắp tới chưa xếp lịch nhiệm vụ" }
-        deletable: { type: boolean, description: "Mùa Nháp, hoặc Sắp tới chưa xếp lịch nhiệm vụ" }
+        startDateEditable: { type: boolean, description: "Mùa Nháp, hoặc Sắp diễn ra chưa xếp lịch nhiệm vụ" }
+        deletable: { type: boolean, description: "Mùa Nháp, hoặc Sắp diễn ra chưa xếp lịch nhiệm vụ" }
     SaveSeasonRequest:
       type: object
       required: [cityId, name, startDate, weeks]

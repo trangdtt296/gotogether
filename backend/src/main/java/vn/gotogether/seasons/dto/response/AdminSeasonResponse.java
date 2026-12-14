@@ -23,9 +23,10 @@ public record AdminSeasonResponse(
     Instant posterOpenedAt,
     @Schema(
             requiredMode = Schema.RequiredMode.REQUIRED,
-            description = "Đổi được ngày bắt đầu, số tuần: mùa Nháp, hoặc Sắp tới chưa xếp lịch")
+            description =
+                "Đổi được ngày bắt đầu, số tuần: mùa Nháp, hoặc Sắp diễn ra chưa xếp lịch")
         boolean startDateEditable,
     @Schema(
             requiredMode = Schema.RequiredMode.REQUIRED,
-            description = "Xóa được: mùa Nháp, hoặc Sắp tới chưa xếp lịch")
+            description = "Xóa được: mùa Nháp, hoặc Sắp diễn ra chưa xếp lịch")
         boolean deletable) {}

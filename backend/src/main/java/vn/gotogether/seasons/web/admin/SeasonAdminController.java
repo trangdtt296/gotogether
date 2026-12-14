@@ -61,7 +61,7 @@ public class SeasonAdminController {
     return service.publish(id, actor(request));
   }
 
-  @Operation(summary = "Sửa mùa Sắp tới, hoặc rút ngắn mùa Đang chạy (ADM-19 AC-04)")
+  @Operation(summary = "Sửa mùa Sắp diễn ra, hoặc rút ngắn mùa Đang chạy (ADM-19 AC-04)")
   @PutMapping(BASE + "/{id}")
   public AdminSeasonResponse update(
       @PathVariable long id,
@@ -70,7 +70,7 @@ public class SeasonAdminController {
     return service.update(id, body, actor(request));
   }
 
-  @Operation(summary = "Xóa mùa Sắp tới (ADM-19 AC-05)")
+  @Operation(summary = "Xóa mùa Sắp diễn ra (ADM-19 AC-05)")
   @DeleteMapping(BASE + "/{id}")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public void delete(@PathVariable long id, HttpServletRequest request) {

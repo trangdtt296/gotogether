@@ -34,7 +34,7 @@ import styles from "./seasons.module.css";
 
 const STATUS: Record<Season["status"], { label: string; tone: Tone }> = {
   DRAFT: { label: "Nháp", tone: "neutral" },
-  UPCOMING: { label: "Sắp tới", tone: "info" },
+  UPCOMING: { label: "Sắp diễn ra", tone: "info" },
   RUNNING: { label: "Đang chạy", tone: "success" },
   PENDING_FINALIZE: { label: "Chờ chốt", tone: "warning" },
   FINALIZED: { label: "Đã chốt", tone: "neutral" },
