@@ -137,53 +137,6 @@
   font-weight: 700;
   box-shadow: var(--shadow-raised);
 }
-.user {
-  padding: var(--space-2) var(--space-3);
-  border-top: 1px solid var(--border-hairline);
-}
-.user > button {
-  width: 100%;
-  justify-content: flex-start;
-  color: var(--nav-text);
-}
-.user > button:hover,
-.user > button[data-state="open"] {
-  background: var(--nav-hover);
-}
-.user > button > svg {
-  color: var(--nav-muted);
-}
-.avatar {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: var(--size-avatar);
-  height: var(--size-avatar);
-  border-radius: var(--radius-pill);
-  background: var(--action-tint);
-  color: var(--action-text);
-  font: 800 12px/1 var(--font-body);
-}
-.userText {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  text-align: left;
-}
-.userName {
-  font: var(--type-admin-body);
-  font-weight: 700;
-  color: var(--nav-text);
-}
-.userEmail {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font: var(--type-admin-table);
-  color: var(--nav-muted);
-}
-
 /* Thu gọn: chỉ còn icon; chữ vẫn đọc được bằng trình đọc màn hình */
 .collapsed {
   width: 72px;
@@ -202,15 +155,7 @@
 .collapsed .item {
   justify-content: center;
 }
-/* Avatar tài khoản nằm giữa cột icon (nút gốc có padding trái và gap cho chữ) */
-.collapsed .user > button {
-  justify-content: center;
-  gap: 0;
-  padding: 0;
-}
-.collapsed .itemLabel,
-.collapsed .userText,
-.collapsed .user > button > svg {
+.collapsed .itemLabel {
   position: absolute;
   width: 1px;
   height: 1px;

@@ -4,9 +4,8 @@ import { usePathname } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
 import { Icon, Logo } from "@/components/ui";
 import { useSession } from "@/lib/auth/session-context";
-import { menuForRole } from "@/lib/navigation";
+import { menuForRole, NOTIFICATION_SCREEN } from "@/lib/navigation";
 import { SidebarGroup } from "./SidebarGroup";
-import { SidebarUser } from "./SidebarUser";
 import styles from "./Sidebar.module.css";
 
 /** Cửa sổ hẹp thì menu tự thu gọn để nhường chỗ cho nội dung. */
@@ -26,12 +25,17 @@ function useNarrowWindow() {
 
 /**
  * Menu trái Web admin: logo + nút thu gọn, "Tổng quan" đứng riêng, các nhóm thu gọn được (mục con
- * thụt vào có đường kẻ dẫn), tài khoản ở đáy. Mục đang mở: nền cam đặc + aria-current. Mục "phát triển sau" mở trang giữ chỗ. Chỉ
+ * thụt vào có đường kẻ dẫn). Tài khoản và Thông báo nằm ở thanh trên cùng. Mục đang mở: nền cam đặc + aria-current. Mục "phát triển sau" mở trang giữ chỗ. Chỉ
  * hiện các màn vai trò của phiên được xem (`menuForRole`).
  */
 export function Sidebar() {
   const pathname = usePathname();
-  const menu = menuForRole(useSession().role);
+  const menu = menuForRole(useSession().role)
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((item) => item.code !== NOTIFICATION_SCREEN),
+    }))
+    .filter((group) => group.items.length > 0);
   const narrow = useNarrowWindow();
   // Chưa bấm nút thu gọn thì theo bề rộng cửa sổ
   const [choice, setCollapsed] = useState<boolean>();
@@ -71,7 +75,6 @@ export function Sidebar() {
           />
         ))}
       </div>
-      <SidebarUser />
     </nav>
   );
 }

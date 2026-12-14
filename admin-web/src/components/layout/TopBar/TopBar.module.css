@@ -1,0 +1,77 @@
+.bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 56px;
+  padding: var(--space-2) var(--space-6);
+  border-bottom: var(--size-hairline) solid var(--border-hairline);
+  background: var(--surface-card);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+.bell {
+  display: grid;
+  place-items: center;
+  width: var(--size-admin-control);
+  height: var(--size-admin-control);
+  border-radius: var(--radius-pill);
+  color: var(--text-primary);
+  transition: background var(--duration-micro) var(--easing-standard);
+}
+.bell:hover {
+  background: var(--surface-sunken);
+}
+.bell:focus-visible {
+  outline: var(--size-focus-ring) solid var(--border-focus);
+  outline-offset: 2px;
+}
+.bell[aria-current="page"] {
+  background: var(--action-tint);
+  color: var(--action-text);
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--size-avatar);
+  height: var(--size-avatar);
+  border-radius: var(--radius-pill);
+  background: var(--action-tint);
+  color: var(--action-text);
+  font: 800 12px/1 var(--font-body);
+}
+
+.userText {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+.userName {
+  font: var(--type-admin-table);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.userEmail {
+  font: var(--type-caption);
+  color: var(--text-secondary);
+}
+
+/* Cửa sổ hẹp: chỉ còn avatar, chữ vẫn đọc được bằng trình đọc màn hình */
+@media (max-width: 800px) {
+  .userText {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
