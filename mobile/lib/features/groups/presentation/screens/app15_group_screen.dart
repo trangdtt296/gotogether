@@ -110,7 +110,6 @@ class _App15GroupScreenState extends ConsumerState<App15GroupScreen> {
     final c = context.gt;
 
     return Scaffold(
-      backgroundColor: c.surfacePage,
       appBar: GtAppBar(
         title: '',
         showBack: true,

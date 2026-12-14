@@ -76,10 +76,8 @@ class _App09MissionScreenState extends ConsumerState<App09MissionScreen> {
     final mission = state.hasError ? null : state.value;
     final error = state.hasError && !state.isLoading ? state.error : null;
     final removed = error is AppFailure && error.msgCode == MsgCode.MSG_09_03;
-    final c = context.gt;
 
     return Scaffold(
-      backgroundColor: c.surfacePage,
       bottomNavigationBar: mission == null ? null : _BottomBar(mission: mission),
       body: Stack(
         children: [
@@ -211,13 +209,37 @@ class _Content extends ConsumerWidget {
                           ? mission.address ?? mission.cityName
                           : 'Bất kỳ đâu ở ${mission.cityName}',
                       action: mission.singlePoint && mission.latitude != null
-                          ? GtButton.ghost(
+                          ? Semantics(
+                              button: true,
                               label: 'Chỉ đường',
-                              compact: true,
-                              onPressed: () => unawaited(_directions(context, ref)),
+                              excludeSemantics: true,
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(GtRadius.md),
+                                onTap: () => unawaited(_directions(context, ref)),
+                                // Vùng chạm 48, ô màu 40
+                                child: SizedBox.square(
+                                  dimension: GtSize.touchMin,
+                                  child: Center(
+                                    child: GtIconTile(
+                                      icon: GtIconName.directions,
+                                      color: c.actionText,
+                                      background: c.actionTint,
+                                    ),
+                                  ),
+                                ),
+                              ),
                             )
                           : null,
                     ),
+                    // BR-01: bán kính check-in riêng của nhiệm vụ một điểm (ADM-04)
+                    if (mission.singlePoint && mission.radiusM != null) ...[
+                      Divider(height: 1, color: c.borderHairline),
+                      _InfoRow(
+                        icon: GtIconName.camera,
+                        label: 'Phạm vi chụp',
+                        value: 'Trong ${mission.radiusM} m quanh ghim trên bản đồ',
+                      ),
+                    ],
                     Divider(height: 1, color: c.borderHairline),
                     _InfoRow(
                       icon: GtIconName.clock,
@@ -322,7 +344,8 @@ class _BottomBar extends ConsumerWidget {
       ),
       // AC-01, BR-07
       MissionGroupStatus.ready => (
-        '${group?.name} chưa làm. Chụp ảnh kép tại nơi làm nhiệm vụ là xong.',
+        // Làm được thì chỉ có nút, không kèm câu chú thích (chốt 14/12/2026)
+        null,
         [
           GtButton(
             label: 'Làm nhiệm vụ',

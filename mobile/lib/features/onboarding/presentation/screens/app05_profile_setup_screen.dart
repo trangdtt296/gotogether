@@ -215,7 +215,6 @@ class _App05ProfileSetupScreenState extends ConsumerState<App05ProfileSetupScree
       },
     );
     _prefillOnce(state);
-    final c = context.gt;
     final busy = state.isSubmitting;
 
     return PopScope(
@@ -226,7 +225,6 @@ class _App05ProfileSetupScreenState extends ConsumerState<App05ProfileSetupScree
         if (!didPop) unawaited(SystemNavigator.pop());
       },
       child: Scaffold(
-        backgroundColor: c.surfacePage,
         body: SafeArea(
           child: GestureDetector(
             behavior: HitTestBehavior.translucent,
@@ -332,7 +330,6 @@ class _App05ProfileSetupScreenState extends ConsumerState<App05ProfileSetupScree
         // STT 12: nút chính ghim dưới đáy, luôn bấm được trừ lúc đang lưu
         DecoratedBox(
           decoration: BoxDecoration(
-            color: c.surfacePage,
             border: Border(top: BorderSide(color: c.borderHairline)),
           ),
           child: Padding(

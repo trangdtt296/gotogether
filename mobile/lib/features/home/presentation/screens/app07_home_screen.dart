@@ -228,8 +228,7 @@ class _App07HomeScreenState extends ConsumerState<App07HomeScreen> {
         ? session.error
         : (state.hasError && !state.isLoading ? state.error : null);
 
-    return ColoredBox(
-      color: c.surfacePage,
+    return SizedBox.expand(
       child: Stack(
         children: [
           SafeArea(

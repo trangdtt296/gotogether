@@ -210,7 +210,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | 2 | Chuông thông báo | Nút biểu tượng | Có | Không |  | Có chấm đỏ khi có thông báo chưa đọc (BR-09). Bấm mở APP-39. |
 | 3 | Lời chào | Text | Có | Không | “Chào {tên hiển thị}!” | Tên dài thì cắt và thêm “…”. |
 | 4 | Thẻ nhóm đang chọn | Thẻ thông tin | Khi có nhóm | Không | Nhóm theo BR-04 | Ảnh đại diện của nhóm (ảnh nhóm nếu có; chưa có ảnh thì avatar mặc định: biểu tượng nhóm trên nền màu của nhóm), tên nhóm, thành phố và số thành viên dạng “x/10 thành viên”. Không hiện dãy avatar thành viên. Bấm vào thẻ mở APP-15 Chi tiết nhóm (BR-12). |
-| 5 | Nút “Đổi nhóm” | Nút | Khi người dùng có ít nhất 1 nhóm khác nhóm đang chọn (kể cả ở thành phố khác) | Không | “Đổi nhóm” | Mở bảng chọn nhóm (mục 14). Khi đang hiện thẻ “Bạn chưa có nhóm” (mục 11) thì nút nằm phía trên 2 nút của thẻ (BR-04). |
+| 5 | Nút “Đổi nhóm” (chỉ biểu tượng hai mũi tên đổi chiều) | Nút biểu tượng | Khi người dùng có ít nhất 1 nhóm khác nhóm đang chọn (kể cả ở thành phố khác) | Không | “Đổi nhóm” | Mở bảng chọn nhóm (mục 14). Khi đang hiện thẻ “Bạn chưa có nhóm” (mục 11) thì nút nằm phía trên 2 nút của thẻ (BR-04). |
 | 6 | Tiến độ tuần | Thanh 3 đoạn + text | Khi có nhóm | Không | “x/3 nhiệm vụ, +y điểm” | Mỗi đoạn ứng với 1 nhiệm vụ đã hoàn thành (BR-05). |
 | 7 | Đồng hồ đếm ngược | Nhãn | Có | Không | “Còn x ngày y giờ” | Theo BR-03, cập nhật mỗi phút. |
 | 8 | Thẻ nhiệm vụ (3 thẻ) | Thẻ có thể bấm | Có | Không | Nhiệm vụ tuần của thành phố đang xem | Nội dung theo BR-06. Bấm mở APP-09. |

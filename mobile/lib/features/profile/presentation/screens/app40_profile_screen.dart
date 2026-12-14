@@ -45,7 +45,6 @@ class _App40ProfileScreenState extends ConsumerState<App40ProfileScreen> {
     final c = context.gt;
 
     return Scaffold(
-      backgroundColor: c.surfacePage,
       appBar: GtAppBar(
         title: 'Hồ sơ',
         showBack: false,
@@ -79,7 +78,7 @@ class _App40ProfileScreenState extends ConsumerState<App40ProfileScreen> {
                   GtListTile(
                     title: 'Bộ sưu tập của tôi',
                     subtitle: 'Tem, huy hiệu',
-                    leading: _MenuIcon(
+                    leading: GtIconTile(
                       icon: GtIconName.collection,
                       color: c.actionText,
                       background: c.actionTint,
@@ -92,7 +91,7 @@ class _App40ProfileScreenState extends ConsumerState<App40ProfileScreen> {
                   GtListTile(
                     title: 'Đề xuất nhiệm vụ',
                     subtitle: 'Gửi ý tưởng nhiệm vụ mới',
-                    leading: _MenuIcon(
+                    leading: GtIconTile(
                       icon: GtIconName.plus,
                       color: c.infoText,
                       background: c.infoTint,
@@ -208,29 +207,6 @@ class _Stats extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-/// Icon của một mục: ô vuông bo góc nền nhạt, cùng cỡ với khung bên trái của GtListTile.
-class _MenuIcon extends StatelessWidget {
-  const _MenuIcon({required this.icon, required this.color, required this.background});
-
-  final GtIconName icon;
-  final Color color;
-  final Color background;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: GtSize.avatar,
-      height: GtSize.avatar,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(GtRadius.md),
-      ),
-      child: GtIcon(icon, size: GtSize.iconSm, color: color),
     );
   }
 }

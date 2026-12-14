@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:gotogether/app/launch/app_launch.dart';
 import 'package:gotogether/app/router/routes.dart';
 import 'package:gotogether/app/shell/main_tab_shell.dart';
+import 'package:gotogether/design_system/design_system.dart';
 import 'package:gotogether/features/auth/presentation/auth_route_args.dart';
 import 'package:gotogether/features/auth/presentation/screens/app03_login_screen.dart';
 import 'package:gotogether/features/auth/presentation/screens/app04_otp_screen.dart';
@@ -37,7 +38,7 @@ CustomTransitionPage<void> _fadePage(BuildContext context, GoRouterState state, 
   return CustomTransitionPage<void>(
     key: state.pageKey,
     transitionDuration: reduceMotion ? Duration.zero : const Duration(milliseconds: 200),
-    child: child,
+    child: GtPageBackground(child: child),
     transitionsBuilder: (context, animation, _, child) =>
         reduceMotion ? child : FadeTransition(opacity: animation, child: child),
   );

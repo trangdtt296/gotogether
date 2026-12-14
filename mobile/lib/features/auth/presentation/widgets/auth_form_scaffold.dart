@@ -29,7 +29,6 @@ class AuthFormScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     final form = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children);
     return Scaffold(
-      backgroundColor: context.gt.surfacePage,
       body: GestureDetector(
         behavior: HitTestBehavior.translucent,
         onTap: () => FocusScope.of(context).unfocus(),

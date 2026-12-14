@@ -1,4 +1,5 @@
 import 'package:gotogether/design_system/tokens/gt_tokens.g.dart';
+import 'package:gotogether/design_system/widgets/gt_page_background.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Đọc token theo theme đang dùng. Ngoài GtTheme (vd test bọc MaterialApp trơn) thì dùng bản sáng.
@@ -46,7 +47,9 @@ abstract final class GtTheme {
       colorScheme: scheme,
       extensions: [c, shadows],
       fontFamily: GtFonts.body,
-      scaffoldBackgroundColor: c.surfacePage,
+      // Nền gradient nằm ở từng trang (GtPageBackground), Scaffold và AppBar để trong suốt
+      scaffoldBackgroundColor: Colors.transparent,
+      pageTransitionsTheme: const GtPageTransitionsTheme(),
       textTheme: _textTheme(c),
       // Tắt ripple tím mặc định; nhấn dùng action-pressed nhạt (design system · Flutter)
       splashColor: c.actionPressed.withValues(alpha: 0.12),
@@ -56,7 +59,8 @@ abstract final class GtTheme {
       focusColor: Colors.transparent,
       dividerTheme: DividerThemeData(color: c.borderHairline, thickness: 1, space: 1),
       appBarTheme: AppBarTheme(
-        backgroundColor: c.surfacePage,
+        backgroundColor: Colors.transparent,
+        systemOverlayStyle: GtPageBackground.overlayStyleFor(brightness),
         foregroundColor: c.textPrimary,
         elevation: 0,
         scrolledUnderElevation: 0,

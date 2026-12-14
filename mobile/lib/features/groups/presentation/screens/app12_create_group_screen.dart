@@ -148,7 +148,6 @@ class _App12CreateGroupScreenState extends ConsumerState<App12CreateGroupScreen>
         }
       },
     );
-    final c = context.gt;
     final options = state.options;
     final busy = state.isSubmitting;
 
@@ -162,7 +161,6 @@ class _App12CreateGroupScreenState extends ConsumerState<App12CreateGroupScreen>
         child: child!,
       ),
       child: Scaffold(
-        backgroundColor: c.surfacePage,
         appBar: GtAppBar(title: 'Tạo nhóm', onBack: Navigator.of(context).maybePop),
         body: GestureDetector(
           behavior: HitTestBehavior.translucent,

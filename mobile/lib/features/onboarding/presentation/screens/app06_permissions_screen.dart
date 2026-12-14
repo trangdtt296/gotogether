@@ -57,7 +57,6 @@ class _App06PermissionsScreenState extends ConsumerState<App06PermissionsScreen>
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(app06PermissionsControllerProvider);
-    final c = context.gt;
     final busy = state.requesting != null;
 
     return PopScope(
@@ -67,7 +66,6 @@ class _App06PermissionsScreenState extends ConsumerState<App06PermissionsScreen>
         if (!didPop && !busy) unawaited(_start());
       },
       child: Scaffold(
-        backgroundColor: c.surfacePage,
         body: SafeArea(
           child: Column(
             children: [

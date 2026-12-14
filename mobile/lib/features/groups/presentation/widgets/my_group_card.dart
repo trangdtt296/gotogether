@@ -9,8 +9,8 @@ class MyGroupCard extends StatelessWidget {
   final MyGroup group;
   final VoidCallback onTap;
 
-  /// "#8 Hà Nội"; nhóm chưa có điểm hiện "Chưa xếp hạng" (BR-04).
-  static String rankOf(MyGroup g) => g.rank == null ? 'Chưa xếp hạng' : '#${g.rank} ${g.cityName}';
+  /// "#8" (thành phố đã ghi ở thẻ); nhóm chưa có điểm hiện "–" (BR-04).
+  static String rankOf(MyGroup g) => g.rank == null ? '–' : '#${g.rank}';
 
   @override
   Widget build(BuildContext context) {
@@ -84,7 +84,8 @@ class _Stat extends StatelessWidget {
     return MergeSemantics(
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: c.surfaceSunken,
+          // Xám nhạt để tách khỏi nền kem của màn hình
+          color: c.textDisabled.withValues(alpha: 0.14),
           borderRadius: BorderRadius.circular(GtRadius.sm),
         ),
         child: Padding(

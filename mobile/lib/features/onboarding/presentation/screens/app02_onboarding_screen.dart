@@ -124,7 +124,6 @@ class _App02OnboardingScreenState extends ConsumerState<App02OnboardingScreen> {
         if (!didPop) _onBack();
       },
       child: Scaffold(
-        backgroundColor: context.gt.surfacePage,
         body: SafeArea(
           child: Semantics(
             explicitChildNodes: true,

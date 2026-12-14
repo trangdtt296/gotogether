@@ -170,9 +170,10 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | 6 | Tên nhiệm vụ | Text | Có | Không | Tên do admin nhập | Tối đa 2 dòng hiển thị, đầy đủ không cắt (tên tối đa 60 ký tự do ADM-04 giới hạn). |
 | 7 | Mô tả | Text | Có | Không | Mô tả do admin nhập | Hiển thị đầy đủ. |
 | 8 | Thông tin nhiệm vụ | Danh sách dòng | Có | Không | Địa điểm / Khu vực, Hạn | Mỗi dòng: biểu tượng, nhãn, giá trị. Giá trị dài tự xuống dòng, luôn hiển thị đầy đủ, không cắt chữ; màn hình cuộn được để xem hết. Dòng chi phí ẩn khi không có (BR-09). |
-| 9 | Nút “Chỉ đường” | Nút chữ | Nhiệm vụ một điểm | Không | “Chỉ đường” | Theo A1. |
+| 9 | Nút “Chỉ đường” (biểu tượng mũi tên rẽ) | Nút biểu tượng | Nhiệm vụ một điểm | Không | “Chỉ đường” | Theo A1. |
+| 9a | Dòng “Phạm vi chụp” | Text | Nhiệm vụ một điểm | Không | “Trong {ban_kinh} m quanh ghim trên bản đồ” | Bán kính check-in của nhiệm vụ (BR-01). Thêm ngày 14/12/2026. |
 | 10 | Hộp voucher | Ô thông tin | Nhiệm vụ tài trợ | Không | Mô tả ưu đãi | Ví dụ: “Hoàn thành nhận 1 voucher giảm 20% cho cả nhóm”. |
-| 11 | Trạng thái nhóm | Text | Có | Không | Theo BR-05 | Ví dụ: “{Tên nhóm} chưa làm. Chụp ảnh kép tại nơi làm nhiệm vụ là xong.” |
+| 11 | Trạng thái nhóm | Text | Khi chưa làm được (BR-05) | Không | Theo BR-05 | Nhóm làm được thì chỉ hiện nút “Làm nhiệm vụ”, không kèm câu chú thích (14/12/2026). |
 | 12 | Nút chính | Nút | Có | Không | Theo BR-05 | Ghim ở cuối màn hình, không cuộn theo nội dung. |
 | 13 | (đã bỏ) Dòng lưu ý |  |  |  |  | Quyết định 09/12/2026. |
 | 14 | Người đề xuất | Dòng thông tin | Nhiệm vụ do người chơi đề xuất | Không | “Đề xuất: {tên}” | Theo BR-04. |

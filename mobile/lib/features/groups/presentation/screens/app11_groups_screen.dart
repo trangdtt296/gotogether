@@ -55,6 +55,52 @@ class _App11GroupsScreenState extends ConsumerState<App11GroupsScreen> {
     unawaited(context.push(Routes.app15Group(group.id)));
   }
 
+  // AC-01, AC-02: bảng chọn mở từ nút góc trên
+  Future<void> _addGroup() async {
+    final route = await showGtBottomSheet<String>(
+      context,
+      title: 'Thêm nhóm',
+      builder: (context) {
+        final c = context.gt;
+        return SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: GtSpace.s4),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                GtListTile(
+                  title: 'Tạo nhóm',
+                  subtitle: 'Lập nhóm mới rồi mời bạn bè',
+                  leading: GtIconTile(
+                    icon: GtIconName.groupAdd,
+                    color: c.actionText,
+                    background: c.actionTint,
+                  ),
+                  trailing: const SizedBox.shrink(),
+                  onTap: () => Navigator.of(context).pop(Routes.app12CreateGroup),
+                ),
+                const GtListDivider(indent: GtSpace.s4, endIndent: GtSpace.s4),
+                GtListTile(
+                  title: 'Nhập mã nhóm',
+                  subtitle: 'Vào nhóm bạn được mời',
+                  leading: GtIconTile(
+                    icon: GtIconName.ticket,
+                    color: c.infoText,
+                    background: c.infoTint,
+                  ),
+                  trailing: const SizedBox.shrink(),
+                  onTap: () => Navigator.of(context).pop(Routes.app14Join),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+    if (mounted && route != null) unawaited(context.push(route));
+  }
+
   @override
   Widget build(BuildContext context) {
     ref.listen(tabReselectProvider, (_, next) {
@@ -79,8 +125,15 @@ class _App11GroupsScreenState extends ConsumerState<App11GroupsScreen> {
     final empty = data != null && data.groups.isEmpty && data.pendingRequests.isEmpty;
 
     return Scaffold(
-      backgroundColor: c.surfacePage,
-      appBar: const GtAppBar(title: 'Nhóm của tôi', showBack: false),
+      appBar: GtAppBar(
+        title: 'Nhóm của tôi',
+        showBack: false,
+        actions: [
+          // STT 2, 3: chưa có nhóm thì 2 nút to nằm giữa màn hình, không cần nút góc trên
+          if (!empty)
+            GtIconButton(icon: GtIconName.groupAdd, tooltip: 'Thêm nhóm', onPressed: _addGroup),
+        ],
+      ),
       body: RefreshIndicator(
         onRefresh: _refresh,
         color: c.action,
@@ -100,8 +153,6 @@ class _App11GroupsScreenState extends ConsumerState<App11GroupsScreen> {
                 primaryAction: const _GroupActions(),
               )
             else ...[
-              const _GroupActions(),
-              const SizedBox(height: GtSpace.s4),
               // APP-14 bước 5 (GT-038): yêu cầu đã gửi, chờ trưởng nhóm duyệt
               if (data != null)
                 for (final r in data.pendingRequests) ...[
@@ -124,7 +175,7 @@ class _App11GroupsScreenState extends ConsumerState<App11GroupsScreen> {
   }
 }
 
-/// STT 2, 3: "Tạo nhóm" và "Nhập mã nhóm".
+/// STT 2, 3 ở trạng thái trống: "Tạo nhóm" và "Nhập mã nhóm".
 class _GroupActions extends StatelessWidget {
   const _GroupActions();
 

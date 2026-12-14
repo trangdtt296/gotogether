@@ -46,10 +46,8 @@ class App42SettingsScreen extends ConsumerWidget {
         app42SettingsControllerProvider.select((s) => s.banner),
         onRetry: controller.load,
       );
-    final c = context.gt;
 
     return Scaffold(
-      backgroundColor: c.surfacePage,
       appBar: const GtAppBar(title: 'Cài đặt'),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(GtSpace.s5, GtSpace.s5, GtSpace.s5, GtSpace.s8),
