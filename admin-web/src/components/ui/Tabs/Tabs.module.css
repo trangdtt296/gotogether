@@ -10,7 +10,7 @@
 .tab {
   position: relative;
   display: inline-flex;
-  flex: 1 0 auto;
+  flex: none;
   justify-content: center;
   align-items: center;
   gap: var(--space-2);
@@ -45,9 +45,9 @@
 /* Vạch dưới tab đang chọn: chuyển từ cam sang vàng, có quầng nhẹ phía trên */
 .tab[data-state="active"]::after {
   position: absolute;
-  right: 20%;
+  right: var(--space-4);
   bottom: 0;
-  left: 20%;
+  left: var(--space-4);
   height: 3px;
   border-radius: var(--radius-pill) var(--radius-pill) 0 0;
   background: linear-gradient(90deg, var(--action), var(--warning));
