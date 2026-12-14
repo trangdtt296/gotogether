@@ -174,38 +174,33 @@ function SettingsForm({ data }: { data: SystemParameters }) {
   return (
     <>
       <UnsavedChangesGuard dirty={dirty} />
-      <Tabs
-        header={
-          <PageHeader
-            plain
-            title="Tham số hệ thống"
-            description="Chỉnh quy tắc mà không cần sửa code. Giá trị mới áp dụng cho lệnh gọi kế tiếp."
-            actions={
-              <>
-                {dirty && (
-                  <Button
-                    variant="secondary"
-                    onClick={() => {
-                      setDraft({});
-                      setWords({});
-                    }}
-                  >
-                    Bỏ thay đổi
-                  </Button>
-                )}
-                <Button
-                  disabled={!dirty || invalid}
-                  onClick={() => setStep(onlyMaintenance ? "maintenance" : "save")}
-                >
-                  Lưu
-                </Button>
-              </>
-            }
-          />
+      <PageHeader
+        title="Tham số hệ thống"
+        description="Chỉnh quy tắc mà không cần sửa code. Giá trị mới áp dụng cho lệnh gọi kế tiếp."
+        actions={
+          <>
+            {dirty && (
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setDraft({});
+                  setWords({});
+                }}
+              >
+                Bỏ thay đổi
+              </Button>
+            )}
+            <Button
+              disabled={!dirty || invalid}
+              onClick={() => setStep(onlyMaintenance ? "maintenance" : "save")}
+            >
+              Lưu
+            </Button>
+          </>
         }
-        label="Nhóm tham số"
-        items={tabs}
-      >
+      />
+
+      <Tabs label="Nhóm tham số" items={tabs}>
         {groups.map((g) => (
           <TabPanel key={g.code} value={g.code}>
             <Card>

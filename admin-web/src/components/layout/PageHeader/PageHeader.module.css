@@ -12,12 +12,6 @@
     color-mix(in srgb, var(--warning-tint) 65%, var(--surface-card))
   );
 }
-/* Nằm trong khối đã có nền (vd cùng thanh tab) */
-.plain {
-  padding: 0;
-  border-radius: 0;
-  background: none;
-}
 .text {
   min-width: 0;
 }

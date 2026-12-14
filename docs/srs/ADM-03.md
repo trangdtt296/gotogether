@@ -42,7 +42,7 @@
 
 ## 2. Mô tả nghiệp vụ
 
-ADM-03 là kho tất cả nhiệm vụ: do team nội dung tạo hoặc chuyển từ đề xuất của người chơi (ADM-07). Từ đây mở ADM-04 để sửa, nhân bản sang thành phố bất kỳ, lưu trữ nhiệm vụ không dùng nữa.
+ADM-03 là kho tất cả nhiệm vụ: do team nội dung tạo hoặc chuyển từ đề xuất của người chơi (ADM-07). Từ đây mở ADM-04 để sửa, nhân bản sang thành phố bất kỳ, xóa nhiệm vụ chưa từng xếp lịch.
 
 **Sự kiện kích hoạt**
 
@@ -60,11 +60,11 @@ ADM-03 là kho tất cả nhiệm vụ: do team nội dung tạo hoặc chuyển
 
 1. Bấm “Nhân bản” trên dòng nhiệm vụ, chọn thành phố đích trong danh sách mọi thành phố, kể cả thành phố hiện tại: tạo bản Nháp mới ở thành phố đó với cùng nội dung. Sang thành phố khác thì địa điểm (nhiệm vụ Một điểm) để trống, bắt buộc chọn lại ở ADM-04; cùng thành phố thì giữ địa điểm (quyết định 10/12/2026). Ở MVP không có thông tin tài trợ để chép.
 
-### Luồng thay thế – A2. Lưu trữ
+### Luồng thay thế – A2. Xóa
 
-1. Bấm “Lưu trữ” trên dòng nhiệm vụ chưa lên lịch (MSG-A03-01): ẩn khỏi danh sách Sẵn sàng ở ADM-05; nhiệm vụ đã phát hành vẫn giữ để tem và lịch sử của người chơi không mất.
+1. Bấm “Xóa” trên dòng nhiệm vụ chưa từng xếp lịch (MSG-A03-01): nhiệm vụ biến mất khỏi kho, không khôi phục được (không còn “Lưu trữ”).
 
-### Luồng ngoại lệ – E1. Lưu trữ nhiệm vụ đã lên lịch
+### Luồng ngoại lệ – E1. Xóa nhiệm vụ đã xếp lịch
 
 1. MSG-A03-02: phải gỡ khỏi ADM-05 trước.
 
@@ -78,7 +78,7 @@ ADM-03 là kho tất cả nhiệm vụ: do team nội dung tạo hoặc chuyển
 | --- | --- |
 | BR-01 | Mỗi nhiệm vụ thuộc đúng 1 thành phố; dùng ở thành phố khác, hoặc muốn lặp lại nhiệm vụ trong cùng thành phố, phải nhân bản (A1), bản mới có mã mới là một nhiệm vụ khác. |
 | BR-02 | Chỉ nhiệm vụ “Sẵn sàng” mới xếp được ở ADM-05. |
-| BR-03 | Không xóa nhiệm vụ đã từng phát hành (tem của người chơi tham chiếu mã nhiệm vụ, QĐ-52); chỉ lưu trữ. |
+| BR-03 | Chỉ xóa được nhiệm vụ chưa từng xếp lịch. Đã xếp vào tuần nào (kể cả tuần đã qua, mùa Nháp) thì không xóa được, vì tem và lịch sử của người chơi trỏ vào nhiệm vụ (QĐ-52). Muốn xóa thì gỡ khỏi ô lịch trước (chỉ gỡ được khi tuần chưa phát hành). |
 | BR-04 | Nhiệm vụ nguồn “Đề xuất” ghi tên người đề xuất nếu người đó bật “Hiện tên tôi” (BR-04 của APP-29). |
 | BR-05 | Phạm vi MVP (QĐ-65): không tạo nhiệm vụ loại “Bí mật”; bộ lọc này ẩn. |
 | BR-06 | Mã nhiệm vụ do máy chủ cấp, dạng `NV-0001`. |
@@ -86,7 +86,7 @@ ADM-03 là kho tất cả nhiệm vụ: do team nội dung tạo hoặc chuyển
 
 ## 5. Thiết kế màn hình (wireframe)
 
-> Bản dựng thực tế: không có cột và bộ lọc “Tài trợ” (ở MVP); không có ô tích chọn, các nút Sửa, Nhân bản, Lưu trữ, Xem nhật ký (ADM-25) nằm trên từng dòng. Wireframe dưới đây là bản gốc để tham khảo.
+> Bản dựng thực tế: không có cột và bộ lọc “Tài trợ” (ở MVP); không có ô tích chọn, các nút Sửa, Nhân bản, Xóa, Xem nhật ký (ADM-25) nằm trên từng dòng. Wireframe dưới đây là bản gốc để tham khảo.
 
 UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang quét trên điện thoại 390×760 px); CSS các class `aw…` nằm trong file Quy tắc chung mục 4. Để xem trước: dán HTML vào `<div style="width:1280px;height:800px">…</div>` cùng CSS đó. Dữ liệu trong mockup chỉ là ví dụ.
 
@@ -102,7 +102,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Bảng nhiệm vụ | Bảng | Có | Không |  |  |
 | 2 | Bộ lọc, ô tìm | Bộ lọc | Có | Có |  |  |
-| 3 | Nút “Tạo nhiệm vụ”, “Nhân bản”, “Lưu trữ” | Nút | Có | Không |  | “Tạo nhiệm vụ” ở đầu trang; “Nhân bản”, “Lưu trữ” trên từng dòng. |
+| 3 | Nút “Tạo nhiệm vụ”, “Nhân bản”, “Xóa” | Nút | Có | Không |  | “Tạo nhiệm vụ” ở đầu trang; “Nhân bản”, “Xóa” trên từng dòng (“Xóa” chỉ hiện ở nhiệm vụ Nháp / Sẵn sàng). |
 
 ## 7. Mô tả hành động
 
@@ -110,20 +110,20 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | --- | --- | --- | --- |
 | AC-01 | Bấm “Tạo nhiệm vụ” / một dòng | Bất kỳ | Mở ADM-04. |
 | AC-02 | Bấm “Nhân bản” | Trên dòng nhiệm vụ | A1. |
-| AC-03 | Bấm “Lưu trữ” | Nhiệm vụ chưa lên lịch | A2. |
+| AC-03 | Bấm “Xóa” | Nhiệm vụ chưa từng xếp lịch | A2. |
 
 ## 8. Kiểm tra dữ liệu
 
 | Mã | Nội dung kiểm tra | Điều kiện hợp lệ | Khi không hợp lệ |
 | --- | --- | --- | --- |
-| V-01 | Lưu trữ | Nhiệm vụ không ở ô tuần nào chưa phát hành. | MSG-A03-02 |
+| V-01 | Xóa | Nhiệm vụ không nằm ở ô lịch nào. | MSG-A03-02 | Lỗi | Toast |  | Nhiệm vụ đã xếp vào lịch (tuần {x}), không xóa được. |  |
 
 ## 9. Thông báo
 
 | Mã | Loại | Cách hiển thị | Tiêu đề | Nội dung | Nút |
 | --- | --- | --- | --- | --- | --- |
-| MSG-A03-01 | Xác nhận | Popup | Lưu trữ nhiệm vụ? | Nhiệm vụ sẽ không xếp lịch được nữa. Lịch sử và tem của người chơi vẫn giữ. | Hủy, Lưu trữ |
-| MSG-A03-02 | Lỗi | Toast |  | Nhiệm vụ đang ở lịch tuần {x}. Gỡ khỏi lịch trước khi lưu trữ. |  |
+| MSG-A03-01 | Xác nhận | Popup | Xóa nhiệm vụ? | Nhiệm vụ sẽ bị xóa khỏi kho, không khôi phục được. | Hủy, Xóa |
+| MSG-A03-02 | Lỗi | Toast |  | Nhiệm vụ đã xếp vào lịch (tuần {x}), không xóa được. |  |
 | MSG-A03-03 | Lỗi | Banner đầu trang | Mất kết nối | Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại. | Thử lại |
 | MSG-A03-04 | Lỗi | Banner đầu trang | Hệ thống đang bận | Máy chủ chưa phản hồi. Bạn thử lại sau ít phút. | Thử lại |
 

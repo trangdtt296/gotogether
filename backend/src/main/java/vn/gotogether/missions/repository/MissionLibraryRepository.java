@@ -29,7 +29,6 @@ public class MissionLibraryRepository {
              m.source,
              CASE WHEN m.show_proposer_name THEN u.display_name END AS proposer_name,
              CASE
-               WHEN m.status = 'ARCHIVED' THEN 'ARCHIVED'
                WHEN COALESCE(s.upcoming, 0) > 0 THEN 'SCHEDULED'
                WHEN COALESCE(s.released, 0) > 0 THEN 'PUBLISHED'
                ELSE m.status
@@ -61,7 +60,7 @@ public class MissionLibraryRepository {
           "difficulty", "array_position(ARRAY['EASY','MEDIUM','HARD'], r.difficulty::text)",
           "source", "r.source",
           "status",
-              "array_position(ARRAY['DRAFT','READY','SCHEDULED','PUBLISHED','ARCHIVED'],"
+              "array_position(ARRAY['DRAFT','READY','SCHEDULED','PUBLISHED'],"
                   + " r.display_status::text)");
 
   private final JdbcClient jdbc;
@@ -95,20 +94,22 @@ public class MissionLibraryRepository {
         .optional();
   }
 
-  /** Số thứ tự trong mùa của tuần chưa phát hành gần nhất đang xếp nhiệm vụ này (V-01). */
-  public Optional<Integer> nextScheduledWeek(long missionId, Instant now) {
+  /** Số tuần của ô lịch đang giữ nhiệm vụ, kể cả tuần đã qua và mùa Nháp (V-01). */
+  public Optional<Integer> scheduledWeek(long missionId) {
     return jdbc.sql(
             """
             SELECT w.week_no FROM mission_schedule ms
             JOIN season_week w ON w.id = ms.season_week_id
-            JOIN season se ON se.id = w.season_id
-            WHERE ms.mission_id = :id AND (w.start_at > :now OR se.published_at IS NULL)
-            ORDER BY w.start_at LIMIT 1
+            WHERE ms.mission_id = :id
             """)
         .param("id", missionId)
-        .param("now", Timestamp.from(now))
         .query(Integer.class)
         .optional();
+  }
+
+  /** Khóa chung với lưu lịch (ADM-05): không xóa đúng lúc nhiệm vụ đang được xếp. */
+  public void lockSchedule() {
+    jdbc.sql("SELECT pg_advisory_xact_lock(hashtext('mission_schedule'))").query().singleRow();
   }
 
   /**
@@ -142,9 +143,9 @@ public class MissionLibraryRepository {
         .single();
   }
 
-  public void archive(long id, String actorId, Instant now) {
+  public void delete(long id, String actorId, Instant now) {
     jdbc.sql(
-            "UPDATE mission SET status = 'ARCHIVED', updated_at = :now, updated_by = :actorId"
+            "UPDATE mission SET deleted = TRUE, updated_at = :now, updated_by = :actorId"
                 + " WHERE id = :id")
         .param("id", id)
         .param("actorId", actorId)

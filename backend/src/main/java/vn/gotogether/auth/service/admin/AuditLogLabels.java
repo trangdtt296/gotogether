@@ -34,6 +34,7 @@ final class AuditLogLabels {
           Map.entry("MISSION_CLONE", "Nhân bản nhiệm vụ"),
           Map.entry("MISSION_UPDATE", "Sửa nhiệm vụ đã lên lịch / phát hành"),
           Map.entry("MISSION_ARCHIVE", "Lưu trữ nhiệm vụ"),
+          Map.entry("MISSION_DELETE", "Xóa nhiệm vụ"),
           Map.entry("MISSION_SCHEDULE_UPDATE", "Sửa lịch nhiệm vụ"),
           Map.entry("SEASON_CREATE", "Tạo mùa"),
           Map.entry("SEASON_UPDATE", "Sửa mùa"),

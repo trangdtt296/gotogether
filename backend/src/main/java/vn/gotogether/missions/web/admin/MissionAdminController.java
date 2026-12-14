@@ -6,6 +6,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -67,11 +68,11 @@ public class MissionAdminController {
     return service.cloneToCity(id, body.cityId(), actor(request));
   }
 
-  @Operation(summary = "Lưu trữ nhiệm vụ chưa lên lịch (ADM-03 A2, V-01, BR-03)")
-  @PostMapping(BASE + "/{id}/archive")
+  @Operation(summary = "Xóa nhiệm vụ chưa từng xếp lịch (ADM-03 A2, V-01, BR-03)")
+  @DeleteMapping(BASE + "/{id}")
   @ResponseStatus(HttpStatus.NO_CONTENT)
-  public void archive(@PathVariable long id, HttpServletRequest request) {
-    service.archive(id, actor(request));
+  public void delete(@PathVariable long id, HttpServletRequest request) {
+    service.delete(id, actor(request));
   }
 
   private static String blankToNull(String value) {

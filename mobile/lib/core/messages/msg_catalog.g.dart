@@ -332,9 +332,7 @@ abstract final class MsgCode {
   static const MSG_A04_03 = "MSG-A04-03";
   static const MSG_A04_04 = "MSG-A04-04";
   static const MSG_A04_05 = "MSG-A04-05";
-  static const MSG_A04_06 = "MSG-A04-06";
   static const MSG_A04_07 = "MSG-A04-07";
-  static const MSG_A04_08 = "MSG-A04-08";
   static const MSG_A04_09 = "MSG-A04-09";
   static const MSG_A05_01 = "MSG-A05-01";
   static const MSG_A05_02 = "MSG-A05-02";
@@ -751,8 +749,8 @@ const Map<String, MsgInfo> msgCatalog = {
   "MSG-A02-01": MsgInfo(code: "MSG-A02-01", screen: "ADM-02", type: "Thông báo", display: "Trong thẻ", title: "", body: "Chưa có dữ liệu cho bộ lọc này.", buttons: ""),
   "MSG-A02-02": MsgInfo(code: "MSG-A02-02", screen: "ADM-02", type: "Lỗi", display: "Banner đầu trang", title: "Mất kết nối", body: "Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại.", buttons: "Thử lại"),
   "MSG-A02-03": MsgInfo(code: "MSG-A02-03", screen: "ADM-02", type: "Lỗi", display: "Banner đầu trang", title: "Hệ thống đang bận", body: "Máy chủ chưa phản hồi. Bạn thử lại sau ít phút.", buttons: "Thử lại"),
-  "MSG-A03-01": MsgInfo(code: "MSG-A03-01", screen: "ADM-03", type: "Xác nhận", display: "Popup", title: "Lưu trữ nhiệm vụ?", body: "Nhiệm vụ sẽ không xếp lịch được nữa. Lịch sử và tem của người chơi vẫn giữ.", buttons: "Hủy, Lưu trữ"),
-  "MSG-A03-02": MsgInfo(code: "MSG-A03-02", screen: "ADM-03", type: "Lỗi", display: "Toast", title: "", body: "Nhiệm vụ đang ở lịch tuần {x}. Gỡ khỏi lịch trước khi lưu trữ.", buttons: ""),
+  "MSG-A03-01": MsgInfo(code: "MSG-A03-01", screen: "ADM-03", type: "Xác nhận", display: "Popup", title: "Xóa nhiệm vụ?", body: "Nhiệm vụ sẽ bị xóa khỏi kho, không khôi phục được.", buttons: "Hủy, Xóa"),
+  "MSG-A03-02": MsgInfo(code: "MSG-A03-02", screen: "ADM-03", type: "Lỗi", display: "Toast", title: "", body: "Nhiệm vụ đã xếp vào lịch (tuần {x}), không xóa được.", buttons: ""),
   "MSG-A03-03": MsgInfo(code: "MSG-A03-03", screen: "ADM-03", type: "Lỗi", display: "Banner đầu trang", title: "Mất kết nối", body: "Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại.", buttons: "Thử lại"),
   "MSG-A03-04": MsgInfo(code: "MSG-A03-04", screen: "ADM-03", type: "Lỗi", display: "Banner đầu trang", title: "Hệ thống đang bận", body: "Máy chủ chưa phản hồi. Bạn thử lại sau ít phút.", buttons: "Thử lại"),
   "MSG-A04-01": MsgInfo(code: "MSG-A04-01", screen: "ADM-04", type: "Lỗi", display: "Dòng lỗi dưới ô", title: "", body: "{Chi tiết lỗi của ô}.", buttons: ""),
@@ -760,9 +758,7 @@ const Map<String, MsgInfo> msgCatalog = {
   "MSG-A04-03": MsgInfo(code: "MSG-A04-03", screen: "ADM-04", type: "Lỗi", display: "Banner đầu trang", title: "Mất kết nối", body: "Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại.", buttons: "Thử lại"),
   "MSG-A04-04": MsgInfo(code: "MSG-A04-04", screen: "ADM-04", type: "Lỗi", display: "Banner đầu trang", title: "Hệ thống đang bận", body: "Máy chủ chưa phản hồi. Bạn thử lại sau ít phút.", buttons: "Thử lại"),
   "MSG-A04-05": MsgInfo(code: "MSG-A04-05", screen: "ADM-04", type: "Thành công", display: "Toast", title: "", body: "Đã lưu {mã nhiệm vụ}.", buttons: ""),
-  "MSG-A04-06": MsgInfo(code: "MSG-A04-06", screen: "ADM-04", type: "Lỗi", display: "Banner đầu trang", title: "", body: "Nhiệm vụ {mã nhiệm vụ} đã lưu trữ, không sửa được.", buttons: ""),
   "MSG-A04-07": MsgInfo(code: "MSG-A04-07", screen: "ADM-04", type: "Lỗi", display: "Banner đầu trang", title: "", body: "Nhiệm vụ đã lên lịch hoặc đã phát hành: chỉ sửa được tên, mô tả. Tải lại trang để xem bản mới nhất.", buttons: ""),
-  "MSG-A04-08": MsgInfo(code: "MSG-A04-08", screen: "ADM-04", type: "Thông tin", display: "Banner đầu trang", title: "", body: "Nhiệm vụ đã lưu trữ, chỉ xem.", buttons: ""),
   "MSG-A04-09": MsgInfo(code: "MSG-A04-09", screen: "ADM-04", type: "Thông tin", display: "Banner đầu trang", title: "", body: "Nhiệm vụ đã lên lịch hoặc đã phát hành: chỉ sửa được tên, mô tả. Mọi lần sửa được ghi nhật ký quản trị.", buttons: ""),
   "MSG-A05-01": MsgInfo(code: "MSG-A05-01", screen: "ADM-05", type: "Lỗi", display: "Toast", title: "", body: "Nhiệm vụ không đúng độ khó hoặc thành phố của ô.", buttons: ""),
   "MSG-A05-02": MsgInfo(code: "MSG-A05-02", screen: "ADM-05", type: "Lỗi", display: "Toast", title: "", body: "Nhiệm vụ đã được xếp ở mùa khác, không dùng lại. Muốn lặp lại thì nhân bản nhiệm vụ.", buttons: ""),

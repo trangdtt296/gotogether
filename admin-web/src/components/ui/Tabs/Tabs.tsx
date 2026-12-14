@@ -20,7 +20,6 @@ export function Tabs({
   label,
   value,
   onValueChange,
-  header,
   children,
 }: {
   items: TabItem[];
@@ -29,8 +28,6 @@ export function Tabs({
   /** Truyền khi màn hình cần giữ tab đang chọn (vd trên URL); bỏ trống thì mở tab đầu. */
   value?: string;
   onValueChange?: (value: string) => void;
-  /** Tiêu đề trang đặt chung một khối nền với thanh tab. */
-  header?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
@@ -39,19 +36,16 @@ export function Tabs({
       defaultValue={value === undefined ? items[0]?.id : undefined}
       onValueChange={onValueChange}
     >
-      <div className={header ? styles.block : undefined}>
-        {header}
-        <RadixTabs.List className={styles.list} aria-label={label}>
-          {items.map((t) => (
-            <RadixTabs.Trigger key={t.id} value={t.id} className={styles.tab}>
-              {t.label}
-              {t.changed && (
-                <span className={styles.dot} role="img" aria-label="có thay đổi chưa lưu" />
-              )}
-            </RadixTabs.Trigger>
-          ))}
-        </RadixTabs.List>
-      </div>
+      <RadixTabs.List className={styles.list} aria-label={label}>
+        {items.map((t) => (
+          <RadixTabs.Trigger key={t.id} value={t.id} className={styles.tab}>
+            {t.label}
+            {t.changed && (
+              <span className={styles.dot} role="img" aria-label="có thay đổi chưa lưu" />
+            )}
+          </RadixTabs.Trigger>
+        ))}
+      </RadixTabs.List>
       {children}
     </RadixTabs.Root>
   );

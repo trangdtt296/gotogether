@@ -57,7 +57,6 @@ public class MissionEditorRepository {
              m.source,
              CASE WHEN m.show_proposer_name THEN u.display_name END AS proposer_name,
              CASE
-               WHEN m.status = 'ARCHIVED' THEN 'ARCHIVED'
                WHEN COALESCE(s.upcoming, 0) > 0 THEN 'SCHEDULED'
                WHEN COALESCE(s.released, 0) > 0 THEN 'PUBLISHED'
                ELSE m.status

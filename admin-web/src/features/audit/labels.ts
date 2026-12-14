@@ -22,6 +22,7 @@ export const ACTION_LABELS: Record<string, string> = {
   MISSION_CLONE: "Nhân bản nhiệm vụ",
   MISSION_UPDATE: "Sửa nhiệm vụ đã lên lịch / phát hành",
   MISSION_ARCHIVE: "Lưu trữ nhiệm vụ",
+  MISSION_DELETE: "Xóa nhiệm vụ",
   MISSION_SCHEDULE_UPDATE: "Sửa lịch nhiệm vụ",
   SEASON_CREATE: "Tạo mùa",
   SEASON_UPDATE: "Sửa mùa",

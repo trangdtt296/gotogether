@@ -30,6 +30,7 @@ class SeasonDraftScheduleIntegrationTest {
 
   @Autowired SeasonAdminService seasons;
   @Autowired MissionScheduleService schedule;
+  @Autowired MissionLibraryService library;
   @Autowired JdbcTemplate jdbc;
   @Autowired Clock clock;
 
@@ -140,5 +141,19 @@ class SeasonDraftScheduleIntegrationTest {
     assertThatThrownBy(() -> seasons.cancel(season.id(), admin)).isInstanceOf(ApiException.class);
     // Cùng khoảng thời gian tạo được mùa khác
     assertThat(seasons.create(future, admin).status()).isEqualTo(SeasonStatus.DRAFT);
+  }
+
+  @Test
+  void chiXoaDuocNhiemVuChuaXepLich() {
+    var season = seasons.create(body(4), admin);
+    put(season.id(), schedule.grid(season.id(), cityId), 3, easy);
+
+    assertThatThrownBy(() -> library.delete(easy, editor)).isInstanceOf(BusinessException.class);
+    library.delete(otherEasy, editor);
+
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT deleted FROM mission WHERE id = ?", Boolean.class, otherEasy))
+        .isTrue();
   }
 }
