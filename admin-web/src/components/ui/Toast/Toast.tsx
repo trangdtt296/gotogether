@@ -13,6 +13,10 @@ export interface ToastOptions {
   description?: string;
   /** Tối đa 1 hành động, vd "Hoàn tác". */
   action?: { label: string; onClick: () => void };
+  /** Cùng khóa thì thay toast cũ, không xếp thêm (vd mất kết nối báo từ nhiều request). */
+  key?: string;
+  /** Mặc định 4 giây; `Infinity` là chờ người dùng đóng. */
+  duration?: number;
 }
 
 interface ToastItem extends ToastOptions {
@@ -48,7 +52,13 @@ const EMPTY: ToastItem[] = [];
  * bảng MSG. Gọi được ở bất kỳ đâu, không cần hook; cần `<ToastProvider>` (đặt ở app/providers.tsx).
  */
 export function toast(options: ToastOptions) {
-  setItems([...items, { ...options, id: nextId++ }]);
+  const others = options.key ? items.filter((t) => t.key !== options.key) : items;
+  setItems([...others, { ...options, id: nextId++ }]);
+}
+
+/** Ẩn toast theo khóa, vd đã kết nối lại. */
+export function dismissToast(key: string) {
+  setItems(items.filter((t) => t.key !== key));
 }
 
 /** Ẩn mọi toast (test, đăng xuất). */
@@ -73,9 +83,10 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <RadixToast.Provider duration={4000} label="Thông báo">
       {children}
-      {list.map(({ id, tone = "success", title, description, action }) => (
+      {list.map(({ id, tone = "success", title, description, action, duration }) => (
         <RadixToast.Root
           key={id}
+          duration={duration}
           className={[styles.toast, styles[tone]].join(" ")}
           type={tone === "warning" || tone === "danger" ? "foreground" : "background"}
           onOpenChange={(open) => !open && remove(id)}

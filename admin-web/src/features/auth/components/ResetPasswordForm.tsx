@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { NetworkBanner } from "@/components/feedback";
+import { connectionToast, dismissConnectionToast } from "@/components/feedback";
 import { Banner, Button, Input, Logo } from "@/components/ui";
 import { ApiError, NetworkError } from "@/lib/http";
 import { requireMsg } from "@/lib/messages";
@@ -53,7 +53,6 @@ export function ResetPasswordForm({
   const [linkExpired, setLinkExpired] = useState(!token || linkState?.valid === false);
   // Link mời (ADM-23): hết hạn thì nhờ Quản trị gửi lại, không có "Gửi link mới" (quên mật khẩu)
   const [invite, setInvite] = useState(linkState?.invite ?? false);
-  const [connection, setConnection] = useState<"network" | "serverBusy" | null>(null);
   const form = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: { newPassword: "", confirmPassword: "" },
@@ -63,13 +62,16 @@ export function ResetPasswordForm({
     mutationFn: (v: Values) => resetPassword(token ?? "", v.newPassword),
     meta: { silentError: true },
     onSuccess: () => {
-      setConnection(null);
+      dismissConnectionToast();
       setDone(true);
     },
-    onError: (error) => {
-      if (error instanceof NetworkError) return setConnection("network");
-      if (!(error instanceof ApiError) || error.status >= 500) return setConnection("serverBusy");
-      setConnection(null);
+    onError: (error, values) => {
+      const retry = () => reset.mutate(values);
+      if (error instanceof NetworkError) return connectionToast(retry);
+      if (!(error instanceof ApiError) || error.status >= 500) {
+        return connectionToast(retry, "serverBusy");
+      }
+      dismissConnectionToast();
       // MSG-A01-11: link hết hạn / đã dùng; còn lại (MSG-A01-14…) dưới ô mật khẩu mới
       if (error.code === AUTH_MSG.linkExpired) {
         setLinkExpired(true);
@@ -86,71 +88,60 @@ export function ResetPasswordForm({
   const errors = form.formState.errors;
 
   return (
-    <>
-      {connection && (
-        <NetworkBanner
-          kind={connection}
-          onRetry={() => {
-            setConnection(null);
-            void submit();
-          }}
-        />
-      )}
-      <div className={styles.page}>
-        <div className={styles.card}>
-          <Logo size={40} suffix="Admin" />
-          <div className={styles.heading}>
-            <h1 className={styles.title}>Đặt mật khẩu mới</h1>
-            {!done && !linkExpired && (
-              <p className={styles.muted}>Mật khẩu dùng để đăng nhập trang quản trị GoTogether.</p>
-            )}
-          </div>
-
-          {done ? (
-            <div className={styles.form}>
-              <Banner tone="success">{SET_MSG.body}</Banner>
-              <Link href="/login" className={styles.link}>
-                {SET_MSG.buttons}
-              </Link>
-            </div>
-          ) : linkExpired ? (
-            <div className={styles.form}>
-              <Banner tone="warning" title={EXPIRED_MSG.title}>
-                {invite ? INVITE_EXPIRED_BODY : EXPIRED_MSG.body}
-              </Banner>
-              <Link href={invite ? "/login" : "/forgot-password"} className={styles.link}>
-                {invite ? "Về trang đăng nhập" : EXPIRED_MSG.buttons}
-              </Link>
-            </div>
-          ) : (
-            <form className={styles.form} noValidate onSubmit={submit}>
-              <Input
-                label="Mật khẩu mới"
-                type="password"
-                autoComplete="new-password"
-                maxLength={PASSWORD_MAX_LENGTH}
-                autoFocus
-                required
-                hint={PASSWORD_RULE_HINT}
-                error={errors.newPassword?.message}
-                {...form.register("newPassword")}
-              />
-              <Input
-                label="Nhập lại mật khẩu mới"
-                type="password"
-                autoComplete="new-password"
-                maxLength={PASSWORD_MAX_LENGTH}
-                required
-                error={errors.confirmPassword?.message}
-                {...form.register("confirmPassword")}
-              />
-              <Button type="submit" block loading={reset.isPending}>
-                Lưu mật khẩu
-              </Button>
-            </form>
+    <div className={styles.page}>
+      <div className={styles.card}>
+        <Logo size={40} suffix="Admin" />
+        <div className={styles.heading}>
+          <h1 className={styles.title}>Đặt mật khẩu mới</h1>
+          {!done && !linkExpired && (
+            <p className={styles.muted}>Mật khẩu dùng để đăng nhập trang quản trị GoTogether.</p>
           )}
         </div>
+
+        {done ? (
+          <div className={styles.form}>
+            <Banner tone="success">{SET_MSG.body}</Banner>
+            <Link href="/login" className={styles.link}>
+              {SET_MSG.buttons}
+            </Link>
+          </div>
+        ) : linkExpired ? (
+          <div className={styles.form}>
+            <Banner tone="warning" title={EXPIRED_MSG.title}>
+              {invite ? INVITE_EXPIRED_BODY : EXPIRED_MSG.body}
+            </Banner>
+            <Link href={invite ? "/login" : "/forgot-password"} className={styles.link}>
+              {invite ? "Về trang đăng nhập" : EXPIRED_MSG.buttons}
+            </Link>
+          </div>
+        ) : (
+          <form className={styles.form} noValidate onSubmit={submit}>
+            <Input
+              label="Mật khẩu mới"
+              type="password"
+              autoComplete="new-password"
+              maxLength={PASSWORD_MAX_LENGTH}
+              autoFocus
+              required
+              hint={PASSWORD_RULE_HINT}
+              error={errors.newPassword?.message}
+              {...form.register("newPassword")}
+            />
+            <Input
+              label="Nhập lại mật khẩu mới"
+              type="password"
+              autoComplete="new-password"
+              maxLength={PASSWORD_MAX_LENGTH}
+              required
+              error={errors.confirmPassword?.message}
+              {...form.register("confirmPassword")}
+            />
+            <Button type="submit" block loading={reset.isPending}>
+              Lưu mật khẩu
+            </Button>
+          </form>
+        )}
       </div>
-    </>
+    </div>
   );
 }

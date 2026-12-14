@@ -139,7 +139,8 @@ export function DataTable<T>(props: DataTableProps<T>) {
   const ids = rows?.map(getRowId) ?? [];
   const allSelected = selectable && ids.length > 0 && ids.every((id) => selectedIds!.has(id));
 
-  if (error) {
+  // Tải lại lỗi mà còn dữ liệu cũ thì giữ bảng, lỗi đã báo bằng toast
+  if (error && !rows?.length) {
     return (
       <Banner
         tone="danger"

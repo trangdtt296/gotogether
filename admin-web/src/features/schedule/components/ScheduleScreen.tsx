@@ -48,7 +48,7 @@ import {
   type SlotName,
 } from "@/features/schedule/types";
 import { api, unwrap } from "@/lib/api/client";
-import { ApiError } from "@/lib/http";
+import { ApiError, errorMessageOf, NetworkError } from "@/lib/http";
 import { formatDayMonth } from "@/lib/format";
 import { msgButtons, requireMsg } from "@/lib/messages";
 import { MissionPickerDialog } from "./MissionPickerDialog";
@@ -362,16 +362,17 @@ export function ScheduleScreen() {
                   ))}
                 </div>
               )}
-              {grid.isError && (
+              {/* Mất kết nối chỉ báo bằng toast; còn dữ liệu cũ thì cứ hiện */}
+              {grid.isError && !grid.data && !(grid.error instanceof NetworkError) && (
                 <Banner
                   tone="danger"
                   action={
                     <Button variant="secondary" size="sm" onClick={() => grid.refetch()}>
-                      {msgButtons(requireMsg("MSG-A05-06"))[0]}
+                      {msgButtons(requireMsg(SCHEDULE_MSG.offline))[0]}
                     </Button>
                   }
                 >
-                  {requireMsg("MSG-A05-06").body}
+                  {errorMessageOf(grid.error)}
                 </Banner>
               )}
               {grid.data?.weeks.map((week) => (
