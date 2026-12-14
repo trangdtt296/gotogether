@@ -14,7 +14,6 @@ import 'package:gotogether/core/messages/msg_catalog.g.dart';
 import 'package:gotogether/core/permissions/app_permissions.dart';
 import 'package:gotogether/design_system/design_system.dart';
 import 'package:gotogether/features/groups/data/groups_api.dart';
-import 'package:gotogether/features/groups/domain/group_models.dart';
 import 'package:gotogether/features/groups/presentation/controllers/app12_create_group_controller.dart';
 import 'package:gotogether/features/profile/data/avatar_picker.dart';
 import 'package:gotogether/features/profile/data/profile_api.dart';
@@ -110,35 +109,6 @@ class _App12CreateGroupScreenState extends ConsumerState<App12CreateGroupScreen>
     return ok ?? false;
   }
 
-  // AC-06, A2: chọn thành phố đã có nhóm rồi cảnh báo 4 hệ quả (MSG-12-09, BR-09)
-  Future<void> _pickOccupiedCity(List<OccupiedCity> occupied) async {
-    FocusScope.of(context).unfocus();
-    final city = occupied.length == 1
-        ? occupied.single
-        : await showGtBottomSheet<OccupiedCity>(
-            context,
-            title: 'Thành phố đã có nhóm',
-            builder: (context) => Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (final c in occupied)
-                  GtSheetOption(
-                    label: '${c.name} · ${c.groupName}',
-                    onTap: () => Navigator.of(context).pop(c),
-                  ),
-              ],
-            ),
-          );
-    if (!mounted || city == null) return;
-    final ok = await _confirm(
-      MsgCode.MSG_12_09,
-      icon: GtIconName.warning,
-      params: {'tên nhóm cũ': city.groupName, 'thành phố': city.name},
-      destructive: true,
-    );
-    if (ok) _controller.replaceGroupIn(city);
-  }
-
   // AC-03
   Future<void> _submit() async {
     FocusScope.of(context).unfocus();
@@ -221,7 +191,6 @@ class _App12CreateGroupScreenState extends ConsumerState<App12CreateGroupScreen>
                           state: state,
                           enabled: !busy,
                           onSelect: _controller.selectCity,
-                          onOccupied: () => _pickOccupiedCity(options.occupiedCities),
                         ),
                       const SizedBox(height: GtSpace.s5),
                       // STT 3, 6
@@ -276,26 +245,18 @@ class _App12CreateGroupScreenState extends ConsumerState<App12CreateGroupScreen>
 
 /// STT 7, 8: chọn thành phố còn trống; hết thành phố trống thì hiện MSG-12-11.
 class _CitySection extends StatelessWidget {
-  const _CitySection({
-    required this.state,
-    required this.enabled,
-    required this.onSelect,
-    required this.onOccupied,
-  });
+  const _CitySection({required this.state, required this.enabled, required this.onSelect});
 
   final App12State state;
   final bool enabled;
   final ValueChanged<int> onSelect;
-  final VoidCallback onOccupied;
 
   @override
   Widget build(BuildContext context) {
     final c = context.gt;
     final options = state.options!;
-    final replacing = state.replacing;
     final choices = [
       for (final city in options.freeCities) GtChoice(value: city.id, label: city.name),
-      if (replacing != null) GtChoice(value: replacing.id, label: replacing.name),
     ];
     final allTaken = msgInfo(MsgCode.MSG_12_11);
     return Column(
@@ -321,23 +282,11 @@ class _CitySection extends StatelessWidget {
             errorText: state.cityError,
             onChanged: enabled ? onSelect : null,
           ),
-        if (replacing != null) ...[
-          const SizedBox(height: GtSpace.s2),
-          Text(
-            'Bạn sẽ rời ${replacing.groupName} khi bấm Tạo nhóm.',
-            style: GtTextStyles.bodySm.copyWith(color: c.warningText, fontWeight: FontWeight.w700),
-          ),
-        ],
         const SizedBox(height: GtSpace.s2),
-        if (choices.isNotEmpty && replacing == null)
+        if (choices.isNotEmpty)
           Text(
             'Chỉ hiện thành phố bạn chưa có nhóm.',
             style: GtTextStyles.bodySm.copyWith(color: c.textSecondary),
-          ),
-        if (options.occupiedCities.isNotEmpty)
-          Align(
-            alignment: Alignment.centerLeft,
-            child: GtTextLink(label: 'Thành phố đã có nhóm?', onTap: enabled ? onOccupied : null),
           ),
       ],
     );

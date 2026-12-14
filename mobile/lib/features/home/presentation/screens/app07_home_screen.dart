@@ -211,7 +211,7 @@ class _App07HomeScreenState extends ConsumerState<App07HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // BR-10, AC-10: bấm lại tab "Tuần này" thì cuộn lên đầu
+    // BR-10, AC-10: bấm lại tab "Trang chủ" thì cuộn lên đầu
     ref.listen(tabReselectProvider, (_, next) {
       if (next.tab == MainTab.thisWeek) _scrollToTop();
     });
@@ -372,7 +372,7 @@ class _HomeContent extends ConsumerWidget {
           MissionList(
             missions: data.missions,
             status: data.missionAreaStatus,
-            cityName: data.city.name,
+            points: data.missionPoints,
             showCompleted: group != null,
             onMissionTap: (m) {
               ref.read(app07HomeControllerProvider.notifier).trackMissionTap(m);

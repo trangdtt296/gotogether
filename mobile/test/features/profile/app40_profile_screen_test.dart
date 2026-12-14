@@ -51,13 +51,13 @@ void main() {
 
     expect(find.text('Minh Anh'), findsOneWidget);
     expect(find.text('Hà Nội, tham gia từ 11/2026'), findsOneWidget);
-    expect(find.text('Sửa'), findsOneWidget);
+    expect(find.byTooltip('Sửa hồ sơ'), findsOneWidget);
     expect(find.text('14'), findsOneWidget);
     expect(find.text('2'), findsOneWidget);
     expect(find.text('4'), findsOneWidget);
     expect(find.text('Bộ sưu tập của tôi'), findsOneWidget);
     expect(find.text('Đề xuất nhiệm vụ'), findsOneWidget);
-    expect(find.text('Cài đặt'), findsOneWidget);
+    expect(find.byTooltip('Cài đặt'), findsOneWidget);
     // BR-04, quyết định 04/12/2026: ẩn ở MVP
     for (final hidden in ['Vé của tôi', 'Chung kết mùa', 'Premium', 'Ví voucher']) {
       expect(find.text(hidden), findsNothing);
@@ -88,6 +88,6 @@ void main() {
     );
 
     expect(find.text('–'), findsNWidgets(3));
-    expect(find.text('Cài đặt'), findsOneWidget);
+    expect(find.byTooltip('Cài đặt'), findsOneWidget);
   });
 }

@@ -7,7 +7,7 @@
 - **Phân hệ:** Trang chủ và nhiệm vụ
 - **Màn hình làm gì:** Cho thấy ngay tuần này chơi gì và nhóm đang tới đâu.
 - **Thành phần chính:** Thành phố đang xem, 3 nhiệm vụ tuần (Dễ, Vừa, Khó), đếm ngược tới 23:59 Chủ nhật, nhóm đang chọn, thẻ nhiệm vụ bí mật, lối vào Premium và chung kết mùa.
-- **Ghi chú từ danh sách màn hình:** Chưa có nhóm: 2 nút tách biệt “Tạo nhóm” (APP-12) và “Nhập mã nhóm” (APP-14). Thiếu nhiệm vụ tuần có thông báo riêng MSG-07-05.
+- **Ghi chú từ danh sách màn hình:** Chưa có nhóm: 2 nút tách biệt “Tạo nhóm” (APP-12) và “Nhập mã nhóm” (APP-14). Thiếu nhiệm vụ tuần thì ô của mức đó ghi chữ (E3).
 - **Phiên bản SRS:** 1.2 · Cập nhật theo review SRS v1.1 (GT-034, GT-038, GT-059, GT-070, GT-086); CR-01 (QĐ-71): nhận kiểm tra phiên từ APP-01 · cập nhật 02/12/2026
 
 ## 0. Checklist cho lập trình
@@ -35,11 +35,11 @@
 | Mục | Nội dung |
 | --- | --- |
 | Mã màn hình | APP-07 |
-| Tên màn hình | Trang chủ (tab “Tuần này”) |
+| Tên màn hình | Trang chủ (tab “Trang chủ”) |
 | Phân hệ | Trang chủ và nhiệm vụ |
 | Nền tảng | App iOS, Android (chỉ hướng dọc) |
 | Người dùng | Người dùng có phiên đăng nhập trên máy. Khi vào từ APP-01, phiên, tài khoản, điều khoản và hồ sơ được kiểm tra ngay tại APP-07 (BR-14) |
-| Màn hình trước | APP-01 (mở app khi đã có phiên trên máy), APP-06 (xong luồng làm quen), hoặc bấm tab “Tuần này” từ bất kỳ màn hình chính nào |
+| Màn hình trước | APP-01 (mở app khi đã có phiên trên máy), APP-06 (xong luồng làm quen), hoặc bấm tab “Trang chủ” từ bất kỳ màn hình chính nào |
 | Màn hình tiếp theo | APP-08 Chọn thành phố, APP-09 Chi tiết nhiệm vụ, APP-10 Nhiệm vụ bí mật, APP-11 Nhóm của tôi, APP-12 Tạo nhóm, APP-14 Tham gia nhóm, APP-39 Thông báo, APP-22 Hộ chiếu của tôi, APP-27 Bảng xếp hạng, APP-34 Giới thiệu Premium, APP-36 Chung kết mùa; APP-03 Đăng nhập (phiên hết hạn, chờ xóa, bị khóa), APP-05 Tạo hồ sơ (hồ sơ chưa hoàn tất) theo BR-14 |
 | Màn hình liên quan | APP-01 Màn hình chờ (đã bỏ, QĐ-72; chuyển trách nhiệm kiểm tra phiên sang APP-07, QĐ-71), APP-47 Trạng thái hệ thống, ADM-05 Lịch nhiệm vụ (nhiệm vụ hiển thị ở đây), ADM-19 Mùa chơi, ADM-26 Điều khoản và chính sách |
 | Thiết kế | Bản mô phỏng theo bộ nhận diện GoTogether để làm prototype; team design hoàn thiện sau |
@@ -60,7 +60,7 @@ Từ CR-01 (QĐ-71), APP-01 không gọi API. Vì vậy khi vào từ APP-01, AP
 
 - Mở app khi đã đăng nhập (APP-01).
 - Bấm “Bắt đầu chơi” ở APP-06.
-- Bấm tab “Tuần này” trên thanh điều hướng.
+- Bấm tab “Trang chủ” trên thanh điều hướng.
 - Bấm thông báo “Nhiệm vụ mới” (07:00 Thứ Hai).
 
 **Kết quả sau khi hoàn thành**
@@ -137,8 +137,8 @@ Từ CR-01 (QĐ-71), APP-01 không gọi API. Vì vậy khi vào từ APP-01, AP
 
 ### Luồng ngoại lệ – E3. Thành phố chưa có đủ nhiệm vụ tuần
 
-1. Ngoài khung giờ giao tuần mà admin chưa xếp đủ 3 nhiệm vụ cho thành phố (lỗi vận hành): khu nhiệm vụ hiện MSG-07-05, không dùng chung MSG-07-02 của khung giao tuần.
-2. Nhiệm vụ nào đã có vẫn hiện thẻ và làm được bình thường; ô còn thiếu hiện khối trống.
+1. Khu nhiệm vụ luôn có 3 ô theo thứ tự Dễ, Vừa, Khó. Dưới tiêu đề ghi “Mỗi tuần 3 nhiệm vụ: Dễ, Vừa, Khó” (chốt 14/12/2026).
+2. Mức nào đã có nhiệm vụ thì hiện thẻ và làm được bình thường. Mức chưa có thì ô viền nét đứt, không bấm được, ghi nhãn mức và điểm, “Chưa có nhiệm vụ {mức} tuần này” và “Đang cập nhật, bạn quay lại sau nhé.” Không còn khung thông báo MSG-07-05.
 
 ### Luồng ngoại lệ – E4. Phiên đăng nhập hết hạn, không hợp lệ hoặc tài khoản đang chờ xóa
 
@@ -156,7 +156,7 @@ Từ CR-01 (QĐ-71), APP-01 không gọi API. Vì vậy khi vào từ APP-01, AP
 
 1. “Chưa mở mùa”: thành phố đang không có mùa nào chạy.
 2. Hiện MSG-07-06 ở giữa màn hình, thay tiêu đề “Nhiệm vụ tuần này”, đồng hồ đếm ngược và 3 thẻ nhiệm vụ. Chọn thành phố, chuông và thẻ nhóm giữ nguyên.
-3. Mùa đang chạy mà thiếu nhiệm vụ (kể cả chưa xếp nhiệm vụ nào) thì theo E3 (MSG-07-05).
+3. Mùa đang chạy mà thiếu nhiệm vụ (kể cả chưa xếp nhiệm vụ nào) thì theo E3.
 
 ## 4. Quy tắc nghiệp vụ
 
@@ -171,7 +171,7 @@ Từ CR-01 (QĐ-71), APP-01 không gọi API. Vì vậy khi vào từ APP-01, AP
 | BR-07 | Thẻ nhiệm vụ bí mật chỉ hiện khi thành phố có nhiệm vụ bí mật tuần đó (thống nhất với BR-04, BR-05 của APP-10, GT-034): (1) Nhóm đang chọn đã hoàn thành nhiệm vụ bí mật tuần này: mọi thành viên, có hay không có Premium, thấy thẻ “Đã hoàn thành” kèm tên nhiệm vụ; bấm mở APP-09 (xem tem). (2) Chưa hoàn thành, tài khoản Premium: thẻ hiện tên nhiệm vụ, độ khó, điểm, nhãn “Bí mật”; bấm mở APP-09 với đầy đủ nội dung. (3) Chưa hoàn thành, tài khoản chưa có Premium: thẻ khóa (ô ngôi sao) với nút “Mở khóa”, bấm mở APP-10. |
 | BR-08 | Banner Premium chỉ hiện cho tài khoản chưa có Premium; người dùng ẩn được, ẩn rồi thì 7 ngày sau mới hiện lại. Banner chung kết mùa chỉ hiện khi sự kiện của thành phố đang mở bán vé. |
 | BR-09 | Chuông thông báo có chấm đỏ khi có thông báo chưa đọc. |
-| BR-10 | Thanh điều hướng dưới cùng có 5 tab: Tuần này (APP-07), Nhóm (APP-11), Hộ chiếu (APP-22), Xếp hạng (APP-27), Tôi (APP-40). Bấm lại tab đang mở thì cuộn lên đầu màn hình. |
+| BR-10 | Thanh điều hướng dưới cùng có 5 tab: Trang chủ (APP-07), Nhóm (APP-11), Hộ chiếu (APP-22), Xếp hạng (APP-27), Hồ sơ (APP-40). Bấm lại tab đang mở thì cuộn lên đầu màn hình. |
 | BR-11 | (đã bỏ) Dữ liệu trang chủ không lưu tạm trên máy (QĐ-15). Mất mạng thì hiện banner MSG-47-01 và khu nhiệm vụ để rỗng. |
 | BR-12 | Thẻ nhóm đang chọn dùng ảnh đại diện của nhóm (ảnh nhóm do trưởng nhóm đặt ở APP-12, APP-16); nhóm chưa có ảnh thì dùng avatar mặc định: biểu tượng nhóm trên nền màu của nhóm. Thẻ không hiện dãy avatar xếp chồng của thành viên. |
 | BR-13 | Phạm vi MVP (QĐ-65): ẩn banner Premium, banner chung kết mùa và thẻ nhiệm vụ bí mật (BR-07, BR-08) vì thuộc chức năng liên quan đến tiền, phát triển sau. Đặc tả các phần này giữ nguyên. |
@@ -215,7 +215,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | 7 | Đồng hồ đếm ngược | Nhãn | Có | Không | “Còn x ngày y giờ” | Theo BR-03, cập nhật mỗi phút. |
 | 8 | Thẻ nhiệm vụ (3 thẻ) | Thẻ có thể bấm | Có | Không | Nhiệm vụ tuần của thành phố đang xem | Nội dung theo BR-06. Bấm mở APP-09. |
 | 9 | Thẻ nhiệm vụ bí mật | Thẻ có thể bấm | Theo BR-07 | Không | Chưa Premium: “Nhiệm vụ bí mật”, “Premium: thêm điểm và tem hiếm”, nút “Mở khóa”. Premium: tên, độ khó, điểm, nhãn “Bí mật”. Nhóm đã hoàn thành: “Đã hoàn thành” | Bấm mở APP-10 (chưa Premium, chưa hoàn thành) hoặc APP-09 (các trường hợp còn lại). |
-| 10 | Thanh điều hướng dưới | Thanh tab | Có | Không | Tab “Tuần này” đang chọn | Theo BR-10. Dùng chung cho 5 màn hình chính. |
+| 10 | Thanh điều hướng dưới | Thanh tab | Có | Không | Tab “Trang chủ” đang chọn | Theo BR-10. Dùng chung cho 5 màn hình chính. |
 | 11 | Thẻ “Bạn chưa có nhóm” | Thẻ + 2 nút | Khi chưa có nhóm | Không | “Bạn chưa có nhóm”; “Rủ bạn bè lập nhóm để bắt đầu làm nhiệm vụ.” | Nút “Tạo nhóm” (APP-12), “Nhập mã nhóm” (APP-14). Thay cho mục 4, 5, 6. |
 | 12 | Banner đang ở thành phố khác | Banner | Theo luồng A4 | Không | MSG-07-03 | Nút “Xem” và nút đóng “×”. |
 | 13 | Banner chung kết mùa / Premium (phần cuộn) | Banner | Theo BR-08 | Không |  | Banner chung kết mở APP-36; banner Premium mở APP-34, có nút ẩn. |
@@ -241,7 +241,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 
 | Mã | Nội dung kiểm tra | Điều kiện hợp lệ | Khi không hợp lệ |
 | --- | --- | --- | --- |
-| V-01 | Dữ liệu nhiệm vụ tuần | Có đủ 3 nhiệm vụ đang trong hạn của thành phố. | MSG-07-02 (trong vài giây giao tuần lúc 00:00:00 Thứ Hai khi máy chủ chưa trả nhiệm vụ mới) / MSG-07-05 (ngoài khung giao tuần); MSG-07-06 (thành phố chưa mở mùa, E6) |
+| V-01 | Dữ liệu nhiệm vụ tuần | Có đủ 3 nhiệm vụ đang trong hạn của thành phố. | MSG-07-02 (trong vài giây giao tuần lúc 00:00:00 Thứ Hai khi máy chủ chưa trả nhiệm vụ mới) / ô ghi chữ theo E3 (ngoài khung giao tuần); MSG-07-06 (thành phố chưa mở mùa, E6) |
 | V-02 | Kết nối mạng | Gọi được máy chủ khi tải. | MSG-47-01 của APP-47, khu nhiệm vụ để rỗng (QĐ-16) |
 | V-03 | Vị trí so với thành phố đang xem | Vị trí hiện tại cùng thành phố đang xem. | MSG-07-03 |
 | V-04 | Phiên đăng nhập (chuyển từ V-05 của APP-01) | Máy chủ xác nhận phiên trên máy còn hiệu lực và tài khoản không ở trạng thái `PENDING_DELETION`. | E4: về APP-03, kèm MSG-01-04 nếu phiên hết hạn |
@@ -256,7 +256,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | MSG-07-01 | (đã bỏ) |  |  | App không lưu dữ liệu trên máy nên không còn chế độ xem ngoại tuyến. Lỗi mạng dùng banner MSG-47-01 của APP-47, nội dung phía dưới để rỗng. |  |
 | MSG-07-02 | Thông báo | Thay khu nhiệm vụ | Đang cập nhật nhiệm vụ mới | Nhiệm vụ tuần mới sắp có, bạn quay lại sau ít phút nhé. |  |
 | MSG-07-03 | Gợi ý | Banner đầu màn hình |  | Bạn đang ở {thành phố}. Xem nhiệm vụ {thành phố}? | Xem, × |
-| MSG-07-05 | Thông báo | Thay khu nhiệm vụ còn thiếu | Nhiệm vụ tuần này chưa đủ | Nhiệm vụ của {thành phố} đang được cập nhật. Bạn quay lại sau nhé, nhiệm vụ đã có vẫn làm được bình thường. |  |
+| MSG-07-05 | (đã bỏ) |  |  | Thay bằng chữ trong ô của mức còn thiếu (E3, chốt 14/12/2026). |  |
 | MSG-07-06 | Thông báo | Giữa màn hình, thay khu nhiệm vụ và đồng hồ | Chưa có mùa ở thành phố này | {thành phố} chưa mở mùa chơi nên chưa có nhiệm vụ. Bạn quay lại sau nhé. |  |
 | MSG-07-04 | (đã bỏ) |  |  | Màn hình không còn khối báo lỗi riêng. Máy chủ lỗi thì hiện banner MSG-47-08, lỗi mạng thì MSG-47-01; danh sách phía dưới để rỗng (QĐ-16). |  |
 

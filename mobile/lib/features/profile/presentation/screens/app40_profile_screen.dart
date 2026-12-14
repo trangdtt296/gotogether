@@ -1,4 +1,4 @@
-/// APP-40 Hồ sơ cá nhân (tab "Tôi") – docs/srs/APP-40.md
+/// APP-40 Hồ sơ cá nhân (tab "Hồ sơ") – docs/srs/APP-40.md
 ///
 /// Phạm vi MVP (BR-04, QĐ-65, quyết định 04/12/2026): ẩn "Vé của tôi", "Chung kết mùa", "Premium",
 /// khung avatar Premium và "Ví voucher". Mục chưa có màn hình đích (APP-26, APP-31) chưa
@@ -46,7 +46,18 @@ class _App40ProfileScreenState extends ConsumerState<App40ProfileScreen> {
 
     return Scaffold(
       backgroundColor: c.surfacePage,
-      appBar: const GtAppBar(title: 'Tôi', showBack: false),
+      appBar: GtAppBar(
+        title: 'Hồ sơ',
+        showBack: false,
+        actions: [
+          // STT 4: Cài đặt nằm ở góc trên, không nằm trong danh sách mục
+          GtIconButton(
+            icon: GtIconName.settings,
+            tooltip: 'Cài đặt',
+            onPressed: () => unawaited(context.push(Routes.app42Settings)),
+          ),
+        ],
+      ),
       body: RefreshIndicator(
         onRefresh: () => ref.refresh(meOverviewProvider.future).then((_) {}, onError: (_) {}),
         color: c.action,
@@ -68,23 +79,26 @@ class _App40ProfileScreenState extends ConsumerState<App40ProfileScreen> {
                   GtListTile(
                     title: 'Bộ sưu tập của tôi',
                     subtitle: 'Tem, huy hiệu',
-                    leading: GtIcon(GtIconName.passport, color: c.textSecondary),
+                    leading: _MenuIcon(
+                      icon: GtIconName.collection,
+                      color: c.actionText,
+                      background: c.actionTint,
+                    ),
                     // TODO(KAN-62): AC-02 mở APP-26 khi màn này có route.
                     onTap: () {},
                   ),
-                  const GtListDivider(),
+                  // Thụt tới mép chữ: lề 16 + ô icon 40 + khoảng cách 16
+                  const GtListDivider(indent: 72),
                   GtListTile(
                     title: 'Đề xuất nhiệm vụ',
                     subtitle: 'Gửi ý tưởng nhiệm vụ mới',
-                    leading: GtIcon(GtIconName.plus, color: c.textSecondary),
+                    leading: _MenuIcon(
+                      icon: GtIconName.plus,
+                      color: c.infoText,
+                      background: c.infoTint,
+                    ),
                     // TODO(KAN-69): AC-02 mở APP-31 khi màn này có route.
                     onTap: () {},
-                  ),
-                  const GtListDivider(),
-                  GtListTile(
-                    title: 'Cài đặt',
-                    leading: GtIcon(GtIconName.settings, color: c.textSecondary),
-                    onTap: () => unawaited(context.push(Routes.app42Settings)),
                   ),
                 ],
               ),
@@ -141,9 +155,9 @@ class _Header extends StatelessWidget {
           ),
           const SizedBox(width: GtSpace.s2),
           // AC-01: mở APP-41
-          GtButton.secondary(
-            label: 'Sửa',
-            expand: false,
+          GtIconButton(
+            icon: GtIconName.edit,
+            tooltip: 'Sửa hồ sơ',
             onPressed: () => unawaited(context.push(Routes.app41EditProfile)),
           ),
         ],
@@ -165,23 +179,73 @@ class _Stats extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: _StatTile(label: 'Tem', value: text(d?.stampCount), loading: loading),
+          child: _StatTile(
+            icon: GtIconName.passport,
+            iconColor: context.gt.brandCoral,
+            label: 'Tem',
+            value: text(d?.stampCount),
+            loading: loading,
+          ),
         ),
         const SizedBox(width: GtSpace.s3),
         Expanded(
-          child: _StatTile(label: 'Nhóm', value: text(d?.groupCount), loading: loading),
+          child: _StatTile(
+            icon: GtIconName.group,
+            iconColor: context.gt.info,
+            label: 'Nhóm',
+            value: text(d?.groupCount),
+            loading: loading,
+          ),
         ),
         const SizedBox(width: GtSpace.s3),
         Expanded(
-          child: _StatTile(label: 'Huy hiệu', value: text(d?.badgeCount), loading: loading),
+          child: _StatTile(
+            icon: GtIconName.star,
+            iconColor: context.gt.warning,
+            label: 'Huy hiệu',
+            value: text(d?.badgeCount),
+            loading: loading,
+          ),
         ),
       ],
     );
   }
 }
 
+/// Icon của một mục: ô vuông bo góc nền nhạt, cùng cỡ với khung bên trái của GtListTile.
+class _MenuIcon extends StatelessWidget {
+  const _MenuIcon({required this.icon, required this.color, required this.background});
+
+  final GtIconName icon;
+  final Color color;
+  final Color background;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: GtSize.avatar,
+      height: GtSize.avatar,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(GtRadius.md),
+      ),
+      child: GtIcon(icon, size: GtSize.iconSm, color: color),
+    );
+  }
+}
+
 class _StatTile extends StatelessWidget {
-  const _StatTile({required this.label, required this.value, required this.loading});
+  const _StatTile({
+    required this.icon,
+    required this.iconColor,
+    required this.label,
+    required this.value,
+    required this.loading,
+  });
+
+  final GtIconName icon;
+  final Color iconColor;
 
   final String label;
   final String value;
@@ -197,6 +261,8 @@ class _StatTile extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: GtSpace.s4, horizontal: GtSpace.s2),
         child: Column(
           children: [
+            GtIcon(icon, color: iconColor),
+            const SizedBox(height: GtSpace.s2),
             if (loading)
               const GtSkeleton.text(width: 32, height: 28)
             else

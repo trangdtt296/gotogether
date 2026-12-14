@@ -77,9 +77,9 @@ Nhóm tự hẹn nhau ngoài app (Zalo, Messenger); app không có chức năng 
 
 1. Bấm “Chỉ đường” (nhiệm vụ một điểm): mở ứng dụng bản đồ mặc định của điện thoại (Google Maps, Apple Maps) với điểm đến là địa điểm nhiệm vụ.
 
-### Luồng thay thế – A2. Chia sẻ nhiệm vụ
+### Luồng thay thế – A2. (đã bỏ) Chia sẻ nhiệm vụ
 
-1. Bấm nút chia sẻ: mở bảng chia sẻ của điện thoại với câu mời “Tuần này đi cái này không? {tên nhiệm vụ}”. Chỉ gửi chữ, không kèm link (chốt 14/12/2026).
+Bỏ nút chia sẻ (chốt 14/12/2026).
 
 ### Luồng thay thế – A3. (đã bỏ) Báo cáo nhiệm vụ
 
@@ -163,7 +163,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | STT | Thành phần | Loại | Luôn hiển thị | Người dùng sửa được | Nội dung / giá trị mặc định | Mô tả |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Nút quay lại | Nút biểu tượng | Có | Không |  | Về màn hình trước; không có màn trước (mở từ thông báo) thì về APP-07. |
-| 2 | Nút chia sẻ | Nút biểu tượng | Có | Không |  | Theo A2. |
+| 2 | (đã bỏ) Nút chia sẻ |  |  |  |  | Bỏ cùng A2 (14/12/2026). |
 | 3 | (đã bỏ) Nút “…” |  |  |  |  | Đã bỏ cùng chức năng báo cáo nhiệm vụ (QĐ-11). |
 | 4 | Bản đồ | Ảnh bản đồ | Có | Không | Ghim + vùng check-in (một điểm); vùng thành phố + “Bất kỳ đâu ở {thành phố}” (tự do) | Chỉ để xem, không phóng to, kéo trong MVP. |
 | 5 | Các nhãn | Nhãn | Có | Không | Độ khó, điểm, loại nhiệm vụ, “Tài trợ” (nếu có) |  |
@@ -186,7 +186,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | AC-02 | Bấm “Xem tem” | Nhóm đã hoàn thành | Mở APP-23. |
 | AC-03 | Bấm “Tạo nhóm” / “Tham gia nhóm” | Chưa có nhóm | Mở thẳng APP-12 / APP-14; xong thì quay lại đúng APP-09 này (A5). |
 | AC-04 | Bấm “Chỉ đường” | Nhiệm vụ một điểm | Mở ứng dụng bản đồ. |
-| AC-05 | Bấm chia sẻ | Bất kỳ | Mở bảng chia sẻ của điện thoại. |
+| AC-05 | (đã bỏ) |  | Bỏ cùng A2 (14/12/2026). |
 | AC-06 | (đã bỏ) Báo cáo nhiệm vụ |  | Đã bỏ (QĐ-11). |
 | AC-08 | Bấm “Mời thêm bạn” | Nhóm mới có 1 người | Mở APP-13 (BR-11). |
 | AC-07 | Bấm quay lại / Back | Bất kỳ | Về màn hình trước. |
@@ -229,7 +229,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | mission_view | Mở APP-09 | Mã nhiệm vụ, nguồn mở (trang chủ / thông báo), trạng thái nhóm |
 | mission_start | Bấm “Làm nhiệm vụ” | Mã nhiệm vụ, mã nhóm |
 | mission_directions | Bấm “Chỉ đường” | Mã nhiệm vụ |
-| mission_share | Chia sẻ nhiệm vụ | Mã nhiệm vụ, ứng dụng được chọn (nếu hệ điều hành cho biết) |
+| mission_share | (đã bỏ) |  |
 
 ## 13. Câu hỏi mở (chưa chốt, không tự đoán khi code)
 

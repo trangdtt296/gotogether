@@ -100,7 +100,11 @@ class GtListTile extends StatelessWidget {
           child: Row(
             children: [
               if (leading != null) ...[
-                SizedBox.square(dimension: GtSize.avatar, child: leading),
+                // Center để icon giữ đúng cỡ của nó, không bị kéo giãn cho đầy khung 40
+                SizedBox.square(
+                  dimension: GtSize.avatar,
+                  child: Center(child: leading),
+                ),
                 const SizedBox(width: GtSpace.s4),
               ],
               Expanded(

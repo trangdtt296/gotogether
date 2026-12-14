@@ -20,7 +20,6 @@ import 'package:gotogether/features/missions/domain/mission_models.dart';
 import 'package:gotogether/features/missions/presentation/controllers/app09_mission_controller.dart';
 import 'package:gotogether/features/missions/presentation/widgets/mission_map.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class App09MissionScreen extends ConsumerStatefulWidget {
@@ -93,17 +92,11 @@ class _App09MissionScreenState extends ConsumerState<App09MissionScreen> {
                 child: GtSkeletonList(),
               ),
             ),
-          // STT 1, 2
+          // STT 1
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.all(GtSpace.s3),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  _RoundButton(icon: GtIconName.arrowLeft, label: 'Quay lại', onTap: _back),
-                  if (mission != null) _ShareButton(mission: mission),
-                ],
-              ),
+              child: _RoundButton(icon: GtIconName.arrowLeft, label: 'Quay lại', onTap: _back),
             ),
           ),
           // E2: banner MSG-47-01 / 47-08, nội dung để rỗng
@@ -153,33 +146,6 @@ class _RoundButton extends StatelessWidget {
       ),
     );
   }
-}
-
-/// STT 2, A2, AC-05: chia sẻ câu mời. Không kèm link (như QĐ-76: chưa có tên miền để mở).
-class _ShareButton extends ConsumerWidget {
-  const _ShareButton({required this.mission});
-
-  final MissionDetail mission;
-
-  Future<void> _share(BuildContext context, WidgetRef ref) async {
-    final tracker = ref.read(analyticsTrackerProvider);
-    // iPad cần vị trí neo bảng chia sẻ
-    final box = context.findRenderObject() as RenderBox?;
-    final result = await SharePlus.instance.share(
-      ShareParams(
-        text: 'Tuần này đi cái này không? ${mission.title}',
-        sharePositionOrigin: box == null ? null : box.localToGlobal(Offset.zero) & box.size,
-      ),
-    );
-    tracker.track('mission_share', {'missionId': mission.id, 'target': result.raw});
-  }
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) => _RoundButton(
-    icon: GtIconName.externalLink,
-    label: 'Chia sẻ nhiệm vụ',
-    onTap: () => unawaited(_share(context, ref)),
-  );
 }
 
 class _Content extends ConsumerWidget {

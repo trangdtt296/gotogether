@@ -2698,7 +2698,7 @@ components:
         missionCount: { type: integer, description: "Số nhiệm vụ tuần này (BR-04); vắng khi thành phố chưa mở mùa (QĐ-77)" }
     HomeResponse:
       type: object
-      required: [displayName, city, groups, pendingApproval, maxMembers, missions, missionAreaStatus, weekPoints, serverTime, unreadNotifications]
+      required: [displayName, city, groups, pendingApproval, maxMembers, missions, missionAreaStatus, weekPoints, serverTime, unreadNotifications, missionPoints]
       properties:
         displayName: { type: string }
         city:
@@ -2738,6 +2738,15 @@ components:
         weekEndsAt: { type: string, format: date-time, description: Không có khi đang ngoài mùa }
         serverTime: { type: string, format: date-time }
         unreadNotifications: { type: integer }
+        missionPoints:
+          $ref: "#/components/schemas/HomeMissionPoints"
+    HomeMissionPoints:
+      type: object
+      required: [easy, medium, hard]
+      properties:
+        easy: { type: integer }
+        medium: { type: integer }
+        hard: { type: integer }
     AdminSeasonResponse:
       type: object
       required: [id, cityId, cityName, name, startDate, endDate, weeks, shortestWeeks, status, startDateEditable, deletable]

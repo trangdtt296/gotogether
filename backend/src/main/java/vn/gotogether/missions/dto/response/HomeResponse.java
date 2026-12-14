@@ -25,7 +25,8 @@ public record HomeResponse(
     int weekPoints,
     @Schema(nullable = true) Instant weekEndsAt,
     Instant serverTime,
-    int unreadNotifications) {
+    int unreadNotifications,
+    HomeMissionPoints missionPoints) {
 
   /**
    * V-01: đủ 3 nhiệm vụ / đang giao tuần (MSG-07-02) / chưa xếp đủ (MSG-07-05) / thành phố chưa mở
@@ -39,6 +40,9 @@ public record HomeResponse(
   }
 
   public record HomeCity(long id, String name) {}
+
+  /** Điểm từng mức từ tham số (ADM-22), để ô chưa có nhiệm vụ vẫn ghi điểm. */
+  public record HomeMissionPoints(int easy, int medium, int hard) {}
 
   public record HomeGroup(
       long id,

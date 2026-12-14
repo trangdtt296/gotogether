@@ -319,7 +319,7 @@ class _AccountSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return Column(
       children: [
-        // STT 2: chỉ để xem (BR-02). Ảnh và tên nằm ở tab "Tôi" (APP-40) nên không lặp lại ở đây
+        // STT 2: chỉ để xem (BR-02). Ảnh và tên nằm ở tab "Hồ sơ" (APP-40) nên không lặp lại ở đây
         GtListTile(title: 'Email', subtitle: account.email ?? '–'),
         if (account.hasPassword && account.username != null) ...[
           const GtListDivider(indent: 0),

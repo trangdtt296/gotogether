@@ -31,9 +31,6 @@ abstract class App12State with _$App12State {
     CreateGroupOptions? options,
     int? cityId,
 
-    /// Thành phố đã có nhóm mà người dùng đồng ý rời nhóm cũ để tạo nhóm mới (A2).
-    OccupiedCity? replacing,
-
     /// Ảnh đã cắt vuông, nén (BR-02); tải lên khi bấm "Tạo nhóm".
     Uint8List? photo,
     String? nameError,
@@ -75,7 +72,7 @@ class App12CreateGroupController extends _$App12CreateGroupController {
           : (free.contains(mainCityId) ? mainCityId : free.firstOrNull);
       state = state.copyWith(
         options: options,
-        cityId: free.contains(state.cityId) || state.replacing != null ? state.cityId : preferred,
+        cityId: free.contains(state.cityId) ? state.cityId : preferred,
       );
     } on Object catch (e) {
       if (!ref.mounted) return;
@@ -97,16 +94,8 @@ class App12CreateGroupController extends _$App12CreateGroupController {
     if (state.nameError != null) state = state.copyWith(nameError: null);
   }
 
-  /// AC-05. Chọn thành phố còn trống thì thôi rời nhóm cũ.
-  void selectCity(int cityId) => state = state.copyWith(
-    cityId: cityId,
-    cityError: null,
-    replacing: state.replacing?.id == cityId ? state.replacing : null,
-  );
-
-  /// A2: đã bấm "Rời và tạo mới" ở MSG-12-09. Nhóm cũ chỉ bị rời khi tạo nhóm thành công.
-  void replaceGroupIn(OccupiedCity city) =>
-      state = state.copyWith(cityId: city.id, replacing: city, cityError: null);
+  /// AC-05
+  void selectCity(int cityId) => state = state.copyWith(cityId: cityId, cityError: null);
 
   Future<GroupPhotoOutcome> pickPhoto(AvatarSource source) async {
     final result = await ref.read(avatarPickerProvider).pick(source);
@@ -146,23 +135,15 @@ class App12CreateGroupController extends _$App12CreateGroupController {
     try {
       final photo = state.photo;
       final avatarKey = photo == null ? null : await _upload(photo);
-      final leaving = state.replacing;
       final group = await guardApi(
-        () => _api.createGroup(
-          CreateGroupRequest(
-            name: name,
-            cityId: cityId,
-            avatarKey: avatarKey,
-            leaveGroupId: leaving?.groupId,
-          ),
-        ),
+        () =>
+            _api.createGroup(CreateGroupRequest(name: name, cityId: cityId, avatarKey: avatarKey)),
       );
       // Mục 12: group_create
       ref.read(analyticsTrackerProvider).track('group_create', {
         'city_id': cityId,
         'has_image': avatarKey != null,
-        'group_count': options.occupiedCities.length + (leaving == null ? 1 : 0),
-        'left_old_group': leaving != null,
+        'group_count': options.occupiedCities.length + 1,
       });
       // E3: nhóm đã tạo nhưng ảnh chưa lên được
       if (photo != null && avatarKey == null) showMsgToast(MsgCode.MSG_12_08);
@@ -203,11 +184,11 @@ class App12CreateGroupController extends _$App12CreateGroupController {
         state = state.copyWith(nameError: f.message);
         return;
       case MsgCode.MSG_12_10:
-        state = state.copyWith(cityError: f.message, cityId: null, replacing: null);
+        state = state.copyWith(cityError: f.message, cityId: null);
         unawaited(load());
         return;
     }
-    // Hết lượt đổi nhóm trong tuần, trưởng nhóm cũ chưa chuyển quyền: hiện detail của máy chủ
+    // Máy chủ từ chối vì lý do khác: hiện detail
     final detail = f.clientErrorDetail;
     if (detail != null) {
       state = state.copyWith(cityError: detail);

@@ -1,9 +1,9 @@
 // GENERATED FILE – không sửa tay. Nguồn: contracts/design/. Chạy: node scripts/gen-design-tokens.mjs
 // Bộ icon nền tảng: lưới 24×24, nét 2px, đầu bo tròn; màu theo currentColor.
 
-export type IconName = "arrow-left" | "bell" | "bold" | "calendar" | "camera" | "check" | "chevron-right" | "clock" | "close" | "copy" | "divider" | "edit" | "external-link" | "eye-off" | "eye" | "filter" | "group" | "home" | "image" | "italic" | "leaderboard" | "link" | "list-bullet" | "list-number" | "lock" | "mail" | "passport" | "pin" | "plus" | "profile" | "qr" | "quote" | "redo" | "search" | "settings" | "star" | "strikethrough" | "ticket" | "trash" | "underline" | "undo" | "warning";
+export type IconName = "arrow-left" | "bell" | "bold" | "calendar" | "camera" | "check" | "chevron-right" | "clock" | "close" | "collection" | "copy" | "divider" | "edit" | "external-link" | "eye-off" | "eye" | "filter" | "group" | "home" | "image" | "italic" | "leaderboard" | "link" | "list-bullet" | "list-number" | "lock" | "mail" | "passport" | "pin" | "plus" | "profile" | "qr" | "quote" | "redo" | "search" | "settings" | "star" | "strikethrough" | "ticket" | "trash" | "underline" | "undo" | "warning";
 
-export const ICON_NAMES: readonly IconName[] = ["arrow-left", "bell", "bold", "calendar", "camera", "check", "chevron-right", "clock", "close", "copy", "divider", "edit", "external-link", "eye-off", "eye", "filter", "group", "home", "image", "italic", "leaderboard", "link", "list-bullet", "list-number", "lock", "mail", "passport", "pin", "plus", "profile", "qr", "quote", "redo", "search", "settings", "star", "strikethrough", "ticket", "trash", "underline", "undo", "warning"];
+export const ICON_NAMES: readonly IconName[] = ["arrow-left", "bell", "bold", "calendar", "camera", "check", "chevron-right", "clock", "close", "collection", "copy", "divider", "edit", "external-link", "eye-off", "eye", "filter", "group", "home", "image", "italic", "leaderboard", "link", "list-bullet", "list-number", "lock", "mail", "passport", "pin", "plus", "profile", "qr", "quote", "redo", "search", "settings", "star", "strikethrough", "ticket", "trash", "underline", "undo", "warning"];
 
 export const ICON_SHAPES: Record<IconName, React.ReactNode> = {
   "arrow-left": <><path d="M19.5 12h-15" /><path d="M10.5 6l-6 6 6 6" /></>,
@@ -15,6 +15,7 @@ export const ICON_SHAPES: Record<IconName, React.ReactNode> = {
   "chevron-right": <><path d="M9.5 5.5 16 12l-6.5 6.5" /></>,
   "clock": <><circle cx="12" cy="12" r="8" /><path d="M12 7.5V12l3.2 2" /></>,
   "close": <><path d="M6 6l12 12M18 6L6 18" /></>,
+  "collection": <><rect x="3.5" y="3.5" width="7" height="7" rx="2" /><rect x="13.5" y="3.5" width="7" height="7" rx="2" /><rect x="3.5" y="13.5" width="7" height="7" rx="2" /><rect x="13.5" y="13.5" width="7" height="7" rx="2" /></>,
   "copy": <><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 0 1 2-2h8" /></>,
   "divider": <><path d="M4.5 12h15" /><path d="M8 7.5h8M8 16.5h8" strokeOpacity="0.4" /></>,
   "edit": <><path d="M4.5 19.5h4l10-10a2.83 2.83 0 0 0-4-4l-10 10z" /><path d="M13 7l4 4" /></>,
@@ -40,7 +41,7 @@ export const ICON_SHAPES: Record<IconName, React.ReactNode> = {
   "quote": <><path d="M5 18.5V14a6 6 0 0 1 3-5.2" /><path d="M5 14h4v4.5H5z" /><path d="M14 18.5V14a6 6 0 0 1 3-5.2" /><path d="M14 14h4v4.5h-4z" /></>,
   "redo": <><path d="M15 14.5l4.5-4.5L15 5.5" /><path d="M19.5 10h-10a5 5 0 0 0 0 10h3" /></>,
   "search": <><circle cx="11" cy="11" r="6" /><path d="M15.5 15.5 20 20" /></>,
-  "settings": <><circle cx="12" cy="12" r="3" /><path d="M12 3.5v2.2M12 18.3v2.2M4.9 7.8l1.9 1.1M17.2 15.1l1.9 1.1M4.9 16.2l1.9-1.1M17.2 8.9l1.9-1.1" /></>,
+  "settings": <><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" /><circle cx="12" cy="12" r="3" /></>,
   "star": <><path d="M12 3.5l2.7 5.6 6 .9-4.3 4.3 1 6-5.4-2.9-5.4 2.9 1-6L3.3 10l6-.9z" /></>,
   "strikethrough": <><path d="M4.5 12h15" /><path d="M16.5 7.5c-.5-1.8-2.3-3-4.5-3-2.5 0-4.5 1.4-4.5 3.5 0 1.2.6 2.1 1.7 2.8" /><path d="M7.5 16.5c.5 1.8 2.3 3 4.5 3 2.5 0 4.5-1.4 4.5-3.5 0-.6-.1-1.1-.4-1.5" /></>,
   "ticket": <><path d="M3.5 8.5V6.5h17v2a2.5 2.5 0 0 0 0 7v2h-17v-2a2.5 2.5 0 0 0 0-7z" /><path d="M12 7.5v9" strokeDasharray="2 2.4" /></>,
