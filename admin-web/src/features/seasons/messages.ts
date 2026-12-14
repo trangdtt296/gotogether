@@ -24,7 +24,8 @@ function confirmOf(code: string, title: MsgParams, body: MsgParams = {}) {
 }
 
 /** MSG-A19-12. */
-export const cancelConfirm = (name: string) => confirmOf(SEASON_MSG.confirmCancel, { x: name });
+export const cancelConfirm = (name: string, scheduled: number) =>
+  confirmOf(SEASON_MSG.confirmCancel, { x: name }, { n: scheduled });
 
 /** MSG-A19-09; đã qua ngày bắt đầu thì MSG-A19-10 (`startDate` dạng dd/MM/yyyy). */
 export const publishConfirm = (name: string, startedOn: string | null) =>

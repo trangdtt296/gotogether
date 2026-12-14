@@ -199,3 +199,4 @@ Các quyết định đã chốt nhưng **chưa có trong SRS** (`docs/srs/`). K
 | 14/12/2026 | Web admin, mọi màn (MSG “Mất kết nối”, “Hệ thống đang bận”) | Không hiện banner khi mất kết nối, chỉ toast kèm “Thử lại”, tự đóng sau 4 giây (người dùng chốt). Thay cho cột “Banner đầu trang” ở bảng Thông báo các ADM. App không đổi. | Đổi cách hiển thị | Đã sửa Quy tắc chung mục 5 |
 | 14/12/2026 | ADM-19 AC-02, AC-03, BR-04; ADM-05 | Hết mùa 1 ngày thì tự chốt bảng và mở poster; trạng thái gộp thành “Đã kết thúc”; Lịch nhiệm vụ không liệt kê mùa đã kết thúc (người dùng chốt, QĐ-79). | Đổi nghiệp vụ | Đã sửa SRS |
 | 14/12/2026 | ADM-19 AC-05, AC-07, BR-06 | Mùa Nháp không xóa hẳn: nút “Hủy mùa” chuyển sang Đã hủy, còn trong danh sách (người dùng chốt). | Sửa AC-07 | Đã sửa SRS |
+| 14/12/2026 | ADM-19 AC-07, MSG-A19-12 | Mùa Sắp diễn ra cũng hủy được (để bỏ mùa không muốn chạy nữa); hộp xác nhận ghi số nhiệm vụ trở về kho (người dùng chốt). | Sửa AC-07 | Đã sửa SRS |

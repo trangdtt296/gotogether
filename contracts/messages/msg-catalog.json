@@ -3898,7 +3898,7 @@
       "type": "Xác nhận",
       "display": "Popup",
       "title": "Hủy {x}?",
-      "body": "Mùa không diễn ra, lịch nhiệm vụ đã xếp bị bỏ. Không khôi phục được.",
+      "body": "Mùa không diễn ra, không khôi phục được. Nhiệm vụ đã xếp ({n}) trở về kho, lịch phải xếp lại.",
       "buttons": "Đóng, Hủy mùa",
       "deferred": false
     },

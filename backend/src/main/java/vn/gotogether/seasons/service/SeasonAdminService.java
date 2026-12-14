@@ -123,15 +123,16 @@ public class SeasonAdminService {
   }
 
   /**
-   * AC-07: hủy mùa Nháp, không khôi phục được. Mùa ở lại danh sách với trạng thái Đã hủy; lịch đã
-   * xếp bị bỏ nên nhiệm vụ dùng lại được.
+   * AC-07: hủy mùa Nháp hoặc Sắp diễn ra, không khôi phục được. Mùa ở lại danh sách với trạng thái
+   * Đã hủy; lịch đã xếp (chưa phát hành) bị bỏ nên nhiệm vụ dùng lại được.
    */
   public AdminSeasonResponse cancel(long id, Actor actor) {
     weeks.lockCalendar();
     Season season = find(id);
     Instant now = Instant.now(clock);
-    if (season.statusAt(now, clock.getZone()) != SeasonStatus.DRAFT) {
-      throw new ApiException(ErrorCode.CONFLICT, "Chỉ hủy được mùa Nháp.");
+    SeasonStatus status = season.statusAt(now, clock.getZone());
+    if (status != SeasonStatus.DRAFT && status != SeasonStatus.UPCOMING) {
+      throw new ApiException(ErrorCode.CONFLICT, "Chỉ hủy được mùa Nháp hoặc Sắp diễn ra.");
     }
     int schedules = weeks.deleteWeeksAfter(id, 0);
     season.setCancelledAt(now);
@@ -305,7 +306,8 @@ public class SeasonAdminService {
         status,
         s.getFinalizedAt(),
         s.getPosterOpenedAt(),
-        editable);
+        editable,
+        weeks.countSchedules(s.getId()));
   }
 
   private static String normalize(String name) {

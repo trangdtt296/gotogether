@@ -399,7 +399,7 @@ export const MSG_CATALOG: Record<string, MsgInfo> = {
   "MSG-A19-09": {"code":"MSG-A19-09","screen":"ADM-19","type":"Xác nhận","display":"Popup","title":"Công bố {x}?","body":"Người dùng sẽ thấy mùa này trên app. Không đưa về Nháp được.","buttons":"Hủy, Công bố"},
   "MSG-A19-10": {"code":"MSG-A19-10","screen":"ADM-19","type":"Xác nhận","display":"Popup","title":"Công bố {x}?","body":"Mùa đã qua ngày bắt đầu {d}. Công bố xong mùa chạy ngay từ tuần hiện tại, tuần đã qua không chơi bù. Không đưa về Nháp được.","buttons":"Hủy, Công bố"},
   "MSG-A19-11": {"code":"MSG-A19-11","screen":"ADM-19","type":"Thông báo","display":"Toast","title":"","body":"Đã công bố {x}.","buttons":""},
-  "MSG-A19-12": {"code":"MSG-A19-12","screen":"ADM-19","type":"Xác nhận","display":"Popup","title":"Hủy {x}?","body":"Mùa không diễn ra, lịch nhiệm vụ đã xếp bị bỏ. Không khôi phục được.","buttons":"Đóng, Hủy mùa"},
+  "MSG-A19-12": {"code":"MSG-A19-12","screen":"ADM-19","type":"Xác nhận","display":"Popup","title":"Hủy {x}?","body":"Mùa không diễn ra, không khôi phục được. Nhiệm vụ đã xếp ({n}) trở về kho, lịch phải xếp lại.","buttons":"Đóng, Hủy mùa"},
   "MSG-A19-13": {"code":"MSG-A19-13","screen":"ADM-19","type":"Thông báo","display":"Toast","title":"","body":"Đã hủy {x}.","buttons":""},
   "MSG-A20-01": {"code":"MSG-A20-01","screen":"ADM-20","type":"Lỗi","display":"Dòng lỗi","title":"","body":"Tệp chưa đúng định dạng hoặc kích thước khung chuẩn.","buttons":""},
   "MSG-A21-01": {"code":"MSG-A21-01","screen":"ADM-21","type":"Xác nhận","display":"Popup","title":"Gửi thông báo?","body":"Dự kiến {n} người nhận đẩy (đã trừ người tắt loại này).","buttons":"Hủy, Gửi"},

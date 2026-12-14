@@ -48,7 +48,7 @@ function confirmTexts({ kind, season }: Command) {
     const late = season.startDate < today();
     return publishConfirm(name, late ? formatDate(season.startDate) : null);
   }
-  return cancelConfirm(name);
+  return cancelConfirm(name, season.scheduledCount);
 }
 
 const editable = (s: Season) => ["DRAFT", "UPCOMING", "RUNNING"].includes(s.status);
@@ -157,7 +157,7 @@ export function SeasonScreen() {
         onSelect: () => router.push(auditLogHref("SEASON", s.id)),
       });
     }
-    if (s.status === "DRAFT") {
+    if (s.status === "DRAFT" || s.status === "UPCOMING") {
       actions.push({
         key: "cancel",
         label: "Hủy mùa",

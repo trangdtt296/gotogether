@@ -25,4 +25,8 @@ public record AdminSeasonResponse(
             requiredMode = Schema.RequiredMode.REQUIRED,
             description =
                 "Đổi được ngày bắt đầu, số tuần: mùa Nháp, hoặc Sắp diễn ra chưa xếp lịch")
-        boolean startDateEditable) {}
+        boolean startDateEditable,
+    @Schema(
+            requiredMode = Schema.RequiredMode.REQUIRED,
+            description = "Số ô đã xếp nhiệm vụ; hủy mùa thì các nhiệm vụ này trở về kho")
+        int scheduledCount) {}

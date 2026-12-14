@@ -133,10 +133,19 @@ class SeasonDraftScheduleIntegrationTest {
                 "SELECT count(*) FROM mission_schedule WHERE mission_id = ?", Integer.class, easy))
         .isZero();
     assertThatThrownBy(() -> seasons.cancel(season.id(), admin)).isInstanceOf(ApiException.class);
-    // Cùng khoảng thời gian tạo được mùa khác, và mùa đã công bố thì không hủy được
+    // Cùng khoảng thời gian tạo được mùa khác; mùa Sắp diễn ra cũng hủy được
     var again = seasons.create(future, admin);
     seasons.publish(again.id(), admin);
-    assertThatThrownBy(() -> seasons.cancel(again.id(), admin)).isInstanceOf(ApiException.class);
+    put(again.id(), schedule.grid(again.id(), cityId), 1, easy);
+    assertThat(seasons.list()).anyMatch(s -> s.id() == again.id() && s.scheduledCount() == 1);
+    assertThat(seasons.cancel(again.id(), admin).status()).isEqualTo(SeasonStatus.CANCELLED);
+  }
+
+  @Test
+  void muaDangChayKhongHuyDuoc() {
+    var season = seasons.create(body(4), admin);
+    seasons.publish(season.id(), admin);
+    assertThatThrownBy(() -> seasons.cancel(season.id(), admin)).isInstanceOf(ApiException.class);
   }
 
   @Test

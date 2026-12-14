@@ -71,7 +71,7 @@ ADM-19 tạo mùa chơi; hết mùa hệ thống tự chốt bảng xếp hạng
 | BR-02 | Mỗi mùa thuộc một thành phố, không đổi được thành phố sau khi tạo. Các mùa của cùng thành phố không trùng thời gian; được sát nhau, không bắt buộc nghỉ giữa 2 mùa (QĐ-75, QĐ-77). |
 | BR-03 | Tự chốt bảng ghi nhật ký quản trị với người thực hiện “Hệ thống” (NFR-08); sau khi chốt không đổi điểm, hạng. |
 | BR-05 | Mùa Nháp (QĐ-78): app không thấy (thành phố chỉ có mùa Nháp coi như chưa mở mùa), không chốt bảng. Vẫn tính khi kiểm tra trùng thời gian (V-01). Nháp đã qua ngày bắt đầu không tự chạy; công bố muộn thì chạy ngay từ tuần hiện tại, đã qua ngày kết thúc thì không công bố được. Công bố rồi không quay lại Nháp. |
-| BR-06 | Hủy mùa (QĐ-78): chỉ mùa Nháp, không khôi phục được. Lịch đã xếp bị bỏ (nhiệm vụ dùng lại được); mùa Đã hủy còn trong danh sách để tra cứu, app không thấy, không tính trùng thời gian. Mùa đã công bố không hủy được; mùa Đang chạy chỉ kết thúc sớm (AC-04). |
+| BR-06 | Hủy mùa (QĐ-78): chỉ mùa Nháp hoặc Sắp diễn ra, không khôi phục được. Lịch đã xếp bị bỏ (nhiệm vụ dùng lại được); mùa Đã hủy còn trong danh sách để tra cứu, app không thấy, không tính trùng thời gian. Mùa Đang chạy không hủy, chỉ kết thúc sớm (AC-04). |
 | BR-04 | (đã bỏ) Email nhắc chốt bảng: hệ thống tự chốt (QĐ-79). |
 
 ## 5. Thiết kế màn hình (wireframe)
@@ -101,7 +101,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | AC-03 | Tự mở poster | Cùng lúc chốt bảng | Lưu thời điểm mở. Thông báo cho người chơi làm cùng APP-39. |
 | AC-04 | Sửa mùa | Nháp: sửa tên, ngày bắt đầu, số tuần; lịch đã xếp giữ theo số tuần, tuần bị bớt thì bỏ lịch. Sắp diễn ra (đã xếp lịch nhiệm vụ thì chỉ sửa tên); Đang chạy chỉ đổi tên hoặc kết thúc sớm | Lưu, kiểm tra V-01. Kết thúc sớm (xác nhận trước): giảm số tuần, sớm nhất là ngày cuối của tuần hiện tại và không dưới 4 tuần; xóa lịch nhiệm vụ của các tuần bị bỏ; không kéo dài lại được. Mùa sau giữ nguyên ngày, admin tự sửa. |
 | AC-05 | Xóa mùa | (đã thay thế) bằng AC-07: không xóa hẳn mùa. | |
-| AC-07 | Hủy mùa | Chỉ mùa Nháp; xác nhận MSG-A19-12 | Mùa sang Đã hủy, còn trong danh sách; bỏ lịch đã xếp, ghi nhật ký quản trị, hiện MSG-A19-13. |
+| AC-07 | Hủy mùa | Mùa Nháp hoặc Sắp diễn ra; xác nhận MSG-A19-12 ({n} = số ô đã xếp nhiệm vụ) | Mùa sang Đã hủy, còn trong danh sách; bỏ lịch đã xếp, nhiệm vụ trở về kho; ghi nhật ký quản trị, hiện MSG-A19-13. |
 | AC-06 | Công bố mùa | Nháp, chưa qua ngày kết thúc; xác nhận MSG-A19-09, đã qua ngày bắt đầu thì MSG-A19-10 | Mùa sang Sắp diễn ra / Đang chạy, ghi nhật ký quản trị, hiện MSG-A19-11. |
 | AC-08 | Bấm vào dòng một mùa | | Mùa Nháp, Sắp diễn ra, Đang chạy: mở thẳng biểu mẫu sửa (AC-04), đầu biểu mẫu có nhãn trạng thái. Mùa khác: mở bảng chi tiết chỉ xem (trạng thái, thành phố, ngày bắt đầu, kết thúc, số tuần). |
 
@@ -127,7 +127,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | MSG-A19-09 | Xác nhận | Popup | Công bố {x}? | Người dùng sẽ thấy mùa này trên app. Không đưa về Nháp được. | Hủy, Công bố |
 | MSG-A19-10 | Xác nhận | Popup | Công bố {x}? | Mùa đã qua ngày bắt đầu {d}. Công bố xong mùa chạy ngay từ tuần hiện tại, tuần đã qua không chơi bù. Không đưa về Nháp được. | Hủy, Công bố |
 | MSG-A19-11 | Thông báo | Toast |  | Đã công bố {x}. |  |
-| MSG-A19-12 | Xác nhận | Popup | Hủy {x}? | Mùa không diễn ra, lịch nhiệm vụ đã xếp bị bỏ. Không khôi phục được. | Đóng, Hủy mùa |
+| MSG-A19-12 | Xác nhận | Popup | Hủy {x}? | Mùa không diễn ra, không khôi phục được. Nhiệm vụ đã xếp ({n}) trở về kho, lịch phải xếp lại. | Đóng, Hủy mùa |
 | MSG-A19-13 | Thông báo | Toast |  | Đã hủy {x}. |  |
 
 ## 10. Tiêu chí nghiệm thu (Given / When / Then)
