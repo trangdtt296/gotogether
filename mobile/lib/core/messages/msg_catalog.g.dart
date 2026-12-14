@@ -404,6 +404,7 @@ abstract final class MsgCode {
   static const MSG_A19_11 = "MSG-A19-11";
   static const MSG_A19_12 = "MSG-A19-12";
   static const MSG_A19_13 = "MSG-A19-13";
+  static const MSG_A19_14 = "MSG-A19-14";
   static const MSG_A20_01 = "MSG-A20-01";
   static const MSG_A21_01 = "MSG-A21-01";
   static const MSG_A21_02 = "MSG-A21-02";
@@ -830,6 +831,7 @@ const Map<String, MsgInfo> msgCatalog = {
   "MSG-A19-11": MsgInfo(code: "MSG-A19-11", screen: "ADM-19", type: "Thông báo", display: "Toast", title: "", body: "Đã công bố {x}.", buttons: ""),
   "MSG-A19-12": MsgInfo(code: "MSG-A19-12", screen: "ADM-19", type: "Xác nhận", display: "Popup", title: "Hủy {x}?", body: "Mùa không diễn ra, không khôi phục được. Nhiệm vụ đã xếp ({n}) trở về kho, lịch phải xếp lại.", buttons: "Đóng, Hủy mùa"),
   "MSG-A19-13": MsgInfo(code: "MSG-A19-13", screen: "ADM-19", type: "Thông báo", display: "Toast", title: "", body: "Đã hủy {x}.", buttons: ""),
+  "MSG-A19-14": MsgInfo(code: "MSG-A19-14", screen: "ADM-19", type: "Xác nhận", display: "Popup", title: "Hủy bản nháp {x}?", body: "Bản nháp chuyển sang Đã hủy, không khôi phục được. Nhiệm vụ đã xếp ({n}) trở về kho.", buttons: "Đóng, Hủy mùa"),
   "MSG-A20-01": MsgInfo(code: "MSG-A20-01", screen: "ADM-20", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Tệp chưa đúng định dạng hoặc kích thước khung chuẩn.", buttons: ""),
   "MSG-A21-01": MsgInfo(code: "MSG-A21-01", screen: "ADM-21", type: "Xác nhận", display: "Popup", title: "Gửi thông báo?", body: "Dự kiến {n} người nhận đẩy (đã trừ người tắt loại này).", buttons: "Hủy, Gửi"),
   "MSG-A21-02": MsgInfo(code: "MSG-A21-02", screen: "ADM-21", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Tiêu đề tối đa 50 ký tự, nội dung tối đa 150 ký tự.", buttons: ""),

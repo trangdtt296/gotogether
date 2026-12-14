@@ -48,7 +48,7 @@ function confirmTexts({ kind, season }: Command) {
     const late = season.startDate < today();
     return publishConfirm(name, late ? formatDate(season.startDate) : null);
   }
-  return cancelConfirm(name, season.scheduledCount);
+  return cancelConfirm(name, season.scheduledCount, season.status === "DRAFT");
 }
 
 const editable = (s: Season) => ["DRAFT", "UPCOMING", "RUNNING"].includes(s.status);

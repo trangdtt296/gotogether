@@ -3913,6 +3913,16 @@
       "deferred": false
     },
     {
+      "code": "MSG-A19-14",
+      "screen": "ADM-19",
+      "type": "Xác nhận",
+      "display": "Popup",
+      "title": "Hủy bản nháp {x}?",
+      "body": "Bản nháp chuyển sang Đã hủy, không khôi phục được. Nhiệm vụ đã xếp ({n}) trở về kho.",
+      "buttons": "Đóng, Hủy mùa",
+      "deferred": false
+    },
+    {
       "code": "MSG-A20-01",
       "screen": "ADM-20",
       "type": "Lỗi",

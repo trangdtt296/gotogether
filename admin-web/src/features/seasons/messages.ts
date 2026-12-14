@@ -4,6 +4,7 @@ import { fillMsgParams, msgButtons, requireMsg, type MsgParams } from "@/lib/mes
 export const SEASON_MSG = {
   invalidStartDate: "MSG-A19-01",
   confirmCancel: "MSG-A19-12",
+  confirmCancelDraft: "MSG-A19-14",
   saved: "MSG-A19-08",
   confirmPublish: "MSG-A19-09",
   confirmLatePublish: "MSG-A19-10",
@@ -23,9 +24,13 @@ function confirmOf(code: string, title: MsgParams, body: MsgParams = {}) {
   };
 }
 
-/** MSG-A19-12. */
-export const cancelConfirm = (name: string, scheduled: number) =>
-  confirmOf(SEASON_MSG.confirmCancel, { x: name }, { n: scheduled });
+/** MSG-A19-12 (Sắp diễn ra), MSG-A19-14 (Nháp). */
+export const cancelConfirm = (name: string, scheduled: number, draft: boolean) =>
+  confirmOf(
+    draft ? SEASON_MSG.confirmCancelDraft : SEASON_MSG.confirmCancel,
+    { x: name },
+    { n: scheduled },
+  );
 
 /** MSG-A19-09; đã qua ngày bắt đầu thì MSG-A19-10 (`startDate` dạng dd/MM/yyyy). */
 export const publishConfirm = (name: string, startedOn: string | null) =>
