@@ -61,7 +61,7 @@ ADM-04 soạn nội dung một nhiệm vụ: tên, mô tả, thành phố, loạ
 2. Chọn loại: “Một điểm” (chọn tọa độ trên bản đồ, nhập tên địa điểm không bắt buộc, + bán kính {ban_kinh}, mặc định 100 m, 30–500 m) hoặc “Tự do trong thành phố” (check-in ở bất kỳ đâu trong vùng địa lý của thành phố, ADM-18).
 3. Chọn độ khó Dễ (+1) / Vừa (+2) / Khó (+3).
 4. (đã bỏ) Tải ảnh minh họa. Chọn có tài trợ hay không (chọn nhà tài trợ ở ADM-08) làm sau.
-5. Bấm “Lưu nháp” (chỉ cần có tên và thành phố, BR-07) hoặc “Lưu và đánh dấu Sẵn sàng” (đủ V-01 tới V-03). Nhiệm vụ đang Sẵn sàng thì hai nút này là “Chuyển về Nháp” và “Lưu” (giữ Sẵn sàng). Lưu xong hiện MSG-A04-05 và quay về ADM-03.
+5. Bấm “Lưu nháp” (chỉ cần có tên và thành phố, BR-07) hoặc “Lưu và đánh dấu Sẵn sàng” (đủ V-01 tới V-03). Sửa nhiệm vụ đang Nháp thì nút “Lưu nháp” ghi là “Lưu”; đang Sẵn sàng thì hai nút này là “Chuyển về Nháp” và “Lưu” (giữ Sẵn sàng). Lưu xong hiện MSG-A04-05 và quay về ADM-03.
 
 ### Luồng thay thế – A1. Từ đề xuất
 

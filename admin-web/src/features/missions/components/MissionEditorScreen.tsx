@@ -284,7 +284,7 @@ function Editor({
 
   const status = mission ? STATUS[mission.status] : null;
   const busy = save.isPending;
-  // Đã Sẵn sàng thì chỉ còn "Lưu"; muốn hạ về Nháp thì bấm nút riêng
+  // "Lưu nháp" chỉ khi tạo mới; đang Nháp là "Lưu"; đang Sẵn sàng thì hạ về Nháp bằng nút riêng
   const ready = mission?.status === "READY";
 
   return (
@@ -304,7 +304,7 @@ function Editor({
             ) : (
               <>
                 <Button variant="secondary" onClick={() => submit("DRAFT")} disabled={busy}>
-                  {ready ? "Chuyển về Nháp" : "Lưu nháp"}
+                  {ready ? "Chuyển về Nháp" : mission ? "Lưu" : "Lưu nháp"}
                 </Button>
                 <Button onClick={() => submit("READY")} loading={save.isPending} disabled={busy}>
                   {ready ? "Lưu" : "Lưu và đánh dấu Sẵn sàng"}

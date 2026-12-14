@@ -126,7 +126,7 @@ export function SeasonFormDrawer({
           {draft ? (
             <>
               <Button type="submit" form={formId} variant="secondary" loading={save.isPending}>
-                Lưu nháp
+                {editing ? "Lưu" : "Lưu nháp"}
               </Button>
               <Button onClick={form.handleSubmit(setPublishing)} disabled={save.isPending}>
                 Lưu và công bố
