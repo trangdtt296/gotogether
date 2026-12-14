@@ -54,7 +54,7 @@ ADM-19 tạo mùa chơi; hết mùa hệ thống tự chốt bảng xếp hạng
 ### Luồng chính
 
 1. Danh sách mùa (lọc được theo thành phố): thành phố, tên, ngày bắt đầu, kết thúc, trạng thái (Nháp, Sắp diễn ra, Đang chạy, Đã kết thúc, Đã hủy).
-2. Tạo mùa: thành phố, tên, ngày bắt đầu, số tuần (điền sẵn theo ADM-22); hệ thống tự tính ngày kết thúc = ngày bắt đầu + số tuần × 7 − 1. Biểu mẫu có ô “Trạng thái” và một nút “Lưu”: tạo mới chọn Nháp hoặc Sắp diễn ra (ngày bắt đầu đã tới thì là Đang chạy), bắt buộc chọn; mùa Nháp chọn Nháp / Sắp diễn ra / Đã hủy; mùa Sắp diễn ra chọn Sắp diễn ra / Đã hủy; mùa Đang chạy khóa ô này. Công bố và hủy đều hỏi xác nhận (MSG-A19-09 / 10 / 12 / 14) (QĐ-78).
+2. Tạo mùa: thành phố, tên, ngày bắt đầu, số tuần (điền sẵn theo ADM-22); hệ thống tự tính ngày kết thúc = ngày bắt đầu + số tuần × 7 − 1. Biểu mẫu có ô “Trạng thái” và một nút “Lưu”: tạo mới chọn Nháp hoặc Sắp diễn ra (ngày bắt đầu đã tới thì là Đang chạy), bắt buộc chọn; mùa Nháp chọn Nháp / Sắp diễn ra / Đã hủy; mùa Sắp diễn ra chọn Sắp diễn ra / Đã hủy; mùa Đang chạy khóa ô này. Bấm “Lưu” là công bố ngay, không hỏi lại; chỉ hủy mới hỏi xác nhận (MSG-A19-12 / 14) (QĐ-78).
 3. Hết 23:59:59 ngày kết thúc: mùa sang Đã kết thúc, APP-27 hiện MSG-27-02.
 4. Sau đó 1 ngày (BR-09 của APP-27) hệ thống tự chốt bảng xếp hạng, thứ hạng và điểm cố định theo tiêu chí QĐ-59, đồng thời mở poster cuối mùa (QĐ-79).
 5. Người dùng đủ điều kiện nhận thông báo và thấy nút “Poster mùa của tôi” (APP-22, APP-26).
@@ -96,13 +96,13 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 
 | Mã | Hành động | Điều kiện | Kết quả |
 | --- | --- | --- | --- |
-| AC-01 | Tạo mùa | Hợp lệ, đã chọn trạng thái | Nháp: lưu Nháp. Sắp diễn ra: xác nhận (MSG-A19-09 / 10) rồi công bố. |
+| AC-01 | Tạo mùa | Hợp lệ, đã chọn trạng thái | Nháp: lưu Nháp. Sắp diễn ra: lưu và công bố ngay, hiện MSG-A19-08. |
 | AC-02 | Tự chốt bảng xếp hạng | Mùa đã kết thúc đủ 1 ngày, không phải Nháp / Đã hủy | Cố định hạng, ghi nhật ký. |
 | AC-03 | Tự mở poster | Cùng lúc chốt bảng | Lưu thời điểm mở. Thông báo cho người chơi làm cùng APP-39. |
 | AC-04 | Sửa mùa | Nháp: sửa tên, ngày bắt đầu, số tuần; lịch đã xếp giữ theo số tuần, tuần bị bớt thì bỏ lịch. Sắp diễn ra (đã xếp lịch nhiệm vụ thì chỉ sửa tên); Đang chạy chỉ đổi tên hoặc kết thúc sớm | Lưu, kiểm tra V-01. Kết thúc sớm (xác nhận trước): giảm số tuần, sớm nhất là ngày cuối của tuần hiện tại và không dưới 4 tuần; xóa lịch nhiệm vụ của các tuần bị bỏ; không kéo dài lại được. Mùa sau giữ nguyên ngày, admin tự sửa. |
 | AC-05 | Xóa mùa | (đã thay thế) bằng AC-07: không xóa hẳn mùa. | |
 | AC-07 | Hủy mùa | Mùa Nháp (MSG-A19-14) hoặc Sắp diễn ra (MSG-A19-12): thao tác ở danh sách, hoặc chọn trạng thái Đã hủy trong biểu mẫu | Mùa sang Đã hủy, còn trong danh sách; bỏ lịch đã xếp, nhiệm vụ trở về kho; ghi nhật ký quản trị, hiện MSG-A19-13. |
-| AC-06 | Công bố mùa | Sửa mùa Nháp, chọn trạng thái Sắp diễn ra, chưa qua ngày kết thúc; xác nhận MSG-A19-09, đã qua ngày bắt đầu thì MSG-A19-10 | Mùa sang Sắp diễn ra / Đang chạy, ghi nhật ký quản trị, hiện MSG-A19-11. Danh sách không còn thao tác “Công bố”. |
+| AC-06 | Công bố mùa | Sửa mùa Nháp, chọn trạng thái Sắp diễn ra, chưa qua ngày kết thúc | Mùa sang Sắp diễn ra / Đang chạy, ghi nhật ký quản trị, hiện MSG-A19-08. Không hỏi xác nhận; danh sách không còn thao tác “Công bố”. |
 | AC-08 | Bấm vào dòng một mùa | | Mùa Nháp, Sắp diễn ra, Đang chạy: mở thẳng biểu mẫu sửa (AC-04), đầu biểu mẫu có nhãn trạng thái. Mùa khác: mở bảng chi tiết chỉ xem (trạng thái, thành phố, ngày bắt đầu, kết thúc, số tuần). |
 
 ## 8. Kiểm tra dữ liệu
@@ -124,9 +124,9 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | MSG-A19-06 | (đã bỏ) | | | QĐ-79: hệ thống tự chốt và mở poster. | |
 | MSG-A19-07 | (đã bỏ) | | | Thay bằng MSG-A19-13. | |
 | MSG-A19-08 | Thông báo | Toast |  | Đã lưu {x}. |  |
-| MSG-A19-09 | Xác nhận | Popup | Công bố {x}? | Người dùng sẽ thấy mùa này trên app. Không đưa về Nháp được. | Hủy, Công bố |
-| MSG-A19-10 | Xác nhận | Popup | Công bố {x}? | Mùa đã qua ngày bắt đầu {d}. Công bố xong mùa chạy ngay từ tuần hiện tại, tuần đã qua không chơi bù. Không đưa về Nháp được. | Hủy, Công bố |
-| MSG-A19-11 | Thông báo | Toast |  | Đã công bố {x}. |  |
+| MSG-A19-09 | (đã bỏ) | | | Bấm “Lưu” là lưu luôn, không hỏi lại. | |
+| MSG-A19-10 | (đã bỏ) | | | Bấm “Lưu” là lưu luôn, không hỏi lại. | |
+| MSG-A19-11 | (đã bỏ) | | | Bấm “Lưu” là lưu luôn, không hỏi lại. | |
 | MSG-A19-12 | Xác nhận | Popup | Hủy {x}? | Mùa đã hủy không khôi phục được. Nhiệm vụ đã xếp trở về lại kho. Bạn có chắc chắn hủy không? | Đóng, Hủy |
 | MSG-A19-13 | Thông báo | Toast |  | Đã hủy {x}. |  |
 | MSG-A19-14 | Xác nhận | Popup | Hủy bản nháp {x}? | Bản nháp chuyển sang Đã hủy. Bạn có chắc chắn hủy không? | Đóng, Hủy |

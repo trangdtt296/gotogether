@@ -18,12 +18,7 @@ import {
   toast,
 } from "@/components/ui";
 import { formatDate, seasonEndDate, suggestedStartDate, today } from "@/features/seasons/dates";
-import {
-  cancelConfirm,
-  publishConfirm,
-  SEASON_MSG,
-  seasonToast,
-} from "@/features/seasons/messages";
+import { cancelConfirm, SEASON_MSG, seasonToast } from "@/features/seasons/messages";
 import {
   SEASON_NAME_MAX,
   STATUS,
@@ -87,8 +82,6 @@ export function SeasonFormDrawer({
     : defaults;
   /** Giá trị chờ xác nhận khi kết thúc sớm mùa đang chạy. */
   const [pending, setPending] = useState<Values | null>(null);
-  /** Giá trị chờ xác nhận khi công bố (không đưa về Nháp được). */
-  const [publishing, setPublishing] = useState<Values | null>(null);
   /** Chờ xác nhận hủy mùa. */
   const [cancelling, setCancelling] = useState(false);
   const form = useForm<Values>({
@@ -115,13 +108,12 @@ export function SeasonFormDrawer({
       return unwrap(api.PUT("/admin/seasons/{id}", { params, body }));
     },
     onSuccess: (season, { action }) => {
-      const code = ({ save: "saved", publish: "published", cancel: "cancelled" } as const)[action];
+      const code = action === "cancel" ? "cancelled" : "saved";
       toast({ tone: "success", title: seasonToast(code, season.name) });
       onSaved();
     },
     onError: (error) => {
       setPending(null);
-      setPublishing(null);
       setCancelling(false);
       applyApiErrorToForm(error, form.setError, {
         fields: ["cityId", "name", "startDate", "weeks"],
@@ -137,7 +129,8 @@ export function SeasonFormDrawer({
   };
   const submit = (v: Values) => {
     if (v.status === "CANCELLED") setCancelling(true);
-    else if (v.status === "UPCOMING" && editing?.status !== "UPCOMING") setPublishing(v);
+    else if (v.status === "UPCOMING" && editing?.status !== "UPCOMING")
+      save.mutate({ values: v, action: "publish" });
     else if (running && v.weeks < editing.weeks) setPending(v);
     else save.mutate({ values: v, action: "save" });
   };
@@ -157,12 +150,6 @@ export function SeasonFormDrawer({
     cancelling && editing
       ? cancelConfirm(`${editing.name} (${editing.cityName})`, editing.status === "DRAFT")
       : null;
-  const publishAsk =
-    publishing &&
-    publishConfirm(
-      publishing.name,
-      publishing.startDate < today() ? formatDate(publishing.startDate) : null,
-    );
   const formId = "season-form";
 
   return (
@@ -282,18 +269,6 @@ export function SeasonFormDrawer({
           confirmLabel="Kết thúc sớm"
           loading={save.isPending}
           onConfirm={() => save.mutate({ values: pending, action: "save" })}
-        />
-      )}
-      {publishing && publishAsk && (
-        <ConfirmDialog
-          open
-          onOpenChange={(open) => !open && !save.isPending && setPublishing(null)}
-          title={publishAsk.title}
-          description={publishAsk.body}
-          cancelLabel={publishAsk.cancel}
-          confirmLabel={publishAsk.confirm}
-          loading={save.isPending}
-          onConfirm={() => save.mutate({ values: publishing, action: "publish" })}
         />
       )}
       {cancelAsk && (

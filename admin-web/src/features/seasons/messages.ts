@@ -6,9 +6,6 @@ export const SEASON_MSG = {
   confirmCancel: "MSG-A19-12",
   confirmCancelDraft: "MSG-A19-14",
   saved: "MSG-A19-08",
-  confirmPublish: "MSG-A19-09",
-  confirmLatePublish: "MSG-A19-10",
-  published: "MSG-A19-11",
   cancelled: "MSG-A19-13",
 } as const;
 
@@ -28,11 +25,5 @@ function confirmOf(code: string, title: MsgParams, body: MsgParams = {}) {
 export const cancelConfirm = (name: string, draft: boolean) =>
   confirmOf(draft ? SEASON_MSG.confirmCancelDraft : SEASON_MSG.confirmCancel, { x: name });
 
-/** MSG-A19-09; đã qua ngày bắt đầu thì MSG-A19-10 (`startDate` dạng dd/MM/yyyy). */
-export const publishConfirm = (name: string, startedOn: string | null) =>
-  startedOn
-    ? confirmOf(SEASON_MSG.confirmLatePublish, { x: name }, { d: startedOn })
-    : confirmOf(SEASON_MSG.confirmPublish, { x: name });
-
-export const seasonToast = (code: "saved" | "published" | "cancelled", x: string) =>
+export const seasonToast = (code: "saved" | "cancelled", x: string) =>
   fillMsgParams(requireMsg(SEASON_MSG[code]).body, { x });
