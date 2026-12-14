@@ -12,7 +12,7 @@ const MESSAGES = {
 
 const KEY = "connection";
 
-/** Toast lỗi kết nối kèm "Thử lại", giữ tới khi người dùng bấm hoặc đóng; không xếp chồng. */
+/** Toast lỗi kết nối kèm "Thử lại", tự đóng như toast khác; không xếp chồng. */
 export function connectionToast(onRetry: () => void, kind: keyof typeof MESSAGES = "network") {
   const msg = MESSAGES[kind];
   toast({
@@ -20,7 +20,6 @@ export function connectionToast(onRetry: () => void, kind: keyof typeof MESSAGES
     tone: "danger",
     title: msg.title ?? msg.body,
     description: msg.title ? msg.body : undefined,
-    duration: Infinity,
     action: { label: msgButtons(msg)[0] ?? "", onClick: onRetry },
   });
 }

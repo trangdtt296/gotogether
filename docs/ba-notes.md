@@ -196,4 +196,4 @@ Các quyết định đã chốt nhưng **chưa có trong SRS** (`docs/srs/`). K
 | 14/12/2026 | ADM-19 AC-08 | Bấm vào dòng mùa còn sửa được thì vào thẳng biểu mẫu sửa (người dùng chốt). | Sửa AC-08 | Đã sửa SRS |
 | 14/12/2026 | ADM-19 AC-04 | Đầu biểu mẫu sửa mùa hiện nhãn trạng thái (người dùng yêu cầu). | Sửa AC-08 | Đã sửa SRS |
 | 14/12/2026 | ADM-19 AC-07, BR-06 | Bỏ nút “Hủy mùa” ở mùa Sắp diễn ra (người dùng chốt). API hủy và trạng thái Đã hủy vẫn giữ, chưa có chỗ bấm. | Bỏ AC-07 | Đã sửa SRS |
-| 14/12/2026 | Web admin, mọi màn (MSG “Mất kết nối”, “Hệ thống đang bận”) | Không hiện banner khi mất kết nối, chỉ toast kèm “Thử lại” (người dùng chốt). Thay cho cột “Banner đầu trang” ở bảng Thông báo các ADM. App không đổi. | Đổi cách hiển thị | Đã sửa Quy tắc chung mục 5 |
+| 14/12/2026 | Web admin, mọi màn (MSG “Mất kết nối”, “Hệ thống đang bận”) | Không hiện banner khi mất kết nối, chỉ toast kèm “Thử lại”, tự đóng sau 4 giây (người dùng chốt). Thay cho cột “Banner đầu trang” ở bảng Thông báo các ADM. App không đổi. | Đổi cách hiển thị | Đã sửa Quy tắc chung mục 5 |

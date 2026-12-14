@@ -208,7 +208,7 @@ HTML wireframe trong file màn hình dùng các class dưới đây. Khi code (R
 
 - Web Desktop (Chrome, Edge, Safari bản mới, rộng từ 1280 px); một số màn hình: Web Desktop / Responsive (dùng được trên trình duyệt điện thoại, rộng từ 360 px).
 - Web admin cho team vận hành; mockup ở mục Thiết kế màn hình, team design hoàn thiện sau: dựng giống mockup trong file màn hình ADM-xx (menu trái nền #1E2A4A, thanh trên trắng, nút chính #FF5A47), dùng cùng token màu và font ở mục 3.
-- Mất kết nối (MSG “Mất kết nối”) và máy chủ bận: chỉ báo bằng toast có nút “Thử lại”, không dùng banner; dữ liệu đang hiện thì giữ nguyên (chốt 14/12/2026).
+- Mất kết nối (MSG “Mất kết nối”) và máy chủ bận: chỉ báo bằng toast có nút “Thử lại” (tự đóng sau vài giây), không dùng banner; dữ liệu đang hiện thì giữ nguyên (chốt 14/12/2026).
 - Phân quyền theo vai trò ghi ở từng màn hình ADM; vai trò giới hạn: Nhân viên quán, Nhân viên soát vé (QĐ-63). Mọi thao tác quản trị ghi nhật ký (ADM-25, NFR-08).
 
 ## 6. Quy ước chung
