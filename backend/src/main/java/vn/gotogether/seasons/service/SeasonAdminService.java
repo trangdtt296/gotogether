@@ -31,7 +31,7 @@ import vn.gotogether.shared.error.ErrorCode;
 import vn.gotogether.shared.error.MsgCode;
 import vn.gotogether.shared.error.NotFoundException;
 
-/** ADM-19 Mùa chơi: danh sách, tạo (Nháp), công bố, sửa / xóa, tự chốt khi hết mùa. */
+/** ADM-19 Mùa chơi: danh sách, tạo (Nháp), công bố, sửa / hủy, tự chốt khi hết mùa. */
 @Service
 @RequiredArgsConstructor
 @Transactional
@@ -123,15 +123,15 @@ public class SeasonAdminService {
   }
 
   /**
-   * Hủy mùa Sắp diễn ra, không khôi phục được. Lịch đã xếp (chưa phát hành) bị bỏ nên nhiệm vụ dùng
-   * lại được; khoảng thời gian của mùa trống lại.
+   * AC-07: hủy mùa Nháp, không khôi phục được. Mùa ở lại danh sách với trạng thái Đã hủy; lịch đã
+   * xếp bị bỏ nên nhiệm vụ dùng lại được.
    */
   public AdminSeasonResponse cancel(long id, Actor actor) {
     weeks.lockCalendar();
     Season season = find(id);
     Instant now = Instant.now(clock);
-    if (season.statusAt(now, clock.getZone()) != SeasonStatus.UPCOMING) {
-      throw new ApiException(ErrorCode.CONFLICT, "Chỉ hủy được mùa Sắp diễn ra.");
+    if (season.statusAt(now, clock.getZone()) != SeasonStatus.DRAFT) {
+      throw new ApiException(ErrorCode.CONFLICT, "Chỉ hủy được mùa Nháp.");
     }
     int schedules = weeks.deleteWeeksAfter(id, 0);
     season.setCancelledAt(now);
@@ -233,20 +233,6 @@ public class SeasonAdminService {
     return toResponse(season);
   }
 
-  /** AC-05: chỉ xóa mùa Nháp (kèm lịch đã xếp). Mùa đã công bố thì hủy ({@link #cancel}). */
-  public void delete(long id, Actor actor) {
-    weeks.lockCalendar();
-    Season season = find(id);
-    if (season.statusAt(Instant.now(clock), clock.getZone()) != SeasonStatus.DRAFT) {
-      throw new ApiException(
-          ErrorCode.CONFLICT, "Chỉ xóa được mùa Nháp. Mùa Sắp diễn ra thì dùng Hủy mùa.");
-    }
-    weeks.deleteWeeksAfter(id, 0);
-    String before = describe(season);
-    seasons.delete(season);
-    log(actor, "SEASON_DELETE", season, before, null);
-  }
-
   /**
    * AC-02, AC-03: mùa kết thúc đủ 1 ngày thì hệ thống tự chốt bảng xếp hạng (BR-03) và mở poster.
    */
@@ -319,8 +305,7 @@ public class SeasonAdminService {
         status,
         s.getFinalizedAt(),
         s.getPosterOpenedAt(),
-        editable,
-        status == SeasonStatus.DRAFT);
+        editable);
   }
 
   private static String normalize(String name) {

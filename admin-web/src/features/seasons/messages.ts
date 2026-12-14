@@ -3,8 +3,7 @@ import { fillMsgParams, msgButtons, requireMsg, type MsgParams } from "@/lib/mes
 /** Mã MSG của ADM-19 (contracts/messages/msg-catalog.json). */
 export const SEASON_MSG = {
   invalidStartDate: "MSG-A19-01",
-  confirmDelete: "MSG-A19-04",
-  deleted: "MSG-A19-07",
+  confirmCancel: "MSG-A19-12",
   saved: "MSG-A19-08",
   confirmPublish: "MSG-A19-09",
   confirmLatePublish: "MSG-A19-10",
@@ -24,8 +23,8 @@ function confirmOf(code: string, title: MsgParams, body: MsgParams = {}) {
   };
 }
 
-export const deleteConfirm = (name: string, weeks: number) =>
-  confirmOf(SEASON_MSG.confirmDelete, { x: name }, { n: weeks });
+/** MSG-A19-12. */
+export const cancelConfirm = (name: string) => confirmOf(SEASON_MSG.confirmCancel, { x: name });
 
 /** MSG-A19-09; đã qua ngày bắt đầu thì MSG-A19-10 (`startDate` dạng dd/MM/yyyy). */
 export const publishConfirm = (name: string, startedOn: string | null) =>
@@ -33,5 +32,5 @@ export const publishConfirm = (name: string, startedOn: string | null) =>
     ? confirmOf(SEASON_MSG.confirmLatePublish, { x: name }, { d: startedOn })
     : confirmOf(SEASON_MSG.confirmPublish, { x: name });
 
-export const seasonToast = (code: "deleted" | "saved" | "published" | "cancelled", x: string) =>
+export const seasonToast = (code: "saved" | "published" | "cancelled", x: string) =>
   fillMsgParams(requireMsg(SEASON_MSG[code]).body, { x });

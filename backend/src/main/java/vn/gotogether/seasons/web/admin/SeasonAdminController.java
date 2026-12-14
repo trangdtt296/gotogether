@@ -7,7 +7,6 @@ import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -61,7 +60,7 @@ public class SeasonAdminController {
     return service.publish(id, actor(request));
   }
 
-  @Operation(summary = "Hủy mùa Sắp diễn ra (ADM-19)")
+  @Operation(summary = "Hủy mùa Nháp (ADM-19)")
   @PostMapping(BASE + "/{id}/cancel")
   public AdminSeasonResponse cancel(@PathVariable long id, HttpServletRequest request) {
     return service.cancel(id, actor(request));
@@ -74,13 +73,6 @@ public class SeasonAdminController {
       @Valid @RequestBody SaveSeasonRequest body,
       HttpServletRequest request) {
     return service.update(id, body, actor(request));
-  }
-
-  @Operation(summary = "Xóa mùa Nháp (ADM-19 AC-05)")
-  @DeleteMapping(BASE + "/{id}")
-  @ResponseStatus(HttpStatus.NO_CONTENT)
-  public void delete(@PathVariable long id, HttpServletRequest request) {
-    service.delete(id, actor(request));
   }
 
   private static Actor actor(HttpServletRequest request) {

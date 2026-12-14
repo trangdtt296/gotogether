@@ -16,7 +16,7 @@ import { Badge, Button, ConfirmDialog, Drawer, toast } from "@/components/ui";
 import { auditLogHref } from "@/features/audit/link";
 import { cityQueryKeys } from "@/features/cities/types";
 import { formatDate, today } from "@/features/seasons/dates";
-import { deleteConfirm, publishConfirm, seasonToast } from "@/features/seasons/messages";
+import { cancelConfirm, publishConfirm, seasonToast } from "@/features/seasons/messages";
 import { seasonQueryKeys, STATUS, statusOf, type Season } from "@/features/seasons/types";
 import { api, unwrap } from "@/lib/api/client";
 import { useCan } from "@/lib/auth/session-context";
@@ -25,17 +25,17 @@ import { COMMON_MSG, requireMsg } from "@/lib/messages";
 import { SeasonFormDrawer, type SeasonFormMode } from "./SeasonFormDrawer";
 import styles from "./seasons.module.css";
 
-type Command = { kind: "publish" | "delete"; season: Season };
+type Command = { kind: "publish" | "cancel"; season: Season };
 
 const run = async ({ kind, season }: Command) => {
   const params = { path: { id: season.id } };
   if (kind === "publish") await unwrap(api.POST("/admin/seasons/{id}/publish", { params }));
-  else await unwrap(api.DELETE("/admin/seasons/{id}", { params }));
+  else await unwrap(api.POST("/admin/seasons/{id}/cancel", { params }));
 };
 
 const DONE = {
   publish: "published",
-  delete: "deleted",
+  cancel: "cancelled",
 } as const;
 
 /** Nhiều thành phố có thể đặt tên mùa giống nhau nên luôn kèm tên thành phố. */
@@ -48,7 +48,7 @@ function confirmTexts({ kind, season }: Command) {
     const late = season.startDate < today();
     return publishConfirm(name, late ? formatDate(season.startDate) : null);
   }
-  return deleteConfirm(name, season.weeks);
+  return cancelConfirm(name);
 }
 
 const editable = (s: Season) => ["DRAFT", "UPCOMING", "RUNNING"].includes(s.status);
@@ -90,7 +90,7 @@ function SeasonDetailDrawer({ season, onClose }: { season: Season; onClose: () =
   );
 }
 
-/** ADM-19 Mùa chơi: danh sách mùa, tạo, công bố, sửa, xóa. Hết mùa hệ thống tự chốt bảng. */
+/** ADM-19 Mùa chơi: danh sách mùa, tạo, công bố, sửa, hủy. Hết mùa hệ thống tự chốt bảng. */
 export function SeasonScreen() {
   const queryClient = useQueryClient();
   const canSeeLog = useCan("ADM-25");
@@ -157,13 +157,13 @@ export function SeasonScreen() {
         onSelect: () => router.push(auditLogHref("SEASON", s.id)),
       });
     }
-    if (s.deletable) {
+    if (s.status === "DRAFT") {
       actions.push({
-        key: "delete",
-        label: "Xóa",
-        icon: "trash",
+        key: "cancel",
+        label: "Hủy mùa",
+        icon: "close",
         tone: "danger",
-        onSelect: () => setConfirming({ kind: "delete", season: s }),
+        onSelect: () => setConfirming({ kind: "cancel", season: s }),
       });
     }
     return actions;
@@ -306,7 +306,7 @@ export function SeasonScreen() {
       {confirming && (
         <ConfirmDialog
           open
-          destructive={confirming.kind === "delete"}
+          destructive={confirming.kind === "cancel"}
           onOpenChange={(open) => !open && !command.isPending && setConfirming(null)}
           title={dialog!.title}
           description={dialog!.body}

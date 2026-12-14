@@ -119,34 +119,24 @@ class SeasonDraftScheduleIntegrationTest {
   }
 
   @Test
-  void xoaMuaNhapXoaLuonLich() {
-    var season = seasons.create(body(4), admin);
-    put(season.id(), schedule.grid(season.id(), cityId), 3, easy);
-
-    seasons.delete(season.id(), admin);
-
-    assertThat(
-            jdbc.queryForObject(
-                "SELECT count(*) FROM mission_schedule WHERE mission_id = ?", Integer.class, easy))
-        .isZero();
-  }
-
-  @Test
-  void huyMuaSapDienRa_boLichVaTraLaiKhoangThoiGian() {
+  void huyMuaNhap_conTrongDanhSachVaTraLaiKhoangThoiGian() {
     var future =
         new SaveSeasonRequest(cityId, "ZT sau", LocalDate.now(clock).plusDays(7), 4, false);
     var season = seasons.create(future, admin);
-    seasons.publish(season.id(), admin);
     put(season.id(), schedule.grid(season.id(), cityId), 1, easy);
 
     assertThat(seasons.cancel(season.id(), admin).status()).isEqualTo(SeasonStatus.CANCELLED);
+    assertThat(seasons.list())
+        .anyMatch(s -> s.id() == season.id() && s.status() == SeasonStatus.CANCELLED);
     assertThat(
             jdbc.queryForObject(
                 "SELECT count(*) FROM mission_schedule WHERE mission_id = ?", Integer.class, easy))
         .isZero();
     assertThatThrownBy(() -> seasons.cancel(season.id(), admin)).isInstanceOf(ApiException.class);
-    // Cùng khoảng thời gian tạo được mùa khác
-    assertThat(seasons.create(future, admin).status()).isEqualTo(SeasonStatus.DRAFT);
+    // Cùng khoảng thời gian tạo được mùa khác, và mùa đã công bố thì không hủy được
+    var again = seasons.create(future, admin);
+    seasons.publish(again.id(), admin);
+    assertThatThrownBy(() -> seasons.cancel(again.id(), admin)).isInstanceOf(ApiException.class);
   }
 
   @Test
