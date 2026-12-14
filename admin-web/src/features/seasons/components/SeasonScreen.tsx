@@ -12,7 +12,7 @@ import {
   type RowAction,
 } from "@/components/data";
 import { PageHeader } from "@/components/layout";
-import { Badge, Banner, Button, ConfirmDialog, toast, type Tone } from "@/components/ui";
+import { Badge, Banner, Button, ConfirmDialog, Drawer, toast, type Tone } from "@/components/ui";
 import { auditLogHref } from "@/features/audit/link";
 import { cityQueryKeys } from "@/features/cities/types";
 import { formatDate, today } from "@/features/seasons/dates";
@@ -76,6 +76,62 @@ function confirmTexts({ kind, season }: Command) {
   return kind === "poster" ? posterConfirm(name) : deleteConfirm(name, season.weeks);
 }
 
+const editable = (s: Season) => ["DRAFT", "UPCOMING", "RUNNING"].includes(s.status);
+
+/** Chi tiết một mùa khi bấm vào dòng; chỉ xem, sửa thì sang biểu mẫu. */
+function SeasonDetailDrawer({
+  season,
+  onClose,
+  onEdit,
+}: {
+  season: Season;
+  onClose: () => void;
+  onEdit: () => void;
+}) {
+  const rows: [string, React.ReactNode][] = [
+    [
+      "Trạng thái",
+      <Badge key="status" tone={STATUS[season.status].tone}>
+        {STATUS[season.status].label}
+      </Badge>,
+    ],
+    ["Thành phố", season.cityName],
+    ["Ngày bắt đầu", formatDate(season.startDate)],
+    ["Ngày kết thúc", formatDate(season.endDate)],
+    ["Số tuần", `${season.weeks} tuần`],
+    ["Ngày chốt", season.finalizedAt ? formatDay(season.finalizedAt) : "—"],
+    ["Mở poster", season.posterOpenedAt ? formatDay(season.posterOpenedAt) : "—"],
+  ];
+  return (
+    <Drawer
+      open
+      onOpenChange={(open) => !open && onClose()}
+      title={season.name}
+      footer={
+        <>
+          <Button variant="secondary" onClick={onClose}>
+            Đóng
+          </Button>
+          {editable(season) && (
+            <Button icon="edit" onClick={onEdit}>
+              Sửa
+            </Button>
+          )}
+        </>
+      }
+    >
+      <dl className={styles.detail}>
+        {rows.map(([term, value]) => (
+          <div key={term}>
+            <dt>{term}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </Drawer>
+  );
+}
+
 /** ADM-19 Mùa chơi: danh sách mùa, tạo mùa, chốt bảng xếp hạng, mở poster cuối mùa. */
 export function SeasonScreen() {
   const queryClient = useQueryClient();
@@ -83,6 +139,7 @@ export function SeasonScreen() {
   const router = useRouter();
   const [form, setForm] = useState<SeasonFormMode | null>(null);
   const [confirming, setConfirming] = useState<Command | null>(null);
+  const [viewingId, setViewingId] = useState<number | null>(null);
 
   const list = useQuery({
     queryKey: seasonQueryKeys.list,
@@ -97,6 +154,7 @@ export function SeasonScreen() {
     queryKey: cityQueryKeys.list,
     queryFn: () => unwrap(api.GET("/admin/cities")),
   });
+  const viewing = seasons?.find((s) => s.id === viewingId);
   const refresh = () => void queryClient.invalidateQueries({ queryKey: seasonQueryKeys.list });
 
   const command = useMutation({
@@ -151,7 +209,7 @@ export function SeasonScreen() {
         onSelect: () => setConfirming({ kind: "poster", season: s }),
       });
     }
-    if (s.status === "DRAFT" || s.status === "UPCOMING" || s.status === "RUNNING") {
+    if (editable(s)) {
       actions.push({
         key: "edit",
         label: "Sửa",
@@ -302,9 +360,22 @@ export function SeasonScreen() {
             action: createButton,
           }}
           rowActions={rowActions}
+          onRowClick={(s) => setViewingId(s.id)}
+          activeRowId={viewing ? String(viewing.id) : undefined}
         />
         <Pagination {...view.pagination} />
       </div>
+
+      {viewing && (
+        <SeasonDetailDrawer
+          season={viewing}
+          onClose={() => setViewingId(null)}
+          onEdit={() => {
+            setViewingId(null);
+            setForm({ kind: "edit", season: viewing });
+          }}
+        />
+      )}
 
       {form && defaults.data && (
         <SeasonFormDrawer

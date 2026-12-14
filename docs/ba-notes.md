@@ -192,3 +192,4 @@ Các quyết định đã chốt nhưng **chưa có trong SRS** (`docs/srs/`). K
 | 14/12/2026 | ADM-04 AC-01, AC-02 | Nhiệm vụ đã Sẵn sàng: không còn nút “Lưu và đánh dấu Sẵn sàng”, chỉ “Lưu” và “Chuyển về Nháp” (người dùng góp ý). | Sửa luồng 5 | Đã sửa SRS |
 | 14/12/2026 | ADM-04 AC-01, ADM-19 AC-01 | Đang sửa bản Nháp (nhiệm vụ, mùa) thì nút ghi “Lưu”, “Lưu nháp” chỉ dùng khi tạo mới (người dùng góp ý). | Sửa nhãn nút | Đã sửa SRS |
 | 14/12/2026 | ADM-05 STT 1 | Mùa đã chốt không hiện trong ô chọn mùa ở Lịch nhiệm vụ (người dùng chốt). | Sửa STT 1 | Đã sửa SRS |
+| 14/12/2026 | ADM-19 AC-08 | Bấm vào dòng ở Mùa chơi mở bảng chi tiết mùa (người dùng yêu cầu). | Thêm AC-08 | Đã sửa SRS |

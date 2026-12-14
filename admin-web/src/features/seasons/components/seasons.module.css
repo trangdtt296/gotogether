@@ -15,3 +15,27 @@
   font: var(--type-admin-body);
   color: var(--text-muted);
 }
+
+/* Chi tiết mùa: nhãn bên trái, giá trị bên phải */
+.detail {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.detail > div {
+  display: grid;
+  grid-template-columns: 130px 1fr;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.detail dt {
+  color: var(--text-muted);
+}
+
+.detail dd {
+  margin: 0;
+  color: var(--text-primary);
+}
