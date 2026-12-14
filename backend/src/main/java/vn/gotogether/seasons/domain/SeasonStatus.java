@@ -9,5 +9,7 @@ public enum SeasonStatus {
   UPCOMING,
   RUNNING,
   PENDING_FINALIZE,
-  FINALIZED
+  FINALIZED,
+  /** Hủy trước khi diễn ra. */
+  CANCELLED
 }

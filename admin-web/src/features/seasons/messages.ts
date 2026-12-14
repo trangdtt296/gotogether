@@ -13,6 +13,8 @@ export const SEASON_MSG = {
   confirmPublish: "MSG-A19-09",
   confirmLatePublish: "MSG-A19-10",
   published: "MSG-A19-11",
+  confirmCancel: "MSG-A19-12",
+  cancelled: "MSG-A19-13",
 } as const;
 
 /** Hộp xác nhận (MSG-A19-02 tới 04): tiêu đề, nội dung, 2 nút [hủy, đồng ý]. */
@@ -45,7 +47,10 @@ export const publishConfirm = (name: string, startedOn: string | null) =>
     ? confirmOf(SEASON_MSG.confirmLatePublish, { x: name }, { d: startedOn })
     : confirmOf(SEASON_MSG.confirmPublish, { x: name });
 
+/** MSG-A19-12. */
+export const cancelConfirm = (name: string) => confirmOf(SEASON_MSG.confirmCancel, { x: name });
+
 export const seasonToast = (
-  code: "finalized" | "posterOpened" | "deleted" | "saved" | "published",
+  code: "finalized" | "posterOpened" | "deleted" | "saved" | "published" | "cancelled",
   x: string,
 ) => fillMsgParams(requireMsg(SEASON_MSG[code]).body, { x });

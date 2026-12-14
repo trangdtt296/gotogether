@@ -61,6 +61,12 @@ public class SeasonAdminController {
     return service.publish(id, actor(request));
   }
 
+  @Operation(summary = "Hủy mùa Sắp diễn ra (ADM-19)")
+  @PostMapping(BASE + "/{id}/cancel")
+  public AdminSeasonResponse cancel(@PathVariable long id, HttpServletRequest request) {
+    return service.cancel(id, actor(request));
+  }
+
   @Operation(summary = "Sửa mùa Sắp diễn ra, hoặc rút ngắn mùa Đang chạy (ADM-19 AC-04)")
   @PutMapping(BASE + "/{id}")
   public AdminSeasonResponse update(

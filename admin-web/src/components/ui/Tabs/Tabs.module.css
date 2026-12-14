@@ -3,10 +3,8 @@
   /* Hẹp thì cuộn ngang, không xuống dòng */
   overflow-x: auto;
   margin-bottom: var(--space-4);
-  padding: 0 var(--space-2);
-  border-radius: var(--radius-md);
-  background: var(--surface-card);
-  box-shadow: var(--shadow-card);
+  /* Không nền: chỉ một đường kẻ mảnh, vạch của tab đang chọn nằm đè lên */
+  border-bottom: var(--size-hairline) solid var(--border-default);
 }
 
 .tab {
@@ -36,7 +34,7 @@
 /* Không vẽ vòng focus quanh tab; dùng bàn phím thì đổi nền để biết đang ở tab nào */
 .tab:focus-visible {
   outline: none;
-  background: var(--surface-app);
+  background: var(--surface-sunken);
 }
 
 .tab[data-state="active"] {

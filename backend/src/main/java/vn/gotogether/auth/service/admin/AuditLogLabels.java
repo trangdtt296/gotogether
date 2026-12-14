@@ -38,6 +38,7 @@ final class AuditLogLabels {
           Map.entry("SEASON_CREATE", "Tạo mùa"),
           Map.entry("SEASON_UPDATE", "Sửa mùa"),
           Map.entry("SEASON_PUBLISH", "Công bố mùa"),
+          Map.entry("SEASON_CANCEL", "Hủy mùa"),
           Map.entry("SEASON_DELETE", "Xóa mùa"),
           Map.entry("SEASON_FINALIZE", "Chốt bảng xếp hạng"),
           Map.entry("SEASON_POSTER_OPEN", "Mở poster cuối mùa"),

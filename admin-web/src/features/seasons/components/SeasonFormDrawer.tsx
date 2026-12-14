@@ -89,7 +89,7 @@ export function SeasonFormDrawer({
   // Gợi ý nối tiếp mùa cuối của thành phố vừa chọn, trừ khi người dùng đã tự nhập ngày
   const suggestStart = (cityId: number) => {
     if (form.getFieldState("startDate").isDirty) return;
-    const lastEnd = seasons.find((s) => s.cityId === cityId)?.endDate;
+    const lastEnd = seasons.find((s) => s.cityId === cityId && s.status !== "CANCELLED")?.endDate;
     form.setValue("startDate", lastEnd ? suggestedStartDate(lastEnd) : "");
   };
   const submit = (v: Values) => {

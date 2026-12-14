@@ -2260,6 +2260,28 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+  /admin/seasons/{id}/cancel:
+    post:
+      tags: [Admin – Mùa chơi]
+      security:
+        - bearerAuth: []
+      operationId: cancelSeason
+      summary: Hủy mùa Sắp diễn ra, không khôi phục được (ADM-19).
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "200":
+          description: Đã hủy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminSeasonResponse"
+        "409":
+          description: Mùa không phải Sắp diễn ra
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /admin/seasons/{id}/finalize:
     post:
       tags: [Admin – Mùa chơi]
@@ -2781,7 +2803,7 @@ components:
         endDate: { type: string, format: date }
         weeks: { type: integer }
         shortestWeeks: { type: integer, description: "Mùa đang chạy rút ngắn được tới số tuần này" }
-        status: { type: string, enum: [DRAFT, UPCOMING, RUNNING, PENDING_FINALIZE, FINALIZED] }
+        status: { type: string, enum: [DRAFT, UPCOMING, RUNNING, PENDING_FINALIZE, FINALIZED, CANCELLED] }
         finalizedAt: { type: string, format: date-time }
         posterOpenedAt: { type: string, format: date-time }
         startDateEditable: { type: boolean, description: "Mùa Nháp, hoặc Sắp diễn ra chưa xếp lịch nhiệm vụ" }

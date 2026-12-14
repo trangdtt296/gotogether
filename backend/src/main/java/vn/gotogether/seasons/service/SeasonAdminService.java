@@ -107,6 +107,25 @@ public class SeasonAdminService {
     return toResponse(season);
   }
 
+  /**
+   * Hủy mùa Sắp diễn ra, không khôi phục được. Lịch đã xếp (chưa phát hành) bị bỏ nên nhiệm vụ dùng
+   * lại được; khoảng thời gian của mùa trống lại.
+   */
+  public AdminSeasonResponse cancel(long id, Actor actor) {
+    weeks.lockCalendar();
+    Season season = find(id);
+    Instant now = Instant.now(clock);
+    if (season.statusAt(now, clock.getZone()) != SeasonStatus.UPCOMING) {
+      throw new ApiException(ErrorCode.CONFLICT, "Chỉ hủy được mùa Sắp diễn ra.");
+    }
+    int schedules = weeks.deleteWeeksAfter(id, 0);
+    season.setCancelledAt(now);
+    seasons.saveAndFlush(season);
+    String removed = schedules > 0 ? "Bỏ " + schedules + " lịch nhiệm vụ" : null;
+    log(actor, "SEASON_CANCEL", season, describe(season), removed);
+    return toResponse(season);
+  }
+
   /** Mùa Nháp sửa được mọi thứ; lịch đã xếp đi theo số tuần, tuần bị bớt thì bỏ lịch của nó. */
   private AdminSeasonResponse updateDraft(Season season, SaveSeasonRequest body, Actor actor) {
     checkDates(season.getCityId(), body.startDate(), body.weeks(), season.getId());
@@ -240,6 +259,7 @@ public class SeasonAdminService {
     boolean overlaps =
         seasons.findByDeletedFalseOrderByStartDateDesc().stream()
             .filter(s -> s.getCityId() == cityId && !s.getId().equals(excludeId))
+            .filter(s -> s.getCancelledAt() == null)
             .anyMatch(s -> !s.getStartDate().isAfter(end) && !s.getEndDate().isBefore(start));
     if (overlaps) {
       throw new BusinessException(MsgCode.MSG_A19_01, HttpStatus.UNPROCESSABLE_CONTENT);
@@ -254,7 +274,8 @@ public class SeasonAdminService {
 
   private void requireUpcoming(Season season) {
     if (season.statusAt(Instant.now(clock), clock.getZone()) != SeasonStatus.UPCOMING) {
-      throw new ApiException(ErrorCode.CONFLICT, "Mùa đã kết thúc không sửa, không xóa được.");
+      throw new ApiException(
+          ErrorCode.CONFLICT, "Mùa đã kết thúc hoặc đã hủy, không sửa, không xóa được.");
     }
   }
 

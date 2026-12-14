@@ -27,6 +27,7 @@ export const ACTION_LABELS: Record<string, string> = {
   SEASON_UPDATE: "Sửa mùa",
   SEASON_DELETE: "Xóa mùa",
   SEASON_PUBLISH: "Công bố mùa",
+  SEASON_CANCEL: "Hủy mùa",
   SEASON_FINALIZE: "Chốt bảng xếp hạng",
   SEASON_POSTER_OPEN: "Mở poster cuối mùa",
   SYSTEM_PARAMETER_UPDATE: "Đổi tham số",

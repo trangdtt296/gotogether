@@ -3913,6 +3913,26 @@
       "deferred": false
     },
     {
+      "code": "MSG-A19-12",
+      "screen": "ADM-19",
+      "type": "Xác nhận",
+      "display": "Popup",
+      "title": "Hủy {x}?",
+      "body": "Mùa không diễn ra, lịch nhiệm vụ đã xếp bị bỏ. Không khôi phục được.",
+      "buttons": "Đóng, Hủy mùa",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A19-13",
+      "screen": "ADM-19",
+      "type": "Thông báo",
+      "display": "Toast",
+      "title": "",
+      "body": "Đã hủy {x}.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
       "code": "MSG-A20-01",
       "screen": "ADM-20",
       "type": "Lỗi",

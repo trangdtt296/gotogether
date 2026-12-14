@@ -124,4 +124,21 @@ class SeasonDraftScheduleIntegrationTest {
                 "SELECT count(*) FROM mission_schedule WHERE mission_id = ?", Integer.class, easy))
         .isZero();
   }
+
+  @Test
+  void huyMuaSapDienRa_boLichVaTraLaiKhoangThoiGian() {
+    var future = new SaveSeasonRequest(cityId, "ZT sau", LocalDate.now(clock).plusDays(7), 4);
+    var season = seasons.create(future, admin);
+    seasons.publish(season.id(), admin);
+    put(season.id(), schedule.grid(season.id(), cityId), 1, easy);
+
+    assertThat(seasons.cancel(season.id(), admin).status()).isEqualTo(SeasonStatus.CANCELLED);
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT count(*) FROM mission_schedule WHERE mission_id = ?", Integer.class, easy))
+        .isZero();
+    assertThatThrownBy(() -> seasons.cancel(season.id(), admin)).isInstanceOf(ApiException.class);
+    // Cùng khoảng thời gian tạo được mùa khác
+    assertThat(seasons.create(future, admin).status()).isEqualTo(SeasonStatus.DRAFT);
+  }
 }

@@ -37,6 +37,10 @@ public class Season extends BaseEntity {
   @Column(name = "published_at")
   private Instant publishedAt;
 
+  /** Đã hủy trước khi diễn ra: không còn tuần, không tính trùng thời gian. */
+  @Column(name = "cancelled_at")
+  private Instant cancelledAt;
+
   @Column(name = "finalized_at")
   private Instant finalizedAt;
 
@@ -75,6 +79,9 @@ public class Season extends BaseEntity {
   }
 
   public SeasonStatus statusAt(Instant now, ZoneId zone) {
+    if (cancelledAt != null) {
+      return SeasonStatus.CANCELLED;
+    }
     if (publishedAt == null) {
       return SeasonStatus.DRAFT;
     }
