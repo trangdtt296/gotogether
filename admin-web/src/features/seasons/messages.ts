@@ -13,7 +13,6 @@ export const SEASON_MSG = {
   confirmPublish: "MSG-A19-09",
   confirmLatePublish: "MSG-A19-10",
   published: "MSG-A19-11",
-  confirmCancel: "MSG-A19-12",
   cancelled: "MSG-A19-13",
 } as const;
 
@@ -46,9 +45,6 @@ export const publishConfirm = (name: string, startedOn: string | null) =>
   startedOn
     ? confirmOf(SEASON_MSG.confirmLatePublish, { x: name }, { d: startedOn })
     : confirmOf(SEASON_MSG.confirmPublish, { x: name });
-
-/** MSG-A19-12. */
-export const cancelConfirm = (name: string) => confirmOf(SEASON_MSG.confirmCancel, { x: name });
 
 export const seasonToast = (
   code: "finalized" | "posterOpened" | "deleted" | "saved" | "published" | "cancelled",

@@ -17,7 +17,6 @@ import { auditLogHref } from "@/features/audit/link";
 import { cityQueryKeys } from "@/features/cities/types";
 import { formatDate, today } from "@/features/seasons/dates";
 import {
-  cancelConfirm,
   deleteConfirm,
   finalizeConfirm,
   posterConfirm,
@@ -33,12 +32,11 @@ import { COMMON_MSG, requireMsg } from "@/lib/messages";
 import { SeasonFormDrawer, type SeasonFormMode } from "./SeasonFormDrawer";
 import styles from "./seasons.module.css";
 
-type Command = { kind: "publish" | "cancel" | "finalize" | "poster" | "delete"; season: Season };
+type Command = { kind: "publish" | "finalize" | "poster" | "delete"; season: Season };
 
 const run = async ({ kind, season }: Command) => {
   const params = { path: { id: season.id } };
   if (kind === "publish") await unwrap(api.POST("/admin/seasons/{id}/publish", { params }));
-  else if (kind === "cancel") await unwrap(api.POST("/admin/seasons/{id}/cancel", { params }));
   else if (kind === "finalize") await unwrap(api.POST("/admin/seasons/{id}/finalize", { params }));
   else if (kind === "poster") await unwrap(api.POST("/admin/seasons/{id}/open-poster", { params }));
   else await unwrap(api.DELETE("/admin/seasons/{id}", { params }));
@@ -46,7 +44,6 @@ const run = async ({ kind, season }: Command) => {
 
 const DONE = {
   publish: "published",
-  cancel: "cancelled",
   finalize: "finalized",
   poster: "posterOpened",
   delete: "deleted",
@@ -62,7 +59,6 @@ function confirmTexts({ kind, season }: Command) {
     const late = season.startDate < today();
     return publishConfirm(name, late ? formatDate(season.startDate) : null);
   }
-  if (kind === "cancel") return cancelConfirm(name);
   if (kind === "finalize") return finalizeConfirm(name);
   return kind === "poster" ? posterConfirm(name) : deleteConfirm(name, season.weeks);
 }
@@ -157,15 +153,6 @@ export function SeasonScreen() {
         label: "Công bố",
         icon: "check",
         onSelect: () => setConfirming({ kind: "publish", season: s }),
-      });
-    }
-    if (s.status === "UPCOMING") {
-      actions.push({
-        key: "cancel",
-        label: "Hủy mùa",
-        icon: "close",
-        tone: "danger",
-        onSelect: () => setConfirming({ kind: "cancel", season: s }),
       });
     }
     // AC-02, AC-03: thao tác cuối mùa theo trạng thái
@@ -371,7 +358,7 @@ export function SeasonScreen() {
       {confirming && (
         <ConfirmDialog
           open
-          destructive={confirming.kind === "delete" || confirming.kind === "cancel"}
+          destructive={confirming.kind === "delete"}
           onOpenChange={(open) => !open && !command.isPending && setConfirming(null)}
           title={dialog!.title}
           description={dialog!.body}
