@@ -35,7 +35,7 @@ Future<GroupPickResult?> showGroupPickerSheet(
           shrinkWrap: true,
           padding: const EdgeInsets.only(bottom: GtSpace.s4),
           children: [
-            for (final g in groups)
+            for (final g in groups) ...[
               GtListTile(
                 leading: GtGroupAvatar(url: g.avatarUrl, size: GtSize.avatar),
                 title: g.name,
@@ -45,10 +45,15 @@ Future<GroupPickResult?> showGroupPickerSheet(
                     : const SizedBox.shrink(),
                 onTap: () => Navigator.of(context).pop(GroupPicked(g)),
               ),
-            GtSheetOption(
-              icon: GtIconName.plus,
-              label: 'Tạo nhóm mới',
-              onTap: () => Navigator.of(context).pop(const CreateGroupPicked()),
+              const GtListDivider(indent: GtSpace.s4, endIndent: GtSpace.s4),
+            ],
+            Padding(
+              padding: const EdgeInsets.fromLTRB(GtSpace.s4, GtSpace.s4, GtSpace.s4, 0),
+              child: GtButton(
+                label: 'Tạo nhóm mới',
+                icon: GtIconName.plus,
+                onPressed: () => Navigator.of(context).pop(const CreateGroupPicked()),
+              ),
             ),
           ],
         ),

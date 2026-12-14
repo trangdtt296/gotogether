@@ -46,10 +46,8 @@ class App42SettingsScreen extends ConsumerWidget {
         app42SettingsControllerProvider.select((s) => s.banner),
         onRetry: controller.load,
       );
-    final c = context.gt;
 
     return Scaffold(
-      backgroundColor: c.surfacePage,
       appBar: const GtAppBar(title: 'Cài đặt'),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(GtSpace.s5, GtSpace.s5, GtSpace.s5, GtSpace.s8),
@@ -319,7 +317,7 @@ class _AccountSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return Column(
       children: [
-        // STT 2: chỉ để xem (BR-02). Ảnh và tên nằm ở tab "Tôi" (APP-40) nên không lặp lại ở đây
+        // STT 2: chỉ để xem (BR-02). Ảnh và tên nằm ở tab "Hồ sơ" (APP-40) nên không lặp lại ở đây
         GtListTile(title: 'Email', subtitle: account.email ?? '–'),
         if (account.hasPassword && account.username != null) ...[
           const GtListDivider(indent: 0),

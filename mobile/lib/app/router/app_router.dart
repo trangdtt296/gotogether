@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:gotogether/app/launch/app_launch.dart';
 import 'package:gotogether/app/router/routes.dart';
 import 'package:gotogether/app/shell/main_tab_shell.dart';
+import 'package:gotogether/design_system/design_system.dart';
 import 'package:gotogether/features/auth/presentation/auth_route_args.dart';
 import 'package:gotogether/features/auth/presentation/screens/app03_login_screen.dart';
 import 'package:gotogether/features/auth/presentation/screens/app04_otp_screen.dart';
@@ -16,6 +17,7 @@ import 'package:gotogether/features/groups/presentation/screens/app14_join_scree
 import 'package:gotogether/features/groups/presentation/screens/app15_group_screen.dart';
 import 'package:gotogether/features/groups/presentation/screens/app16_manage_screen.dart';
 import 'package:gotogether/features/home/presentation/screens/app07_home_screen.dart';
+import 'package:gotogether/features/missions/presentation/screens/app09_mission_screen.dart';
 import 'package:gotogether/features/onboarding/domain/onboarding_page.dart';
 import 'package:gotogether/features/onboarding/presentation/screens/app02_onboarding_screen.dart';
 import 'package:gotogether/features/onboarding/presentation/screens/app05_profile_setup_screen.dart';
@@ -36,7 +38,7 @@ CustomTransitionPage<void> _fadePage(BuildContext context, GoRouterState state, 
   return CustomTransitionPage<void>(
     key: state.pageKey,
     transitionDuration: reduceMotion ? Duration.zero : const Duration(milliseconds: 200),
-    child: child,
+    child: GtPageBackground(child: child),
     transitionsBuilder: (context, animation, _, child) =>
         reduceMotion ? child : FadeTransition(opacity: animation, child: child),
   );
@@ -140,8 +142,19 @@ GoRouter appRouter(Ref ref) {
             ],
           ),
           GoRoute(
+            path: Routes.app09MissionPattern,
+            redirect: (context, state) =>
+                int.tryParse(state.pathParameters['missionId'] ?? '') == null
+                ? Routes.app07Home
+                : null,
+            builder: (context, state) =>
+                App09MissionScreen(missionId: int.parse(state.pathParameters['missionId']!)),
+          ),
+          GoRoute(
             path: Routes.app12CreateGroup,
-            builder: (context, state) => const App12CreateGroupScreen(),
+            builder: (context, state) => App12CreateGroupScreen(
+              returnToCaller: state.uri.queryParameters['from'] == 'mission',
+            ),
           ),
           GoRoute(
             path: Routes.app13InvitePattern,

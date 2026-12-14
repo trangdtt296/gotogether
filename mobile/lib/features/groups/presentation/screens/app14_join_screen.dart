@@ -107,13 +107,11 @@ class _App14JoinScreenState extends ConsumerState<App14JoinScreen> {
         await (preview == null ? _find() : _send(preview));
       },
     );
-    final c = context.gt;
     final preview = state.preview;
 
     if (state.sent && preview != null) return _WaitingView(group: preview, onClose: _close);
 
     return Scaffold(
-      backgroundColor: c.surfacePage,
       appBar: GtAppBar(title: 'Tham gia nhóm', onBack: _close),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(GtSpace.s6, GtSpace.s4, GtSpace.s6, GtSpace.s4),
@@ -253,7 +251,6 @@ class _WaitingView extends StatelessWidget {
     final c = context.gt;
     final info = msgInfo(MsgCode.MSG_14_09);
     return Scaffold(
-      backgroundColor: c.surfacePage,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(GtSpace.s6, GtSpace.s4, GtSpace.s6, GtSpace.s4),

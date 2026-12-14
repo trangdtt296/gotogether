@@ -71,7 +71,7 @@ class GroupCard extends StatelessWidget {
   }
 }
 
-/// Nút "Đổi nhóm" (STT 5): chip nhỏ có mũi tên xuống, vùng chạm 44.
+/// Nút "Đổi nhóm" (STT 5): chỉ có biểu tượng hai mũi tên đổi chiều.
 class SwitchGroupChip extends StatelessWidget {
   const SwitchGroupChip({super.key, required this.onTap});
 
@@ -87,26 +87,18 @@ class SwitchGroupChip extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(GtRadius.sm),
-        child: SizedBox(
-          height: GtSize.touchMin,
+        child: SizedBox.square(
+          dimension: GtSize.touchMin,
           child: Center(
             child: Container(
-              height: 32,
-              padding: const EdgeInsets.only(left: GtSpace.s2, right: GtSpace.s1),
+              width: 36,
+              height: 36,
+              alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: c.surfaceSunken,
+                color: c.action,
                 borderRadius: BorderRadius.circular(GtRadius.sm),
               ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text('Đổi nhóm', style: GtTextStyles.caption.copyWith(color: c.textPrimary)),
-                  RotatedBox(
-                    quarterTurns: 1,
-                    child: GtIcon(GtIconName.chevronRight, size: 16, color: c.textPrimary),
-                  ),
-                ],
-              ),
+              child: GtIcon(GtIconName.swap, size: GtSize.iconSm, color: c.textOnBrand),
             ),
           ),
         ),
@@ -138,7 +130,7 @@ class WeekProgress extends StatelessWidget {
                 duration: GtDurations.base,
                 height: 6,
                 decoration: BoxDecoration(
-                  color: i < completedCount ? c.success : c.surfaceSunken,
+                  color: i < completedCount ? c.success : c.textDisabled.withValues(alpha: 0.35),
                   borderRadius: BorderRadius.circular(3),
                 ),
               ),

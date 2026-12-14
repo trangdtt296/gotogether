@@ -80,6 +80,24 @@ abstract class HomeMission with _$HomeMission {
   factory HomeMission.fromJson(Map<String, dynamic> json) => _$HomeMissionFromJson(json);
 }
 
+/// Điểm từng mức, để ô chưa có nhiệm vụ vẫn ghi điểm.
+@freezed
+abstract class HomeMissionPoints with _$HomeMissionPoints {
+  const factory HomeMissionPoints({required int easy, required int medium, required int hard}) =
+      _HomeMissionPoints;
+
+  const HomeMissionPoints._();
+
+  factory HomeMissionPoints.fromJson(Map<String, dynamic> json) =>
+      _$HomeMissionPointsFromJson(json);
+
+  int of(GtDifficulty difficulty) => switch (difficulty) {
+    GtDifficulty.easy => easy,
+    GtDifficulty.medium => medium,
+    GtDifficulty.hard => hard,
+  };
+}
+
 /// Trạng thái khu nhiệm vụ (V-01).
 enum MissionAreaStatus {
   /// Đủ 3 nhiệm vụ.
@@ -90,7 +108,7 @@ enum MissionAreaStatus {
   @JsonValue('WEEK_ROLLOVER')
   weekRollover,
 
-  /// Ngoài khung giao tuần mà admin chưa xếp đủ 3 nhiệm vụ: MSG-07-05 (E3).
+  /// Ngoài khung giao tuần mà admin chưa xếp đủ 3 nhiệm vụ: ô còn thiếu ghi chữ (E3).
   @JsonValue('INCOMPLETE')
   incomplete,
 
@@ -115,6 +133,7 @@ abstract class HomeData with _$HomeData {
     /// Nhiệm vụ đã xếp, theo thứ tự Dễ, Vừa, Khó (BR-02).
     required List<HomeMission> missions,
     required MissionAreaStatus missionAreaStatus,
+    required HomeMissionPoints missionPoints,
 
     /// Tổng điểm tuần của nhóm đang chọn (BR-05).
     required int weekPoints,

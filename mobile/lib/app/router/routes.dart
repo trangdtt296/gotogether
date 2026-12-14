@@ -12,6 +12,11 @@ abstract final class Routes {
   static const app07Home = '/home';
   static const app11Groups = '/groups';
   static const app12CreateGroup = '/groups/new';
+
+  /// APP-09 A5: tạo nhóm xong thì quay lại màn đã mở APP-12.
+  static const app12CreateGroupAndReturn = '/groups/new?from=mission';
+  static const app09MissionPattern = '/missions/:missionId';
+  static String app09Mission(int missionId) => '/missions/$missionId';
   static const app15GroupPattern = '/groups/:groupId';
   static String app15Group(int groupId) => '/groups/$groupId';
   static const app16ManagePattern = '/groups/:groupId/manage';

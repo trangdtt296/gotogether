@@ -4,22 +4,19 @@ import 'package:gotogether/design_system/widgets/gt_icon.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Thẻ (design system · Card): nền surface-card, bo radius-md, viền 1px border-hairline,
-/// padding space-4, không bóng trên giấy kem. [floating] = thẻ nổi trên ảnh / bản đồ (shadow-card).
-/// Không lồng thẻ trong thẻ.
+/// padding space-4, bóng mềm (shadow-raised) để tách khỏi nền gradient. Không lồng thẻ trong thẻ.
 class GtCard extends StatelessWidget {
   const GtCard({
     super.key,
     required this.child,
     this.title,
     this.padding = const EdgeInsets.all(GtSpace.s4),
-    this.floating = false,
     this.onTap,
   });
 
   final Widget child;
   final String? title;
   final EdgeInsetsGeometry padding;
-  final bool floating;
   final VoidCallback? onTap;
 
   @override
@@ -47,7 +44,7 @@ class GtCard extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: radius,
         border: Border.all(color: c.borderHairline),
-        boxShadow: floating ? context.gtShadows.card : context.gtShadows.none,
+        boxShadow: context.gtShadows.raised,
       ),
       child: Material(
         color: c.surfaceCard,
@@ -100,7 +97,11 @@ class GtListTile extends StatelessWidget {
           child: Row(
             children: [
               if (leading != null) ...[
-                SizedBox.square(dimension: GtSize.avatar, child: leading),
+                // Center để icon giữ đúng cỡ của nó, không bị kéo giãn cho đầy khung 40
+                SizedBox.square(
+                  dimension: GtSize.avatar,
+                  child: Center(child: leading),
+                ),
                 const SizedBox(width: GtSpace.s4),
               ],
               Expanded(
@@ -125,11 +126,17 @@ class GtListTile extends StatelessWidget {
 
 /// Đường phân cách giữa các GtListTile: 1px border-hairline, thụt lề 56 để thẳng với chữ.
 class GtListDivider extends StatelessWidget {
-  const GtListDivider({super.key, this.indent = 56});
+  const GtListDivider({super.key, this.indent = 56, this.endIndent = 0});
 
   final double indent;
+  final double endIndent;
 
   @override
-  Widget build(BuildContext context) =>
-      Divider(height: 1, thickness: 1, indent: indent, color: context.gt.borderHairline);
+  Widget build(BuildContext context) => Divider(
+    height: 1,
+    thickness: 1,
+    indent: indent,
+    endIndent: endIndent,
+    color: context.gt.borderHairline,
+  );
 }

@@ -39,7 +39,7 @@
 | Phân hệ | Trang chủ và nhiệm vụ |
 | Nền tảng | App iOS, Android (chỉ hướng dọc) |
 | Người dùng | Người dùng đã đăng nhập |
-| Màn hình trước | APP-07 Trang chủ, link chia sẻ nhiệm vụ, thông báo đẩy |
+| Màn hình trước | APP-07 Trang chủ, thông báo đẩy |
 | Màn hình tiếp theo | APP-17 Check-in vị trí (Làm nhiệm vụ), APP-23 Chi tiết tem (Xem tem), APP-12 Tạo nhóm, APP-14 Tham gia nhóm (chưa có nhóm), APP-13 Mời thành viên (nhóm 1 người), ứng dụng bản đồ (Chỉ đường) |
 | Màn hình liên quan | ADM-04 Tạo / sửa nhiệm vụ, ADM-09 Voucher |
 | Thiết kế | Bản mô phỏng theo bộ nhận diện GoTogether để làm prototype; team design hoàn thiện sau |
@@ -57,7 +57,6 @@ Nhóm tự hẹn nhau ngoài app (Zalo, Messenger); app không có chức năng 
 **Sự kiện kích hoạt**
 
 - Bấm thẻ nhiệm vụ ở APP-07.
-- Mở link chia sẻ nhiệm vụ.
 - Bấm thông báo liên quan tới nhiệm vụ.
 
 **Kết quả sau khi hoàn thành**
@@ -78,9 +77,9 @@ Nhóm tự hẹn nhau ngoài app (Zalo, Messenger); app không có chức năng 
 
 1. Bấm “Chỉ đường” (nhiệm vụ một điểm): mở ứng dụng bản đồ mặc định của điện thoại (Google Maps, Apple Maps) với điểm đến là địa điểm nhiệm vụ.
 
-### Luồng thay thế – A2. Chia sẻ nhiệm vụ
+### Luồng thay thế – A2. (đã bỏ) Chia sẻ nhiệm vụ
 
-1. Bấm nút chia sẻ: mở bảng chia sẻ của điện thoại với link nhiệm vụ và câu mời “Tuần này đi cái này không? {tên nhiệm vụ}”. Người nhận mở link sẽ vào APP-09 (hoặc tải app).
+Bỏ nút chia sẻ (chốt 14/12/2026).
 
 ### Luồng thay thế – A3. (đã bỏ) Báo cáo nhiệm vụ
 
@@ -98,7 +97,7 @@ Nhóm tự hẹn nhau ngoài app (Zalo, Messenger); app không có chức năng 
 
 ### Luồng thay thế – A6. Nhiệm vụ đã hết hạn
 
-1. Mở từ link cũ sau hạn: nút chính đổi thành MSG-09-02 “Đã hết hạn” và không bấm được; nếu nhóm đã làm thì vẫn có “Xem tem”.
+1. Mở từ thông báo cũ sau hạn: nút chính đổi thành MSG-09-02 “Đã hết hạn” và không bấm được; nếu nhóm đã làm thì vẫn có “Xem tem”.
 
 ### Luồng thay thế – A7. Nhóm chưa đủ 2 thành viên
 
@@ -125,7 +124,7 @@ Nhóm tự hẹn nhau ngoài app (Zalo, Messenger); app không có chức năng 
 | BR-07 | Nút “Làm nhiệm vụ” không kiểm tra vị trí ở màn hình này; việc kiểm tra đúng thành phố, đúng địa điểm diễn ra ở APP-17 tới APP-19. |
 | BR-08 | Hạn hiển thị dạng “23:59 {thứ}, {ngày/tháng}” theo giờ Việt Nam. |
 | BR-09 | (đã bỏ) Không còn dòng chi phí: admin không nhập chi phí ở ADM-04 (quyết định 09/12/2026). |
-| BR-10 | Nhóm chỉ làm nhiệm vụ của thành phố của nhóm. Mở nhiệm vụ của thành phố khác: dòng trạng thái “{Tên nhóm} là nhóm ở {thành phố nhóm}. Nhiệm vụ ở {thành phố} cần nhóm ở {thành phố}.”, nút chính “Chuyển sang {nhóm của bạn ở thành phố đó}” hoặc “Tạo nhóm ở {thành phố}”. |
+| BR-10 | Nhóm chỉ làm nhiệm vụ của thành phố của nhóm. Mở nhiệm vụ của thành phố khác: dòng trạng thái “{Tên nhóm} là nhóm ở {thành phố nhóm}. Nhiệm vụ ở {thành phố} cần nhóm ở {thành phố}.”, hai nút “Tạo nhóm ở {thành phố}” và “Nhập mã nhóm”. Đã có nhóm ở thành phố của nhiệm vụ thì app tự dùng nhóm đó, không có nút chuyển nhóm (chốt 14/12/2026). |
 | BR-11 | Nhóm chưa đủ 2 thành viên: nút chính của APP-09 đổi thành “Mời thêm bạn” (mở APP-13), kèm dòng trạng thái “Nhiệm vụ cần ít nhất 2 người trong nhóm.” Người dùng không đi tới APP-17 được, nên không mất công tới nơi rồi mới bị chặn. |
 | BR-12 | Phạm vi MVP (QĐ-65): không có nhiệm vụ bí mật nên không có trạng thái “Mở khóa bằng Premium”; phần đặc tả liên quan giữ nguyên để phát triển sau. |
 
@@ -163,17 +162,18 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 
 | STT | Thành phần | Loại | Luôn hiển thị | Người dùng sửa được | Nội dung / giá trị mặc định | Mô tả |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Nút quay lại | Nút biểu tượng | Có | Không |  | Về màn hình trước; mở từ link thì về APP-07. |
-| 2 | Nút chia sẻ | Nút biểu tượng | Có | Không |  | Theo A2. |
+| 1 | Nút quay lại | Nút biểu tượng | Có | Không |  | Về màn hình trước; không có màn trước (mở từ thông báo) thì về APP-07. |
+| 2 | (đã bỏ) Nút chia sẻ |  |  |  |  | Bỏ cùng A2 (14/12/2026). |
 | 3 | (đã bỏ) Nút “…” |  |  |  |  | Đã bỏ cùng chức năng báo cáo nhiệm vụ (QĐ-11). |
 | 4 | Bản đồ | Ảnh bản đồ | Có | Không | Ghim + vùng check-in (một điểm); vùng thành phố + “Bất kỳ đâu ở {thành phố}” (tự do) | Chỉ để xem, không phóng to, kéo trong MVP. |
 | 5 | Các nhãn | Nhãn | Có | Không | Độ khó, điểm, loại nhiệm vụ, “Tài trợ” (nếu có) |  |
 | 6 | Tên nhiệm vụ | Text | Có | Không | Tên do admin nhập | Tối đa 2 dòng hiển thị, đầy đủ không cắt (tên tối đa 60 ký tự do ADM-04 giới hạn). |
 | 7 | Mô tả | Text | Có | Không | Mô tả do admin nhập | Hiển thị đầy đủ. |
 | 8 | Thông tin nhiệm vụ | Danh sách dòng | Có | Không | Địa điểm / Khu vực, Hạn | Mỗi dòng: biểu tượng, nhãn, giá trị. Giá trị dài tự xuống dòng, luôn hiển thị đầy đủ, không cắt chữ; màn hình cuộn được để xem hết. Dòng chi phí ẩn khi không có (BR-09). |
-| 9 | Nút “Chỉ đường” | Nút chữ | Nhiệm vụ một điểm | Không | “Chỉ đường” | Theo A1. |
+| 9 | Nút “Chỉ đường” (biểu tượng mũi tên rẽ) | Nút biểu tượng | Nhiệm vụ một điểm | Không | “Chỉ đường” | Theo A1. |
+| 9a | Dòng “Phạm vi chụp” | Text | Nhiệm vụ một điểm | Không | “Trong {ban_kinh} m quanh ghim trên bản đồ” | Bán kính check-in của nhiệm vụ (BR-01). Thêm ngày 14/12/2026. |
 | 10 | Hộp voucher | Ô thông tin | Nhiệm vụ tài trợ | Không | Mô tả ưu đãi | Ví dụ: “Hoàn thành nhận 1 voucher giảm 20% cho cả nhóm”. |
-| 11 | Trạng thái nhóm | Text | Có | Không | Theo BR-05 | Ví dụ: “{Tên nhóm} chưa làm. Chụp ảnh kép tại nơi làm nhiệm vụ là xong.” |
+| 11 | Trạng thái nhóm | Text | Khi chưa làm được (BR-05) | Không | Theo BR-05 | Nhóm làm được thì chỉ hiện nút “Làm nhiệm vụ”, không kèm câu chú thích (14/12/2026). |
 | 12 | Nút chính | Nút | Có | Không | Theo BR-05 | Ghim ở cuối màn hình, không cuộn theo nội dung. |
 | 13 | (đã bỏ) Dòng lưu ý |  |  |  |  | Quyết định 09/12/2026. |
 | 14 | Người đề xuất | Dòng thông tin | Nhiệm vụ do người chơi đề xuất | Không | “Đề xuất: {tên}” | Theo BR-04. |
@@ -187,7 +187,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | AC-02 | Bấm “Xem tem” | Nhóm đã hoàn thành | Mở APP-23. |
 | AC-03 | Bấm “Tạo nhóm” / “Tham gia nhóm” | Chưa có nhóm | Mở thẳng APP-12 / APP-14; xong thì quay lại đúng APP-09 này (A5). |
 | AC-04 | Bấm “Chỉ đường” | Nhiệm vụ một điểm | Mở ứng dụng bản đồ. |
-| AC-05 | Bấm chia sẻ | Bất kỳ | Mở bảng chia sẻ của điện thoại. |
+| AC-05 | (đã bỏ) |  | Bỏ cùng A2 (14/12/2026). |
 | AC-06 | (đã bỏ) Báo cáo nhiệm vụ |  | Đã bỏ (QĐ-11). |
 | AC-08 | Bấm “Mời thêm bạn” | Nhóm mới có 1 người | Mở APP-13 (BR-11). |
 | AC-07 | Bấm quay lại / Back | Bất kỳ | Về màn hình trước. |
@@ -222,20 +222,19 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 ## 11. Yêu cầu phi chức năng riêng
 
 - Ảnh bản đồ tạo sẵn ở máy chủ hoặc dùng bản đồ tĩnh để mở nhanh; không bắt buộc tải bản đồ tương tác.
-- Link chia sẻ mở được trên điện thoại chưa cài app (dẫn tới cửa hàng ứng dụng).
 
 ## 12. Sự kiện đo lường
 
 | Tên sự kiện | Khi nào ghi nhận | Thông tin kèm theo |
 | --- | --- | --- |
-| mission_view | Mở APP-09 | Mã nhiệm vụ, nguồn mở (trang chủ / link / thông báo), trạng thái nhóm |
+| mission_view | Mở APP-09 | Mã nhiệm vụ, nguồn mở (trang chủ / thông báo), trạng thái nhóm |
 | mission_start | Bấm “Làm nhiệm vụ” | Mã nhiệm vụ, mã nhóm |
 | mission_directions | Bấm “Chỉ đường” | Mã nhiệm vụ |
-| mission_share | Chia sẻ nhiệm vụ | Mã nhiệm vụ, ứng dụng được chọn (nếu hệ điều hành cho biết) |
+| mission_share | (đã bỏ) |  |
 
 ## 13. Câu hỏi mở (chưa chốt, không tự đoán khi code)
 
-1. Có cần bản đồ tương tác (phóng to, kéo) không, hay ảnh bản đồ tĩnh là đủ cho MVP?
+1. (Đã chốt 14/12/2026) MVP dùng bản đồ OpenStreetMap chỉ để xem, không phóng to / kéo. Trước khi phát hành phải chọn nhà cung cấp ảnh bản đồ (máy chủ công cộng của OSM chỉ hợp lượng dùng nhỏ).
 
 ## 14. Màn hình liên quan
 

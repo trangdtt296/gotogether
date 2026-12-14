@@ -25,11 +25,12 @@ class HomeHeader extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
+          // Chuông luôn sát mép phải, thẳng với các thẻ bên dưới
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Flexible(
               child: _CityButton(name: cityName, onTap: onCityTap),
             ),
-            const Spacer(),
             _BellButton(hasUnread: hasUnread, onTap: onBellTap),
           ],
         ),

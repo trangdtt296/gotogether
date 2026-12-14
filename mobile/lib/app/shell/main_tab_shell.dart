@@ -9,11 +9,11 @@ part 'main_tab_shell.g.dart';
 
 /// 5 tab của thanh điều hướng dưới (APP-07 BR-10), dùng chung cho 5 màn hình chính.
 enum MainTab {
-  thisWeek('Tuần này', GtIconName.home),
+  thisWeek('Trang chủ', GtIconName.home),
   groups('Nhóm', GtIconName.group),
   passport('Hộ chiếu', GtIconName.passport),
   leaderboard('Xếp hạng', GtIconName.leaderboard),
-  profile('Tôi', GtIconName.profile);
+  profile('Hồ sơ', GtIconName.profile);
 
   MainTab(this.label, this.icon);
 

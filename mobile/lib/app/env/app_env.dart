@@ -19,6 +19,7 @@ class AppEnv {
     required this.googleIosClientId,
     required this.appleSignInEnabled,
     this.firebase,
+    this.mapTileUrl = defaultMapTileUrl,
   });
 
   factory AppEnv.fromDefines() {
@@ -55,6 +56,9 @@ class AppEnv {
       googleIosClientId: googleIosClientId,
       appleSignInEnabled: appleSignInEnabled,
       firebase: FirebaseEnv.fromDefines(),
+      // Giá trị lúc phân tích là mặc định, lúc build lấy từ file env
+      // ignore: avoid_redundant_argument_values
+      mapTileUrl: const String.fromEnvironment('MAP_TILE_URL', defaultValue: defaultMapTileUrl),
     );
   }
 
@@ -84,6 +88,12 @@ class AppEnv {
 
   /// Cấu hình Firebase (push FCM, KAN-16); `null` = chưa cấu hình, app chạy không có push.
   final FirebaseEnv? firebase;
+
+  /// Ô bản đồ (APP-09). Máy chủ công cộng của OpenStreetMap chỉ hợp cho lượng dùng nhỏ.
+  static const defaultMapTileUrl = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+
+  /// Mẫu địa chỉ ô bản đồ `{z}/{x}/{y}`, đổi bằng `MAP_TILE_URL` trong file env.
+  final String mapTileUrl;
 
   bool get isDev => flavor == AppFlavor.dev;
 }

@@ -17,10 +17,10 @@ Future<T?> showGtBottomSheet<T>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    // Bảng bắt buộc (vd đồng ý điều khoản mới) phủ cả thanh tab và không đóng được bằng cử chỉ
+    // Mọi bảng phủ cả thanh tab. Bảng bắt buộc (vd đồng ý điều khoản mới) không đóng bằng cử chỉ
     isDismissible: dismissible,
     enableDrag: dismissible,
-    useRootNavigator: !dismissible,
+    useRootNavigator: true,
     showDragHandle: false,
     backgroundColor: c.surfaceCard,
     barrierColor: c.surfaceScrim,
@@ -95,7 +95,8 @@ class GtSheetOption extends StatelessWidget {
         onTap: onTap,
         child: Container(
           constraints: const BoxConstraints(minHeight: 56),
-          padding: const EdgeInsets.symmetric(horizontal: GtSpace.s4),
+          // Đường kẻ chừa lề 2 bên, thẳng với nội dung
+          margin: const EdgeInsets.symmetric(horizontal: GtSpace.s4),
           decoration: BoxDecoration(
             border: Border(bottom: BorderSide(color: c.borderHairline)),
           ),

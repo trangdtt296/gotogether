@@ -371,7 +371,6 @@ class _App16ManageScreenState extends ConsumerState<App16ManageScreen> {
     final c = context.gt;
 
     return Scaffold(
-      backgroundColor: c.surfacePage,
       // AC-06
       appBar: const GtAppBar(title: 'Quản lý nhóm', showBack: true),
       body: AbsorbPointer(

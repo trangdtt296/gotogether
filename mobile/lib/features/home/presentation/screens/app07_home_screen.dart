@@ -1,6 +1,6 @@
 /// APP-07 Trang chủ (Tuần này) – docs/srs/APP-07.md
 ///
-/// Chưa làm: điều hướng sang các màn chưa có (APP-09, 39). Banner Premium, chung kết, nhiệm vụ
+/// Chưa làm: điều hướng sang APP-39. Banner Premium, chung kết, nhiệm vụ
 /// bí mật ẩn ở MVP (BR-13, QĐ-65).
 library;
 
@@ -211,7 +211,7 @@ class _App07HomeScreenState extends ConsumerState<App07HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // BR-10, AC-10: bấm lại tab "Tuần này" thì cuộn lên đầu
+    // BR-10, AC-10: bấm lại tab "Trang chủ" thì cuộn lên đầu
     ref.listen(tabReselectProvider, (_, next) {
       if (next.tab == MainTab.thisWeek) _scrollToTop();
     });
@@ -228,8 +228,7 @@ class _App07HomeScreenState extends ConsumerState<App07HomeScreen> {
         ? session.error
         : (state.hasError && !state.isLoading ? state.error : null);
 
-    return ColoredBox(
-      color: c.surfacePage,
+    return SizedBox.expand(
       child: Stack(
         children: [
           SafeArea(
@@ -372,11 +371,12 @@ class _HomeContent extends ConsumerWidget {
           MissionList(
             missions: data.missions,
             status: data.missionAreaStatus,
-            cityName: data.city.name,
+            points: data.missionPoints,
             showCompleted: group != null,
             onMissionTap: (m) {
               ref.read(app07HomeControllerProvider.notifier).trackMissionTap(m);
-              // TODO(APP-09): AC-05 mở APP-09 của nhiệm vụ.
+              // AC-05
+              unawaited(context.push(Routes.app09Mission(m.id)));
             },
           ),
         ],

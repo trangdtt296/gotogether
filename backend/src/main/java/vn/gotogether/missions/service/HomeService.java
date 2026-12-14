@@ -107,7 +107,11 @@ public class HomeService {
         done.stream().mapToInt(Completion::points).sum(),
         week == null ? null : week.endAt(),
         now,
-        notifications.countUnread(userId));
+        notifications.countUnread(userId),
+        new HomeResponse.HomeMissionPoints(
+            parameters.getInt(ParamKey.MISSION_POINTS_EASY),
+            parameters.getInt(ParamKey.MISSION_POINTS_MEDIUM),
+            parameters.getInt(ParamKey.MISSION_POINTS_HARD)));
   }
 
   /** APP-08: thành phố theo thứ tự admin đặt (BR-01), số nhiệm vụ tuần này, vị trí (BR-03). */

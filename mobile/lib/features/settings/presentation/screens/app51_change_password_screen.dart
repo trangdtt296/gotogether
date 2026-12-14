@@ -129,7 +129,6 @@ class _App51ChangePasswordScreenState extends ConsumerState<App51ChangePasswordS
         if (!didPop) unawaited(_askLeave()); // AC-05
       },
       child: Scaffold(
-        backgroundColor: c.surfacePage,
         appBar: GtAppBar(title: 'Đổi mật khẩu', showBack: true, onBack: busy ? null : _askLeave),
         body: GestureDetector(
           behavior: HitTestBehavior.translucent,

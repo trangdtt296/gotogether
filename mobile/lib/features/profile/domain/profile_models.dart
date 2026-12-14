@@ -108,7 +108,7 @@ abstract class AvatarUpload with _$AvatarUpload {
   factory AvatarUpload.fromJson(Map<String, dynamic> json) => _$AvatarUploadFromJson(json);
 }
 
-/// `GET /app/me/overview`: nội dung tab "Tôi" (APP-40). Không có ngày sinh, giới tính (BR-01).
+/// `GET /app/me/overview`: nội dung tab "Hồ sơ" (APP-40). Không có ngày sinh, giới tính (BR-01).
 @freezed
 abstract class MeOverview with _$MeOverview {
   const factory MeOverview({

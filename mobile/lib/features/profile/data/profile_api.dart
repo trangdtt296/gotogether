@@ -16,7 +16,7 @@ abstract class ProfileApi {
   @GET('/app/me/profile')
   Future<Profile> getProfile();
 
-  /// Nội dung tab "Tôi": tên, ảnh, thành phố, ngày tham gia, 3 ô số (APP-40).
+  /// Nội dung tab "Hồ sơ": tên, ảnh, thành phố, ngày tham gia, 3 ô số (APP-40).
   @GET('/app/me/overview')
   Future<MeOverview> getOverview();
 
@@ -41,6 +41,6 @@ abstract class ProfileApi {
 @riverpod
 ProfileApi profileApi(Ref ref) => ProfileApi(ref.watch(dioProvider));
 
-/// Nội dung tab "Tôi" (APP-40). Tự hủy khi rời tab nên mỗi lần mở tab lấy lại từ máy chủ (NFR, QĐ-15).
+/// Nội dung tab "Hồ sơ" (APP-40). Tự hủy khi rời tab nên mỗi lần mở tab lấy lại từ máy chủ (NFR, QĐ-15).
 @riverpod
 Future<MeOverview> meOverview(Ref ref) => guardApi(ref.watch(profileApiProvider).getOverview);

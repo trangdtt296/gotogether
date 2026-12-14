@@ -18,16 +18,26 @@ class MissionSectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.gt;
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(
-          child: Text(
-            'Nhiệm vụ tuần này',
-            style: GtTextStyles.displaySm.copyWith(color: c.textPrimary),
-          ),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Nhiệm vụ tuần này',
+                style: GtTextStyles.displaySm.copyWith(color: c.textPrimary),
+              ),
+            ),
+            if (weekEndsAt case final endsAt?)
+              WeekCountdownChip(weekEndsAt: endsAt, clockOffset: clockOffset),
+          ],
         ),
-        if (weekEndsAt case final endsAt?)
-          WeekCountdownChip(weekEndsAt: endsAt, clockOffset: clockOffset),
+        const SizedBox(height: GtSpace.s1),
+        Text(
+          'Mỗi tuần 3 nhiệm vụ: Dễ, Vừa, Khó',
+          style: GtTextStyles.bodySm.copyWith(color: c.textSecondary),
+        ),
       ],
     );
   }
@@ -85,20 +95,20 @@ class _WeekCountdownChipState extends State<WeekCountdownChip> {
   }
 }
 
-/// Khu nhiệm vụ: 3 thẻ theo thứ tự Dễ, Vừa, Khó (BR-02), hoặc MSG-07-02 / MSG-07-05 (V-01).
+/// Khu nhiệm vụ: luôn 3 ô theo thứ tự Dễ, Vừa, Khó (BR-02), hoặc MSG-07-02 (V-01).
 class MissionList extends StatelessWidget {
   const MissionList({
     super.key,
     required this.missions,
     required this.status,
-    required this.cityName,
+    required this.points,
     required this.showCompleted,
     required this.onMissionTap,
   });
 
   final List<HomeMission> missions;
   final MissionAreaStatus status;
-  final String cityName;
+  final HomeMissionPoints points;
 
   /// A3 bước 3: chưa có nhóm thì không hiện dấu "Đã xong".
   final bool showCompleted;
@@ -114,11 +124,7 @@ class MissionList extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // E3: thiếu nhiệm vụ → MSG-07-05; nhiệm vụ đã có vẫn hiện, ô thiếu là khối trống
-        if (status == MissionAreaStatus.incomplete) ...[
-          _MissionNotice(msgCode: MsgCode.MSG_07_05, params: {'thành phố': cityName}),
-          const SizedBox(height: GtSpace.s2),
-        ],
+        // E3: mức nào chưa có nhiệm vụ thì ô đó ghi chữ
         for (final d in GtDifficulty.values) ...[
           if (byDifficulty[d] case final mission?)
             MissionCard(
@@ -127,7 +133,7 @@ class MissionList extends StatelessWidget {
               onTap: () => onMissionTap(mission),
             )
           else
-            const _EmptySlot(),
+            _MissingMissionCard(difficulty: d, points: points.of(d)),
           const SizedBox(height: GtSpace.s2),
         ],
       ],
@@ -206,6 +212,74 @@ class MissionCard extends StatelessWidget {
   }
 }
 
+/// E3: ô của mức chưa có nhiệm vụ. Viền nét đứt, không mũi tên để thấy là không bấm được.
+class _MissingMissionCard extends StatelessWidget {
+  const _MissingMissionCard({required this.difficulty, required this.points});
+
+  final GtDifficulty difficulty;
+  final int points;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.gt;
+    return MergeSemantics(
+      child: CustomPaint(
+        painter: _DashedBorderPainter(color: c.textMuted),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(GtSpace.s4, GtSpace.s3, GtSpace.s4, GtSpace.s3),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              GtDifficultyBadge(difficulty: difficulty, points: '+$points'),
+              const SizedBox(height: GtSpace.s2),
+              Text(
+                'Chưa có nhiệm vụ ${difficulty.label} tuần này',
+                style: GtTextStyles.labelMd.copyWith(color: c.textSecondary),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                'Đang cập nhật, bạn quay lại sau nhé.',
+                style: GtTextStyles.caption.copyWith(color: c.textSecondary),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DashedBorderPainter extends CustomPainter {
+  const _DashedBorderPainter({required this.color});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const dash = 6.0;
+    const gap = 5.0;
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5;
+    final border = Path()
+      ..addRRect(
+        RRect.fromRectAndRadius(
+          (Offset.zero & size).deflate(1),
+          const Radius.circular(GtRadius.md),
+        ),
+      );
+    for (final metric in border.computeMetrics()) {
+      for (var start = 0.0; start < metric.length; start += dash + gap) {
+        canvas.drawPath(metric.extractPath(start, start + dash), paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DashedBorderPainter old) => old.color != color;
+}
+
 /// Dấu "Đã xong" dạng con tem nghiêng nhẹ.
 class _DoneStamp extends StatelessWidget {
   const _DoneStamp();
@@ -240,28 +314,11 @@ class _DoneStamp extends StatelessWidget {
   }
 }
 
-/// Ô nhiệm vụ còn thiếu (E3 bước 2).
-class _EmptySlot extends StatelessWidget {
-  const _EmptySlot();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 96,
-      decoration: BoxDecoration(
-        color: context.gt.surfaceSunken,
-        borderRadius: BorderRadius.circular(GtRadius.md),
-      ),
-    );
-  }
-}
-
-/// MSG-07-02 / MSG-07-05: thông báo thay khu nhiệm vụ (bảng Thông báo).
+/// MSG-07-02: thông báo thay khu nhiệm vụ (bảng Thông báo).
 class _MissionNotice extends StatelessWidget {
-  const _MissionNotice({required this.msgCode, this.params = const {}});
+  const _MissionNotice({required this.msgCode});
 
   final String msgCode;
-  final Map<String, dynamic> params;
 
   @override
   Widget build(BuildContext context) {
@@ -284,10 +341,7 @@ class _MissionNotice extends StatelessWidget {
               children: [
                 Text(msg.title, style: GtTextStyles.labelMd.copyWith(color: c.textPrimary)),
                 const SizedBox(height: 2),
-                Text(
-                  fillMsgParams(msg.body, params),
-                  style: GtTextStyles.bodySm.copyWith(color: c.textSecondary),
-                ),
+                Text(msg.body, style: GtTextStyles.bodySm.copyWith(color: c.textSecondary)),
               ],
             ),
           ),

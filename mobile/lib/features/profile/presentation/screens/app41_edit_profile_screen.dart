@@ -186,7 +186,6 @@ class _App41EditProfileScreenState extends ConsumerState<App41EditProfileScreen>
         if (!didPop) unawaited(_confirmLeave());
       },
       child: Scaffold(
-        backgroundColor: c.surfacePage,
         appBar: GtAppBar(title: 'Chỉnh sửa hồ sơ', onBack: Navigator.of(context).maybePop),
         body: GestureDetector(
           behavior: HitTestBehavior.translucent,
@@ -276,7 +275,6 @@ class _App41EditProfileScreenState extends ConsumerState<App41EditProfileScreen>
               // STT 2, BR-02: chỉ bấm được khi có thay đổi
               DecoratedBox(
                 decoration: BoxDecoration(
-                  color: c.surfacePage,
                   border: Border(top: BorderSide(color: c.borderHairline)),
                 ),
                 child: SafeArea(

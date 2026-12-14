@@ -55,10 +55,8 @@ class _App13InviteScreenState extends ConsumerState<App13InviteScreen> {
     );
     final state = ref.watch(provider);
     final invite = state.hasError ? null : state.asData?.value;
-    final c = context.gt;
 
     return Scaffold(
-      backgroundColor: c.surfacePage,
       appBar: GtAppBar(
         title: 'Mời bạn vào nhóm',
         onBack: _done,
