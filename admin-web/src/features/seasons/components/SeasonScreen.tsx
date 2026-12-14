@@ -15,8 +15,8 @@ import { PageHeader } from "@/components/layout";
 import { Badge, Button, ConfirmDialog, Drawer, toast } from "@/components/ui";
 import { auditLogHref } from "@/features/audit/link";
 import { cityQueryKeys } from "@/features/cities/types";
-import { formatDate, today } from "@/features/seasons/dates";
-import { cancelConfirm, publishConfirm, seasonToast } from "@/features/seasons/messages";
+import { formatDate } from "@/features/seasons/dates";
+import { cancelConfirm, seasonToast } from "@/features/seasons/messages";
 import { seasonQueryKeys, STATUS, statusOf, type Season } from "@/features/seasons/types";
 import { api, unwrap } from "@/lib/api/client";
 import { useCan } from "@/lib/auth/session-context";
@@ -25,31 +25,8 @@ import { COMMON_MSG, requireMsg } from "@/lib/messages";
 import { SeasonFormDrawer, type SeasonFormMode } from "./SeasonFormDrawer";
 import styles from "./seasons.module.css";
 
-type Command = { kind: "publish" | "cancel"; season: Season };
-
-const run = async ({ kind, season }: Command) => {
-  const params = { path: { id: season.id } };
-  if (kind === "publish") await unwrap(api.POST("/admin/seasons/{id}/publish", { params }));
-  else await unwrap(api.POST("/admin/seasons/{id}/cancel", { params }));
-};
-
-const DONE = {
-  publish: "published",
-  cancel: "cancelled",
-} as const;
-
 /** Nhiều thành phố có thể đặt tên mùa giống nhau nên luôn kèm tên thành phố. */
 const seasonLabel = (s: Season) => `${s.name} (${s.cityName})`;
-
-/** Chữ hộp xác nhận (MSG-A19-02 tới 04, 09, 10). */
-function confirmTexts({ kind, season }: Command) {
-  const name = seasonLabel(season);
-  if (kind === "publish") {
-    const late = season.startDate < today();
-    return publishConfirm(name, late ? formatDate(season.startDate) : null);
-  }
-  return cancelConfirm(name, season.status === "DRAFT");
-}
 
 const editable = (s: Season) => ["DRAFT", "UPCOMING", "RUNNING"].includes(s.status);
 
@@ -90,13 +67,13 @@ function SeasonDetailDrawer({ season, onClose }: { season: Season; onClose: () =
   );
 }
 
-/** ADM-19 Mùa chơi: danh sách mùa, tạo, công bố, sửa, hủy. Hết mùa hệ thống tự chốt bảng. */
+/** ADM-19 Mùa chơi: danh sách mùa, tạo, sửa (kể cả công bố), hủy. Hết mùa hệ thống tự chốt bảng. */
 export function SeasonScreen() {
   const queryClient = useQueryClient();
   const canSeeLog = useCan("ADM-25");
   const router = useRouter();
   const [form, setForm] = useState<SeasonFormMode | null>(null);
-  const [confirming, setConfirming] = useState<Command | null>(null);
+  const [cancelling, setCancelling] = useState<Season | null>(null);
   const [viewingId, setViewingId] = useState<number | null>(null);
 
   const list = useQuery({
@@ -115,10 +92,11 @@ export function SeasonScreen() {
   const viewing = seasons?.find((s) => s.id === viewingId);
   const refresh = () => void queryClient.invalidateQueries({ queryKey: seasonQueryKeys.list });
 
-  const command = useMutation({
-    mutationFn: run,
-    onSuccess: (_, c) =>
-      toast({ tone: "success", title: seasonToast(DONE[c.kind], seasonLabel(c.season)) }),
+  const cancel = useMutation({
+    mutationFn: (season: Season) =>
+      unwrap(api.POST("/admin/seasons/{id}/cancel", { params: { path: { id: season.id } } })),
+    onSuccess: (_, season) =>
+      toast({ tone: "success", title: seasonToast("cancelled", seasonLabel(season)) }),
     onError: (error) => {
       // Mất mạng, 5xx, hết phiên đã báo chung
       if (error instanceof ApiError && error.status < 500 && ![401, 403].includes(error.status)) {
@@ -126,21 +104,13 @@ export function SeasonScreen() {
       }
     },
     onSettled: () => {
-      setConfirming(null);
+      setCancelling(null);
       refresh();
     },
   });
 
   const rowActions = (s: Season): RowAction[] => {
     const actions: RowAction[] = [];
-    if (s.status === "DRAFT") {
-      actions.push({
-        key: "publish",
-        label: "Công bố",
-        icon: "check",
-        onSelect: () => setConfirming({ kind: "publish", season: s }),
-      });
-    }
     if (editable(s)) {
       actions.push({
         key: "edit",
@@ -163,7 +133,7 @@ export function SeasonScreen() {
         label: "Hủy mùa",
         icon: "trash",
         tone: "danger",
-        onSelect: () => setConfirming({ kind: "cancel", season: s }),
+        onSelect: () => setCancelling(s),
       });
     }
     return actions;
@@ -244,7 +214,8 @@ export function SeasonScreen() {
     </Button>
   );
 
-  const dialog = confirming && confirmTexts(confirming);
+  const dialog =
+    cancelling && cancelConfirm(seasonLabel(cancelling), cancelling.status === "DRAFT");
 
   return (
     <>
@@ -303,17 +274,17 @@ export function SeasonScreen() {
         />
       )}
 
-      {confirming && (
+      {cancelling && dialog && (
         <ConfirmDialog
           open
-          destructive={confirming.kind === "cancel"}
-          onOpenChange={(open) => !open && !command.isPending && setConfirming(null)}
-          title={dialog!.title}
-          description={dialog!.body}
-          cancelLabel={dialog!.cancel}
-          confirmLabel={dialog!.confirm}
-          loading={command.isPending}
-          onConfirm={() => command.mutate(confirming)}
+          destructive
+          onOpenChange={(open) => !open && !cancel.isPending && setCancelling(null)}
+          title={dialog.title}
+          description={dialog.body}
+          cancelLabel={dialog.cancel}
+          confirmLabel={dialog.confirm}
+          loading={cancel.isPending}
+          onConfirm={() => cancel.mutate(cancelling)}
         />
       )}
     </>
