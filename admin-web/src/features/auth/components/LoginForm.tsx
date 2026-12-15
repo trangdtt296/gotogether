@@ -4,10 +4,10 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { NetworkBanner } from "@/components/feedback";
+import { connectionToast, dismissConnectionToast } from "@/components/feedback";
 import { Banner, Button, Input, Logo, OtpInput } from "@/components/ui";
 import { safeNextPath } from "@/lib/auth/session-config";
 import { ApiError, NetworkError } from "@/lib/http";
@@ -54,8 +54,6 @@ export function LoginForm({ next }: { next?: string }) {
   const [code, setCode] = useState("");
   const [codeError, setCodeError] = useState<string>();
   const [alert, setAlert] = useState<Alert | null>(null);
-  const [connection, setConnection] = useState<"network" | "serverBusy" | null>(null);
-  const retryRef = useRef<() => void>(() => undefined);
 
   const form = useForm<Credentials>({
     resolver: zodResolver(credentialsSchema),
@@ -70,7 +68,7 @@ export function LoginForm({ next }: { next?: string }) {
   };
 
   const onStep = (result: LoginStep) => {
-    setConnection(null);
+    dismissConnectionToast();
     setAlert(null);
     if (result.step === "AUTHENTICATED") return goHome(result.role);
     setCode("");
@@ -85,16 +83,15 @@ export function LoginForm({ next }: { next?: string }) {
 
   /** Lỗi chung: mất mạng / máy chủ (E4), khung cảnh báo (E2, E3). Trả `true` nếu đã xử lý. */
   const handleCommonError = (error: unknown, retry: () => void): boolean => {
-    retryRef.current = retry;
     if (error instanceof NetworkError) {
-      setConnection("network"); // MSG-A01-05
+      connectionToast(retry); // MSG-A01-05
       return true;
     }
     if (!(error instanceof ApiError) || error.status >= 500) {
-      setConnection("serverBusy"); // MSG-A01-06
+      connectionToast(retry, "serverBusy"); // MSG-A01-06
       return true;
     }
-    setConnection(null);
+    dismissConnectionToast();
     if (error.code === MSG_TEMP_LOCKED || error.code === MSG_ACCOUNT_LOCKED) {
       setAlert({ code: error.code, params: error.params });
       return true;
@@ -159,103 +156,92 @@ export function LoginForm({ next }: { next?: string }) {
   const pending = passwordLogin.isPending || totp.isPending;
 
   return (
-    <>
-      {connection && (
-        <NetworkBanner
-          kind={connection}
-          onRetry={() => {
-            setConnection(null);
-            retryRef.current();
-          }}
-        />
-      )}
-      <div className={styles.page}>
-        <div className={styles.card}>
-          <Logo size={40} suffix="Admin" />
+    <div className={styles.page}>
+      <div className={styles.card}>
+        <Logo size={40} suffix="Admin" />
 
-          {step === "credentials" ? (
-            <form
-              className={styles.form}
-              noValidate
-              onSubmit={form.handleSubmit((v) => passwordLogin.mutate(v))}
-            >
-              <div className={styles.heading}>
-                <h1 className={styles.title}>Đăng nhập</h1>
-                <p className={styles.muted}>Đăng nhập bằng tài khoản quản trị được cấp.</p>
-              </div>
-              <LoginAlert alert={alert} />
-              <Input
-                label="Email"
-                type="email"
-                autoComplete="username"
-                maxLength={100}
-                autoFocus
-                required
-                error={errors.email?.message}
-                {...form.register("email")}
-              />
-              <Input
-                label="Mật khẩu"
-                type="password"
-                autoComplete="current-password"
-                maxLength={PASSWORD_MAX_LENGTH}
-                required
-                error={errors.password?.message}
-                {...form.register("password")}
-              />
-              <Button type="submit" block loading={passwordLogin.isPending} disabled={pending}>
-                Đăng nhập
-              </Button>
-              <Link href="/forgot-password" className={styles.link}>
-                Quên mật khẩu?
-              </Link>
-            </form>
-          ) : (
-            <form
-              className={styles.form}
-              noValidate
-              onSubmit={(e) => {
-                e.preventDefault();
-                submitCode(code);
+        {step === "credentials" ? (
+          <form
+            className={styles.form}
+            noValidate
+            onSubmit={form.handleSubmit((v) => passwordLogin.mutate(v))}
+          >
+            <div className={styles.heading}>
+              <h1 className={styles.title}>Đăng nhập</h1>
+              <p className={styles.muted}>Đăng nhập bằng tài khoản quản trị được cấp.</p>
+            </div>
+            <LoginAlert alert={alert} />
+            <Input
+              label="Email"
+              type="email"
+              autoComplete="username"
+              maxLength={100}
+              autoFocus
+              required
+              error={errors.email?.message}
+              {...form.register("email")}
+            />
+            <Input
+              label="Mật khẩu"
+              type="password"
+              autoComplete="current-password"
+              maxLength={PASSWORD_MAX_LENGTH}
+              required
+              error={errors.password?.message}
+              {...form.register("password")}
+            />
+            <Button type="submit" block loading={passwordLogin.isPending} disabled={pending}>
+              Đăng nhập
+            </Button>
+            <Link href="/forgot-password" className={styles.link}>
+              Quên mật khẩu?
+            </Link>
+          </form>
+        ) : (
+          <form
+            className={styles.form}
+            noValidate
+            onSubmit={(e) => {
+              e.preventDefault();
+              submitCode(code);
+            }}
+          >
+            <div className={styles.heading}>
+              <h1 className={styles.title}>
+                {step === "totp-setup" ? "Cài xác thực 2 bước" : "Nhập mã xác thực"}
+              </h1>
+              <p className={styles.muted}>
+                {step === "totp-setup"
+                  ? "Tài khoản của bạn bắt buộc xác thực 2 bước. Cài một lần trước khi vào trang."
+                  : "Mở ứng dụng xác thực trên điện thoại và nhập mã 6 số."}
+              </p>
+            </div>
+            {step === "totp-setup" && setup && (
+              <TotpSetupGuide secret={setup.secret} uri={setup.uri} />
+            )}
+            <OtpInput
+              label={step === "totp-setup" ? "Mã 6 số trong ứng dụng" : "Mã xác thực"}
+              value={code}
+              onChange={(v) => {
+                setCode(v);
+                if (codeError) setCodeError(undefined);
               }}
-            >
-              <div className={styles.heading}>
-                <h1 className={styles.title}>
-                  {step === "totp-setup" ? "Cài xác thực 2 bước" : "Nhập mã xác thực"}
-                </h1>
-                <p className={styles.muted}>
-                  {step === "totp-setup"
-                    ? "Tài khoản của bạn bắt buộc xác thực 2 bước. Cài một lần trước khi vào trang."
-                    : "Mở ứng dụng xác thực trên điện thoại và nhập mã 6 số."}
-                </p>
-              </div>
-              {step === "totp-setup" && setup && (
-                <TotpSetupGuide secret={setup.secret} uri={setup.uri} />
-              )}
-              <OtpInput
-                label={step === "totp-setup" ? "Mã 6 số trong ứng dụng" : "Mã xác thực"}
-                value={code}
-                onChange={(v) => {
-                  setCode(v);
-                  if (codeError) setCodeError(undefined);
-                }}
-                onComplete={submitCode}
-                length={OTP_LENGTH}
-                error={codeError}
-                disabled={totp.isPending}
-                autoFocus={step === "totp"}
-              />
-              <Button type="submit" block loading={totp.isPending} disabled={pending}>
-                Xác nhận
-              </Button>
-              <button type="button" className={styles.link} onClick={backToCredentials}>
-                Quay lại đăng nhập
-              </button>
-            </form>
-          )}
-        </div>
+              onComplete={submitCode}
+              length={OTP_LENGTH}
+              error={codeError}
+              disabled={totp.isPending}
+              autoFocus={step === "totp"}
+            />
+            <Button type="submit" block loading={totp.isPending} disabled={pending}>
+              Xác nhận
+            </Button>
+            <button type="button" className={styles.link} onClick={backToCredentials}>
+              Quay lại đăng nhập
+            </button>
+          </form>
+        )}
       </div>
-    </>
+    </div>
   );
 }
 

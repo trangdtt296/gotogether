@@ -79,6 +79,10 @@ ADM-01 cho team vận hành và đối tác đăng nhập Web admin bằng Email
 
 1. Tài khoản vừa tạo đặt mật khẩu từ email mời (hạn 24 giờ) và cài xác thực 2 bước (với vai trò bắt buộc) trước khi vào trang. Trang đặt mật khẩu dùng chung với link quên mật khẩu (A1). Phần cài xác thực 2 bước: phát triển sau (quyết định ngày 04/12/2026).
 
+### Luồng thay thế – A4. Xem hồ sơ
+
+1. Đã đăng nhập: menu tài khoản (góc trên phải) → “Hồ sơ”: xem họ tên, email, vai trò (chỉ xem).
+
 ### Luồng ngoại lệ – E1. Sai thông tin
 
 1. Email không tồn tại hoặc sai mật khẩu: MSG-A01-01, không nói rõ sai ô nào.

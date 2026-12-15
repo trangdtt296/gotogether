@@ -1,7 +1,7 @@
 import { Icon, type IconName } from "@/components/ui/Icon/Icon";
 import styles from "./Badge.module.css";
 
-export type Tone = "success" | "warning" | "danger" | "info" | "premium" | "neutral";
+export type Tone = "success" | "warning" | "danger" | "info" | "premium" | "neutral" | "ink";
 
 export interface BadgeProps {
   tone?: Tone;

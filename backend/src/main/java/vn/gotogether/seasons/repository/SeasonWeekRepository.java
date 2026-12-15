@@ -14,12 +14,17 @@ public class SeasonWeekRepository {
 
   private final JdbcTemplate jdbc;
 
-  /** QĐ-75: mỗi tuần 7 ngày tính từ ngày bắt đầu mùa, từ 00:00:00 tới 23:59:59. */
+  /**
+   * QĐ-75: mỗi tuần 7 ngày tính từ ngày bắt đầu mùa, từ 00:00:00 tới 23:59:59. Tuần đã có thì chỉ
+   * dời ngày, giữ nguyên lịch nhiệm vụ đã xếp (sửa mùa Nháp).
+   */
   public void createWeeks(Season season, ZoneId zone) {
     for (int week = 1; week <= season.weeks(); week++) {
       var start = season.getStartDate().plusWeeks(week - 1L).atStartOfDay(zone);
       jdbc.update(
-          "INSERT INTO season_week (season_id, week_no, start_at, end_at) VALUES (?, ?, ?, ?)",
+          "INSERT INTO season_week (season_id, week_no, start_at, end_at) VALUES (?, ?, ?, ?)"
+              + " ON CONFLICT (season_id, week_no)"
+              + " DO UPDATE SET start_at = EXCLUDED.start_at, end_at = EXCLUDED.end_at",
           season.getId(),
           week,
           Timestamp.from(start.toInstant()),

@@ -77,11 +77,6 @@ public class MissionEditorService {
   public MissionDetailResponse update(long id, SaveMissionRequest req, Actor actor) {
     Instant now = Instant.now(clock);
     Row current = load(id);
-    if ("ARCHIVED".equals(current.displayStatus())) {
-      // MSG-A04-06
-      throw new BusinessException(MsgCode.MSG_A04_06, HttpStatus.CONFLICT)
-          .param("mã nhiệm vụ", current.code());
-    }
     boolean locked = isLocked(current);
     Values values = validate(req, current);
     if (locked) {
@@ -249,7 +244,6 @@ public class MissionEditorService {
         r.displayStatus(),
         r.releaseCount(),
         isLocked(r),
-        "ARCHIVED".equals(r.displayStatus()),
         r.updatedAt());
   }
 

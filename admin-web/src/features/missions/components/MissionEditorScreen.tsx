@@ -9,6 +9,7 @@ import { FormRootError } from "@/components/form";
 import { UnsavedChangesGuard } from "@/components/feedback/UnsavedChanges/UnsavedChanges";
 import { PageHeader } from "@/components/layout";
 import {
+  Badge,
   Banner,
   Button,
   Card,
@@ -28,6 +29,7 @@ import { MISSION_MSG, missionMsg } from "@/features/missions/messages";
 import {
   DESCRIPTION_MAX,
   DESCRIPTION_MIN,
+  STATUS,
   TITLE_MAX,
   TITLE_MIN,
   missionQueryKeys,
@@ -86,7 +88,7 @@ function toValues(m: MissionDetail | undefined, defaultRadius: number): FormValu
 
 /**
  * ADM-04 Tạo / sửa nhiệm vụ. Hai nút lưu (AC-01 Lưu nháp, AC-02 Sẵn sàng); nhiệm vụ đã lên lịch /
- * phát hành chỉ sửa được tên, mô tả (BR-03, A2) và có một nút Lưu; nhiệm vụ lưu trữ chỉ xem.
+ * phát hành chỉ sửa được tên, mô tả (BR-03, A2) và có một nút Lưu.
  */
 export function MissionEditorScreen({ missionId }: { missionId?: number }) {
   const queryClient = useQueryClient();
@@ -167,9 +169,8 @@ function Editor({
   const { control, register, setValue, setError, clearErrors } = form;
   const errors = form.formState.errors;
 
-  const readOnly = mission?.readOnly ?? false;
   const locked = mission?.rulesLocked ?? false; // BR-03
-  const rulesDisabled = readOnly || locked;
+  const rulesDisabled = locked;
 
   const title = useWatch({ control, name: "title" });
   const description = useWatch({ control, name: "description" });
@@ -281,44 +282,39 @@ function Editor({
     if (validate(values, status)) save.mutate({ values, status });
   };
 
-  const statusLabel = mission ? STATUS_TEXT[mission.status] : "Mới";
+  const status = mission ? STATUS[mission.status] : null;
   const busy = save.isPending;
+  // "Lưu nháp" chỉ khi tạo mới; đang Nháp là "Lưu"; đang Sẵn sàng thì hạ về Nháp bằng nút riêng
+  const ready = mission?.status === "READY";
 
   return (
     <div className={styles.editorPage}>
       <PageHeader
         title={mission ? `${mission.code} · Sửa nhiệm vụ` : "Tạo nhiệm vụ"}
-        description={mission ? statusLabel : undefined}
+        description={status && <Badge tone={status.tone}>{status.label}</Badge>}
         actions={
-          readOnly ? (
-            <Button variant="secondary" onClick={() => router.push("/missions")}>
-              Quay lại
+          <>
+            <Button variant="secondary" onClick={() => router.push("/missions")} disabled={busy}>
+              Hủy
             </Button>
-          ) : (
-            <>
-              <Button variant="secondary" onClick={() => router.push("/missions")} disabled={busy}>
-                Hủy
+            {locked ? (
+              <Button onClick={() => submit("READY")} loading={save.isPending} disabled={busy}>
+                Lưu
               </Button>
-              {locked ? (
-                <Button onClick={() => submit("READY")} loading={save.isPending} disabled={busy}>
-                  Lưu
+            ) : (
+              <>
+                <Button variant="secondary" onClick={() => submit("DRAFT")} disabled={busy}>
+                  {ready ? "Chuyển về Nháp" : mission ? "Lưu" : "Lưu nháp"}
                 </Button>
-              ) : (
-                <>
-                  <Button variant="secondary" onClick={() => submit("DRAFT")} disabled={busy}>
-                    Lưu nháp
-                  </Button>
-                  <Button onClick={() => submit("READY")} loading={save.isPending} disabled={busy}>
-                    Lưu và đánh dấu Sẵn sàng
-                  </Button>
-                </>
-              )}
-            </>
-          )
+                <Button onClick={() => submit("READY")} loading={save.isPending} disabled={busy}>
+                  {ready ? "Lưu" : "Lưu và đánh dấu Sẵn sàng"}
+                </Button>
+              </>
+            )}
+          </>
         }
       />
 
-      {readOnly && <Banner tone="info">{missionMsg("archivedInfo")}</Banner>}
       {locked && <Banner tone="info">{missionMsg("lockedInfo")}</Banner>}
       <FormRootError errors={errors} />
 
@@ -335,7 +331,6 @@ function Editor({
                 label="Tên nhiệm vụ"
                 required
                 maxLength={TITLE_MAX}
-                readOnly={readOnly}
                 hint={`${TITLE_MIN}–${TITLE_MAX} ký tự · ${title.length}/${TITLE_MAX}`}
                 error={errors.title?.message}
                 {...register("title")}
@@ -345,7 +340,6 @@ function Editor({
                 required
                 rows={5}
                 maxLength={DESCRIPTION_MAX}
-                readOnly={readOnly}
                 hint={`${DESCRIPTION_MIN}–${DESCRIPTION_MAX} ký tự · ${description.length}/${DESCRIPTION_MAX}`}
                 error={errors.description?.message}
                 {...register("description")}
@@ -362,11 +356,9 @@ function Editor({
                       error={errors.cityId?.message}
                       lockedReason={
                         mission && (rulesDisabled || mission.status !== "DRAFT")
-                          ? readOnly
-                            ? undefined
-                            : locked
-                              ? LOCKED_REASON
-                              : undefined
+                          ? locked
+                            ? LOCKED_REASON
+                            : undefined
                           : undefined
                       }
                       options={(cities.data ?? []).map((c) => ({
@@ -376,7 +368,6 @@ function Editor({
                       ref={field.ref}
                       value={field.value}
                       onBlur={field.onBlur}
-                      disabled={readOnly}
                       onValueChange={(v) => {
                         field.onChange(v);
                         // Đổi thành phố thì điểm cũ có thể nằm ngoài vùng mới
@@ -518,7 +509,6 @@ function Editor({
                   label="Tên địa điểm"
                   required
                   maxLength={255}
-                  readOnly={readOnly}
                   lockedReason={locked ? LOCKED_REASON : undefined}
                   hint="Hiện ở màn chi tiết nhiệm vụ, vd tên quán và địa chỉ."
                   error={errors.address?.message}
@@ -531,7 +521,6 @@ function Editor({
                   inputMode="numeric"
                   min={options.minRadiusM}
                   max={options.maxRadiusM}
-                  readOnly={readOnly}
                   lockedReason={locked ? LOCKED_REASON : undefined}
                   hint={`${options.minRadiusM}–${options.maxRadiusM} m, mặc định ${options.defaultRadiusM} m.`}
                   error={errors.radiusM?.message}
@@ -570,11 +559,3 @@ function Editor({
     </div>
   );
 }
-
-const STATUS_TEXT: Record<MissionDetail["status"], string> = {
-  DRAFT: "Nháp",
-  READY: "Sẵn sàng",
-  SCHEDULED: "Đã lên lịch",
-  PUBLISHED: "Đã phát hành",
-  ARCHIVED: "Lưu trữ",
-};

@@ -3,7 +3,7 @@ package vn.gotogether.missions.dto.response;
 /**
  * Một dòng của Kho nhiệm vụ (ADM-03 luồng chính bước 1).
  *
- * @param status DRAFT, READY, SCHEDULED (còn tuần chưa phát hành), PUBLISHED, ARCHIVED
+ * @param status DRAFT, READY, SCHEDULED (còn tuần chưa phát hành), PUBLISHED
  * @param address tên địa điểm (ADM-04 ô 10); null với nhiệm vụ Tự do hoặc chưa nhập
  * @param proposerName chỉ có khi người đề xuất bật "Hiện tên tôi" (BR-04)
  * @param points điểm theo độ khó (tham số ADM-22)

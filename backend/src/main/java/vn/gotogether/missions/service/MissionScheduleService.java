@@ -121,14 +121,17 @@ public class MissionScheduleService {
     }
     changes.values().removeIf(c -> sameMission(current.get(key(c.weekId(), c.slot())), c));
 
+    boolean draft = schedule.isDraft(seasonId);
     for (ScheduleChange change : changes.values()) {
       WeekRow week = weeks.get(change.weekId());
       // V-02, BR-07: chỗ Bí mật khóa
       if ("SECRET".equals(change.slot())) {
         throw new BusinessException(MsgCode.MSG_A05_07, HttpStatus.CONFLICT);
       }
-      // V-05, BR-03: tuần đã bắt đầu thì chỉ xem
-      if (!week.startAt().isAfter(now)) {
+      // V-05, BR-03: tuần đã qua thì chỉ xem; tuần đang phát hành chỉ xếp thêm vào ô trống
+      if (!draft
+          && released(week, now)
+          && (ended(week, now) || current.containsKey(key(week.id(), change.slot())))) {
         throw new BusinessException(MsgCode.MSG_A05_04, HttpStatus.CONFLICT);
       }
       if (change.missionId() != null) {
@@ -221,12 +224,17 @@ public class MissionScheduleService {
   private ScheduleGridResponse buildGrid(long seasonId, long cityId, Instant now) {
     Map<String, SlotRow> placed = new HashMap<>();
     schedule.slots(seasonId, cityId).forEach(s -> placed.put(key(s.weekId(), s.slot()), s));
+    boolean draft = schedule.isDraft(seasonId);
     List<Week> weeks =
         schedule.weeks(seasonId).stream()
             .map(
                 w -> {
-                  boolean locked = !w.startAt().isAfter(now); // BR-03
-                  boolean nearRelease = !locked && !now.isBefore(w.startAt().minus(WARNING_LEAD));
+                  boolean released = !draft && released(w, now);
+                  boolean locked = released && ended(w, now); // BR-03
+                  boolean addOnly = released && !locked;
+                  // E2: ô trống của tuần sắp hoặc đang phát hành
+                  boolean nearRelease =
+                      !draft && !locked && !now.isBefore(w.startAt().minus(WARNING_LEAD));
                   List<Slot> slots =
                       REGULAR_SLOTS.stream()
                           .map(
@@ -244,10 +252,19 @@ public class MissionScheduleService {
                                 return new Slot(slot, mission, mission == null && nearRelease);
                               })
                           .toList();
-                  return new Week(w.id(), w.weekNo(), w.startAt(), w.endAt(), locked, slots);
+                  return new Week(
+                      w.id(), w.weekNo(), w.startAt(), w.endAt(), locked, addOnly, slots);
                 })
             .toList();
     return new ScheduleGridResponse(seasonId, cityId, weeks);
+  }
+
+  private static boolean released(WeekRow week, Instant now) {
+    return !week.startAt().isAfter(now);
+  }
+
+  private static boolean ended(WeekRow week, Instant now) {
+    return now.isAfter(week.endAt().plusSeconds(1));
   }
 
   private int points(String difficulty) {

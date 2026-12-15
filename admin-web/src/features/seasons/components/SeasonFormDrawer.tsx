@@ -7,10 +7,25 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { FormRootError } from "@/components/form";
 import { useConfirmClose } from "@/components/feedback/UnsavedChanges/UnsavedChanges";
-import { Banner, Button, ConfirmDialog, Drawer, Input, Select, toast } from "@/components/ui";
-import { formatDate, seasonEndDate, suggestedStartDate } from "@/features/seasons/dates";
-import { SEASON_MSG, seasonToast } from "@/features/seasons/messages";
-import { SEASON_NAME_MAX, type Season, type SeasonDefaults } from "@/features/seasons/types";
+import {
+  Badge,
+  Banner,
+  Button,
+  ConfirmDialog,
+  Drawer,
+  Input,
+  Select,
+  toast,
+} from "@/components/ui";
+import { formatDate, seasonEndDate, suggestedStartDate, today } from "@/features/seasons/dates";
+import { cancelConfirm, SEASON_MSG, seasonToast } from "@/features/seasons/messages";
+import {
+  SEASON_NAME_MAX,
+  STATUS,
+  statusOf,
+  type Season,
+  type SeasonDefaults,
+} from "@/features/seasons/types";
 import { api, unwrap } from "@/lib/api/client";
 import { applyApiErrorToForm } from "@/lib/form/api-error-to-form";
 import styles from "./seasons.module.css";
@@ -26,12 +41,21 @@ const schema = ({ minWeeks, maxWeeks }: SeasonDefaults) =>
       .int("Số tuần là số nguyên.")
       .min(minWeeks, `Mùa tối thiểu ${minWeeks} tuần.`)
       .max(maxWeeks, `Mùa tối đa ${maxWeeks} tuần.`),
+    status: z.enum(["DRAFT", "UPCOMING", "RUNNING", "CANCELLED"], { error: "Chọn trạng thái." }),
   });
 type Values = z.infer<ReturnType<typeof schema>>;
 
+/** Trạng thái chọn được theo trạng thái hiện tại; tạo mới chỉ có Nháp hoặc công bố. */
+const nextStatuses = (current?: Season["status"]): Values["status"][] => {
+  if (!current) return ["DRAFT", "UPCOMING"];
+  if (current === "DRAFT") return ["DRAFT", "UPCOMING", "CANCELLED"];
+  if (current === "UPCOMING") return ["UPCOMING", "CANCELLED"];
+  return ["RUNNING"];
+};
+
 export type SeasonFormMode = { kind: "create" } | { kind: "edit"; season: Season };
 
-/** Biểu mẫu tạo mùa (AC-01); sửa mùa Sắp tới, rút ngắn mùa Đang chạy (AC-04). */
+/** Biểu mẫu tạo mùa (AC-01); sửa mùa Nháp, Sắp diễn ra, rút ngắn mùa Đang chạy (AC-04). */
 export function SeasonFormDrawer({
   mode,
   defaults,
@@ -58,6 +82,8 @@ export function SeasonFormDrawer({
     : defaults;
   /** Giá trị chờ xác nhận khi kết thúc sớm mùa đang chạy. */
   const [pending, setPending] = useState<Values | null>(null);
+  /** Chờ xác nhận hủy mùa. */
+  const [cancelling, setCancelling] = useState(false);
   const form = useForm<Values>({
     resolver: zodResolver(schema(limits)),
     defaultValues: {
@@ -65,21 +91,30 @@ export function SeasonFormDrawer({
       name: editing?.name ?? "",
       startDate: editing?.startDate ?? "",
       weeks: editing?.weeks ?? defaults.defaultWeeks,
+      // Tạo mới thì người dùng phải chọn, không mặc định
+      status: editing?.status as Values["status"] | undefined,
     },
   });
   const startDate = useWatch({ control: form.control, name: "startDate" });
 
   const save = useMutation({
-    mutationFn: (body: Values) =>
-      editing
-        ? unwrap(api.PUT("/admin/seasons/{id}", { params: { path: { id: editing.id } }, body }))
-        : unwrap(api.POST("/admin/seasons", { body })),
-    onSuccess: (season) => {
-      toast({ tone: "success", title: seasonToast("saved", season.name) });
+    mutationFn: ({ values, action }: { values: Values; action: "save" | "publish" | "cancel" }) => {
+      const { cityId, name, startDate, weeks } = values;
+      const body = { cityId, name, startDate, weeks, publish: action === "publish" };
+      if (!editing) return unwrap(api.POST("/admin/seasons", { body }));
+      const params = { path: { id: editing.id } };
+      // Hủy thì bỏ qua các ô khác đang sửa dở
+      if (action === "cancel") return unwrap(api.POST("/admin/seasons/{id}/cancel", { params }));
+      return unwrap(api.PUT("/admin/seasons/{id}", { params, body }));
+    },
+    onSuccess: (season, { action }) => {
+      const code = action === "cancel" ? "cancelled" : "saved";
+      toast({ tone: "success", title: seasonToast(code, season.name) });
       onSaved();
     },
     onError: (error) => {
       setPending(null);
+      setCancelling(false);
       applyApiErrorToForm(error, form.setError, {
         fields: ["cityId", "name", "startDate", "weeks"],
         codeToField: { [SEASON_MSG.invalidStartDate]: "startDate" },
@@ -89,16 +124,32 @@ export function SeasonFormDrawer({
   // Gợi ý nối tiếp mùa cuối của thành phố vừa chọn, trừ khi người dùng đã tự nhập ngày
   const suggestStart = (cityId: number) => {
     if (form.getFieldState("startDate").isDirty) return;
-    const lastEnd = seasons.find((s) => s.cityId === cityId)?.endDate;
+    const lastEnd = seasons.find((s) => s.cityId === cityId && s.status !== "CANCELLED")?.endDate;
     form.setValue("startDate", lastEnd ? suggestedStartDate(lastEnd) : "");
   };
   const submit = (v: Values) => {
-    if (running && v.weeks < editing.weeks) setPending(v);
-    else save.mutate(v);
+    if (v.status === "CANCELLED") setCancelling(true);
+    else if (v.status === "UPCOMING" && editing?.status !== "UPCOMING")
+      save.mutate({ values: v, action: "publish" });
+    else if (running && v.weeks < editing.weeks) setPending(v);
+    else save.mutate({ values: v, action: "save" });
   };
   const weeks = useWatch({ control: form.control, name: "weeks" });
   const { requestClose, dialog: leaveDialog } = useConfirmClose(form.formState.isDirty, onClose);
   const errors = form.formState.errors;
+  // Công bố mà ngày bắt đầu đã tới thì mùa chạy luôn
+  const startsNow = !!startDate && startDate <= today();
+  const statusOptions = nextStatuses(editing?.status).map((value) => ({
+    value,
+    label:
+      value === "UPCOMING" && startsNow && editing?.status !== "UPCOMING"
+        ? STATUS.RUNNING.label
+        : STATUS[value].label,
+  }));
+  const cancelAsk =
+    cancelling && editing
+      ? cancelConfirm(`${editing.name} (${editing.cityName})`, editing.status === "DRAFT")
+      : null;
   const formId = "season-form";
 
   return (
@@ -106,13 +157,18 @@ export function SeasonFormDrawer({
       open
       onOpenChange={(open) => !open && !save.isPending && requestClose()}
       title={editing ? `Sửa ${editing.name}` : "Tạo mùa"}
+      description={
+        editing && (
+          <Badge tone={statusOf(editing.status).tone}>{statusOf(editing.status).label}</Badge>
+        )
+      }
       footer={
         <>
           <Button variant="secondary" onClick={requestClose} disabled={save.isPending}>
             Hủy
           </Button>
           <Button type="submit" form={formId} loading={save.isPending}>
-            {editing ? "Lưu" : "Tạo mùa"}
+            Lưu
           </Button>
         </>
       }
@@ -175,6 +231,22 @@ export function SeasonFormDrawer({
           error={errors.weeks?.message}
           {...form.register("weeks", { valueAsNumber: true })}
         />
+        <Controller
+          control={form.control}
+          name="status"
+          render={({ field }) => (
+            <Select
+              label="Trạng thái"
+              required
+              placeholder="Chọn trạng thái"
+              options={statusOptions}
+              value={field.value ?? ""}
+              onValueChange={field.onChange}
+              lockedReason={running ? "Mùa đang chạy." : undefined}
+              error={errors.status?.message}
+            />
+          )}
+        />
         {startDate && weeks >= limits.minWeeks && weeks <= limits.maxWeeks && (
           <p className={styles.summary} aria-live="polite">
             Kết thúc ngày {formatDate(seasonEndDate(startDate, weeks))} ({weeks} tuần, {weeks * 7}{" "}
@@ -196,7 +268,20 @@ export function SeasonFormDrawer({
           description={`Mùa sẽ kết thúc ngày ${formatDate(seasonEndDate(editing.startDate, pending.weeks))} thay vì ${formatDate(editing.endDate)}. Lịch nhiệm vụ của các tuần bị bỏ sẽ bị xóa. Không kéo dài lại được.`}
           confirmLabel="Kết thúc sớm"
           loading={save.isPending}
-          onConfirm={() => save.mutate(pending)}
+          onConfirm={() => save.mutate({ values: pending, action: "save" })}
+        />
+      )}
+      {cancelAsk && (
+        <ConfirmDialog
+          open
+          destructive
+          onOpenChange={(open) => !open && !save.isPending && setCancelling(false)}
+          title={cancelAsk.title}
+          description={cancelAsk.body}
+          cancelLabel={cancelAsk.cancel}
+          confirmLabel={cancelAsk.confirm}
+          loading={save.isPending}
+          onConfirm={() => save.mutate({ values: form.getValues(), action: "cancel" })}
         />
       )}
       {leaveDialog}

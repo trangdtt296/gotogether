@@ -19,4 +19,3 @@ export const CITY_NAME_MAX = 40;
 export const CITY_CODE_PATTERN = /^[A-Z0-9]{2,10}$/;
 export const CITY_CODE_MAX = 10;
 export const CITY_SHORT_NAME_MAX = 20;
-export const CITY_SORT_ORDER_MAX = 999;

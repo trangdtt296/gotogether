@@ -26,7 +26,7 @@ public class GroupProgressRepository {
     jdbc.query(
         """
         SELECT g.id, w.season_id, w.id FROM player_group g
-        JOIN season s ON s.city_id = g.city_id AND NOT s.deleted
+        JOIN season s ON s.city_id = g.city_id AND NOT s.deleted AND s.published_at IS NOT NULL AND s.cancelled_at IS NULL
         JOIN season_week w ON w.season_id = s.id
         WHERE g.id IN (:ids)
           AND w.start_at <= :now AND :now < w.end_at + INTERVAL '1 second'

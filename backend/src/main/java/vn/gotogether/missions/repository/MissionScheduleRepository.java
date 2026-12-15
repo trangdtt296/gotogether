@@ -35,6 +35,7 @@ public class MissionScheduleRepository {
             SELECT s.id, s.city_id, s.name, s.start_date, s.end_date, COUNT(w.id) AS weeks,
                    CASE
                      WHEN s.finalized_at IS NOT NULL THEN 'FINALIZED'
+                     WHEN s.published_at IS NULL THEN 'DRAFT'
                      WHEN :now < MIN(w.start_at) THEN 'UPCOMING'
                      WHEN :now <= MAX(w.end_at) THEN 'RUNNING'
                      ELSE 'ENDED'
@@ -66,6 +67,14 @@ public class MissionScheduleRepository {
                 + " WHERE id = :id AND city_id = :city AND deleted = FALSE)")
         .param("id", seasonId)
         .param("city", cityId)
+        .query(Boolean.class)
+        .single();
+  }
+
+  /** Mùa còn Nháp: chưa tuần nào phát hành nên xếp, đổi, gỡ tự do. */
+  public boolean isDraft(long seasonId) {
+    return jdbc.sql("SELECT published_at IS NULL FROM season WHERE id = :id")
+        .param("id", seasonId)
         .query(Boolean.class)
         .single();
   }

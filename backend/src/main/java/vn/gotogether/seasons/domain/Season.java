@@ -3,6 +3,7 @@ package vn.gotogether.seasons.domain;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -16,6 +17,9 @@ import vn.gotogether.shared.persistence.BaseEntity;
 @Entity
 @Table(name = "season")
 public class Season extends BaseEntity {
+
+  /** Chờ 1 ngày để xử lý báo cáo, hủy lượt check-in sai rồi mới chốt. */
+  private static final Duration CLOSE_DELAY = Duration.ofDays(1);
 
   public static final int MIN_WEEKS = 4;
   public static final int MAX_WEEKS = 52;
@@ -32,6 +36,14 @@ public class Season extends BaseEntity {
 
   @Column(name = "end_date", nullable = false)
   private LocalDate endDate;
+
+  /** {@code null} khi còn Nháp. */
+  @Column(name = "published_at")
+  private Instant publishedAt;
+
+  /** Đã hủy trước khi diễn ra: không còn tuần, không tính trùng thời gian. */
+  @Column(name = "cancelled_at")
+  private Instant cancelledAt;
 
   @Column(name = "finalized_at")
   private Instant finalizedAt;
@@ -70,13 +82,27 @@ public class Season extends BaseEntity {
     return Math.max(MIN_WEEKS, (int) Math.floorDiv(days, 7) + 1);
   }
 
+  /** Đã kết thúc đủ 1 ngày (BR-09 của APP-27) mà chưa chốt. Mùa Nháp, Đã hủy không chốt. */
+  public boolean isDueToClose(Instant now, ZoneId zone) {
+    return publishedAt != null
+        && cancelledAt == null
+        && finalizedAt == null
+        && !now.isBefore(endsAt(zone).plus(CLOSE_DELAY));
+  }
+
   public SeasonStatus statusAt(Instant now, ZoneId zone) {
+    if (cancelledAt != null) {
+      return SeasonStatus.CANCELLED;
+    }
+    if (publishedAt == null) {
+      return SeasonStatus.DRAFT;
+    }
     if (finalizedAt != null) {
-      return SeasonStatus.FINALIZED;
+      return SeasonStatus.ENDED;
     }
     if (now.isBefore(startsAt(zone))) {
       return SeasonStatus.UPCOMING;
     }
-    return now.isBefore(endsAt(zone)) ? SeasonStatus.RUNNING : SeasonStatus.PENDING_FINALIZE;
+    return now.isBefore(endsAt(zone)) ? SeasonStatus.RUNNING : SeasonStatus.ENDED;
   }
 }

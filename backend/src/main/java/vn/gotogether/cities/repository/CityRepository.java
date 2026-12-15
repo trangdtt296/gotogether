@@ -11,7 +11,7 @@ public interface CityRepository extends JpaRepository<City, Long> {
 
   boolean existsByIdAndDeletedFalse(Long id);
 
-  List<City> findByDeletedFalseOrderBySortOrderAscIdAsc();
+  List<City> findByDeletedFalseOrderByIdAsc();
 
   Optional<City> findByIdAndDeletedFalse(Long id);
 

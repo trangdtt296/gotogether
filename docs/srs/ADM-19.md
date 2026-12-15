@@ -43,7 +43,7 @@
 
 ## 2. Mô tả nghiệp vụ
 
-ADM-19 tạo mùa chơi, chốt bảng xếp hạng cuối mùa và mở poster cuối mùa. 1 mùa = 4–52 tuần liên tiếp (QĐ-74); mỗi thành phố có mùa riêng với ngày bắt đầu và số tuần riêng (QĐ-77); các mùa của một thành phố được sát nhau, không trùng thời gian (QĐ-75).
+ADM-19 tạo mùa chơi; hết mùa hệ thống tự chốt bảng xếp hạng và mở poster cuối mùa (QĐ-79). 1 mùa = 4–52 tuần liên tiếp (QĐ-74); mỗi thành phố có mùa riêng với ngày bắt đầu và số tuần riêng (QĐ-77); các mùa của một thành phố được sát nhau, không trùng thời gian (QĐ-75).
 
 **Sự kiện kích hoạt**
 
@@ -53,11 +53,11 @@ ADM-19 tạo mùa chơi, chốt bảng xếp hạng cuối mùa và mở poster 
 
 ### Luồng chính
 
-1. Danh sách mùa (lọc được theo thành phố): thành phố, tên, ngày bắt đầu, kết thúc, trạng thái (Sắp tới, Đang chạy, Chờ chốt, Đã chốt).
-2. Tạo mùa: thành phố, tên, ngày bắt đầu, số tuần (điền sẵn theo ADM-22); hệ thống tự tính ngày kết thúc = ngày bắt đầu + số tuần × 7 − 1.
-3. Hết 23:59:59 ngày kết thúc: mùa sang Chờ chốt, APP-27 hiện MSG-27-02.
-4. Bấm “Chốt bảng xếp hạng” trong tối đa 1 ngày (BR-09 của APP-27): xác nhận MSG-A19-02, thứ hạng và điểm cố định theo tiêu chí QĐ-59.
-5. Bấm “Mở poster cuối mùa”: người dùng đủ điều kiện nhận thông báo và thấy nút “Poster mùa của tôi” (APP-22, APP-26).
+1. Danh sách mùa (lọc được theo thành phố): thành phố, tên, ngày bắt đầu, kết thúc, trạng thái (Nháp, Sắp diễn ra, Đang chạy, Đã kết thúc, Đã hủy).
+2. Tạo mùa: thành phố, tên, ngày bắt đầu, số tuần (điền sẵn theo ADM-22); hệ thống tự tính ngày kết thúc = ngày bắt đầu + số tuần × 7 − 1. Biểu mẫu có ô “Trạng thái” và một nút “Lưu”: tạo mới chọn Nháp hoặc Sắp diễn ra (ngày bắt đầu đã tới thì là Đang chạy), bắt buộc chọn; mùa Nháp chọn Nháp / Sắp diễn ra / Đã hủy; mùa Sắp diễn ra chọn Sắp diễn ra / Đã hủy; mùa Đang chạy khóa ô này. Bấm “Lưu” là công bố ngay, không hỏi lại; chỉ hủy mới hỏi xác nhận (MSG-A19-12 / 14) (QĐ-78).
+3. Hết 23:59:59 ngày kết thúc: mùa sang Đã kết thúc, APP-27 hiện MSG-27-02.
+4. Sau đó 1 ngày (BR-09 của APP-27) hệ thống tự chốt bảng xếp hạng, thứ hạng và điểm cố định theo tiêu chí QĐ-59, đồng thời mở poster cuối mùa (QĐ-79).
+5. Người dùng đủ điều kiện nhận thông báo và thấy nút “Poster mùa của tôi” (APP-22, APP-26).
 
 ### Luồng ngoại lệ – E1. Mùa chồng lấn
 
@@ -69,8 +69,10 @@ ADM-19 tạo mùa chơi, chốt bảng xếp hạng cuối mùa và mở poster 
 | --- | --- |
 | BR-01 | Mùa bắt đầu 00:00:00 ngày bắt đầu, kết thúc 23:59:59 ngày cuối; mỗi tuần 7 ngày tính từ ngày bắt đầu; dài 4–52 tuần (QĐ-74, QĐ-75). |
 | BR-02 | Mỗi mùa thuộc một thành phố, không đổi được thành phố sau khi tạo. Các mùa của cùng thành phố không trùng thời gian; được sát nhau, không bắt buộc nghỉ giữa 2 mùa (QĐ-75, QĐ-77). |
-| BR-03 | Chốt bảng ghi nhật ký quản trị (NFR-08); sau khi chốt không đổi điểm, hạng. |
-| BR-04 | Quá 1 ngày chưa chốt thì email nhắc Quản trị mỗi 6 giờ: gửi mọi tài khoản Quản trị đang hoạt động, tiêu đề “GoTogether: chưa chốt bảng xếp hạng {tên mùa} ({tên thành phố})”. |
+| BR-03 | Tự chốt bảng ghi nhật ký quản trị với người thực hiện “Hệ thống” (NFR-08); sau khi chốt không đổi điểm, hạng. |
+| BR-05 | Mùa Nháp (QĐ-78): app không thấy (thành phố chỉ có mùa Nháp coi như chưa mở mùa), không chốt bảng. Vẫn tính khi kiểm tra trùng thời gian (V-01). Nháp đã qua ngày bắt đầu không tự chạy; công bố muộn thì chạy ngay từ tuần hiện tại, đã qua ngày kết thúc thì không công bố được. Công bố rồi không quay lại Nháp. |
+| BR-06 | Hủy mùa (QĐ-78): chỉ mùa Nháp hoặc Sắp diễn ra, không khôi phục được. Lịch đã xếp bị bỏ (nhiệm vụ dùng lại được); mùa Đã hủy còn trong danh sách để tra cứu, app không thấy, không tính trùng thời gian. Mùa Đang chạy không hủy, chỉ kết thúc sớm (AC-04). |
+| BR-04 | (đã bỏ) Email nhắc chốt bảng: hệ thống tự chốt (QĐ-79). |
 
 ## 5. Thiết kế màn hình (wireframe)
 
@@ -79,7 +81,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 ### 5.1 Trạng thái: Mùa chơi (`a19-season`)
 
 ```html
-<div class="aw"><div class="sd"><div class="lg"><b>G</b>GoTogether Admin</div><div class="gh">Tổng quan</div><div class="it">Dashboard go/kill</div><div class="gh">Nhiệm vụ</div><div class="it">Kho nhiệm vụ</div><div class="it">Lịch nhiệm vụ</div><div class="it">Đề xuất nhiệm vụ</div><div class="gh">Tài trợ</div><div class="it">Nhà tài trợ</div><div class="it">Voucher</div><div class="it">Báo cáo nhà tài trợ</div><div class="it">Gói Premium<span class="lk">Sau</span></div><div class="it">Sự kiện chung kết<span class="lk">Sau</span></div><div class="it">Đơn hàng<span class="lk">Sau</span></div><div class="it">Soát vé<span class="lk">Sau</span></div><div class="gh">Cộng đồng</div><div class="it">Báo cáo vi phạm</div><div class="it">Người dùng</div><div class="it">Nhóm</div><div class="gh">Cấu hình</div><div class="it">Danh mục</div><div class="it on">Mùa chơi</div><div class="it">Poster và tem</div><div class="it">Thông báo</div><div class="it">Tham số hệ thống</div><div class="it">Tài khoản quản trị</div><div class="it">Nhật ký quản trị</div><div class="it">Điều khoản</div></div><div class="mn"><div class="tb"><div class="bc">Cấu hình / <b>Mùa chơi</b></div><div class="us"><span class="pl gy">Quản trị</span><span>linh.tran@gotogether.vn</span><div class="av">LT</div></div></div><div class="ct"><div class="hd"><h1>Mùa chơi</h1><div class="sp"></div><span class="bt p">+ Tạo mùa</span></div><table class="t"><thead><tr><th>Tên mùa</th><th>Bắt đầu</th><th>Kết thúc</th><th>Trạng thái</th><th></th></tr></thead><tbody><tr class="hl"><td>Mùa Thu 2026</td><td>07/09/2026</td><td>29/11/2026</td><td><span class="pl yl">Chờ chốt</span></td><td><span class="bt p">Chốt bảng xếp hạng</span> <span class="bt g x">Mở poster cuối mùa</span></td></tr><tr><td>Mùa Đông 2026</td><td>07/12/2026</td><td>28/02/2027</td><td><span class="pl bl">Sắp tới</span></td><td></td></tr><tr><td>Mùa Hè 2026</td><td>08/06/2026</td><td>30/08/2026</td><td><span class="pl gr">Đã chốt</span></td><td><span class="bt g">Mở poster cuối mùa</span></td></tr></tbody></table><div class="nt wr">Mùa Thu 2026 đã kết thúc lúc 23:59:59 Chủ nhật 29/11/2026. Chốt bảng xếp hạng trong tối đa 1 ngày (BR-09 của APP-27).</div></div></div><div class="ov"><div class="md"><h2>Chốt bảng xếp hạng Mùa Thu 2026?</h2><div class="mu" style="font-size:13.5px">Thứ hạng và điểm sẽ cố định theo tiêu chí QĐ-59, không sửa được sau khi chốt.</div><div class="ac"><span class="bt g">Hủy</span><span class="bt p">Chốt bảng</span></div></div></div></div>
+<div class="aw"><div class="sd"><div class="lg"><b>G</b>GoTogether Admin</div><div class="gh">Tổng quan</div><div class="it">Dashboard go/kill</div><div class="gh">Nhiệm vụ</div><div class="it">Kho nhiệm vụ</div><div class="it">Lịch nhiệm vụ</div><div class="it">Đề xuất nhiệm vụ</div><div class="gh">Tài trợ</div><div class="it">Nhà tài trợ</div><div class="it">Voucher</div><div class="it">Báo cáo nhà tài trợ</div><div class="it">Gói Premium<span class="lk">Sau</span></div><div class="it">Sự kiện chung kết<span class="lk">Sau</span></div><div class="it">Đơn hàng<span class="lk">Sau</span></div><div class="it">Soát vé<span class="lk">Sau</span></div><div class="gh">Cộng đồng</div><div class="it">Báo cáo vi phạm</div><div class="it">Người dùng</div><div class="it">Nhóm</div><div class="gh">Cấu hình</div><div class="it">Danh mục</div><div class="it on">Mùa chơi</div><div class="it">Poster và tem</div><div class="it">Thông báo</div><div class="it">Tham số hệ thống</div><div class="it">Tài khoản quản trị</div><div class="it">Nhật ký quản trị</div><div class="it">Điều khoản</div></div><div class="mn"><div class="tb"><div class="bc">Cấu hình / <b>Mùa chơi</b></div><div class="us"><span class="pl gy">Quản trị</span><span>linh.tran@gotogether.vn</span><div class="av">LT</div></div></div><div class="ct"><div class="hd"><h1>Mùa chơi</h1><div class="sp"></div><span class="bt p">+ Tạo mùa</span></div><table class="t"><thead><tr><th>Tên mùa</th><th>Bắt đầu</th><th>Kết thúc</th><th>Trạng thái</th><th></th></tr></thead><tbody><tr class="hl"><td>Mùa Thu 2026</td><td>07/09/2026</td><td>29/11/2026</td><td><span class="pl yl">Chờ chốt</span></td><td><span class="bt p">Chốt bảng xếp hạng</span> <span class="bt g x">Mở poster cuối mùa</span></td></tr><tr><td>Mùa Đông 2026</td><td>07/12/2026</td><td>28/02/2027</td><td><span class="pl bl">Sắp diễn ra</span></td><td></td></tr><tr><td>Mùa Hè 2026</td><td>08/06/2026</td><td>30/08/2026</td><td><span class="pl gr">Đã chốt</span></td><td><span class="bt g">Mở poster cuối mùa</span></td></tr></tbody></table><div class="nt wr">Mùa Thu 2026 đã kết thúc lúc 23:59:59 Chủ nhật 29/11/2026. Chốt bảng xếp hạng trong tối đa 1 ngày (BR-09 của APP-27).</div></div></div><div class="ov"><div class="md"><h2>Chốt bảng xếp hạng Mùa Thu 2026?</h2><div class="mu" style="font-size:13.5px">Thứ hạng và điểm sẽ cố định theo tiêu chí QĐ-59, không sửa được sau khi chốt.</div><div class="ac"><span class="bt g">Hủy</span><span class="bt p">Chốt bảng</span></div></div></div></div>
 ```
 
 ## 6. Mô tả thành phần
@@ -88,17 +90,20 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Danh sách mùa | Bảng | Có | Không |  |  |
 | 2 | Biểu mẫu tạo mùa | Biểu mẫu | Khi tạo | Có |  | Thành phố (khóa khi sửa), tên ≤ 40 ký tự, ngày bắt đầu (gợi ý nối tiếp mùa cuối của thành phố), số tuần 4–52. |
-| 3 | Nút Chốt bảng xếp hạng, Mở poster cuối mùa | Thao tác trên dòng (hiện khi trỏ vào) | Theo trạng thái | Không |  | Mở poster có xác nhận. Bảng có thêm cột Ngày chốt, Mở poster. |
+| 3 | (đã bỏ) Nút Chốt bảng xếp hạng, Mở poster cuối mùa; cột Ngày chốt, Mở poster | | | | | QĐ-79. |
 
 ## 7. Mô tả hành động
 
 | Mã | Hành động | Điều kiện | Kết quả |
 | --- | --- | --- | --- |
-| AC-01 | Tạo mùa | Hợp lệ | Lưu. |
-| AC-02 | Chốt bảng xếp hạng | Chờ chốt | Cố định hạng. |
-| AC-03 | Mở poster | Đã chốt | Xác nhận MSG-A19-03; mở 1 lần, lưu thời điểm mở, hiện MSG-A19-06. Thông báo cho người chơi làm cùng APP-39. |
-| AC-04 | Sửa mùa | Sắp tới (đã xếp lịch nhiệm vụ thì chỉ sửa tên); Đang chạy chỉ đổi tên hoặc kết thúc sớm | Lưu, kiểm tra V-01. Kết thúc sớm (xác nhận trước): giảm số tuần, sớm nhất là ngày cuối của tuần hiện tại và không dưới 4 tuần; xóa lịch nhiệm vụ của các tuần bị bỏ; không kéo dài lại được. Mùa sau giữ nguyên ngày, admin tự sửa. |
-| AC-05 | Xóa mùa | Sắp tới, chưa xếp lịch; xác nhận | Xóa. |
+| AC-01 | Tạo mùa | Hợp lệ, đã chọn trạng thái | Nháp: lưu Nháp. Sắp diễn ra: lưu và công bố ngay, hiện MSG-A19-08. |
+| AC-02 | Tự chốt bảng xếp hạng | Mùa đã kết thúc đủ 1 ngày, không phải Nháp / Đã hủy | Cố định hạng, ghi nhật ký. |
+| AC-03 | Tự mở poster | Cùng lúc chốt bảng | Lưu thời điểm mở. Thông báo cho người chơi làm cùng APP-39. |
+| AC-04 | Sửa mùa | Nháp: sửa tên, ngày bắt đầu, số tuần; lịch đã xếp giữ theo số tuần, tuần bị bớt thì bỏ lịch. Sắp diễn ra (đã xếp lịch nhiệm vụ thì chỉ sửa tên); Đang chạy chỉ đổi tên hoặc kết thúc sớm | Lưu, kiểm tra V-01. Kết thúc sớm (xác nhận trước): giảm số tuần, sớm nhất là ngày cuối của tuần hiện tại và không dưới 4 tuần; xóa lịch nhiệm vụ của các tuần bị bỏ; không kéo dài lại được. Mùa sau giữ nguyên ngày, admin tự sửa. |
+| AC-05 | Xóa mùa | (đã thay thế) bằng AC-07: không xóa hẳn mùa. | |
+| AC-07 | Hủy mùa | Mùa Nháp (MSG-A19-14) hoặc Sắp diễn ra (MSG-A19-12): thao tác ở danh sách, hoặc chọn trạng thái Đã hủy trong biểu mẫu | Mùa sang Đã hủy, còn trong danh sách; bỏ lịch đã xếp, nhiệm vụ trở về kho; ghi nhật ký quản trị, hiện MSG-A19-13. |
+| AC-06 | Công bố mùa | Sửa mùa Nháp, chọn trạng thái Sắp diễn ra, chưa qua ngày kết thúc | Mùa sang Sắp diễn ra / Đang chạy, ghi nhật ký quản trị, hiện MSG-A19-08. Không hỏi xác nhận; danh sách không còn thao tác “Công bố”. |
+| AC-08 | Bấm vào dòng một mùa | | Mùa Nháp, Sắp diễn ra, Đang chạy: mở thẳng biểu mẫu sửa (AC-04), đầu biểu mẫu có nhãn trạng thái. Mùa khác: mở bảng chi tiết chỉ xem (trạng thái, thành phố, ngày bắt đầu, kết thúc, số tuần). |
 
 ## 8. Kiểm tra dữ liệu
 
@@ -112,13 +117,19 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | Mã | Loại | Cách hiển thị | Tiêu đề | Nội dung | Nút |
 | --- | --- | --- | --- | --- | --- |
 | MSG-A19-01 | Lỗi | Dòng lỗi |  | Thời gian của mùa không được trùng với mùa khác của thành phố này. |  |
-| MSG-A19-02 | Xác nhận | Popup | Chốt bảng xếp hạng mùa {x}? | Sau khi chốt, điểm và hạng không đổi nữa. | Hủy, Chốt |
-| MSG-A19-03 | Xác nhận | Popup | Mở poster cuối mùa {x}? | Người dùng đủ điều kiện sẽ thấy poster mùa của mình. Không đóng lại được. | Hủy, Mở poster |
-| MSG-A19-04 | Xác nhận | Popup | Xóa {x}? | Mùa và {n} tuần của mùa sẽ bị xóa. | Hủy, Xóa |
-| MSG-A19-05 | Thông báo | Toast |  | Đã chốt bảng xếp hạng {x}. |  |
-| MSG-A19-06 | Thông báo | Toast |  | Đã mở poster cuối mùa {x}. |  |
-| MSG-A19-07 | Thông báo | Toast |  | Đã xóa {x}. |  |
+| MSG-A19-02 | (đã bỏ) | | | QĐ-79: hệ thống tự chốt và mở poster. | |
+| MSG-A19-03 | (đã bỏ) | | | QĐ-79: hệ thống tự chốt và mở poster. | |
+| MSG-A19-04 | (đã bỏ) | | | Thay bằng MSG-A19-12. | |
+| MSG-A19-05 | (đã bỏ) | | | QĐ-79: hệ thống tự chốt và mở poster. | |
+| MSG-A19-06 | (đã bỏ) | | | QĐ-79: hệ thống tự chốt và mở poster. | |
+| MSG-A19-07 | (đã bỏ) | | | Thay bằng MSG-A19-13. | |
 | MSG-A19-08 | Thông báo | Toast |  | Đã lưu {x}. |  |
+| MSG-A19-09 | (đã bỏ) | | | Bấm “Lưu” là lưu luôn, không hỏi lại. | |
+| MSG-A19-10 | (đã bỏ) | | | Bấm “Lưu” là lưu luôn, không hỏi lại. | |
+| MSG-A19-11 | (đã bỏ) | | | Bấm “Lưu” là lưu luôn, không hỏi lại. | |
+| MSG-A19-12 | Xác nhận | Popup | Hủy {x}? | Mùa đã hủy không khôi phục được. Nhiệm vụ đã xếp trở về lại kho. Bạn có chắc chắn hủy không? | Đóng, Hủy |
+| MSG-A19-13 | Thông báo | Toast |  | Đã hủy {x}. |  |
+| MSG-A19-14 | Xác nhận | Popup | Hủy bản nháp {x}? | Bản nháp chuyển sang Đã hủy. Bạn có chắc chắn hủy không? | Đóng, Hủy |
 
 ## 10. Tiêu chí nghiệm thu (Given / When / Then)
 
@@ -126,6 +137,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | --- | --- | --- | --- |
 | AT-01 | Mùa 1 bắt đầu Thứ Hai 07/09/2026 | Tạo mùa 1 | Ngày kết thúc tự tính Chủ nhật 29/11/2026 (mùa 12 tuần, 84 ngày) |
 | AT-02 | Mùa 2 dự kiến bắt đầu khi mùa 1 của cùng thành phố chưa kết thúc | Lưu | Hiện MSG-A19-01 |
+| AT-04 | Mùa đã kết thúc đủ 1 ngày, mùa khác vừa kết thúc | Tác vụ tự động chạy | Mùa đầu được chốt và mở poster, mùa sau chưa |
 | AT-03 | Mùa 1 đã chốt | Admin hủy một lượt cũ của mùa 1 ở ADM-15 | Bảng mùa 1 không đổi |
 
 ## 11. Dữ liệu sử dụng

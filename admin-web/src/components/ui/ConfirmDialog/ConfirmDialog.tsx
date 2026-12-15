@@ -14,7 +14,7 @@ export interface ConfirmDialogProps {
   description: React.ReactNode;
   confirmLabel: string;
   cancelLabel?: string;
-  /** Hành động phá hủy: nút đỏ, không đóng khi bấm ra ngoài. */
+  /** Hành động phá hủy: biểu tượng cảnh báo, không đóng khi bấm ra ngoài. */
   destructive?: boolean;
   /** Phải gõ đúng chuỗi này mới bật nút xác nhận (ADM-15/16). */
   requireTyping?: string;
@@ -69,7 +69,6 @@ export function ConfirmDialog({
             {cancelLabel}
           </Button>
           <Button
-            variant={destructive ? "destructive" : "primary"}
             disabled={!typingOk || !reasonOk}
             loading={loading}
             onClick={() => onConfirm(requireReason ? reason.trim() : undefined)}

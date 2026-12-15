@@ -9,10 +9,11 @@ const ICON: Record<Tone, IconName> = {
   info: "bell",
   premium: "star",
   neutral: "bell",
+  ink: "bell",
 };
 
 export interface BannerProps {
-  tone?: Exclude<Tone, "premium" | "neutral">;
+  tone?: Exclude<Tone, "premium" | "neutral" | "ink">;
   title?: React.ReactNode;
   children?: React.ReactNode;
   /** Nút hành động ("Thử lại", "Xóa lọc"). Lỗi cần hành động thì bắt buộc có. */

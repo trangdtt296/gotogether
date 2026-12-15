@@ -33,7 +33,6 @@ export const STATUS: Record<Mission["status"], { label: string; tone: Tone }> = 
   READY: { label: "Sẵn sàng", tone: "info" },
   SCHEDULED: { label: "Đã lên lịch", tone: "warning" },
   PUBLISHED: { label: "Đã phát hành", tone: "success" },
-  ARCHIVED: { label: "Lưu trữ", tone: "neutral" },
 };
 
 /** V-01 (ADM-04): độ dài tên, mô tả khi Sẵn sàng. */

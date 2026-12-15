@@ -4,7 +4,7 @@ import { COMMON_MSG, fillMsgParams, requireMsg } from "@/lib/messages";
 
 /** `meta` khai báo trên query / mutation. */
 export interface AppQueryMeta extends Record<string, unknown> {
-  /** Không bật banner / toast / chuyển trang chung khi lỗi (màn hình tự hiện lỗi). */
+  /** Không bật toast / chuyển trang chung khi lỗi (màn hình tự hiện lỗi). */
   silentError?: boolean;
 }
 
@@ -24,7 +24,7 @@ export interface ErrorNotice {
 export interface GlobalErrorHandlers {
   /** Phiên hết hạn / chưa đăng nhập (401): về trang đăng nhập ADM-01. */
   onUnauthorized: () => void;
-  /** Không kết nối được máy chủ: banner "Mất kết nối" đầu trang. */
+  /** Không kết nối được máy chủ: toast "Mất kết nối". */
   onNetworkError: () => void;
   /** 403 (vd vai trò bị đổi giữa phiên) và lỗi máy chủ khi gửi dữ liệu: toast đỏ. */
   onErrorNotice: (notice: ErrorNotice) => void;
@@ -32,7 +32,7 @@ export interface GlobalErrorHandlers {
 
 /**
  * Lỗi 4xx là lỗi nghiệp vụ (MSG của SRS) nên không gọi lại; mất mạng cũng không tự gọi lại mà để
- * người dùng bấm "Thử lại" trên banner. Chỉ lỗi máy chủ 5xx được thử lại 1 lần.
+ * người dùng bấm "Thử lại" trên toast. Chỉ lỗi máy chủ 5xx được thử lại 1 lần.
  */
 export function shouldRetry(failureCount: number, error: unknown): boolean {
   if (error instanceof NetworkError) return false;
@@ -50,7 +50,7 @@ function noticeOf(error: ApiError, fallback?: string): ErrorNotice {
 
 /**
  * Lỗi được xử lý chung (màn hình không phải làm gì):
- * - 401 → trang đăng nhập; mất mạng → banner "Mất kết nối";
+ * - 401 → trang đăng nhập; mất mạng → toast "Mất kết nối";
  * - 403 → toast nội dung backend trả ("Bạn không có quyền…");
  * - 5xx của mutation → toast "Hệ thống đang bận" (MSG-A01-06). 5xx của query do màn hình hiện tại
  *   chỗ (vd trạng thái lỗi của DataTable) nên không toast, tránh báo 2 lần.

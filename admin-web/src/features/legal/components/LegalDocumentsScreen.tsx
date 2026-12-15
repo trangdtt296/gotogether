@@ -15,16 +15,7 @@ import {
   type RowAction,
 } from "@/components/data";
 import { PageHeader } from "@/components/layout";
-import {
-  Badge,
-  Button,
-  ConfirmDialog,
-  Icon,
-  TabPanel,
-  Tabs,
-  toast,
-  type IconName,
-} from "@/components/ui";
+import { Badge, Button, ConfirmDialog, Icon, TabPanel, Tabs, toast } from "@/components/ui";
 import { auditLogHref } from "@/features/audit/link";
 import { api, unwrap } from "@/lib/api/client";
 import { formatNumber } from "@/lib/format";
@@ -46,11 +37,6 @@ import {
 } from "@/features/legal/types";
 import { VersionDetail } from "./VersionDetail";
 import styles from "./legal.module.css";
-
-const TAB_ICONS: Record<LegalDocumentType, IconName> = {
-  TERMS_PRIVACY: "quote",
-  SENSITIVE_DATA: "lock",
-};
 
 /** Một dòng của bảng: bản nháp (chưa có số phiên bản) hoặc phiên bản đã đăng. */
 type LegalRow =
@@ -349,7 +335,6 @@ export function LegalDocumentsScreen({ initialType }: { initialType: LegalDocume
         items={LEGAL_DOCUMENTS.map((d) => ({
           id: d.type,
           label: d.label,
-          icon: TAB_ICONS[d.type],
         }))}
         value={type}
         onValueChange={(next) => {

@@ -1,9 +1,9 @@
 // GENERATED FILE – không sửa tay. Nguồn: contracts/design/. Chạy: node scripts/gen-design-tokens.mjs
 // Bộ icon nền tảng: lưới 24×24, nét 2px, đầu bo tròn; màu theo currentColor.
 
-export type IconName = "arrow-left" | "bell" | "bold" | "calendar" | "camera" | "check" | "chevron-right" | "clock" | "close" | "collection" | "copy" | "directions" | "divider" | "edit" | "external-link" | "eye-off" | "eye" | "filter" | "group-add" | "group" | "home" | "image" | "italic" | "leaderboard" | "link" | "list-bullet" | "list-number" | "lock" | "mail" | "passport" | "pin" | "plus" | "profile" | "qr" | "quote" | "redo" | "search" | "settings" | "star" | "strikethrough" | "swap" | "ticket" | "trash" | "underline" | "undo" | "warning";
+export type IconName = "arrow-left" | "bell" | "bold" | "calendar" | "camera" | "check" | "chevron-right" | "chevrons-left" | "chevrons-right" | "clock" | "close" | "collection" | "copy" | "directions" | "divider" | "edit" | "external-link" | "eye-off" | "eye" | "filter" | "group-add" | "group" | "home" | "image" | "italic" | "leaderboard" | "link" | "list-bullet" | "list-number" | "lock" | "mail" | "passport" | "pin" | "plus" | "profile" | "qr" | "quote" | "redo" | "search" | "settings" | "star" | "strikethrough" | "swap" | "ticket" | "trash" | "underline" | "undo" | "warning";
 
-export const ICON_NAMES: readonly IconName[] = ["arrow-left", "bell", "bold", "calendar", "camera", "check", "chevron-right", "clock", "close", "collection", "copy", "directions", "divider", "edit", "external-link", "eye-off", "eye", "filter", "group-add", "group", "home", "image", "italic", "leaderboard", "link", "list-bullet", "list-number", "lock", "mail", "passport", "pin", "plus", "profile", "qr", "quote", "redo", "search", "settings", "star", "strikethrough", "swap", "ticket", "trash", "underline", "undo", "warning"];
+export const ICON_NAMES: readonly IconName[] = ["arrow-left", "bell", "bold", "calendar", "camera", "check", "chevron-right", "chevrons-left", "chevrons-right", "clock", "close", "collection", "copy", "directions", "divider", "edit", "external-link", "eye-off", "eye", "filter", "group-add", "group", "home", "image", "italic", "leaderboard", "link", "list-bullet", "list-number", "lock", "mail", "passport", "pin", "plus", "profile", "qr", "quote", "redo", "search", "settings", "star", "strikethrough", "swap", "ticket", "trash", "underline", "undo", "warning"];
 
 export const ICON_SHAPES: Record<IconName, React.ReactNode> = {
   "arrow-left": <><path d="M19.5 12h-15" /><path d="M10.5 6l-6 6 6 6" /></>,
@@ -13,6 +13,8 @@ export const ICON_SHAPES: Record<IconName, React.ReactNode> = {
   "camera": <><path d="M3.5 8.5h3l1.6-2.4h7.8L17.5 8.5h3V19h-17z" /><circle cx="12" cy="13.5" r="3.2" /></>,
   "check": <><path d="M4.5 12.5l4.5 4.5L19.5 6.5" /></>,
   "chevron-right": <><path d="M9.5 5.5 16 12l-6.5 6.5" /></>,
+  "chevrons-left": <><path d="M12 6l-6 6 6 6" /><path d="M18.5 6l-6 6 6 6" /></>,
+  "chevrons-right": <><path d="M12 6l6 6-6 6" /><path d="M5.5 6l6 6-6 6" /></>,
   "clock": <><circle cx="12" cy="12" r="8" /><path d="M12 7.5V12l3.2 2" /></>,
   "close": <><path d="M6 6l12 12M18 6L6 18" /></>,
   "collection": <><rect x="3.5" y="3.5" width="7" height="7" rx="2" /><rect x="13.5" y="3.5" width="7" height="7" rx="2" /><rect x="3.5" y="13.5" width="7" height="7" rx="2" /><rect x="13.5" y="13.5" width="7" height="7" rx="2" /></>,

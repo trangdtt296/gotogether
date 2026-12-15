@@ -807,6 +807,8 @@ enum GtIconName {
   camera('assets/design/icons/camera.svg'),
   check('assets/design/icons/check.svg'),
   chevronRight('assets/design/icons/chevron-right.svg'),
+  chevronsLeft('assets/design/icons/chevrons-left.svg'),
+  chevronsRight('assets/design/icons/chevrons-right.svg'),
   clock('assets/design/icons/clock.svg'),
   close('assets/design/icons/close.svg'),
   collection('assets/design/icons/collection.svg'),

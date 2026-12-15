@@ -46,7 +46,7 @@ ADM-21 quản lý thông báo đẩy: lịch tự động (07:00 Thứ Hai nhi�
 
 **Sự kiện kích hoạt**
 
-- Mở menu Cấu hình → Thông báo.
+- Bấm biểu tượng chuông “Thông báo” ở góc trên phải Web admin (không nằm trong menu trái).
 
 ## 3. Luồng xử lý
 

@@ -1,15 +1,16 @@
 "use client";
 
-import { QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider, type QueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { NetworkBanner } from "@/components/feedback";
+import { connectionToast } from "@/components/feedback";
 import { toast, ToastProvider, TooltipProvider } from "@/components/ui";
 import { createQueryClient } from "@/lib/query/query-client";
 
 export function Providers({ children }: { children: React.ReactNode }) {
-  const [offline, setOffline] = useState(false);
-  const [client] = useState(() =>
-    createQueryClient({
+  const [client] = useState(() => {
+    const retry = () =>
+      void queryClient.refetchQueries({ predicate: (q) => q.state.status === "error" });
+    const queryClient: QueryClient = createQueryClient({
       onUnauthorized: () => {
         // Phiên hết hạn: về ADM-01, giữ trang đang mở để đăng nhập xong quay lại
         const { pathname } = window.location;
@@ -19,23 +20,16 @@ export function Providers({ children }: { children: React.ReactNode }) {
           window.location.assign(`/login?next=${encodeURIComponent(pathname)}`);
         }
       },
-      onNetworkError: () => setOffline(true),
+      onNetworkError: () => connectionToast(retry),
       onErrorNotice: (notice) => toast({ tone: "danger", ...notice }),
-    }),
-  );
-
-  const retry = () => {
-    setOffline(false);
-    void client.refetchQueries({ predicate: (q) => q.state.status === "error" });
-  };
+    });
+    return queryClient;
+  });
 
   return (
     <QueryClientProvider client={client}>
       <TooltipProvider delayDuration={300}>
-        <ToastProvider>
-          {offline ? <NetworkBanner onRetry={retry} /> : null}
-          {children}
-        </ToastProvider>
+        <ToastProvider>{children}</ToastProvider>
       </TooltipProvider>
     </QueryClientProvider>
   );

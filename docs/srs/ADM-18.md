@@ -53,13 +53,13 @@ ADM-18 quản lý dữ liệu nền: danh sách thành phố và vùng địa l�
 
 ### Luồng chính
 
-1. Bảng thành phố: tên, tên ngắn, mã, thứ tự hiển thị, tỉnh / thành, số nhiệm vụ (trong kho, chưa xóa), số nhóm (đang hoạt động). MVP: Hà Nội, TP.HCM, Đà Nẵng.
-2. Bấm một thành phố: bản đồ hiện ranh giới tỉnh (chỉ xem). Nút “Sửa” mở ngăn bên phải để đổi tên, tên ngắn, thứ tự, tỉnh.
+1. Bảng thành phố: tên, tên ngắn, mã, tỉnh / thành, số nhiệm vụ (trong kho, chưa xóa), số nhóm (đang hoạt động). MVP: Hà Nội, TP.HCM, Đà Nẵng. Thành phố tạo trước hiện trước, cả ở web và app.
+2. Bấm một thành phố: bản đồ hiện ranh giới tỉnh (chỉ xem). Nút “Sửa” mở ngăn bên phải để đổi tên, tên ngắn, tỉnh.
 3. Đổi tỉnh: xác nhận MSG-A18-01. Lưu xong hiện MSG-A18-09, ghi nhật ký CITY_CREATE / CITY_UPDATE / CITY_BOUNDARY_UPDATE / CITY_DELETE.
 
 ### Luồng thay thế – A1. Thêm thành phố
 
-1. Nhập mã, tên, tên ngắn, thứ tự và chọn tỉnh / thành (bắt buộc). Thêm xong là thành phố hiện trong app; chưa có nhiệm vụ thì APP-07 báo MSG-07-05.
+1. Nhập mã, tên, tên ngắn và chọn tỉnh / thành (bắt buộc). Thêm xong là thành phố hiện trong app; chưa có nhiệm vụ thì APP-07 báo MSG-07-05.
 
 ### Luồng ngoại lệ – E1. Vùng không hợp lệ
 

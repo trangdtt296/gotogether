@@ -5,14 +5,16 @@ import { useState } from "react";
 import { Icon } from "@/components/ui";
 import { logout } from "@/features/auth/api";
 import { ChangePasswordDialog } from "./ChangePasswordDialog";
+import { ProfileDialog } from "./ProfileDialog";
 import styles from "./AccountMenu.module.css";
 
 /**
- * Menu tài khoản ở đáy menu trái (ADM-01 A3): "Đổi mật khẩu", "Đăng xuất". `children` là nút mở
+ * Menu tài khoản góc trên phải (ADM-01 A3, A4): "Hồ sơ", "Đổi mật khẩu", "Đăng xuất". `children` là nút mở
  * menu (email + avatar của phiên).
  */
 export function AccountMenu({ children, label }: { children: React.ReactNode; label: string }) {
   const [changing, setChanging] = useState(false);
+  const [viewing, setViewing] = useState(false);
   const [leaving, setLeaving] = useState(false);
 
   const signOut = async () => {
@@ -36,6 +38,10 @@ export function AccountMenu({ children, label }: { children: React.ReactNode; la
         </DropdownMenu.Trigger>
         <DropdownMenu.Portal>
           <DropdownMenu.Content className={styles.content} align="end" sideOffset={6}>
+            <DropdownMenu.Item className={styles.item} onSelect={() => setViewing(true)}>
+              <Icon name="profile" size={20} />
+              Hồ sơ
+            </DropdownMenu.Item>
             <DropdownMenu.Item className={styles.item} onSelect={() => setChanging(true)}>
               <Icon name="lock" size={20} />
               Đổi mật khẩu
@@ -48,6 +54,7 @@ export function AccountMenu({ children, label }: { children: React.ReactNode; la
           </DropdownMenu.Content>
         </DropdownMenu.Portal>
       </DropdownMenu.Root>
+      {viewing && <ProfileDialog onClose={() => setViewing(false)} />}
       {changing && <ChangePasswordDialog onClose={() => setChanging(false)} />}
     </>
   );

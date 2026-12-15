@@ -13,7 +13,6 @@ public record AdminCityDetailResponse(
     String code,
     String name,
     String shortName,
-    int sortOrder,
     String provinceCode,
     String provinceName,
     List<List<List<List<Double>>>> boundary,

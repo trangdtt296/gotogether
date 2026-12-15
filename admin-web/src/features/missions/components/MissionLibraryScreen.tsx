@@ -15,7 +15,7 @@ import {
 } from "@/components/ui";
 import { auditLogHref } from "@/features/audit/link";
 import { cityQueryKeys } from "@/features/cities/types";
-import { archiveConfirm, MISSION_MSG } from "@/features/missions/messages";
+import { deleteConfirm, MISSION_MSG } from "@/features/missions/messages";
 import {
   DIFFICULTY_LABEL,
   missionQueryKeys,
@@ -59,7 +59,7 @@ const loadMessage = (error: unknown) => {
   return errorMessageOf(error);
 };
 
-/** ADM-03 Kho nhiệm vụ: bảng, lọc / tìm trên URL, nhân bản, lưu trữ. */
+/** ADM-03 Kho nhiệm vụ: bảng, lọc / tìm trên URL, nhân bản, xóa. */
 export function MissionLibraryScreen() {
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -67,7 +67,7 @@ export function MissionLibraryScreen() {
   const list = useListParams(FILTER_KEYS);
   const { filters, page, pageSize, sort } = list.params;
   const [cloning, setCloning] = useState<Mission | null>(null);
-  const [archiving, setArchiving] = useState<Mission | null>(null);
+  const [deleting, setDeleting] = useState<Mission | null>(null);
 
   const query = {
     q: filters.q,
@@ -93,18 +93,18 @@ export function MissionLibraryScreen() {
   const cityOptions = (cities.data ?? []).map((c) => ({ value: String(c.id), label: c.name }));
   const refresh = () => void queryClient.invalidateQueries({ queryKey: missionQueryKeys.all });
 
-  const archive = useMutation({
+  const remove = useMutation({
     mutationFn: (m: Mission) =>
-      unwrap(api.POST("/admin/missions/{id}/archive", { params: { path: { id: m.id } } })),
-    onSuccess: (_, m) => toast({ tone: "success", title: `Đã lưu trữ ${m.code}.` }),
+      unwrap(api.DELETE("/admin/missions/{id}", { params: { path: { id: m.id } } })),
+    onSuccess: (_, m) => toast({ tone: "success", title: `Đã xóa ${m.code}.` }),
     onError: (error) => {
       // MSG-A03-02 (V-01, E1); mất mạng, 5xx, hết phiên đã báo chung
       if (error instanceof ApiError && error.status < 500 && ![401, 403].includes(error.status)) {
-        toast({ tone: "danger", title: error.displayMessage ?? "Không lưu trữ được." });
+        toast({ tone: "danger", title: error.displayMessage ?? "Không xóa được." });
       }
     },
     onSettled: () => {
-      setArchiving(null);
+      setDeleting(null);
       refresh();
     },
   });
@@ -116,13 +116,14 @@ export function MissionLibraryScreen() {
       { key: "edit", label: "Sửa", icon: "edit", onSelect: () => open(m) },
       { key: "clone", label: "Nhân bản", icon: "copy", onSelect: () => setCloning(m) },
     ];
-    // AC-03: nhiệm vụ đã lên lịch vẫn bấm được để thấy MSG-A03-02 (E1)
-    if (m.status !== "ARCHIVED") {
+    // AC-03, V-01: chỉ xóa được nhiệm vụ chưa từng xếp lịch
+    if (m.status === "DRAFT" || m.status === "READY") {
       actions.push({
-        key: "archive",
-        label: "Lưu trữ",
+        key: "delete",
+        label: "Xóa",
         icon: "trash",
-        onSelect: () => setArchiving(m),
+        tone: "danger",
+        onSelect: () => setDeleting(m),
       });
     }
     if (canSeeLog) {
@@ -212,7 +213,7 @@ export function MissionLibraryScreen() {
       Tạo nhiệm vụ
     </Button>
   );
-  const confirm = archiveConfirm();
+  const confirm = deleteConfirm();
 
   return (
     <>
@@ -293,16 +294,17 @@ export function MissionLibraryScreen() {
         />
       )}
 
-      {archiving && (
+      {deleting && (
         <ConfirmDialog
           open
-          onOpenChange={(o) => !o && !archive.isPending && setArchiving(null)}
+          destructive
+          onOpenChange={(o) => !o && !remove.isPending && setDeleting(null)}
           title={confirm.title}
           description={confirm.body}
           cancelLabel={confirm.cancel}
           confirmLabel={confirm.confirm}
-          loading={archive.isPending}
-          onConfirm={() => archive.mutate(archiving)}
+          loading={remove.isPending}
+          onConfirm={() => remove.mutate(deleting)}
         />
       )}
     </>

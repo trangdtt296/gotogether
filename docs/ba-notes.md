@@ -176,3 +176,32 @@ Các quyết định đã chốt nhưng **chưa có trong SRS** (`docs/srs/`). K
 | 14/12/2026 | APP-09 STT 9 | Nút "Chỉ đường" đổi từ chữ đỏ sang biểu tượng mũi tên rẽ trong ô màu (người dùng chốt). Trình đọc màn hình vẫn đọc "Chỉ đường". | Đổi nút | Đã sửa SRS (còn wireframe) |
 | 14/12/2026 | APP-09 BR-01, mục 6 | Màn chi tiết thêm dòng "Phạm vi chụp: Trong {bán kính} m quanh ghim trên bản đồ" cho nhiệm vụ một điểm (người dùng chốt), vì chỉ nhìn vòng tròn trên bản đồ không biết rộng bao nhiêu. | Thêm thành phần | Đã sửa SRS (còn wireframe) |
 | 14/12/2026 | APP-09 STT 11 | Nhóm làm được nhiệm vụ thì bỏ câu "… chưa làm. Chụp ảnh kép tại nơi làm nhiệm vụ là xong.", chỉ còn nút. Các trạng thái không làm được vẫn có câu giải thích (người dùng chốt). | Sửa STT 11 | Đã sửa SRS |
+| 14/12/2026 | ADM-19 (QĐ-78) | Thêm trạng thái mùa **Nháp**: mùa mới là Nháp, bấm “Công bố” mới hiện trên app; không quay lại Nháp (người dùng chốt). | Thêm trạng thái | Đã sửa SRS |
+| 14/12/2026 | ADM-05 BR-03 (QĐ-78) | Tuần đang chạy được xếp thêm vào ô còn trống (hỏi xác nhận); ô đã có giữ nguyên; tuần đã qua chỉ xem (người dùng chốt). | Sửa BR-03 | Đã sửa SRS |
+| 14/12/2026 | ADM-05 AC-05 | Ô trống có dấu “+”, bấm mở popup chọn nhiệm vụ; kéo thả vẫn giữ (người dùng chốt). | Thêm thao tác | Đã sửa SRS |
+| 14/12/2026 | Khung Web admin, ADM-21 | Tài khoản admin chuyển từ đáy menu trái lên góc trên phải; mục “Thông báo” bỏ khỏi menu, mở bằng chuông cạnh tài khoản (người dùng chốt). | Đổi vị trí | Đã sửa SRS |
+| 14/12/2026 | ADM-01 A4 | Menu tài khoản Web admin thêm mục “Hồ sơ”: xem họ tên, email, vai trò (người dùng chốt thêm mục; nội dung chỉ xem). | Thêm luồng | Đã sửa SRS |
+| 14/12/2026 | ADM-19 | Đổi tên trạng thái mùa "Sắp tới" thành "Sắp diễn ra" (người dùng chốt). | Đổi chữ | Đã sửa SRS |
+| 14/12/2026 | ADM-19 (QĐ-78) | Thêm trạng thái mùa **Đã hủy**: chỉ hủy được mùa Sắp diễn ra, không khôi phục; lịch đã xếp bị bỏ (người dùng chốt). | Thêm trạng thái | Đã sửa SRS |
+| 14/12/2026 | Khung Web admin, nhóm Tài trợ (ADM-08..14) | Tạm ẩn cả nhóm khỏi menu trái, khi làm thì hiện lại (người dùng chốt). | Ẩn tạm | Ghi nhận ở đây |
+| 14/12/2026 | ADM-03 A2, BR-03, ADM-04 A3 | Bỏ “Lưu trữ”, chỉ còn “Xóa”; nhiệm vụ đã xếp vào lịch thì không xóa được (người dùng chốt). Bản đã lưu trữ: chưa xếp lịch thì xóa, đã xếp thì về Sẵn sàng. | Đổi nghiệp vụ | Đã sửa SRS |
+| 14/12/2026 | APP-15 STT 4 | Nhóm 1 người thì ẩn lối tắt “Mời bạn” vì trùng nút trên thẻ mời (người dùng chốt). | Sửa STT 4 | Đã sửa SRS |
+| 14/12/2026 | ADM-19 AC-05, AC-07 | Mỗi mùa chỉ một nút: Nháp thì “Xóa”, Sắp diễn ra thì “Hủy mùa” (bỏ Xóa ở mùa Sắp diễn ra) (người dùng chốt). | Sửa AC-05 | Đã sửa SRS |
+| 14/12/2026 | ADM-19 AC-01 (QĐ-78) | Form tạo mùa có ô “Trạng thái” bắt buộc chọn: Nháp hoặc công bố ngay, không mặc định Nháp (người dùng chốt). | Sửa AC-01 | Đã sửa SRS |
+| 14/12/2026 | ADM-19 AC-01 (QĐ-78) | Thay ô “Trạng thái” bằng 2 nút “Lưu nháp” và “Lưu và công bố” như Kho nhiệm vụ, dùng cả khi sửa mùa Nháp (người dùng chốt). | Sửa AC-01 | Đã sửa SRS |
+| 14/12/2026 | ADM-04 AC-01, AC-02 | Nhiệm vụ đã Sẵn sàng: không còn nút “Lưu và đánh dấu Sẵn sàng”, chỉ “Lưu” và “Chuyển về Nháp” (người dùng góp ý). | Sửa luồng 5 | Đã sửa SRS |
+| 14/12/2026 | ADM-04 AC-01, ADM-19 AC-01 | Đang sửa bản Nháp (nhiệm vụ, mùa) thì nút ghi “Lưu”, “Lưu nháp” chỉ dùng khi tạo mới (người dùng góp ý). | Sửa nhãn nút | Đã sửa SRS |
+| 14/12/2026 | ADM-05 STT 1 | Mùa đã chốt không hiện trong ô chọn mùa ở Lịch nhiệm vụ (người dùng chốt). | Sửa STT 1 | Đã sửa SRS |
+| 14/12/2026 | ADM-19 AC-08 | Bấm vào dòng ở Mùa chơi mở bảng chi tiết mùa (người dùng yêu cầu). | Thêm AC-08 | Đã sửa SRS |
+| 14/12/2026 | ADM-19 AC-08 | Bấm vào dòng mùa còn sửa được thì vào thẳng biểu mẫu sửa (người dùng chốt). | Sửa AC-08 | Đã sửa SRS |
+| 14/12/2026 | ADM-19 AC-04 | Đầu biểu mẫu sửa mùa hiện nhãn trạng thái (người dùng yêu cầu). | Sửa AC-08 | Đã sửa SRS |
+| 14/12/2026 | ADM-19 AC-07, BR-06 | Bỏ nút “Hủy mùa” ở mùa Sắp diễn ra (người dùng chốt). API hủy và trạng thái Đã hủy vẫn giữ, chưa có chỗ bấm. | Bỏ AC-07 | Đã sửa SRS |
+| 14/12/2026 | Web admin, mọi màn (MSG “Mất kết nối”, “Hệ thống đang bận”) | Không hiện banner khi mất kết nối, chỉ toast kèm “Thử lại”, tự đóng sau 4 giây (người dùng chốt). Thay cho cột “Banner đầu trang” ở bảng Thông báo các ADM. App không đổi. | Đổi cách hiển thị | Đã sửa Quy tắc chung mục 5 |
+| 14/12/2026 | ADM-19 AC-02, AC-03, BR-04; ADM-05 | Hết mùa 1 ngày thì tự chốt bảng và mở poster; trạng thái gộp thành “Đã kết thúc”; Lịch nhiệm vụ không liệt kê mùa đã kết thúc (người dùng chốt, QĐ-79). | Đổi nghiệp vụ | Đã sửa SRS |
+| 14/12/2026 | ADM-19 AC-05, AC-07, BR-06 | Mùa Nháp không xóa hẳn: nút “Hủy mùa” chuyển sang Đã hủy, còn trong danh sách (người dùng chốt). | Sửa AC-07 | Đã sửa SRS |
+| 14/12/2026 | ADM-19 AC-07, MSG-A19-12 | Mùa Sắp diễn ra cũng hủy được (để bỏ mùa không muốn chạy nữa); hộp xác nhận ghi số nhiệm vụ trở về kho (người dùng chốt). | Sửa AC-07 | Đã sửa SRS |
+| 14/12/2026 | ADM-19 AC-07, MSG-A19-14 | Hủy mùa Nháp dùng hộp xác nhận riêng, khác mùa Sắp diễn ra (người dùng yêu cầu). | Thêm MSG-A19-14 | Đã sửa SRS |
+| 14/12/2026 | ADM-19 MSG-A19-12, 14; hộp xác nhận chung | Đổi nội dung 2 câu xác nhận hủy mùa, nút “Hủy”. Hộp xác nhận nguy hiểm: nút đồng ý là nút chính (nền đậm) thay vì viền đỏ, áp dụng cho mọi màn (người dùng chốt). | Đổi nội dung, kiểu nút | Đã sửa SRS |
+| 14/12/2026 | ADM-19 AC-01, AC-06, AC-07 | Biểu mẫu mùa có ô “Trạng thái”, chỉ còn Hủy / Lưu; bỏ thao tác “Công bố” ở danh sách, giữ “Hủy mùa” (người dùng chốt). | Sửa AC | Đã sửa SRS |
+| 14/12/2026 | ADM-19 AC-01, AC-06, MSG-A19-09..11 | Công bố mùa không hỏi xác nhận, bấm “Lưu” là lưu luôn, toast “Đã lưu” (người dùng chốt). Hủy mùa và kết thúc sớm vẫn hỏi. | Bỏ hộp xác nhận | Đã sửa SRS |
+| 15/12/2026 | ADM-18 luồng chính bước 1, 2, A1 | Bỏ “thứ tự hiển thị” của thành phố; thành phố tạo trước hiện trước (người dùng chốt). Cột `city.sort_order` trong DB để nguyên, không dùng. | Bỏ trường | Đã sửa SRS |

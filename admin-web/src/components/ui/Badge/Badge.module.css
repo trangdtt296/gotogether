@@ -41,6 +41,11 @@
   background: var(--surface-sunken);
   color: var(--text-secondary);
 }
+/* Đảo màu chữ / nền: cho việc đã khép lại, khác hẳn Nháp (xám) */
+.ink {
+  background: var(--text-primary);
+  color: var(--surface-card);
+}
 
 /* Nền đặc: chữ luôn là mực text-on-accent */
 .solid {

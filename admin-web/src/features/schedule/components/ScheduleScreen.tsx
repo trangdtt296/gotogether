@@ -21,6 +21,7 @@ import { cityQueryKeys } from "@/features/cities/types";
 import {
   changesOf,
   checkPlacement,
+  isFixed,
   missionAt,
   placedWeeks,
   setSlot,
@@ -29,7 +30,12 @@ import {
 } from "@/features/schedule/draft";
 import { setDragGhost } from "@/features/schedule/dragGhost";
 import { missionQueryKeys } from "@/features/missions/types";
-import { missingMessage, rejectMessage, secretMessage } from "@/features/schedule/messages";
+import {
+  missingMessage,
+  rejectMessage,
+  SCHEDULE_MSG,
+  secretMessage,
+} from "@/features/schedule/messages";
 import {
   SECRET_SLOT_VISIBLE,
   SEASON_STATUS_LABEL,
@@ -42,9 +48,10 @@ import {
   type SlotName,
 } from "@/features/schedule/types";
 import { api, unwrap } from "@/lib/api/client";
-import { ApiError } from "@/lib/http";
+import { ApiError, errorMessageOf, NetworkError } from "@/lib/http";
 import { formatDayMonth } from "@/lib/format";
 import { msgButtons, requireMsg } from "@/lib/messages";
+import { MissionPickerDialog } from "./MissionPickerDialog";
 import { MissionPreviewDialog } from "./MissionPreviewDialog";
 import styles from "./schedule.module.css";
 
@@ -70,10 +77,13 @@ export function ScheduleScreen() {
   const [held, setHeld] = useState<Held | null>(null);
   const [over, setOver] = useState<string | null>(null);
   const [preview, setPreview] = useState<ScheduleMission | null>(null);
+  /** Ô đang chọn nhiệm vụ bằng dấu + */
+  const [picking, setPicking] = useState<{ week: ScheduleWeek; slot: SlotName } | null>(null);
   const [keyword, setKeyword] = useState("");
   const [difficulty, setDifficulty] = useState("");
   // Đổi mùa / thành phố khi còn thay đổi chưa lưu thì hỏi trước (MSG-A26-12)
   const [pendingSelect, setPendingSelect] = useState<(() => void) | null>(null);
+  const [confirmingSave, setConfirmingSave] = useState(false);
 
   const seasons = useQuery({
     queryKey: scheduleQueryKeys.seasons,
@@ -85,13 +95,17 @@ export function ScheduleScreen() {
     queryFn: () => unwrap(api.GET("/admin/cities")),
   });
 
-  // Ô 1: mặc định mùa đang chạy, không có thì mùa sắp tới gần nhất, không thì mùa mới nhất
+  // Ô 1: mặc định mùa đang chạy, không có thì mùa sắp diễn ra gần nhất, không thì mùa mới nhất
   // Mỗi thành phố một mùa riêng (QĐ-77) nên chọn thành phố trước, ô mùa chỉ liệt kê mùa của nó
   const cityId = chosenCity ?? cities.data?.[0]?.id ?? null;
-  const list = (seasons.data ?? []).filter((s) => s.cityId === cityId);
+  // Mùa đã kết thúc không còn gì để xếp nên không liệt kê
+  const list = (seasons.data ?? []).filter(
+    (s) => s.cityId === cityId && s.status !== "ENDED" && s.status !== "FINALIZED",
+  );
   const defaultSeason =
     list.find((s) => s.status === "RUNNING") ??
     [...list].reverse().find((s) => s.status === "UPCOMING") ??
+    list.find((s) => s.status === "DRAFT") ??
     list[0];
   const seasonId = chosenSeason ?? defaultSeason?.id ?? null;
 
@@ -168,6 +182,7 @@ export function ScheduleScreen() {
       setDraft({});
       toast({ tone: "success", title: "Đã lưu lịch." });
     },
+    onSettled: () => setConfirmingSave(false),
     onError: (error) => {
       // MSG-A05-01, 03, 04, 07 từ máy chủ; mất mạng / 5xx / hết phiên đã báo chung (E3), giữ nguyên bản nháp
       if (error instanceof ApiError && error.status < 500 && ![401, 403].includes(error.status)) {
@@ -177,6 +192,13 @@ export function ScheduleScreen() {
       }
     },
   });
+
+  // BR-03: thêm vào tuần đang chạy thì hiện ngay trên app và không đổi lại được, hỏi trước
+  const fillsRunningWeek = changes.some((c) =>
+    grid.data?.weeks.some((w) => w.id === c.weekId && w.addOnly),
+  );
+  const fill = requireMsg(SCHEDULE_MSG.confirmFill);
+  const [fillCancel = "", fillConfirm = ""] = msgButtons(fill);
 
   const guarded = (action: () => void) => {
     if (dirty) setPendingSelect(() => action);
@@ -220,10 +242,10 @@ export function ScheduleScreen() {
       .map((s) => missingMessage(w.weekNo, city?.name ?? "", SLOT_LABEL[s.slot])),
   );
 
-  // Tiến độ các tuần còn sửa được: số chỗ đã có nhiệm vụ trên tổng số chỗ (tính cả thay đổi chưa lưu)
-  const openWeeks = (grid.data?.weeks ?? []).filter((w) => !w.locked);
-  const totalSlots = openWeeks.length * SLOTS.length;
-  const filledSlots = openWeeks.reduce(
+  // Tiến độ cả mùa: số chỗ đã có nhiệm vụ trên tổng số chỗ (tính cả thay đổi chưa lưu)
+  const weeks = grid.data?.weeks ?? [];
+  const totalSlots = weeks.length * SLOTS.length;
+  const filledSlots = weeks.reduce(
     (n, w) => n + SLOTS.filter((s) => missionAt(w, s, viewDraft)).length,
     0,
   );
@@ -236,13 +258,13 @@ export function ScheduleScreen() {
       <UnsavedChangesGuard dirty={dirty} />
       <PageHeader
         title="Lịch nhiệm vụ"
-        description="Xếp nhiệm vụ Sẵn sàng vào 3 chỗ Dễ / Vừa / Khó của từng tuần. Tuần tự phát hành lúc 00:00:00 ngày đầu tuần; tuần đã bắt đầu thì chỉ xem."
+        description="Xếp nhiệm vụ Sẵn sàng vào 3 chỗ Dễ / Vừa / Khó của từng tuần. Tuần tự phát hành lúc 00:00:00 ngày đầu tuần; tuần đang chạy chỉ thêm vào chỗ còn trống, tuần đã qua chỉ xem."
         actions={
           <Button
             icon="check"
             disabled={!dirty}
             loading={save.isPending}
-            onClick={() => save.mutate()}
+            onClick={() => (fillsRunningWeek ? setConfirmingSave(true) : save.mutate())}
           >
             Lưu lịch
           </Button>
@@ -282,7 +304,7 @@ export function ScheduleScreen() {
             {totalSlots > 0 && (
               <div
                 className={styles.progress}
-                title="Số chỗ đã có nhiệm vụ ở các tuần chưa phát hành"
+                title="Số chỗ đã có nhiệm vụ trên tổng số chỗ của mùa"
               >
                 <span>
                   <strong>{filledSlots}</strong>/{totalSlots} chỗ đã xếp
@@ -306,7 +328,7 @@ export function ScheduleScreen() {
         {noSeason ? (
           <EmptyState
             icon="calendar"
-            title={`${city?.name ?? "Thành phố"} chưa có mùa chơi`}
+            title={`${city?.name ?? "Thành phố"} chưa có mùa để xếp lịch`}
             description="Tạo mùa cho thành phố này ở màn Mùa chơi, rồi quay lại xếp nhiệm vụ."
           />
         ) : (
@@ -317,7 +339,7 @@ export function ScheduleScreen() {
               data-secret={SECRET_SLOT_VISIBLE ? "" : undefined}
             >
               <div className={`${styles.row} ${styles.head}`} aria-hidden>
-                <span />
+                <span className={styles.headWeek}>Tuần</span>
                 {SLOTS.map((slot) => (
                   <span key={slot} className={styles.headSlot} data-diff={diff(slot)}>
                     <span className={styles.headLabel}>{SLOT_LABEL[slot]}</span>
@@ -342,16 +364,17 @@ export function ScheduleScreen() {
                   ))}
                 </div>
               )}
-              {grid.isError && (
+              {/* Mất kết nối chỉ báo bằng toast; còn dữ liệu cũ thì cứ hiện */}
+              {grid.isError && !grid.data && !(grid.error instanceof NetworkError) && (
                 <Banner
                   tone="danger"
                   action={
                     <Button variant="secondary" size="sm" onClick={() => grid.refetch()}>
-                      {msgButtons(requireMsg("MSG-A05-06"))[0]}
+                      {msgButtons(requireMsg(SCHEDULE_MSG.offline))[0]}
                     </Button>
                   }
                 >
-                  {requireMsg("MSG-A05-06").body}
+                  {errorMessageOf(grid.error)}
                 </Banner>
               )}
               {grid.data?.weeks.map((week) => (
@@ -359,6 +382,7 @@ export function ScheduleScreen() {
                   className={styles.row}
                   key={week.id}
                   data-locked={week.locked ? "" : undefined}
+                  data-running={week.addOnly ? "" : undefined}
                 >
                   <div className={styles.weekLabel}>
                     <span className={styles.weekNo}>Tuần {week.weekNo}</span>
@@ -371,22 +395,24 @@ export function ScheduleScreen() {
                         Đã phát hành
                       </span>
                     )}
+                    {week.addOnly && <span className={styles.running}>Đang chạy</span>}
                   </div>
                   {SLOTS.map((slot) => {
                     const key = slotKey(week.id, slot);
                     const mission = missionAt(week, slot, viewDraft);
                     const warning = !mission && !!week.slots.find((s) => s.slot === slot)?.warning;
+                    const fixed = isFixed(week, slot);
                     // Cầm nhiệm vụ mà ô này không nhận được: làm mờ
                     const reject =
-                      held && !week.locked && held.mission.difficulty !== slot ? "" : undefined;
+                      held && !fixed && held.mission.difficulty !== slot ? "" : undefined;
                     const attrs = {
                       [`data-${diff(slot)}`]: "",
-                      "data-locked": week.locked ? "" : undefined,
+                      "data-locked": fixed ? "" : undefined,
                       "data-warning": warning ? "" : undefined,
                       "data-drop": over === key ? "" : undefined,
                       "data-reject": reject,
                     };
-                    const dropProps = week.locked
+                    const dropProps = fixed
                       ? {}
                       : {
                           onDragOver: (e: React.DragEvent) => {
@@ -405,7 +431,7 @@ export function ScheduleScreen() {
                         <div
                           key={slot}
                           className={styles.cell}
-                          draggable={!week.locked}
+                          draggable={!fixed}
                           onDragStart={(e) => {
                             setDragGhost(e);
                             e.dataTransfer.setData(DRAG_TYPE, String(mission.id));
@@ -429,7 +455,7 @@ export function ScheduleScreen() {
                             </button>
                           </span>
                           <span className={styles.cellTitle}>{mission.title}</span>
-                          {!week.locked && (
+                          {!fixed && (
                             <button
                               type="button"
                               className={styles.remove}
@@ -442,32 +468,35 @@ export function ScheduleScreen() {
                         </div>
                       );
                     }
-                    const canPlace = !!held && !week.locked;
                     return (
                       <button
                         key={slot}
                         type="button"
                         className={styles.cell}
                         data-empty=""
-                        disabled={!canPlace}
+                        disabled={fixed}
                         aria-label={`Tuần ${week.weekNo}, ${SLOT_LABEL[slot]}: trống`}
                         title={
                           warning
                             ? missingMessage(week.weekNo, city?.name ?? "", SLOT_LABEL[slot])
                             : undefined
                         }
-                        onClick={() => held && place(week, slot, held)}
+                        onClick={() =>
+                          held ? place(week, slot, held) : setPicking({ week, slot })
+                        }
                         {...attrs}
                         {...dropProps}
                       >
-                        {warning ? (
-                          <span className={styles.cellHint}>
-                            <Icon name="warning" size={16} /> Còn trống
-                          </span>
+                        {fixed ? (
+                          <span className={styles.cellHint}>—</span>
                         ) : (
-                          <span className={styles.cellHint}>
-                            {week.locked ? "—" : "Kéo nhiệm vụ vào"}
-                          </span>
+                          <>
+                            <span className={styles.cellHint}>
+                              <Icon name="plus" size={16} />
+                              Thêm nhiệm vụ
+                            </span>
+                            <span className={styles.dragHint}>hoặc kéo thả vào đây</span>
+                          </>
                         )}
                       </button>
                     );
@@ -568,7 +597,35 @@ export function ScheduleScreen() {
         )}
       </div>
 
+      {picking && ready && (
+        <MissionPickerDialog
+          seasonId={seasonId}
+          cityId={cityId}
+          weekNo={picking.week.weekNo}
+          slot={picking.slot}
+          placed={placed}
+          onClose={() => setPicking(null)}
+          onPick={(c) => {
+            place(picking.week, picking.slot, { mission: toMission(c) });
+            setPicking(null);
+          }}
+        />
+      )}
+
       {preview && <MissionPreviewDialog mission={preview} onClose={() => setPreview(null)} />}
+
+      {confirmingSave && (
+        <ConfirmDialog
+          open
+          onOpenChange={(o) => !o && !save.isPending && setConfirmingSave(false)}
+          title={fill.title}
+          description={fill.body}
+          cancelLabel={fillCancel}
+          confirmLabel={fillConfirm}
+          loading={save.isPending}
+          onConfirm={() => save.mutate()}
+        />
+      )}
 
       {pendingSelect && (
         <ConfirmDialog

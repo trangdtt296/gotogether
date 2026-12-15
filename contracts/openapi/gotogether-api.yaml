@@ -2193,7 +2193,7 @@ paths:
       security:
         - bearerAuth: []
       operationId: updateSeason
-      summary: Sửa mùa Sắp tới, hoặc rút ngắn mùa Đang chạy (ADM-19 AC-04, QĐ-74).
+      summary: Sửa mùa Nháp hoặc Sắp diễn ra, hoặc rút ngắn mùa Đang chạy (ADM-19 AC-04, QĐ-74).
       parameters:
         - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
       requestBody:
@@ -2221,63 +2221,46 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
-    delete:
-      tags: [Admin – Mùa chơi]
-      security:
-        - bearerAuth: []
-      operationId: deleteSeason
-      summary: Xóa mùa Sắp tới (ADM-19 AC-05).
-      parameters:
-        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
-      responses:
-        "204":
-          description: Đã xóa
-        "409":
-          description: Không xóa được mùa này
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/Problem"
-  /admin/seasons/{id}/finalize:
+  /admin/seasons/{id}/publish:
     post:
       tags: [Admin – Mùa chơi]
       security:
         - bearerAuth: []
-      operationId: finalizeSeason
-      summary: Chốt bảng xếp hạng (ADM-19 AC-02, BR-03).
+      operationId: publishSeason
+      summary: Công bố mùa Nháp để app nhìn thấy (ADM-19). Không đưa về Nháp được.
       parameters:
         - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
       responses:
         "200":
-          description: Đã chốt
+          description: Đã công bố
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/AdminSeasonResponse"
         "409":
-          description: Mùa không ở trạng thái Chờ chốt
+          description: Mùa không phải Nháp, hoặc đã qua ngày kết thúc
           content:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
-  /admin/seasons/{id}/open-poster:
+  /admin/seasons/{id}/cancel:
     post:
       tags: [Admin – Mùa chơi]
       security:
         - bearerAuth: []
-      operationId: openSeasonPoster
-      summary: Mở poster cuối mùa (ADM-19 AC-03).
+      operationId: cancelSeason
+      summary: Hủy mùa Nháp hoặc Sắp diễn ra, không khôi phục được; mùa còn trong danh sách (ADM-19).
       parameters:
         - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
       responses:
         "200":
-          description: Đã mở
+          description: Đã hủy
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/AdminSeasonResponse"
         "409":
-          description: Mùa chưa chốt hoặc đã mở poster
+          description: Mùa không phải Nháp hoặc Sắp diễn ra
           content:
             application/problem+json:
               schema:
@@ -2295,7 +2278,7 @@ paths:
         - { name: type, in: query, schema: { type: string, enum: [SINGLE_POINT, CITY_FREE] } }
         - { name: difficulty, in: query, schema: { type: string, enum: [EASY, MEDIUM, HARD] } }
         - { name: source, in: query, schema: { type: string, enum: [INTERNAL, PROPOSAL] } }
-        - { name: status, in: query, schema: { type: string, enum: [DRAFT, READY, SCHEDULED, PUBLISHED, ARCHIVED] } }
+        - { name: status, in: query, schema: { type: string, enum: [DRAFT, READY, SCHEDULED, PUBLISHED] } }
         - { name: sort, in: query, schema: { type: string }, description: "cột,asc|desc với cột là code, title, city, type, difficulty, source, status; bỏ trống thì mới tạo trên cùng" }
         - { name: page, in: query, schema: { type: integer, minimum: 1 } }
         - { name: size, in: query, schema: { type: integer, maximum: 100 } }
@@ -2434,7 +2417,24 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
         "409":
-          description: Đã lưu trữ (MSG-A04-06), hoặc đã lên lịch / phát hành mà đổi trường bị khóa (MSG-A04-07, BR-03)
+          description: Đã lên lịch / phát hành mà đổi trường bị khóa (MSG-A04-07, BR-03)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+    delete:
+      tags: [Admin – Kho nhiệm vụ]
+      security:
+        - bearerAuth: []
+      operationId: deleteAdminMission
+      summary: Xóa nhiệm vụ chưa từng xếp lịch (ADM-03 A2, V-01, BR-03). Quyền ADM-03.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "204":
+          description: Đã xóa
+        "409":
+          description: Đã xếp vào lịch (MSG-A03-02)
           content:
             application/problem+json:
               schema:
@@ -2463,24 +2463,6 @@ paths:
                 $ref: "#/components/schemas/AdminMissionResponse"
         "400":
           description: Thành phố đích không tồn tại
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/Problem"
-  /admin/missions/{id}/archive:
-    post:
-      tags: [Admin – Kho nhiệm vụ]
-      security:
-        - bearerAuth: []
-      operationId: archiveAdminMission
-      summary: Lưu trữ nhiệm vụ chưa lên lịch (ADM-03 A2, V-01, BR-03). Quyền ADM-03.
-      parameters:
-        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
-      responses:
-        "204":
-          description: Đã lưu trữ
-        "409":
-          description: Còn ở tuần chưa phát hành (MSG-A03-02)
           content:
             application/problem+json:
               schema:
@@ -2749,7 +2731,7 @@ components:
         hard: { type: integer }
     AdminSeasonResponse:
       type: object
-      required: [id, cityId, cityName, name, startDate, endDate, weeks, shortestWeeks, status, startDateEditable, deletable]
+      required: [id, cityId, cityName, name, startDate, endDate, weeks, shortestWeeks, status, startDateEditable]
       properties:
         id: { type: integer, format: int64 }
         cityId: { type: integer, format: int64 }
@@ -2759,11 +2741,10 @@ components:
         endDate: { type: string, format: date }
         weeks: { type: integer }
         shortestWeeks: { type: integer, description: "Mùa đang chạy rút ngắn được tới số tuần này" }
-        status: { type: string, enum: [UPCOMING, RUNNING, PENDING_FINALIZE, FINALIZED] }
+        status: { type: string, enum: [DRAFT, UPCOMING, RUNNING, ENDED, CANCELLED] }
         finalizedAt: { type: string, format: date-time }
         posterOpenedAt: { type: string, format: date-time }
-        startDateEditable: { type: boolean, description: "Mùa Sắp tới, chưa xếp lịch nhiệm vụ" }
-        deletable: { type: boolean, description: "Mùa Sắp tới, chưa xếp lịch nhiệm vụ" }
+        startDateEditable: { type: boolean, description: "Mùa Nháp, hoặc Sắp diễn ra chưa xếp lịch nhiệm vụ" }
     SaveSeasonRequest:
       type: object
       required: [cityId, name, startDate, weeks]
@@ -2772,6 +2753,7 @@ components:
         name: { type: string, maxLength: 40 }
         startDate: { type: string, format: date }
         weeks: { type: integer, minimum: 4, maximum: 52 }
+        publish: { type: boolean, description: "Dùng khi tạo mùa hoặc sửa mùa Nháp: true thì công bố ngay, bỏ trống hoặc false là Nháp" }
     SeasonDefaultsResponse:
       type: object
       required: [defaultWeeks, minWeeks, maxWeeks]
@@ -2792,13 +2774,12 @@ components:
             items: { type: number, format: double }
     AdminCityResponse:
       type: object
-      required: [id, code, name, shortName, sortOrder, missionCount, groupCount, deletable]
+      required: [id, code, name, shortName, missionCount, groupCount, deletable]
       properties:
         id: { type: integer, format: int64 }
         code: { type: string }
         name: { type: string }
         shortName: { type: string }
-        sortOrder: { type: integer, format: int32 }
         provinceCode: { type: [string, "null"] }
         provinceName: { type: [string, "null"] }
         missionCount: { type: integer, format: int64, description: "Nhiệm vụ trong kho, chưa xóa" }
@@ -2806,13 +2787,12 @@ components:
         deletable: { type: boolean, description: "BR-02: false khi đã có nhóm, nhiệm vụ hoặc người chơi" }
     AdminCityDetailResponse:
       type: object
-      required: [id, code, name, shortName, sortOrder, updatedAt]
+      required: [id, code, name, shortName, updatedAt]
       properties:
         id: { type: integer, format: int64 }
         code: { type: string }
         name: { type: string }
         shortName: { type: string }
-        sortOrder: { type: integer, format: int32 }
         provinceCode: { type: [string, "null"] }
         provinceName: { type: [string, "null"] }
         boundary:
@@ -2823,20 +2803,18 @@ components:
         updatedAt: { type: string, format: date-time }
     CreateCityRequest:
       type: object
-      required: [code, name, shortName, sortOrder, provinceCode]
+      required: [code, name, shortName, provinceCode]
       properties:
         code: { type: string, maxLength: 100, description: "2–10 chữ in hoa không dấu / số (MSG-A18-05); không đổi được sau khi tạo" }
         name: { type: string, maxLength: 100, description: "2–40 ký tự, không trùng (V-02, MSG-A18-04)" }
         shortName: { type: string, minLength: 1, maxLength: 20 }
-        sortOrder: { type: integer, format: int32, minimum: 1, maximum: 999 }
         provinceCode: { type: string, maxLength: 2, description: "Mã tỉnh / thành; mỗi tỉnh thuộc tối đa 1 thành phố (MSG-A18-02)" }
     UpdateCityRequest:
       type: object
-      required: [name, shortName, sortOrder, provinceCode]
+      required: [name, shortName, provinceCode]
       properties:
         name: { type: string, maxLength: 100, description: "2–40 ký tự, không trùng (V-02, MSG-A18-04)" }
         shortName: { type: string, minLength: 1, maxLength: 20 }
-        sortOrder: { type: integer, format: int32, minimum: 1, maximum: 999 }
         provinceCode: { type: string, maxLength: 2, description: "Mã tỉnh / thành; mỗi tỉnh thuộc tối đa 1 thành phố (MSG-A18-02)" }
     ProvinceResponse:
       type: object
@@ -2941,7 +2919,7 @@ components:
         difficulty: { type: string, enum: [EASY, MEDIUM, HARD] }
         source: { type: string, enum: [INTERNAL, PROPOSAL] }
         proposerName: { type: [string, "null"], description: Chỉ có khi người đề xuất bật Hiện tên tôi (BR-04) }
-        status: { type: string, enum: [DRAFT, READY, SCHEDULED, PUBLISHED, ARCHIVED] }
+        status: { type: string, enum: [DRAFT, READY, SCHEDULED, PUBLISHED] }
         points: { type: integer, description: Điểm theo độ khó (tham số ADM-22) }
     ScheduleSeasonResponse:
       type: object
@@ -2953,7 +2931,7 @@ components:
         startDate: { type: string, format: date }
         endDate: { type: string, format: date }
         weeks: { type: integer }
-        status: { type: string, enum: [UPCOMING, RUNNING, ENDED, FINALIZED] }
+        status: { type: string, enum: [DRAFT, UPCOMING, RUNNING, ENDED, FINALIZED] }
     ScheduleGridResponse:
       type: object
       required: [seasonId, cityId, weeks]
@@ -2963,13 +2941,14 @@ components:
         weeks: { type: array, items: { $ref: "#/components/schemas/ScheduleWeek" } }
     ScheduleWeek:
       type: object
-      required: [id, weekNo, startAt, endAt, locked, slots]
+      required: [id, weekNo, startAt, endAt, locked, addOnly, slots]
       properties:
         id: { type: integer, format: int64 }
         weekNo: { type: integer }
         startAt: { type: string, format: date-time }
         endAt: { type: string, format: date-time }
-        locked: { type: boolean, description: "BR-03: từ 00:00:00 ngày đầu tuần, tuần này và các tuần trước chỉ xem" }
+        locked: { type: boolean, description: "BR-03: tuần đã kết thúc, chỉ xem" }
+        addOnly: { type: boolean, description: "BR-03: tuần đang chạy, chỉ thêm được vào chỗ còn trống" }
         slots: { type: array, items: { $ref: "#/components/schemas/ScheduleSlot" }, description: "3 chỗ thường Dễ, Vừa, Khó; chỗ Bí mật khóa ở MVP nên không trả (BR-07)" }
     ScheduleSlot:
       type: object
@@ -3054,7 +3033,7 @@ components:
         status: { type: string, enum: [DRAFT, READY], description: Nhiệm vụ đã lên lịch / phát hành bỏ qua trường này }
     MissionDetailResponse:
       type: object
-      required: [id, code, title, description, cityId, cityName, type, difficulty, source, status, releaseCount, rulesLocked, readOnly]
+      required: [id, code, title, description, cityId, cityName, type, difficulty, source, status, releaseCount, rulesLocked]
       properties:
         id: { type: integer, format: int64 }
         code: { type: string }
@@ -3070,10 +3049,9 @@ components:
         difficulty: { type: string, enum: [EASY, MEDIUM, HARD] }
         source: { type: string, enum: [INTERNAL, PROPOSAL] }
         proposerName: { type: [string, "null"] }
-        status: { type: string, enum: [DRAFT, READY, SCHEDULED, PUBLISHED, ARCHIVED] }
+        status: { type: string, enum: [DRAFT, READY, SCHEDULED, PUBLISHED] }
         releaseCount: { type: integer, format: int64 }
         rulesLocked: { type: boolean, description: Đã lên lịch / phát hành, chỉ sửa được tên, mô tả (BR-03) }
-        readOnly: { type: boolean, description: Đã lưu trữ }
         updatedAt: { type: [string, "null"], format: date-time }
     MissionEditorOptionsResponse:
       type: object

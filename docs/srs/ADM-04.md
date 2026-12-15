@@ -61,7 +61,7 @@ ADM-04 soạn nội dung một nhiệm vụ: tên, mô tả, thành phố, loạ
 2. Chọn loại: “Một điểm” (chọn tọa độ trên bản đồ, nhập tên địa điểm không bắt buộc, + bán kính {ban_kinh}, mặc định 100 m, 30–500 m) hoặc “Tự do trong thành phố” (check-in ở bất kỳ đâu trong vùng địa lý của thành phố, ADM-18).
 3. Chọn độ khó Dễ (+1) / Vừa (+2) / Khó (+3).
 4. (đã bỏ) Tải ảnh minh họa. Chọn có tài trợ hay không (chọn nhà tài trợ ở ADM-08) làm sau.
-5. Bấm “Lưu nháp” (chỉ cần có tên và thành phố, BR-07) hoặc “Lưu và đánh dấu Sẵn sàng” (đủ V-01 tới V-03). Lưu xong hiện MSG-A04-05 và quay về ADM-03.
+5. Bấm “Lưu nháp” (chỉ cần có tên và thành phố, BR-07) hoặc “Lưu và đánh dấu Sẵn sàng” (đủ V-01 tới V-03). Sửa nhiệm vụ đang Nháp thì nút “Lưu nháp” ghi là “Lưu”; đang Sẵn sàng thì hai nút này là “Chuyển về Nháp” và “Lưu” (giữ Sẵn sàng). Lưu xong hiện MSG-A04-05 và quay về ADM-03.
 
 ### Luồng thay thế – A1. Từ đề xuất
 
@@ -71,9 +71,9 @@ ADM-04 soạn nội dung một nhiệm vụ: tên, mô tả, thành phố, loạ
 
 1. Chỉ sửa được tên, mô tả; không đổi thành phố, loại, địa điểm, bán kính, độ khó, tài trợ (BR-03). Hiện MSG-A04-09, chỉ có một nút “Lưu”, giữ trạng thái Sẵn sàng. Mọi lần sửa ghi nhật ký quản trị (BR-05).
 
-### Luồng thay thế – A3. Mở nhiệm vụ đã lưu trữ
+### Luồng thay thế – A3. (đã bỏ) Mở nhiệm vụ đã lưu trữ
 
-1. Chỉ xem, không sửa; hiện MSG-A04-08, chỉ có nút “Quay lại” (QĐ-52).
+1. (đã bỏ) Không còn lưu trữ; nhiệm vụ đã xóa không mở được.
 
 ### Luồng ngoại lệ – E1. Dữ liệu chưa hợp lệ
 
@@ -89,7 +89,7 @@ ADM-04 soạn nội dung một nhiệm vụ: tên, mô tả, thành phố, loạ
 
 ### Luồng ngoại lệ – E4. Nhiệm vụ đổi trạng thái khi đang mở
 
-1. Đang sửa thì nhiệm vụ bị lưu trữ: bấm lưu hiện MSG-A04-06.
+1. (đã bỏ) Không còn lưu trữ.
 2. Đang sửa thì nhiệm vụ được xếp lịch hoặc phát hành mà có đổi trường bị khóa: bấm lưu hiện MSG-A04-07 (tải lại trang để xem bản mới nhất).
 
 ## 4. Quy tắc nghiệp vụ
@@ -103,7 +103,7 @@ ADM-04 soạn nội dung một nhiệm vụ: tên, mô tả, thành phố, loạ
 | BR-05 | Mọi lần sửa nhiệm vụ đã phát hành ghi nhật ký quản trị. |
 | BR-06 | Phạm vi MVP (QĐ-65): không có lựa chọn loại “Bí mật”. |
 | BR-07 | Lưu nháp chỉ cần có tên (1–60 ký tự) và thành phố; tên 5–60, mô tả 20–500, địa điểm và bán kính chỉ bắt buộc khi đánh dấu Sẵn sàng. Thành phố cũng bị khóa khi đã lên lịch / phát hành (BR-03). |
-| BR-08 | Nhiệm vụ đã lưu trữ chỉ xem (QĐ-52). |
+| BR-08 | (đã bỏ) Không còn lưu trữ. |
 
 ## 5. Thiết kế màn hình (wireframe)
 
@@ -161,9 +161,9 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | MSG-A04-03 | Lỗi | Banner đầu trang | Mất kết nối | Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại. | Thử lại |
 | MSG-A04-04 | Lỗi | Banner đầu trang | Hệ thống đang bận | Máy chủ chưa phản hồi. Bạn thử lại sau ít phút. | Thử lại |
 | MSG-A04-05 | Thành công | Toast |  | Đã lưu {mã nhiệm vụ}. |  |
-| MSG-A04-06 | Lỗi | Banner đầu trang |  | Nhiệm vụ {mã nhiệm vụ} đã lưu trữ, không sửa được. |  |
+| MSG-A04-06 | Lỗi | Banner đầu trang |  | (đã bỏ) |  |
 | MSG-A04-07 | Lỗi | Banner đầu trang |  | Nhiệm vụ đã lên lịch hoặc đã phát hành: chỉ sửa được tên, mô tả. Tải lại trang để xem bản mới nhất. |  |
-| MSG-A04-08 | Thông tin | Banner đầu trang |  | Nhiệm vụ đã lưu trữ, chỉ xem. |  |
+| MSG-A04-08 | Thông tin | Banner đầu trang |  | (đã bỏ) |  |
 | MSG-A04-09 | Thông tin | Banner đầu trang |  | Nhiệm vụ đã lên lịch hoặc đã phát hành: chỉ sửa được tên, mô tả. Mọi lần sửa được ghi nhật ký quản trị. |  |
 
 ## 10. Tiêu chí nghiệm thu (Given / When / Then)

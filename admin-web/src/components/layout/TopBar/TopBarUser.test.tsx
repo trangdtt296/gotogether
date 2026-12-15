@@ -1,12 +1,12 @@
 import { render, screen } from "@testing-library/react";
 import { SessionProvider } from "@/lib/auth/session-context";
-import { initialsOf, SidebarUser } from "./SidebarUser";
+import { initialsOf, TopBarUser } from "./TopBarUser";
 
-describe("SidebarUser", () => {
+describe("TopBarUser", () => {
   it("hiện vai trò và email của phiên", () => {
     render(
       <SessionProvider session={{ email: "kiemduyet@gotogether.vn", role: "MODERATOR" }}>
-        <SidebarUser />
+        <TopBarUser />
       </SessionProvider>,
     );
     expect(screen.getByText("Kiểm duyệt")).toBeInTheDocument();

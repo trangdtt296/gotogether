@@ -26,6 +26,8 @@ export interface MenuGroup {
   items: MenuItem[];
   /** Nhóm chỉ có một mục: hiện thẳng thành một mục ngang hàng nhóm, tên là tên nhóm (không thu gọn). */
   flat?: boolean;
+  /** Tạm ẩn khỏi menu trái (phần phát triển sau); đường dẫn vẫn mở được. */
+  hidden?: boolean;
 }
 
 /** Menu trái theo mockup admin (5 nhóm). Lọc theo vai trò bằng `menuForRole`. */
@@ -45,6 +47,7 @@ export const ADMIN_MENU: MenuGroup[] = [
   },
   {
     label: "Tài trợ",
+    hidden: true,
     items: [
       { code: "ADM-08", label: "Nhà tài trợ", href: "/sponsors", icon: "passport", deferred: true },
       { code: "ADM-09", label: "Voucher", href: "/vouchers", icon: "ticket", deferred: true },
@@ -90,6 +93,9 @@ export const ADMIN_MENU: MenuGroup[] = [
     ],
   },
 ];
+
+/** ADM-21 mở bằng chuông ở góc trên phải, không nằm trong menu trái. */
+export const NOTIFICATION_SCREEN = "ADM-21";
 
 /**
  * Màn hình mặc định sau đăng nhập và khi mở màn không có quyền (ADM-01 BR-06): Quản trị → ADM-02;

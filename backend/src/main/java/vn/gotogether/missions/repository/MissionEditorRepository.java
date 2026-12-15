@@ -57,7 +57,6 @@ public class MissionEditorRepository {
              m.source,
              CASE WHEN m.show_proposer_name THEN u.display_name END AS proposer_name,
              CASE
-               WHEN m.status = 'ARCHIVED' THEN 'ARCHIVED'
                WHEN COALESCE(s.upcoming, 0) > 0 THEN 'SCHEDULED'
                WHEN COALESCE(s.released, 0) > 0 THEN 'PUBLISHED'
                ELSE m.status
@@ -70,10 +69,11 @@ public class MissionEditorRepository {
       LEFT JOIN app_user u ON u.id = p.user_id
       LEFT JOIN (
         SELECT ms.mission_id,
-               COUNT(*) FILTER (WHERE w.start_at > :now) AS upcoming,
-               COUNT(*) FILTER (WHERE w.start_at <= :now) AS released
+               COUNT(*) FILTER (WHERE w.start_at > :now OR se.published_at IS NULL) AS upcoming,
+               COUNT(*) FILTER (WHERE w.start_at <= :now AND se.published_at IS NOT NULL) AS released
         FROM mission_schedule ms
         JOIN season_week w ON w.id = ms.season_week_id
+        JOIN season se ON se.id = w.season_id
         GROUP BY ms.mission_id
       ) s ON s.mission_id = m.id
       WHERE m.deleted = FALSE AND m.id = :id

@@ -140,14 +140,6 @@ export function CityCatalogScreen() {
       cell: (c) => c.shortName,
     },
     {
-      key: "sortOrder",
-      sortValue: (c) => c.sortOrder,
-      header: "Thứ tự",
-      numeric: true,
-      width: 110,
-      cell: (c) => c.sortOrder,
-    },
-    {
       key: "missions",
       sortValue: (c) => c.missionCount,
       header: "Nhiệm vụ",
@@ -194,9 +186,8 @@ export function CityCatalogScreen() {
       ? list.error.displayMessage
       : requireMsg(COMMON_MSG.serverBusy).body);
 
-  const nextSortOrder = (cities ?? []).reduce((max, c) => Math.max(max, c.sortOrder), 0) + 1;
   const addButton = canEdit && (
-    <Button icon="plus" onClick={() => setForm({ kind: "create", nextSortOrder })}>
+    <Button icon="plus" onClick={() => setForm({ kind: "create" })}>
       Thêm thành phố
     </Button>
   );

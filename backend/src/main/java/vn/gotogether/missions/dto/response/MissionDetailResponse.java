@@ -5,9 +5,8 @@ import java.time.Instant;
 /**
  * Nhiệm vụ để mở ở ADM-04.
  *
- * @param status DRAFT, READY, SCHEDULED, PUBLISHED, ARCHIVED (như ADM-03)
+ * @param status DRAFT, READY, SCHEDULED, PUBLISHED (như ADM-03)
  * @param rulesLocked BR-03: đã lên lịch / phát hành, chỉ sửa được tên, mô tả
- * @param readOnly nhiệm vụ đã lưu trữ, không sửa được
  * @param proposerName chỉ có khi người đề xuất bật "Hiện tên tôi"
  */
 public record MissionDetailResponse(
@@ -28,5 +27,4 @@ public record MissionDetailResponse(
     String status,
     long releaseCount,
     boolean rulesLocked,
-    boolean readOnly,
     Instant updatedAt) {}

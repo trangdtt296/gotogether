@@ -20,14 +20,14 @@ import vn.gotogether.shared.error.MsgCode;
 import vn.gotogether.shared.error.NotFoundException;
 import vn.gotogether.shared.web.PageResponse;
 
-/** ADM-03 Kho nhiệm vụ: danh sách, nhân bản sang thành phố bất kỳ, lưu trữ. */
+/** ADM-03 Kho nhiệm vụ: danh sách, nhân bản sang thành phố bất kỳ, xóa. */
 @Service
 @RequiredArgsConstructor
 @Transactional
 public class MissionLibraryService {
 
   static final String ACTION_CLONE = "MISSION_CLONE";
-  static final String ACTION_ARCHIVE = "MISSION_ARCHIVE";
+  static final String ACTION_DELETE = "MISSION_DELETE";
   static final String TARGET_TYPE = "MISSION";
 
   private static final int PAGE_SIZE_MAX = 100;
@@ -72,22 +72,20 @@ public class MissionLibraryService {
     return clone;
   }
 
-  /** A2, AC-03: lưu trữ; nhiệm vụ đã phát hành vẫn giữ (BR-03, QĐ-52). */
-  public void archive(long id, Actor actor) {
+  /** A2, AC-03: xóa nhiệm vụ chưa từng xếp lịch (V-01, BR-03). */
+  public void delete(long id, Actor actor) {
     Instant now = Instant.now(clock);
+    missions.lockSchedule();
     AdminMissionResponse mission = find(id, now);
-    // V-01, E1: còn nằm ở tuần chưa phát hành thì phải gỡ khỏi ADM-05 trước
+    // E1: đã xếp vào lịch thì không xóa được, tem và lịch sử trỏ vào nhiệm vụ
     missions
-        .nextScheduledWeek(id, now)
+        .scheduledWeek(id)
         .ifPresent(
             week -> {
               throw new BusinessException(MsgCode.MSG_A03_02, HttpStatus.CONFLICT).param("x", week);
             });
-    if ("ARCHIVED".equals(mission.status())) {
-      return;
-    }
-    missions.archive(id, actor.accountId(), now);
-    log(actor, ACTION_ARCHIVE, id, mission.code() + " – " + mission.title());
+    missions.delete(id, actor.accountId(), now);
+    log(actor, ACTION_DELETE, id, mission.code() + " – " + mission.title());
   }
 
   private AdminMissionResponse find(long id, Instant now) {
