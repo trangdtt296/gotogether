@@ -272,18 +272,21 @@
   border-color: var(--border-strong);
 }
 
-/* Ô đã xếp tô nền theo độ khó, cùng màu với đầu cột */
+/* Ô đã xếp tô nền theo độ khó, cùng màu với đầu cột; viền đậm hơn nền và bóng để nổi khỏi hàng */
 .cell[data-easy]:not([data-empty], [data-locked]) {
-  border-color: transparent;
+  border-color: color-mix(in srgb, var(--diff-easy) 70%, var(--surface-card));
   background: var(--success-tint);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--text-primary) 14%, transparent);
 }
 .cell[data-medium]:not([data-empty], [data-locked]) {
-  border-color: transparent;
+  border-color: color-mix(in srgb, var(--diff-medium) 70%, var(--surface-card));
   background: var(--warning-tint);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--text-primary) 14%, transparent);
 }
 .cell[data-hard]:not([data-empty], [data-locked]) {
-  border-color: transparent;
+  border-color: color-mix(in srgb, var(--diff-hard) 70%, var(--surface-card));
   background: var(--action-tint);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--text-primary) 14%, transparent);
 }
 
 /* Ô trống: viền đứt nhạt, chữ gợi ý mờ */
@@ -314,7 +317,7 @@ button.cell:disabled {
 .cell[data-locked] {
   background: color-mix(in srgb, var(--text-primary) 6%, var(--surface-sunken));
   box-shadow: none;
-  border-color: transparent;
+  border-color: var(--border-default);
   color: var(--text-secondary);
 }
 /* Mã và tên ở tuần đã qua xám như cả ô; vẫn bấm được để xem chi tiết */

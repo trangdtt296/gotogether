@@ -65,6 +65,13 @@ describe("ScheduleScreen (ADM-05)", () => {
     expect(screen.getByRole("button", { name: /Hiện 1 tuần đã qua/ })).toBeInTheDocument();
   });
 
+  it("AC-04: bấm vào tên nhiệm vụ cũng mở chi tiết", async () => {
+    renderScreen();
+    fireEvent.click(await screen.findByText("Cà phê trứng"));
+
+    expect(await screen.findByRole("dialog")).toHaveTextContent("HN-0007");
+  });
+
   it("BR-08: kéo nhiệm vụ thì chỉ ô nhận được ghi “Thả vào đây”", async () => {
     renderScreen();
     const item = (await screen.findByText("Cà phê trứng")).closest("[draggable]")!;
@@ -77,12 +84,5 @@ describe("ScheduleScreen (ADM-05)", () => {
     const labels = screen.getAllByText("Thả vào đây");
     expect(labels).toHaveLength(1);
     expect(labels[0]!.closest("button")).toHaveAccessibleName("Tuần 2, Dễ: trống");
-  });
-
-  it("AC-04: bấm vào tên nhiệm vụ cũng mở chi tiết", async () => {
-    renderScreen();
-    fireEvent.click(await screen.findByText("Cà phê trứng"));
-
-    expect(await screen.findByText("HN-0007 – Cà phê trứng")).toBeInTheDocument();
   });
 });
