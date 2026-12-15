@@ -110,25 +110,7 @@ class _App17CheckinScreenState extends ConsumerState<App17CheckinScreen>
                 SafeArea(
                   child: Padding(
                     padding: const EdgeInsets.all(GtSpace.s3),
-                    child: Semantics(
-                      button: true,
-                      label: 'Quay lại',
-                      excludeSemantics: true,
-                      child: Material(
-                        color: c.surfaceCard,
-                        shape: CircleBorder(side: BorderSide(color: c.borderHairline, width: 1.5)),
-                        child: InkWell(
-                          customBorder: const CircleBorder(),
-                          onTap: _back,
-                          child: SizedBox.square(
-                            dimension: GtSize.touchMin,
-                            child: Center(
-                              child: GtIcon(GtIconName.arrowLeft, color: c.textPrimary),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
+                    child: GtBackButton(onPressed: _back),
                   ),
                 ),
                 // MSG-17-04: kèm banner MSG-47-01

@@ -12,7 +12,6 @@ import 'package:gotogether/design_system/design_system.dart';
 import 'package:gotogether/features/auth/domain/credential_rules.dart';
 import 'package:gotogether/features/auth/presentation/auth_route_args.dart';
 import 'package:gotogether/features/auth/presentation/controllers/app52_register_credentials_controller.dart';
-import 'package:gotogether/features/auth/presentation/widgets/auth_back_button.dart';
 import 'package:gotogether/features/auth/presentation/widgets/auth_form_scaffold.dart';
 import 'package:gotogether/features/auth/presentation/widgets/password_requirement_list.dart';
 import 'package:gotogether/features/auth/presentation/widgets/register_credentials_dialogs.dart';
@@ -188,7 +187,7 @@ class _App52RegisterCredentialsScreenState extends ConsumerState<App52RegisterCr
         children: [
           Align(
             alignment: Alignment.centerLeft,
-            child: AuthBackButton(onPressed: busy ? null : _askLeave),
+            child: GtBackButton(onPressed: busy ? null : _askLeave),
           ),
           const SizedBox(height: GtSpace.s4),
           RegisterCredentialsHeader(email: widget.args.email),

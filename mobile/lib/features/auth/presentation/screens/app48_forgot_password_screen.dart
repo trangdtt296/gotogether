@@ -10,7 +10,6 @@ import 'package:gotogether/features/auth/domain/email_format.dart';
 import 'package:gotogether/features/auth/domain/otp_models.dart';
 import 'package:gotogether/features/auth/presentation/auth_route_args.dart';
 import 'package:gotogether/features/auth/presentation/controllers/app48_forgot_password_controller.dart';
-import 'package:gotogether/features/auth/presentation/widgets/auth_back_button.dart';
 import 'package:gotogether/features/auth/presentation/widgets/auth_form_scaffold.dart';
 import 'package:gotogether/features/auth/presentation/widgets/login_dialogs.dart';
 import 'package:gotogether/features/auth/presentation/widgets/password_reset_dialogs.dart';
@@ -112,7 +111,7 @@ class _App48ForgotPasswordScreenState extends ConsumerState<App48ForgotPasswordS
           // STT 1
           Align(
             alignment: Alignment.centerLeft,
-            child: AuthBackButton(onPressed: busy ? null : _leave),
+            child: GtBackButton(onPressed: busy ? null : _leave),
           ),
           const SizedBox(height: GtSpace.s5),
           const _ForgotHeader(),

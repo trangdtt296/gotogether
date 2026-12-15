@@ -1,5 +1,6 @@
 import 'package:gotogether/design_system/theme/gt_theme.dart';
 import 'package:gotogether/design_system/tokens/gt_tokens.g.dart';
+import 'package:gotogether/design_system/widgets/gt_back_button.dart';
 import 'package:gotogether/design_system/widgets/gt_badge.dart';
 import 'package:gotogether/design_system/widgets/gt_icon.dart';
 import 'package:material_ui/material_ui.dart';
@@ -65,14 +66,15 @@ class _GtAppBarState extends State<GtAppBar> {
     return AppBar(
       automaticallyImplyLeading: false,
       leading: canPop
-          ? GtIconButton(
-              icon: GtIconName.chevronRight,
-              tooltip: 'Quay lại',
-              flipX: true,
-              onPressed: w.onBack ?? () => Navigator.of(context).maybePop(),
+          ? Padding(
+              padding: const EdgeInsets.only(left: GtSpace.s4),
+              child: Center(
+                child: GtBackButton(onPressed: w.onBack ?? () => Navigator.of(context).maybePop()),
+              ),
             )
           : null,
-      titleSpacing: canPop ? 0 : GtSpace.s4,
+      leadingWidth: GtSpace.s4 + GtSize.touchMin,
+      titleSpacing: canPop ? GtSpace.s3 : GtSpace.s4,
       title: Text(w.title, maxLines: 1, overflow: TextOverflow.ellipsis),
       actions: [
         ...w.actions,

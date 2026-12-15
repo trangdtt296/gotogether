@@ -94,7 +94,7 @@ class _App09MissionScreenState extends ConsumerState<App09MissionScreen> {
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.all(GtSpace.s3),
-              child: _RoundButton(icon: GtIconName.arrowLeft, label: 'Quay lại', onTap: _back),
+              child: GtBackButton(onPressed: _back),
             ),
           ),
           // E2: banner MSG-47-01 / 47-08, nội dung để rỗng
@@ -111,36 +111,6 @@ class _App09MissionScreenState extends ConsumerState<App09MissionScreen> {
               ),
             ),
         ],
-      ),
-    );
-  }
-}
-
-class _RoundButton extends StatelessWidget {
-  const _RoundButton({required this.icon, required this.label, required this.onTap});
-
-  final GtIconName icon;
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.gt;
-    return Semantics(
-      button: true,
-      label: label,
-      excludeSemantics: true,
-      child: Material(
-        color: c.surfaceCard,
-        shape: CircleBorder(side: BorderSide(color: c.borderHairline, width: 1.5)),
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          onTap: onTap,
-          child: SizedBox.square(
-            dimension: GtSize.touchMin,
-            child: Center(child: GtIcon(icon, color: c.textPrimary)),
-          ),
-        ),
       ),
     );
   }
