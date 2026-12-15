@@ -520,16 +520,19 @@ button.cell[data-empty]:focus-visible .dragHint {
   flex-direction: column;
   gap: var(--space-3);
 }
-/* Hết nhiệm vụ để chọn: khung chữ đỏ */
+/* Hết nhiệm vụ để chọn: khung rộng nền trắng, chữ đỏ nhỏ */
 .pickerEmpty {
+  display: grid;
+  place-items: center;
+  min-height: 140px;
   margin: 0;
-  padding: var(--space-3);
-  border: var(--size-hairline) solid var(--danger-text);
+  padding: var(--space-4);
+  border: var(--size-hairline) dashed var(--border-default);
   border-radius: var(--radius-md);
-  background: var(--danger-tint);
+  background: var(--surface-card);
   color: var(--danger-text);
-  font: var(--type-admin-body);
-  font-weight: 700;
+  font: var(--type-caption);
+  text-align: center;
 }
 .picker .list {
   max-height: 50vh;
