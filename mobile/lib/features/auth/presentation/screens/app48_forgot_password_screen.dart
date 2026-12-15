@@ -108,6 +108,20 @@ class _App48ForgotPasswordScreenState extends ConsumerState<App48ForgotPasswordS
         if (!didPop && !busy) _leave();
       },
       child: AuthFormScaffold(
+        // STT 6, 7: cố định dưới đáy màn hình
+        bottom: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // STT 6: luôn bấm được, trừ lúc đang xử lý (BR-07)
+            GtButton(label: 'Gửi mã xác nhận', isLoading: busy, onPressed: busy ? null : _submit),
+            if (!_signedIn) ...[
+              const SizedBox(height: GtSpace.s4),
+              // STT 7: ẩn khi mở từ APP-51, APP-42 (A4)
+              GtTextLink(label: 'Quay lại đăng nhập', expand: true, onTap: busy ? null : _leave),
+            ],
+          ],
+        ),
         children: [
           // STT 1
           Align(
@@ -135,14 +149,6 @@ class _App48ForgotPasswordScreenState extends ConsumerState<App48ForgotPasswordS
             onChanged: (_) => _controller.clearEmailError(), // AC-01
             onSubmitted: (_) => _submit(),
           ),
-          const SizedBox(height: GtSpace.s6),
-          // STT 6: luôn bấm được, trừ lúc đang xử lý (BR-07)
-          GtButton(label: 'Gửi mã xác nhận', isLoading: busy, onPressed: busy ? null : _submit),
-          if (!_signedIn) ...[
-            const SizedBox(height: GtSpace.s4),
-            // STT 7: ẩn khi mở từ APP-51, APP-42 (A4)
-            GtTextLink(label: 'Quay lại đăng nhập', expand: true, onTap: busy ? null : _leave),
-          ],
         ],
       ),
     );
@@ -157,16 +163,15 @@ class _ForgotHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.gt;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // Biểu tượng khóa giúp nhận ra ngay đây là màn hình lấy lại mật khẩu
         ExcludeSemantics(
           child: Container(
-            width: 56,
-            height: 56,
+            width: 88,
+            height: 88,
             alignment: Alignment.center,
             decoration: BoxDecoration(color: c.actionTint, shape: BoxShape.circle),
-            child: GtIcon(GtIconName.lock, size: 28, color: c.actionText),
+            child: GtIcon(GtIconName.lock, size: 44, color: c.actionText),
           ),
         ),
         const SizedBox(height: GtSpace.s4),
@@ -174,12 +179,14 @@ class _ForgotHeader extends StatelessWidget {
           header: true,
           child: Text(
             'Quên mật khẩu?',
+            textAlign: TextAlign.center,
             style: GtTextStyles.displayXl.copyWith(color: c.textPrimary),
           ),
         ),
         const SizedBox(height: GtSpace.s2),
         Text(
           'Nhập email đã đăng ký. GoTogether sẽ gửi mã xác nhận 6 số để bạn đặt mật khẩu mới.',
+          textAlign: TextAlign.center,
           style: GtTextStyles.bodyMd.copyWith(color: c.textSecondary),
         ),
       ],
