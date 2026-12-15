@@ -1,7 +1,7 @@
 /// APP-17 Check-in vị trí – docs/srs/APP-17.md
 ///
-/// Chưa làm: APP-18 (chụp ảnh kép, KAN-54) và APP-21 (màn thất bại, KAN-57) đang là khung tạm.
-/// Check-in hợp lệ thì mở khung APP-18; bị từ chối thì hiện lý do ngay tại màn hình này.
+/// Chưa làm: APP-21 (màn thất bại, KAN-57) đang là khung tạm.
+/// Check-in hợp lệ thì mở APP-18; bị từ chối thì hiện lý do ngay tại màn hình này.
 /// Nhiệm vụ bí mật / Premium phát triển sau (QĐ-65).
 library;
 
@@ -18,6 +18,7 @@ import 'package:gotogether/core/messages/msg.dart';
 import 'package:gotogether/core/messages/msg_catalog.g.dart';
 import 'package:gotogether/core/permissions/app_permissions.dart';
 import 'package:gotogether/design_system/design_system.dart';
+import 'package:gotogether/features/checkins/domain/capture_models.dart';
 import 'package:gotogether/features/checkins/presentation/controllers/app17_checkin_controller.dart';
 import 'package:gotogether/features/missions/domain/mission_models.dart';
 import 'package:gotogether/features/missions/presentation/controllers/app09_mission_controller.dart';
@@ -68,7 +69,14 @@ class _App17CheckinScreenState extends ConsumerState<App17CheckinScreen>
     if (result == null || !mounted) return;
     // AC-01: chuyển thẳng APP-18 (khung tạm, KAN-54; sẽ đếm ngược tới result.submitDeadlineAt)
     context.pushReplacement(
-      Routes.app18Capture(widget.missionId, widget.groupId, result.attemptId),
+      Routes.app18Capture(widget.missionId),
+      extra: App18Args(
+        missionId: widget.missionId,
+        groupId: widget.groupId,
+        attemptId: result.attemptId,
+        // BR-03: thời lượng do máy chủ tính, đếm từ lúc nhận kết quả
+        deadline: DateTime.now().add(result.submitDeadlineAt.difference(result.checkinAt)),
+      ),
     );
   }
 

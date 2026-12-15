@@ -820,6 +820,7 @@ enum GtIconName {
   eyeOff('assets/design/icons/eye-off.svg'),
   eye('assets/design/icons/eye.svg'),
   filter('assets/design/icons/filter.svg'),
+  flash('assets/design/icons/flash.svg'),
   groupAdd('assets/design/icons/group-add.svg'),
   group('assets/design/icons/group.svg'),
   home('assets/design/icons/home.svg'),
