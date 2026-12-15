@@ -314,6 +314,9 @@ button.cell:disabled {
   background: var(--surface-card);
   color: var(--danger-text);
 }
+.cell[data-warning] .dragHint {
+  color: var(--danger-text);
+}
 
 /* Tuần khóa: ô đã xếp phẳng, ô trống chỉ còn dấu gạch, không khung */
 .cell[data-locked] {
