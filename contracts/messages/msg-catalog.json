@@ -2088,8 +2088,8 @@
       "type": "Xác nhận",
       "display": "Popup",
       "title": "Đăng xuất?",
-      "body": "",
-      "buttons": "Hủy, Đăng xuất",
+      "body": "Bạn có chắc chắn muốn đăng xuất không?",
+      "buttons": "Không, Có",
       "deferred": false
     },
     {
