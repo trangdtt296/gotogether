@@ -88,7 +88,7 @@ class _App16ManageScreenState extends ConsumerState<App16ManageScreen> {
           confirmLabel: 'Đã hiểu',
         );
       // V-01, V-03, yêu cầu đã xử lý: báo rồi tải lại (E2)
-      case MsgCode.MSG_16_08 || MsgCode.MSG_16_09 || MsgCode.MSG_16_10:
+      case MsgCode.MSG_16_08 || MsgCode.MSG_16_10 || MsgCode.MSG_16_14:
         showMsgToast(f.msgCode!);
         await _reload();
       default:
