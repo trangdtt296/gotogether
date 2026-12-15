@@ -440,10 +440,15 @@ button.cell[data-empty]:focus-visible .dragHint {
   font-weight: 700;
 }
 
+/* Ô Tìm một hàng riêng; Độ khó và Trạng thái chia đều hàng dưới, mỗi ô rộng bằng nửa ô Tìm */
 .sideFilters {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-2);
+}
+
+.sideFilters > :first-child {
+  grid-column: 1 / -1;
 }
 
 .list {
