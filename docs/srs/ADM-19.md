@@ -38,7 +38,7 @@
 | Vai trò được phép truy cập | Quản trị |
 | Màn hình trước | Menu Cấu hình |
 | Màn hình tiếp theo | ADM-05, ADM-12 |
-| Màn hình liên quan | APP-22, APP-25, APP-27 |
+| Màn hình liên quan | ADM-27, APP-22, APP-25, APP-27 |
 | Thiết kế | Web admin cho team vận hành; mockup ở mục Thiết kế màn hình, team design hoàn thiện sau |
 
 ## 2. Mô tả nghiệp vụ
@@ -104,6 +104,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | AC-07 | Hủy mùa | Mùa Nháp (MSG-A19-14) hoặc Sắp diễn ra (MSG-A19-12): thao tác ở danh sách, hoặc chọn trạng thái Đã hủy trong biểu mẫu | Mùa sang Đã hủy, còn trong danh sách; bỏ lịch đã xếp, nhiệm vụ trở về kho; ghi nhật ký quản trị, hiện MSG-A19-13. |
 | AC-06 | Công bố mùa | Sửa mùa Nháp, chọn trạng thái Sắp diễn ra, chưa qua ngày kết thúc | Mùa sang Sắp diễn ra / Đang chạy, ghi nhật ký quản trị, hiện MSG-A19-08. Không hỏi xác nhận; danh sách không còn thao tác “Công bố”. |
 | AC-08 | Bấm vào dòng một mùa | | Mùa Nháp, Sắp diễn ra, Đang chạy: mở thẳng biểu mẫu sửa (AC-04), đầu biểu mẫu có nhãn trạng thái. Mùa khác: mở bảng chi tiết chỉ xem (trạng thái, thành phố, ngày bắt đầu, kết thúc, số tuần). |
+| AC-09 | Bấm “Xem bảng xếp hạng” ở cột thao tác | Mùa Đang chạy hoặc Đã kết thúc | Mở ADM-27 đúng thành phố và mùa. Bấm vào dòng vẫn theo AC-08. |
 
 ## 8. Kiểm tra dữ liệu
 
@@ -153,4 +154,5 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 - APP-22 – Hộ chiếu của tôi (file `APP-22.md`)
 - APP-25 – Poster cuối mùa (file `APP-25.md`)
 - APP-27 – Bảng xếp hạng (file `APP-27.md`)
+- ADM-27 – Bảng xếp hạng (file `ADM-27.md`)
 - APP-26 – Bộ sưu tập của tôi (file `APP-26.md`)
