@@ -146,6 +146,8 @@ abstract class PendingRequest with _$PendingRequest {
     required int groupId,
     required String groupName,
     required String cityName,
+    required int memberCount,
+    String? avatarUrl,
   }) = _PendingRequest;
 
   factory PendingRequest.fromJson(Map<String, dynamic> json) => _$PendingRequestFromJson(json);

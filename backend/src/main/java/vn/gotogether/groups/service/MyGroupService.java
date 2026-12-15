@@ -76,7 +76,13 @@ public class MyGroupService implements GroupApi {
             .map(
                 r ->
                     new MyGroupsResponse.PendingRequest(
-                        r.groupId(), r.groupName(), cityNames.getOrDefault(r.cityId(), "")))
+                        r.groupId(),
+                        r.groupName(),
+                        r.avatarKey() == null
+                            ? null
+                            : storage.publicUrl(r.avatarKey()).orElse(null),
+                        cityNames.getOrDefault(r.cityId(), ""),
+                        r.memberCount()))
             .toList(),
         groups.findDissolvedIds(userId));
   }

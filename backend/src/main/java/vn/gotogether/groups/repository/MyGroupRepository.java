@@ -37,19 +37,29 @@ public class MyGroupRepository {
   public record InviteRow(
       long id, String name, String avatarKey, int memberCount, boolean leader, String inviteCode) {}
 
-  public record PendingRow(long groupId, String groupName, long cityId) {}
+  public record PendingRow(
+      long groupId, String groupName, String avatarKey, long cityId, int memberCount) {}
 
   /** Yêu cầu vào nhóm đang chờ duyệt, mới nhất đứng đầu (APP-14 bước 5). */
   public List<PendingRow> findPendingRequests(long userId) {
     return jdbc.query(
         """
-        SELECT g.id, g.name, r.city_id
+        SELECT g.id, g.name, r.city_id,
+               CASE WHEN g.avatar_hidden THEN NULL ELSE g.avatar_url END AS avatar_key,
+               (SELECT COUNT(*) FROM group_member m
+                 WHERE m.group_id = g.id AND m.left_at IS NULL) AS member_count
         FROM group_join_request r
         JOIN player_group g ON g.id = r.group_id AND g.status = 'ACTIVE' AND NOT g.deleted
         WHERE r.user_id = ? AND r.status = 'PENDING'
         ORDER BY r.requested_at DESC
         """,
-        (rs, i) -> new PendingRow(rs.getLong("id"), rs.getString("name"), rs.getLong("city_id")),
+        (rs, i) ->
+            new PendingRow(
+                rs.getLong("id"),
+                rs.getString("name"),
+                rs.getString("avatar_key"),
+                rs.getLong("city_id"),
+                rs.getInt("member_count")),
         userId);
   }
 

@@ -36,7 +36,7 @@ class GroupCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              GtGroupAvatar(url: group.avatarUrl),
+              GtGroupAvatar(seed: group.id, url: group.avatarUrl),
               const SizedBox(width: GtSpace.s3),
               Expanded(
                 child: Column(

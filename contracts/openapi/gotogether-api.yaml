@@ -3799,11 +3799,13 @@ components:
         name: { type: string }
     PendingRequest:
       type: object
-      required: [groupId, groupName, cityName]
+      required: [groupId, groupName, cityName, memberCount]
       properties:
         groupId: { type: integer, format: int64 }
         groupName: { type: string }
+        avatarUrl: { type: string, nullable: true }
         cityName: { type: string }
+        memberCount: { type: integer }
     MyGroupsResponse:
       type: object
       required: [minMembers, maxMembers, groups, pendingRequests, dissolvedGroupIds]
