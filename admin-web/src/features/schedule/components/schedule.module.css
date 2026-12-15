@@ -164,9 +164,9 @@
 }
 
 .headWeek {
-  font: var(--type-admin-label);
+  font: var(--type-admin-h2);
   font-weight: 800;
-  color: var(--text-muted);
+  color: var(--text-primary);
 }
 
 .headSecret {
@@ -519,6 +519,17 @@ button.cell[data-empty]:focus-visible .dragHint {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+}
+/* Hết nhiệm vụ để chọn: khung chữ đỏ */
+.pickerEmpty {
+  margin: 0;
+  padding: var(--space-3);
+  border: var(--size-hairline) solid var(--danger-text);
+  border-radius: var(--radius-md);
+  background: var(--danger-tint);
+  color: var(--danger-text);
+  font: var(--type-admin-body);
+  font-weight: 700;
 }
 .picker .list {
   max-height: 50vh;

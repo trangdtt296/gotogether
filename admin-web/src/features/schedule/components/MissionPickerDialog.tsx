@@ -67,7 +67,7 @@ export function MissionPickerDialog({
         {candidates.isLoading && <Skeleton height={64} radius="var(--radius-md)" />}
         {candidates.isError && <Banner tone="danger">{errorMessageOf(candidates.error)}</Banner>}
         {free?.length === 0 && (
-          <p className={styles.itemAddress}>
+          <p className={styles.pickerEmpty}>
             Không còn nhiệm vụ {SLOT_LABEL[slot]} nào chưa xếp. Tạo thêm ở Kho nhiệm vụ.
           </p>
         )}
