@@ -84,6 +84,7 @@ export function ScheduleScreen() {
   // Đổi mùa / thành phố khi còn thay đổi chưa lưu thì hỏi trước (MSG-A26-12)
   const [pendingSelect, setPendingSelect] = useState<(() => void) | null>(null);
   const [confirmingSave, setConfirmingSave] = useState(false);
+  const [showPast, setShowPast] = useState(true);
 
   const seasons = useQuery({
     queryKey: scheduleQueryKeys.seasons,
@@ -250,6 +251,13 @@ export function ScheduleScreen() {
     0,
   );
 
+  // Tuần đã kết thúc (chỉ xem), ẩn / hiện bằng một dòng ở đầu lưới
+  const past = weeks.filter((w) => w.locked);
+  const pastRange =
+    past.length === 1
+      ? `Tuần ${past[0]!.weekNo}`
+      : `Tuần ${past[0]?.weekNo}–${past[past.length - 1]?.weekNo}`;
+
   const loading = seasons.isLoading || cities.isLoading || (ready && grid.isLoading);
   const noSeason = seasons.isSuccess && cityId !== null && list.length === 0;
 
@@ -319,7 +327,7 @@ export function ScheduleScreen() {
         </div>
 
         {warnings.length > 0 && (
-          <Banner tone="warning">
+          <Banner tone="danger">
             {warnings.slice(0, 3).join(" ")}
             {warnings.length > 3 ? ` Và ${warnings.length - 3} chỗ khác.` : ""}
           </Banner>
@@ -377,7 +385,18 @@ export function ScheduleScreen() {
                   {errorMessageOf(grid.error)}
                 </Banner>
               )}
-              {grid.data?.weeks.map((week) => (
+              {past.length > 0 && (
+                <button
+                  type="button"
+                  className={styles.pastToggle}
+                  aria-expanded={showPast}
+                  onClick={() => setShowPast((v) => !v)}
+                >
+                  <Icon name="chevron-right" size={16} />
+                  {showPast ? "Ẩn" : "Hiện"} {past.length} tuần đã qua ({pastRange})
+                </button>
+              )}
+              {(showPast ? weeks : weeks.filter((w) => !w.locked)).map((week) => (
                 <div
                   className={styles.row}
                   key={week.id}
@@ -389,25 +408,31 @@ export function ScheduleScreen() {
                     <span className={styles.weekDates}>
                       {formatDayMonth(week.startAt)} – {formatDayMonth(week.endAt)}
                     </span>
-                    {week.locked && (
-                      <span className={styles.released}>
-                        <Icon name="lock" size={16} />
-                        Đã phát hành
-                      </span>
-                    )}
-                    {week.addOnly && <span className={styles.running}>Đang chạy</span>}
+                    <WeekStatus week={week} draft={viewDraft} />
                   </div>
                   {SLOTS.map((slot) => {
                     const key = slotKey(week.id, slot);
                     const mission = missionAt(week, slot, viewDraft);
                     const warning = !mission && !!week.slots.find((s) => s.slot === slot)?.warning;
                     const fixed = isFixed(week, slot);
-                    // Cầm nhiệm vụ mà ô này không nhận được: làm mờ
-                    const reject =
-                      held && !fixed && held.mission.difficulty !== slot ? "" : undefined;
+                    // Đang cầm nhiệm vụ: các ô nhận được nổi màu và ghi "Thả vào đây"
+                    const accept =
+                      !!held &&
+                      !fixed &&
+                      held.mission.difficulty === slot &&
+                      !(held.from?.weekId === week.id && held.from.slot === slot);
+                    // Các ô còn lại mờ đi, trừ ô đang được cầm lên
+                    const source = held?.from?.weekId === week.id && held.from.slot === slot;
+                    const reject = held && !accept && !source ? "" : undefined;
+                    const dropLabel = accept && (
+                      <span className={styles.dropLabel}>Thả vào đây</span>
+                    );
                     const attrs = {
                       [`data-${diff(slot)}`]: "",
-                      "data-locked": fixed ? "" : undefined,
+                      "data-accept": accept ? "" : undefined,
+                      // Tuần đã qua mới xám; ô cố định của tuần đang chạy vẫn có màu như tuần sau
+                      "data-locked": week.locked ? "" : undefined,
+                      "data-fixed": fixed ? "" : undefined,
                       "data-warning": warning ? "" : undefined,
                       "data-drop": over === key ? "" : undefined,
                       "data-reject": reject,
@@ -419,7 +444,11 @@ export function ScheduleScreen() {
                             e.preventDefault();
                             setOver(key);
                           },
-                          onDragLeave: () => setOver((o) => (o === key ? null : o)),
+                          onDragLeave: (e: React.DragEvent) => {
+                            // Rê sang chữ bên trong ô thì vẫn là đang ở ô đó
+                            if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
+                            setOver((o) => (o === key ? null : o));
+                          },
                           onDrop: (e: React.DragEvent) => {
                             e.preventDefault();
                             setOver(null);
@@ -441,16 +470,14 @@ export function ScheduleScreen() {
                             setHeld(null);
                             setOver(null);
                           }}
+                          // AC-04: bấm vào đâu trên thẻ cũng xem chi tiết
+                          onClick={() => setPreview(mission)}
                           {...attrs}
                           {...dropProps}
                         >
                           <span className={styles.cellTop}>
-                            {/* AC-04: bấm mã để xem chi tiết */}
-                            <button
-                              type="button"
-                              className={styles.codeLink}
-                              onClick={() => setPreview(mission)}
-                            >
+                            {/* Nút để mở bằng bàn phím; cú bấm nổi lên thẻ */}
+                            <button type="button" className={styles.code}>
                               {mission.code}
                             </button>
                           </span>
@@ -460,11 +487,15 @@ export function ScheduleScreen() {
                               type="button"
                               className={styles.remove}
                               aria-label={`Gỡ ${mission.title} khỏi tuần ${week.weekNo}, ${SLOT_LABEL[slot]}`}
-                              onClick={() => remove(week, slot)}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                remove(week, slot);
+                              }}
                             >
                               <Icon name="close" size={16} />
                             </button>
                           )}
+                          {dropLabel}
                         </div>
                       );
                     }
@@ -488,16 +519,17 @@ export function ScheduleScreen() {
                         {...dropProps}
                       >
                         {fixed ? (
-                          <span className={styles.cellHint}>—</span>
+                          <span className={styles.cellHint}>Không có nhiệm vụ</span>
                         ) : (
                           <>
                             <span className={styles.cellHint}>
-                              <Icon name="plus" size={16} />
+                              <Icon name={warning ? "warning" : "plus"} size={16} />
                               Thêm nhiệm vụ
                             </span>
                             <span className={styles.dragHint}>hoặc kéo thả vào đây</span>
                           </>
                         )}
+                        {dropLabel}
                       </button>
                     );
                   })}
@@ -555,6 +587,7 @@ export function ScheduleScreen() {
                         className={styles.item}
                         data-placed={weekNo === undefined ? undefined : ""}
                         draggable={weekNo === undefined}
+                        onClick={() => setPreview(toMission(c))}
                         onDragStart={(e) => {
                           setDragGhost(e);
                           e.dataTransfer.setData(DRAG_TYPE, String(c.id));
@@ -566,11 +599,7 @@ export function ScheduleScreen() {
                         }}
                       >
                         <span className={styles.itemMeta}>
-                          <button
-                            type="button"
-                            className={styles.codeLink}
-                            onClick={() => setPreview(toMission(c))}
-                          >
+                          <button type="button" className={styles.code}>
                             {c.code}
                           </button>
                           <DifficultyBadge
@@ -578,7 +607,6 @@ export function ScheduleScreen() {
                             points={`+${c.points}`}
                           />
                         </span>
-                        {/* Chỉ bấm mã để xem chi tiết (AC-04); đặt vào lịch bằng kéo thả */}
                         <span className={styles.itemTitle}>{c.title}</span>
                         {c.address && <span className={styles.itemAddress}>{c.address}</span>}
                         {weekNo !== undefined && (
@@ -641,6 +669,29 @@ export function ScheduleScreen() {
             setPendingSelect(null);
           }}
         />
+      )}
+    </>
+  );
+}
+
+/** Dòng trạng thái dưới ngày của tuần: đã qua, đang chạy, đã xếp mấy trên 3 chỗ. */
+function WeekStatus({ week, draft }: { week: ScheduleWeek; draft: Draft }) {
+  if (week.locked) return <span className={styles.chip}>Đã qua · chỉ xem</span>;
+  const filled = SLOTS.filter((s) => missionAt(week, s, draft)).length;
+  const full = filled === SLOTS.length;
+  return (
+    <>
+      {week.addOnly && <span className={styles.running}>Đang chạy</span>}
+      {!full && (
+        <span className={styles.chip}>
+          {filled}/{SLOTS.length} đã xếp
+        </span>
+      )}
+      {full && !week.addOnly && (
+        <span className={styles.chip} data-tone="full">
+          <Icon name="check" size={16} />
+          Đủ {SLOTS.length}/{SLOTS.length}
+        </span>
       )}
     </>
   );

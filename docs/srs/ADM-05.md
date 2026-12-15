@@ -102,6 +102,7 @@ ADM-05 xếp nhiệm vụ cho từng tuần và từng thành phố: chọn thà
 | BR-05 | Phát hành tự động theo giờ máy chủ: mở 00:00:00 ngày đầu tuần, đóng 23:59:59 ngày cuối tuần (QĐ-75); thông báo 07:00 ngày đầu tuần do ADM-21 gửi. |
 | BR-06 | Mọi thay đổi lịch ghi nhật ký quản trị (người sửa, thời gian, ô, cũ → mới). |
 | BR-07 | Phạm vi MVP (QĐ-65): chỗ “Bí mật” ẩn khỏi lưới (khi làm thì hiện lại cột, đang khóa), không xếp được; đặc tả giữ để phát triển sau (tối đa 1 nhiệm vụ bí mật / tuần / thành phố, BR-01 của APP-10). |
+| BR-08 | Lưới có dòng bấm để ẩn / hiện các tuần đã qua (mặc định hiện). Dưới ngày mỗi tuần ghi: “Đã qua · chỉ xem”, hoặc “Đang chạy”, “Đủ 3/3”, “n/3 đã xếp”. Ô đã xếp của tuần đang chạy và tuần sau tô màu theo độ khó. Ô trống của tuần đã qua ghi “Không có nhiệm vụ”. Khi kéo một nhiệm vụ, mọi ô nhận được nổi màu và ghi “Thả vào đây”. |
 
 ## 5. Thiết kế màn hình (wireframe)
 
@@ -130,7 +131,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | AC-05 | Bấm dấu “+” ở ô trống | Tuần chưa khóa | Mở popup chọn nhiệm vụ đúng độ khó chưa xếp, có ô tìm; chọn thì đặt vào ô (cách khác của kéo thả). |
 | AC-02 | Bấm “×” | Tuần chưa phát hành, hoặc ô chưa lưu | Gỡ. |
 | AC-03 | Bấm “Lưu lịch” | Có thay đổi | Lưu, ghi nhật ký. |
-| AC-04 | Bấm mã nhiệm vụ (chữ xanh) ở ô đã xếp, hoặc ở danh sách Sẵn sàng bên phải; tên nhiệm vụ không bấm được | Bất kỳ | Mở popup xem chi tiết nhiệm vụ (chỉ xem) ngay tại màn này, không rời trang nên không mất thay đổi chưa lưu. Popup chỉ xem, chỉ có nút “Đóng”; muốn sửa nhiệm vụ thì vào Kho nhiệm vụ (ADM-03 / ADM-04). Điểm +1 / +2 / +3 hiện nổi bật ở đầu cột Dễ / Vừa / Khó và trong từng ô. |
+| AC-04 | Bấm vào nhiệm vụ (bất kỳ chỗ nào trên thẻ) ở ô đã xếp hoặc ở danh sách Sẵn sàng bên phải; nút “×” chỉ gỡ | Bất kỳ | Mở popup xem chi tiết nhiệm vụ (chỉ xem) ngay tại màn này, không rời trang nên không mất thay đổi chưa lưu. Popup chỉ xem, chỉ có nút “Đóng”; muốn sửa nhiệm vụ thì vào Kho nhiệm vụ (ADM-03 / ADM-04). Điểm +1 / +2 / +3 hiện nổi bật ở đầu cột Dễ / Vừa / Khó và trong từng ô. |
 
 ## 8. Kiểm tra dữ liệu
 
