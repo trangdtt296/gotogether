@@ -11,6 +11,9 @@ public interface GroupApi {
   /** Các nhóm người dùng đang tham gia, mỗi thành phố tối đa 1 (APP-07 BR-04). */
   List<ActiveGroup> activeGroups(long userId);
 
+  /** Mã các thành viên đang còn trong nhóm (danh sách người nhận tem chụp lại, APP-19 BR-02). */
+  List<Long> activeMemberIds(long groupId);
+
   /** Đang có yêu cầu vào nhóm chờ duyệt ở thành phố này (APP-07 A3, GT-038). */
   boolean hasPendingRequest(long userId, long cityId);
 

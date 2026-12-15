@@ -40,6 +40,10 @@ class _Api implements CheckinsApi {
   Map<String, dynamic>? sent;
 
   @override
+  Future<SubmitResult> submit(int attemptId, int faceCount, MultipartFile photo) =>
+      throw UnimplementedError();
+
+  @override
   Future<CheckinResult> checkin(int missionId, Map<String, dynamic> body) async {
     sent = body;
     if (error != null) throw error!;

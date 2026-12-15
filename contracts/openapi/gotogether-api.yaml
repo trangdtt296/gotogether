@@ -585,6 +585,62 @@ paths:
           content:
             application/problem+json:
               schema: { $ref: "#/components/schemas/Problem" }
+  /app/attempts/{attemptId}/submit:
+    post:
+      tags: [App – Check-in]
+      operationId: submitAttempt
+      summary: Gửi ảnh kép để hoàn thành nhiệm vụ (APP-19 AC-01)
+      description: Máy chủ tính hạn theo giờ máy chủ lúc bắt đầu nhận ảnh, cộng gia hạn tải ảnh (BR-05).
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: attemptId
+          in: path
+          required: true
+          schema: { type: integer, format: int64 }
+        - name: faceCount
+          in: query
+          required: true
+          description: Số khuôn mặt app đếm được, tối thiểu 2 (BR-09)
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [photo]
+              properties:
+                photo:
+                  type: string
+                  format: binary
+                  description: Ảnh kép đã ghép (camera trước nhỏ ở góc), JPG, PNG hoặc HEIC
+      responses:
+        "200":
+          description: Đã ghi nhận hoàn thành
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SubmitResponse" }
+        "400":
+          description: MSG-19-04 (ảnh thiếu hoặc sai định dạng)
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "403":
+          description: MSG-21-07 (không còn trong nhóm hoặc không phải người check-in)
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "409":
+          description: MSG-21-04, MSG-21-05, MSG-21-06 hoặc MSG-21-10
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "422":
+          description: MSG-18-04 (dưới 2 khuôn mặt)
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
   /app/home/cities:
     get:
       tags: [App – Trang chủ]
@@ -3568,6 +3624,14 @@ components:
         checkinAt: { type: string, format: date-time }
         submitDeadlineAt: { type: string, format: date-time, description: "min(2 phút, hạn chót tuần) (BR-06)" }
         distanceM: { type: [integer, "null"], description: Khoảng cách tới điểm nhiệm vụ; null với nhiệm vụ tự do }
+    SubmitResponse:
+      type: object
+      required: [completionId, completedAt, points, memberCount]
+      properties:
+        completionId: { type: integer, format: int64 }
+        completedAt: { type: string, format: date-time, description: Giờ máy chủ lúc bắt đầu nhận ảnh (BR-05) }
+        points: { type: integer, description: Điểm nhóm nhận theo độ khó (BR-03) }
+        memberCount: { type: integer, description: Số thành viên nhận tem, chụp lại lúc ghi nhận (BR-02) }
     CreateGroupRequest:
       type: object
       properties:

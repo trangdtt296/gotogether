@@ -93,4 +93,97 @@ public class CheckinRepository {
         accuracyM,
         Timestamp.from(submitDeadlineAt));
   }
+
+  public record AttemptRow(
+      long id,
+      long scheduleId,
+      long missionId,
+      long groupId,
+      long userId,
+      String status,
+      Instant submitDeadlineAt,
+      String difficulty,
+      long cityId,
+      long seasonId,
+      long seasonWeekId,
+      Instant weekEndAt) {}
+
+  /** Khóa dòng lượt để hai lần gửi của cùng một lượt không chạy song song. */
+  public Optional<AttemptRow> lockAttempt(long attemptId) {
+    return jdbc
+        .query(
+            """
+            SELECT a.id, a.mission_schedule_id, a.mission_id, a.group_id, a.user_id, a.status,
+                   a.submit_deadline_at, m.difficulty, m.city_id, w.season_id, w.id AS week_id,
+                   w.end_at
+            FROM mission_attempt a
+            JOIN mission m ON m.id = a.mission_id
+            JOIN mission_schedule ms ON ms.id = a.mission_schedule_id
+            JOIN season_week w ON w.id = ms.season_week_id
+            WHERE a.id = ?
+            FOR UPDATE OF a
+            """,
+            (rs, i) ->
+                new AttemptRow(
+                    rs.getLong("id"),
+                    rs.getLong("mission_schedule_id"),
+                    rs.getLong("mission_id"),
+                    rs.getLong("group_id"),
+                    rs.getLong("user_id"),
+                    rs.getString("status"),
+                    rs.getTimestamp("submit_deadline_at").toInstant(),
+                    rs.getString("difficulty"),
+                    rs.getLong("city_id"),
+                    rs.getLong("season_id"),
+                    rs.getLong("week_id"),
+                    rs.getTimestamp("end_at").toInstant()),
+            attemptId)
+        .stream()
+        .findFirst();
+  }
+
+  public long insertCompletion(
+      AttemptRow a, Instant completedAt, int points, String photoKey, int faceCount) {
+    return jdbc.queryForObject(
+        """
+        INSERT INTO mission_completion (attempt_id, mission_schedule_id, mission_id, season_id,
+                                        season_week_id, city_id, group_id, submitted_by,
+                                        completed_at, difficulty, points, back_photo_url,
+                                        face_count)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id
+        """,
+        Long.class,
+        a.id(),
+        a.scheduleId(),
+        a.missionId(),
+        a.seasonId(),
+        a.seasonWeekId(),
+        a.cityId(),
+        a.groupId(),
+        a.userId(),
+        Timestamp.from(completedAt),
+        a.difficulty(),
+        points,
+        photoKey,
+        faceCount);
+  }
+
+  public void insertParticipants(long completionId, java.util.List<Long> userIds) {
+    jdbc.batchUpdate(
+        "INSERT INTO completion_participant (completion_id, user_id) VALUES (?, ?)",
+        userIds,
+        userIds.size(),
+        (ps, userId) -> {
+          ps.setLong(1, completionId);
+          ps.setLong(2, userId);
+        });
+  }
+
+  public void finishAttempt(long attemptId, String status, Instant at) {
+    jdbc.update(
+        "UPDATE mission_attempt SET status = ?, finished_at = ? WHERE id = ?",
+        status,
+        Timestamp.from(at),
+        attemptId);
+  }
 }

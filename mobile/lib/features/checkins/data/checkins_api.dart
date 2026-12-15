@@ -16,6 +16,15 @@ abstract class CheckinsApi {
     @Path('missionId') int missionId,
     @Body() Map<String, dynamic> body,
   );
+
+  /// Gửi ảnh kép để hoàn thành nhiệm vụ (APP-19 AC-01).
+  @POST('/app/attempts/{attemptId}/submit')
+  @MultiPart()
+  Future<SubmitResult> submit(
+    @Path('attemptId') int attemptId,
+    @Query('faceCount') int faceCount,
+    @Part(name: 'photo') MultipartFile photo,
+  );
 }
 
 @Riverpod(keepAlive: true)

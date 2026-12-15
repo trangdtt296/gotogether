@@ -6,6 +6,23 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'checkin_models.freezed.dart';
 part 'checkin_models.g.dart';
 
+/// Kết quả gửi ảnh kép hợp lệ (APP-19): app mở APP-20.
+@freezed
+abstract class SubmitResult with _$SubmitResult {
+  const factory SubmitResult({
+    required int completionId,
+    required DateTime completedAt,
+
+    /// BR-03: điểm nhóm nhận theo độ khó.
+    required int points,
+
+    /// BR-02: số thành viên nhận tem, chụp lại lúc ghi nhận.
+    required int memberCount,
+  }) = _SubmitResult;
+
+  factory SubmitResult.fromJson(Map<String, dynamic> json) => _$SubmitResultFromJson(json);
+}
+
 @freezed
 abstract class CheckinResult with _$CheckinResult {
   const factory CheckinResult({

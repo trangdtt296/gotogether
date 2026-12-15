@@ -11,8 +11,10 @@ import 'package:gotogether/features/auth/presentation/screens/app49_register_scr
 import 'package:gotogether/features/auth/presentation/screens/app50_reset_password_screen.dart';
 import 'package:gotogether/features/auth/presentation/screens/app52_register_credentials_screen.dart';
 import 'package:gotogether/features/checkins/domain/capture_models.dart';
+import 'package:gotogether/features/checkins/domain/checkin_models.dart';
 import 'package:gotogether/features/checkins/presentation/screens/app17_checkin_screen.dart';
 import 'package:gotogether/features/checkins/presentation/screens/app18_capture_screen.dart';
+import 'package:gotogether/features/checkins/presentation/screens/app19_review_screen.dart';
 import 'package:gotogether/features/groups/presentation/screens/app11_groups_screen.dart';
 import 'package:gotogether/features/groups/presentation/screens/app12_create_group_screen.dart';
 import 'package:gotogether/features/groups/presentation/screens/app13_invite_screen.dart';
@@ -191,19 +193,26 @@ GoRouter appRouter(Ref ref) {
             redirect: _requireExtra<App18Args>(Routes.app07Home),
             builder: (context, state) => App18CaptureScreen(args: state.extra! as App18Args),
           ),
-          // APP-19 đang là khung tạm (KAN-55)
           GoRoute(
             path: Routes.app19ReviewPattern,
             redirect: _requireExtra<(App18Args, DualPhoto)>(Routes.app07Home),
             builder: (context, state) {
               final (args, photo) = state.extra! as (App18Args, DualPhoto);
+              return App19ReviewScreen(args: args, photo: photo);
+            },
+          ),
+          // APP-20 đang là khung tạm (KAN-56)
+          GoRoute(
+            path: Routes.app20DonePattern,
+            builder: (context, state) {
+              final result = state.extra is SubmitResult ? state.extra! as SubmitResult : null;
               return PlaceholderScreen(
-                code: 'APP-19',
-                title: 'Xem lại ảnh và gửi',
-                ticket: 'KAN-55',
+                code: 'APP-20',
+                title: 'Hoàn thành nhiệm vụ',
+                ticket: 'KAN-56',
                 details: [
-                  'Lượt ${args.attemptId}, ${photo.faceCount} khuôn mặt',
-                  'Ảnh: ${photo.path}',
+                  if (result != null)
+                    'Lượt hoàn thành ${result.completionId}, +${result.points} điểm, ${result.memberCount} thành viên',
                 ],
               );
             },
