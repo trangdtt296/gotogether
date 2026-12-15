@@ -22,8 +22,9 @@ abstract final class Routes {
       '/missions/$missionId/checkin?groupId=$groupId';
   // Màn hình chưa làm: đang dùng khung tạm (PlaceholderScreen)
   static const app18CapturePattern = '/missions/:missionId/capture';
-  static String app18Capture(int missionId, int groupId, int attemptId) =>
-      '/missions/$missionId/capture?groupId=$groupId&attemptId=$attemptId';
+  static String app18Capture(int missionId) => '/missions/$missionId/capture';
+  static const app19ReviewPattern = '/missions/:missionId/review';
+  static String app19Review(int missionId) => '/missions/$missionId/review';
   static const app21FailedPattern = '/missions/:missionId/failed';
   static String app21Failed(int missionId, String code) => '/missions/$missionId/failed?code=$code';
   static const app22Passport = '/passport';

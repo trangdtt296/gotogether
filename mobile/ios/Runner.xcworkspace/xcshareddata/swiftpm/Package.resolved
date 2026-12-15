@@ -1,5 +1,4 @@
 {
-  "originHash" : "55d8d663dba2523d3cb89d5dd64495f0ce4e087b8c553a90acb1ea2f24308c23",
   "pins" : [
     {
       "identity" : "abseil-cpp-binary",
@@ -44,6 +43,15 @@
       "state" : {
         "revision" : "665eb0eab22172138bf5b3ce6d75e62b82c2ab59",
         "version" : "3.8.0"
+      }
+    },
+    {
+      "identity" : "google-mlkit-swiftpm",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/d-date/google-mlkit-swiftpm",
+      "state" : {
+        "revision" : "cb7b38136df5348b13056cd82a4f424fbd84ae6d",
+        "version" : "9.0.3"
       }
     },
     {
@@ -146,5 +154,5 @@
       }
     }
   ],
-  "version" : 3
+  "version" : 2
 }

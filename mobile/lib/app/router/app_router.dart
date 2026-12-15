@@ -10,7 +10,9 @@ import 'package:gotogether/features/auth/presentation/screens/app48_forgot_passw
 import 'package:gotogether/features/auth/presentation/screens/app49_register_screen.dart';
 import 'package:gotogether/features/auth/presentation/screens/app50_reset_password_screen.dart';
 import 'package:gotogether/features/auth/presentation/screens/app52_register_credentials_screen.dart';
+import 'package:gotogether/features/checkins/domain/capture_models.dart';
 import 'package:gotogether/features/checkins/presentation/screens/app17_checkin_screen.dart';
+import 'package:gotogether/features/checkins/presentation/screens/app18_capture_screen.dart';
 import 'package:gotogether/features/groups/presentation/screens/app11_groups_screen.dart';
 import 'package:gotogether/features/groups/presentation/screens/app12_create_group_screen.dart';
 import 'package:gotogether/features/groups/presentation/screens/app13_invite_screen.dart';
@@ -186,14 +188,25 @@ GoRouter appRouter(Ref ref) {
           ),
           GoRoute(
             path: Routes.app18CapturePattern,
-            builder: (context, state) => PlaceholderScreen(
-              code: 'APP-18',
-              title: 'Chụp ảnh kép',
-              ticket: 'KAN-54',
-              details: [
-                'Nhiệm vụ ${state.pathParameters['missionId']}, nhóm ${state.uri.queryParameters['groupId']}, lượt ${state.uri.queryParameters['attemptId']}',
-              ],
-            ),
+            redirect: _requireExtra<App18Args>(Routes.app07Home),
+            builder: (context, state) => App18CaptureScreen(args: state.extra! as App18Args),
+          ),
+          // APP-19 đang là khung tạm (KAN-55)
+          GoRoute(
+            path: Routes.app19ReviewPattern,
+            redirect: _requireExtra<(App18Args, DualPhoto)>(Routes.app07Home),
+            builder: (context, state) {
+              final (args, photo) = state.extra! as (App18Args, DualPhoto);
+              return PlaceholderScreen(
+                code: 'APP-19',
+                title: 'Xem lại ảnh và gửi',
+                ticket: 'KAN-55',
+                details: [
+                  'Lượt ${args.attemptId}, ${photo.faceCount} khuôn mặt',
+                  'Ảnh: ${photo.path}',
+                ],
+              );
+            },
           ),
           GoRoute(
             path: Routes.app21FailedPattern,
