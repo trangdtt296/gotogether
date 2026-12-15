@@ -16,6 +16,9 @@ abstract class MyGroups with _$MyGroups {
 
     /// Yêu cầu vào nhóm đang chờ trưởng nhóm duyệt (APP-14 bước 5).
     @Default(<PendingRequest>[]) List<PendingRequest> pendingRequests,
+
+    /// Nhóm đã bị trưởng nhóm giải tán khi người này còn ở trong (APP-46 E2).
+    @Default(<int>[]) List<int> dissolvedGroupIds,
   }) = _MyGroups;
 
   factory MyGroups.fromJson(Map<String, dynamic> json) => _$MyGroupsFromJson(json);

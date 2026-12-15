@@ -126,6 +126,20 @@ public class MyGroupRepository {
         groupId);
   }
 
+  /** APP-46 E2: nhóm bị người khác (trưởng nhóm) giải tán lúc người này còn là thành viên. */
+  public List<Long> findDissolvedIds(long userId) {
+    return jdbc.queryForList(
+        """
+        SELECT g.id
+        FROM group_member me
+        JOIN player_group g ON g.id = me.group_id
+        WHERE me.user_id = ? AND me.leave_reason = 'DISSOLVED' AND g.leader_user_id <> ?
+        """,
+        Long.class,
+        userId,
+        userId);
+  }
+
   public int countActive(long userId) {
     Integer count =
         jdbc.queryForObject("SELECT COUNT(*) " + ACTIVE_MEMBERSHIP, Integer.class, userId);

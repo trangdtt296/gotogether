@@ -191,21 +191,23 @@ class _App07HomeScreenState extends ConsumerState<App07HomeScreen> {
         .selectCity(pick.id, fromLocation: pick.fromLocation);
   }
 
-  // AC-04 / A2: mở bảng chọn nhóm.
+  // AC-04 / A2: mở bảng chọn nhóm (APP-46).
   Future<void> _openGroupPicker(HomeData data) async {
-    final result = await showGroupPickerSheet(
-      context,
-      groups: data.groups,
-      selectedGroupId: data.selectedGroupId,
-      maxMembers: data.maxMembers,
-    );
-    switch (result) {
-      case GroupPicked(:final group) when group.id != data.selectedGroupId:
-        await ref.read(app07HomeControllerProvider.notifier).selectGroup(group);
-      case CreateGroupPicked() when mounted:
-        await context.push(Routes.app12CreateGroup);
-      case CreateGroupPicked() || GroupPicked() || null:
-        break;
+    // APP-46 E2: tải lại để thấy ngay nhóm đang chọn nếu vừa bị giải tán
+    unawaited(ref.read(app07HomeControllerProvider.notifier).refresh());
+    final group = await showGroupPickerSheet(context, selectedGroupId: data.selectedGroupId);
+    if (group == null || group.id == data.selectedGroupId || !mounted) return;
+    await ref.read(app07HomeControllerProvider.notifier).selectGroup(group);
+  }
+
+  /// APP-46 E2: nhóm đang chọn biến mất khỏi danh sách của cùng thành phố.
+  Future<void> _checkDissolved(HomeData? before, HomeData after) async {
+    final gone = before?.selectedGroupId;
+    if (gone == null || before!.city.id != after.city.id) return;
+    if (after.groups.any((g) => g.id == gone)) return;
+    final next = await ref.read(app07HomeControllerProvider.notifier).leaveDissolvedGroup(gone);
+    if (next != null) {
+      showGtToast(fillMsgParams(msgBody(MsgCode.MSG_46_01), {'tên nhóm': next.name}));
     }
   }
 
@@ -215,8 +217,11 @@ class _App07HomeScreenState extends ConsumerState<App07HomeScreen> {
     ref.listen(tabReselectProvider, (_, next) {
       if (next.tab == MainTab.thisWeek) _scrollToTop();
     });
-    ref.listen(app07HomeControllerProvider, (_, next) {
-      if (next case AsyncData(:final value)) _scheduleWeekRollover(value);
+    ref.listen(app07HomeControllerProvider, (previous, next) {
+      if (next case AsyncData(:final value)) {
+        _scheduleWeekRollover(value);
+        unawaited(_checkDissolved(previous?.value, value));
+      }
     });
 
     final state = ref.watch(app07HomeControllerProvider);

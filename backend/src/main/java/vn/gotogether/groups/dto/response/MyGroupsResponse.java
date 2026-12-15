@@ -9,9 +9,14 @@ import java.util.List;
  * @param maxMembers số thành viên tối đa (ADM-22, BR-05)
  * @param groups nhóm có hoạt động gần nhất đứng đầu (BR-02)
  * @param pendingRequests yêu cầu vào nhóm đang chờ trưởng nhóm duyệt (APP-14 bước 5)
+ * @param dissolvedGroupIds nhóm đã bị trưởng nhóm giải tán khi người này còn ở trong (APP-46 E2)
  */
 public record MyGroupsResponse(
-    int minMembers, int maxMembers, List<MyGroup> groups, List<PendingRequest> pendingRequests) {
+    int minMembers,
+    int maxMembers,
+    List<MyGroup> groups,
+    List<PendingRequest> pendingRequests,
+    List<Long> dissolvedGroupIds) {
 
   public record PendingRequest(long groupId, String groupName, String cityName) {}
 

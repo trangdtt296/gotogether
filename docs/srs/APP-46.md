@@ -67,9 +67,9 @@ APP-46 là bảng trượt dùng chung cho mọi chỗ cần chọn nhóm đang 
 2. Mỗi dòng: ảnh nhóm, tên nhóm, thành phố, tiến độ tuần (x/3); nhóm đang chọn có dấu tích.
 3. Bấm một nhóm: đóng bảng và màn hình gọi cập nhật ngay theo nhóm đó.
 
-### Luồng thay thế – A1. Tạo nhóm mới
+### Luồng thay thế – A1. (đã bỏ) Tạo nhóm mới
 
-1. Cuối danh sách có dòng “Tạo nhóm ở thành phố khác” mở APP-12; chỉ hiện khi người dùng còn thành phố chưa có nhóm (BR-07 của APP-12).
+1. (đã bỏ) Bảng chỉ chọn nhóm, không có dòng tạo nhóm.
 
 ### Luồng thay thế – A2. Đóng bảng
 
@@ -110,14 +110,14 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Tiêu đề | Text | Có | Không | “Chọn nhóm” |  |
 | 2 | Dòng nhóm | Danh sách | Có | Có | Ảnh, tên, thành phố, tiến độ tuần | Nhóm đang chọn có dấu tích. |
-| 3 | Dòng tạo nhóm | Dòng có thể bấm | Khi còn thành phố chưa có nhóm | Không | “Tạo nhóm ở thành phố khác” | Theo A1. |
+| 3 | (đã bỏ) Dòng tạo nhóm |  |  |  |  |  |
 
 ## 7. Mô tả hành động
 
 | Mã | Hành động | Điều kiện | Kết quả |
 | --- | --- | --- | --- |
 | AC-01 | Bấm một nhóm | Luôn | Đổi nhóm đang chọn, đóng bảng. |
-| AC-02 | Bấm dòng tạo nhóm | Còn thành phố chưa có nhóm | Mở APP-12 (A1). |
+| AC-02 | (đã bỏ) Bấm dòng tạo nhóm |  |  |
 | AC-03 | Đóng bảng | Luôn | Giữ nguyên nhóm đang chọn (A2). |
 
 ## 8. Thông báo

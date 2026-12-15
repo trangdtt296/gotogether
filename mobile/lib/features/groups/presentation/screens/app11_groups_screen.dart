@@ -8,7 +8,11 @@ import 'package:go_router/go_router.dart';
 import 'package:gotogether/app/router/routes.dart';
 import 'package:gotogether/app/shell/main_tab_shell.dart';
 import 'package:gotogether/core/analytics/analytics_tracker.dart';
+import 'package:gotogether/core/error/app_failure.dart';
 import 'package:gotogether/core/error/error_banner.dart';
+import 'package:gotogether/core/messages/msg.dart';
+import 'package:gotogether/core/messages/msg_catalog.g.dart';
+import 'package:gotogether/core/network/api_guard.dart';
 import 'package:gotogether/design_system/design_system.dart';
 import 'package:gotogether/features/groups/data/groups_api.dart';
 import 'package:gotogether/features/groups/domain/group_models.dart';
@@ -98,7 +102,28 @@ class _App11GroupsScreenState extends ConsumerState<App11GroupsScreen> {
         );
       },
     );
-    if (mounted && route != null) unawaited(context.push(route));
+    if (!mounted || route == null) return;
+    if (route == Routes.app12CreateGroup && await _allCitiesTaken()) return;
+    if (mounted) unawaited(context.push(route));
+  }
+
+  /// APP-12 A2: đã có nhóm ở mọi thành phố thì chỉ hiện toast MSG-12-11, không mở màn Tạo nhóm.
+  /// Không tải được thì vẫn mở, APP-12 tự báo lỗi.
+  Future<bool> _allCitiesTaken() async {
+    try {
+      final options = await guardApi(ref.read(groupsApiProvider).getCreateOptions);
+      if (options.freeCities.isNotEmpty) return false;
+    } on AppFailure {
+      return false;
+    }
+    final msg = msgInfo(MsgCode.MSG_12_11);
+    // Câu dài (3 ý) nên để 6 giây thay cho 3 giây mặc định
+    showGtToast(
+      '${msg.title}. ${msg.body}',
+      tone: GtTone.warning,
+      duration: const Duration(seconds: 6),
+    );
+    return true;
   }
 
   @override
