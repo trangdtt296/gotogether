@@ -18,6 +18,9 @@ Future<bool?> showGtDialog(
   GtTone tone = GtTone.info,
   bool destructive = false,
   bool barrierDismissible = false,
+
+  /// Hai nút cùng một hàng (hỏi Có / Không): nút phụ bên trái, nút chính bên phải.
+  bool sideBySide = false,
 }) {
   return showGeneralDialog<bool>(
     context: context,
@@ -39,6 +42,7 @@ Future<bool?> showGtDialog(
     pageBuilder: (context, _, _) => GtDialogCard.centered(
       icon: icon,
       tone: destructive ? GtTone.danger : tone,
+      sideBySide: sideBySide,
       title: title,
       body: Text(body),
       primary: destructive
@@ -70,6 +74,7 @@ class GtDialogCard extends StatelessWidget {
     this.secondary,
     this.footer,
     this.tone = GtTone.info,
+    this.sideBySide = false,
   });
 
   /// Canh giữa màn hình, rộng = màn hình − 32, cao tối đa 80%.
@@ -81,6 +86,7 @@ class GtDialogCard extends StatelessWidget {
     Widget? secondary,
     Widget? footer,
     GtTone tone = GtTone.info,
+    bool sideBySide = false,
   }) => Center(
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: GtSpace.s4, vertical: GtSpace.s6),
@@ -94,6 +100,7 @@ class GtDialogCard extends StatelessWidget {
           secondary: secondary,
           footer: footer,
           tone: tone,
+          sideBySide: sideBySide,
         ),
       ),
     ),
@@ -108,6 +115,7 @@ class GtDialogCard extends StatelessWidget {
   /// Dòng chú thích nhỏ dưới các nút (vd lỗi khi thử lại).
   final Widget? footer;
   final GtTone tone;
+  final bool sideBySide;
 
   @override
   Widget build(BuildContext context) {
@@ -153,8 +161,18 @@ class GtDialogCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: GtSpace.s6),
-                primary,
-                if (secondary != null) ...[const SizedBox(height: GtSpace.s3), secondary!],
+                if (sideBySide && secondary != null)
+                  Row(
+                    children: [
+                      Expanded(child: secondary!),
+                      const SizedBox(width: GtSpace.s3),
+                      Expanded(child: primary),
+                    ],
+                  )
+                else ...[
+                  primary,
+                  if (secondary != null) ...[const SizedBox(height: GtSpace.s3), secondary!],
+                ],
                 if (footer != null) ...[
                   const SizedBox(height: GtSpace.s3),
                   DefaultTextStyle.merge(
