@@ -1,5 +1,9 @@
 import 'package:gotogether/core/analytics/analytics_tracker.dart';
+import 'package:gotogether/core/error/app_failure.dart';
+import 'package:gotogether/core/network/api_guard.dart';
 import 'package:gotogether/core/state/viewed_city.dart';
+import 'package:gotogether/features/groups/data/groups_api.dart';
+import 'package:gotogether/features/groups/domain/group_models.dart';
 import 'package:gotogether/features/home/data/home_repository.dart';
 import 'package:gotogether/features/home/domain/home_models.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -50,12 +54,29 @@ class App07HomeController extends _$App07HomeController {
     if (added != null && added.id != data.selectedGroupId) await _showCity(added.city.id);
   }
 
-  /// AC-04: chọn nhóm khác ở bảng "Đổi nhóm"; thành phố đang xem đổi theo nhóm (BR-04).
-  Future<void> selectGroup(HomeGroup group) async {
+  /// AC-04: chọn nhóm khác ở APP-46; thành phố đang xem đổi theo nhóm (BR-04).
+  Future<void> selectGroup(MyGroup group) async {
     ref.read(analyticsTrackerProvider).track('group_switch', {
+      'fromCityId': ?state.value?.city.id,
+      'toCityId': group.cityId,
       'groupCount': state.value?.groups.length ?? 0,
     });
-    await _showCity(group.city.id);
+    await _showCity(group.cityId);
+  }
+
+  /// APP-46 E2: nhóm [groupId] không còn trong danh sách. Nếu do trưởng nhóm giải tán thì chuyển
+  /// sang nhóm còn lại và trả về nhóm đó (để hiện MSG-46-01); ngược lại trả `null`.
+  Future<MyGroup?> leaveDissolvedGroup(int groupId) async {
+    final MyGroups mine;
+    try {
+      mine = await guardApi(ref.read(groupsApiProvider).getMyGroups);
+    } on AppFailure {
+      return null;
+    }
+    if (!ref.mounted || !mine.dissolvedGroupIds.contains(groupId)) return null;
+    final next = mine.groups.firstOrNull;
+    if (next != null) await _showCity(next.cityId);
+    return next;
   }
 
   /// APP-08 AC-01, AC-02: chọn thành phố ở bảng. Chọn lại thành phố đang xem thì không tải lại

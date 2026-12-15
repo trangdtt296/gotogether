@@ -3687,7 +3687,7 @@ components:
         cityName: { type: string }
     MyGroupsResponse:
       type: object
-      required: [minMembers, maxMembers, groups, pendingRequests]
+      required: [minMembers, maxMembers, groups, pendingRequests, dissolvedGroupIds]
       properties:
         minMembers: { type: integer, format: int32 }
         maxMembers: { type: integer, format: int32 }
@@ -3699,6 +3699,10 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/PendingRequest"
+        dissolvedGroupIds:
+          type: array
+          description: Nhóm đã bị trưởng nhóm giải tán khi người này còn ở trong (APP-46 E2)
+          items: { type: integer, format: int64 }
     MyGroup:
       type: object
       required: [id, name, cityId, cityName, memberCount, leader, weekCompletedCount, seasonPoints]

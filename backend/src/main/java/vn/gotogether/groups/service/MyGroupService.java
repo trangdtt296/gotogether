@@ -77,7 +77,8 @@ public class MyGroupService implements GroupApi {
                 r ->
                     new MyGroupsResponse.PendingRequest(
                         r.groupId(), r.groupName(), cityNames.getOrDefault(r.cityId(), "")))
-            .toList());
+            .toList(),
+        groups.findDissolvedIds(userId));
   }
 
   @Override
