@@ -357,8 +357,6 @@ class _HomeContent extends ConsumerWidget {
           NoGroupCard(
             cityName: data.city.name,
             pending: data.pendingApproval,
-            canSwitch: data.canSwitchGroup,
-            onSwitch: onSwitchGroup,
             // AC-07
             onCreate: () => context.push(Routes.app12CreateGroup),
             onJoin: () => context.push(Routes.app14Join),
