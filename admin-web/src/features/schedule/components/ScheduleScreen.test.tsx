@@ -58,7 +58,7 @@ describe("ScheduleScreen (ADM-05)", () => {
     const toggle = await screen.findByRole("button", { name: /Ẩn 1 tuần đã qua \(Tuần 1\)/ });
 
     expect(screen.getAllByText("Không có nhiệm vụ")).toHaveLength(3);
-    expect(screen.getByText(/Thiếu 3 · còn \d+ ngày/)).toBeInTheDocument();
+    expect(screen.getByText("0/3 đã xếp")).toBeInTheDocument();
 
     fireEvent.click(toggle);
     expect(screen.queryByText("Không có nhiệm vụ")).not.toBeInTheDocument();

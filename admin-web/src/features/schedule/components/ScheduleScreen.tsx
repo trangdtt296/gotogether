@@ -85,8 +85,6 @@ export function ScheduleScreen() {
   const [pendingSelect, setPendingSelect] = useState<(() => void) | null>(null);
   const [confirmingSave, setConfirmingSave] = useState(false);
   const [showPast, setShowPast] = useState(true);
-  // Mốc tính "còn X ngày"; đọc một lần để render thuần
-  const [now] = useState(() => Date.now());
 
   const seasons = useQuery({
     queryKey: scheduleQueryKeys.seasons,
@@ -410,29 +408,31 @@ export function ScheduleScreen() {
                     <span className={styles.weekDates}>
                       {formatDayMonth(week.startAt)} – {formatDayMonth(week.endAt)}
                     </span>
-                    <WeekStatus week={week} draft={viewDraft} now={now} />
+                    <WeekStatus week={week} draft={viewDraft} />
                   </div>
                   {SLOTS.map((slot) => {
                     const key = slotKey(week.id, slot);
                     const mission = missionAt(week, slot, viewDraft);
                     const warning = !mission && !!week.slots.find((s) => s.slot === slot)?.warning;
                     const fixed = isFixed(week, slot);
-                    // Cầm nhiệm vụ mà ô này không nhận được: làm mờ
-                    const reject =
-                      held && !fixed && held.mission.difficulty !== slot ? "" : undefined;
                     // Đang cầm nhiệm vụ: các ô nhận được nổi màu và ghi "Thả vào đây"
                     const accept =
                       !!held &&
                       !fixed &&
                       held.mission.difficulty === slot &&
                       !(held.from?.weekId === week.id && held.from.slot === slot);
+                    // Các ô còn lại mờ đi, trừ ô đang được cầm lên
+                    const source = held?.from?.weekId === week.id && held.from.slot === slot;
+                    const reject = held && !accept && !source ? "" : undefined;
                     const dropLabel = accept && (
                       <span className={styles.dropLabel}>Thả vào đây</span>
                     );
                     const attrs = {
                       [`data-${diff(slot)}`]: "",
                       "data-accept": accept ? "" : undefined,
-                      "data-locked": fixed ? "" : undefined,
+                      // Tuần đã qua mới xám; ô cố định của tuần đang chạy vẫn có màu như tuần sau
+                      "data-locked": week.locked ? "" : undefined,
+                      "data-fixed": fixed ? "" : undefined,
                       "data-warning": warning ? "" : undefined,
                       "data-drop": over === key ? "" : undefined,
                       "data-reject": reject,
@@ -677,26 +677,24 @@ export function ScheduleScreen() {
   );
 }
 
-/** Dòng trạng thái dưới ngày của tuần: đã qua, đang chạy, đã xếp đủ 3 chỗ hay còn thiếu. */
-function WeekStatus({ week, draft, now }: { week: ScheduleWeek; draft: Draft; now: number }) {
+/** Dòng trạng thái dưới ngày của tuần: đã qua, đang chạy, đã xếp mấy trên 3 chỗ. */
+function WeekStatus({ week, draft }: { week: ScheduleWeek; draft: Draft }) {
   if (week.locked) return <span className={styles.chip}>Đã qua · chỉ xem</span>;
-  const missing = SLOTS.filter((s) => !missionAt(week, s, draft)).length;
-  const days = Math.max(0, Math.ceil((Date.parse(week.startAt) - now) / 86_400_000));
+  const filled = SLOTS.filter((s) => missionAt(week, s, draft)).length;
+  const full = filled === SLOTS.length;
   return (
     <>
       {week.addOnly && <span className={styles.running}>Đang chạy</span>}
-      {missing > 0 ? (
-        <span className={styles.chip} data-tone="missing">
-          Thiếu {missing}
-          {!week.addOnly && ` · còn ${days} ngày`}
+      {!full && (
+        <span className={styles.chip}>
+          {filled}/{SLOTS.length} đã xếp
         </span>
-      ) : (
-        !week.addOnly && (
-          <span className={styles.chip} data-tone="full">
-            <Icon name="check" size={16} />
-            Đủ {SLOTS.length}/{SLOTS.length}
-          </span>
-        )
+      )}
+      {full && !week.addOnly && (
+        <span className={styles.chip} data-tone="full">
+          <Icon name="check" size={16} />
+          Đủ {SLOTS.length}/{SLOTS.length}
+        </span>
       )}
     </>
   );

@@ -215,10 +215,6 @@
   background: var(--success-tint);
   color: var(--diff-easy-text);
 }
-.chip[data-tone="missing"] {
-  background: var(--warning-tint);
-  color: var(--diff-medium-text);
-}
 
 /* Dòng ẩn / hiện các tuần đã qua */
 .pastToggle {
@@ -265,10 +261,10 @@
     background var(--duration-micro) var(--easing-standard);
 }
 
-.cell:not([data-locked], [data-empty]) {
+.cell:not([data-fixed], [data-empty]) {
   cursor: grab;
 }
-.cell:not([data-locked], [data-empty]):hover {
+.cell:not([data-fixed], [data-empty]):hover {
   border-color: var(--border-strong);
 }
 
