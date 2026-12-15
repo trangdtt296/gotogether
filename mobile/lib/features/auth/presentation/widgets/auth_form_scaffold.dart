@@ -13,6 +13,7 @@ class AuthFormScaffold extends StatelessWidget {
     required this.children,
     this.padding = defaultPadding,
     this.autofill = false,
+    this.bottom,
   });
 
   static const defaultPadding = EdgeInsets.fromLTRB(GtSpace.s5, GtSpace.s2, GtSpace.s5, GtSpace.s5);
@@ -25,10 +26,14 @@ class AuthFormScaffold extends StatelessWidget {
   /// Bọc nội dung trong [AutofillGroup] (ô tên đăng nhập + mật khẩu).
   final bool autofill;
 
+  /// Nút cố định dưới đáy màn hình ([GtBottomBar]); null thì không có.
+  final Widget? bottom;
+
   @override
   Widget build(BuildContext context) {
     final form = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children);
     return Scaffold(
+      bottomNavigationBar: bottom == null ? null : GtBottomBar(child: bottom!),
       body: GestureDetector(
         behavior: HitTestBehavior.translucent,
         onTap: () => FocusScope.of(context).unfocus(),
