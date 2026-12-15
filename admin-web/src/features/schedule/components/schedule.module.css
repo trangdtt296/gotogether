@@ -527,7 +527,7 @@ button.cell[data-empty]:focus-visible .dragHint {
   min-height: 140px;
   margin: 0;
   padding: var(--space-4);
-  border: var(--size-hairline) dashed var(--border-default);
+  border: var(--size-hairline) dashed var(--danger-text);
   border-radius: var(--radius-md);
   background: var(--surface-card);
   color: var(--danger-text);
