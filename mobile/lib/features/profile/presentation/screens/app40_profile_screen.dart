@@ -83,8 +83,8 @@ class _App40ProfileScreenState extends ConsumerState<App40ProfileScreen> {
                       color: c.actionText,
                       background: c.actionTint,
                     ),
-                    // TODO(KAN-62): AC-02 mở APP-26 khi màn này có route.
-                    onTap: () {},
+                    // AC-02: APP-26 đang là khung tạm (KAN-62)
+                    onTap: () => unawaited(context.push(Routes.app26Collection)),
                   ),
                   // Thụt tới mép chữ: lề 16 + ô icon 40 + khoảng cách 16
                   const GtListDivider(indent: 72),
@@ -96,8 +96,8 @@ class _App40ProfileScreenState extends ConsumerState<App40ProfileScreen> {
                       color: c.infoText,
                       background: c.infoTint,
                     ),
-                    // TODO(KAN-69): AC-02 mở APP-31 khi màn này có route.
-                    onTap: () {},
+                    // AC-02: APP-31 đang là khung tạm (KAN-69)
+                    onTap: () => unawaited(context.push(Routes.app31Proposals)),
                   ),
                 ],
               ),

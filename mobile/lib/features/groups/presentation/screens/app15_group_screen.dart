@@ -58,8 +58,16 @@ class _App15GroupScreenState extends ConsumerState<App15GroupScreen> {
     if (mounted) await _refresh();
   }
 
-  // AC-02. TODO(KAN-58, KAN-60, KAN-61): mở APP-22, APP-24, APP-25 khi các màn này có route.
-  void _shortcut(String name) => _track('group_shortcut', {'shortcut': name});
+  // AC-02: APP-22, APP-24, APP-25 đang là khung tạm (KAN-58, KAN-60, KAN-61)
+  void _shortcut(String name) {
+    _track('group_shortcut', {'shortcut': name});
+    final route = switch (name) {
+      'passport' => Routes.app22Passport,
+      'album' => Routes.app24Album(widget.groupId),
+      _ => Routes.app25Poster(widget.groupId),
+    };
+    unawaited(context.push(route));
+  }
 
   // E1: hết là thành viên thì báo rồi về APP-11
   Future<void> _leaveScreen() async {

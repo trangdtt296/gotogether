@@ -1,6 +1,6 @@
 /// APP-09 Chi tiết nhiệm vụ – docs/srs/APP-09.md
 ///
-/// Chưa làm: APP-17 (Làm nhiệm vụ) và APP-23 (Xem tem). Nhãn Tài trợ, voucher và nhiệm vụ bí mật
+/// Chưa làm: APP-23 (Xem tem). Nhãn Tài trợ, voucher và nhiệm vụ bí mật
 /// phát triển sau (quyết định 04/12/2026, QĐ-65).
 library;
 
@@ -309,8 +309,13 @@ class _BottomBar extends ConsumerWidget {
       // A4, AC-02
       MissionGroupStatus.completed => (
         '${group?.name} đã hoàn thành lúc ${_completedAt(mission.completedAt!)}',
-        // TODO(KAN-59): mở APP-23 chi tiết tem.
-        [GtButton.secondary(label: 'Xem tem', onPressed: () {})],
+        // APP-23 đang là khung tạm (KAN-59)
+        [
+          GtButton.secondary(
+            label: 'Xem tem',
+            onPressed: () => unawaited(context.push(Routes.app23Stamp(mission.id))),
+          ),
+        ],
       ),
       // A6
       MissionGroupStatus.expired => (
@@ -323,8 +328,7 @@ class _BottomBar extends ConsumerWidget {
       ),
       // BR-10, V-03
       MissionGroupStatus.otherCity => (
-        '${mission.otherGroupName} là nhóm ở ${mission.otherGroupCityName}. '
-            'Nhiệm vụ ở ${mission.cityName} cần nhóm ở ${mission.cityName}.',
+        'Bạn chưa có nhóm ở ${mission.cityName} nên cần tạo nhóm hoặc nhập mã nhóm để vào nhóm.',
         _joinButtons(context, createLabel: 'Tạo nhóm ở ${mission.cityName}'),
       ),
       // A5, AC-03
@@ -354,41 +358,31 @@ class _BottomBar extends ConsumerWidget {
                 'missionId': mission.id,
                 'groupId': group!.id,
               });
-              // TODO(KAN-53): mở APP-17 với nhiệm vụ và nhóm này.
+              unawaited(context.push(Routes.app17Checkin(mission.id, group.id)));
             },
           ),
         ],
       ),
     };
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: c.surfaceCard,
-        border: Border(top: BorderSide(color: c.borderHairline)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(GtSpace.s6, GtSpace.s3, GtSpace.s6, GtSpace.s3),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (status != null) ...[
-                Text(
-                  status,
-                  textAlign: TextAlign.center,
-                  style: GtTextStyles.bodySm.copyWith(color: c.textSecondary),
-                ),
-                const SizedBox(height: GtSpace.s2),
-              ],
-              for (final (index, button) in buttons.indexed) ...[
-                if (index > 0) const SizedBox(height: GtSpace.s2),
-                button,
-              ],
-            ],
-          ),
-        ),
+    return GtBottomBar(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (status != null) ...[
+            Text(
+              status,
+              textAlign: TextAlign.center,
+              style: GtTextStyles.bodySm.copyWith(color: c.textSecondary),
+            ),
+            const SizedBox(height: GtSpace.s2),
+          ],
+          for (final (index, button) in buttons.indexed) ...[
+            if (index > 0) const SizedBox(height: GtSpace.s2),
+            button,
+          ],
+        ],
       ),
     );
   }

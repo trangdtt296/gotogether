@@ -546,6 +546,45 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/AppMissionResponse" }
+  /app/missions/{missionId}/checkin:
+    post:
+      tags: [App – Check-in]
+      operationId: checkinMission
+      summary: Check-in nhiệm vụ (APP-17 AC-01)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: missionId
+          in: path
+          required: true
+          schema: { type: integer, format: int64 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CheckinRequest"
+      responses:
+        "200":
+          description: Check-in hợp lệ, bắt đầu đồng hồ gửi ảnh
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CheckinResponse" }
+        "400":
+          description: MSG-17-03 (thiếu dữ liệu)
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "409":
+          description: MSG-21-05, MSG-21-06, MSG-21-10 hoặc MSG-21-12
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "422":
+          description: MSG-17-02, MSG-21-01 hoặc MSG-21-03
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
   /app/home/cities:
     get:
       tags: [App – Trang chủ]
@@ -3513,6 +3552,22 @@ components:
         mainCityId: { type: [integer, "null"], format: int64 }
         signupMethod: { type: string, enum: [EMAIL_PASSWORD, GOOGLE, APPLE] }
         profileCompleted: { type: boolean }
+    CheckinRequest:
+      type: object
+      properties:
+        groupId: { type: integer, format: int64 }
+        latitude: { type: number, format: double }
+        longitude: { type: number, format: double }
+        accuracyM: { type: number, format: double, description: Sai số vị trí (m), V-02 }
+        mocked: { type: [boolean, "null"], description: App phát hiện vị trí giả lập (Android), V-04 }
+    CheckinResponse:
+      type: object
+      required: [attemptId, checkinAt, submitDeadlineAt]
+      properties:
+        attemptId: { type: integer, format: int64 }
+        checkinAt: { type: string, format: date-time }
+        submitDeadlineAt: { type: string, format: date-time, description: "min(2 phút, hạn chót tuần) (BR-06)" }
+        distanceM: { type: [integer, "null"], description: Khoảng cách tới điểm nhiệm vụ; null với nhiệm vụ tự do }
     CreateGroupRequest:
       type: object
       properties:

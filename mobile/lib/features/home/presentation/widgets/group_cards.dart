@@ -150,8 +150,6 @@ class NoGroupCard extends StatelessWidget {
     super.key,
     required this.cityName,
     required this.pending,
-    required this.canSwitch,
-    required this.onSwitch,
     required this.onCreate,
     required this.onJoin,
   });
@@ -160,8 +158,6 @@ class NoGroupCard extends StatelessWidget {
 
   /// Đã gửi yêu cầu tham gia, chờ duyệt (GT-038).
   final bool pending;
-  final bool canSwitch;
-  final VoidCallback onSwitch;
   final VoidCallback? onCreate;
   final VoidCallback? onJoin;
 
@@ -190,14 +186,8 @@ class NoGroupCard extends StatelessWidget {
                   : 'Rủ bạn bè lập nhóm để bắt đầu làm nhiệm vụ.',
               style: GtTextStyles.bodySm.copyWith(color: c.textSecondary),
             ),
-            // BR-04: có nhóm ở thành phố khác thì nút chữ "Đổi nhóm" nằm phía trên 2 nút chính
-            if (canSwitch)
-              Align(
-                alignment: Alignment.centerLeft,
-                child: GtButton.ghost(label: 'Đổi nhóm', onPressed: onSwitch),
-              ),
             if (!pending) ...[
-              SizedBox(height: canSwitch ? GtSpace.s1 : GtSpace.s3),
+              const SizedBox(height: GtSpace.s3),
               Row(
                 children: [
                   Expanded(

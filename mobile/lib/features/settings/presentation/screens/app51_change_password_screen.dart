@@ -19,7 +19,7 @@ import 'package:material_ui/material_ui.dart';
 class App51ChangePasswordScreen extends ConsumerStatefulWidget {
   const App51ChangePasswordScreen({super.key, this.email});
 
-  /// Email tài khoản, điền sẵn và khóa ở APP-48 khi bấm "Quên mật khẩu hiện tại?" (A1).
+  /// Email tài khoản, điền sẵn và khóa ở APP-48 khi bấm "Quên mật khẩu?" (A1).
   final String? email;
 
   @override
@@ -121,7 +121,6 @@ class _App51ChangePasswordScreenState extends ConsumerState<App51ChangePasswordS
       onRetry: _submit,
     );
     final busy = state.isSubmitting;
-    final c = context.gt;
 
     return PopScope(
       canPop: false,
@@ -150,6 +149,7 @@ class _App51ChangePasswordScreenState extends ConsumerState<App51ChangePasswordS
                         // STT 2: Mật khẩu hiện tại
                         GtTextField(
                           label: 'Mật khẩu hiện tại',
+                          placeholder: 'Nhập mật khẩu hiện tại',
                           required: true,
                           controller: _current,
                           focusNode: _currentFocus,
@@ -162,11 +162,11 @@ class _App51ChangePasswordScreenState extends ConsumerState<App51ChangePasswordS
                           onChanged: (v) => _controller.onCurrentChanged(v, _password.text),
                           onSubmitted: (_) => _passwordFocus.requestFocus(),
                         ),
-                        // STT 3: Quên mật khẩu hiện tại?
+                        // STT 3: Quên mật khẩu?
                         Align(
                           alignment: Alignment.centerRight,
                           child: GtTextLink(
-                            label: 'Quên mật khẩu hiện tại?',
+                            label: 'Quên mật khẩu?',
                             onTap: busy ? null : _openForgot,
                           ),
                         ),
@@ -177,7 +177,7 @@ class _App51ChangePasswordScreenState extends ConsumerState<App51ChangePasswordS
                           required: true,
                           controller: _password,
                           focusNode: _passwordFocus,
-                          placeholder: '$passwordMinLength–$passwordMaxLength ký tự',
+                          placeholder: 'Nhập mật khẩu mới',
                           errorText: state.passwordError,
                           isPassword: true,
                           textInputAction: TextInputAction.next,
@@ -216,23 +216,11 @@ class _App51ChangePasswordScreenState extends ConsumerState<App51ChangePasswordS
                   ),
                 ),
                 // STT 9: nút cố định dưới đáy, khóa tạm khi đang xử lý (BR-07)
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: c.surfaceCard,
-                    border: Border(top: BorderSide(color: c.borderHairline)),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      GtSpace.s5,
-                      GtSpace.s3,
-                      GtSpace.s5,
-                      GtSpace.s3,
-                    ),
-                    child: GtButton(
-                      label: 'Cập nhật mật khẩu',
-                      isLoading: busy,
-                      onPressed: busy ? null : _submit,
-                    ),
+                GtBottomBar(
+                  child: GtButton(
+                    label: 'Cập nhật mật khẩu',
+                    isLoading: busy,
+                    onPressed: busy ? null : _submit,
                   ),
                 ),
               ],

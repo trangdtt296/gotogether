@@ -124,7 +124,7 @@ Bỏ nút chia sẻ (chốt 14/12/2026).
 | BR-07 | Nút “Làm nhiệm vụ” không kiểm tra vị trí ở màn hình này; việc kiểm tra đúng thành phố, đúng địa điểm diễn ra ở APP-17 tới APP-19. |
 | BR-08 | Hạn hiển thị dạng “23:59 {thứ}, {ngày/tháng}” theo giờ Việt Nam. |
 | BR-09 | (đã bỏ) Không còn dòng chi phí: admin không nhập chi phí ở ADM-04 (quyết định 09/12/2026). |
-| BR-10 | Nhóm chỉ làm nhiệm vụ của thành phố của nhóm. Mở nhiệm vụ của thành phố khác: dòng trạng thái “{Tên nhóm} là nhóm ở {thành phố nhóm}. Nhiệm vụ ở {thành phố} cần nhóm ở {thành phố}.”, hai nút “Tạo nhóm ở {thành phố}” và “Nhập mã nhóm”. Đã có nhóm ở thành phố của nhiệm vụ thì app tự dùng nhóm đó, không có nút chuyển nhóm (chốt 14/12/2026). |
+| BR-10 | Nhóm chỉ làm nhiệm vụ của thành phố của nhóm. Mở nhiệm vụ của thành phố khác: dòng trạng thái “Bạn chưa có nhóm ở {thành phố} nên cần tạo nhóm hoặc nhập mã nhóm để vào nhóm.” (không nhắc nhóm ở thành phố khác; người dùng chốt 15/12/2026), hai nút “Tạo nhóm ở {thành phố}” và “Nhập mã nhóm”. Đã có nhóm ở thành phố của nhiệm vụ thì app tự dùng nhóm đó, không có nút chuyển nhóm (chốt 14/12/2026). |
 | BR-11 | Nhóm chưa đủ 2 thành viên: nút chính của APP-09 đổi thành “Mời thêm bạn” (mở APP-13), kèm dòng trạng thái “Nhiệm vụ cần ít nhất 2 người trong nhóm.” Người dùng không đi tới APP-17 được, nên không mất công tới nơi rồi mới bị chặn. |
 | BR-12 | Phạm vi MVP (QĐ-65): không có nhiệm vụ bí mật nên không có trạng thái “Mở khóa bằng Premium”; phần đặc tả liên quan giữ nguyên để phát triển sau. |
 

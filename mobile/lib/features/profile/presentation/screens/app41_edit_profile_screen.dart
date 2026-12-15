@@ -176,7 +176,6 @@ class _App41EditProfileScreenState extends ConsumerState<App41EditProfileScreen>
       },
     );
     _prefillOnce(state);
-    final c = context.gt;
     final busy = state.isSubmitting;
     final editable = state.loadStatus == EditLoadStatus.ready && !busy;
 
@@ -273,25 +272,11 @@ class _App41EditProfileScreenState extends ConsumerState<App41EditProfileScreen>
                 ),
               ),
               // STT 2, BR-02: chỉ bấm được khi có thay đổi
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  border: Border(top: BorderSide(color: c.borderHairline)),
-                ),
-                child: SafeArea(
-                  top: false,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      GtSpace.s6,
-                      GtSpace.s3,
-                      GtSpace.s6,
-                      GtSpace.s4,
-                    ),
-                    child: GtButton(
-                      label: 'Lưu thay đổi',
-                      isLoading: busy,
-                      onPressed: state.canSave ? _submit : null,
-                    ),
-                  ),
+              GtBottomBar(
+                child: GtButton(
+                  label: 'Lưu thay đổi',
+                  isLoading: busy,
+                  onPressed: state.canSave ? _submit : null,
                 ),
               ),
             ],

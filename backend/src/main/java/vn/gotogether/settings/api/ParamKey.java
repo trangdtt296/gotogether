@@ -56,6 +56,8 @@ public enum ParamKey {
   // --- Nhiệm vụ (APP-17 tới APP-19, ADM-04)
   /** Bán kính check-in mặc định {ban_kinh} (m). */
   MISSION_DEFAULT_RADIUS_M("mission.default_radius_m", ParamValueType.INT, "100"),
+  /** Sai số vị trí tối đa khi check-in (m) (V-02 của APP-17). */
+  MISSION_CHECKIN_MAX_ACCURACY_M("mission.checkin_max_accuracy_m", ParamValueType.INT, "50"),
   /** Thời gian chụp và gửi ảnh kép (giây). */
   MISSION_CAPTURE_SECONDS("mission.capture_seconds", ParamValueType.INT, "120"),
   /** Gia hạn nhận ảnh (giây). */

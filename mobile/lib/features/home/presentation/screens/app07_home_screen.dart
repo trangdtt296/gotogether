@@ -52,6 +52,13 @@ class _App07HomeScreenState extends ConsumerState<App07HomeScreen> {
   @override
   void initState() {
     super.initState();
+    // Quay về tab Trang chủ: dùng dữ liệu đang giữ, chỉ tải lại khi đã cũ quá 5 phút (A5)
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      // Dữ liệu giữ lại từ lần mở trước vẫn cần hẹn giờ đổi tuần (A6)
+      if (ref.read(app07HomeControllerProvider).value case final data?) _scheduleWeekRollover(data);
+      if (ref.read(app07HomeControllerProvider.notifier).isStale) unawaited(_refresh());
+    });
     _lifecycle = AppLifecycleListener(
       onHide: () => _pausedAt = DateTime.now(),
       onShow: () {
@@ -270,6 +277,16 @@ class _App07HomeScreenState extends ConsumerState<App07HomeScreen> {
               ),
             ),
           ),
+          // Đang đổi thành phố / nhóm: phủ vòng chờ lên dữ liệu hiện tại, chặn bấm
+          if (ref.watch(homeSwitchingProvider))
+            Positioned.fill(
+              child: AbsorbPointer(
+                child: ColoredBox(
+                  color: c.surfaceCard.withValues(alpha: 0.6),
+                  child: const Center(child: GtLoadingDots()),
+                ),
+              ),
+            ),
           // E1 / E2: banner MSG-47-01 (mạng) / MSG-47-08 (máy chủ) ở đầu màn hình, không khóa app
           if (error != null && !_bannerDismissed)
             Positioned(
@@ -338,8 +355,8 @@ class _HomeContent extends ConsumerWidget {
           displayName: data.displayName,
           hasUnread: data.unreadNotifications > 0,
           onCityTap: onPickCity,
-          // TODO(KAN-78): AC-02 mở APP-39 khi màn này có route.
-          onBellTap: () {},
+          // AC-02: APP-39 đang là khung tạm (KAN-78)
+          onBellTap: () => unawaited(context.push(Routes.app39Notifications)),
         ),
         const SizedBox(height: GtSpace.s4),
         if (group != null)
@@ -357,8 +374,6 @@ class _HomeContent extends ConsumerWidget {
           NoGroupCard(
             cityName: data.city.name,
             pending: data.pendingApproval,
-            canSwitch: data.canSwitchGroup,
-            onSwitch: onSwitchGroup,
             // AC-07
             onCreate: () => context.push(Routes.app12CreateGroup),
             onJoin: () => context.push(Routes.app14Join),

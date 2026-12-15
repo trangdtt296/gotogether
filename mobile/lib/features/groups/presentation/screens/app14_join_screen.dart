@@ -117,19 +117,16 @@ class _App14JoinScreenState extends ConsumerState<App14JoinScreen> {
         padding: const EdgeInsets.fromLTRB(GtSpace.s6, GtSpace.s4, GtSpace.s6, GtSpace.s4),
         child: preview != null ? _PreviewCard(group: preview) : _codeEntry(state),
       ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(GtSpace.s6, GtSpace.s3, GtSpace.s6, GtSpace.s4),
-          child: preview == null
-              // STT 8
-              ? GtButton(label: 'Tìm nhóm', isLoading: state.busy, onPressed: _find)
-              // STT 4
-              : GtButton(
-                  label: 'Gửi yêu cầu tham gia',
-                  isLoading: state.busy,
-                  onPressed: () => _send(preview),
-                ),
-        ),
+      bottomNavigationBar: GtBottomBar(
+        child: preview == null
+            // STT 8
+            ? GtButton(label: 'Tìm nhóm', isLoading: state.busy, onPressed: _find)
+            // STT 4
+            : GtButton(
+                label: 'Gửi yêu cầu tham gia',
+                isLoading: state.busy,
+                onPressed: () => _send(preview),
+              ),
       ),
     );
   }
