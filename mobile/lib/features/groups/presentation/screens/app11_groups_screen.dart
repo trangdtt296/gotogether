@@ -117,7 +117,12 @@ class _App11GroupsScreenState extends ConsumerState<App11GroupsScreen> {
       return false;
     }
     final msg = msgInfo(MsgCode.MSG_12_11);
-    showGtToast('${msg.title}. ${msg.body}', tone: GtTone.warning);
+    // Câu dài (3 ý) nên để 6 giây thay cho 3 giây mặc định
+    showGtToast(
+      '${msg.title}. ${msg.body}',
+      tone: GtTone.warning,
+      duration: const Duration(seconds: 6),
+    );
     return true;
   }
 
