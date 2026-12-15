@@ -140,34 +140,22 @@ class _App17CheckinScreenState extends ConsumerState<App17CheckinScreen>
               ],
             ),
           ),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: c.surfaceCard,
-              border: Border(top: BorderSide(color: c.borderHairline)),
-            ),
-            child: SafeArea(
-              top: false,
-              child: Padding(
-                padding: const EdgeInsets.all(GtSpace.s6),
-                child: mission == null
-                    ? const GtSkeletonList()
-                    : _Panel(
-                        mission: mission,
-                        state: state,
-                        code: code,
-                        failure: failure,
-                        groupId: widget.groupId,
-                        onSubmit: _submit,
-                        onDirections: () => unawaited(_directions(mission)),
-                        onSettings: () =>
-                            unawaited(ref.read(appPermissionsProvider).openSettings()),
-                        onRetryLocal: () => ref
-                            .read(app17CheckinProvider(widget.missionId).notifier)
-                            .clearFailure(),
-                        onHome: () => context.go(Routes.app07Home),
-                      ),
-              ),
-            ),
+          GtBottomBar(
+            child: mission == null
+                ? const GtSkeletonList()
+                : _Panel(
+                    mission: mission,
+                    state: state,
+                    code: code,
+                    failure: failure,
+                    groupId: widget.groupId,
+                    onSubmit: _submit,
+                    onDirections: () => unawaited(_directions(mission)),
+                    onSettings: () => unawaited(ref.read(appPermissionsProvider).openSettings()),
+                    onRetryLocal: () =>
+                        ref.read(app17CheckinProvider(widget.missionId).notifier).clearFailure(),
+                    onHome: () => context.go(Routes.app07Home),
+                  ),
           ),
         ],
       ),

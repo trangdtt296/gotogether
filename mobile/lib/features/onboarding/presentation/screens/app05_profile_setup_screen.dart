@@ -241,7 +241,6 @@ class _App05ProfileSetupScreenState extends ConsumerState<App05ProfileSetupScree
   }
 
   Widget _form(App05State state, bool busy) {
-    final c = context.gt;
     final birthDate = state.birthDate;
     return Column(
       children: [
@@ -328,14 +327,8 @@ class _App05ProfileSetupScreenState extends ConsumerState<App05ProfileSetupScree
           ),
         ),
         // STT 12: nút chính ghim dưới đáy, luôn bấm được trừ lúc đang lưu
-        DecoratedBox(
-          decoration: BoxDecoration(
-            border: Border(top: BorderSide(color: c.borderHairline)),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(GtSpace.s6, GtSpace.s3, GtSpace.s6, GtSpace.s4),
-            child: GtButton(label: 'Tiếp tục', isLoading: busy, onPressed: busy ? null : _submit),
-          ),
+        GtBottomBar(
+          child: GtButton(label: 'Tiếp tục', isLoading: busy, onPressed: busy ? null : _submit),
         ),
       ],
     );

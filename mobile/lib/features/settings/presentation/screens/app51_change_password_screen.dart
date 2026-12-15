@@ -216,13 +216,7 @@ class _App51ChangePasswordScreenState extends ConsumerState<App51ChangePasswordS
                   ),
                 ),
                 // STT 9: nút cố định dưới đáy, khóa tạm khi đang xử lý (BR-07)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    GtSpace.s5,
-                    GtSpace.s3,
-                    GtSpace.s5,
-                    GtSpace.s3,
-                  ),
+                GtBottomBar(
                   child: GtButton(
                     label: 'Cập nhật mật khẩu',
                     isLoading: busy,

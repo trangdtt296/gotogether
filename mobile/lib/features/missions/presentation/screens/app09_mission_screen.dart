@@ -366,34 +366,24 @@ class _BottomBar extends ConsumerWidget {
       ),
     };
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: c.surfaceCard,
-        border: Border(top: BorderSide(color: c.borderHairline)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(GtSpace.s6, GtSpace.s3, GtSpace.s6, GtSpace.s3),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (status != null) ...[
-                Text(
-                  status,
-                  textAlign: TextAlign.center,
-                  style: GtTextStyles.bodySm.copyWith(color: c.textSecondary),
-                ),
-                const SizedBox(height: GtSpace.s2),
-              ],
-              for (final (index, button) in buttons.indexed) ...[
-                if (index > 0) const SizedBox(height: GtSpace.s2),
-                button,
-              ],
-            ],
-          ),
-        ),
+    return GtBottomBar(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (status != null) ...[
+            Text(
+              status,
+              textAlign: TextAlign.center,
+              style: GtTextStyles.bodySm.copyWith(color: c.textSecondary),
+            ),
+            const SizedBox(height: GtSpace.s2),
+          ],
+          for (final (index, button) in buttons.indexed) ...[
+            if (index > 0) const SizedBox(height: GtSpace.s2),
+            button,
+          ],
+        ],
       ),
     );
   }

@@ -9,6 +9,7 @@ export 'widgets/gt_app_bar.dart';
 export 'widgets/gt_avatar.dart';
 export 'widgets/gt_badge.dart';
 export 'widgets/gt_banner.dart';
+export 'widgets/gt_bottom_bar.dart';
 export 'widgets/gt_bottom_nav.dart';
 export 'widgets/gt_bottom_sheet.dart';
 export 'widgets/gt_button.dart';
