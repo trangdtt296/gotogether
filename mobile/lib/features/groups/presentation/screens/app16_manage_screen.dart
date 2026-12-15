@@ -411,7 +411,7 @@ class _App16ManageScreenState extends ConsumerState<App16ManageScreen> {
             if (g.leader) ...[
               Row(
                 children: [
-                  GtGroupAvatar(url: g.avatarUrl, size: 56),
+                  GtGroupAvatar(seed: g.id, url: g.avatarUrl, size: 56),
                   const SizedBox(width: GtSpace.s3),
                   Expanded(
                     child: Text(

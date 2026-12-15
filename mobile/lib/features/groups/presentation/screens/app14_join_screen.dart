@@ -196,7 +196,7 @@ class _PreviewCard extends StatelessWidget {
           ),
           child: Column(
             children: [
-              GtGroupAvatar(url: group.avatarUrl, size: 88),
+              GtGroupAvatar(seed: group.id, url: group.avatarUrl, size: 88),
               const SizedBox(height: GtSpace.s4),
               Text(
                 group.name,

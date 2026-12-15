@@ -92,7 +92,7 @@ class _App13InviteScreenState extends ConsumerState<App13InviteScreen> {
       // STT 2
       Row(
         children: [
-          GtGroupAvatar(url: g.avatarUrl, size: 56),
+          GtGroupAvatar(seed: g.id, url: g.avatarUrl, size: 56),
           const SizedBox(width: GtSpace.s3),
           Expanded(
             child: Column(

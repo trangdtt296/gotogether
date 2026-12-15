@@ -23,7 +23,7 @@ class MyGroupCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              GtGroupAvatar(url: group.avatarUrl, size: 56),
+              GtGroupAvatar(seed: group.id, url: group.avatarUrl, size: 56),
               const SizedBox(width: GtSpace.s3),
               Expanded(
                 child: Column(
@@ -119,7 +119,7 @@ class PendingGroupCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              GtGroupAvatar(url: request.avatarUrl, size: 56),
+              GtGroupAvatar(seed: request.groupId, url: request.avatarUrl, size: 56),
               const SizedBox(width: GtSpace.s3),
               Expanded(
                 child: Column(
