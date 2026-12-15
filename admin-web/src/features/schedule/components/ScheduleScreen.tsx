@@ -470,16 +470,14 @@ export function ScheduleScreen() {
                             setHeld(null);
                             setOver(null);
                           }}
+                          // AC-04: bấm vào đâu trên thẻ cũng xem chi tiết
+                          onClick={() => setPreview(mission)}
                           {...attrs}
                           {...dropProps}
                         >
                           <span className={styles.cellTop}>
-                            {/* AC-04: bấm mã để xem chi tiết */}
-                            <button
-                              type="button"
-                              className={styles.codeLink}
-                              onClick={() => setPreview(mission)}
-                            >
+                            {/* Nút để mở bằng bàn phím; cú bấm nổi lên thẻ */}
+                            <button type="button" className={styles.code}>
                               {mission.code}
                             </button>
                           </span>
@@ -489,7 +487,10 @@ export function ScheduleScreen() {
                               type="button"
                               className={styles.remove}
                               aria-label={`Gỡ ${mission.title} khỏi tuần ${week.weekNo}, ${SLOT_LABEL[slot]}`}
-                              onClick={() => remove(week, slot)}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                remove(week, slot);
+                              }}
                             >
                               <Icon name="close" size={16} />
                             </button>
@@ -586,6 +587,7 @@ export function ScheduleScreen() {
                         className={styles.item}
                         data-placed={weekNo === undefined ? undefined : ""}
                         draggable={weekNo === undefined}
+                        onClick={() => setPreview(toMission(c))}
                         onDragStart={(e) => {
                           setDragGhost(e);
                           e.dataTransfer.setData(DRAG_TYPE, String(c.id));
@@ -597,11 +599,7 @@ export function ScheduleScreen() {
                         }}
                       >
                         <span className={styles.itemMeta}>
-                          <button
-                            type="button"
-                            className={styles.codeLink}
-                            onClick={() => setPreview(toMission(c))}
-                          >
+                          <button type="button" className={styles.code}>
                             {c.code}
                           </button>
                           <DifficultyBadge
@@ -609,7 +607,6 @@ export function ScheduleScreen() {
                             points={`+${c.points}`}
                           />
                         </span>
-                        {/* Chỉ bấm mã để xem chi tiết (AC-04); đặt vào lịch bằng kéo thả */}
                         <span className={styles.itemTitle}>{c.title}</span>
                         {c.address && <span className={styles.itemAddress}>{c.address}</span>}
                         {weekNo !== undefined && (

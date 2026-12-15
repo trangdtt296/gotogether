@@ -78,4 +78,11 @@ describe("ScheduleScreen (ADM-05)", () => {
     expect(labels).toHaveLength(1);
     expect(labels[0]!.closest("button")).toHaveAccessibleName("Tuần 2, Dễ: trống");
   });
+
+  it("AC-04: bấm vào tên nhiệm vụ cũng mở chi tiết", async () => {
+    renderScreen();
+    fireEvent.click(await screen.findByText("Cà phê trứng"));
+
+    expect(await screen.findByText("HN-0007 – Cà phê trứng")).toBeInTheDocument();
+  });
 });
