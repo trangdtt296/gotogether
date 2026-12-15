@@ -7,6 +7,7 @@ export 'theme/gt_theme.dart';
 export 'tokens/gt_tokens.g.dart';
 export 'widgets/gt_app_bar.dart';
 export 'widgets/gt_avatar.dart';
+export 'widgets/gt_back_button.dart';
 export 'widgets/gt_badge.dart';
 export 'widgets/gt_banner.dart';
 export 'widgets/gt_bottom_bar.dart';

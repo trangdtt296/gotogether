@@ -12,7 +12,6 @@ import 'package:gotogether/design_system/design_system.dart';
 import 'package:gotogether/features/auth/domain/credential_rules.dart';
 import 'package:gotogether/features/auth/presentation/auth_route_args.dart';
 import 'package:gotogether/features/auth/presentation/controllers/app50_reset_password_controller.dart';
-import 'package:gotogether/features/auth/presentation/widgets/auth_back_button.dart';
 import 'package:gotogether/features/auth/presentation/widgets/auth_form_scaffold.dart';
 import 'package:gotogether/features/auth/presentation/widgets/login_dialogs.dart';
 import 'package:gotogether/features/auth/presentation/widgets/password_requirement_list.dart';
@@ -160,7 +159,7 @@ class _App50ResetPasswordScreenState extends ConsumerState<App50ResetPasswordScr
           // STT 1
           Align(
             alignment: Alignment.centerLeft,
-            child: AuthBackButton(onPressed: busy ? null : _askLeave),
+            child: GtBackButton(onPressed: busy ? null : _askLeave),
           ),
           const SizedBox(height: GtSpace.s4),
           _ResetHeader(email: widget.args.email),

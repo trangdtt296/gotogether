@@ -15,7 +15,6 @@ import 'package:gotogether/design_system/design_system.dart';
 import 'package:gotogether/features/auth/domain/otp_models.dart';
 import 'package:gotogether/features/auth/presentation/auth_route_args.dart';
 import 'package:gotogether/features/auth/presentation/controllers/app04_otp_controller.dart';
-import 'package:gotogether/features/auth/presentation/widgets/auth_back_button.dart';
 import 'package:gotogether/features/auth/presentation/widgets/auth_form_scaffold.dart';
 import 'package:gotogether/features/auth/presentation/widgets/login_dialogs.dart';
 import 'package:gotogether/features/auth/presentation/widgets/otp_dialogs.dart';
@@ -161,7 +160,7 @@ class _App04OtpScreenState extends ConsumerState<App04OtpScreen> {
         children: [
           Align(
             alignment: Alignment.centerLeft,
-            child: AuthBackButton(onPressed: busy ? null : _leave),
+            child: GtBackButton(onPressed: busy ? null : _leave),
           ),
           const SizedBox(height: GtSpace.s4),
           _OtpHeader(

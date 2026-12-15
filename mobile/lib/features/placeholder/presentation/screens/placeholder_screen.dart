@@ -40,22 +40,8 @@ class PlaceholderScreen extends ConsumerWidget {
             if (showBack)
               Padding(
                 padding: const EdgeInsets.all(GtSpace.s3),
-                child: Semantics(
-                  button: true,
-                  label: 'Quay lại',
-                  excludeSemantics: true,
-                  child: Material(
-                    color: c.surfaceCard,
-                    shape: CircleBorder(side: BorderSide(color: c.borderHairline, width: 1.5)),
-                    child: InkWell(
-                      customBorder: const CircleBorder(),
-                      onTap: () => context.canPop() ? context.pop() : context.go(Routes.app07Home),
-                      child: SizedBox.square(
-                        dimension: GtSize.touchMin,
-                        child: Center(child: GtIcon(GtIconName.arrowLeft, color: c.textPrimary)),
-                      ),
-                    ),
-                  ),
+                child: GtBackButton(
+                  onPressed: () => context.canPop() ? context.pop() : context.go(Routes.app07Home),
                 ),
               ),
             Center(

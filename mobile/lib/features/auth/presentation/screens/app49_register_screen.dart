@@ -13,7 +13,6 @@ import 'package:gotogether/features/auth/domain/email_format.dart';
 import 'package:gotogether/features/auth/domain/otp_models.dart';
 import 'package:gotogether/features/auth/presentation/auth_route_args.dart';
 import 'package:gotogether/features/auth/presentation/controllers/app49_register_controller.dart';
-import 'package:gotogether/features/auth/presentation/widgets/auth_back_button.dart';
 import 'package:gotogether/features/auth/presentation/widgets/auth_form_scaffold.dart';
 import 'package:gotogether/features/auth/presentation/widgets/register_dialogs.dart';
 import 'package:gotogether/features/legal/domain/legal_document.dart';
@@ -145,7 +144,7 @@ class _App49RegisterScreenState extends ConsumerState<App49RegisterScreen> {
         children: [
           Align(
             alignment: Alignment.centerLeft,
-            child: AuthBackButton(onPressed: busy ? null : _leaveTo),
+            child: GtBackButton(onPressed: busy ? null : _leaveTo),
           ),
           const SizedBox(height: GtSpace.s4),
           const _RegisterHeader(),
