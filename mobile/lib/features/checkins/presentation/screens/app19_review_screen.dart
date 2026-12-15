@@ -106,9 +106,11 @@ class _App19ReviewScreenState extends ConsumerState<App19ReviewScreen> {
       case SubmitDone():
         _leaving = true;
         _clock?.cancel();
-        _dropPhoto();
-        // APP-20 đang là khung tạm (KAN-56)
-        context.pushReplacement(Routes.app20Done(_args.missionId), extra: outcome.result);
+        // APP-20 còn dùng ảnh cho thẻ ảnh kép và ảnh chia sẻ, nên giữ file, APP-20 tự xóa khi đóng
+        context.pushReplacement(
+          Routes.app20Done(_args.missionId),
+          extra: App20Args(result: outcome.result, photo: widget.photo, groupId: _args.groupId),
+        );
       case SubmitNetworkError():
         setState(() => _networkBanner = true); // MSG-19-03
       case SubmitServerError():
