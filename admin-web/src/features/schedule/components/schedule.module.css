@@ -704,7 +704,8 @@ button.cell[data-empty]:focus-visible .dragHint {
   inset: 0;
   display: grid;
   place-items: center;
-  border-radius: inherit;
+  /* Nằm trong viền 2px của ô nên bo nhỏ hơn ô đúng bằng độ dày viền, nếu không 4 góc bị hở */
+  border-radius: calc(var(--radius-md) - 2px);
   background: color-mix(in srgb, var(--drop-color) 30%, var(--surface-card));
   color: var(--drop-text);
   font: var(--type-admin-h2);
