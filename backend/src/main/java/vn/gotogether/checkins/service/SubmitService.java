@@ -11,7 +11,6 @@ import java.time.format.DateTimeFormatter;
 import java.util.HexFormat;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -103,19 +102,21 @@ public class SubmitService {
     } catch (IOException e) {
       throw new UncheckedIOException(e);
     }
-    try {
-      int points = parameters.getInt(points(a.difficulty()));
-      long completionId = repository.insertCompletion(a, now, points, key, faceCount);
-      // BR-02: danh sách người nhận tem chụp lại đúng lúc ghi nhận
-      List<Long> members = groups.activeMemberIds(a.groupId());
-      repository.insertParticipants(completionId, members);
-      repository.finishAttempt(a.id(), "COMPLETED", now);
-      return new SubmitResponse(completionId, now, points, members.size());
-    } catch (DataIntegrityViolationException e) {
+    int points = parameters.getInt(points(a.difficulty()));
+    var completionId = repository.insertCompletion(a, now, points, key, faceCount);
+    if (completionId.isEmpty()) {
       // AT-01: hai thành viên gửi gần như cùng lúc, chỉ lượt vào trước được ghi nhận
       storage.delete(key);
-      throw new BusinessException(MsgCode.MSG_21_06, HttpStatus.CONFLICT);
+      throw repository
+          .completion(a.scheduleId(), a.groupId())
+          .map(info -> GroupAlreadyCompleted.of(info, clock))
+          .orElseGet(() -> new BusinessException(MsgCode.MSG_21_06, HttpStatus.CONFLICT));
     }
+    // BR-02: danh sách người nhận tem chụp lại đúng lúc ghi nhận
+    List<Long> members = groups.activeMemberIds(a.groupId());
+    repository.insertParticipants(completionId.get(), members);
+    repository.finishAttempt(a.id(), "COMPLETED", now);
+    return new SubmitResponse(completionId.get(), now, points, members.size());
   }
 
   private String photoKey(Instant now, ImageFormat format) {

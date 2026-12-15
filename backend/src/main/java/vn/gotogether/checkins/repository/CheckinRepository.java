@@ -154,30 +154,39 @@ public class CheckinRepository {
         .findFirst();
   }
 
-  public long insertCompletion(
+  /**
+   * Ghi lượt hoàn thành. Trả rỗng khi nhóm đã có lượt khác (chỉ số duy nhất): dùng ON CONFLICT để
+   * không làm hỏng giao dịch, còn đọc được người thắng cho MSG-21-06 (AT-01).
+   */
+  public Optional<Long> insertCompletion(
       AttemptRow a, Instant completedAt, int points, String photoKey, int faceCount) {
-    return jdbc.queryForObject(
-        """
-        INSERT INTO mission_completion (attempt_id, mission_schedule_id, mission_id, season_id,
-                                        season_week_id, city_id, group_id, submitted_by,
-                                        completed_at, difficulty, points, back_photo_url,
-                                        face_count)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id
-        """,
-        Long.class,
-        a.id(),
-        a.scheduleId(),
-        a.missionId(),
-        a.seasonId(),
-        a.seasonWeekId(),
-        a.cityId(),
-        a.groupId(),
-        a.userId(),
-        Timestamp.from(completedAt),
-        a.difficulty(),
-        points,
-        photoKey,
-        faceCount);
+    return jdbc
+        .query(
+            """
+            INSERT INTO mission_completion (attempt_id, mission_schedule_id, mission_id, season_id,
+                                            season_week_id, city_id, group_id, submitted_by,
+                                            completed_at, difficulty, points, back_photo_url,
+                                            face_count)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT DO NOTHING
+            RETURNING id
+            """,
+            (rs, i) -> rs.getLong("id"),
+            a.id(),
+            a.scheduleId(),
+            a.missionId(),
+            a.seasonId(),
+            a.seasonWeekId(),
+            a.cityId(),
+            a.groupId(),
+            a.userId(),
+            Timestamp.from(completedAt),
+            a.difficulty(),
+            points,
+            photoKey,
+            faceCount)
+        .stream()
+        .findFirst();
   }
 
   public void insertParticipants(long completionId, java.util.List<Long> userIds) {
