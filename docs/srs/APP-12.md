@@ -78,7 +78,7 @@ APP-12 tạo một nhóm mới với thành phố của nhóm (bắt buộc, ch�
 ### Luồng thay thế – A2. Muốn lập nhóm mới ở thành phố đã có nhóm
 
 1. (đã bỏ ngày 14/12/2026) Không còn dòng “Thành phố đã có nhóm?” ở APP-12. Muốn lập nhóm mới ở thành phố đã có nhóm thì rời nhóm hiện tại trước (APP-16), rồi tạo nhóm.
-2. Người dùng đã có nhóm ở mọi thành phố: danh sách trống, hiện MSG-12-11.
+2. Người dùng đã có nhóm ở mọi thành phố: danh sách trống, hiện MSG-12-11. Màn chỉ còn thông báo này và nút “Về Nhóm của tôi”; ẩn ảnh nhóm, ô tên, ghi chú trưởng nhóm và nút “Tạo nhóm”.
 
 ### Luồng ngoại lệ – E1. Tên không hợp lệ
 

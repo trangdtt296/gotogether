@@ -150,6 +150,8 @@ class _App12CreateGroupScreenState extends ConsumerState<App12CreateGroupScreen>
     );
     final options = state.options;
     final busy = state.isSubmitting;
+    // A2: đã có nhóm ở mọi thành phố thì không tạo được, chỉ còn MSG-12-11
+    final allTaken = options != null && options.freeCities.isEmpty;
 
     return ListenableBuilder(
       listenable: _name,
@@ -162,86 +164,88 @@ class _App12CreateGroupScreenState extends ConsumerState<App12CreateGroupScreen>
       ),
       child: Scaffold(
         appBar: GtAppBar(title: 'Tạo nhóm', onBack: Navigator.of(context).maybePop),
-        body: GestureDetector(
-          behavior: HitTestBehavior.translucent,
-          onTap: () => FocusScope.of(context).unfocus(),
-          child: Column(
-            children: [
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(
-                    GtSpace.s6,
-                    GtSpace.s4,
-                    GtSpace.s6,
-                    GtSpace.s4,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      // STT 2
-                      _GroupPhoto(photo: state.photo, onTap: busy ? null : _openPhotoSheet),
-                      const SizedBox(height: GtSpace.s6),
-                      // STT 7
-                      if (options == null)
-                        const Center(child: GtLoadingDots())
-                      else
-                        _CitySection(
-                          state: state,
-                          enabled: !busy,
-                          onSelect: _controller.selectCity,
+        body: allTaken
+            ? _AllCitiesTaken(error: state.cityError)
+            : GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onTap: () => FocusScope.of(context).unfocus(),
+                child: Column(
+                  children: [
+                    Expanded(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.fromLTRB(
+                          GtSpace.s6,
+                          GtSpace.s4,
+                          GtSpace.s6,
+                          GtSpace.s4,
                         ),
-                      const SizedBox(height: GtSpace.s5),
-                      // STT 3, 6
-                      GtTextField(
-                        label: 'Tên nhóm',
-                        required: true,
-                        controller: _name,
-                        focusNode: _nameFocus,
-                        placeholder: 'Ví dụ: Hội đi bộ tối thứ Sáu',
-                        errorText: state.nameError,
-                        maxLength: groupNameMaxLength,
-                        showCounter: true,
-                        textCapitalization: TextCapitalization.sentences,
-                        textInputAction: TextInputAction.done,
-                        enabled: !busy,
-                        onChanged: (_) => _controller.onNameChanged(),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            // STT 2
+                            _GroupPhoto(photo: state.photo, onTap: busy ? null : _openPhotoSheet),
+                            const SizedBox(height: GtSpace.s6),
+                            // STT 7
+                            if (options == null)
+                              const Center(child: GtLoadingDots())
+                            else
+                              _CitySection(
+                                state: state,
+                                enabled: !busy,
+                                onSelect: _controller.selectCity,
+                              ),
+                            const SizedBox(height: GtSpace.s5),
+                            // STT 3, 6
+                            GtTextField(
+                              label: 'Tên nhóm',
+                              required: true,
+                              controller: _name,
+                              focusNode: _nameFocus,
+                              placeholder: 'Ví dụ: Hội đi bộ tối thứ Sáu',
+                              errorText: state.nameError,
+                              maxLength: groupNameMaxLength,
+                              showCounter: true,
+                              textCapitalization: TextCapitalization.sentences,
+                              textInputAction: TextInputAction.done,
+                              enabled: !busy,
+                              onChanged: (_) => _controller.onNameChanged(),
+                            ),
+                            // STT 4
+                            if (options != null) ...[
+                              const SizedBox(height: GtSpace.s4),
+                              GtBanner(
+                                message:
+                                    'Bạn sẽ là trưởng nhóm. Tạo xong, mời bạn bè bằng mã nhóm. '
+                                    'Mỗi nhóm có từ ${options.minMembers} tới ${options.maxMembers} '
+                                    'thành viên.',
+                              ),
+                            ],
+                          ],
+                        ),
                       ),
-                      // STT 4
-                      if (options != null) ...[
-                        const SizedBox(height: GtSpace.s4),
-                        GtBanner(
-                          message:
-                              'Bạn sẽ là trưởng nhóm. Tạo xong, mời bạn bè bằng mã nhóm. '
-                              'Mỗi nhóm có từ ${options.minMembers} tới ${options.maxMembers} '
-                              'thành viên.',
+                    ),
+                    // STT 5: luôn bấm được trừ lúc đang xử lý
+                    SafeArea(
+                      top: false,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          GtSpace.s6,
+                          GtSpace.s3,
+                          GtSpace.s6,
+                          GtSpace.s4,
                         ),
-                      ],
-                    ],
-                  ),
+                        child: GtButton(label: 'Tạo nhóm', isLoading: busy, onPressed: _submit),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              // STT 5: luôn bấm được trừ lúc đang xử lý
-              SafeArea(
-                top: false,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    GtSpace.s6,
-                    GtSpace.s3,
-                    GtSpace.s6,
-                    GtSpace.s4,
-                  ),
-                  child: GtButton(label: 'Tạo nhóm', isLoading: busy, onPressed: _submit),
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }
 }
 
-/// STT 7, 8: chọn thành phố còn trống; hết thành phố trống thì hiện MSG-12-11.
+/// STT 7: chọn thành phố còn trống.
 class _CitySection extends StatelessWidget {
   const _CitySection({required this.state, required this.enabled, required this.onSelect});
 
@@ -252,41 +256,59 @@ class _CitySection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.gt;
-    final options = state.options!;
-    final choices = [
-      for (final city in options.freeCities) GtChoice(value: city.id, label: city.name),
-    ];
-    final allTaken = msgInfo(MsgCode.MSG_12_11);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (choices.isEmpty) ...[
-          GtBanner(title: allTaken.title, message: allTaken.body),
-          const SizedBox(height: GtSpace.s2),
-          GtButton.secondary(
-            label: allTaken.buttonLabels.single,
-            onPressed: () => context.go(Routes.app11Groups),
-          ),
-          if (state.cityError != null) ...[
-            const SizedBox(height: GtSpace.s2),
-            GtInlineError(message: state.cityError!),
+        GtChoiceGroup<int>(
+          label: 'Thành phố của nhóm',
+          required: true,
+          choices: [
+            for (final city in state.options!.freeCities)
+              GtChoice(value: city.id, label: city.name),
           ],
-        ] else
-          GtChoiceGroup<int>(
-            label: 'Thành phố của nhóm',
-            required: true,
-            choices: choices,
-            value: state.cityId,
-            errorText: state.cityError,
-            onChanged: enabled ? onSelect : null,
-          ),
+          value: state.cityId,
+          errorText: state.cityError,
+          onChanged: enabled ? onSelect : null,
+        ),
         const SizedBox(height: GtSpace.s2),
-        if (choices.isNotEmpty)
-          Text(
-            'Chỉ hiện thành phố bạn chưa có nhóm.',
-            style: GtTextStyles.bodySm.copyWith(color: c.textSecondary),
-          ),
+        Text(
+          'Chỉ hiện thành phố bạn chưa có nhóm.',
+          style: GtTextStyles.bodySm.copyWith(color: c.textSecondary),
+        ),
       ],
+    );
+  }
+}
+
+/// STT 8: thông báo MSG-12-11 và nút về APP-11 để rời bớt nhóm.
+class _AllCitiesTaken extends StatelessWidget {
+  const _AllCitiesTaken({this.error});
+
+  final String? error;
+
+  @override
+  Widget build(BuildContext context) {
+    final msg = msgInfo(MsgCode.MSG_12_11);
+    return SafeArea(
+      top: false,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(GtSpace.s6, GtSpace.s4, GtSpace.s6, GtSpace.s4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            GtBanner(title: msg.title, message: msg.body),
+            if (error != null) ...[
+              const SizedBox(height: GtSpace.s2),
+              GtInlineError(message: error!),
+            ],
+            const SizedBox(height: GtSpace.s4),
+            GtButton(
+              label: msg.buttonLabels.single,
+              onPressed: () => context.go(Routes.app11Groups),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
