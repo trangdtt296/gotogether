@@ -121,7 +121,6 @@ class _App51ChangePasswordScreenState extends ConsumerState<App51ChangePasswordS
       onRetry: _submit,
     );
     final busy = state.isSubmitting;
-    final c = context.gt;
 
     return PopScope(
       canPop: false,
@@ -217,23 +216,17 @@ class _App51ChangePasswordScreenState extends ConsumerState<App51ChangePasswordS
                   ),
                 ),
                 // STT 9: nút cố định dưới đáy, khóa tạm khi đang xử lý (BR-07)
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: c.surfaceCard,
-                    border: Border(top: BorderSide(color: c.borderHairline)),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    GtSpace.s5,
+                    GtSpace.s3,
+                    GtSpace.s5,
+                    GtSpace.s3,
                   ),
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      GtSpace.s5,
-                      GtSpace.s3,
-                      GtSpace.s5,
-                      GtSpace.s3,
-                    ),
-                    child: GtButton(
-                      label: 'Cập nhật mật khẩu',
-                      isLoading: busy,
-                      onPressed: busy ? null : _submit,
-                    ),
+                  child: GtButton(
+                    label: 'Cập nhật mật khẩu',
+                    isLoading: busy,
+                    onPressed: busy ? null : _submit,
                   ),
                 ),
               ],
