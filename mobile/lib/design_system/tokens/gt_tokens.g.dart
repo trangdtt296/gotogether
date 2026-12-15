@@ -558,10 +558,7 @@ class GtShadows extends ThemeExtension<GtShadows> {
 
   static const light = GtShadows(
     none: <BoxShadow>[],
-    card: [
-      BoxShadow(color: Color(0x0F1E2A4A), offset: Offset(0.0, 1.0), blurRadius: 2.0),
-      BoxShadow(color: Color(0x0D1E2A4A), offset: Offset(0.0, 2.0), blurRadius: 8.0),
-    ],
+    card: [BoxShadow(color: Color(0x0F1E2A4A), offset: Offset(0.0, 1.0), blurRadius: 2.0), BoxShadow(color: Color(0x0D1E2A4A), offset: Offset(0.0, 2.0), blurRadius: 8.0)],
     raised: [BoxShadow(color: Color(0x1A1E2A4A), offset: Offset(0.0, 4.0), blurRadius: 16.0)],
     sheet: [BoxShadow(color: Color(0x291E2A4A), offset: Offset(0.0, -8.0), blurRadius: 32.0)],
     stamp: [BoxShadow(color: Color(0x1F1E2A4A), offset: Offset(0.0, 2.0), blurRadius: 0.0)],
@@ -747,152 +744,58 @@ abstract final class GtOpacity {
 /// Kiểu chữ (Nunito cho tiêu đề / nhãn nút / số, Be Vietnam Pro cho nội dung). Màu lấy từ GtColors.
 abstract final class GtTextStyles {
   /// 32px/38px · 900. Tiêu đề lớn: poster, trang trống, onboarding.
-  static const displayXl = TextStyle(
-    fontFamily: GtFonts.display,
-    fontSize: 32.0,
-    height: 1.1875,
-    fontWeight: FontWeight.w900,
-    letterSpacing: -0.64,
-  );
+  static const displayXl = TextStyle(fontFamily: GtFonts.display, fontSize: 32.0, height: 1.1875, fontWeight: FontWeight.w900, letterSpacing: -0.64);
 
   /// 26px/32px · 900. Tiêu đề màn hình (APP, 26/900 theo tài liệu BA).
-  static const displayLg = TextStyle(
-    fontFamily: GtFonts.display,
-    fontSize: 26.0,
-    height: 1.2308,
-    fontWeight: FontWeight.w900,
-    letterSpacing: -0.26,
-  );
+  static const displayLg = TextStyle(fontFamily: GtFonts.display, fontSize: 26.0, height: 1.2308, fontWeight: FontWeight.w900, letterSpacing: -0.26);
 
   /// 22px/28px · 900. Tiêu đề dialog và bottom sheet.
-  static const displayMd = TextStyle(
-    fontFamily: GtFonts.display,
-    fontSize: 22.0,
-    height: 1.2727,
-    fontWeight: FontWeight.w900,
-  );
+  static const displayMd = TextStyle(fontFamily: GtFonts.display, fontSize: 22.0, height: 1.2727, fontWeight: FontWeight.w900);
 
   /// 19px/25px · 900. Tiêu đề thẻ, tiêu đề mục.
-  static const displaySm = TextStyle(
-    fontFamily: GtFonts.display,
-    fontSize: 19.0,
-    height: 1.3158,
-    fontWeight: FontWeight.w900,
-  );
+  static const displaySm = TextStyle(fontFamily: GtFonts.display, fontSize: 19.0, height: 1.3158, fontWeight: FontWeight.w900);
 
   /// 40px/44px · 900. Đồng hồ đếm ngược 2 phút (APP-18), điểm lớn.
-  static const numeralXl = TextStyle(
-    fontFamily: GtFonts.display,
-    fontSize: 40.0,
-    height: 1.1,
-    fontWeight: FontWeight.w900,
-  );
+  static const numeralXl = TextStyle(fontFamily: GtFonts.display, fontSize: 40.0, height: 1.1, fontWeight: FontWeight.w900);
 
   /// 18px/24px · 900. Nhãn nút chính mobile (56px). Cỡ chữ lớn + đậm nên trắng-trên-coral đủ 3:1.
-  static const labelLg = TextStyle(
-    fontFamily: GtFonts.display,
-    fontSize: 18.0,
-    height: 1.3333,
-    fontWeight: FontWeight.w900,
-  );
+  static const labelLg = TextStyle(fontFamily: GtFonts.display, fontSize: 18.0, height: 1.3333, fontWeight: FontWeight.w900);
 
   /// 16px/22px · 900. Nhãn nút phụ mobile (44px).
-  static const labelMd = TextStyle(
-    fontFamily: GtFonts.display,
-    fontSize: 16.0,
-    height: 1.375,
-    fontWeight: FontWeight.w900,
-  );
+  static const labelMd = TextStyle(fontFamily: GtFonts.display, fontSize: 16.0, height: 1.375, fontWeight: FontWeight.w900);
 
   /// 17px/26px · 600. Nội dung chính, nội dung dialog.
-  static const bodyLg = TextStyle(
-    fontFamily: GtFonts.body,
-    fontSize: 17.0,
-    height: 1.5294,
-    fontWeight: FontWeight.w600,
-  );
+  static const bodyLg = TextStyle(fontFamily: GtFonts.body, fontSize: 17.0, height: 1.5294, fontWeight: FontWeight.w600);
 
   /// 16px/24px · 500. Nội dung danh sách, mô tả.
-  static const bodyMd = TextStyle(
-    fontFamily: GtFonts.body,
-    fontSize: 16.0,
-    height: 1.5,
-    fontWeight: FontWeight.w500,
-  );
+  static const bodyMd = TextStyle(fontFamily: GtFonts.body, fontSize: 16.0, height: 1.5, fontWeight: FontWeight.w500);
 
   /// 14px/20px · 500. Chữ phụ trong thẻ. Dùng text-secondary, không dùng text-muted.
-  static const bodySm = TextStyle(
-    fontFamily: GtFonts.body,
-    fontSize: 14.0,
-    height: 1.4286,
-    fontWeight: FontWeight.w500,
-  );
+  static const bodySm = TextStyle(fontFamily: GtFonts.body, fontSize: 14.0, height: 1.4286, fontWeight: FontWeight.w500);
 
   /// 13px/18px · 700. Chú thích, số phiên bản, nhãn ảnh.
-  static const caption = TextStyle(
-    fontFamily: GtFonts.body,
-    fontSize: 13.0,
-    height: 1.3846,
-    fontWeight: FontWeight.w700,
-  );
+  static const caption = TextStyle(fontFamily: GtFonts.body, fontSize: 13.0, height: 1.3846, fontWeight: FontWeight.w700);
 
   /// 12px/16px · 700. Nhãn chữ hoa trên thẻ và tem.
-  static const overline = TextStyle(
-    fontFamily: GtFonts.body,
-    fontSize: 12.0,
-    height: 1.3333,
-    fontWeight: FontWeight.w700,
-    letterSpacing: 0.96,
-  );
+  static const overline = TextStyle(fontFamily: GtFonts.body, fontSize: 12.0, height: 1.3333, fontWeight: FontWeight.w700, letterSpacing: 0.96);
 
   /// 20px/26px · 800. Tiêu đề trang admin.
-  static const adminH1 = TextStyle(
-    fontFamily: GtFonts.display,
-    fontSize: 20.0,
-    height: 1.3,
-    fontWeight: FontWeight.w800,
-  );
+  static const adminH1 = TextStyle(fontFamily: GtFonts.display, fontSize: 20.0, height: 1.3, fontWeight: FontWeight.w800);
 
   /// 16px/22px · 800. Tiêu đề thẻ, tiêu đề drawer.
-  static const adminH2 = TextStyle(
-    fontFamily: GtFonts.display,
-    fontSize: 16.0,
-    height: 1.375,
-    fontWeight: FontWeight.w800,
-  );
+  static const adminH2 = TextStyle(fontFamily: GtFonts.display, fontSize: 16.0, height: 1.375, fontWeight: FontWeight.w800);
 
   /// 14px/20px · 500. Nội dung và nhãn control admin (tăng từ 13,5px để đạt 4,5:1 ổn định).
-  static const adminBody = TextStyle(
-    fontFamily: GtFonts.body,
-    fontSize: 14.0,
-    height: 1.4286,
-    fontWeight: FontWeight.w500,
-  );
+  static const adminBody = TextStyle(fontFamily: GtFonts.body, fontSize: 14.0, height: 1.4286, fontWeight: FontWeight.w500);
 
   /// 13px/18px · 500. Ô bảng dữ liệu. Cỡ nhỏ nhất được phép trong hệ.
-  static const adminTable = TextStyle(
-    fontFamily: GtFonts.body,
-    fontSize: 13.0,
-    height: 1.3846,
-    fontWeight: FontWeight.w500,
-  );
+  static const adminTable = TextStyle(fontFamily: GtFonts.body, fontSize: 13.0, height: 1.3846, fontWeight: FontWeight.w500);
 
   /// 12px/16px · 700. Nhãn cột, nhãn nhóm trong sidebar.
-  static const adminLabel = TextStyle(
-    fontFamily: GtFonts.body,
-    fontSize: 12.0,
-    height: 1.3333,
-    fontWeight: FontWeight.w700,
-    letterSpacing: 0.48,
-  );
+  static const adminLabel = TextStyle(fontFamily: GtFonts.body, fontSize: 12.0, height: 1.3333, fontWeight: FontWeight.w700, letterSpacing: 0.48);
 
   /// 13px/18px · 500. ID, mã nhiệm vụ, nhật ký.
-  static const adminMono = TextStyle(
-    fontFamily: GtFonts.mono,
-    fontSize: 13.0,
-    height: 1.3846,
-    fontWeight: FontWeight.w500,
-  );
+  static const adminMono = TextStyle(fontFamily: GtFonts.mono, fontSize: 13.0, height: 1.3846, fontWeight: FontWeight.w500);
 }
 
 /// Bộ icon nền tảng (lưới 24, nét 2px). Vẽ bằng `GtIcon(GtIconName.home)`.
