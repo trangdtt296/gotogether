@@ -197,14 +197,51 @@
   color: var(--text-secondary);
 }
 
-.released {
+/* Trạng thái tuần: đã qua, đủ 3/3, còn thiếu */
+.chip {
   display: inline-flex;
   align-items: center;
+  align-self: flex-start;
   gap: var(--space-1);
   margin-top: var(--space-1);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--text-primary) 8%, var(--surface-card));
+  color: var(--text-secondary);
   font: var(--type-caption);
-  font-weight: 700;
-  color: var(--text-muted);
+  font-weight: 800;
+}
+.chip[data-tone="full"] {
+  background: var(--success-tint);
+  color: var(--diff-easy-text);
+}
+.chip[data-tone="missing"] {
+  background: var(--warning-tint);
+  color: var(--diff-medium-text);
+}
+
+/* Dòng ẩn / hiện các tuần đã qua */
+.pastToggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  width: 100%;
+  padding: var(--space-3);
+  border: 0;
+  border-bottom: var(--size-hairline) solid var(--border-hairline);
+  background: var(--surface-sunken);
+  font: var(--type-admin-label);
+  font-weight: 800;
+  color: var(--text-secondary);
+  text-align: left;
+  cursor: pointer;
+}
+.pastToggle[aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}
+.pastToggle:focus-visible {
+  outline: var(--size-focus-ring) solid var(--border-focus);
+  outline-offset: -2px;
 }
 
 /* Ô nhiệm vụ: thẻ trắng gọn; màu độ khó đã nằm ở đầu cột nên không cần vạch trái */
@@ -233,6 +270,20 @@
 }
 .cell:not([data-locked], [data-empty]):hover {
   border-color: var(--border-strong);
+}
+
+/* Ô đã xếp tô nền theo độ khó, cùng màu với đầu cột */
+.cell[data-easy]:not([data-empty], [data-locked]) {
+  border-color: transparent;
+  background: var(--success-tint);
+}
+.cell[data-medium]:not([data-empty], [data-locked]) {
+  border-color: transparent;
+  background: var(--warning-tint);
+}
+.cell[data-hard]:not([data-empty], [data-locked]) {
+  border-color: transparent;
+  background: var(--action-tint);
 }
 
 /* Ô trống: viền đứt nhạt, chữ gợi ý mờ */
@@ -279,12 +330,6 @@ button.cell:disabled {
   justify-content: center;
   align-items: center;
   color: var(--text-muted);
-}
-
-.cell[data-drop] {
-  border-color: var(--action);
-  background: var(--action-tint);
-  border-style: solid;
 }
 
 .cell[data-reject] {
@@ -610,4 +655,42 @@ button.cell {
 .list::-webkit-scrollbar-thumb:hover {
   background: var(--text-muted);
   background-clip: content-box;
+}
+
+/* Đang kéo nhiệm vụ: mọi ô nhận được đổi màu đậm theo độ khó và phủ chữ "Thả vào đây" */
+.cell[data-easy] {
+  --drop-color: var(--diff-easy);
+  --drop-text: var(--diff-easy-text);
+}
+.cell[data-medium] {
+  --drop-color: var(--diff-medium);
+  --drop-text: var(--diff-medium-text);
+}
+.cell[data-hard] {
+  --drop-color: var(--diff-hard);
+  --drop-text: var(--diff-hard-text);
+}
+.row .cell[data-accept] {
+  border: 2px dashed var(--drop-color);
+  opacity: 1;
+}
+.dropLabel {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--drop-color) 30%, var(--surface-card));
+  color: var(--drop-text);
+  font: var(--type-admin-h2);
+  font-weight: 800;
+  pointer-events: none;
+}
+/* Ô đang rê tới: viền liền và nền đậm hơn nữa */
+.row .cell[data-drop][data-accept] {
+  border-style: solid;
+}
+.cell[data-drop] .dropLabel {
+  background: color-mix(in srgb, var(--drop-color) 60%, var(--surface-card));
+  color: var(--text-primary);
 }
