@@ -327,7 +327,7 @@ export function ScheduleScreen() {
         </div>
 
         {warnings.length > 0 && (
-          <Banner tone="warning">
+          <Banner tone="danger">
             {warnings.slice(0, 3).join(" ")}
             {warnings.length > 3 ? ` Và ${warnings.length - 3} chỗ khác.` : ""}
           </Banner>
@@ -523,7 +523,7 @@ export function ScheduleScreen() {
                         ) : (
                           <>
                             <span className={styles.cellHint}>
-                              <Icon name="plus" size={16} />
+                              <Icon name={warning ? "warning" : "plus"} size={16} />
                               Thêm nhiệm vụ
                             </span>
                             <span className={styles.dragHint}>hoặc kéo thả vào đây</span>

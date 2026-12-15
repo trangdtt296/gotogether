@@ -307,10 +307,12 @@ button.cell:disabled {
   cursor: default;
 }
 
-.cell[data-warning] {
-  border-color: var(--warning);
-  background: var(--warning-tint);
-  color: var(--warning-text);
+/* Chỗ còn thiếu sắp tới giờ: nền trắng, viền đứt đỏ (không tô vàng để khỏi nhầm với mức Vừa) */
+.cell[data-warning],
+.row[data-running] .cell[data-warning] {
+  border: 2px dashed var(--danger-text);
+  background: var(--surface-card);
+  color: var(--danger-text);
 }
 
 /* Tuần khóa: ô đã xếp phẳng, ô trống chỉ còn dấu gạch, không khung */
