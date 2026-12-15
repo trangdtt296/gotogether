@@ -378,6 +378,7 @@ HTML wireframe trong file màn hình dùng các class dưới đây. Khi code (R
 | ADM-23 | Tài khoản quản trị | Phân quyền cho team vận hành. | Có SRS |
 | ADM-25 | Nhật ký quản trị | Tra cứu ai đã làm gì trên Web admin. | Có SRS |
 | ADM-26 | Điều khoản và chính sách | Quản lý phiên bản Điều khoản, Chính sách quyền riêng tư và Chính sách dữ liệu nhạy cảm. | Có SRS |
+| ADM-27 | Bảng xếp hạng | Xem số nhóm chơi và bảng xếp hạng từng mùa theo thành phố, kèm thành viên nhóm (KAN-104). | Có SRS |
 
 **Trang web công khai**
 
