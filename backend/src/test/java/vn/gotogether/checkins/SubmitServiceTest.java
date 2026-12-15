@@ -16,7 +16,6 @@ import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.dao.DuplicateKeyException;
 import org.springframework.mock.web.MockMultipartFile;
 import vn.gotogether.checkins.dto.response.SubmitResponse;
 import vn.gotogether.checkins.repository.CheckinRepository;
@@ -76,7 +75,7 @@ class SubmitServiceTest {
     when(groups.activeMemberIds(7L)).thenReturn(List.of(1L, 2L, 4L));
     attempt("CHECKED_IN", CHECKIN.plusSeconds(120), CHECKIN.plusSeconds(86_400));
     when(repository.insertCompletion(any(), any(), anyInt(), anyString(), anyInt()))
-        .thenReturn(50L);
+        .thenReturn(Optional.of(50L));
   }
 
   void attempt(String status, Instant submitDeadline, Instant weekEnd) {
@@ -87,9 +86,12 @@ class SubmitServiceTest {
   }
 
   MsgCode rejected(long userId) {
+    return rejectedWith(userId).getMsgCode();
+  }
+
+  BusinessException rejectedWith(long userId) {
     return org.junit.jupiter.api.Assertions.assertThrows(
-            BusinessException.class, () -> service.submit(userId, 9L, photo, 2))
-        .getMsgCode();
+        BusinessException.class, () -> service.submit(userId, 9L, photo, 2));
   }
 
   @Test
@@ -131,15 +133,32 @@ class SubmitServiceTest {
   @Test
   void AT_01_APP19_secondSubmitOfSameGroupIsRejectedWithMsg2106() {
     when(repository.insertCompletion(any(), any(), anyInt(), anyString(), anyInt()))
-        .thenThrow(new DuplicateKeyException("uq_mission_completion_group_schedule"));
-    assertThat(rejected(1L)).isEqualTo(MsgCode.MSG_21_06);
+        .thenReturn(Optional.empty());
+    // lần đọc đầu (trước khi ghi) chưa có ai, lần sau có người vào trước
+    when(repository.completion(5, 7))
+        .thenReturn(
+            Optional.empty(),
+            Optional.of(
+                new CheckinRepository.CompletionInfo(
+                    "Hoàng Nam", Instant.parse("2026-12-15T02:30:00Z"))));
+    BusinessException e = rejectedWith(1L);
+    assertThat(e.getMsgCode()).isEqualTo(MsgCode.MSG_21_06);
+    // gửi cùng lúc cũng báo đúng người vào trước và giờ
+    assertThat(e.getParams()).containsEntry("Tên", "Hoàng Nam").containsEntry("giờ", "02:30");
     verify(storage).delete(anyString());
   }
 
   @Test
   void V03_APP19_alreadyCompletedGroupIsRejectedWithMsg2106() {
-    when(repository.completed(5, 7)).thenReturn(true);
-    assertThat(rejected(1L)).isEqualTo(MsgCode.MSG_21_06);
+    when(repository.completion(5, 7))
+        .thenReturn(
+            Optional.of(
+                new CheckinRepository.CompletionInfo(
+                    "Hoàng Nam", Instant.parse("2026-12-15T02:30:00Z"))));
+    BusinessException e = rejectedWith(1L);
+    assertThat(e.getMsgCode()).isEqualTo(MsgCode.MSG_21_06);
+    // APP-21 A5: {Tên} người gửi trước, {giờ} theo múi giờ của đồng hồ máy chủ
+    assertThat(e.getParams()).containsEntry("Tên", "Hoàng Nam").containsEntry("giờ", "02:30");
   }
 
   @Test

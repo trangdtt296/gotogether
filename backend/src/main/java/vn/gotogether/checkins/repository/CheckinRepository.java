@@ -55,15 +55,27 @@ public class CheckinRepository {
         .findFirst();
   }
 
-  /** Nhóm đã có lượt hoàn thành còn hợp lệ (V-06, BR-08). */
-  public boolean completed(long scheduleId, long groupId) {
-    return Boolean.TRUE.equals(
-        jdbc.queryForObject(
-            "SELECT EXISTS (SELECT 1 FROM mission_completion"
-                + " WHERE mission_schedule_id = ? AND group_id = ? AND status = 'VALID')",
-            Boolean.class,
+  /** Ai gửi ảnh và lúc nào, để điền {Tên}, {giờ} của MSG-21-06. */
+  public record CompletionInfo(String submitterName, Instant completedAt) {}
+
+  /** Lượt hoàn thành còn hợp lệ của nhóm, nếu có (V-06, BR-08). */
+  public Optional<CompletionInfo> completion(long scheduleId, long groupId) {
+    return jdbc
+        .query(
+            """
+            SELECT COALESCE(u.display_name, u.username) AS name, c.completed_at
+            FROM mission_completion c
+            JOIN app_user u ON u.id = c.submitted_by
+            WHERE c.mission_schedule_id = ? AND c.group_id = ? AND c.status = 'VALID'
+            LIMIT 1
+            """,
+            (rs, i) ->
+                new CompletionInfo(
+                    rs.getString("name"), rs.getTimestamp("completed_at").toInstant()),
             scheduleId,
-            groupId));
+            groupId)
+        .stream()
+        .findFirst();
   }
 
   public long insertAttempt(
@@ -142,30 +154,39 @@ public class CheckinRepository {
         .findFirst();
   }
 
-  public long insertCompletion(
+  /**
+   * Ghi lượt hoàn thành. Trả rỗng khi nhóm đã có lượt khác (chỉ số duy nhất): dùng ON CONFLICT để
+   * không làm hỏng giao dịch, còn đọc được người thắng cho MSG-21-06 (AT-01).
+   */
+  public Optional<Long> insertCompletion(
       AttemptRow a, Instant completedAt, int points, String photoKey, int faceCount) {
-    return jdbc.queryForObject(
-        """
-        INSERT INTO mission_completion (attempt_id, mission_schedule_id, mission_id, season_id,
-                                        season_week_id, city_id, group_id, submitted_by,
-                                        completed_at, difficulty, points, back_photo_url,
-                                        face_count)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id
-        """,
-        Long.class,
-        a.id(),
-        a.scheduleId(),
-        a.missionId(),
-        a.seasonId(),
-        a.seasonWeekId(),
-        a.cityId(),
-        a.groupId(),
-        a.userId(),
-        Timestamp.from(completedAt),
-        a.difficulty(),
-        points,
-        photoKey,
-        faceCount);
+    return jdbc
+        .query(
+            """
+            INSERT INTO mission_completion (attempt_id, mission_schedule_id, mission_id, season_id,
+                                            season_week_id, city_id, group_id, submitted_by,
+                                            completed_at, difficulty, points, back_photo_url,
+                                            face_count)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT DO NOTHING
+            RETURNING id
+            """,
+            (rs, i) -> rs.getLong("id"),
+            a.id(),
+            a.scheduleId(),
+            a.missionId(),
+            a.seasonId(),
+            a.seasonWeekId(),
+            a.cityId(),
+            a.groupId(),
+            a.userId(),
+            Timestamp.from(completedAt),
+            a.difficulty(),
+            points,
+            photoKey,
+            faceCount)
+        .stream()
+        .findFirst();
   }
 
   public void insertParticipants(long completionId, java.util.List<Long> userIds) {

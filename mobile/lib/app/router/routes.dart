@@ -28,7 +28,7 @@ abstract final class Routes {
   static const app20DonePattern = '/missions/:missionId/done';
   static String app20Done(int missionId) => '/missions/$missionId/done';
   static const app21FailedPattern = '/missions/:missionId/failed';
-  static String app21Failed(int missionId, String code) => '/missions/$missionId/failed?code=$code';
+  static String app21Failed(int missionId) => '/missions/$missionId/failed';
   static const app22Passport = '/passport';
   static const app27Leaderboard = '/leaderboard';
   static const app23StampPattern = '/missions/:missionId/stamp';

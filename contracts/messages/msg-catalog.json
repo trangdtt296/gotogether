@@ -1327,7 +1327,7 @@
       "screen": "APP-21",
       "type": "Thông báo",
       "display": "Toàn màn hình",
-      "title": "Nhóm đã hoàn thành rồi",
+      "title": "Nhiệm vụ này đã hoàn thành trước đó rồi",
       "body": "{Tên} vừa gửi ảnh cho nhiệm vụ này lúc {giờ}. Ảnh của bạn không cần gửi nữa.",
       "buttons": "Xem tem của nhóm, Về trang chủ",
       "deferred": false

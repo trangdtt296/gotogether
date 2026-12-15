@@ -11,10 +11,12 @@ import 'package:gotogether/features/auth/presentation/screens/app49_register_scr
 import 'package:gotogether/features/auth/presentation/screens/app50_reset_password_screen.dart';
 import 'package:gotogether/features/auth/presentation/screens/app52_register_credentials_screen.dart';
 import 'package:gotogether/features/checkins/domain/capture_models.dart';
+import 'package:gotogether/features/checkins/domain/fail_models.dart';
 import 'package:gotogether/features/checkins/presentation/screens/app17_checkin_screen.dart';
 import 'package:gotogether/features/checkins/presentation/screens/app18_capture_screen.dart';
 import 'package:gotogether/features/checkins/presentation/screens/app19_review_screen.dart';
 import 'package:gotogether/features/checkins/presentation/screens/app20_done_screen.dart';
+import 'package:gotogether/features/checkins/presentation/screens/app21_failed_screen.dart';
 import 'package:gotogether/features/groups/presentation/screens/app11_groups_screen.dart';
 import 'package:gotogether/features/groups/presentation/screens/app12_create_group_screen.dart';
 import 'package:gotogether/features/groups/presentation/screens/app13_invite_screen.dart';
@@ -211,12 +213,8 @@ GoRouter appRouter(Ref ref) {
           ),
           GoRoute(
             path: Routes.app21FailedPattern,
-            builder: (context, state) => PlaceholderScreen(
-              code: 'APP-21',
-              title: 'Không hoàn thành được',
-              ticket: 'KAN-57',
-              details: ['Mã: ${state.uri.queryParameters['code']}'],
-            ),
+            redirect: _requireExtra<App21Args>(Routes.app07Home),
+            builder: (context, state) => App21FailedScreen(args: state.extra! as App21Args),
           ),
           GoRoute(
             path: Routes.app23StampPattern,
