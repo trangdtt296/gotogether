@@ -694,3 +694,17 @@ button.cell[data-empty]:focus-visible .dragHint {
   background: color-mix(in srgb, var(--drop-color) 60%, var(--surface-card));
   color: var(--text-primary);
 }
+
+/* Danh sách bên phải: thanh cuộn nằm sát mép khung (trong lề), thẻ vẫn thẳng hàng với ô lọc */
+.side .list {
+  margin-right: calc(-1 * var(--space-4));
+  padding-right: calc(var(--space-4) - 8px);
+  scrollbar-gutter: stable;
+}
+/* Chrome, Safari: bỏ thuộc tính chuẩn để thanh cuộn rộng đúng 8px như khai báo ::-webkit-scrollbar */
+@supports selector(::-webkit-scrollbar) {
+  .side .list {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+}
