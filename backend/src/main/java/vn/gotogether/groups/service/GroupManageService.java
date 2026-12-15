@@ -167,7 +167,7 @@ public class GroupManageService {
         groups.activeMemberships(request.userId()).stream()
             .anyMatch(m -> m.cityId() == request.cityId());
     if (elsewhere) {
-      throw new ApiException(ErrorCode.CONFLICT, "Người này đã ở nhóm khác cùng thành phố.");
+      throw new BusinessException(MsgCode.MSG_16_14, HttpStatus.CONFLICT);
     }
     repository.insertMember(groupId, request.userId(), request.cityId(), now);
     repository.decide(requestId, "APPROVED", userId, now);
@@ -187,7 +187,7 @@ public class GroupManageService {
     return repository.findPendingRequests(groupId).stream()
         .filter(r -> r.id() == requestId)
         .findFirst()
-        .orElseThrow(() -> new BusinessException(MsgCode.MSG_16_09, HttpStatus.CONFLICT));
+        .orElseThrow(() -> new BusinessException(MsgCode.MSG_16_14, HttpStatus.CONFLICT));
   }
 
   private Member member(long userId, long groupId) {
