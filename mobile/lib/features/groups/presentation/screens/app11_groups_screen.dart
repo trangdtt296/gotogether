@@ -181,7 +181,7 @@ class _App11GroupsScreenState extends ConsumerState<App11GroupsScreen> {
               // APP-14 bước 5 (GT-038): yêu cầu đã gửi, chờ trưởng nhóm duyệt
               if (data != null)
                 for (final r in data.pendingRequests) ...[
-                  _PendingCard(request: r),
+                  PendingGroupCard(request: r),
                   const SizedBox(height: GtSpace.s3),
                 ],
               if (data != null)
@@ -227,17 +227,4 @@ class _GroupActions extends StatelessWidget {
       ],
     );
   }
-}
-
-class _PendingCard extends StatelessWidget {
-  const _PendingCard({required this.request});
-
-  final PendingRequest request;
-
-  @override
-  Widget build(BuildContext context) => GtBanner(
-    title: '${request.groupName} · ${request.cityName}',
-    message: 'Đang chờ trưởng nhóm duyệt',
-    tone: GtTone.warning,
-  );
 }

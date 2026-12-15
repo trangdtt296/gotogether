@@ -103,6 +103,73 @@ class _Stat extends StatelessWidget {
   }
 }
 
+/// Thẻ nhóm đã gửi yêu cầu tham gia, chờ trưởng nhóm duyệt (APP-14 bước 5): giống thẻ nhóm nhưng
+/// không bấm được, thay 3 ô số bằng dải vàng "Đang chờ trưởng nhóm duyệt".
+class PendingGroupCard extends StatelessWidget {
+  const PendingGroupCard({super.key, required this.request});
+
+  final PendingRequest request;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.gt;
+    return GtCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              GtGroupAvatar(url: request.avatarUrl, size: 56),
+              const SizedBox(width: GtSpace.s3),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      request.groupName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GtTextStyles.labelLg.copyWith(color: c.textPrimary),
+                    ),
+                    Text(
+                      '${request.memberCount} thành viên',
+                      style: GtTextStyles.bodySm.copyWith(color: c.textSecondary),
+                    ),
+                    Text(
+                      request.cityName,
+                      style: GtTextStyles.caption.copyWith(color: c.textSecondary),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: GtSpace.s3),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: GtSpace.s3, vertical: GtSpace.s3),
+            decoration: BoxDecoration(
+              color: c.warningTint,
+              borderRadius: BorderRadius.circular(GtRadius.sm),
+            ),
+            child: Row(
+              children: [
+                GtIcon(GtIconName.clock, size: GtSize.iconSm, color: c.warningText),
+                const SizedBox(width: GtSpace.s2),
+                Expanded(
+                  child: Text(
+                    'Đang chờ trưởng nhóm duyệt',
+                    style: GtTextStyles.labelMd.copyWith(color: c.warningText),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// Khung chờ tải, cùng kích thước thẻ nhóm để bố cục không nhảy.
 class MyGroupsSkeleton extends StatelessWidget {
   const MyGroupsSkeleton({super.key});
