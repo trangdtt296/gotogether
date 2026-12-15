@@ -309,8 +309,13 @@ class _BottomBar extends ConsumerWidget {
       // A4, AC-02
       MissionGroupStatus.completed => (
         '${group?.name} đã hoàn thành lúc ${_completedAt(mission.completedAt!)}',
-        // TODO(KAN-59): mở APP-23 chi tiết tem.
-        [GtButton.secondary(label: 'Xem tem', onPressed: () {})],
+        // APP-23 đang là khung tạm (KAN-59)
+        [
+          GtButton.secondary(
+            label: 'Xem tem',
+            onPressed: () => unawaited(context.push(Routes.app23Stamp(mission.id))),
+          ),
+        ],
       ),
       // A6
       MissionGroupStatus.expired => (

@@ -23,6 +23,7 @@ import 'package:gotogether/features/onboarding/domain/onboarding_page.dart';
 import 'package:gotogether/features/onboarding/presentation/screens/app02_onboarding_screen.dart';
 import 'package:gotogether/features/onboarding/presentation/screens/app05_profile_setup_screen.dart';
 import 'package:gotogether/features/onboarding/presentation/screens/app06_permissions_screen.dart';
+import 'package:gotogether/features/placeholder/presentation/screens/placeholder_screen.dart';
 import 'package:gotogether/features/profile/presentation/screens/app40_profile_screen.dart';
 import 'package:gotogether/features/profile/presentation/screens/app41_edit_profile_screen.dart';
 import 'package:gotogether/features/settings/presentation/screens/app42_settings_screen.dart';
@@ -54,6 +55,8 @@ GoRouterRedirect _requireExtra<T>(String fallback) =>
 MainTab _tabOf(String path) => switch (path) {
   Routes.app11Groups => MainTab.groups,
   Routes.app40Profile => MainTab.profile,
+  Routes.app22Passport => MainTab.passport,
+  Routes.app27Leaderboard => MainTab.leaderboard,
   _ => MainTab.thisWeek,
 };
 
@@ -137,6 +140,24 @@ GoRouter appRouter(Ref ref) {
                 builder: (context, state) => const App11GroupsScreen(),
               ),
               GoRoute(
+                path: Routes.app22Passport,
+                builder: (context, state) => const PlaceholderScreen(
+                  code: 'APP-22',
+                  title: 'Hộ chiếu của tôi',
+                  ticket: 'KAN-58',
+                  showBack: false,
+                ),
+              ),
+              GoRoute(
+                path: Routes.app27Leaderboard,
+                builder: (context, state) => const PlaceholderScreen(
+                  code: 'APP-27',
+                  title: 'Bảng xếp hạng',
+                  ticket: 'KAN-65',
+                  showBack: false,
+                ),
+              ),
+              GoRoute(
                 path: Routes.app40Profile,
                 builder: (context, state) => const App40ProfileScreen(),
               ),
@@ -162,6 +183,71 @@ GoRouter appRouter(Ref ref) {
               missionId: int.parse(state.pathParameters['missionId']!),
               groupId: int.parse(state.uri.queryParameters['groupId']!),
             ),
+          ),
+          GoRoute(
+            path: Routes.app18CapturePattern,
+            builder: (context, state) => PlaceholderScreen(
+              code: 'APP-18',
+              title: 'Chụp ảnh kép',
+              ticket: 'KAN-54',
+              details: [
+                'Nhiệm vụ ${state.pathParameters['missionId']}, nhóm ${state.uri.queryParameters['groupId']}, lượt ${state.uri.queryParameters['attemptId']}',
+              ],
+            ),
+          ),
+          GoRoute(
+            path: Routes.app21FailedPattern,
+            builder: (context, state) => PlaceholderScreen(
+              code: 'APP-21',
+              title: 'Không hoàn thành được',
+              ticket: 'KAN-57',
+              details: ['Mã: ${state.uri.queryParameters['code']}'],
+            ),
+          ),
+          GoRoute(
+            path: Routes.app23StampPattern,
+            builder: (context, state) => PlaceholderScreen(
+              code: 'APP-23',
+              title: 'Chi tiết tem',
+              ticket: 'KAN-59',
+              details: ['Nhiệm vụ ${state.pathParameters['missionId']}'],
+            ),
+          ),
+          GoRoute(
+            path: Routes.app24AlbumPattern,
+            builder: (context, state) => PlaceholderScreen(
+              code: 'APP-24',
+              title: 'Album ảnh nhóm',
+              ticket: 'KAN-60',
+              details: ['Nhóm ${state.pathParameters['groupId']}'],
+            ),
+          ),
+          GoRoute(
+            path: Routes.app25PosterPattern,
+            builder: (context, state) => PlaceholderScreen(
+              code: 'APP-25',
+              title: 'Poster cuối mùa',
+              ticket: 'KAN-61',
+              details: ['Nhóm ${state.pathParameters['groupId']}'],
+            ),
+          ),
+          GoRoute(
+            path: Routes.app26Collection,
+            builder: (context, state) => const PlaceholderScreen(
+              code: 'APP-26',
+              title: 'Bộ sưu tập của tôi',
+              ticket: 'KAN-62',
+            ),
+          ),
+          GoRoute(
+            path: Routes.app31Proposals,
+            builder: (context, state) =>
+                const PlaceholderScreen(code: 'APP-31', title: 'Đề xuất của tôi', ticket: 'KAN-69'),
+          ),
+          GoRoute(
+            path: Routes.app39Notifications,
+            builder: (context, state) =>
+                const PlaceholderScreen(code: 'APP-39', title: 'Thông báo', ticket: 'KAN-78'),
           ),
           GoRoute(
             path: Routes.app12CreateGroup,

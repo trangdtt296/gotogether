@@ -20,6 +20,23 @@ abstract final class Routes {
   static const app17CheckinPattern = '/missions/:missionId/checkin';
   static String app17Checkin(int missionId, int groupId) =>
       '/missions/$missionId/checkin?groupId=$groupId';
+  // Màn hình chưa làm: đang dùng khung tạm (PlaceholderScreen)
+  static const app18CapturePattern = '/missions/:missionId/capture';
+  static String app18Capture(int missionId, int groupId, int attemptId) =>
+      '/missions/$missionId/capture?groupId=$groupId&attemptId=$attemptId';
+  static const app21FailedPattern = '/missions/:missionId/failed';
+  static String app21Failed(int missionId, String code) => '/missions/$missionId/failed?code=$code';
+  static const app22Passport = '/passport';
+  static const app27Leaderboard = '/leaderboard';
+  static const app23StampPattern = '/missions/:missionId/stamp';
+  static String app23Stamp(int missionId) => '/missions/$missionId/stamp';
+  static const app24AlbumPattern = '/groups/:groupId/album';
+  static String app24Album(int groupId) => '/groups/$groupId/album';
+  static const app25PosterPattern = '/groups/:groupId/poster';
+  static String app25Poster(int groupId) => '/groups/$groupId/poster';
+  static const app26Collection = '/me/collection';
+  static const app31Proposals = '/me/proposals';
+  static const app39Notifications = '/notifications';
   static const app15GroupPattern = '/groups/:groupId';
   static String app15Group(int groupId) => '/groups/$groupId';
   static const app16ManagePattern = '/groups/:groupId/manage';

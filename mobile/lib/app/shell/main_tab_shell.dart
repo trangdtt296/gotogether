@@ -60,8 +60,9 @@ class MainTabShell extends ConsumerWidget {
             case MainTab.profile:
               context.go(Routes.app40Profile);
             case MainTab.passport:
+              context.go(Routes.app22Passport);
             case MainTab.leaderboard:
-            // TODO(KAN-42): mở APP-22, APP-27 khi các màn này có route.
+              context.go(Routes.app27Leaderboard);
           }
         },
       ),

@@ -1,7 +1,7 @@
 /// APP-17 Check-in vị trí – docs/srs/APP-17.md
 ///
-/// Chưa làm: APP-18 (chụp ảnh kép, KAN-54) và APP-21 (màn thất bại, KAN-57). Tạm thời check-in
-/// hợp lệ thì báo thành công rồi về APP-09, bị từ chối thì hiện lý do ngay tại màn hình này.
+/// Chưa làm: APP-18 (chụp ảnh kép, KAN-54) và APP-21 (màn thất bại, KAN-57) đang là khung tạm.
+/// Check-in hợp lệ thì mở khung APP-18; bị từ chối thì hiện lý do ngay tại màn hình này.
 /// Nhiệm vụ bí mật / Premium phát triển sau (QĐ-65).
 library;
 
@@ -66,9 +66,10 @@ class _App17CheckinScreenState extends ConsumerState<App17CheckinScreen>
         .read(app17CheckinProvider(widget.missionId).notifier)
         .submit(widget.groupId);
     if (result == null || !mounted) return;
-    // TODO(KAN-54): chuyển thẳng APP-18 và bắt đầu đồng hồ tới result.submitDeadlineAt.
-    showGtToast('Check-in thành công. Bạn có 2 phút để chụp ảnh kép.');
-    _back();
+    // AC-01: chuyển thẳng APP-18 (khung tạm, KAN-54; sẽ đếm ngược tới result.submitDeadlineAt)
+    context.pushReplacement(
+      Routes.app18Capture(widget.missionId, widget.groupId, result.attemptId),
+    );
   }
 
   // AC-02: mở ứng dụng bản đồ của máy

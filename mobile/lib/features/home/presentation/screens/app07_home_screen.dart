@@ -338,8 +338,8 @@ class _HomeContent extends ConsumerWidget {
           displayName: data.displayName,
           hasUnread: data.unreadNotifications > 0,
           onCityTap: onPickCity,
-          // TODO(KAN-78): AC-02 mở APP-39 khi màn này có route.
-          onBellTap: () {},
+          // AC-02: APP-39 đang là khung tạm (KAN-78)
+          onBellTap: () => unawaited(context.push(Routes.app39Notifications)),
         ),
         const SizedBox(height: GtSpace.s4),
         if (group != null)
