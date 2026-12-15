@@ -32,8 +32,9 @@ class SubmitServerError extends SubmitOutcome {
 
 /// Máy chủ từ chối theo MSG-21-xx: mở APP-21 (V-01..V-04, V-07).
 class SubmitRejected extends SubmitOutcome {
-  const SubmitRejected(this.msgCode);
+  const SubmitRejected(this.msgCode, [this.params = const {}]);
   final String msgCode;
+  final Map<String, dynamic> params;
 }
 
 /// Ảnh có dưới 2 khuôn mặt theo máy chủ (MSG-18-04): quay lại chụp.
@@ -62,7 +63,7 @@ class App19Submitting extends _$App19Submitting {
       final code = f.msgCode;
       if (f.kind == FailureKind.network) return const SubmitNetworkError();
       if (code == 'MSG-18-04') return const SubmitFaceReject();
-      if (code != null && code.startsWith('MSG-21')) return SubmitRejected(code);
+      if (code != null && code.startsWith('MSG-21')) return SubmitRejected(code, f.params);
       return const SubmitServerError();
     } finally {
       if (ref.mounted) state = false;

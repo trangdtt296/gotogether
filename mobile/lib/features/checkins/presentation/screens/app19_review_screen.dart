@@ -15,6 +15,7 @@ import 'package:gotogether/core/messages/msg.dart';
 import 'package:gotogether/core/messages/msg_catalog.g.dart';
 import 'package:gotogether/design_system/design_system.dart';
 import 'package:gotogether/features/checkins/domain/capture_models.dart';
+import 'package:gotogether/features/checkins/domain/fail_models.dart';
 import 'package:gotogether/features/checkins/presentation/controllers/app19_submit_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -68,11 +69,19 @@ class _App19ReviewScreenState extends ConsumerState<App19ReviewScreen> {
   void _dropPhoto() =>
       unawaited(File(widget.photo.path).delete().catchError((Object _) => File('')));
 
-  void _fail(String msgCode) {
+  void _fail(String msgCode, [Map<String, dynamic> params = const {}]) {
     _leaving = true;
     _clock?.cancel();
     _dropPhoto();
-    context.pushReplacement(Routes.app21Failed(_args.missionId, msgCode));
+    context.pushReplacement(
+      Routes.app21Failed(_args.missionId),
+      extra: App21Args(
+        missionId: _args.missionId,
+        groupId: _args.groupId,
+        code: msgCode,
+        params: params,
+      ),
+    );
   }
 
   // A1, AC-02, AC-03: bỏ ảnh, về camera sau; đồng hồ không reset (cùng mốc hết giờ)
@@ -117,8 +126,8 @@ class _App19ReviewScreenState extends ConsumerState<App19ReviewScreen> {
         await _serverError(); // MSG-19-04
       case SubmitFaceReject():
         _retake();
-      case SubmitRejected(:final msgCode):
-        _fail(msgCode);
+      case SubmitRejected(:final msgCode, :final params):
+        _fail(msgCode, params);
     }
   }
 

@@ -61,8 +61,9 @@ public class CheckinService {
       throw new BusinessException(MsgCode.MSG_21_10, HttpStatus.CONFLICT);
     }
     // V-06, BR-08: người đầu tiên hoàn thành thắng
-    if (repository.completed(t.scheduleId(), group.id())) {
-      throw new BusinessException(MsgCode.MSG_21_06, HttpStatus.CONFLICT);
+    var taken = repository.completion(t.scheduleId(), group.id());
+    if (taken.isPresent()) {
+      throw GroupAlreadyCompleted.of(taken.get(), clock);
     }
     // V-04, BR-05
     if (Boolean.TRUE.equals(req.mocked())) {

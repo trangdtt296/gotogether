@@ -19,6 +19,7 @@ import 'package:gotogether/core/messages/msg_catalog.g.dart';
 import 'package:gotogether/core/permissions/app_permissions.dart';
 import 'package:gotogether/design_system/design_system.dart';
 import 'package:gotogether/features/checkins/domain/capture_models.dart';
+import 'package:gotogether/features/checkins/domain/fail_models.dart';
 import 'package:gotogether/features/checkins/presentation/controllers/app17_checkin_controller.dart';
 import 'package:gotogether/features/missions/domain/mission_models.dart';
 import 'package:gotogether/features/missions/presentation/controllers/app09_mission_controller.dart';
@@ -66,7 +67,25 @@ class _App17CheckinScreenState extends ConsumerState<App17CheckinScreen>
     final result = await ref
         .read(app17CheckinProvider(widget.missionId).notifier)
         .submit(widget.groupId);
-    if (result == null || !mounted) return;
+    if (!mounted) return;
+    if (result == null) {
+      // APP-21: máy chủ từ chối theo MSG-21-xx thì mở màn hình lý do (BR-01), giữ nguyên MSG-17-03/04
+      final failure = ref.read(app17CheckinProvider(widget.missionId)).failure;
+      final code = failure?.msgCode;
+      if (code != null && code.startsWith('MSG-21')) {
+        ref.read(app17CheckinProvider(widget.missionId).notifier).clearFailure();
+        context.pushReplacement(
+          Routes.app21Failed(widget.missionId),
+          extra: App21Args(
+            missionId: widget.missionId,
+            groupId: widget.groupId,
+            code: code,
+            params: failure!.params,
+          ),
+        );
+      }
+      return;
+    }
     // AC-01: chuyển thẳng APP-18 (khung tạm, KAN-54; sẽ đếm ngược tới result.submitDeadlineAt)
     context.pushReplacement(
       Routes.app18Capture(widget.missionId),

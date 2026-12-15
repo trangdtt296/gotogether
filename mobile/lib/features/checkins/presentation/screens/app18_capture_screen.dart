@@ -17,6 +17,7 @@ import 'package:gotogether/core/permissions/app_permissions.dart';
 import 'package:gotogether/design_system/design_system.dart';
 import 'package:gotogether/features/checkins/data/dual_photo_service.dart';
 import 'package:gotogether/features/checkins/domain/capture_models.dart';
+import 'package:gotogether/features/checkins/domain/fail_models.dart';
 import 'package:material_ui/material_ui.dart';
 
 enum _Phase { starting, ready, backShot, frontCountdown, processing }
@@ -102,7 +103,10 @@ class _App18CaptureScreenState extends ConsumerState<App18CaptureScreen>
     _clock?.cancel();
     await _closeCamera();
     if (!mounted) return;
-    context.pushReplacement(Routes.app21Failed(_args.missionId, MsgCode.MSG_21_04));
+    context.pushReplacement(
+      Routes.app21Failed(_args.missionId),
+      extra: App21Args(missionId: _args.missionId, groupId: _args.groupId, code: MsgCode.MSG_21_04),
+    );
   }
 
   /// V-01, E1: quyền camera, rồi mở camera sau (E4 nếu lỗi).

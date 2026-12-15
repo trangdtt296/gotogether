@@ -87,9 +87,12 @@ class SubmitServiceTest {
   }
 
   MsgCode rejected(long userId) {
+    return rejectedWith(userId).getMsgCode();
+  }
+
+  BusinessException rejectedWith(long userId) {
     return org.junit.jupiter.api.Assertions.assertThrows(
-            BusinessException.class, () -> service.submit(userId, 9L, photo, 2))
-        .getMsgCode();
+        BusinessException.class, () -> service.submit(userId, 9L, photo, 2));
   }
 
   @Test
@@ -138,8 +141,15 @@ class SubmitServiceTest {
 
   @Test
   void V03_APP19_alreadyCompletedGroupIsRejectedWithMsg2106() {
-    when(repository.completed(5, 7)).thenReturn(true);
-    assertThat(rejected(1L)).isEqualTo(MsgCode.MSG_21_06);
+    when(repository.completion(5, 7))
+        .thenReturn(
+            Optional.of(
+                new CheckinRepository.CompletionInfo(
+                    "Hoàng Nam", Instant.parse("2026-12-15T02:30:00Z"))));
+    BusinessException e = rejectedWith(1L);
+    assertThat(e.getMsgCode()).isEqualTo(MsgCode.MSG_21_06);
+    // APP-21 A5: {Tên} người gửi trước, {giờ} theo múi giờ của đồng hồ máy chủ
+    assertThat(e.getParams()).containsEntry("Tên", "Hoàng Nam").containsEntry("giờ", "02:30");
   }
 
   @Test

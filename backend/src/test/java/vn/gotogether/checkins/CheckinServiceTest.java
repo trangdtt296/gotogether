@@ -144,7 +144,11 @@ class CheckinServiceTest {
 
   @Test
   void V06_APP17_groupAlreadyCompletedIsRejectedWithMsg2106() {
-    when(repository.completed(5, 7)).thenReturn(true);
+    when(repository.completion(5, 7))
+        .thenReturn(
+            Optional.of(
+                new CheckinRepository.CompletionInfo(
+                    "Hoàng Nam", Instant.parse("2026-12-15T02:30:00Z"))));
     assertThat(rejected(at(LAT, LNG, 10, false))).isEqualTo(MsgCode.MSG_21_06);
   }
 

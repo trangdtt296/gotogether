@@ -55,15 +55,27 @@ public class CheckinRepository {
         .findFirst();
   }
 
-  /** Nhóm đã có lượt hoàn thành còn hợp lệ (V-06, BR-08). */
-  public boolean completed(long scheduleId, long groupId) {
-    return Boolean.TRUE.equals(
-        jdbc.queryForObject(
-            "SELECT EXISTS (SELECT 1 FROM mission_completion"
-                + " WHERE mission_schedule_id = ? AND group_id = ? AND status = 'VALID')",
-            Boolean.class,
+  /** Ai gửi ảnh và lúc nào, để điền {Tên}, {giờ} của MSG-21-06. */
+  public record CompletionInfo(String submitterName, Instant completedAt) {}
+
+  /** Lượt hoàn thành còn hợp lệ của nhóm, nếu có (V-06, BR-08). */
+  public Optional<CompletionInfo> completion(long scheduleId, long groupId) {
+    return jdbc
+        .query(
+            """
+            SELECT COALESCE(u.display_name, u.username) AS name, c.completed_at
+            FROM mission_completion c
+            JOIN app_user u ON u.id = c.submitted_by
+            WHERE c.mission_schedule_id = ? AND c.group_id = ? AND c.status = 'VALID'
+            LIMIT 1
+            """,
+            (rs, i) ->
+                new CompletionInfo(
+                    rs.getString("name"), rs.getTimestamp("completed_at").toInstant()),
             scheduleId,
-            groupId));
+            groupId)
+        .stream()
+        .findFirst();
   }
 
   public long insertAttempt(

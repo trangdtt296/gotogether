@@ -57,7 +57,10 @@ public class SubmitService {
       throw new BusinessException(MsgCode.MSG_21_07, HttpStatus.FORBIDDEN);
     }
     if ("COMPLETED".equals(a.status())) {
-      throw new BusinessException(MsgCode.MSG_21_06, HttpStatus.CONFLICT);
+      throw repository
+          .completion(a.scheduleId(), a.groupId())
+          .map(info -> GroupAlreadyCompleted.of(info, clock))
+          .orElseGet(() -> new BusinessException(MsgCode.MSG_21_06, HttpStatus.CONFLICT));
     }
     // V-01: trong thời lượng từ lúc check-in, cộng gia hạn tải ảnh
     long graceSeconds = parameters.getInt(ParamKey.MISSION_UPLOAD_GRACE_SECONDS);
@@ -79,8 +82,9 @@ public class SubmitService {
       throw new BusinessException(MsgCode.MSG_21_10, HttpStatus.CONFLICT);
     }
     // V-03, BR-08 của APP-17: lượt nhận trước thắng
-    if (repository.completed(a.scheduleId(), a.groupId())) {
-      throw new BusinessException(MsgCode.MSG_21_06, HttpStatus.CONFLICT);
+    var taken = repository.completion(a.scheduleId(), a.groupId());
+    if (taken.isPresent()) {
+      throw GroupAlreadyCompleted.of(taken.get(), clock);
     }
     // V-05, BR-07 của APP-18: tối thiểu 2 khuôn mặt (MVP máy chủ chưa đếm lại, QĐ-68)
     if (faceCount == null || faceCount < MIN_FACES) {
