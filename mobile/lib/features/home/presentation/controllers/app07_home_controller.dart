@@ -1,4 +1,5 @@
 import 'package:gotogether/core/analytics/analytics_tracker.dart';
+import 'package:gotogether/core/auth/session_repository.dart';
 import 'package:gotogether/core/error/app_failure.dart';
 import 'package:gotogether/core/network/api_guard.dart';
 import 'package:gotogether/core/state/viewed_city.dart';
@@ -13,18 +14,32 @@ part 'app07_home_controller.g.dart';
 /// Trạng thái Trang chủ APP-07: dữ liệu theo thành phố đang xem và nhóm đang chọn.
 ///
 /// Không lưu dữ liệu nhiệm vụ trên máy (QĐ-15). Điều hướng do màn hình làm.
-@riverpod
+///
+/// Giữ trong bộ nhớ khi chuyển tab để quay về không phải tải lại (A5: chỉ tải lại khi kéo xuống,
+/// ở nền quá 5 phút hoặc dữ liệu đã cũ quá 5 phút). Phiên mới thì xóa để không lộ dữ liệu cũ.
+@Riverpod(keepAlive: true)
 class App07HomeController extends _$App07HomeController {
   bool _viewTracked = false;
+  DateTime _loadedAt = DateTime.now();
+
+  /// Dữ liệu đã tải quá lâu (A5, GT-059): màn hình mở lại thì tải lại.
+  bool get isStale => DateTime.now().difference(_loadedAt) > const Duration(minutes: 5);
 
   @override
-  Future<HomeData> build() => _load();
+  Future<HomeData> build() {
+    // Đăng nhập lại / phiên hết hạn: bỏ dữ liệu của phiên trước
+    ref
+      ..watch(sessionStartedProvider)
+      ..watch(sessionExpiryProvider);
+    return _load();
+  }
 
   HomeRepository get _repository => ref.read(homeRepositoryProvider);
 
   Future<HomeData> _load() async {
     final data = await _repository.load();
     if (!ref.mounted) return data;
+    _loadedAt = DateTime.now();
     ref.read(viewedCityProvider.notifier).set(data.city.id);
     if (!_viewTracked) {
       _viewTracked = true;

@@ -52,6 +52,13 @@ class _App07HomeScreenState extends ConsumerState<App07HomeScreen> {
   @override
   void initState() {
     super.initState();
+    // Quay về tab Trang chủ: dùng dữ liệu đang giữ, chỉ tải lại khi đã cũ quá 5 phút (A5)
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      // Dữ liệu giữ lại từ lần mở trước vẫn cần hẹn giờ đổi tuần (A6)
+      if (ref.read(app07HomeControllerProvider).value case final data?) _scheduleWeekRollover(data);
+      if (ref.read(app07HomeControllerProvider.notifier).isStale) unawaited(_refresh());
+    });
     _lifecycle = AppLifecycleListener(
       onHide: () => _pausedAt = DateTime.now(),
       onShow: () {
