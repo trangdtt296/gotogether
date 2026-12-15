@@ -81,6 +81,8 @@ export function ScheduleScreen() {
   const [picking, setPicking] = useState<{ week: ScheduleWeek; slot: SlotName } | null>(null);
   const [keyword, setKeyword] = useState("");
   const [difficulty, setDifficulty] = useState("");
+  /** Lọc theo đã xếp vào lịch hay chưa (chỉ lọc trên máy, theo bản nháp đang xem). */
+  const [placement, setPlacement] = useState<"all" | "placed" | "unplaced">("all");
   // Đổi mùa / thành phố khi còn thay đổi chưa lưu thì hỏi trước (MSG-A26-12)
   const [pendingSelect, setPendingSelect] = useState<(() => void) | null>(null);
   const [confirmingSave, setConfirmingSave] = useState(false);
@@ -167,6 +169,14 @@ export function ScheduleScreen() {
   const placed = useMemo(
     () => (grid.data ? placedWeeks(grid.data, viewDraft) : new Map<number, number>()),
     [grid.data, viewDraft],
+  );
+
+  const shown = useMemo(
+    () =>
+      (candidates.data ?? []).filter(
+        (c) => placement === "all" || (placement === "placed") === (placed.get(c.id) !== undefined),
+      ),
+    [candidates.data, placed, placement],
   );
 
   const save = useMutation({
@@ -552,9 +562,7 @@ export function ScheduleScreen() {
             <aside className={styles.side} aria-label="Nhiệm vụ Sẵn sàng">
               <h2 className={styles.sideTitle}>
                 Nhiệm vụ Sẵn sàng
-                {candidates.data && (
-                  <span className={styles.sideCount}>{candidates.data.length}</span>
-                )}
+                {candidates.data && <span className={styles.sideCount}>{shown.length}</span>}
               </h2>
               <div className={styles.sideFilters}>
                 <Input
@@ -571,15 +579,25 @@ export function ScheduleScreen() {
                   value={difficulty}
                   onValueChange={setDifficulty}
                 />
+                <Select
+                  label="Trạng thái"
+                  options={[
+                    { value: "all", label: "Tất cả" },
+                    { value: "placed", label: "Đã xếp" },
+                    { value: "unplaced", label: "Chưa xếp" },
+                  ]}
+                  value={placement}
+                  onValueChange={(v) => setPlacement(v as "all" | "placed" | "unplaced")}
+                />
               </div>
               {candidates.isLoading && <Skeleton height={64} radius="var(--radius-md)" />}
-              {candidates.data?.length === 0 && (
+              {candidates.data && shown.length === 0 && (
                 <p className={styles.itemAddress}>
                   Không có nhiệm vụ Sẵn sàng nào khớp. Tạo hoặc đổi bộ lọc ở Kho nhiệm vụ.
                 </p>
               )}
               <ul className={styles.list}>
-                {candidates.data?.map((c) => {
+                {shown.map((c) => {
                   const weekNo = placed.get(c.id);
                   return (
                     <li key={c.id}>
