@@ -328,8 +328,7 @@ class _BottomBar extends ConsumerWidget {
       ),
       // BR-10, V-03
       MissionGroupStatus.otherCity => (
-        '${mission.otherGroupName} là nhóm ở ${mission.otherGroupCityName}. '
-            'Nhiệm vụ ở ${mission.cityName} cần nhóm ở ${mission.cityName}.',
+        'Bạn chưa có nhóm ở ${mission.cityName} nên cần tạo nhóm hoặc nhập mã nhóm để vào nhóm.',
         _joinButtons(context, createLabel: 'Tạo nhóm ở ${mission.cityName}'),
       ),
       // A5, AC-03
