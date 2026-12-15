@@ -96,10 +96,15 @@ class App07HomeController extends _$App07HomeController {
   Future<void> viewNearbyCity(HomeCity city) => _showCity(city.id);
 
   Future<void> _showCity(int cityId) async {
-    await _repository.chooseCity(cityId);
-    if (!ref.mounted) return;
-    state = const AsyncLoading<HomeData>();
-    await refresh();
+    // Giữ nguyên dữ liệu cũ trên màn hình, màn hình phủ vòng chờ lên trên trong lúc tải
+    final switching = ref.read(homeSwitchingProvider.notifier)..set(true);
+    try {
+      await _repository.chooseCity(cityId);
+      if (!ref.mounted) return;
+      await refresh();
+    } finally {
+      if (ref.mounted) switching.set(false);
+    }
   }
 
   /// AC-05: sự kiện bấm thẻ nhiệm vụ.
@@ -109,6 +114,16 @@ class App07HomeController extends _$App07HomeController {
       'difficulty': mission.difficulty.name,
     });
   }
+}
+
+/// Đang đổi thành phố / nhóm: màn hình giữ dữ liệu cũ và phủ vòng chờ lên trên.
+@riverpod
+class HomeSwitching extends _$HomeSwitching {
+  @override
+  bool build() => false;
+
+  // ignore: use_setters_to_change_properties -- Notifier không có setter công khai
+  void set(bool value) => state = value;
 }
 
 /// A4: banner MSG-07-03 hiện tối đa 1 lần mỗi lần mở app. `true` là đã xem / đã đóng.

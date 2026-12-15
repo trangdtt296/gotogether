@@ -270,6 +270,16 @@ class _App07HomeScreenState extends ConsumerState<App07HomeScreen> {
               ),
             ),
           ),
+          // Đang đổi thành phố / nhóm: phủ vòng chờ lên dữ liệu hiện tại, chặn bấm
+          if (ref.watch(homeSwitchingProvider))
+            Positioned.fill(
+              child: AbsorbPointer(
+                child: ColoredBox(
+                  color: c.surfaceCard.withValues(alpha: 0.6),
+                  child: const Center(child: GtLoadingDots()),
+                ),
+              ),
+            ),
           // E1 / E2: banner MSG-47-01 (mạng) / MSG-47-08 (máy chủ) ở đầu màn hình, không khóa app
           if (error != null && !_bannerDismissed)
             Positioned(
