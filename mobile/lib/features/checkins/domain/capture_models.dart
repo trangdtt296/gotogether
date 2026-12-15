@@ -2,6 +2,7 @@
 library;
 
 import 'package:flutter/foundation.dart';
+import 'package:gotogether/features/checkins/domain/checkin_models.dart';
 
 /// BR-02: camera trước tự chụp sau 3 giây đếm ngược.
 const frontCameraCountdownSeconds = 3;
@@ -51,4 +52,26 @@ String captureClockLabel(Duration remaining) {
   final m = seconds ~/ 60;
   final s = (seconds % 60).toString().padLeft(2, '0');
   return '$m:$s';
+}
+
+/// Tham số mở APP-20 sau khi gửi thành công ở APP-19.
+@immutable
+class App20Args {
+  const App20Args({required this.result, required this.photo, required this.groupId});
+
+  final SubmitResult result;
+
+  /// Ảnh kép của lần này, nằm ở thư mục tạm; APP-20 xóa khi đóng.
+  final DualPhoto photo;
+  final int groupId;
+}
+
+/// BR-06: dòng trên thẻ ảnh kép, cách ghi cố định kể cả khi tên nhóm đã có chữ "Nhóm".
+String completionGroupLine(String groupName) => 'Nhóm “$groupName” đã hoàn thành nhiệm vụ';
+
+/// Dấu ngày trên con tem (BR-01): 23.11.2026.
+String stampDateLabel(DateTime date) {
+  final d = date.toLocal();
+  String two(int n) => n.toString().padLeft(2, '0');
+  return '${two(d.day)}.${two(d.month)}.${d.year}';
 }

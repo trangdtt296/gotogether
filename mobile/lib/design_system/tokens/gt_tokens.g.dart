@@ -841,6 +841,7 @@ enum GtIconName {
   redo('assets/design/icons/redo.svg'),
   search('assets/design/icons/search.svg'),
   settings('assets/design/icons/settings.svg'),
+  share('assets/design/icons/share.svg'),
   star('assets/design/icons/star.svg'),
   strikethrough('assets/design/icons/strikethrough.svg'),
   swap('assets/design/icons/swap.svg'),
