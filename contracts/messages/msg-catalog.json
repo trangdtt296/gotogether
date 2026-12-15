@@ -1123,6 +1123,16 @@
       "deferred": false
     },
     {
+      "code": "MSG-16-14",
+      "screen": "APP-16",
+      "type": "Lỗi",
+      "display": "Toast",
+      "title": "",
+      "body": "Yêu cầu này không còn hiệu lực (người gửi đã hủy hoặc đã vào nhóm khác).",
+      "buttons": "",
+      "deferred": false
+    },
+    {
       "code": "MSG-17-01",
       "screen": "APP-17",
       "type": "Lỗi",
