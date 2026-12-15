@@ -360,6 +360,10 @@ button.cell {
   font: var(--type-caption);
   color: var(--text-muted);
 }
+button.cell[data-empty]:not(:disabled):hover .dragHint,
+button.cell[data-empty]:focus-visible .dragHint {
+  color: var(--action);
+}
 
 .remove {
   position: absolute;
