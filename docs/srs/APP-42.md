@@ -201,7 +201,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | --- | --- | --- | --- | --- | --- |
 | MSG-42-01 | Thông báo | Toast |  | Đã liên kết Google. |  |
 | MSG-42-02 | Lỗi | Popup | Không liên kết được | Tài khoản Google này đã thuộc một tài khoản khác, hoặc có email khác email tài khoản của bạn. | Đã hiểu |
-| MSG-42-03 | Xác nhận | Popup | Đăng xuất? |  | Hủy, Đăng xuất |
+| MSG-42-03 | Xác nhận | Popup | Đăng xuất? | Bạn có chắc chắn muốn đăng xuất không? | Không, Có |
 | MSG-42-04 | Xác nhận | Popup | Xóa tài khoản? | Thông tin cá nhân của bạn sẽ bị xóa vĩnh viễn sau 30 ngày (dữ liệu giao dịch vé/Premium được ẩn danh hóa để lưu chứng từ theo quy định pháp luật). Ảnh kép và tem đã góp cho nhóm vẫn được giữ lại cho các thành viên khác. Đăng nhập lại trong 30 ngày để hủy xóa. [Nếu đang có Premium] Xóa tài khoản không tự hủy gói: bạn vào App Store / Google Play để hủy gia hạn trước nhé. [Nếu là trưởng nhóm] Quyền trưởng nhóm {tên nhóm} sẽ tự chuyển cho {tên người vào nhóm sớm nhất}. [Nếu còn vé chưa dùng] Bạn còn {n} vé {tên sự kiện} chưa dùng. Vé vẫn dùng được nếu bạn khôi phục tài khoản trong 30 ngày; quá hạn thì vé bị hủy và không hoàn tiền. | Hủy, Tiếp tục |
 | MSG-42-05 | Thông báo | Toast |  | Đã gửi yêu cầu xóa tài khoản. Bạn còn 30 ngày để hủy. |  |
 | MSG-42-06 | Xác nhận | Popup | Hủy liên kết Google? | Bạn sẽ không đăng nhập bằng Google được nữa. Bạn vẫn đăng nhập bằng tên đăng nhập hoặc email và mật khẩu. | Hủy, Hủy liên kết |

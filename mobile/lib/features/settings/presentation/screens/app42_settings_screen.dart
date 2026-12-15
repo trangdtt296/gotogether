@@ -100,7 +100,7 @@ class App42SettingsScreen extends ConsumerWidget {
   /// A2: xác nhận MSG-42-03, xóa phiên, về APP-03.
   Future<void> _logout(BuildContext context, WidgetRef ref) async {
     final msg = msgInfo(MsgCode.MSG_42_03);
-    final buttons = msg.buttonLabels; // [Hủy, Đăng xuất]
+    final buttons = msg.buttonLabels; // [Không, Có]
     final confirmed = await showGtDialog(
       context,
       title: msg.title,
@@ -108,6 +108,7 @@ class App42SettingsScreen extends ConsumerWidget {
       confirmLabel: buttons.last,
       cancelLabel: buttons.first,
       icon: GtIconName.profile,
+      sideBySide: true,
     );
     if (!(confirmed ?? false) || !context.mounted) return;
     await ref.read(app42SettingsControllerProvider.notifier).logout();
