@@ -83,6 +83,12 @@ public class MyGroupService implements GroupApi {
 
   @Override
   @Transactional(readOnly = true)
+  public List<Long> activeMemberIds(long groupId) {
+    return groups.findActiveMemberIds(groupId);
+  }
+
+  @Override
+  @Transactional(readOnly = true)
   public List<ActiveGroup> activeGroups(long userId) {
     return groups.findActive(userId).stream()
         .map(

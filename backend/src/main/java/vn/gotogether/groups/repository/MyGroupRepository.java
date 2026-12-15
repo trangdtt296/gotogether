@@ -140,6 +140,14 @@ public class MyGroupRepository {
         userId);
   }
 
+  /** Mã các thành viên còn trong nhóm. */
+  public List<Long> findActiveMemberIds(long groupId) {
+    return jdbc.queryForList(
+        "SELECT user_id FROM group_member WHERE group_id = ? AND left_at IS NULL ORDER BY id",
+        Long.class,
+        groupId);
+  }
+
   public int countActive(long userId) {
     Integer count =
         jdbc.queryForObject("SELECT COUNT(*) " + ACTIVE_MEMBERSHIP, Integer.class, userId);
