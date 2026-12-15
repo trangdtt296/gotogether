@@ -122,6 +122,7 @@ export const MSG_CATALOG: Record<string, MsgInfo> = {
   "MSG-16-11": {"code":"MSG-16-11","screen":"APP-16","type":"Lỗi","display":"Popup","title":"Nhóm đã đủ {số} người","body":"Nhóm chỉ nhận tối đa {số} thành viên. Bạn xóa bớt thành viên rồi duyệt lại nhé.","buttons":"Đã hiểu"},
   "MSG-16-12": {"code":"MSG-16-12","screen":"APP-16","type":"Lỗi","display":"Banner đầu màn hình — dùng MSG-47-01 của APP-47 (không khóa app)","title":"Mất kết nối mạng","body":"Bạn kiểm tra Wi-Fi hoặc dữ liệu di động rồi thử lại nhé.","buttons":"Thử lại, ×"},
   "MSG-16-13": {"code":"MSG-16-13","screen":"APP-16","type":"Thông báo","display":"Toast trên APP-11","title":"","body":"Đã chuyển quyền cho {tên} và rời nhóm {tên nhóm}.","buttons":""},
+  "MSG-16-14": {"code":"MSG-16-14","screen":"APP-16","type":"Lỗi","display":"Toast","title":"","body":"Yêu cầu này không còn hiệu lực (người gửi đã hủy hoặc đã vào nhóm khác).","buttons":""},
   "MSG-17-01": {"code":"MSG-17-01","screen":"APP-17","type":"Lỗi","display":"Khung trạng thái + nút","title":"","body":"Cần vị trí chính xác để check-in. Bạn bật trong Cài đặt nhé.","buttons":"Mở Cài đặt"},
   "MSG-17-02": {"code":"MSG-17-02","screen":"APP-17","type":"Thông báo","display":"Khung trạng thái","title":"","body":"Tín hiệu vị trí đang yếu. Ra chỗ thoáng hơn một chút nhé.","buttons":""},
   "MSG-17-03": {"code":"MSG-17-03","screen":"APP-17","type":"Lỗi","display":"Khung trạng thái + nút","title":"","body":"Hệ thống đang bận, chưa check-in được. Bạn thử lại nhé.","buttons":"Thử lại"},

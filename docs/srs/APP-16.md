@@ -222,6 +222,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | MSG-16-11 | Lỗi | Popup | Nhóm đã đủ {số} người | Nhóm chỉ nhận tối đa {số} thành viên. Bạn xóa bớt thành viên rồi duyệt lại nhé. | Đã hiểu |
 | MSG-16-12 | Lỗi | Banner đầu màn hình — dùng MSG-47-01 của APP-47 (không khóa app) | Mất kết nối mạng | Bạn kiểm tra Wi-Fi hoặc dữ liệu di động rồi thử lại nhé. | Thử lại, × |
 | MSG-16-13 | Thông báo | Toast trên APP-11 |  | Đã chuyển quyền cho {tên} và rời nhóm {tên nhóm}. |  |
+| MSG-16-14 | Lỗi | Toast |  | Yêu cầu này không còn hiệu lực (người gửi đã hủy hoặc đã vào nhóm khác). |  |
 
 ## 10. Dữ liệu sử dụng
 
