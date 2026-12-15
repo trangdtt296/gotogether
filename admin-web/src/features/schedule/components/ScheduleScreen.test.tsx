@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { ScheduleScreen } from "./ScheduleScreen";
 
 vi.mock("next/navigation", () => ({
@@ -84,5 +84,12 @@ describe("ScheduleScreen (ADM-05)", () => {
     const labels = screen.getAllByText("Thả vào đây");
     expect(labels).toHaveLength(1);
     expect(labels[0]!.closest("button")).toHaveAccessibleName("Tuần 2, Dễ: trống");
+  });
+
+  it("Bộ lọc Trạng thái: mặc định Tất cả, nhiệm vụ chưa xếp vẫn hiện", async () => {
+    renderScreen();
+    const filter = await screen.findByRole("combobox", { name: "Trạng thái" });
+    expect(filter).toHaveTextContent("Tất cả");
+    await waitFor(() => expect(screen.getByText("Cà phê trứng")).toBeInTheDocument());
   });
 });

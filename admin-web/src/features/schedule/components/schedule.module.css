@@ -442,6 +442,7 @@ button.cell[data-empty]:focus-visible .dragHint {
 
 .sideFilters {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2);
 }
 
