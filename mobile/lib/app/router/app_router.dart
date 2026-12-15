@@ -10,6 +10,7 @@ import 'package:gotogether/features/auth/presentation/screens/app48_forgot_passw
 import 'package:gotogether/features/auth/presentation/screens/app49_register_screen.dart';
 import 'package:gotogether/features/auth/presentation/screens/app50_reset_password_screen.dart';
 import 'package:gotogether/features/auth/presentation/screens/app52_register_credentials_screen.dart';
+import 'package:gotogether/features/checkins/presentation/screens/app17_checkin_screen.dart';
 import 'package:gotogether/features/groups/presentation/screens/app11_groups_screen.dart';
 import 'package:gotogether/features/groups/presentation/screens/app12_create_group_screen.dart';
 import 'package:gotogether/features/groups/presentation/screens/app13_invite_screen.dart';
@@ -149,6 +150,18 @@ GoRouter appRouter(Ref ref) {
                 : null,
             builder: (context, state) =>
                 App09MissionScreen(missionId: int.parse(state.pathParameters['missionId']!)),
+          ),
+          GoRoute(
+            path: Routes.app17CheckinPattern,
+            redirect: (context, state) =>
+                int.tryParse(state.pathParameters['missionId'] ?? '') == null ||
+                    int.tryParse(state.uri.queryParameters['groupId'] ?? '') == null
+                ? Routes.app07Home
+                : null,
+            builder: (context, state) => App17CheckinScreen(
+              missionId: int.parse(state.pathParameters['missionId']!),
+              groupId: int.parse(state.uri.queryParameters['groupId']!),
+            ),
           ),
           GoRoute(
             path: Routes.app12CreateGroup,

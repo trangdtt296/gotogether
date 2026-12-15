@@ -17,6 +17,9 @@ abstract final class Routes {
   static const app12CreateGroupAndReturn = '/groups/new?from=mission';
   static const app09MissionPattern = '/missions/:missionId';
   static String app09Mission(int missionId) => '/missions/$missionId';
+  static const app17CheckinPattern = '/missions/:missionId/checkin';
+  static String app17Checkin(int missionId, int groupId) =>
+      '/missions/$missionId/checkin?groupId=$groupId';
   static const app15GroupPattern = '/groups/:groupId';
   static String app15Group(int groupId) => '/groups/$groupId';
   static const app16ManagePattern = '/groups/:groupId/manage';

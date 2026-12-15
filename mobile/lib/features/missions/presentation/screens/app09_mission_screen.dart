@@ -1,6 +1,6 @@
 /// APP-09 Chi tiết nhiệm vụ – docs/srs/APP-09.md
 ///
-/// Chưa làm: APP-17 (Làm nhiệm vụ) và APP-23 (Xem tem). Nhãn Tài trợ, voucher và nhiệm vụ bí mật
+/// Chưa làm: APP-23 (Xem tem). Nhãn Tài trợ, voucher và nhiệm vụ bí mật
 /// phát triển sau (quyết định 04/12/2026, QĐ-65).
 library;
 
@@ -354,7 +354,7 @@ class _BottomBar extends ConsumerWidget {
                 'missionId': mission.id,
                 'groupId': group!.id,
               });
-              // TODO(KAN-53): mở APP-17 với nhiệm vụ và nhóm này.
+              unawaited(context.push(Routes.app17Checkin(mission.id, group.id)));
             },
           ),
         ],
