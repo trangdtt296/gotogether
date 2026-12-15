@@ -18,8 +18,8 @@ MyGroup _group(int id, String name, String city, int done) => MyGroup(
 );
 
 void main() {
-  Future<List<GroupPickResult?>> open(WidgetTester tester, {required bool canCreate}) async {
-    final picks = <GroupPickResult?>[];
+  Future<List<MyGroup?>> open(WidgetTester tester) async {
+    final picks = <MyGroup?>[];
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -33,7 +33,6 @@ void main() {
               ],
             ),
           ),
-          groupPickerCanCreateProvider.overrideWith((ref) async => canCreate),
         ],
         child: MaterialApp(
           theme: GtTheme.light(),
@@ -57,20 +56,14 @@ void main() {
   testWidgets('AC-01 (APP-46): hiện thành phố, tiến độ tuần và trả về nhóm được bấm', (
     tester,
   ) async {
-    final picks = await open(tester, canCreate: true);
+    final picks = await open(tester);
 
     expect(find.text('Chọn nhóm'), findsOneWidget);
     expect(find.text('Hà Nội · Tuần này 2/3'), findsOneWidget);
-    expect(find.text('Tạo nhóm ở thành phố khác'), findsOneWidget);
+    expect(find.textContaining('Tạo nhóm'), findsNothing);
 
     await tester.tap(find.text('Đi Là Chụp'));
     await tester.pumpAndSettle();
-    expect((picks.single! as GroupPicked).group.id, 2);
-  });
-
-  testWidgets('A1 (APP-46): hết thành phố trống thì ẩn dòng tạo nhóm', (tester) async {
-    await open(tester, canCreate: false);
-
-    expect(find.text('Tạo nhóm ở thành phố khác'), findsNothing);
+    expect(picks.single!.id, 2);
   });
 }

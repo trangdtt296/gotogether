@@ -195,15 +195,9 @@ class _App07HomeScreenState extends ConsumerState<App07HomeScreen> {
   Future<void> _openGroupPicker(HomeData data) async {
     // APP-46 E2: tải lại để thấy ngay nhóm đang chọn nếu vừa bị giải tán
     unawaited(ref.read(app07HomeControllerProvider.notifier).refresh());
-    final result = await showGroupPickerSheet(context, selectedGroupId: data.selectedGroupId);
-    switch (result) {
-      case GroupPicked(:final group) when group.id != data.selectedGroupId:
-        await ref.read(app07HomeControllerProvider.notifier).selectGroup(group);
-      case CreateGroupPicked() when mounted:
-        await context.push(Routes.app12CreateGroup);
-      case CreateGroupPicked() || GroupPicked() || null:
-        break;
-    }
+    final group = await showGroupPickerSheet(context, selectedGroupId: data.selectedGroupId);
+    if (group == null || group.id == data.selectedGroupId || !mounted) return;
+    await ref.read(app07HomeControllerProvider.notifier).selectGroup(group);
   }
 
   /// APP-46 E2: nhóm đang chọn biến mất khỏi danh sách của cùng thành phố.

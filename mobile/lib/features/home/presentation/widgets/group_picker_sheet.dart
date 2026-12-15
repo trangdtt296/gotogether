@@ -9,29 +9,13 @@ import 'package:gotogether/features/home/presentation/controllers/app46_group_pi
 import 'package:gotogether/features/system_status/presentation/controllers/system_overlay_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Kết quả bảng chọn nhóm: một nhóm (AC-01), hoặc dòng tạo nhóm (AC-02). Đóng bảng là `null` (AC-03).
-sealed class GroupPickResult {
-  const GroupPickResult();
-}
-
-class GroupPicked extends GroupPickResult {
-  const GroupPicked(this.group);
-
-  final MyGroup group;
-}
-
-class CreateGroupPicked extends GroupPickResult {
-  const CreateGroupPicked();
-}
-
-Future<GroupPickResult?> showGroupPickerSheet(
-  BuildContext context, {
-  required int? selectedGroupId,
-}) => showGtBottomSheet<GroupPickResult>(
-  context,
-  title: 'Chọn nhóm',
-  builder: (context) => _GroupPickerList(selectedGroupId: selectedGroupId),
-);
+/// Trả về nhóm được bấm (AC-01); đóng bảng là `null` (AC-03).
+Future<MyGroup?> showGroupPickerSheet(BuildContext context, {required int? selectedGroupId}) =>
+    showGtBottomSheet<MyGroup>(
+      context,
+      title: 'Chọn nhóm',
+      builder: (context) => _GroupPickerList(selectedGroupId: selectedGroupId),
+    );
 
 class _GroupPickerList extends ConsumerWidget {
   const _GroupPickerList({required this.selectedGroupId});
@@ -47,7 +31,6 @@ class _GroupPickerList extends ConsumerWidget {
     );
     final state = ref.watch(groupPickerListProvider);
     final data = state.hasError ? null : state.asData?.value;
-    final canCreate = data != null && (ref.watch(groupPickerCanCreateProvider).value ?? false);
     final c = context.gt;
 
     return Padding(
@@ -68,22 +51,11 @@ class _GroupPickerList extends ConsumerWidget {
                 trailing: g.id == selectedGroupId
                     ? GtIcon(GtIconName.check, color: c.successText)
                     : const SizedBox.shrink(),
-                onTap: () => Navigator.of(context).pop(GroupPicked(g)),
+                onTap: () => Navigator.of(context).pop(g),
               ),
             ),
             const GtListDivider(indent: GtSpace.s4, endIndent: GtSpace.s4),
           ],
-          if (canCreate)
-            GtListTile(
-              leading: GtIconTile(
-                icon: GtIconName.plus,
-                color: c.actionText,
-                background: c.actionTint,
-              ),
-              title: 'Tạo nhóm ở thành phố khác',
-              trailing: const SizedBox.shrink(),
-              onTap: () => Navigator.of(context).pop(const CreateGroupPicked()),
-            ),
         ],
       ),
     );

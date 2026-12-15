@@ -83,7 +83,7 @@ Từ CR-01 (QĐ-71), APP-01 không gọi API. Vì vậy khi vào từ APP-01, AP
 
 ### Luồng thay thế – A2. Đổi nhóm
 
-1. Bấm “Đổi nhóm”: bảng chọn nhóm hiện danh sách nhóm của người dùng (ảnh, tên, thành phố, tiến độ tuần) và lựa chọn “Tạo nhóm ở thành phố khác” (theo APP-46).
+1. Bấm “Đổi nhóm”: bảng chọn nhóm hiện danh sách nhóm của người dùng (ảnh, tên, thành phố, tiến độ tuần), không có lựa chọn tạo nhóm (theo APP-46).
 2. Chọn nhóm khác: tiến độ tuần, trạng thái nhiệm vụ và thẻ nhiệm vụ bí mật cập nhật theo nhóm mới.
 
 ### Luồng thay thế – A3. Chưa có nhóm
@@ -219,7 +219,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | 11 | Thẻ “Bạn chưa có nhóm” | Thẻ + 2 nút | Khi chưa có nhóm | Không | “Bạn chưa có nhóm”; “Rủ bạn bè lập nhóm để bắt đầu làm nhiệm vụ.” | Nút “Tạo nhóm” (APP-12), “Nhập mã nhóm” (APP-14). Thay cho mục 4, 5, 6. |
 | 12 | Banner đang ở thành phố khác | Banner | Theo luồng A4 | Không | MSG-07-03 | Nút “Xem” và nút đóng “×”. |
 | 13 | Banner chung kết mùa / Premium (phần cuộn) | Banner | Theo BR-08 | Không |  | Banner chung kết mở APP-36; banner Premium mở APP-34, có nút ẩn. |
-| 14 | Bảng chọn nhóm | Bảng trượt từ dưới lên | Không | Có | Ẩn | Danh sách nhóm của người dùng, dấu chọn ở nhóm đang chọn, dòng cuối “Tạo nhóm ở thành phố khác” khi còn thành phố chưa có nhóm (APP-46). |
+| 14 | Bảng chọn nhóm | Bảng trượt từ dưới lên | Không | Có | Ẩn | Danh sách nhóm của người dùng, dấu chọn ở nhóm đang chọn (APP-46). |
 
 ## 7. Mô tả hành động
 
