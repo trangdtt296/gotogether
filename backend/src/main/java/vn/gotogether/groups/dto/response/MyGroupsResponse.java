@@ -18,7 +18,8 @@ public record MyGroupsResponse(
     List<PendingRequest> pendingRequests,
     List<Long> dissolvedGroupIds) {
 
-  public record PendingRequest(long groupId, String groupName, String cityName) {}
+  public record PendingRequest(
+      long groupId, String groupName, String avatarUrl, String cityName, int memberCount) {}
 
   /**
    * Một thẻ nhóm (BR-03).

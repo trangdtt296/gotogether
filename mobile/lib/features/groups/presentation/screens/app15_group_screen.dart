@@ -200,7 +200,7 @@ class _Header extends StatelessWidget {
     final c = context.gt;
     return Row(
       children: [
-        GtGroupAvatar(url: group.avatarUrl, size: 72),
+        GtGroupAvatar(seed: group.id, url: group.avatarUrl, size: 72),
         const SizedBox(width: GtSpace.s3),
         Expanded(
           child: Column(

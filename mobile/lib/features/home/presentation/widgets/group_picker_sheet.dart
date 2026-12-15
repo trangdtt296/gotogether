@@ -45,7 +45,7 @@ class _GroupPickerList extends ConsumerWidget {
             Semantics(
               selected: g.id == selectedGroupId,
               child: GtListTile(
-                leading: GtGroupAvatar(url: g.avatarUrl, size: GtSize.avatar),
+                leading: GtGroupAvatar(seed: g.id, url: g.avatarUrl, size: GtSize.avatar),
                 title: g.name,
                 subtitle: '${g.cityName} · Tuần này ${g.weekCompletedCount}/3',
                 trailing: g.id == selectedGroupId
