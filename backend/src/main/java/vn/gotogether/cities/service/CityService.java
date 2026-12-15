@@ -19,7 +19,7 @@ class CityService implements CityApi {
 
   @Override
   public List<CitySummary> list() {
-    return cities.findByDeletedFalseOrderBySortOrderAscIdAsc().stream()
+    return cities.findByDeletedFalseOrderByIdAsc().stream()
         .map(c -> new CitySummary(c.getId(), c.getCode(), c.getName(), c.getShortName()))
         .toList();
   }

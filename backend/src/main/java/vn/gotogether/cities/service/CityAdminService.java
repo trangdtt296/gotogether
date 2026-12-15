@@ -61,7 +61,7 @@ public class CityAdminService {
   public List<AdminCityResponse> list() {
     Map<Long, Long> missions = toMap(cities.countMissions());
     Map<Long, Long> groups = toMap(cities.countActiveGroups());
-    return cities.findByDeletedFalseOrderBySortOrderAscIdAsc().stream()
+    return cities.findByDeletedFalseOrderByIdAsc().stream()
         .map(
             c ->
                 new AdminCityResponse(
@@ -69,7 +69,6 @@ public class CityAdminService {
                     c.getCode(),
                     c.getName(),
                     c.getShortName(),
-                    c.getSortOrder(),
                     c.getProvinceCode(),
                     provinceName(c.getProvinceCode()),
                     missions.getOrDefault(c.getId(), 0L),
@@ -83,7 +82,7 @@ public class CityAdminService {
   @Transactional(readOnly = true)
   public List<ProvinceResponse> listProvinces() {
     Map<String, Long> taken =
-        cities.findByDeletedFalseOrderBySortOrderAscIdAsc().stream()
+        cities.findByDeletedFalseOrderByIdAsc().stream()
             .filter(c -> c.getProvinceCode() != null)
             .collect(Collectors.toMap(City::getProvinceCode, City::getId));
     return provinces.all().stream()
@@ -108,7 +107,6 @@ public class CityAdminService {
     city.setCode(code);
     city.setName(name);
     city.setShortName(body.shortName().trim());
-    city.setSortOrder(body.sortOrder());
     city.setProvinceCode(body.provinceCode());
     cities.saveAndFlush(city);
     log(
@@ -131,7 +129,6 @@ public class CityAdminService {
     String previousProvince = city.getProvinceCode();
     city.setName(name);
     city.setShortName(body.shortName().trim());
-    city.setSortOrder(body.sortOrder());
     city.setProvinceCode(body.provinceCode());
     cities.saveAndFlush(city);
     if (!changes.isEmpty()) {
@@ -201,7 +198,6 @@ public class CityAdminService {
         c.getCode(),
         c.getName(),
         c.getShortName(),
-        c.getSortOrder(),
         c.getProvinceCode(),
         provinceName(c.getProvinceCode()),
         provinces.find(c.getProvinceCode()).map(ProvinceCatalog.Province::coordinates).orElse(null),
@@ -212,7 +208,6 @@ public class CityAdminService {
     StringBuilder sb = new StringBuilder();
     appendChange(sb, "tên", city.getName(), name);
     appendChange(sb, "tên ngắn", city.getShortName(), body.shortName().trim());
-    appendChange(sb, "thứ tự", city.getSortOrder(), body.sortOrder());
     appendChange(sb, "tỉnh", city.getProvinceCode(), body.provinceCode());
     return sb.toString();
   }

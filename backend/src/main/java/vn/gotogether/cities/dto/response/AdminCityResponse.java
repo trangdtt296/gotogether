@@ -10,7 +10,6 @@ public record AdminCityResponse(
     String code,
     String name,
     String shortName,
-    int sortOrder,
     String provinceCode,
     String provinceName,
     long missionCount,

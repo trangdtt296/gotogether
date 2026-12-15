@@ -17,7 +17,6 @@ import {
   CITY_NAME_MAX,
   CITY_NAME_MIN,
   CITY_SHORT_NAME_MAX,
-  CITY_SORT_ORDER_MAX,
   cityQueryKeys,
   type City,
   type CityDetail,
@@ -34,11 +33,6 @@ const schema = z
       .min(CITY_NAME_MIN, cityMsg("invalidName"))
       .max(CITY_NAME_MAX, cityMsg("invalidName")),
     shortName: z.string().trim().min(1, "Nhập tên ngắn.").max(CITY_SHORT_NAME_MAX),
-    sortOrder: z.coerce
-      .number<string>()
-      .int("Thứ tự là số nguyên từ 1.")
-      .min(1, "Thứ tự là số nguyên từ 1.")
-      .max(CITY_SORT_ORDER_MAX, `Thứ tự tối đa ${CITY_SORT_ORDER_MAX}.`),
     provinceCode: z.string().min(1, "Chọn tỉnh / thành."),
   })
   .superRefine((v, ctx) => {
@@ -49,12 +43,12 @@ const schema = z
 type FormInput = z.input<typeof schema>;
 type Values = z.output<typeof schema>;
 
-const FIELDS = ["code", "name", "shortName", "sortOrder", "provinceCode"] as const;
+const FIELDS = ["code", "name", "shortName", "provinceCode"] as const;
 
-export type CityFormMode = { kind: "create"; nextSortOrder: number } | { kind: "edit"; city: City };
+export type CityFormMode = { kind: "create" } | { kind: "edit"; city: City };
 
 /**
- * Thêm thành phố (A1) / sửa thông tin thành phố: mã (chỉ khi thêm), tên, tên ngắn, thứ tự, trạng
+ * Thêm thành phố (A1) / sửa thông tin thành phố: mã (chỉ khi thêm), tên, tên ngắn,
  * tỉnh / thành.
  */
 export function CityFormDrawer({
@@ -74,14 +68,12 @@ export function CityFormDrawer({
           code: editing.code,
           name: editing.name,
           shortName: editing.shortName,
-          sortOrder: String(editing.sortOrder),
           provinceCode: editing.provinceCode ?? "",
         }
       : {
           code: "",
           name: "",
           shortName: "",
-          sortOrder: String(mode.kind === "create" ? mode.nextSortOrder : 1),
           provinceCode: "",
         },
   });
@@ -101,7 +93,6 @@ export function CityFormDrawer({
               body: {
                 name: v.name,
                 shortName: v.shortName,
-                sortOrder: v.sortOrder,
                 provinceCode: v.provinceCode,
               },
             }),
@@ -112,7 +103,6 @@ export function CityFormDrawer({
                 code: v.code.trim().toUpperCase(),
                 name: v.name,
                 shortName: v.shortName,
-                sortOrder: v.sortOrder,
                 provinceCode: v.provinceCode,
               },
             }),
@@ -219,27 +209,14 @@ export function CityFormDrawer({
           error={errors.name?.message}
           {...form.register("name")}
         />
-        <div className={styles.formRow}>
-          <Input
-            label="Tên ngắn"
-            required
-            maxLength={CITY_SHORT_NAME_MAX}
-            hint="Hiện ở chỗ hẹp, vd HN."
-            error={errors.shortName?.message}
-            {...form.register("shortName")}
-          />
-          <Input
-            label="Thứ tự hiển thị"
-            required
-            type="number"
-            inputMode="numeric"
-            min={1}
-            max={CITY_SORT_ORDER_MAX}
-            hint="Số nhỏ hiện trước."
-            error={errors.sortOrder?.message}
-            {...form.register("sortOrder")}
-          />
-        </div>
+        <Input
+          label="Tên ngắn"
+          required
+          maxLength={CITY_SHORT_NAME_MAX}
+          hint="Hiện ở chỗ hẹp, vd HN."
+          error={errors.shortName?.message}
+          {...form.register("shortName")}
+        />
       </form>
       {pendingSave && confirm && (
         <ConfirmDialog

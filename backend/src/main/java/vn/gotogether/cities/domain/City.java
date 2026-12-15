@@ -23,9 +23,6 @@ public class City extends BaseEntity {
   @Column(name = "short_name", nullable = false, length = 20)
   private String shortName;
 
-  @Column(name = "sort_order", nullable = false)
-  private int sortOrder;
-
   /**
    * Mã tỉnh / thành (34 đơn vị sau sáp nhập). Vùng địa lý dùng cho APP-08 BR-03, APP-17 BR-02 là
    * ranh giới của tỉnh này (ProvinceCatalog). Cột {@code boundary_geojson} cũ không còn dùng.

@@ -2774,13 +2774,12 @@ components:
             items: { type: number, format: double }
     AdminCityResponse:
       type: object
-      required: [id, code, name, shortName, sortOrder, missionCount, groupCount, deletable]
+      required: [id, code, name, shortName, missionCount, groupCount, deletable]
       properties:
         id: { type: integer, format: int64 }
         code: { type: string }
         name: { type: string }
         shortName: { type: string }
-        sortOrder: { type: integer, format: int32 }
         provinceCode: { type: [string, "null"] }
         provinceName: { type: [string, "null"] }
         missionCount: { type: integer, format: int64, description: "Nhiệm vụ trong kho, chưa xóa" }
@@ -2788,13 +2787,12 @@ components:
         deletable: { type: boolean, description: "BR-02: false khi đã có nhóm, nhiệm vụ hoặc người chơi" }
     AdminCityDetailResponse:
       type: object
-      required: [id, code, name, shortName, sortOrder, updatedAt]
+      required: [id, code, name, shortName, updatedAt]
       properties:
         id: { type: integer, format: int64 }
         code: { type: string }
         name: { type: string }
         shortName: { type: string }
-        sortOrder: { type: integer, format: int32 }
         provinceCode: { type: [string, "null"] }
         provinceName: { type: [string, "null"] }
         boundary:
@@ -2805,20 +2803,18 @@ components:
         updatedAt: { type: string, format: date-time }
     CreateCityRequest:
       type: object
-      required: [code, name, shortName, sortOrder, provinceCode]
+      required: [code, name, shortName, provinceCode]
       properties:
         code: { type: string, maxLength: 100, description: "2–10 chữ in hoa không dấu / số (MSG-A18-05); không đổi được sau khi tạo" }
         name: { type: string, maxLength: 100, description: "2–40 ký tự, không trùng (V-02, MSG-A18-04)" }
         shortName: { type: string, minLength: 1, maxLength: 20 }
-        sortOrder: { type: integer, format: int32, minimum: 1, maximum: 999 }
         provinceCode: { type: string, maxLength: 2, description: "Mã tỉnh / thành; mỗi tỉnh thuộc tối đa 1 thành phố (MSG-A18-02)" }
     UpdateCityRequest:
       type: object
-      required: [name, shortName, sortOrder, provinceCode]
+      required: [name, shortName, provinceCode]
       properties:
         name: { type: string, maxLength: 100, description: "2–40 ký tự, không trùng (V-02, MSG-A18-04)" }
         shortName: { type: string, minLength: 1, maxLength: 20 }
-        sortOrder: { type: integer, format: int32, minimum: 1, maximum: 999 }
         provinceCode: { type: string, maxLength: 2, description: "Mã tỉnh / thành; mỗi tỉnh thuộc tối đa 1 thành phố (MSG-A18-02)" }
     ProvinceResponse:
       type: object
