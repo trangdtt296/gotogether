@@ -47,6 +47,10 @@ class App22PassportScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: c.surfaceApp,
+      // Hộ chiếu trống: nút cố định dưới đáy màn hình
+      bottomNavigationBar: data != null && data.stampCount == 0
+          ? _EmptyActions(hasGroup: data.hasGroup)
+          : null,
       body: RefreshIndicator(
         // AC-05
         onRefresh: () async {
@@ -458,31 +462,49 @@ class _Empty extends StatelessWidget {
           textAlign: TextAlign.center,
           style: GtTextStyles.bodyMd.copyWith(color: c.textSecondary),
         ),
-        const SizedBox(height: GtSpace.s6),
-        GtButton(label: 'Xem nhiệm vụ tuần này', onPressed: () => context.go(Routes.app07Home)),
-        if (!data.hasGroup) ...[
-          const SizedBox(height: GtSpace.s3),
-          Row(
-            children: [
-              Expanded(
-                child: GtButton.secondary(
-                  label: 'Tạo nhóm',
-                  compact: true,
-                  onPressed: () => unawaited(context.push(Routes.app12CreateGroup)),
-                ),
-              ),
-              const SizedBox(width: GtSpace.s2),
-              Expanded(
-                child: GtButton.secondary(
-                  label: 'Nhập mã nhóm',
-                  compact: true,
-                  onPressed: () => unawaited(context.push(Routes.app14Join)),
-                ),
-              ),
-            ],
-          ),
-        ],
       ],
+    );
+  }
+}
+
+/// STT 8, A4: nút của hộ chiếu trống.
+class _EmptyActions extends StatelessWidget {
+  const _EmptyActions({required this.hasGroup});
+
+  final bool hasGroup;
+
+  @override
+  Widget build(BuildContext context) {
+    return GtBottomBar(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          GtButton(label: 'Xem nhiệm vụ tuần này', onPressed: () => context.go(Routes.app07Home)),
+          if (!hasGroup) ...[
+            const SizedBox(height: GtSpace.s3),
+            Row(
+              children: [
+                Expanded(
+                  child: GtButton.secondary(
+                    label: 'Tạo nhóm',
+                    compact: true,
+                    onPressed: () => unawaited(context.push(Routes.app12CreateGroup)),
+                  ),
+                ),
+                const SizedBox(width: GtSpace.s2),
+                Expanded(
+                  child: GtButton.secondary(
+                    label: 'Nhập mã nhóm',
+                    compact: true,
+                    onPressed: () => unawaited(context.push(Routes.app14Join)),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
     );
   }
 }
