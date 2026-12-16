@@ -49,32 +49,6 @@ class App42SettingsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: const GtAppBar(title: 'Cài đặt'),
-      // Đăng xuất, Xóa tài khoản cố định dưới đáy màn hình
-      bottomNavigationBar: GtBottomBar(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // STT 4, AC-03
-            GtButton(
-              label: 'Đăng xuất',
-              variant: GtButtonVariant.secondary,
-              isLoading: state.loggingOut,
-              onPressed: () => unawaited(_logout(context, ref)),
-            ),
-            const SizedBox(height: GtSpace.s3),
-            // STT 5, AC-04
-            Center(
-              child: GtButton.ghost(
-                label: 'Xóa tài khoản',
-                onPressed: account.hasValue
-                    ? () => unawaited(_delete(context, account.value!))
-                    : null,
-              ),
-            ),
-          ],
-        ),
-      ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(GtSpace.s5, GtSpace.s5, GtSpace.s5, GtSpace.s8),
         children: [
@@ -100,6 +74,24 @@ class App42SettingsScreen extends ConsumerWidget {
           const SizedBox(height: GtSpace.s6),
           const _SectionTitle('Khác'),
           const _OtherSection(),
+          const SizedBox(height: GtSpace.s8),
+          // STT 4, AC-03
+          GtButton(
+            label: 'Đăng xuất',
+            variant: GtButtonVariant.secondary,
+            isLoading: state.loggingOut,
+            onPressed: () => unawaited(_logout(context, ref)),
+          ),
+          const SizedBox(height: GtSpace.s3),
+          // STT 5, AC-04
+          Center(
+            child: GtButton.ghost(
+              label: 'Xóa tài khoản',
+              onPressed: account.hasValue
+                  ? () => unawaited(_delete(context, account.value!))
+                  : null,
+            ),
+          ),
         ],
       ),
     );
