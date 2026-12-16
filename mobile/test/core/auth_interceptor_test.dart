@@ -80,6 +80,20 @@ void main() {
     );
   }
 
+  test('APP-03 BR-09: gọi /auth không kèm token cũ, không bị chặn đăng nhập lại', () async {
+    tokens = _MemoryTokens(access: 'stale', refresh: 'old-refresh');
+    setUpDio(
+      api: (o) => o.headers.containsKey('Authorization')
+          ? _json(401, {'code': 'MSG-01-04'})
+          : _json(200, {'ok': true}),
+      refresh: (o) => _json(401, {'code': 'MSG-01-04'}),
+    );
+
+    final response = await dio.post<Map<String, dynamic>>('/auth/login');
+
+    expect(response.statusCode, 200);
+  });
+
   test('APP-03 BR-09: access token hết hạn thì làm mới rồi gửi lại yêu cầu', () async {
     tokens = _MemoryTokens(access: 'old-access', refresh: 'old-refresh');
     setUpDio(
