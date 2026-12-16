@@ -351,7 +351,8 @@ class _MissionNotice extends StatelessWidget {
   }
 }
 
-/// Khung chờ (luồng chính bước 2): khối xám ở vị trí thẻ nhóm và 3 thẻ nhiệm vụ.
+/// Khung chờ (luồng chính bước 2): dựng đúng hình thẻ nhóm và 3 thẻ nhiệm vụ để khi có dữ liệu
+/// bố cục không nhảy.
 class HomeSkeleton extends StatelessWidget {
   const HomeSkeleton({super.key});
 
@@ -360,8 +361,9 @@ class HomeSkeleton extends StatelessWidget {
     return Semantics(
       label: 'Đang tải',
       child: const Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // Nút thành phố, chuông, lời chào
           Row(
             children: [
               GtSkeleton(width: 120, height: GtSize.touchMin, radius: GtRadius.pill),
@@ -370,17 +372,91 @@ class HomeSkeleton extends StatelessWidget {
             ],
           ),
           SizedBox(height: GtSpace.s3),
-          GtSkeleton.text(width: 200, height: 28),
+          Align(alignment: Alignment.centerLeft, child: GtSkeleton.text(width: 200, height: 28)),
           SizedBox(height: GtSpace.s4),
-          GtSkeleton(height: 104, radius: GtRadius.md),
+          _GroupCardSkeleton(),
           SizedBox(height: GtSpace.s6),
-          GtSkeleton.text(width: 160, height: 22),
+          Align(alignment: Alignment.centerLeft, child: GtSkeleton.text(width: 180, height: 22)),
           SizedBox(height: GtSpace.s3),
-          GtSkeleton(height: 96, radius: GtRadius.md),
+          _MissionCardSkeleton(titleWidth: 220),
           SizedBox(height: GtSpace.s2),
-          GtSkeleton(height: 96, radius: GtRadius.md),
+          _MissionCardSkeleton(titleWidth: 180),
           SizedBox(height: GtSpace.s2),
-          GtSkeleton(height: 96, radius: GtRadius.md),
+          _MissionCardSkeleton(titleWidth: 200),
+        ],
+      ),
+    );
+  }
+}
+
+/// Ảnh nhóm, tên, dòng phụ, thanh 3 đoạn tiến độ tuần.
+class _GroupCardSkeleton extends StatelessWidget {
+  const _GroupCardSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return const GtCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              GtSkeleton(width: GtSize.avatar, height: GtSize.avatar, radius: GtRadius.pill),
+              SizedBox(width: GtSpace.s3),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  GtSkeleton.text(width: 140),
+                  SizedBox(height: GtSpace.s2),
+                  GtSkeleton.text(width: 180, height: 12),
+                ],
+              ),
+            ],
+          ),
+          SizedBox(height: GtSpace.s4),
+          Row(
+            children: [
+              Expanded(child: GtSkeleton(height: 8, radius: GtRadius.pill)),
+              SizedBox(width: GtSpace.s1),
+              Expanded(child: GtSkeleton(height: 8, radius: GtRadius.pill)),
+              SizedBox(width: GtSpace.s1),
+              Expanded(child: GtSkeleton(height: 8, radius: GtRadius.pill)),
+            ],
+          ),
+          SizedBox(height: GtSpace.s3),
+          GtSkeleton.text(width: 160, height: 12),
+        ],
+      ),
+    );
+  }
+}
+
+/// Nhãn độ khó, tên nhiệm vụ, địa điểm, mũi tên.
+class _MissionCardSkeleton extends StatelessWidget {
+  const _MissionCardSkeleton({required this.titleWidth});
+
+  final double titleWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    return GtCard(
+      padding: const EdgeInsets.fromLTRB(GtSpace.s4, GtSpace.s3, GtSpace.s3, GtSpace.s3),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const GtSkeleton(width: 72, height: 24, radius: GtRadius.pill),
+                const SizedBox(height: GtSpace.s2),
+                GtSkeleton.text(width: titleWidth),
+                const SizedBox(height: GtSpace.s2),
+                const GtSkeleton.text(width: 120, height: 12),
+              ],
+            ),
+          ),
+          const SizedBox(width: GtSpace.s2),
+          const GtSkeleton(width: GtSize.iconSm, height: GtSize.iconSm, radius: GtRadius.pill),
         ],
       ),
     );
