@@ -213,6 +213,14 @@ GoRouter appRouter(Ref ref) {
             builder: (context, state) => App21FailedScreen(args: state.extra! as App21Args),
           ),
           GoRoute(
+            path: Routes.app22CityPassportPattern,
+            redirect: (context, state) => int.tryParse(state.pathParameters['cityId'] ?? '') == null
+                ? Routes.app22Passport
+                : null,
+            builder: (context, state) =>
+                App22PassportScreen(cityId: int.parse(state.pathParameters['cityId']!)),
+          ),
+          GoRoute(
             path: Routes.app23StampPattern,
             builder: (context, state) => PlaceholderScreen(
               code: 'APP-23',

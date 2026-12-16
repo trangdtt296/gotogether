@@ -30,6 +30,10 @@ abstract final class Routes {
   static const app21FailedPattern = '/missions/:missionId/failed';
   static String app21Failed(int missionId) => '/missions/$missionId/failed';
   static const app22Passport = '/passport';
+
+  /// APP-22 mở từ APP-15: cố định thành phố của nhóm, có nút quay lại, không có thanh tab.
+  static const app22CityPassportPattern = '/cities/:cityId/passport';
+  static String app22CityPassport(int cityId) => '/cities/$cityId/passport';
   static const app27Leaderboard = '/leaderboard';
   static const app23StampPattern = '/missions/:missionId/stamp';
   static String app23Stamp(int missionId) => '/missions/$missionId/stamp';

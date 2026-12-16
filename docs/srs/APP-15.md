@@ -40,7 +40,7 @@
 | Nền tảng | App iOS, Android (chỉ hướng dọc) |
 | Người dùng | Thành viên của nhóm |
 | Màn hình trước | APP-11, APP-07 (bấm thẻ nhóm), APP-13, APP-14 |
-| Màn hình tiếp theo | APP-16 Quản lý nhóm, APP-13 Mời thành viên, APP-22 Hộ chiếu của tôi (mở sẵn thành phố của nhóm), APP-24 Album ảnh nhóm, APP-25 Poster cuối mùa (của cá nhân) |
+| Màn hình tiếp theo | APP-16 Quản lý nhóm, APP-13 Mời thành viên, APP-22 Hộ chiếu của tôi (mở chồng lên, có nút quay lại, không có thanh tab; cố định thành phố của nhóm và mùa đang diễn ra), APP-24 Album ảnh nhóm, APP-25 Poster cuối mùa (của cá nhân) |
 | Màn hình liên quan | ADM-17 Nhóm |
 | Thiết kế | Bản mô phỏng theo bộ nhận diện GoTogether để làm prototype; team design hoàn thiện sau |
 

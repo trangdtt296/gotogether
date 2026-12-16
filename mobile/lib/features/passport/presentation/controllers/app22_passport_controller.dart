@@ -29,15 +29,22 @@ class PassportSelection extends _$PassportSelection {
 
 /// APP-22: mỗi lần mở tab lấy lại từ máy chủ (QĐ-15).
 @riverpod
-Future<PassportData> app22Passport(Ref ref) async {
+Future<PassportData> app22Passport(Ref ref) {
   final selection = ref.watch(passportSelectionProvider);
+  return _load(
+    ref,
+    cityId: selection.cityId ?? ref.read(viewedCityProvider),
+    seasonId: selection.seasonId,
+  );
+}
+
+/// Mở từ APP-15: thành phố của nhóm, mùa đang diễn ra; không đụng tới lựa chọn ở tab.
+@riverpod
+Future<PassportData> cityPassport(Ref ref, int cityId) => _load(ref, cityId: cityId);
+
+Future<PassportData> _load(Ref ref, {int? cityId, int? seasonId}) async {
   final data = await guardApi(
-    () => ref
-        .watch(passportApiProvider)
-        .getPassport(
-          cityId: selection.cityId ?? ref.read(viewedCityProvider),
-          seasonId: selection.seasonId,
-        ),
+    () => ref.watch(passportApiProvider).getPassport(cityId: cityId, seasonId: seasonId),
   );
   ref.read(analyticsTrackerProvider).track('passport_view', {
     'cityId': data.cityId,
