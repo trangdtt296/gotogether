@@ -24,6 +24,7 @@ import 'package:gotogether/features/groups/presentation/screens/app14_join_scree
 import 'package:gotogether/features/groups/presentation/screens/app15_group_screen.dart';
 import 'package:gotogether/features/groups/presentation/screens/app16_manage_screen.dart';
 import 'package:gotogether/features/home/presentation/screens/app07_home_screen.dart';
+import 'package:gotogether/features/leaderboard/presentation/screens/app27_leaderboard_screen.dart';
 import 'package:gotogether/features/missions/presentation/screens/app09_mission_screen.dart';
 import 'package:gotogether/features/onboarding/domain/onboarding_page.dart';
 import 'package:gotogether/features/onboarding/presentation/screens/app02_onboarding_screen.dart';
@@ -153,12 +154,7 @@ GoRouter appRouter(Ref ref) {
               ),
               GoRoute(
                 path: Routes.app27Leaderboard,
-                builder: (context, state) => const PlaceholderScreen(
-                  code: 'APP-27',
-                  title: 'Bảng xếp hạng',
-                  ticket: 'KAN-65',
-                  showBack: false,
-                ),
+                builder: (context, state) => const App27LeaderboardScreen(),
               ),
               GoRoute(
                 path: Routes.app40Profile,
@@ -220,6 +216,14 @@ GoRouter appRouter(Ref ref) {
                 : null,
             builder: (context, state) =>
                 App22PassportScreen(cityId: int.parse(state.pathParameters['cityId']!)),
+          ),
+          GoRoute(
+            path: Routes.app28GroupRankPattern,
+            builder: (context, state) => const PlaceholderScreen(
+              code: 'APP-28',
+              title: 'Chi tiết hạng nhóm',
+              ticket: 'KAN-66',
+            ),
           ),
           GoRoute(
             path: Routes.app23StampPattern,

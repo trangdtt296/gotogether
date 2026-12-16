@@ -1,0 +1,132 @@
+package vn.gotogether.leaderboard.repository;
+
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
+import lombok.RequiredArgsConstructor;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Repository;
+
+/** Bảng xếp hạng cho app (APP-27). */
+@Repository
+@RequiredArgsConstructor
+public class LeaderboardRepository {
+
+  private final JdbcTemplate jdbc;
+
+  public record SeasonRow(long id, String name, Instant endAt, boolean finalized) {}
+
+  public record RankRow(int rank, long groupId, String name, String avatarKey, int points) {}
+
+  public record GroupRow(long groupId, String name, String avatarKey) {}
+
+  /** Thành phố chính trong hồ sơ; đọc thẳng bảng để không tạo vòng phụ thuộc với module users. */
+  public Optional<Long> mainCity(long userId) {
+    return jdbc
+        .queryForList(
+            "SELECT main_city_id FROM app_user WHERE id = ? AND main_city_id IS NOT NULL",
+            Long.class,
+            userId)
+        .stream()
+        .findFirst();
+  }
+
+  /** Các mùa đã bắt đầu của thành phố, mới nhất đứng đầu. */
+  public List<SeasonRow> seasons(long cityId, Instant now) {
+    return jdbc.query(
+        """
+        SELECT s.id, s.name, MAX(w.end_at) AS end_at, s.finalized_at IS NOT NULL AS finalized
+        FROM season s JOIN season_week w ON w.season_id = s.id
+        WHERE s.city_id = ? AND NOT s.deleted AND s.published_at IS NOT NULL
+          AND s.cancelled_at IS NULL
+        GROUP BY s.id, s.name, s.finalized_at
+        HAVING MIN(w.start_at) <= ?
+        ORDER BY MIN(w.start_at) DESC
+        """,
+        (rs, i) ->
+            new SeasonRow(
+                rs.getLong("id"),
+                rs.getString("name"),
+                rs.getTimestamp("end_at").toInstant(),
+                rs.getBoolean("finalized")),
+        cityId,
+        Timestamp.from(now));
+  }
+
+  /**
+   * Bảng đang chạy: thứ tự BR-04 (QĐ-59): điểm cao hơn → đạt số điểm đó sớm hơn → nhiều nhiệm vụ
+   * Khó hơn → nhóm tạo sớm hơn. BR-10: nhóm giải tán trước {@code aliveAt} không có mặt.
+   */
+  public List<RankRow> live(long cityId, long seasonId, Instant aliveAt) {
+    return jdbc.query(
+        """
+        SELECT ROW_NUMBER() OVER (
+                   ORDER BY t.points DESC, t.reached_at, t.hard_count DESC, t.created_at,
+                            t.group_id) AS rank_no,
+               t.group_id, t.name, t.avatar_key, t.points
+        FROM (
+            SELECT g.id AS group_id, g.name, g.created_at,
+                   CASE WHEN g.avatar_hidden THEN NULL ELSE g.avatar_url END AS avatar_key,
+                   SUM(c.points) AS points,
+                   MAX(c.completed_at) AS reached_at,
+                   COUNT(*) FILTER (WHERE c.difficulty = 'HARD') AS hard_count
+            FROM mission_completion c
+            JOIN player_group g ON g.id = c.group_id
+            WHERE c.city_id = ? AND c.season_id = ? AND c.status = 'VALID' AND NOT g.deleted
+              AND (g.dissolved_at IS NULL OR g.dissolved_at >= ?)
+            GROUP BY g.id
+        ) t
+        ORDER BY rank_no
+        """,
+        this::rankRow,
+        cityId,
+        seasonId,
+        Timestamp.from(aliveAt));
+  }
+
+  /** Bảng đã chốt: điểm, hạng, tên nhóm không đổi nữa (BR-09, BR-10). */
+  public List<RankRow> snapshot(long cityId, long seasonId) {
+    return jdbc.query(
+        """
+        SELECT s.rank_no, s.group_id, s.group_name AS name,
+               CASE WHEN g.avatar_hidden THEN NULL ELSE g.avatar_url END AS avatar_key, s.points
+        FROM leaderboard_snapshot s JOIN player_group g ON g.id = s.group_id
+        WHERE s.city_id = ? AND s.season_id = ?
+        ORDER BY s.rank_no
+        """,
+        this::rankRow,
+        cityId,
+        seasonId);
+  }
+
+  /** Nhóm người dùng đang ở tại thành phố (tối đa 1). */
+  public Optional<GroupRow> myGroup(long userId, long cityId) {
+    return jdbc
+        .query(
+            """
+            SELECT g.id, g.name,
+                   CASE WHEN g.avatar_hidden THEN NULL ELSE g.avatar_url END AS avatar_key
+            FROM group_member m JOIN player_group g ON g.id = m.group_id
+            WHERE m.user_id = ? AND m.city_id = ? AND m.left_at IS NULL
+              AND g.status = 'ACTIVE' AND NOT g.deleted
+            """,
+            (rs, i) ->
+                new GroupRow(rs.getLong("id"), rs.getString("name"), rs.getString("avatar_key")),
+            userId,
+            cityId)
+        .stream()
+        .findFirst();
+  }
+
+  private RankRow rankRow(ResultSet rs, int i) throws SQLException {
+    return new RankRow(
+        rs.getInt("rank_no"),
+        rs.getLong("group_id"),
+        rs.getString("name"),
+        rs.getString("avatar_key"),
+        rs.getInt("points"));
+  }
+}
