@@ -123,4 +123,69 @@ public class StampRepository {
                 rs.getLong("season_week_id"), rs.getString("slot"), rs.getLong("mission_id")),
         seasonWeekId);
   }
+
+  public record DetailRow(
+      long missionId,
+      long cityId,
+      String difficulty,
+      int points,
+      int weekNo,
+      String missionTitle,
+      String place,
+      String cityName,
+      Instant completedAt,
+      long groupId,
+      String groupName,
+      String photoKey,
+      boolean photoHidden) {}
+
+  /** BR-01: chỉ tem còn hiệu lực trong hộ chiếu của chính người dùng. */
+  public Optional<DetailRow> detail(long userId, long missionId) {
+    return jdbc
+        .query(
+            """
+            SELECT t.mission_id, t.city_id, c.difficulty, c.points, w.week_no, m.title, m.address,
+                   ci.name AS city_name, c.completed_at, c.group_id, t.group_name_snapshot,
+                   c.back_photo_url, c.photo_hidden
+            FROM stamp t
+            JOIN mission_completion c ON c.id = t.completion_id AND c.status = 'VALID'
+            JOIN mission m ON m.id = t.mission_id
+            JOIN city ci ON ci.id = t.city_id
+            JOIN season_week w ON w.id = t.season_week_id
+            WHERE t.user_id = ? AND t.mission_id = ? AND t.status = 'ACTIVE'
+            """,
+            (rs, i) ->
+                new DetailRow(
+                    rs.getLong("mission_id"),
+                    rs.getLong("city_id"),
+                    rs.getString("difficulty"),
+                    rs.getInt("points"),
+                    rs.getInt("week_no"),
+                    rs.getString("title"),
+                    rs.getString("address"),
+                    rs.getString("city_name"),
+                    rs.getTimestamp("completed_at").toInstant(),
+                    rs.getLong("group_id"),
+                    rs.getString("group_name_snapshot"),
+                    rs.getString("back_photo_url"),
+                    rs.getBoolean("photo_hidden")),
+            userId,
+            missionId)
+        .stream()
+        .findFirst();
+  }
+
+  /** AC-03: nhiệm vụ của các tem trong hộ chiếu thành phố, theo thứ tự đạt. */
+  public List<Long> missionIds(long userId, long cityId) {
+    return jdbc.queryForList(
+        """
+        SELECT t.mission_id
+        FROM stamp t JOIN mission_completion c ON c.id = t.completion_id AND c.status = 'VALID'
+        WHERE t.user_id = ? AND t.city_id = ? AND t.status = 'ACTIVE'
+        ORDER BY t.awarded_at, t.id
+        """,
+        Long.class,
+        userId,
+        cityId);
+  }
 }

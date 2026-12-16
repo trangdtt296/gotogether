@@ -62,7 +62,7 @@ class _App21FailedScreenState extends ConsumerState<App21FailedScreen> {
       case FailAction.home:
         _home();
       case FailAction.viewStamp:
-        unawaited(context.push(Routes.app23Stamp(_missionId)));
+        unawaited(context.push(Routes.app23Stamp(_missionId), extra: 'failed'));
       case FailAction.invite:
         unawaited(context.push(Routes.app13Invite(widget.args.groupId)));
     }

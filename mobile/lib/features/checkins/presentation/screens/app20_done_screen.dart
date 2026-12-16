@@ -1,7 +1,7 @@
 /// APP-20 Hoàn thành nhiệm vụ – docs/srs/APP-20.md
 ///
 /// Chưa làm: thẻ voucher (nhà tài trợ làm sau, quyết định 04/12/2026) và tem hiếm của nhiệm vụ bí
-/// mật (QĐ-65). Bấm thẻ ảnh kép mở APP-23 khi APP-23 có dữ liệu tem (KAN-58).
+/// mật (QĐ-65). Bấm thẻ ảnh kép mở APP-23.
 library;
 
 import 'dart:async';
@@ -17,6 +17,7 @@ import 'package:gotogether/app/router/routes.dart';
 import 'package:gotogether/core/analytics/analytics_tracker.dart';
 import 'package:gotogether/design_system/design_system.dart';
 import 'package:gotogether/features/checkins/domain/capture_models.dart';
+import 'package:gotogether/features/checkins/presentation/widgets/share_card.dart';
 import 'package:gotogether/features/checkins/presentation/widgets/stamp_badge.dart';
 import 'package:gotogether/features/missions/presentation/controllers/app09_mission_controller.dart';
 import 'package:gotogether/features/passport/presentation/controllers/app22_passport_controller.dart';
@@ -137,8 +138,8 @@ class _App20DoneScreenState extends ConsumerState<App20DoneScreen>
                 top: 0,
                 child: RepaintBoundary(
                   key: _shareKey,
-                  child: _ShareCard(
-                    photoPath: widget.args.photo.path,
+                  child: ShareCard(
+                    photo: FileImage(File(widget.args.photo.path)),
                     title: title,
                     city: city,
                     dateLabel: date,
@@ -219,10 +220,18 @@ class _App20DoneScreenState extends ConsumerState<App20DoneScreen>
                                 textAlign: TextAlign.center,
                               ),
                               const SizedBox(height: GtSpace.s6),
-                              _PhotoCard(
-                                photoPath: widget.args.photo.path,
-                                title: title,
-                                groupLine: completionGroupLine(groupName),
+                              // Bấm thẻ ảnh kép mở chi tiết tem (APP-23)
+                              GestureDetector(
+                                behavior: HitTestBehavior.opaque,
+                                onTap: () => context.push(
+                                  Routes.app23Stamp(widget.missionId),
+                                  extra: 'done',
+                                ),
+                                child: _PhotoCard(
+                                  photoPath: widget.args.photo.path,
+                                  title: title,
+                                  groupLine: completionGroupLine(groupName),
+                                ),
                               ),
                             ],
                           ),
@@ -313,71 +322,6 @@ class _PhotoCard extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// A1: ảnh chia sẻ gồm ảnh kép, con tem, tên nhiệm vụ, logo GoTogether.
-class _ShareCard extends StatelessWidget {
-  const _ShareCard({
-    required this.photoPath,
-    required this.title,
-    required this.city,
-    required this.dateLabel,
-  });
-
-  final String photoPath;
-  final String title;
-  final String city;
-  final String dateLabel;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.gt;
-    return SizedBox(
-      width: 360,
-      height: 640,
-      child: ColoredBox(
-        color: c.brandCream,
-        child: Padding(
-          padding: const EdgeInsets.all(GtSpace.s6),
-          child: Column(
-            children: [
-              Expanded(
-                child: Stack(
-                  children: [
-                    Positioned.fill(
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(GtRadius.xl),
-                        child: Image.file(
-                          File(photoPath),
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => ColoredBox(color: c.surfaceSunken),
-                        ),
-                      ),
-                    ),
-                    Positioned(
-                      right: GtSpace.s2,
-                      bottom: GtSpace.s2,
-                      child: StampBadge(city: city, dateLabel: dateLabel, size: 112),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: GtSpace.s4),
-              Text(
-                title,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: GtTextStyles.displaySm.copyWith(color: c.brandInk),
-              ),
-              const SizedBox(height: GtSpace.s3),
-              const GtLogo(),
-            ],
-          ),
-        ),
       ),
     );
   }

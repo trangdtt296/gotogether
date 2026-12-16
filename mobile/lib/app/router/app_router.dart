@@ -30,6 +30,7 @@ import 'package:gotogether/features/onboarding/presentation/screens/app02_onboar
 import 'package:gotogether/features/onboarding/presentation/screens/app05_profile_setup_screen.dart';
 import 'package:gotogether/features/onboarding/presentation/screens/app06_permissions_screen.dart';
 import 'package:gotogether/features/passport/presentation/screens/app22_passport_screen.dart';
+import 'package:gotogether/features/passport/presentation/screens/app23_stamp_screen.dart';
 import 'package:gotogether/features/placeholder/presentation/screens/placeholder_screen.dart';
 import 'package:gotogether/features/profile/presentation/screens/app40_profile_screen.dart';
 import 'package:gotogether/features/profile/presentation/screens/app41_edit_profile_screen.dart';
@@ -222,11 +223,13 @@ GoRouter appRouter(Ref ref) {
           ),
           GoRoute(
             path: Routes.app23StampPattern,
-            builder: (context, state) => PlaceholderScreen(
-              code: 'APP-23',
-              title: 'Chi tiết tem',
-              ticket: 'KAN-59',
-              details: ['Nhiệm vụ ${state.pathParameters['missionId']}'],
+            redirect: (context, state) =>
+                int.tryParse(state.pathParameters['missionId'] ?? '') == null
+                ? Routes.app22Passport
+                : null,
+            builder: (context, state) => App23StampScreen(
+              missionId: int.parse(state.pathParameters['missionId']!),
+              source: state.extra as String?,
             ),
           ),
           GoRoute(

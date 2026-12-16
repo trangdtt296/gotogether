@@ -1,7 +1,7 @@
 /// APP-22 Hộ chiếu của tôi – docs/srs/APP-22.md
 ///
 /// MVP (BR-10): chỉ 3 ô thường mỗi tuần; cột tem hiếm làm sau cùng Premium. Nút "Poster mùa của
-/// tôi" (BR-09) làm cùng APP-25 (KAN-61). APP-23 đang là khung tạm (KAN-59).
+/// tôi" (BR-09) làm cùng APP-25 (KAN-61).
 library;
 
 import 'dart:async';
@@ -372,7 +372,7 @@ class _Cell extends ConsumerWidget {
       // AC-01
       PassportCell.stamped => () {
         ref.read(analyticsTrackerProvider).track('stamp_tap', {'missionId': stamp!.missionId});
-        unawaited(context.push(Routes.app23Stamp(stamp.missionId)));
+        unawaited(context.push(Routes.app23Stamp(stamp.missionId), extra: 'passport'));
       },
       // AC-04
       PassportCell.open when missionId != null => () => unawaited(
