@@ -373,6 +373,28 @@ class _App16ManageScreenState extends ConsumerState<App16ManageScreen> {
     return Scaffold(
       // AC-06
       appBar: const GtAppBar(title: 'Quản lý nhóm', showBack: true),
+      // STT 5, 6: cố định dưới đáy màn hình
+      bottomNavigationBar: group == null
+          ? null
+          : GtBottomBar(
+              child: AbsorbPointer(
+                absorbing: _busy,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    GtButton.secondary(label: 'Rời nhóm', onPressed: () => _leave(group)),
+                    if (group.leader) ...[
+                      const SizedBox(height: GtSpace.s3),
+                      GtButton.destructive(
+                        label: 'Giải tán nhóm',
+                        onPressed: () => _dissolve(group),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
       body: AbsorbPointer(
         absorbing: _busy,
         child: RefreshIndicator(
@@ -491,13 +513,6 @@ class _App16ManageScreenState extends ConsumerState<App16ManageScreen> {
           ],
         ),
       ),
-      const SizedBox(height: GtSpace.s6),
-      // STT 5, 6
-      GtButton.secondary(label: 'Rời nhóm', onPressed: () => _leave(g)),
-      if (g.leader) ...[
-        const SizedBox(height: GtSpace.s3),
-        GtButton.destructive(label: 'Giải tán nhóm', onPressed: () => _dissolve(g)),
-      ],
     ];
   }
 }

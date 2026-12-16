@@ -184,6 +184,15 @@ class _App52RegisterCredentialsScreenState extends ConsumerState<App52RegisterCr
         if (!didPop) unawaited(_askLeave()); // AC-07
       },
       child: AuthFormScaffold(
+        // Nút cố định dưới đáy màn hình
+        bottom: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // STT 8: luôn bấm được, trừ lúc đang xử lý (BR-09)
+            GtButton(label: 'Hoàn tất đăng ký', isLoading: busy, onPressed: busy ? null : _submit),
+          ],
+        ),
         children: [
           Align(
             alignment: Alignment.centerLeft,
@@ -253,9 +262,6 @@ class _App52RegisterCredentialsScreenState extends ConsumerState<App52RegisterCr
             onChanged: (_) => _controller.onConfirmChanged(),
             onSubmitted: (_) => unawaited(_submit()),
           ),
-          const SizedBox(height: GtSpace.s6),
-          // STT 8: luôn bấm được, trừ lúc đang xử lý (BR-09)
-          GtButton(label: 'Hoàn tất đăng ký', isLoading: busy, onPressed: busy ? null : _submit),
         ],
       ),
     );
