@@ -5,7 +5,6 @@
 library;
 
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -15,22 +14,34 @@ import 'package:gotogether/core/error/error_banner.dart';
 import 'package:gotogether/design_system/design_system.dart';
 import 'package:gotogether/features/passport/domain/passport_models.dart';
 import 'package:gotogether/features/passport/presentation/controllers/app22_passport_controller.dart';
+import 'package:gotogether/features/passport/presentation/widgets/stamp_mark.dart';
 import 'package:gotogether/features/system_status/presentation/controllers/system_overlay_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
 const double _stampSize = 64;
+const double _emptyStampSize = 84;
 
 class App22PassportScreen extends ConsumerWidget {
-  const App22PassportScreen({super.key});
+  const App22PassportScreen({super.key, this.cityId});
+
+  /// null: tab Hộ chiếu (chọn được thành phố, mùa). Có giá trị: mở từ APP-15, cố định thành phố
+  /// của nhóm và mùa đang diễn ra.
+  final int? cityId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // V-01, E1, E2: banner chung, lưới để rỗng (QĐ-15, QĐ-16)
+    final provider = cityId == null ? app22PassportProvider : cityPassportProvider(cityId!);
+    Future<void> reload() =>
+        (cityId == null
+                ? ref.refresh(app22PassportProvider.future)
+                : ref.refresh(cityPassportProvider(cityId!).future))
+            .then((_) {});
     ref.listenErrorBanner(
-      app22PassportProvider.select((s) => s.hasError ? ErrorBanner.fromError(s.error!) : null),
-      onRetry: () => ref.refresh(app22PassportProvider.future),
+      provider.select((s) => s.hasError ? ErrorBanner.fromError(s.error!) : null),
+      onRetry: reload,
     );
-    final state = ref.watch(app22PassportProvider);
+    final state = ref.watch(provider);
     final data = state.hasError ? null : state.value;
     final c = context.gt;
 
@@ -40,7 +51,7 @@ class App22PassportScreen extends ConsumerWidget {
         // AC-05
         onRefresh: () async {
           try {
-            await ref.refresh(app22PassportProvider.future).then((_) {});
+            await reload();
           } on Object {
             // banner đã báo lỗi
           }
@@ -50,7 +61,7 @@ class App22PassportScreen extends ConsumerWidget {
           padding: EdgeInsets.zero,
           physics: const AlwaysScrollableScrollPhysics(),
           children: [
-            _Cover(data: data),
+            _Cover(data: data, fixed: cityId != null),
             if (data == null && state.isLoading)
               const Padding(padding: EdgeInsets.all(GtSpace.s5), child: GtSkeletonList())
             else if (data != null)
@@ -71,9 +82,12 @@ class App22PassportScreen extends ConsumerWidget {
 
 /// Bìa hộ chiếu: tên, mùa, thành phố, ô số (STT 1–3).
 class _Cover extends ConsumerWidget {
-  const _Cover({required this.data});
+  const _Cover({required this.data, required this.fixed});
 
   final PassportData? data;
+
+  /// Mở từ APP-15: có nút quay lại, thành phố và mùa chỉ để xem.
+  final bool fixed;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -81,6 +95,7 @@ class _Cover extends ConsumerWidget {
     final d = data;
     final on = c.brandCream;
     final season = d?.seasons.where((s) => s.id == d.seasonId).firstOrNull;
+    final city = d?.cities.where((o) => o.id == d.cityId).firstOrNull;
     return ColoredBox(
       color: c.brandInk,
       child: SafeArea(
@@ -90,6 +105,16 @@ class _Cover extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (fixed) ...[
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: GtBackButton(
+                    onPressed: () =>
+                        context.canPop() ? context.pop() : context.go(Routes.app11Groups),
+                  ),
+                ),
+                const SizedBox(height: GtSpace.s3),
+              ],
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -108,30 +133,36 @@ class _Cover extends ConsumerWidget {
                       ],
                     ),
                   ),
-                  if (d != null && season != null)
+                  if (!fixed && d != null && season != null)
                     _SeasonPicker(cityId: d.cityId, current: season, seasons: d.seasons),
                 ],
               ),
               if (d != null) ...[
                 const SizedBox(height: GtSpace.s3),
-                Wrap(
-                  spacing: GtSpace.s2,
-                  runSpacing: GtSpace.s2,
-                  children: [
-                    for (final city in d.cities)
-                      _CityChip(
-                        label: city.name,
-                        selected: city.id == d.cityId,
-                        onTap: () {
-                          if (city.id == d.cityId) return;
-                          ref.read(analyticsTrackerProvider).track('passport_city_switch', {
-                            'cityId': city.id,
-                          });
-                          ref.read(passportSelectionProvider.notifier).showCity(city.id);
-                        },
-                      ),
-                  ],
-                ),
+                if (fixed)
+                  Text(
+                    [?city?.name, ?season?.name].join(' · '),
+                    style: GtTextStyles.labelLg.copyWith(color: on),
+                  )
+                else
+                  Wrap(
+                    spacing: GtSpace.s2,
+                    runSpacing: GtSpace.s2,
+                    children: [
+                      for (final city in d.cities)
+                        _CityChip(
+                          label: city.name,
+                          selected: city.id == d.cityId,
+                          onTap: () {
+                            if (city.id == d.cityId) return;
+                            ref.read(analyticsTrackerProvider).track('passport_city_switch', {
+                              'cityId': city.id,
+                            });
+                            ref.read(passportSelectionProvider.notifier).showCity(city.id);
+                          },
+                        ),
+                    ],
+                  ),
                 const SizedBox(height: GtSpace.s3),
                 Row(
                   children: [
@@ -329,10 +360,10 @@ class _Cell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.gt;
-    final (name, color, text) = switch (slot.difficulty) {
-      PassportDifficulty.easy => ('Dễ', c.diffEasy, c.diffEasyText),
-      PassportDifficulty.medium => ('Vừa', c.diffMedium, c.diffMediumText),
-      PassportDifficulty.hard => ('Khó', c.diffHard, c.diffHardText),
+    final name = switch (slot.difficulty) {
+      PassportDifficulty.easy => 'Dễ',
+      PassportDifficulty.medium => 'Vừa',
+      PassportDifficulty.hard => 'Khó',
     };
     final kind = passportCellOf(week.status, slot);
     final stamp = slot.stamp;
@@ -349,45 +380,17 @@ class _Cell extends ConsumerWidget {
       ),
       _ => null,
     };
-    final circle = switch (kind) {
-      PassportCell.stamped => Transform.rotate(
-        angle: -8 * math.pi / 180,
-        child: Container(
-          width: _stampSize,
-          height: _stampSize,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: color.withValues(alpha: 0.14),
-            border: Border.all(color: color, width: 3),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              GtIcon(GtIconName.pin, size: GtSize.iconSm, color: text),
-              Text(name, style: GtTextStyles.overline.copyWith(color: text, letterSpacing: 0)),
-            ],
-          ),
-        ),
-      ),
-      _ => Container(
-        width: _stampSize,
-        height: _stampSize,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: kind == PassportCell.missed ? c.surfaceSunken : null,
-          border: Border.all(color: c.borderStrong.withValues(alpha: 0.5), width: 2),
-        ),
-        child: switch (kind) {
-          PassportCell.missed => Text(
-            'Lỡ',
-            style: GtTextStyles.caption.copyWith(color: c.textMuted),
-          ),
-          PassportCell.open when missionId != null => GtIcon(GtIconName.plus, color: c.textMuted),
-          _ => null,
-        },
-      ),
-    };
+    final mark = StampMark(
+      difficulty: slot.difficulty,
+      size: _stampSize,
+      kind: kind,
+      child: switch (kind) {
+        PassportCell.stamped => null,
+        PassportCell.missed => Text('Lỡ', style: GtTextStyles.caption.copyWith(color: c.textMuted)),
+        PassportCell.open when missionId != null => GtIcon(GtIconName.plus, color: c.textMuted),
+        _ => const SizedBox.shrink(),
+      },
+    );
     final label = switch (kind) {
       PassportCell.stamped => 'Tem $name',
       PassportCell.open => 'Ô $name còn trống',
@@ -400,7 +403,7 @@ class _Cell extends ConsumerWidget {
       excludeSemantics: true,
       child: Opacity(
         opacity: kind == PassportCell.upcoming ? 0.4 : 1,
-        child: InkResponse(onTap: onTap, radius: _stampSize / 2, child: circle),
+        child: InkResponse(onTap: onTap, radius: _stampSize / 2, child: mark),
       ),
     );
   }
@@ -420,20 +423,26 @@ class _Empty extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: GtSpace.s8),
-        ExcludeSemantics(
+        // 3 ô chờ đóng dấu, mỗi độ khó một hình và màu
+        const ExcludeSemantics(
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              for (var i = 0; i < 3; i++)
-                Container(
-                  width: _stampSize,
-                  height: _stampSize,
-                  margin: const EdgeInsets.symmetric(horizontal: GtSpace.s1),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(color: c.borderStrong.withValues(alpha: 0.5), width: 2),
-                  ),
-                ),
+              StampMark(
+                difficulty: PassportDifficulty.easy,
+                size: _emptyStampSize,
+                kind: PassportCell.open,
+              ),
+              StampMark(
+                difficulty: PassportDifficulty.medium,
+                size: _emptyStampSize,
+                kind: PassportCell.open,
+              ),
+              StampMark(
+                difficulty: PassportDifficulty.hard,
+                size: _emptyStampSize,
+                kind: PassportCell.open,
+              ),
             ],
           ),
         ),

@@ -18,7 +18,6 @@ import 'package:gotogether/design_system/design_system.dart';
 import 'package:gotogether/features/groups/data/groups_api.dart';
 import 'package:gotogether/features/groups/domain/group_models.dart';
 import 'package:gotogether/features/groups/presentation/widgets/group_member_row.dart';
-import 'package:gotogether/features/passport/presentation/controllers/app22_passport_controller.dart';
 import 'package:gotogether/features/system_status/presentation/controllers/system_overlay_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -62,17 +61,14 @@ class _App15GroupScreenState extends ConsumerState<App15GroupScreen> {
   // AC-02: APP-22, APP-24, APP-25 đang là khung tạm (KAN-58, KAN-60, KAN-61)
   void _shortcut(String name) {
     _track('group_shortcut', {'shortcut': name});
-    // APP-22 là một tab: chuyển tab, mở ở thành phố của nhóm
-    if (name == 'passport') {
-      final cityId = ref.read(groupDetailProvider(widget.groupId)).value?.cityId;
-      if (cityId != null) ref.read(passportSelectionProvider.notifier).showCity(cityId);
-      context.go(Routes.app22Passport);
-      return;
-    }
+    final cityId = ref.read(groupDetailProvider(widget.groupId)).value?.cityId;
     final route = switch (name) {
+      // Hộ chiếu của thành phố nhóm này, mở chồng lên để quay lại được
+      'passport' => cityId == null ? null : Routes.app22CityPassport(cityId),
       'album' => Routes.app24Album(widget.groupId),
       _ => Routes.app25Poster(widget.groupId),
     };
+    if (route == null) return;
     unawaited(context.push(route));
   }
 
