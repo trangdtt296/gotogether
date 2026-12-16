@@ -26,6 +26,7 @@ import vn.gotogether.shared.error.BusinessException;
 import vn.gotogether.shared.error.MsgCode;
 import vn.gotogether.shared.storage.FileStorage;
 import vn.gotogether.shared.storage.ImageFormat;
+import vn.gotogether.stamps.api.StampApi;
 
 /** Gửi ảnh kép để hoàn thành nhiệm vụ (APP-19). Máy chủ kiểm tra lại mọi điều kiện. */
 @Service
@@ -40,6 +41,7 @@ public class SubmitService {
   private final SystemParameterApi parameters;
   private final FileStorage storage;
   private final Clock clock;
+  private final StampApi stamps;
   private final SecureRandom random = new SecureRandom();
 
   @Transactional
@@ -115,6 +117,17 @@ public class SubmitService {
     // BR-02: danh sách người nhận tem chụp lại đúng lúc ghi nhận
     List<Long> members = groups.activeMemberIds(a.groupId());
     repository.insertParticipants(completionId.get(), members);
+    // APP-22: tem vào hộ chiếu của mọi thành viên lúc ghi nhận
+    stamps.award(
+        new StampApi.Award(
+            completionId.get(),
+            a.missionId(),
+            a.cityId(),
+            a.seasonId(),
+            a.seasonWeekId(),
+            group.name(),
+            now,
+            members));
     repository.finishAttempt(a.id(), "COMPLETED", now);
     return new SubmitResponse(completionId.get(), now, points, members.size());
   }
