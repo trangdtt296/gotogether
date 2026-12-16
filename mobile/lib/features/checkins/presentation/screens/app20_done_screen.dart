@@ -19,6 +19,7 @@ import 'package:gotogether/design_system/design_system.dart';
 import 'package:gotogether/features/checkins/domain/capture_models.dart';
 import 'package:gotogether/features/checkins/presentation/widgets/stamp_badge.dart';
 import 'package:gotogether/features/missions/presentation/controllers/app09_mission_controller.dart';
+import 'package:gotogether/features/passport/presentation/controllers/app22_passport_controller.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -71,8 +72,12 @@ class _App20DoneScreenState extends ConsumerState<App20DoneScreen>
   // AC-04, BR-04
   void _home() => context.go(Routes.app07Home);
 
-  // AC-02
-  void _passport() => context.go(Routes.app22Passport);
+  // AC-02: mở hộ chiếu ở thành phố của nhiệm vụ vừa làm
+  void _passport() {
+    final cityId = ref.read(app09MissionProvider(widget.missionId)).value?.cityId;
+    if (cityId != null) ref.read(passportSelectionProvider.notifier).showCity(cityId);
+    context.go(Routes.app22Passport);
+  }
 
   // AC-01, A1, BR-02, BR-05: tạo ảnh chia sẻ rồi mở bảng chia sẻ, không hỏi thêm ai
   Future<void> _share() async {

@@ -29,6 +29,7 @@ import 'package:gotogether/features/onboarding/domain/onboarding_page.dart';
 import 'package:gotogether/features/onboarding/presentation/screens/app02_onboarding_screen.dart';
 import 'package:gotogether/features/onboarding/presentation/screens/app05_profile_setup_screen.dart';
 import 'package:gotogether/features/onboarding/presentation/screens/app06_permissions_screen.dart';
+import 'package:gotogether/features/passport/presentation/screens/app22_passport_screen.dart';
 import 'package:gotogether/features/placeholder/presentation/screens/placeholder_screen.dart';
 import 'package:gotogether/features/profile/presentation/screens/app40_profile_screen.dart';
 import 'package:gotogether/features/profile/presentation/screens/app41_edit_profile_screen.dart';
@@ -147,12 +148,7 @@ GoRouter appRouter(Ref ref) {
               ),
               GoRoute(
                 path: Routes.app22Passport,
-                builder: (context, state) => const PlaceholderScreen(
-                  code: 'APP-22',
-                  title: 'Hộ chiếu của tôi',
-                  ticket: 'KAN-58',
-                  showBack: false,
-                ),
+                builder: (context, state) => const App22PassportScreen(),
               ),
               GoRoute(
                 path: Routes.app27Leaderboard,

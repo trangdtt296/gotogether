@@ -28,6 +28,7 @@ import vn.gotogether.settings.api.SystemParameterApi;
 import vn.gotogether.shared.error.BusinessException;
 import vn.gotogether.shared.error.MsgCode;
 import vn.gotogether.shared.storage.FileStorage;
+import vn.gotogether.stamps.api.StampApi;
 
 /** APP-19: kiểm tra phía máy chủ khi gửi ảnh kép (V-01..V-05, V-07, BR-02, BR-05). */
 class SubmitServiceTest {
@@ -38,6 +39,7 @@ class SubmitServiceTest {
   GroupApi groups = mock(GroupApi.class);
   SystemParameterApi parameters = mock(SystemParameterApi.class);
   FileStorage storage = mock(FileStorage.class);
+  StampApi stamps = mock(StampApi.class);
   Instant now = CHECKIN.plusSeconds(60);
   SubmitService service;
 
@@ -67,7 +69,7 @@ class SubmitServiceTest {
             return now;
           }
         };
-    service = new SubmitService(repository, groups, parameters, storage, clock);
+    service = new SubmitService(repository, groups, parameters, storage, clock, stamps);
     when(parameters.getInt(ParamKey.MISSION_UPLOAD_GRACE_SECONDS)).thenReturn(10);
     when(parameters.getInt(ParamKey.GROUP_MIN_MEMBERS_FOR_MISSION)).thenReturn(2);
     when(parameters.getInt(ParamKey.MISSION_POINTS_EASY)).thenReturn(1);
@@ -102,6 +104,11 @@ class SubmitServiceTest {
     assertThat(r.memberCount()).isEqualTo(3);
     verify(repository).insertParticipants(50L, List.of(1L, 2L, 4L));
     verify(repository).finishAttempt(eq(9L), eq("COMPLETED"), any());
+    // APP-22 BR-06: tem cho mọi thành viên lúc ghi nhận
+    org.mockito.ArgumentCaptor<StampApi.Award> award =
+        org.mockito.ArgumentCaptor.forClass(StampApi.Award.class);
+    verify(stamps).award(award.capture());
+    assertThat(award.getValue().userIds()).containsExactly(1L, 2L, 4L);
   }
 
   @Test

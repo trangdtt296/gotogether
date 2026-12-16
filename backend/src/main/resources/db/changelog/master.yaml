@@ -72,3 +72,4 @@ databaseChangeLog:
   - include: { file: db/changelog/seasons/202612141400-season-draft.sql }
   - include: { file: db/changelog/seasons/202612141600-season-cancel.sql }
   - include: { file: db/changelog/missions/202612141700-mission-remove-archive.sql }
+  - include: { file: db/changelog/stamps/202612161000-backfill-stamps.sql }
