@@ -3,6 +3,10 @@
   <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
   <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
   <uses-permission android:name="android.permission.CAMERA" />
+  <!-- APP-23: lưu ảnh vào thư viện ở Android 9 trở xuống -->
+  <uses-permission
+      android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+      android:maxSdkVersion="29" />
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
   <!-- Tắt sao lưu tự động: token trong kho bảo mật khôi phục sang máy / bản cài mới không giải mã được
        (khóa Keystore không đi theo bản sao lưu), làm app lỗi khi mở. NFR-06. -->

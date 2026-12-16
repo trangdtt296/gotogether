@@ -98,3 +98,40 @@ PassportCell passportCellOf(PassportWeekStatus week, PassportSlot slot) {
     PassportWeekStatus.future => PassportCell.upcoming,
   };
 }
+
+/// APP-23: chi tiết một con tem.
+@freezed
+abstract class StampDetail with _$StampDetail {
+  const factory StampDetail({
+    required int missionId,
+    required PassportDifficulty difficulty,
+    required int points,
+    required int weekNo,
+    required String missionTitle,
+    required String cityName,
+    required DateTime completedAt,
+    required String groupName,
+
+    /// A4: đã rời nhóm (MSG-23-04).
+    required bool leftGroup,
+
+    /// E2: ảnh bị ẩn do vi phạm.
+    required bool photoHidden,
+    String? place,
+
+    /// AC-03: tem đạt trước / sau trong cùng cuốn hộ chiếu.
+    int? prevMissionId,
+    int? nextMissionId,
+  }) = _StampDetail;
+
+  factory StampDetail.fromJson(Map<String, dynamic> json) => _$StampDetailFromJson(json);
+}
+
+/// STT 6: "19:05, Thứ Bảy 21.11.2026" theo giờ trên máy.
+String stampTimeLabel(DateTime date) {
+  const weekdays = ['Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy', 'Chủ nhật'];
+  final d = date.toLocal();
+  String two(int n) => n.toString().padLeft(2, '0');
+  return '${two(d.hour)}:${two(d.minute)}, ${weekdays[d.weekday - 1]} '
+      '${two(d.day)}.${two(d.month)}.${d.year}';
+}

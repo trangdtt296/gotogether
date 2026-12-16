@@ -1,0 +1,70 @@
+import 'package:gotogether/design_system/design_system.dart';
+import 'package:gotogether/features/checkins/presentation/widgets/stamp_badge.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Ảnh chia sẻ 9x16 (APP-20 A1, APP-23 A2): ảnh kép, con tem, tên nhiệm vụ, logo; không tên
+/// thành viên.
+class ShareCard extends StatelessWidget {
+  const ShareCard({
+    super.key,
+    required this.photo,
+    required this.title,
+    required this.city,
+    required this.dateLabel,
+  });
+
+  final ImageProvider photo;
+  final String title;
+  final String city;
+  final String dateLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.gt;
+    return SizedBox(
+      width: 360,
+      height: 640,
+      child: ColoredBox(
+        color: c.brandCream,
+        child: Padding(
+          padding: const EdgeInsets.all(GtSpace.s6),
+          child: Column(
+            children: [
+              Expanded(
+                child: Stack(
+                  children: [
+                    Positioned.fill(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(GtRadius.xl),
+                        child: Image(
+                          image: photo,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => ColoredBox(color: c.surfaceSunken),
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      right: GtSpace.s2,
+                      bottom: GtSpace.s2,
+                      child: StampBadge(city: city, dateLabel: dateLabel, size: 112),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: GtSpace.s4),
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: GtTextStyles.displaySm.copyWith(color: c.brandInk),
+              ),
+              const SizedBox(height: GtSpace.s3),
+              const GtLogo(),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

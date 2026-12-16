@@ -1,6 +1,6 @@
 /// APP-09 Chi tiết nhiệm vụ – docs/srs/APP-09.md
 ///
-/// Chưa làm: APP-23 (Xem tem). Nhãn Tài trợ, voucher và nhiệm vụ bí mật
+/// Nhãn Tài trợ, voucher và nhiệm vụ bí mật
 /// phát triển sau (quyết định 04/12/2026, QĐ-65).
 library;
 
@@ -279,11 +279,11 @@ class _BottomBar extends ConsumerWidget {
       // A4, AC-02
       MissionGroupStatus.completed => (
         '${group?.name} đã hoàn thành lúc ${_completedAt(mission.completedAt!)}',
-        // APP-23 đang là khung tạm (KAN-59)
         [
           GtButton.secondary(
             label: 'Xem tem',
-            onPressed: () => unawaited(context.push(Routes.app23Stamp(mission.id))),
+            onPressed: () =>
+                unawaited(context.push(Routes.app23Stamp(mission.id), extra: 'mission')),
           ),
         ],
       ),

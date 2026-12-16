@@ -674,6 +674,34 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/PassportResponse" }
+  /app/stamps/{missionId}:
+    get:
+      tags: [App – Hộ chiếu]
+      summary: Chi tiết tem (APP-23)
+      parameters:
+        - { name: missionId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "200":
+          description: Chi tiết một con tem trong hộ chiếu của người gọi
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StampDetailResponse" }
+        "404":
+          description: MSG-23-02 tem không thuộc hộ chiếu của người gọi
+  /app/stamps/{missionId}/photo:
+    get:
+      tags: [App – Hộ chiếu]
+      summary: Ảnh kép của tem (APP-23)
+      parameters:
+        - { name: missionId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "200":
+          description: Ảnh (riêng tư, cần đăng nhập)
+          content:
+            image/jpeg:
+              schema: { type: string, format: binary }
+        "404":
+          description: MSG-23-02, hoặc ảnh đã bị ẩn
   /app/home:
     get:
       tags: [App – Trang chủ]
@@ -3637,6 +3665,23 @@ components:
         checkinAt: { type: string, format: date-time }
         submitDeadlineAt: { type: string, format: date-time, description: "min(2 phút, hạn chót tuần) (BR-06)" }
         distanceM: { type: [integer, "null"], description: Khoảng cách tới điểm nhiệm vụ; null với nhiệm vụ tự do }
+    StampDetailResponse:
+      type: object
+      required: [missionId, difficulty, points, weekNo, missionTitle, place, cityName, completedAt, groupName, leftGroup, photoHidden]
+      properties:
+        missionId: { type: integer, format: int64 }
+        difficulty: { type: string, enum: [EASY, MEDIUM, HARD] }
+        points: { type: integer }
+        weekNo: { type: integer }
+        missionTitle: { type: string }
+        place: { type: [string, "null"] }
+        cityName: { type: string }
+        completedAt: { type: string, format: date-time }
+        groupName: { type: string }
+        leftGroup: { type: boolean }
+        photoHidden: { type: boolean }
+        prevMissionId: { type: integer, format: int64, nullable: true }
+        nextMissionId: { type: integer, format: int64, nullable: true }
     PassportOption:
       type: object
       required: [id, name]
