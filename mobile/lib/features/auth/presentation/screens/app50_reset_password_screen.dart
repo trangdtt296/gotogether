@@ -155,6 +155,15 @@ class _App50ResetPasswordScreenState extends ConsumerState<App50ResetPasswordScr
         if (!didPop) unawaited(_askLeave()); // AC-04
       },
       child: AuthFormScaffold(
+        // Nút cố định dưới đáy màn hình
+        bottom: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // STT 8: luôn bấm được, trừ lúc đang xử lý (BR-08)
+            GtButton(label: 'Lưu mật khẩu', isLoading: busy, onPressed: busy ? null : _submit),
+          ],
+        ),
         children: [
           // STT 1
           Align(
@@ -196,9 +205,6 @@ class _App50ResetPasswordScreenState extends ConsumerState<App50ResetPasswordScr
             onChanged: (_) => _controller.onConfirmChanged(),
             onSubmitted: (_) => unawaited(_submit()),
           ),
-          const SizedBox(height: GtSpace.s6),
-          // STT 8: luôn bấm được, trừ lúc đang xử lý (BR-08)
-          GtButton(label: 'Lưu mật khẩu', isLoading: busy, onPressed: busy ? null : _submit),
         ],
       ),
     );

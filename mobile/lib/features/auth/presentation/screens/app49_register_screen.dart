@@ -141,6 +141,32 @@ class _App49RegisterScreenState extends ConsumerState<App49RegisterScreen> {
         if (!didPop && !busy) _leaveTo();
       },
       child: AuthFormScaffold(
+        // Nút cố định dưới đáy màn hình
+        bottom: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (state.limitError case final limitError?) ...[
+              // MSG-49-09: phía trên nút "Gửi mã xác nhận"
+              GtInlineError(message: limitError),
+              const SizedBox(height: GtSpace.s3),
+            ],
+            GtButton(
+              label: 'Gửi mã xác nhận',
+              isLoading: busy,
+              // BR-11: khóa tạm khi đang xử lý
+              onPressed: busy ? null : _submit,
+            ),
+            const SizedBox(height: GtSpace.s4),
+            // STT 11: "Đã có tài khoản? Đăng nhập" (A2)
+            GtTextLink(
+              prefix: 'Đã có tài khoản? ',
+              label: 'Đăng nhập',
+              expand: true,
+              onTap: busy ? null : _leaveTo,
+            ),
+          ],
+        ),
         children: [
           Align(
             alignment: Alignment.centerLeft,
@@ -208,26 +234,6 @@ class _App49RegisterScreenState extends ConsumerState<App49RegisterScreen> {
                 const GtTextPart(').'),
               ],
             ),
-          ),
-          const SizedBox(height: GtSpace.s6),
-          if (state.limitError case final limitError?) ...[
-            // MSG-49-09: phía trên nút "Gửi mã xác nhận"
-            GtInlineError(message: limitError),
-            const SizedBox(height: GtSpace.s3),
-          ],
-          GtButton(
-            label: 'Gửi mã xác nhận',
-            isLoading: busy,
-            // BR-11: khóa tạm khi đang xử lý
-            onPressed: busy ? null : _submit,
-          ),
-          const SizedBox(height: GtSpace.s4),
-          // STT 11: "Đã có tài khoản? Đăng nhập" (A2)
-          GtTextLink(
-            prefix: 'Đã có tài khoản? ',
-            label: 'Đăng nhập',
-            expand: true,
-            onTap: busy ? null : _leaveTo,
           ),
         ],
       ),
