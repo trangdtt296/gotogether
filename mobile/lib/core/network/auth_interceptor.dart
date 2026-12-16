@@ -32,9 +32,13 @@ class AuthInterceptor extends QueuedInterceptor {
 
   @override
   Future<void> onRequest(RequestOptions options, RequestInterceptorHandler handler) async {
-    final token = await _tokens.readAccessToken();
-    if (token != null) {
-      options.headers['Authorization'] = 'Bearer $token';
+    // API /auth/* mở công khai; kèm token cũ đã hết hạn thì máy chủ trả 401 ngay, không đăng nhập
+    // lại được
+    if (!options.path.startsWith('/auth/')) {
+      final token = await _tokens.readAccessToken();
+      if (token != null) {
+        options.headers['Authorization'] = 'Bearer $token';
+      }
     }
     handler.next(options);
   }
