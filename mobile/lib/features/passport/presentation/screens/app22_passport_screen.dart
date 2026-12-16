@@ -5,7 +5,6 @@
 library;
 
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -15,10 +14,12 @@ import 'package:gotogether/core/error/error_banner.dart';
 import 'package:gotogether/design_system/design_system.dart';
 import 'package:gotogether/features/passport/domain/passport_models.dart';
 import 'package:gotogether/features/passport/presentation/controllers/app22_passport_controller.dart';
+import 'package:gotogether/features/passport/presentation/widgets/stamp_mark.dart';
 import 'package:gotogether/features/system_status/presentation/controllers/system_overlay_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
 const double _stampSize = 64;
+const double _emptyStampSize = 84;
 
 class App22PassportScreen extends ConsumerWidget {
   const App22PassportScreen({super.key, this.cityId});
@@ -359,10 +360,10 @@ class _Cell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.gt;
-    final (name, color, text) = switch (slot.difficulty) {
-      PassportDifficulty.easy => ('Dễ', c.diffEasy, c.diffEasyText),
-      PassportDifficulty.medium => ('Vừa', c.diffMedium, c.diffMediumText),
-      PassportDifficulty.hard => ('Khó', c.diffHard, c.diffHardText),
+    final name = switch (slot.difficulty) {
+      PassportDifficulty.easy => 'Dễ',
+      PassportDifficulty.medium => 'Vừa',
+      PassportDifficulty.hard => 'Khó',
     };
     final kind = passportCellOf(week.status, slot);
     final stamp = slot.stamp;
@@ -379,45 +380,17 @@ class _Cell extends ConsumerWidget {
       ),
       _ => null,
     };
-    final circle = switch (kind) {
-      PassportCell.stamped => Transform.rotate(
-        angle: -8 * math.pi / 180,
-        child: Container(
-          width: _stampSize,
-          height: _stampSize,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: color.withValues(alpha: 0.14),
-            border: Border.all(color: color, width: 3),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              GtIcon(GtIconName.pin, size: GtSize.iconSm, color: text),
-              Text(name, style: GtTextStyles.overline.copyWith(color: text, letterSpacing: 0)),
-            ],
-          ),
-        ),
-      ),
-      _ => Container(
-        width: _stampSize,
-        height: _stampSize,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: kind == PassportCell.missed ? c.surfaceSunken : null,
-          border: Border.all(color: c.borderStrong.withValues(alpha: 0.5), width: 2),
-        ),
-        child: switch (kind) {
-          PassportCell.missed => Text(
-            'Lỡ',
-            style: GtTextStyles.caption.copyWith(color: c.textMuted),
-          ),
-          PassportCell.open when missionId != null => GtIcon(GtIconName.plus, color: c.textMuted),
-          _ => null,
-        },
-      ),
-    };
+    final mark = StampMark(
+      difficulty: slot.difficulty,
+      size: _stampSize,
+      kind: kind,
+      child: switch (kind) {
+        PassportCell.stamped => null,
+        PassportCell.missed => Text('Lỡ', style: GtTextStyles.caption.copyWith(color: c.textMuted)),
+        PassportCell.open when missionId != null => GtIcon(GtIconName.plus, color: c.textMuted),
+        _ => const SizedBox.shrink(),
+      },
+    );
     final label = switch (kind) {
       PassportCell.stamped => 'Tem $name',
       PassportCell.open => 'Ô $name còn trống',
@@ -430,7 +403,7 @@ class _Cell extends ConsumerWidget {
       excludeSemantics: true,
       child: Opacity(
         opacity: kind == PassportCell.upcoming ? 0.4 : 1,
-        child: InkResponse(onTap: onTap, radius: _stampSize / 2, child: circle),
+        child: InkResponse(onTap: onTap, radius: _stampSize / 2, child: mark),
       ),
     );
   }
@@ -450,20 +423,26 @@ class _Empty extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: GtSpace.s8),
-        ExcludeSemantics(
+        // 3 ô chờ đóng dấu, mỗi độ khó một hình và màu
+        const ExcludeSemantics(
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              for (var i = 0; i < 3; i++)
-                Container(
-                  width: _stampSize,
-                  height: _stampSize,
-                  margin: const EdgeInsets.symmetric(horizontal: GtSpace.s1),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(color: c.borderStrong.withValues(alpha: 0.5), width: 2),
-                  ),
-                ),
+              StampMark(
+                difficulty: PassportDifficulty.easy,
+                size: _emptyStampSize,
+                kind: PassportCell.open,
+              ),
+              StampMark(
+                difficulty: PassportDifficulty.medium,
+                size: _emptyStampSize,
+                kind: PassportCell.open,
+              ),
+              StampMark(
+                difficulty: PassportDifficulty.hard,
+                size: _emptyStampSize,
+                kind: PassportCell.open,
+              ),
             ],
           ),
         ),
