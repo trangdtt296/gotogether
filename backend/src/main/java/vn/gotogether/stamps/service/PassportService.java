@@ -37,12 +37,15 @@ public class PassportService implements StampApi {
   private final UserAccountApi users;
   private final CityApi cities;
   private final GroupApi groups;
+  private final BadgeService badges;
   private final Clock clock;
 
   @Override
   @Transactional
   public void award(Award award) {
     repository.insert(award);
+    // APP-26 BR-02: vừa có tem mới thì xét huy hiệu cho từng thành viên
+    award.userIds().forEach(badges::evaluate);
   }
 
   /**

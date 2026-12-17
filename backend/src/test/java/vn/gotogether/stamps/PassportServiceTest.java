@@ -22,6 +22,7 @@ import vn.gotogether.stamps.repository.StampRepository.ScheduledRow;
 import vn.gotogether.stamps.repository.StampRepository.SeasonRow;
 import vn.gotogether.stamps.repository.StampRepository.StampRow;
 import vn.gotogether.stamps.repository.StampRepository.WeekRow;
+import vn.gotogether.stamps.service.BadgeService;
 import vn.gotogether.stamps.service.PassportService;
 import vn.gotogether.users.api.UserAccountApi;
 import vn.gotogether.users.api.UserAccountApi.UserProfile;
@@ -40,7 +41,13 @@ class PassportServiceTest {
   @BeforeEach
   void setUp() {
     service =
-        new PassportService(repository, users, cities, groups, Clock.fixed(NOW, ZoneOffset.UTC));
+        new PassportService(
+            repository,
+            users,
+            cities,
+            groups,
+            mock(BadgeService.class),
+            Clock.fixed(NOW, ZoneOffset.UTC));
     when(users.findProfile(1L))
         .thenReturn(Optional.of(new UserProfile("Minh Anh", 2L, null, true)));
     when(cities.list())

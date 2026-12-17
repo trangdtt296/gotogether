@@ -33,6 +33,7 @@ import 'package:gotogether/features/onboarding/presentation/screens/app06_permis
 import 'package:gotogether/features/passport/presentation/screens/app22_passport_screen.dart';
 import 'package:gotogether/features/passport/presentation/screens/app23_stamp_screen.dart';
 import 'package:gotogether/features/passport/presentation/screens/app24_album_screen.dart';
+import 'package:gotogether/features/passport/presentation/screens/app26_collection_screen.dart';
 import 'package:gotogether/features/placeholder/presentation/screens/placeholder_screen.dart';
 import 'package:gotogether/features/profile/presentation/screens/app40_profile_screen.dart';
 import 'package:gotogether/features/profile/presentation/screens/app41_edit_profile_screen.dart';
@@ -257,10 +258,15 @@ GoRouter appRouter(Ref ref) {
           ),
           GoRoute(
             path: Routes.app26Collection,
-            builder: (context, state) => const PlaceholderScreen(
-              code: 'APP-26',
-              title: 'Bộ sưu tập của tôi',
-              ticket: 'KAN-62',
+            builder: (context, state) => const App26CollectionScreen(),
+          ),
+          GoRoute(
+            path: Routes.app45CityStampsPattern,
+            builder: (context, state) => PlaceholderScreen(
+              code: 'APP-45',
+              title: 'Tem theo thành phố',
+              ticket: 'KAN-63',
+              details: ['Thành phố ${state.pathParameters['cityId']}'],
             ),
           ),
           GoRoute(

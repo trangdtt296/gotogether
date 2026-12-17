@@ -715,6 +715,16 @@ paths:
               schema: { type: string, format: binary }
         "404":
           description: MSG-23-02, hoặc ảnh đã bị ẩn
+  /app/me/collection:
+    get:
+      tags: [App – Hộ chiếu]
+      summary: Bộ sưu tập của tôi (APP-26)
+      responses:
+        "200":
+          description: Số tem, tem theo thành phố và huy hiệu qua mọi nhóm
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CollectionResponse" }
   /app/groups/{groupId}/album:
     get:
       tags: [App – Hộ chiếu]
@@ -3763,6 +3773,35 @@ components:
         seasons: { type: array, items: { $ref: "#/components/schemas/AlbumOption" } }
         photoCount: { type: integer }
         weeks: { type: array, items: { $ref: "#/components/schemas/AlbumWeek" } }
+    CollectionCity:
+      type: object
+      required: [cityId, name, stampCount, percent]
+      properties:
+        cityId: { type: integer, format: int64 }
+        name: { type: string }
+        stampCount: { type: integer }
+        percent: { type: integer, description: "Thành phố nhiều tem nhất là 100 (BR-04)" }
+    CollectionBadge:
+      type: object
+      required: [code, name, description, earned, progress, target]
+      properties:
+        code: { type: string }
+        name: { type: string }
+        description: { type: string }
+        earned: { type: boolean }
+        awardedAt: { type: string, format: date-time, nullable: true }
+        progress: { type: integer }
+        target: { type: integer }
+    CollectionResponse:
+      type: object
+      required: [stampCount, rareStampCount, cityCount, approvedProposalCount, cities, badges]
+      properties:
+        stampCount: { type: integer }
+        rareStampCount: { type: integer }
+        cityCount: { type: integer }
+        approvedProposalCount: { type: integer }
+        cities: { type: array, items: { $ref: "#/components/schemas/CollectionCity" } }
+        badges: { type: array, items: { $ref: "#/components/schemas/CollectionBadge" } }
     LeaderboardOption:
       type: object
       required: [id, name]
