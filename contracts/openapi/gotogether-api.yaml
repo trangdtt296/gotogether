@@ -715,6 +715,43 @@ paths:
               schema: { type: string, format: binary }
         "404":
           description: MSG-23-02, hoặc ảnh đã bị ẩn
+  /app/groups/{groupId}/album:
+    get:
+      tags: [App – Hộ chiếu]
+      summary: Album ảnh nhóm theo mùa (APP-24)
+      parameters:
+        - { name: groupId, in: path, required: true, schema: { type: integer, format: int64 } }
+        - name: seasonId
+          in: query
+          description: Mùa cần xem; bỏ trống hoặc không thuộc thành phố của nhóm thì lấy mùa đang diễn ra
+          schema: { type: integer, format: int64 }
+      responses:
+        "200":
+          description: Ảnh kép của nhóm, tuần mới nhất trước
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AlbumResponse" }
+        "404":
+          description: MSG-15-01 người gọi không còn là thành viên nhóm (BR-04)
+  /app/groups/{groupId}/album/photos/{completionId}:
+    get:
+      tags: [App – Hộ chiếu]
+      summary: Ảnh kép trong album, thu nhỏ hoặc gốc (APP-24)
+      parameters:
+        - { name: groupId, in: path, required: true, schema: { type: integer, format: int64 } }
+        - { name: completionId, in: path, required: true, schema: { type: integer, format: int64 } }
+        - name: thumb
+          in: query
+          description: true trả ảnh thu nhỏ cho lưới
+          schema: { type: boolean, default: false }
+      responses:
+        "200":
+          description: Ảnh (riêng tư, cần đăng nhập)
+          content:
+            image/jpeg:
+              schema: { type: string, format: binary }
+        "404":
+          description: MSG-15-01 không còn là thành viên nhóm, hoặc ảnh không có / đã bị ẩn
   /app/home:
     get:
       tags: [App – Trang chủ]
@@ -3695,6 +3732,37 @@ components:
         photoHidden: { type: boolean }
         prevMissionId: { type: integer, format: int64, nullable: true }
         nextMissionId: { type: integer, format: int64, nullable: true }
+    AlbumOption:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+    AlbumPhoto:
+      type: object
+      required: [completionId, missionId, difficulty, completedAt, hasStamp]
+      properties:
+        completionId: { type: integer, format: int64 }
+        missionId: { type: integer, format: int64 }
+        difficulty: { type: string, enum: [EASY, MEDIUM, HARD] }
+        completedAt: { type: string, format: date-time }
+        hasStamp: { type: boolean, description: Người xem có tem của nhiệm vụ này nên mở được APP-23 }
+    AlbumWeek:
+      type: object
+      required: [weekNo, photos]
+      properties:
+        weekNo: { type: integer }
+        photos: { type: array, items: { $ref: "#/components/schemas/AlbumPhoto" } }
+    AlbumResponse:
+      type: object
+      required: [groupId, groupName, seasons, photoCount, weeks]
+      properties:
+        groupId: { type: integer, format: int64 }
+        groupName: { type: string }
+        seasonId: { type: integer, format: int64, nullable: true }
+        seasons: { type: array, items: { $ref: "#/components/schemas/AlbumOption" } }
+        photoCount: { type: integer }
+        weeks: { type: array, items: { $ref: "#/components/schemas/AlbumWeek" } }
     LeaderboardOption:
       type: object
       required: [id, name]

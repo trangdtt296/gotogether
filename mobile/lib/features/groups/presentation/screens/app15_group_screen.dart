@@ -58,7 +58,7 @@ class _App15GroupScreenState extends ConsumerState<App15GroupScreen> {
     if (mounted) await _refresh();
   }
 
-  // AC-02: APP-22, APP-24, APP-25 đang là khung tạm (KAN-58, KAN-60, KAN-61)
+  // AC-02: APP-25 đang là khung tạm (KAN-61)
   void _shortcut(String name) {
     _track('group_shortcut', {'shortcut': name});
     final cityId = ref.read(groupDetailProvider(widget.groupId)).value?.cityId;
