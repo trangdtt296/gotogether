@@ -32,6 +32,7 @@ import 'package:gotogether/features/onboarding/presentation/screens/app05_profil
 import 'package:gotogether/features/onboarding/presentation/screens/app06_permissions_screen.dart';
 import 'package:gotogether/features/passport/presentation/screens/app22_passport_screen.dart';
 import 'package:gotogether/features/passport/presentation/screens/app23_stamp_screen.dart';
+import 'package:gotogether/features/passport/presentation/screens/app24_album_screen.dart';
 import 'package:gotogether/features/placeholder/presentation/screens/placeholder_screen.dart';
 import 'package:gotogether/features/profile/presentation/screens/app40_profile_screen.dart';
 import 'package:gotogether/features/profile/presentation/screens/app41_edit_profile_screen.dart';
@@ -238,12 +239,12 @@ GoRouter appRouter(Ref ref) {
           ),
           GoRoute(
             path: Routes.app24AlbumPattern,
-            builder: (context, state) => PlaceholderScreen(
-              code: 'APP-24',
-              title: 'Album ảnh nhóm',
-              ticket: 'KAN-60',
-              details: ['Nhóm ${state.pathParameters['groupId']}'],
-            ),
+            redirect: (context, state) =>
+                int.tryParse(state.pathParameters['groupId'] ?? '') == null
+                ? Routes.app11Groups
+                : null,
+            builder: (context, state) =>
+                App24AlbumScreen(groupId: int.parse(state.pathParameters['groupId']!)),
           ),
           GoRoute(
             path: Routes.app25PosterPattern,
