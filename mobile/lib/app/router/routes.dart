@@ -44,6 +44,8 @@ abstract final class Routes {
   static const app25PosterPattern = '/groups/:groupId/poster';
   static String app25Poster(int groupId) => '/groups/$groupId/poster';
   static const app26Collection = '/me/collection';
+  static const app45CityStampsPattern = '/me/collection/cities/:cityId';
+  static String app45CityStamps(int cityId) => '/me/collection/cities/$cityId';
   static const app31Proposals = '/me/proposals';
   static const app39Notifications = '/notifications';
   static const app15GroupPattern = '/groups/:groupId';

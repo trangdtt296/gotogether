@@ -83,7 +83,7 @@ class _App40ProfileScreenState extends ConsumerState<App40ProfileScreen> {
                       color: c.actionText,
                       background: c.actionTint,
                     ),
-                    // AC-02: APP-26 đang là khung tạm (KAN-62)
+                    // AC-02
                     onTap: () => unawaited(context.push(Routes.app26Collection)),
                   ),
                   // Thụt tới mép chữ: lề 16 + ô icon 40 + khoảng cách 16
