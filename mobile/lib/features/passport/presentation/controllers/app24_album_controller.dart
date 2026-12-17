@@ -159,3 +159,10 @@ class AlbumDownload extends _$AlbumDownload {
     state = state.copyWith(status: AlbumDownloadStatus.done);
   }
 }
+
+/// A4: ảnh gốc cho màn xem ảnh (ảnh không có tem), giữ trong bộ nhớ khi còn mở màn hình.
+@riverpod
+Future<Uint8List> albumPhoto(Ref ref, int groupId, int completionId) async {
+  final bytes = await guardApi(() => ref.watch(albumApiProvider).getPhoto(groupId, completionId));
+  return Uint8List.fromList(bytes);
+}

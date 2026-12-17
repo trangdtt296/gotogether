@@ -18,6 +18,7 @@ import 'package:gotogether/design_system/design_system.dart';
 import 'package:gotogether/features/passport/domain/album_models.dart';
 import 'package:gotogether/features/passport/domain/passport_models.dart';
 import 'package:gotogether/features/passport/presentation/controllers/app24_album_controller.dart';
+import 'package:gotogether/features/passport/presentation/screens/album_photo_viewer.dart';
 import 'package:gotogether/features/system_status/presentation/controllers/system_overlay_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -103,10 +104,13 @@ class _App24AlbumScreenState extends ConsumerState<App24AlbumScreen> {
     );
   }
 
-  // AC-01: mở APP-23 khi người xem có tem của nhiệm vụ
+  // AC-01: có tem thì mở APP-23. AC-04, A4 (QĐ-80): không có tem thì xem ảnh ngay tại đây.
   void _open(AlbumPhoto photo) {
-    if (!photo.hasStamp) return;
-    unawaited(context.push(Routes.app23Stamp(photo.missionId), extra: 'album'));
+    if (photo.hasStamp) {
+      unawaited(context.push(Routes.app23Stamp(photo.missionId), extra: 'album'));
+    } else {
+      unawaited(showAlbumPhotoViewer(context, groupId: _groupId, completionId: photo.completionId));
+    }
   }
 
   @override
@@ -325,7 +329,7 @@ class _Tile extends ConsumerWidget {
       PassportDifficulty.hard => (c.diffHard, c.diffHardText, GtIconName.star),
     };
     return Semantics(
-      button: photo.hasStamp,
+      button: true,
       label: 'Ảnh kép tuần $weekNo',
       child: GestureDetector(
         onTap: onTap,

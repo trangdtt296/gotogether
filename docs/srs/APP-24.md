@@ -60,7 +60,7 @@ APP-24 gom toàn bộ ảnh kép của nhóm theo mùa, xếp theo tuần, để
 ### Luồng chính
 
 1. App hiển thị tên nhóm, số ảnh kép trong mùa, lưới ảnh 3 cột chia theo tuần (mới nhất trên cùng). Mỗi ảnh có con tem nhỏ ở góc.
-2. Bấm một ảnh: mở APP-23.
+2. Bấm một ảnh: mở APP-23 nếu người xem có tem của nhiệm vụ đó; nếu không có tem thì làm theo A4 (QĐ-80).
 
 ### Luồng thay thế – A1. Đổi mùa
 
@@ -68,7 +68,13 @@ APP-24 gom toàn bộ ảnh kép của nhóm theo mùa, xếp theo tuần, để
 
 ### Luồng thay thế – A2. Tải cả mùa
 
-1. Bấm “Tải cả mùa”: app tải lần lượt toàn bộ ảnh vào thư viện, hiện thanh tiến độ MSG-24-01 “Đang tải x/y ảnh…”, chạy tiếp khi app xuống nền.
+1. Bấm “Tải cả mùa”: app tải lần lượt toàn bộ ảnh vào thư viện, hiện thanh tiến độ MSG-24-01 “Đang tải x/y ảnh…”. Việc tải chạy tiếp khi người dùng sang màn khác trong app. MVP chưa có dịch vụ tải nền riêng (QĐ-80): khi app xuống nền thì chạy tiếp tới khi hệ điều hành tạm dừng app, mở lại app thì tải tiếp phần còn lại; nếu app bị tắt hẳn thì bấm lại “Tải cả mùa” để tải từ đầu.
+
+### Luồng thay thế – A4. Ảnh không có tem của người xem (QĐ-80)
+
+1. Người vào nhóm sau khi ảnh được chụp, hoặc không nằm trong danh sách người nhận tem lúc đó, không có tem của nhiệm vụ này nên không mở được APP-23. Bấm ảnh: mở màn xem ảnh toàn màn hình ngay trong APP-24, có nút “Đóng” và nút “Tải ảnh”.
+2. “Tải ảnh”: lưu ảnh vào thư viện như APP-23 AC-01 (ảnh có logo nhỏ GoTogether, BR-03 của APP-23); xin quyền theo V-01; thành công hiện toast MSG-23-01.
+3. Màn xem ảnh không có Chia sẻ, con tem, tên nhiệm vụ hay thông tin khác.
 
 ### Luồng thay thế – A3. Chưa có ảnh
 
@@ -91,6 +97,7 @@ APP-24 gom toàn bộ ảnh kép của nhóm theo mùa, xếp theo tuần, để
 | BR-03 | Mọi nhóm tải ảnh thoải mái: từng ảnh ở APP-23, cả mùa ở đây; không phân biệt tài khoản thường hay Premium. |
 | BR-04 | Người đã rời nhóm (tự rời, bị xóa) hoặc nhóm đã giải tán: không mở được Album nhóm (APP-24) nữa, kể cả ảnh nhóm phát sinh sau khi rời. Ảnh kép của các tem người đó đạt trước khi rời vẫn xem và tải được qua Hộ chiếu của tôi (APP-22 → APP-23). |
 | BR-05 | Khi một thành viên xóa tài khoản, toàn bộ ảnh kép, tem và dữ liệu liên quan tới nhóm vẫn giữ nguyên trong album của những người còn lại. |
+| BR-06 | Mọi ảnh trong album đều xem được và tải được với mọi thành viên hiện tại, kể cả ảnh không có tem của người đó: có tem thì xem ở APP-23, không có tem thì xem ở màn xem ảnh của A4 (QĐ-80). |
 
 ## 5. Thiết kế màn hình (wireframe)
 
@@ -110,14 +117,16 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Chọn mùa | Nút chọn | Có | Không | Mùa hiện tại |  |
 | 2 | Tiêu đề tuần | Text | Có | Không | “Tuần x” |  |
-| 3 | Lưới ảnh | Lưới ảnh 3 cột | Có | Không |  | Ảnh thu nhỏ, ảnh camera trước nhỏ ở góc, con tem nhỏ. |
+| 3 | Lưới ảnh | Lưới ảnh 3 cột | Có | Không |  | Ảnh thu nhỏ và con tem nhỏ ở góc theo độ khó (Dễ, Vừa, Khó). Ảnh kép đã ghép sẵn camera trước nên không chồng thêm ảnh camera trước nhỏ (QĐ-80). |
 | 4 | Nút “Tải cả mùa” | Nút chính | Có | Không | “Tải cả mùa” | Theo A2. |
 
 ## 7. Mô tả hành động
 
 | Mã | Hành động | Điều kiện | Kết quả |
 | --- | --- | --- | --- |
-| AC-01 | Bấm ảnh | Bất kỳ | Mở APP-23. |
+| AC-01 | Bấm ảnh | Người xem có tem của nhiệm vụ | Mở APP-23. |
+| AC-04 | Bấm ảnh | Người xem không có tem của nhiệm vụ | Mở màn xem ảnh, theo A4. |
+| AC-05 | Bấm “Tải ảnh” ở màn xem ảnh | Bất kỳ | Lưu ảnh vào thư viện, theo A4. |
 | AC-02 | Bấm chọn mùa | Bất kỳ | Đổi mùa. |
 | AC-03 | Bấm “Tải cả mùa” | Bất kỳ | A2. |
 
