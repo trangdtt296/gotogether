@@ -71,8 +71,10 @@
   cursor: pointer;
   user-select: none;
 }
+/* Hover / bàn phím chỉ đổi nền trung tính, không viền: viền màu dễ bị nhầm với ô lỗi */
 .item[data-highlighted] {
-  background: var(--action-soft);
+  background: var(--surface-sunken);
+  outline: none;
 }
 .item[data-state="checked"] {
   color: var(--action-text);
