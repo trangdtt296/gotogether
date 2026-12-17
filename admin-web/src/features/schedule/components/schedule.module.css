@@ -563,9 +563,10 @@ button.cell[data-empty]:focus-visible .dragHint {
   text-align: left;
   cursor: pointer;
 }
+/* Màu trung tính như .item:hover; màu action (đỏ) dễ bị hiểu là lỗi */
 .pick:hover {
-  border-color: var(--action);
-  background: var(--action-tint);
+  border-color: var(--border-strong);
+  background: var(--surface-sunken);
 }
 
 /* Popup xem nhanh nhiệm vụ (AC-04) */
