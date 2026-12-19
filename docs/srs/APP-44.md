@@ -64,7 +64,7 @@ APP-44 cho người gửi xem lại đúng những gì mình đã gửi và tìn
 ### Luồng chính
 
 1. Hiển thị nhãn trạng thái theo bảng trạng thái dùng chung ở APP-31 (QĐ-58): Đã gửi, Cần bổ sung, Đã duyệt, Đã lên lịch, Từ chối.
-2. Hiển thị nội dung đã gửi: tên nhiệm vụ, mô tả, thành phố, địa điểm trên bản đồ tĩnh, ảnh minh họa nếu có, thời điểm gửi.
+2. Hiển thị nội dung đã gửi: tên nhiệm vụ, mô tả, thành phố, địa điểm (kèm bản đồ tĩnh khi có điểm ghim), hiện tên trên nhiệm vụ, thời điểm gửi. Không hiện độ khó gợi ý.
 3. Trạng thái Cần bổ sung: hiện ghi chú của admin và nút “Sửa và gửi lại”. Trạng thái Từ chối: hiện lý do từ chối, không có nút (bị khóa). Trạng thái Đã gửi: có nút “Rút đề xuất”.
 4. Trạng thái Đã lên lịch: hiện tuần dự kiến phát hành và nút “Xem nhiệm vụ” khi nhiệm vụ đã mở.
 
@@ -119,7 +119,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | 1 | Nhãn trạng thái | Nhãn | Có | Không | Đã gửi / Cần bổ sung / Đã duyệt / Đã lên lịch / Từ chối | Màu theo trạng thái (bảng ở APP-31). |
 | 2 | Nội dung đã gửi | Danh sách dòng | Có | Không | Tên, mô tả, thành phố, thời điểm gửi |  |
 | 3 | Bản đồ tĩnh | Ảnh bản đồ | Khi có địa điểm | Không |  | Không tương tác. |
-| 4 | Ảnh minh họa | Ảnh | Khi có | Không |  |  |
+| 4 | (đã bỏ) Ảnh minh họa |  |  |  |  | Form gửi đề xuất không còn ô ảnh. |
 | 5 | Ghi chú / lý do của admin | Ô thông tin | Khi Cần bổ sung hoặc Từ chối | Không |  | Theo BR-02. |
 | 6 | Nút “Sửa và gửi lại” / “Rút đề xuất” | Nút chính / nút phụ | Khi Cần bổ sung / Đã gửi | Không |  | Theo BR-03. |
 | 7 | Nút “Xem nhiệm vụ” | Nút chính | Khi đã lên lịch và nhiệm vụ đã mở | Không |  |  |

@@ -52,6 +52,31 @@ abstract class MyProposal with _$MyProposal {
   factory MyProposal.fromJson(Map<String, dynamic> json) => _$MyProposalFromJson(json);
 }
 
+/// APP-44
+@freezed
+abstract class ProposalDetail with _$ProposalDetail {
+  const factory ProposalDetail({
+    required int id,
+    required String title,
+    required String description,
+    required ProposalStatus status,
+    required DateTime submittedAt,
+    required String cityName,
+    required bool free,
+    required bool showName,
+    String? address,
+    double? latitude,
+    double? longitude,
+    String? reviewerNote,
+    int? weekNo,
+
+    /// Chỉ có khi nhiệm vụ đã mở.
+    int? missionId,
+  }) = _ProposalDetail;
+
+  factory ProposalDetail.fromJson(Map<String, dynamic> json) => _$ProposalDetailFromJson(json);
+}
+
 @freezed
 abstract class ProposalForm with _$ProposalForm {
   const factory ProposalForm({

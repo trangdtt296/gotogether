@@ -5,6 +5,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import vn.gotogether.proposals.dto.request.SaveProposalRequest;
 import vn.gotogether.proposals.dto.response.MyProposalList;
 import vn.gotogether.proposals.dto.response.ProposalCreatedResponse;
+import vn.gotogether.proposals.dto.response.ProposalDetailResponse;
 import vn.gotogether.proposals.dto.response.ProposalFormResponse;
 import vn.gotogether.proposals.service.ProposalQueryService;
 import vn.gotogether.proposals.service.ProposalSubmitService;
@@ -38,6 +40,21 @@ public class AppProposalController {
   @GetMapping(BASE)
   public MyProposalList mine() {
     return queries.mine(CurrentPrincipal.accountId());
+  }
+
+  @AuthenticatedAccess
+  @Operation(summary = "Chi tiết đề xuất (APP-44)")
+  @GetMapping(BASE + "/{proposalId}")
+  public ProposalDetailResponse detail(@PathVariable long proposalId) {
+    return queries.detail(CurrentPrincipal.accountId(), proposalId);
+  }
+
+  @AuthenticatedAccess
+  @Operation(summary = "Rút đề xuất Đã gửi (APP-44 A3)")
+  @DeleteMapping(BASE + "/{proposalId}")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  public void withdraw(@PathVariable long proposalId) {
+    proposals.withdraw(CurrentPrincipal.accountId(), proposalId);
   }
 
   @AuthenticatedAccess

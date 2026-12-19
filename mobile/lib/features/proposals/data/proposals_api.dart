@@ -14,6 +14,12 @@ abstract class ProposalsApi {
   @GET('/app/proposals')
   Future<MyProposals> getMine();
 
+  @GET('/app/proposals/{proposalId}')
+  Future<ProposalDetail> getDetail(@Path('proposalId') int proposalId);
+
+  @DELETE('/app/proposals/{proposalId}')
+  Future<void> withdraw(@Path('proposalId') int proposalId);
+
   @GET('/app/proposals/form')
   Future<ProposalForm> getForm({@Query('proposalId') int? proposalId});
 

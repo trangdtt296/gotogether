@@ -251,3 +251,6 @@ Các quyết định đã chốt nhưng **chưa có trong SRS** (`docs/srs/`). K
 | 19/12/2026 | APP-31 STT 3 (trình bày) | Nhãn trạng thái đặt dưới tên đề xuất (tên dài không bị ép), có icon. Đề xuất đã rút không hiện và không tính vào "x đề xuất đã gửi". Ghi chú thẻ Đã duyệt là tiến độ huy hiệu. | Cập nhật wireframe | Chờ BA |
 | 19/12/2026 | APP-31 luồng chính 3, APP-29 A1 | Gửi lại đề xuất "Cần bổ sung" hiện MSG-31-03 thay cho MSG-29-05. | Không | Đã xong |
 | 19/12/2026 | APP-31 BR-02, MSG-31-01 | Thông báo đẩy khi đổi trạng thái do thao tác duyệt của admin gửi: làm cùng ADM-07 (KAN-74); bấm thông báo mở APP-44 (KAN-70). | Không | Chờ KAN-74 |
+| 19/12/2026 | APP-44 STT 4, luồng chính 2 | Không có ảnh minh họa vì đề xuất không còn ô ảnh (APP-29). Không hiện độ khó gợi ý vì STT 2 / APP-31 STT 6 không liệt kê. | Đã sửa SRS APP-44 (luồng chính 2, STT 4) | Đã chốt |
+| 19/12/2026 | APP-44 STT 3, 7 | Bản đồ tĩnh chỉ hiện khi đề xuất có điểm ghim. "Nhiệm vụ đã mở" là tuần đã bắt đầu và mùa đã công bố (như APP-09). Mở APP-44 lại hoặc kéo để tải lại thì cập nhật. | Không | Đã chốt |
+| 19/12/2026 | APP-44 A3 | Rút xong về APP-31, không có toast. Nếu trạng thái vừa đổi nên không rút được thì tải lại màn để hiện trạng thái mới. | Không | Đã chốt |

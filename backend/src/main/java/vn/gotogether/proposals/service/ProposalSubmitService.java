@@ -82,7 +82,7 @@ public class ProposalSubmitService {
     checkDuplicate(userId, content, null);
     Instant now = Instant.now(clock);
     long id = repository.insert(userId, content, now);
-    repository.addHistory(id, null, userId, now);
+    repository.addHistory(id, null, "SUBMITTED", userId, now);
     return id;
   }
 
@@ -95,7 +95,20 @@ public class ProposalSubmitService {
     checkDuplicate(userId, content, proposalId);
     Instant now = Instant.now(clock);
     repository.resubmit(proposalId, userId, content, now);
-    repository.addHistory(proposalId, current.status(), userId, now);
+    repository.addHistory(proposalId, current.status(), "SUBMITTED", userId, now);
+  }
+
+  /** APP-44 A3 (BR-03): chỉ đề xuất "Đã gửi" của chính mình. */
+  @Transactional
+  public void withdraw(long userId, long proposalId) {
+    repository.lockUser(userId);
+    repository
+        .find(userId, proposalId)
+        .filter(p -> "SUBMITTED".equals(p.status()))
+        .orElseThrow(() -> new NotFoundException("Đề xuất không còn ở trạng thái Đã gửi."));
+    Instant now = Instant.now(clock);
+    repository.withdraw(proposalId, userId, now);
+    repository.addHistory(proposalId, "SUBMITTED", "WITHDRAWN", userId, now);
   }
 
   private ProposalRow editable(long userId, long proposalId) {
