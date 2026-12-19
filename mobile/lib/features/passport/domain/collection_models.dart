@@ -2,6 +2,7 @@
 library;
 
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:gotogether/features/passport/domain/passport_models.dart';
 
 part 'collection_models.freezed.dart';
 part 'collection_models.g.dart';
@@ -54,4 +55,53 @@ abstract class CollectionBadge with _$CollectionBadge {
   }) = _CollectionBadge;
 
   factory CollectionBadge.fromJson(Map<String, dynamic> json) => _$CollectionBadgeFromJson(json);
+}
+
+/// APP-45: tem của một thành phố qua mọi mùa (docs/srs/APP-45.md).
+@freezed
+abstract class CityStampsData with _$CityStampsData {
+  const factory CityStampsData({
+    required int cityId,
+    required String cityName,
+
+    /// Tổng tem và số mùa đã có tem, tính mọi mùa (STT 1).
+    required int stampCount,
+    required int seasonCount,
+
+    /// Mùa đã có tem cộng mùa đang diễn ra, mới nhất đứng đầu.
+    required List<CityStampSeason> seasons,
+
+    /// Các tuần đã bắt đầu của mùa đang xem, mới nhất đứng đầu.
+    required List<CityStampWeek> weeks,
+    int? seasonId,
+  }) = _CityStampsData;
+
+  factory CityStampsData.fromJson(Map<String, dynamic> json) => _$CityStampsDataFromJson(json);
+}
+
+@freezed
+abstract class CityStampSeason with _$CityStampSeason {
+  const factory CityStampSeason({required int id, required String name}) = _CityStampSeason;
+
+  factory CityStampSeason.fromJson(Map<String, dynamic> json) => _$CityStampSeasonFromJson(json);
+}
+
+@freezed
+abstract class CityStampWeek with _$CityStampWeek {
+  const factory CityStampWeek({required int weekNo, required List<CityStampSlot> slots}) =
+      _CityStampWeek;
+
+  factory CityStampWeek.fromJson(Map<String, dynamic> json) => _$CityStampWeekFromJson(json);
+}
+
+@freezed
+abstract class CityStampSlot with _$CityStampSlot {
+  const factory CityStampSlot({
+    required PassportDifficulty difficulty,
+
+    /// null: ô chưa có tem.
+    int? missionId,
+  }) = _CityStampSlot;
+
+  factory CityStampSlot.fromJson(Map<String, dynamic> json) => _$CityStampSlotFromJson(json);
 }

@@ -725,6 +725,24 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/CollectionResponse" }
+  /app/me/collection/cities/{cityId}:
+    get:
+      tags: [App – Hộ chiếu]
+      summary: Tem của tôi ở một thành phố (APP-45)
+      parameters:
+        - { name: cityId, in: path, required: true, schema: { type: integer, format: int64 } }
+        - name: seasonId
+          in: query
+          description: Mùa cần xem; bỏ trống hoặc không có trong bộ lọc thì lấy mùa đang diễn ra
+          schema: { type: integer, format: int64 }
+      responses:
+        "200":
+          description: Tổng tem, số mùa và lưới tem theo tuần của mùa đang xem
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CityStampsResponse" }
+        "404":
+          description: Không tìm thấy thành phố
   /app/groups/{groupId}/album:
     get:
       tags: [App – Hộ chiếu]
@@ -3802,6 +3820,35 @@ components:
         approvedProposalCount: { type: integer }
         cities: { type: array, items: { $ref: "#/components/schemas/CollectionCity" } }
         badges: { type: array, items: { $ref: "#/components/schemas/CollectionBadge" } }
+    CityStampSeason:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+    CityStampSlot:
+      type: object
+      required: [difficulty]
+      properties:
+        difficulty: { type: string, enum: [EASY, MEDIUM, HARD] }
+        missionId: { type: integer, format: int64, nullable: true }
+    CityStampWeek:
+      type: object
+      required: [weekNo, slots]
+      properties:
+        weekNo: { type: integer }
+        slots: { type: array, items: { $ref: "#/components/schemas/CityStampSlot" } }
+    CityStampsResponse:
+      type: object
+      required: [cityId, cityName, stampCount, seasonCount, seasons, weeks]
+      properties:
+        cityId: { type: integer, format: int64 }
+        cityName: { type: string }
+        stampCount: { type: integer }
+        seasonCount: { type: integer }
+        seasonId: { type: integer, format: int64, nullable: true }
+        seasons: { type: array, items: { $ref: "#/components/schemas/CityStampSeason" } }
+        weeks: { type: array, items: { $ref: "#/components/schemas/CityStampWeek" } }
     LeaderboardOption:
       type: object
       required: [id, name]
