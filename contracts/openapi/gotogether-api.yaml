@@ -2657,6 +2657,49 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/AdminProposalPage" }
+  /admin/proposals/{proposalId}/review:
+    post:
+      tags: [Admin – Đề xuất]
+      summary: Mở đề xuất và đánh dấu đang xem (ADM-07)
+      parameters:
+        - { name: proposalId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "200":
+          description: Nội dung đề xuất
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProposalReview" }
+        "404":
+          description: Đề xuất đã rút hoặc không còn
+    delete:
+      tags: [Admin – Đề xuất]
+      summary: Rời màn duyệt, gỡ đánh dấu (ADM-07)
+      parameters:
+        - { name: proposalId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "204":
+          description: Đã gỡ
+  /admin/proposals/{proposalId}/decision:
+    post:
+      tags: [Admin – Đề xuất]
+      summary: Duyệt, yêu cầu bổ sung hoặc từ chối (ADM-07)
+      parameters:
+        - { name: proposalId, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProposalDecisionRequest" }
+      responses:
+        "200":
+          description: Đã lưu quyết định
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProposalDecisionResponse" }
+        "400":
+          description: MSG-A07-01 thiếu ghi chú, MSG-A07-04 chưa tích đủ
+        "409":
+          description: MSG-A07-02 đã được xử lý, hoặc người khác đang xử lý
   /admin/missions:
     get:
       tags: [Admin – Kho nhiệm vụ]
@@ -4140,6 +4183,43 @@ components:
         showName: { type: boolean }
         reviewerNote: { type: string, nullable: true }
         weekNo: { type: integer, nullable: true }
+        missionId: { type: integer, format: int64, nullable: true }
+    ProposalReview:
+      type: object
+      required: [id, title, description, status, sentAt, cityId, cityName, free, showName, senderName, approvedCount, resubmitCount]
+      properties:
+        id: { type: integer, format: int64 }
+        title: { type: string }
+        description: { type: string }
+        status: { type: string, enum: [SUBMITTED, NEEDS_INFO, APPROVED, SCHEDULED, REJECTED] }
+        sentAt: { type: string, format: date-time }
+        cityId: { type: integer, format: int64 }
+        cityName: { type: string }
+        free: { type: boolean }
+        address: { type: string, nullable: true }
+        latitude: { type: number, format: double, nullable: true }
+        longitude: { type: number, format: double, nullable: true }
+        difficulty: { type: string, enum: [EASY, MEDIUM, HARD], nullable: true }
+        showName: { type: boolean }
+        senderName: { type: string }
+        approvedCount: { type: integer }
+        resubmitCount: { type: integer }
+        reviewerNote: { type: string, nullable: true }
+        viewerName: { type: string, nullable: true }
+        missionId: { type: integer, format: int64, nullable: true }
+    ProposalDecisionRequest:
+      type: object
+      required: [decision]
+      properties:
+        decision: { type: string, enum: [APPROVE, NEEDS_INFO, REJECT] }
+        note: { type: string, nullable: true }
+        checklist:
+          type: array
+          uniqueItems: true
+          items: { type: string, enum: [SAFE, LEGAL, AGE_16, NO_HIDDEN_ADS, VERIFIABLE] }
+    ProposalDecisionResponse:
+      type: object
+      properties:
         missionId: { type: integer, format: int64, nullable: true }
     AdminProposalPage:
       type: object

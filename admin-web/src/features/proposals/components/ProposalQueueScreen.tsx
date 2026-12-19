@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/layout";
 import { Badge } from "@/components/ui";
 import { cityQueryKeys } from "@/features/cities/types";
 import { formatVnDateTime } from "@/features/legal/effective-time";
+import { PROPOSAL_STATUS, proposalQueryKeys } from "@/features/proposals/status";
 import { api, unwrap, type Schema } from "@/lib/api/client";
 import { ApiError, errorMessageOf, NetworkError } from "@/lib/http";
 import { useListParams } from "@/lib/list/use-list-params";
@@ -25,21 +26,12 @@ const FILTER_LABELS: Record<(typeof FILTER_KEYS)[number], string> = {
   to: "Đến ngày",
 };
 
-// BR-01: đúng 5 trạng thái của QĐ-58
-const STATUS = {
-  SUBMITTED: { label: "Đã gửi", tone: "info" },
-  NEEDS_INFO: { label: "Cần bổ sung", tone: "warning" },
-  APPROVED: { label: "Đã duyệt", tone: "success" },
-  SCHEDULED: { label: "Đã lên lịch", tone: "success" },
-  REJECTED: { label: "Từ chối", tone: "neutral" },
-} as const;
-
 /** Mặc định "Đã gửi" (luồng chính 2); "ALL" là mọi trạng thái. */
 const DEFAULT_STATUS = "SUBMITTED";
 
 const STATUS_OPTIONS = [
   { value: "ALL", label: "Tất cả" },
-  ...Object.entries(STATUS).map(([value, { label }]) => ({ value, label })),
+  ...Object.entries(PROPOSAL_STATUS).map(([value, { label }]) => ({ value, label })),
 ];
 
 /** MSG-A06-01 / MSG-A06-02 (E1). */
@@ -57,15 +49,17 @@ export function ProposalQueueScreen() {
 
   const query = {
     q: filters.q,
-    status: filters.status as keyof typeof STATUS | "ALL" | undefined,
+    status: filters.status as keyof typeof PROPOSAL_STATUS | "ALL" | undefined,
     cityId: filters.cityId ? Number(filters.cityId) : undefined,
     from: filters.from,
     to: filters.to,
   };
   const proposals = useQuery({
-    queryKey: ["admin", "proposals", query, page, pageSize],
+    queryKey: [...proposalQueryKeys.all, query, page, pageSize],
     queryFn: () =>
-      unwrap(api.GET("/admin/proposals", { params: { query: { ...query, page, size: pageSize } } })),
+      unwrap(
+        api.GET("/admin/proposals", { params: { query: { ...query, page, size: pageSize } } }),
+      ),
     placeholderData: keepPreviousData,
     // BR-03: cờ "đang được xem" đổi theo người khác nên luôn lấy lại khi mở trang
     staleTime: 0,
@@ -97,7 +91,9 @@ export function ProposalQueueScreen() {
       key: "status",
       header: "Trạng thái",
       width: 150,
-      cell: (p) => <Badge tone={STATUS[p.status].tone}>{STATUS[p.status].label}</Badge>,
+      cell: (p) => (
+        <Badge tone={PROPOSAL_STATUS[p.status].tone}>{PROPOSAL_STATUS[p.status].label}</Badge>
+      ),
     },
     { key: "resubmits", header: "Lần gửi lại", width: 110, cell: (p) => p.resubmitCount },
   ];

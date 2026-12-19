@@ -1,5 +1,7 @@
 package vn.gotogether.proposals.service;
 
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
@@ -22,6 +24,7 @@ public class ProposalQueueService {
   private static final String ALL = "ALL";
 
   private final ProposalQueueRepository repository;
+  private final Clock clock;
 
   /**
    * @param status {@code null} là "Đã gửi" (mặc định), {@code ALL} là mọi trạng thái
@@ -47,7 +50,13 @@ public class ProposalQueueService {
             from == null ? null : from.atStartOfDay(VIETNAM).toInstant(),
             to == null ? null : to.plusDays(1).atStartOfDay(VIETNAM).toInstant());
     long total = repository.count(filter);
-    List<Row> rows = repository.search(filter, adminId, pageSize, (long) (pageNo - 1) * pageSize);
+    List<Row> rows =
+        repository.search(
+            filter,
+            adminId,
+            Instant.now(clock).minus(ProposalReviewService.HOLD_TIMEOUT),
+            pageSize,
+            (long) (pageNo - 1) * pageSize);
     return new PageResponse<>(
         rows.stream().map(ProposalQueueService::response).toList(),
         pageNo,

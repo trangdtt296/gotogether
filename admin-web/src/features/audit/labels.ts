@@ -41,6 +41,7 @@ export const TARGET_LABELS: Record<string, string> = {
   CITY: "Thành phố",
   LEGAL_DOCUMENT_VERSION: "Điều khoản",
   MISSION: "Nhiệm vụ",
+  PROPOSAL: "Đề xuất",
   MISSION_SCHEDULE: "Lịch nhiệm vụ",
   SEASON: "Mùa chơi",
   SYSTEM_PARAMETER: "Tham số",
