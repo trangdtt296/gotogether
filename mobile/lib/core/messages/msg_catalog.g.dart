@@ -179,6 +179,7 @@ abstract final class MsgCode {
   static const MSG_29_07 = "MSG-29-07";
   static const MSG_29_09 = "MSG-29-09";
   static const MSG_29_10 = "MSG-29-10";
+  static const MSG_29_11 = "MSG-29-11";
   static const MSG_30_01 = "MSG-30-01";
   static const MSG_30_02 = "MSG-30-02";
   static const MSG_31_01 = "MSG-31-01";
@@ -608,6 +609,7 @@ const Map<String, MsgInfo> msgCatalog = {
   "MSG-29-07": MsgInfo(code: "MSG-29-07", screen: "APP-29", type: "Lỗi", display: "Popup", title: "Bạn đã gửi đủ đề xuất tuần này", body: "Mỗi người gửi tối đa 3 đề xuất mỗi tuần. Bạn quay lại vào tuần sau nhé.", buttons: "Đã hiểu"),
   "MSG-29-09": MsgInfo(code: "MSG-29-09", screen: "APP-29", type: "Lỗi", display: "Dòng báo lỗi dưới ô thành phố", title: "", body: "Thành phố này chưa hoạt động. Bạn chọn Hà Nội, TP.HCM hoặc Đà Nẵng nhé.", buttons: ""),
   "MSG-29-10": MsgInfo(code: "MSG-29-10", screen: "APP-29", type: "Lỗi", display: "Dòng báo lỗi dưới ô tên", title: "", body: "Bạn đã có một đề xuất cùng tên ở thành phố này đang được xử lý.", buttons: ""),
+  "MSG-29-11": MsgInfo(code: "MSG-29-11", screen: "APP-29", type: "Lỗi", display: "Dòng báo lỗi dưới ô tên hoặc ô mô tả", title: "", body: "Tên hoặc mô tả có từ không được phép. Bạn sửa lại nhé.", buttons: ""),
   "MSG-30-01": MsgInfo(code: "MSG-30-01", screen: "APP-30", type: "Lỗi", display: "Khung dưới", title: "", body: "Điểm này nằm ngoài {thành phố}. Bạn chọn điểm khác nhé.", buttons: ""),
   "MSG-30-02": MsgInfo(code: "MSG-30-02", screen: "APP-30", type: "Xác nhận", display: "Popup", title: "Cần quyền vị trí", body: "Bật quyền vị trí trong Cài đặt để đưa bản đồ về chỗ bạn đang đứng.", buttons: "Để sau / Mở Cài đặt"),
   "MSG-31-01": MsgInfo(code: "MSG-31-01", screen: "APP-31", type: "Thông báo", display: "Thông báo đẩy", title: "", body: "Đề xuất “{tên}” đã chuyển sang “{trạng thái}”.", buttons: ""),

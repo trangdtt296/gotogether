@@ -64,7 +64,7 @@ APP-29 cho người chơi góp ý tưởng nhiệm vụ để team vận hành k
 2. Người dùng nhập tên nhiệm vụ, mô tả, chọn thành phố, chọn địa điểm (APP-30) hoặc “Tự do trong thành phố”.
 3. Tùy chọn: điền các ô không bắt buộc hiện sẵn bên dưới (độ khó gợi ý); không có nút mở thêm.
 4. Bật / tắt “Hiện tên tôi trên nhiệm vụ”.
-5. Bấm “Gửi đề xuất”: kiểm tra (V-01 tới V-07; MSG-29-01 tới 03, 07 tới 10), gửi lên máy chủ, mở APP-31 và hiện MSG-29-05. Đề xuất ở trạng thái “Đã gửi” theo bảng trạng thái dùng chung ở APP-31 (QĐ-58).
+5. Bấm “Gửi đề xuất”: kiểm tra (V-01 tới V-07; MSG-29-01 tới 03, 07 tới 11), gửi lên máy chủ, mở APP-31 và hiện MSG-29-05. Đề xuất ở trạng thái “Đã gửi” theo bảng trạng thái dùng chung ở APP-31 (QĐ-58).
 
 ### Luồng thay thế – A1. Sửa đề xuất “Cần bổ sung”
 
@@ -100,10 +100,10 @@ APP-29 cho người chơi góp ý tưởng nhiệm vụ để team vận hành k
 | --- | --- |
 | BR-01 | Bắt buộc: tên (5–60 ký tự), mô tả (20–300 ký tự), thành phố, địa điểm hoặc “Tự do”. Không bắt buộc: độ khó gợi ý (Dễ, Vừa, Khó). |
 | BR-02 | (đã bỏ) Không giới hạn số đề xuất. Thay bằng giới hạn 3 đề xuất mỗi tuần ở BR-06. |
-| BR-03 | Lọc từ cấm ở tên và mô tả. |
+| BR-03 | Lọc từ cấm ở tên và mô tả (máy chủ); có từ cấm thì hiện MSG-29-11 dưới đúng ô. |
 | BR-04 | “Hiện tên tôi trên nhiệm vụ” mặc định bật; tắt thì nhiệm vụ không ghi tên người đề xuất. |
 | BR-05 | Đề xuất được duyệt không cộng điểm bảng xếp hạng. |
-| BR-06 | Mỗi người gửi tối đa 3 đề xuất mỗi tuần (tính trong tuần chơi từ 00:00:00 Thứ Hai tới 23:59:59 Chủ nhật, giờ Việt Nam). Chỉ lần gửi lại của đề xuất “Cần bổ sung” không tính thêm; đề xuất đã rút vẫn tính (GT-046). Vượt giới hạn thì nút gửi bị khóa và hiện MSG-29-07. Tham số cấu hình ở ADM-22. |
+| BR-06 | Mỗi người gửi tối đa 3 đề xuất mỗi tuần (tính theo tuần lịch từ 00:00:00 Thứ Hai tới 23:59:59 Chủ nhật, giờ Việt Nam; không theo tuần chơi của mùa ở QĐ-75). Chỉ lần gửi lại của đề xuất “Cần bổ sung” không tính thêm; đề xuất đã rút vẫn tính (GT-046). Vượt giới hạn thì nút gửi bị khóa và hiện MSG-29-07. Tham số cấu hình ở ADM-22. |
 | BR-07 | (đã bỏ) Ảnh minh họa của đề xuất. Quyết định 09/12/2026. |
 | BR-08 | Thành phố của đề xuất mặc định là thành phố đang xem ở APP-07 và phải là thành phố đang hoạt động (V-04, MSG-29-09). |
 | BR-09 | Huy hiệu “Người dẫn đường” trao khi người dùng có đủ 5 đề xuất ở trạng thái “Đã duyệt”. Mốc này dùng thống nhất ở APP-26 và APP-31. |
@@ -160,8 +160,8 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 
 | Mã | Nội dung kiểm tra | Điều kiện hợp lệ | Khi không hợp lệ |
 | --- | --- | --- | --- |
-| V-01 | Tên | 5–60 ký tự, không từ cấm. | MSG-29-01 |
-| V-02 | Mô tả | 20–300 ký tự, không từ cấm. | MSG-29-02 |
+| V-01 | Tên | 5–60 ký tự, không từ cấm. | MSG-29-01; từ cấm: MSG-29-11 |
+| V-02 | Mô tả | 20–300 ký tự, không từ cấm. | MSG-29-02; từ cấm: MSG-29-11 |
 | V-03 | Địa điểm | Đã chọn hoặc “Tự do”. | MSG-29-03 |
 | V-04 | Thành phố hợp lệ | Thành phố của đề xuất nằm trong danh sách thành phố đang hoạt động. | MSG-29-09 |
 | V-05 | (đã bỏ) Ảnh minh họa hợp lệ | Không còn ô ảnh. | |
@@ -182,6 +182,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | MSG-29-08 | (đã bỏ) | | | Không còn ô ảnh minh họa. | |
 | MSG-29-09 | Lỗi | Dòng báo lỗi dưới ô thành phố |  | Thành phố này chưa hoạt động. Bạn chọn Hà Nội, TP.HCM hoặc Đà Nẵng nhé. |  |
 | MSG-29-10 | Lỗi | Dòng báo lỗi dưới ô tên |  | Bạn đã có một đề xuất cùng tên ở thành phố này đang được xử lý. |  |
+| MSG-29-11 | Lỗi | Dòng báo lỗi dưới ô tên hoặc ô mô tả |  | Tên hoặc mô tả có từ không được phép. Bạn sửa lại nhé. |  |
 
 ## 10. Dữ liệu sử dụng
 

@@ -16,7 +16,13 @@ class PlaceholderScreen extends ConsumerWidget {
     this.ticket,
     this.showBack = true,
     this.details = const [],
+    this.actionLabel,
+    this.actionRoute,
   });
+
+  /// Nút đi tiếp sang màn đã làm, khi màn này là lối vào duy nhất.
+  final String? actionLabel;
+  final String? actionRoute;
 
   /// Mã SRS, vd `APP-18`.
   final String code;
@@ -67,6 +73,10 @@ class PlaceholderScreen extends ConsumerWidget {
                     ),
                     for (final d in details)
                       Text(d, style: GtTextStyles.bodySm.copyWith(color: c.textSecondary)),
+                    if (actionLabel != null && actionRoute != null) ...[
+                      const SizedBox(height: GtSpace.s6),
+                      GtButton(label: actionLabel!, onPressed: () => context.push(actionRoute!)),
+                    ],
                   ],
                 ),
               ),

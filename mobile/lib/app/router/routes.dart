@@ -49,6 +49,11 @@ abstract final class Routes {
   static String app45CityStamps(int cityId) => '/me/collection/cities/$cityId';
   static const app31Proposals = '/me/proposals';
 
+  /// APP-29: gửi mới; [app29Edit] sửa đề xuất "Cần bổ sung" (mở từ APP-44).
+  static const app29Propose = '/me/proposals/new';
+  static const app29EditPattern = '/me/proposals/:proposalId/edit';
+  static String app29Edit(int proposalId) => '/me/proposals/$proposalId/edit';
+
   /// APP-30, mở từ APP-29 bằng `push<PlaceChoice>`.
   static const app30PlacePickerPattern = '/me/proposals/place/:cityId';
   static String app30PlacePicker(int cityId) => '/me/proposals/place/$cityId';

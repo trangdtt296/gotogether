@@ -1663,6 +1663,16 @@
       "deferred": false
     },
     {
+      "code": "MSG-29-11",
+      "screen": "APP-29",
+      "type": "Lỗi",
+      "display": "Dòng báo lỗi dưới ô tên hoặc ô mô tả",
+      "title": "",
+      "body": "Tên hoặc mô tả có từ không được phép. Bạn sửa lại nhé.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
       "code": "MSG-30-01",
       "screen": "APP-30",
       "type": "Lỗi",
