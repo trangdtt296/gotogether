@@ -1,6 +1,4 @@
 /// APP-27 Bảng xếp hạng – docs/srs/APP-27.md
-///
-/// APP-28 (chi tiết hạng nhóm) đang là khung tạm (KAN-66).
 library;
 
 import 'dart:async';
@@ -210,9 +208,11 @@ class _Board extends StatelessWidget {
   }
 }
 
-// AC-01
-void _open(BuildContext context, int groupId) =>
-    unawaited(context.push(Routes.app28GroupRank(groupId)));
+// AC-01: APP-28 xem đúng mùa đang chọn ở bảng
+void _open(BuildContext context, WidgetRef ref, int groupId) {
+  final seasonId = ref.read(app27LeaderboardProvider).value?.seasonId;
+  unawaited(context.push(Routes.app28GroupRank(groupId, seasonId: seasonId)));
+}
 
 /// STT 2: bục top 3, hạng 1 ở giữa và cao nhất.
 class _Podium extends StatelessWidget {
@@ -238,14 +238,14 @@ class _Podium extends StatelessWidget {
   }
 }
 
-class _Place extends StatelessWidget {
+class _Place extends ConsumerWidget {
   const _Place({required this.entry, required this.place});
 
   final LeaderboardEntry entry;
   final int place;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final c = context.gt;
     final (height, color, on) = switch (place) {
       1 => (92.0, c.brandMustard, c.brandInk),
@@ -258,7 +258,7 @@ class _Place extends StatelessWidget {
       excludeSemantics: true,
       child: InkWell(
         borderRadius: BorderRadius.circular(GtRadius.md),
-        onTap: () => _open(context, entry.groupId),
+        onTap: () => _open(context, ref, entry.groupId),
         child: Column(
           children: [
             GtGroupAvatar(seed: entry.groupId, url: entry.avatarUrl, size: place == 1 ? 72 : 56),
@@ -292,7 +292,7 @@ class _Place extends StatelessWidget {
   }
 }
 
-class _Row extends StatelessWidget {
+class _Row extends ConsumerWidget {
   const _Row({required this.entry, required this.mine});
 
   final LeaderboardEntry entry;
@@ -301,12 +301,12 @@ class _Row extends StatelessWidget {
   final bool mine;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final c = context.gt;
     return Material(
       color: mine ? c.actionTint : Colors.transparent,
       child: InkWell(
-        onTap: () => _open(context, entry.groupId),
+        onTap: () => _open(context, ref, entry.groupId),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: GtSpace.s4, vertical: GtSpace.s3),
           child: _Line(entry: entry),
@@ -352,19 +352,19 @@ class _Line extends StatelessWidget {
 }
 
 /// STT 4: thanh ghim nhóm của người dùng.
-class _MyGroupBar extends StatelessWidget {
+class _MyGroupBar extends ConsumerWidget {
   const _MyGroupBar({required this.entry});
 
   final LeaderboardEntry entry;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(GtSpace.s5, GtSpace.s2, GtSpace.s5, GtSpace.s3),
       child: Semantics(
         label: 'Nhóm của bạn',
         child: GtCard(
-          onTap: () => _open(context, entry.groupId),
+          onTap: () => _open(context, ref, entry.groupId),
           padding: const EdgeInsets.symmetric(horizontal: GtSpace.s4, vertical: GtSpace.s3),
           child: _Line(entry: entry),
         ),

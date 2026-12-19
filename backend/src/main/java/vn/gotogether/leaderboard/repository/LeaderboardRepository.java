@@ -23,6 +23,68 @@ public class LeaderboardRepository {
 
   public record GroupRow(long groupId, String name, String avatarKey) {}
 
+  /**
+   * @param active nhóm còn hoạt động (chưa giải tán, chưa xóa)
+   * @param mine người xem đang là thành viên
+   */
+  public record GroupInfo(
+      long cityId, String name, String avatarKey, boolean active, int memberCount, boolean mine) {}
+
+  public record WeekPoints(
+      int weekNo, Instant startAt, Instant endAt, int points, int completions) {}
+
+  /** APP-28 STT 1. */
+  public Optional<GroupInfo> group(long groupId, long userId) {
+    return jdbc
+        .query(
+            """
+            SELECT g.city_id, g.name,
+                   CASE WHEN g.avatar_hidden THEN NULL ELSE g.avatar_url END AS avatar_key,
+                   g.status = 'ACTIVE' AND NOT g.deleted AS active,
+                   (SELECT COUNT(*) FROM group_member m
+                     WHERE m.group_id = g.id AND m.left_at IS NULL) AS member_count,
+                   EXISTS (SELECT 1 FROM group_member m
+                            WHERE m.group_id = g.id AND m.user_id = ? AND m.left_at IS NULL) AS mine
+            FROM player_group g WHERE g.id = ?
+            """,
+            (rs, i) ->
+                new GroupInfo(
+                    rs.getLong("city_id"),
+                    rs.getString("name"),
+                    rs.getString("avatar_key"),
+                    rs.getBoolean("active"),
+                    rs.getInt("member_count"),
+                    rs.getBoolean("mine")),
+            userId,
+            groupId)
+        .stream()
+        .findFirst();
+  }
+
+  /** APP-28 STT 3: điểm và số lượt hợp lệ của nhóm theo từng tuần, đủ các tuần của mùa. */
+  public List<WeekPoints> weekPoints(long seasonId, long groupId) {
+    return jdbc.query(
+        """
+        SELECT w.week_no, w.start_at, w.end_at,
+               COALESCE(SUM(c.points), 0) AS points, COUNT(c.id) AS completions
+        FROM season_week w
+        LEFT JOIN mission_completion c
+               ON c.season_week_id = w.id AND c.group_id = ? AND c.status = 'VALID'
+        WHERE w.season_id = ?
+        GROUP BY w.id, w.week_no, w.start_at, w.end_at
+        ORDER BY w.week_no
+        """,
+        (rs, i) ->
+            new WeekPoints(
+                rs.getInt("week_no"),
+                rs.getTimestamp("start_at").toInstant(),
+                rs.getTimestamp("end_at").toInstant(),
+                rs.getInt("points"),
+                rs.getInt("completions")),
+        groupId,
+        seasonId);
+  }
+
   /** Thành phố chính trong hồ sơ; đọc thẳng bảng để không tạo vòng phụ thuộc với module users. */
   public Optional<Long> mainCity(long userId) {
     return jdbc

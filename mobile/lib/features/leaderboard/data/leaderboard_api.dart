@@ -16,6 +16,12 @@ abstract class LeaderboardApi {
     @Query('cityId') int? cityId,
     @Query('seasonId') int? seasonId,
   });
+
+  @GET('/app/leaderboard/groups/{groupId}')
+  Future<GroupRankData> getGroupRank(
+    @Path('groupId') int groupId, {
+    @Query('seasonId') int? seasonId,
+  });
 }
 
 @Riverpod(keepAlive: true)

@@ -51,3 +51,52 @@ abstract class LeaderboardEntry with _$LeaderboardEntry {
 
   factory LeaderboardEntry.fromJson(Map<String, dynamic> json) => _$LeaderboardEntryFromJson(json);
 }
+
+/// APP-28: điểm và hạng của một nhóm trong một mùa (docs/srs/APP-28.md).
+@freezed
+abstract class GroupRankData with _$GroupRankData {
+  const factory GroupRankData({
+    required int groupId,
+    required String name,
+    required int memberCount,
+    required String cityName,
+    required int points,
+    required int stampCount,
+
+    /// A1: nhóm của người xem.
+    required bool mine,
+
+    /// BR-02: đủ các tuần của mùa.
+    required List<GroupRankWeek> weeks,
+    required ScoringRule scoring,
+    String? avatarUrl,
+    int? seasonId,
+    String? seasonName,
+
+    /// null: chưa có điểm.
+    int? rank,
+    int? currentWeekNo,
+  }) = _GroupRankData;
+
+  factory GroupRankData.fromJson(Map<String, dynamic> json) => _$GroupRankDataFromJson(json);
+}
+
+@freezed
+abstract class GroupRankWeek with _$GroupRankWeek {
+  const factory GroupRankWeek({
+    required int weekNo,
+
+    /// null: tuần chưa tới.
+    int? points,
+  }) = _GroupRankWeek;
+
+  factory GroupRankWeek.fromJson(Map<String, dynamic> json) => _$GroupRankWeekFromJson(json);
+}
+
+@freezed
+abstract class ScoringRule with _$ScoringRule {
+  const factory ScoringRule({required int easy, required int medium, required int hard}) =
+      _ScoringRule;
+
+  factory ScoringRule.fromJson(Map<String, dynamic> json) => _$ScoringRuleFromJson(json);
+}

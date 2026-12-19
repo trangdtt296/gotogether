@@ -674,6 +674,24 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/LeaderboardResponse" }
+  /app/leaderboard/groups/{groupId}:
+    get:
+      tags: [App – Xếp hạng]
+      summary: Chi tiết hạng nhóm (APP-28)
+      parameters:
+        - { name: groupId, in: path, required: true, schema: { type: integer, format: int64 } }
+        - name: seasonId
+          in: query
+          description: Mùa đang xem ở bảng; bỏ trống hoặc không thuộc thành phố thì lấy mùa mới nhất đã bắt đầu
+          schema: { type: integer, format: int64 }
+      responses:
+        "200":
+          description: Hạng, điểm mùa, số tem và điểm theo từng tuần
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/GroupRankResponse" }
+        "404":
+          description: Không tìm thấy nhóm, hoặc nhóm đã giải tán và không có trong bảng của mùa
   /app/passport:
     get:
       tags: [App – Hộ chiếu]
@@ -3849,6 +3867,37 @@ components:
         seasonId: { type: integer, format: int64, nullable: true }
         seasons: { type: array, items: { $ref: "#/components/schemas/CityStampSeason" } }
         weeks: { type: array, items: { $ref: "#/components/schemas/CityStampWeek" } }
+    GroupRankWeek:
+      type: object
+      required: [weekNo]
+      properties:
+        weekNo: { type: integer }
+        points: { type: integer, nullable: true }
+    ScoringRule:
+      type: object
+      required: [easy, medium, hard]
+      properties:
+        easy: { type: integer }
+        medium: { type: integer }
+        hard: { type: integer }
+    GroupRankResponse:
+      type: object
+      required: [groupId, name, memberCount, cityName, points, stampCount, mine, weeks, scoring]
+      properties:
+        groupId: { type: integer, format: int64 }
+        name: { type: string }
+        avatarUrl: { type: string, nullable: true }
+        memberCount: { type: integer }
+        cityName: { type: string }
+        seasonId: { type: integer, format: int64, nullable: true }
+        seasonName: { type: string, nullable: true }
+        rank: { type: integer, nullable: true }
+        points: { type: integer }
+        stampCount: { type: integer }
+        mine: { type: boolean }
+        currentWeekNo: { type: integer, nullable: true }
+        weeks: { type: array, items: { $ref: "#/components/schemas/GroupRankWeek" } }
+        scoring: { $ref: "#/components/schemas/ScoringRule" }
     LeaderboardOption:
       type: object
       required: [id, name]
