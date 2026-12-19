@@ -25,6 +25,7 @@ import 'package:gotogether/features/groups/presentation/screens/app15_group_scre
 import 'package:gotogether/features/groups/presentation/screens/app16_manage_screen.dart';
 import 'package:gotogether/features/home/presentation/screens/app07_home_screen.dart';
 import 'package:gotogether/features/leaderboard/presentation/screens/app27_leaderboard_screen.dart';
+import 'package:gotogether/features/leaderboard/presentation/screens/app28_group_rank_screen.dart';
 import 'package:gotogether/features/missions/presentation/screens/app09_mission_screen.dart';
 import 'package:gotogether/features/onboarding/domain/onboarding_page.dart';
 import 'package:gotogether/features/onboarding/presentation/screens/app02_onboarding_screen.dart';
@@ -222,10 +223,13 @@ GoRouter appRouter(Ref ref) {
           ),
           GoRoute(
             path: Routes.app28GroupRankPattern,
-            builder: (context, state) => const PlaceholderScreen(
-              code: 'APP-28',
-              title: 'Chi tiết hạng nhóm',
-              ticket: 'KAN-66',
+            redirect: (context, state) =>
+                int.tryParse(state.pathParameters['groupId'] ?? '') == null
+                ? Routes.app27Leaderboard
+                : null,
+            builder: (context, state) => App28GroupRankScreen(
+              groupId: int.parse(state.pathParameters['groupId']!),
+              seasonId: int.tryParse(state.uri.queryParameters['season'] ?? ''),
             ),
           ),
           GoRoute(

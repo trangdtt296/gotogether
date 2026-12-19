@@ -36,7 +36,8 @@ abstract final class Routes {
   static String app22CityPassport(int cityId) => '/cities/$cityId/passport';
   static const app27Leaderboard = '/leaderboard';
   static const app28GroupRankPattern = '/leaderboard/groups/:groupId';
-  static String app28GroupRank(int groupId) => '/leaderboard/groups/$groupId';
+  static String app28GroupRank(int groupId, {int? seasonId}) =>
+      '/leaderboard/groups/$groupId${seasonId == null ? '' : '?season=$seasonId'}';
   static const app23StampPattern = '/missions/:missionId/stamp';
   static String app23Stamp(int missionId) => '/missions/$missionId/stamp';
   static const app24AlbumPattern = '/groups/:groupId/album';
