@@ -3,7 +3,6 @@ package vn.gotogether.proposals.service;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
-import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -11,7 +10,6 @@ import vn.gotogether.proposals.dto.request.ProposalQueueFilter;
 import vn.gotogether.proposals.dto.response.AdminProposalResponse;
 import vn.gotogether.proposals.repository.ProposalQueueRepository;
 import vn.gotogether.proposals.repository.ProposalQueueRepository.Row;
-import vn.gotogether.proposals.repository.ProposalQueueRepository.Title;
 import vn.gotogether.shared.web.PageResponse;
 
 /** ADM-06 Hàng chờ đề xuất. */
@@ -50,25 +48,15 @@ public class ProposalQueueService {
             to == null ? null : to.plusDays(1).atStartOfDay(VIETNAM).toInstant());
     long total = repository.count(filter);
     List<Row> rows = repository.search(filter, adminId, pageSize, (long) (pageNo - 1) * pageSize);
-    List<Title> titles =
-        repository.titles(rows.stream().map(Row::cityId).collect(Collectors.toSet()));
     return new PageResponse<>(
-        rows.stream().map(row -> response(row, titles)).toList(),
+        rows.stream().map(ProposalQueueService::response).toList(),
         pageNo,
         pageSize,
         total,
         (int) ((total + pageSize - 1) / pageSize));
   }
 
-  private static AdminProposalResponse response(Row row, List<Title> titles) {
-    boolean duplicate =
-        titles.stream()
-            .anyMatch(
-                t ->
-                    t.cityId() == row.cityId()
-                        // Không so với chính nó hay nhiệm vụ tạo ra từ nó
-                        && (t.proposalId() == null || t.proposalId() != row.id())
-                        && TitleSimilarity.similar(t.title(), row.title()));
+  private static AdminProposalResponse response(Row row) {
     return new AdminProposalResponse(
         row.id(),
         row.title(),
@@ -77,7 +65,6 @@ public class ProposalQueueService {
         row.sentAt(),
         row.status(),
         row.resubmitCount(),
-        duplicate,
         row.viewerName());
   }
 }

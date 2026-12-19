@@ -3,7 +3,6 @@ package vn.gotogether.proposals.repository;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -35,7 +34,6 @@ public class ProposalQueueRepository {
 
   public record Row(
       long id,
-      long cityId,
       String title,
       String cityName,
       String senderName,
@@ -43,9 +41,6 @@ public class ProposalQueueRepository {
       String status,
       int resubmitCount,
       String viewerName) {}
-
-  /** Tên nhiệm vụ hoặc đề xuất để so trùng. */
-  public record Title(long cityId, String title, Long proposalId) {}
 
   public long count(ProposalQueueFilter filter) {
     List<Object> args = new ArrayList<>();
@@ -63,7 +58,7 @@ public class ProposalQueueRepository {
     args.add(offset);
     String sql =
         """
-        SELECT p.id, p.city_id, p.title, c.name AS city_name,
+        SELECT p.id, p.title, c.name AS city_name,
                coalesce(u.display_name, u.username) AS sender_name, h.sent_at, p.status,
                h.resubmits,
                (SELECT a.full_name FROM admin_account a
@@ -77,7 +72,6 @@ public class ProposalQueueRepository {
         (rs, i) ->
             new Row(
                 rs.getLong("id"),
-                rs.getLong("city_id"),
                 rs.getString("title"),
                 rs.getString("city_name"),
                 rs.getString("sender_name"),
@@ -85,29 +79,6 @@ public class ProposalQueueRepository {
                 rs.getString("status"),
                 rs.getInt("resubmits"),
                 rs.getString("viewer_name")),
-        args.toArray());
-  }
-
-  /** Nhiệm vụ trong kho và đề xuất chưa bị từ chối, đã rút của các thành phố. */
-  public List<Title> titles(Collection<Long> cityIds) {
-    if (cityIds.isEmpty()) {
-      return List.of();
-    }
-    String in = String.join(",", Collections.nCopies(cityIds.size(), "?"));
-    List<Object> args = new ArrayList<>(cityIds);
-    args.addAll(cityIds);
-    return jdbc.query(
-        "SELECT city_id, title, proposal_id FROM mission WHERE NOT deleted AND city_id IN ("
-            + in
-            + ") UNION ALL SELECT city_id, title, id FROM mission_proposal WHERE NOT deleted"
-            + " AND status NOT IN ('REJECTED', 'WITHDRAWN') AND city_id IN ("
-            + in
-            + ")",
-        (rs, i) ->
-            new Title(
-                rs.getLong("city_id"),
-                rs.getString("title"),
-                rs.getObject("proposal_id") == null ? null : rs.getLong("proposal_id")),
         args.toArray());
   }
 

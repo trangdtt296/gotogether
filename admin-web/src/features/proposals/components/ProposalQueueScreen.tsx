@@ -100,12 +100,6 @@ export function ProposalQueueScreen() {
       cell: (p) => <Badge tone={STATUS[p.status].tone}>{STATUS[p.status].label}</Badge>,
     },
     { key: "resubmits", header: "Lần gửi lại", width: 110, cell: (p) => p.resubmitCount },
-    {
-      key: "warning",
-      header: "Cảnh báo",
-      width: 150,
-      cell: (p) => p.possibleDuplicate && <Badge tone="warning">Có thể trùng</Badge>,
-    },
   ];
 
   return (
