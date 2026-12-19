@@ -34,9 +34,6 @@ abstract class App29State with _$App29State {
     int? cityId,
     PlaceChoice? place,
     ProposalDifficulty? difficulty,
-
-    /// BR-04: mặc định bật.
-    @Default(true) bool showName,
     String? titleError,
     String? descriptionError,
     String? placeError,
@@ -80,7 +77,6 @@ class App29Propose extends _$App29Propose {
               cityId: draft.cityId,
               place: _placeOf(draft),
               difficulty: draft.difficulty,
-              showName: draft.showName,
             );
       final cities = await guardApi(ref.read(profileApiProvider).listCities);
       final mainCityId = state.cityId ?? ref.read(viewedCityProvider) ?? await _mainCityId();
@@ -137,8 +133,6 @@ class App29Propose extends _$App29Propose {
   void toggleDifficulty(ProposalDifficulty value) =>
       state = state.copyWith(difficulty: state.difficulty == value ? null : value, touched: true);
 
-  void setShowName({required bool value}) => state = state.copyWith(showName: value, touched: true);
-
   void onTitleChanged() {
     if (state.titleError != null) state = state.copyWith(titleError: null);
   }
@@ -178,7 +172,6 @@ class App29Propose extends _$App29Propose {
       description: description,
       cityId: cityId,
       free: pinned == null,
-      showName: state.showName,
       latitude: pinned?.latitude,
       longitude: pinned?.longitude,
       address: pinned == null ? null : _fullAddress(pinned),

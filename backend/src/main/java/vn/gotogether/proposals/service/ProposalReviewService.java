@@ -10,6 +10,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import vn.gotogether.missions.api.MissionDraftApi;
 import vn.gotogether.proposals.api.ProposalApproved;
 import vn.gotogether.proposals.dto.request.ProposalDecisionRequest;
 import vn.gotogether.proposals.dto.request.ProposalDecisionRequest.ChecklistItem;
@@ -37,6 +38,7 @@ public class ProposalReviewService {
 
   private final ProposalReviewRepository repository;
   private final ProposalNotifier notifier;
+  private final MissionDraftApi missions;
   private final AdminAuditLogger audit;
   private final ApplicationEventPublisher events;
   private final Clock clock;
@@ -59,9 +61,13 @@ public class ProposalReviewService {
     repository.release(proposalId, adminId);
   }
 
-  /** AC-01, A1–A3. Đề xuất chỉ để admin tham khảo: duyệt không tạo nhiệm vụ (chốt 19/12/2026). */
+  /**
+   * AC-01, A1–A3.
+   *
+   * @return nhiệm vụ Nháp vừa tạo khi Duyệt, {@code null} với quyết định khác
+   */
   @Transactional
-  public void decide(long proposalId, ProposalDecisionRequest request, Actor actor) {
+  public Long decide(long proposalId, ProposalDecisionRequest request, Actor actor) {
     String status =
         switch (request.decision()) {
           case APPROVE -> "APPROVED";
@@ -100,7 +106,21 @@ public class ProposalReviewService {
     }
 
     String adminId = String.valueOf(actor.adminId());
-    repository.decide(p.id(), status, note, adminId, now);
+    Long missionId =
+        approve
+            ? missions.createFromProposal(
+                new MissionDraftApi.ProposalDraft(
+                    p.cityId(),
+                    p.title(),
+                    p.description(),
+                    p.free(),
+                    p.latitude(),
+                    p.longitude(),
+                    p.address(),
+                    p.difficulty()),
+                adminId)
+            : null;
+    repository.decide(p.id(), status, note, missionId, adminId, now);
     repository.addHistory(p.id(), p.status(), status, note, "ADMIN", adminId, now);
     // BR-05
     audit.log(
@@ -117,5 +137,6 @@ public class ProposalReviewService {
     }
     // Mục 12
     log.info("event=proposal_decision decision={}", request.decision());
+    return missionId;
   }
 }

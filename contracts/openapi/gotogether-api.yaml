@@ -2691,8 +2691,11 @@ paths:
           application/json:
             schema: { $ref: "#/components/schemas/ProposalDecisionRequest" }
       responses:
-        "204":
+        "200":
           description: Đã lưu quyết định
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProposalDecisionResponse" }
         "400":
           description: MSG-A07-01 thiếu ghi chú, MSG-A07-04 chưa tích đủ
         "409":
@@ -4133,7 +4136,7 @@ components:
         address: { type: string, nullable: true }
     SaveProposalRequest:
       type: object
-      required: [title, description, cityId, free, showName]
+      required: [title, description, cityId, free]
       properties:
         title: { type: string }
         description: { type: string }
@@ -4143,7 +4146,6 @@ components:
         longitude: { type: number, format: double, nullable: true }
         address: { type: string, nullable: true }
         difficulty: { type: string, enum: [EASY, MEDIUM, HARD], nullable: true }
-        showName: { type: boolean }
     MyProposalList:
       type: object
       required: [approvedCount, items]
@@ -4165,7 +4167,7 @@ components:
         weekNo: { type: integer, nullable: true }
     ProposalDetail:
       type: object
-      required: [id, title, description, status, submittedAt, cityName, free, showName]
+      required: [id, title, description, status, submittedAt, cityName, free]
       properties:
         id: { type: integer, format: int64 }
         title: { type: string }
@@ -4177,13 +4179,12 @@ components:
         address: { type: string, nullable: true }
         latitude: { type: number, format: double, nullable: true }
         longitude: { type: number, format: double, nullable: true }
-        showName: { type: boolean }
         reviewerNote: { type: string, nullable: true }
         weekNo: { type: integer, nullable: true }
         missionId: { type: integer, format: int64, nullable: true }
     ProposalReview:
       type: object
-      required: [id, title, description, status, sentAt, cityId, cityName, free, showName, senderName, approvedCount, resubmitCount]
+      required: [id, title, description, status, sentAt, cityId, cityName, free, senderName, approvedCount, resubmitCount]
       properties:
         id: { type: integer, format: int64 }
         title: { type: string }
@@ -4197,12 +4198,12 @@ components:
         latitude: { type: number, format: double, nullable: true }
         longitude: { type: number, format: double, nullable: true }
         difficulty: { type: string, enum: [EASY, MEDIUM, HARD], nullable: true }
-        showName: { type: boolean }
         senderName: { type: string }
         approvedCount: { type: integer }
         resubmitCount: { type: integer }
         reviewerNote: { type: string, nullable: true }
         viewerName: { type: string, nullable: true }
+        missionId: { type: integer, format: int64, nullable: true }
     ProposalDecisionRequest:
       type: object
       required: [decision]
@@ -4213,6 +4214,10 @@ components:
           type: array
           uniqueItems: true
           items: { type: string, enum: [SAFE, LEGAL, AGE_16, NO_HIDDEN_ADS, VERIFIABLE] }
+    ProposalDecisionResponse:
+      type: object
+      properties:
+        missionId: { type: integer, format: int64, nullable: true }
     AdminProposalPage:
       type: object
       required: [items, page, size, totalItems, totalPages]
@@ -4243,7 +4248,7 @@ components:
         id: { type: integer, format: int64 }
     ProposalDraft:
       type: object
-      required: [id, title, description, cityId, free, showName]
+      required: [id, title, description, cityId, free]
       properties:
         id: { type: integer, format: int64 }
         title: { type: string }
@@ -4254,7 +4259,6 @@ components:
         longitude: { type: number, format: double, nullable: true }
         address: { type: string, nullable: true }
         difficulty: { type: string, enum: [EASY, MEDIUM, HARD], nullable: true }
-        showName: { type: boolean }
         reviewerNote: { type: string, nullable: true }
     ProposalFormResponse:
       type: object

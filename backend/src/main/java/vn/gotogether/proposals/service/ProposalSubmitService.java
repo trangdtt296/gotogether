@@ -67,7 +67,6 @@ public class ProposalSubmitService {
             p.longitude(),
             p.address(),
             p.difficulty(),
-            p.showName(),
             p.reviewerNote()));
   }
 
@@ -176,8 +175,7 @@ public class ProposalSubmitService {
       Double lat,
       Double lng,
       String address) {
-    return new Content(
-        r.cityId(), title, description, type, lat, lng, address, r.difficulty(), r.showName());
+    return new Content(r.cityId(), title, description, type, lat, lng, address, r.difficulty());
   }
 
   private void check(String field, String text, int min, int max, MsgCode lengthCode) {

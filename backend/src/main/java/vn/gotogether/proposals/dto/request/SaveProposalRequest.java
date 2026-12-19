@@ -16,5 +16,4 @@ public record SaveProposalRequest(
     Double latitude,
     Double longitude,
     String address,
-    @Pattern(regexp = "EASY|MEDIUM|HARD") String difficulty,
-    boolean showName) {}
+    @Pattern(regexp = "EASY|MEDIUM|HARD") String difficulty) {}

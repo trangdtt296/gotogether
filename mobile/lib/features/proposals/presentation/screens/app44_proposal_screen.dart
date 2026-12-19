@@ -207,7 +207,6 @@ class _Body extends StatelessWidget {
       ('Mô tả', data.description),
       ('Thành phố', data.cityName),
       ('Địa điểm', data.free ? 'Tự do trong thành phố' : data.address ?? ''),
-      ('Hiện tên trên nhiệm vụ', data.showName ? 'Có' : 'Không'),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

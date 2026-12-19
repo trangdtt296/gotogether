@@ -26,7 +26,6 @@ public class ProposalReviewRepository {
       Double longitude,
       String address,
       String difficulty,
-      boolean showName,
       String status,
       String decidedBy,
       Long holderId) {}
@@ -68,12 +67,12 @@ public class ProposalReviewRepository {
                     rs.getObject("latitude") == null ? null : rs.getDouble("latitude"),
                     rs.getObject("longitude") == null ? null : rs.getDouble("longitude"),
                     rs.getString("suggested_difficulty"),
-                    rs.getBoolean("show_name"),
                     rs.getString("sender_name"),
                     rs.getInt("approved_count"),
                     rs.getInt("resubmits"),
                     rs.getString("reviewer_note"),
-                    rs.getString("viewer_name")),
+                    rs.getString("viewer_name"),
+                    rs.getObject("mission_id") == null ? null : rs.getLong("mission_id")),
             adminId,
             Timestamp.from(holdAfter),
             id)
@@ -105,7 +104,6 @@ public class ProposalReviewRepository {
                     rs.getObject("longitude") == null ? null : rs.getDouble("longitude"),
                     rs.getString("address"),
                     rs.getString("suggested_difficulty"),
-                    rs.getBoolean("show_name"),
                     rs.getString("status"),
                     rs.getString("decided_by"),
                     rs.getObject("holder_id") == null ? null : rs.getLong("holder_id")),
@@ -150,16 +148,18 @@ public class ProposalReviewRepository {
         adminId);
   }
 
-  public void decide(long id, String status, String note, String adminId, Instant now) {
+  public void decide(
+      long id, String status, String note, Long missionId, String adminId, Instant now) {
     jdbc.update(
         """
         UPDATE mission_proposal
-        SET status = ?, reviewer_note = ?, decided_at = ?, decided_by = ?,
+        SET status = ?, reviewer_note = ?, mission_id = ?, decided_at = ?, decided_by = ?,
             reviewing_admin_id = NULL, reviewing_since = NULL, updated_at = ?, updated_by = ?
         WHERE id = ?
         """,
         status,
         note,
+        missionId,
         Timestamp.from(now),
         adminId,
         Timestamp.from(now),

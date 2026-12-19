@@ -20,7 +20,6 @@ public record ProposalDetailResponse(
     String address,
     Double latitude,
     Double longitude,
-    boolean showName,
     String reviewerNote,
     Integer weekNo,
     Long missionId) {}

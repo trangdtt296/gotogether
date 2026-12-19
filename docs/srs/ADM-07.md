@@ -7,7 +7,7 @@
 - **Phân hệ:** Nhiệm vụ
 - **Màn hình làm gì:** Ra quyết định cho một đề xuất.
 - **Thành phần chính:** Nội dung, bản đồ, checklist (an toàn, hợp pháp, phù hợp mọi lứa tuổi, không quảng cáo trá hình, không trùng nhiệm vụ cũ), sửa nội dung, nút Yêu cầu bổ sung, Duyệt, Từ chối kèm lý do.
-- **Ghi chú từ danh sách màn hình:** Duyệt chỉ ghi nhận đề xuất; người đề xuất nhận huy hiệu khi đủ mốc.
+- **Ghi chú từ danh sách màn hình:** Duyệt thì nhiệm vụ vào kho và người đề xuất nhận huy hiệu.
 - **Phiên bản SRS:** 1.2 · Hoàn thiện theo SRS v1.2 · cập nhật 30/11/2026
 
 ## 0. Checklist cho lập trình
@@ -37,13 +37,13 @@
 | Nền tảng | Web Desktop (Chrome, Edge, Safari bản mới, rộng từ 1280 px) |
 | Vai trò được phép truy cập | Quản trị, Nội dung |
 | Màn hình trước | ADM-06 |
-| Màn hình tiếp theo | ADM-06 |
+| Màn hình tiếp theo | ADM-06; ADM-04 (sau khi Duyệt) |
 | Màn hình liên quan | APP-29, APP-31, APP-44, APP-26 (huy hiệu) |
 | Thiết kế | Web admin cho team vận hành; mockup ở mục Thiết kế màn hình, team design hoàn thiện sau |
 
 ## 2. Mô tả nghiệp vụ
 
-ADM-07 ra quyết định cho một đề xuất: Duyệt, Cần bổ sung hoặc Từ chối. Đề xuất chỉ để admin tham khảo: duyệt không tạo nhiệm vụ; muốn dùng ý tưởng thì admin tự tạo ở ADM-04 như nhiệm vụ thường. Đề xuất Đã duyệt giúp người gửi tiến gần huy hiệu “Người dẫn đường”.
+ADM-07 ra quyết định cho một đề xuất: Duyệt, Cần bổ sung hoặc Từ chối. Duyệt thì đề xuất thành nhiệm vụ trong kho ADM-03 và người gửi tiến gần huy hiệu “Người dẫn đường”.
 
 **Điều kiện trước**
 
@@ -68,7 +68,7 @@ ADM-07 ra quyết định cho một đề xuất: Duyệt, Cần bổ sung hoặ
 
 ### Luồng thay thế – A1. Duyệt
 
-1. Đề xuất chuyển “Đã duyệt” và quay về ADM-06. Không tạo nhiệm vụ.
+1. Đề xuất chuyển “Đã duyệt”; hệ thống tạo nhiệm vụ Nháp trong ADM-03 (như nhiệm vụ thường, không ghi người đề xuất) và mở ADM-04 để hoàn thiện.
 2. Cộng 1 vào tiến độ huy hiệu “Người dẫn đường” của người gửi; đủ 5 đề xuất Đã duyệt thì trao huy hiệu và gửi MSG-26-01 (BR-03 của APP-31).
 
 ### Luồng thay thế – A2. Cần bổ sung
@@ -97,7 +97,7 @@ ADM-07 ra quyết định cho một đề xuất: Duyệt, Cần bổ sung hoặ
 | --- | --- |
 | BR-01 | Đúng 5 trạng thái của QĐ-58. Chỉ đề xuất Đã gửi mới ra quyết định được. |
 | BR-02 | Cần bổ sung và Từ chối bắt buộc ghi chú / lý do. |
-| BR-03 | Duyệt: chỉ đổi trạng thái thành “Đã duyệt” (trạng thái cuối) và cộng tiến độ huy hiệu; không tạo nhiệm vụ. |
+| BR-03 | Duyệt: tạo nhiệm vụ Nháp trong ADM-03 và cộng tiến độ huy hiệu; đề xuất dừng ở “Đã duyệt”, xếp lịch nhiệm vụ không đổi trạng thái đề xuất. |
 | BR-04 | Duyệt không cộng điểm bảng xếp hạng (BR-05 của APP-29). |
 | BR-05 | Mọi quyết định ghi nhật ký quản trị. |
 
@@ -147,14 +147,14 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 
 | Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
 | --- | --- | --- | --- |
-| AT-01 | Người gửi đã có 4 đề xuất Đã duyệt | Duyệt đề xuất thứ 5 | Người gửi nhận huy hiệu “Người dẫn đường” và MSG-26-01; không tạo nhiệm vụ ở ADM-03 |
+| AT-01 | Người gửi đã có 4 đề xuất Đã duyệt | Duyệt đề xuất thứ 5 | Người gửi nhận huy hiệu “Người dẫn đường” và MSG-26-01; nhiệm vụ Nháp mới ở ADM-03 |
 | AT-02 | Đang chọn Từ chối, ghi chú trống | Bấm Xác nhận | Hiện MSG-A07-01, không lưu |
 
 ## 11. Dữ liệu sử dụng
 
 | Nguồn | Dữ liệu |
 | --- | --- |
-| Máy chủ | Đề xuất, tiến độ huy hiệu, nhật ký quản trị. |
+| Máy chủ | Đề xuất, nhiệm vụ mới tạo, tiến độ huy hiệu, nhật ký quản trị. |
 
 ## 12. Sự kiện đo lường
 
