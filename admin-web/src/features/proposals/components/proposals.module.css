@@ -1,0 +1,18 @@
+/* ADM-06 Hàng chờ đề xuất */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.title {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.viewer {
+  display: block;
+  font: var(--type-admin-table);
+  color: var(--text-secondary);
+}
