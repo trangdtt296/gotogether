@@ -39,6 +39,8 @@ import 'package:gotogether/features/passport/presentation/screens/app45_city_sta
 import 'package:gotogether/features/placeholder/presentation/screens/placeholder_screen.dart';
 import 'package:gotogether/features/profile/presentation/screens/app40_profile_screen.dart';
 import 'package:gotogether/features/profile/presentation/screens/app41_edit_profile_screen.dart';
+import 'package:gotogether/features/proposals/domain/place_models.dart';
+import 'package:gotogether/features/proposals/presentation/screens/app30_place_screen.dart';
 import 'package:gotogether/features/settings/presentation/screens/app42_settings_screen.dart';
 import 'package:gotogether/features/settings/presentation/screens/app51_change_password_screen.dart';
 import 'package:gotogether/features/system_status/presentation/widgets/system_overlay_host.dart';
@@ -272,6 +274,16 @@ GoRouter appRouter(Ref ref) {
                 : null,
             builder: (context, state) =>
                 App45CityStampsScreen(cityId: int.parse(state.pathParameters['cityId']!)),
+          ),
+          GoRoute(
+            path: Routes.app30PlacePickerPattern,
+            redirect: (context, state) => int.tryParse(state.pathParameters['cityId'] ?? '') == null
+                ? Routes.app31Proposals
+                : null,
+            builder: (context, state) => App30PlaceScreen(
+              cityId: int.parse(state.pathParameters['cityId']!),
+              initial: state.extra as PlaceChoice?,
+            ),
           ),
           GoRoute(
             path: Routes.app31Proposals,

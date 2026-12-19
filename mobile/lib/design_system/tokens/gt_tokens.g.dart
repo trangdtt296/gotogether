@@ -830,6 +830,7 @@ enum GtIconName {
   link('assets/design/icons/link.svg'),
   listBullet('assets/design/icons/list-bullet.svg'),
   listNumber('assets/design/icons/list-number.svg'),
+  locate('assets/design/icons/locate.svg'),
   lock('assets/design/icons/lock.svg'),
   mail('assets/design/icons/mail.svg'),
   passport('assets/design/icons/passport.svg'),

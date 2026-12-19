@@ -102,4 +102,30 @@ class GoongPlaceSearch implements PlaceSearch {
       throw new PlaceSearchException("Goong lỗi", e);
     }
   }
+
+  @Override
+  public Optional<Place> reverse(double latitude, double longitude) {
+    UriComponentsBuilder uri =
+        UriComponentsBuilder.fromUriString(baseUrl + "/Geocode")
+            .queryParam("api_key", apiKey)
+            .queryParam("latlng", latitude + "," + longitude);
+    try {
+      JsonNode root = http.get().uri(uri.build().encode().toUri()).retrieve().body(JsonNode.class);
+      JsonNode first = root == null ? null : root.path("results").path(0);
+      if (first == null || first.isMissingNode()) {
+        return Optional.empty();
+      }
+      String address = first.path("formatted_address").asString("");
+      String name = first.path("name").asString("");
+      return Optional.of(
+          new Place(
+              first.path("place_id").asString(""),
+              name.isBlank() ? address : name,
+              address,
+              latitude,
+              longitude));
+    } catch (RuntimeException e) {
+      throw new PlaceSearchException("Goong lỗi", e);
+    }
+  }
 }

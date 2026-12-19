@@ -123,4 +123,29 @@ class NominatimPlaceSearch implements PlaceSearch {
   public Optional<Place> detail(String placeId) {
     return Optional.empty(); // kết quả đã có tọa độ
   }
+
+  @Override
+  public Optional<Place> reverse(double latitude, double longitude) {
+    UriComponentsBuilder uri =
+        UriComponentsBuilder.fromUriString(baseUrl + "/reverse")
+            .queryParam("lat", latitude)
+            .queryParam("lon", longitude)
+            .queryParam("format", "jsonv2")
+            .queryParam("accept-language", "vi");
+    try {
+      JsonNode n = http.get().uri(uri.build().encode().toUri()).retrieve().body(JsonNode.class);
+      String display = n == null ? "" : n.path("display_name").asString("");
+      if (display.isBlank()) {
+        return Optional.empty();
+      }
+      String name = n.path("name").asString("");
+      if (name.isBlank()) {
+        name = display.contains(",") ? display.substring(0, display.indexOf(',')) : display;
+      }
+      return Optional.of(
+          new Place(n.path("place_id").asString(""), name, display, latitude, longitude));
+    } catch (RuntimeException e) {
+      throw new PlaceSearchException("Nominatim lỗi", e);
+    }
+  }
 }

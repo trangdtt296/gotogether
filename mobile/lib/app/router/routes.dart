@@ -48,6 +48,10 @@ abstract final class Routes {
   static const app45CityStampsPattern = '/me/collection/cities/:cityId';
   static String app45CityStamps(int cityId) => '/me/collection/cities/$cityId';
   static const app31Proposals = '/me/proposals';
+
+  /// APP-30, mở từ APP-29 bằng `push<PlaceChoice>`.
+  static const app30PlacePickerPattern = '/me/proposals/place/:cityId';
+  static String app30PlacePicker(int cityId) => '/me/proposals/place/$cityId';
   static const app39Notifications = '/notifications';
   static const app15GroupPattern = '/groups/:groupId';
   static String app15Group(int groupId) => '/groups/$groupId';

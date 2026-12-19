@@ -15,6 +15,13 @@ public interface PlaceSearch {
   /** Tọa độ của một kết quả chưa có tọa độ (Goong chỉ trả mã khi gợi ý). */
   Optional<Place> detail(String placeId);
 
+  /**
+   * Địa chỉ của một điểm trên bản đồ (APP-30); rỗng khi nhà cung cấp không có địa chỉ ở đó.
+   *
+   * @throws PlaceSearchException khi nhà cung cấp lỗi hoặc hết hạn mức
+   */
+  Optional<Place> reverse(double latitude, double longitude);
+
   /** Vùng ưu tiên: hình chữ nhật bao ranh giới thành phố. */
   record Bias(double minLat, double minLng, double maxLat, double maxLng) {
     public double centerLat() {
