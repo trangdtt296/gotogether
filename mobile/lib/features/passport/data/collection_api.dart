@@ -13,6 +13,12 @@ abstract class CollectionApi {
 
   @GET('/app/me/collection')
   Future<CollectionData> getCollection();
+
+  @GET('/app/me/collection/cities/{cityId}')
+  Future<CityStampsData> getCityStamps(
+    @Path('cityId') int cityId, {
+    @Query('seasonId') int? seasonId,
+  });
 }
 
 @Riverpod(keepAlive: true)

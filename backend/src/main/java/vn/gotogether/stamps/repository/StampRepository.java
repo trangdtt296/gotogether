@@ -188,4 +188,19 @@ public class StampRepository {
         userId,
         cityId);
   }
+
+  public record CityTotal(int stamps, int seasons) {}
+
+  /** APP-45 STT 1: tổng tem và số mùa đã có tem ở thành phố. */
+  public CityTotal cityTotal(long userId, long cityId) {
+    return jdbc.queryForObject(
+        """
+        SELECT COUNT(*) AS stamps, COUNT(DISTINCT t.season_id) AS seasons
+        FROM stamp t JOIN mission_completion c ON c.id = t.completion_id AND c.status = 'VALID'
+        WHERE t.user_id = ? AND t.city_id = ? AND t.status = 'ACTIVE' AND NOT t.is_rare
+        """,
+        (rs, i) -> new CityTotal(rs.getInt("stamps"), rs.getInt("seasons")),
+        userId,
+        cityId);
+  }
 }
