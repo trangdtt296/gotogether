@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 import vn.gotogether.proposals.dto.response.MyProposalList.Item;
+import vn.gotogether.proposals.dto.response.ProposalDetailResponse;
 
 /** Bảng {@code mission_proposal} và lịch sử trạng thái (APP-29). */
 @Repository
@@ -69,6 +70,68 @@ public class ProposalRepository {
                 rs.getString("city_name"),
                 rs.getObject("week_no") == null ? null : rs.getInt("week_no")),
         userId);
+  }
+
+  /** APP-44. Nhiệm vụ "đã mở" khi tuần đã bắt đầu và mùa đã công bố, như điều kiện của APP-09. */
+  public Optional<ProposalDetailResponse> detail(long userId, long id, Instant now) {
+    return jdbc
+        .query(
+            """
+            SELECT p.*, c.name AS city_name, s.week_no, o.mission_id AS open_mission_id
+            FROM mission_proposal p
+            JOIN city c ON c.id = p.city_id
+            LEFT JOIN LATERAL (
+                SELECT w.week_no
+                FROM mission_schedule ms
+                JOIN season_week w ON w.id = ms.season_week_id
+                WHERE p.status = 'SCHEDULED' AND ms.mission_id = p.mission_id
+                ORDER BY w.start_at DESC
+                LIMIT 1) s ON TRUE
+            LEFT JOIN LATERAL (
+                SELECT m.id AS mission_id
+                FROM mission m
+                JOIN mission_schedule ms ON ms.mission_id = m.id AND ms.slot <> 'SECRET'
+                JOIN season_week w ON w.id = ms.season_week_id AND w.start_at <= ?
+                JOIN season se ON se.id = w.season_id AND NOT se.deleted
+                    AND se.published_at IS NOT NULL
+                WHERE p.status = 'SCHEDULED' AND m.id = p.mission_id AND NOT m.deleted
+                LIMIT 1) o ON TRUE
+            WHERE p.id = ? AND p.user_id = ? AND NOT p.deleted AND p.status <> 'WITHDRAWN'
+            """,
+            (rs, i) -> {
+              String status = rs.getString("status");
+              boolean noted = "NEEDS_INFO".equals(status) || "REJECTED".equals(status);
+              return new ProposalDetailResponse(
+                  rs.getLong("id"),
+                  rs.getString("title"),
+                  rs.getString("description"),
+                  status,
+                  rs.getTimestamp("submitted_at").toInstant(),
+                  rs.getString("city_name"),
+                  "CITY_FREE".equals(rs.getString("location_type")),
+                  rs.getString("address"),
+                  rs.getObject("latitude") == null ? null : rs.getDouble("latitude"),
+                  rs.getObject("longitude") == null ? null : rs.getDouble("longitude"),
+                  rs.getBoolean("show_name"),
+                  noted ? rs.getString("reviewer_note") : null,
+                  rs.getObject("week_no") == null ? null : rs.getInt("week_no"),
+                  rs.getObject("open_mission_id") == null ? null : rs.getLong("open_mission_id"));
+            },
+            Timestamp.from(now),
+            id,
+            userId)
+        .stream()
+        .findFirst();
+  }
+
+  /** A3: rút là xóa với người gửi, vẫn giữ dòng để tính giới hạn tuần. */
+  public void withdraw(long id, long userId, Instant now) {
+    jdbc.update(
+        "UPDATE mission_proposal SET status = 'WITHDRAWN', updated_at = ?, updated_by = ?"
+            + " WHERE id = ?",
+        Timestamp.from(now),
+        String.valueOf(userId),
+        id);
   }
 
   /** Khóa theo người gửi tới hết giao dịch: bấm hai lần không lách được giới hạn và BR-10. */
@@ -180,13 +243,14 @@ public class ProposalRepository {
         id);
   }
 
-  public void addHistory(long proposalId, String from, long userId, Instant now) {
+  public void addHistory(long proposalId, String from, String to, long userId, Instant now) {
     jdbc.update(
         "INSERT INTO mission_proposal_history"
             + " (proposal_id, from_status, to_status, actor_type, actor_id, occurred_at)"
-            + " VALUES (?, ?, 'SUBMITTED', 'USER', ?, ?)",
+            + " VALUES (?, ?, ?, 'USER', ?, ?)",
         proposalId,
         from,
+        to,
         String.valueOf(userId),
         Timestamp.from(now));
   }

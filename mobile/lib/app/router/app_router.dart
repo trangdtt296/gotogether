@@ -43,6 +43,7 @@ import 'package:gotogether/features/proposals/domain/place_models.dart';
 import 'package:gotogether/features/proposals/presentation/screens/app29_propose_screen.dart';
 import 'package:gotogether/features/proposals/presentation/screens/app30_place_screen.dart';
 import 'package:gotogether/features/proposals/presentation/screens/app31_proposals_screen.dart';
+import 'package:gotogether/features/proposals/presentation/screens/app44_proposal_screen.dart';
 import 'package:gotogether/features/settings/presentation/screens/app42_settings_screen.dart';
 import 'package:gotogether/features/settings/presentation/screens/app51_change_password_screen.dart';
 import 'package:gotogether/features/system_status/presentation/widgets/system_overlay_host.dart';
@@ -307,12 +308,12 @@ GoRouter appRouter(Ref ref) {
           // Sau '/me/proposals/new' để "new" không bị hiểu là mã đề xuất
           GoRoute(
             path: Routes.app44ProposalPattern,
-            builder: (context, state) => PlaceholderScreen(
-              code: 'APP-44',
-              title: 'Chi tiết đề xuất',
-              ticket: 'KAN-70',
-              details: ['proposalId: ${state.pathParameters['proposalId']}'],
-            ),
+            redirect: (context, state) =>
+                int.tryParse(state.pathParameters['proposalId'] ?? '') == null
+                ? Routes.app31Proposals
+                : null,
+            builder: (context, state) =>
+                App44ProposalScreen(proposalId: int.parse(state.pathParameters['proposalId']!)),
           ),
           GoRoute(
             path: Routes.app39Notifications,

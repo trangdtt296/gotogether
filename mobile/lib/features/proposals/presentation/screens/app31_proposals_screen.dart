@@ -11,6 +11,7 @@ import 'package:gotogether/core/error/error_banner.dart';
 import 'package:gotogether/design_system/design_system.dart';
 import 'package:gotogether/features/proposals/domain/proposal_models.dart';
 import 'package:gotogether/features/proposals/presentation/controllers/app31_proposals_controller.dart';
+import 'package:gotogether/features/proposals/presentation/widgets/proposal_status_badge.dart';
 import 'package:gotogether/features/system_status/presentation/controllers/system_overlay_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -126,18 +127,6 @@ class _ProposalCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.gt;
-    final week = item.weekNo;
-    final (String label, GtTone tone, GtIconName icon) = switch (item.status) {
-      ProposalStatus.submitted => ('Đã gửi', GtTone.info, GtIconName.clock),
-      ProposalStatus.needsInfo => ('Cần bổ sung', GtTone.danger, GtIconName.edit),
-      ProposalStatus.approved => ('Đã duyệt', GtTone.success, GtIconName.check),
-      ProposalStatus.scheduled => (
-        week == null ? 'Đã lên lịch' : 'Đã lên lịch tuần $week',
-        GtTone.success,
-        GtIconName.calendar,
-      ),
-      ProposalStatus.rejected => ('Từ chối', GtTone.neutral, GtIconName.close),
-    };
     return GtCard(
       onTap: onTap,
       child: Column(
@@ -145,7 +134,7 @@ class _ProposalCard extends StatelessWidget {
         children: [
           Text(item.title, style: GtTextStyles.labelLg.copyWith(color: c.textPrimary)),
           const SizedBox(height: GtSpace.s2),
-          GtBadge(label: label, tone: tone, icon: icon),
+          ProposalStatusBadge(status: item.status, weekNo: item.weekNo),
           if (_note() case final note?) ...[
             const SizedBox(height: GtSpace.s2),
             Text(

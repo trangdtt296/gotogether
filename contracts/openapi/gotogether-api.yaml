@@ -763,6 +763,29 @@ paths:
         "409":
           description: MSG-29-07 đủ giới hạn tuần, MSG-29-10 trùng đề xuất
   /app/proposals/{proposalId}:
+    get:
+      tags: [App – Đề xuất]
+      summary: Chi tiết đề xuất (APP-44)
+      parameters:
+        - { name: proposalId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "200":
+          description: Nội dung đã gửi và trạng thái
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProposalDetail" }
+        "404":
+          description: Đề xuất đã bị xóa hoặc đã rút
+    delete:
+      tags: [App – Đề xuất]
+      summary: Rút đề xuất Đã gửi (APP-44)
+      parameters:
+        - { name: proposalId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "204":
+          description: Đã rút
+        "404":
+          description: Đề xuất không còn ở trạng thái Đã gửi
     put:
       tags: [App – Đề xuất]
       summary: Sửa và gửi lại đề xuất Cần bổ sung (APP-29)
@@ -4082,6 +4105,24 @@ components:
         reviewerNote: { type: string, nullable: true }
         cityName: { type: string, nullable: true }
         weekNo: { type: integer, nullable: true }
+    ProposalDetail:
+      type: object
+      required: [id, title, description, status, submittedAt, cityName, free, showName]
+      properties:
+        id: { type: integer, format: int64 }
+        title: { type: string }
+        description: { type: string }
+        status: { type: string, enum: [SUBMITTED, NEEDS_INFO, APPROVED, SCHEDULED, REJECTED] }
+        submittedAt: { type: string, format: date-time }
+        cityName: { type: string }
+        free: { type: boolean }
+        address: { type: string, nullable: true }
+        latitude: { type: number, format: double, nullable: true }
+        longitude: { type: number, format: double, nullable: true }
+        showName: { type: boolean }
+        reviewerNote: { type: string, nullable: true }
+        weekNo: { type: integer, nullable: true }
+        missionId: { type: integer, format: int64, nullable: true }
     ProposalCreatedResponse:
       type: object
       required: [id]

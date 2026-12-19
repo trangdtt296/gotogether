@@ -1,11 +1,15 @@
 package vn.gotogether.proposals.service;
 
+import java.time.Clock;
+import java.time.Instant;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import vn.gotogether.proposals.api.ProposalApi;
 import vn.gotogether.proposals.dto.response.MyProposalList;
+import vn.gotogether.proposals.dto.response.ProposalDetailResponse;
 import vn.gotogether.proposals.repository.ProposalRepository;
+import vn.gotogether.shared.error.NotFoundException;
 
 @Service
 @RequiredArgsConstructor
@@ -13,6 +17,7 @@ public class ProposalQueryService implements ProposalApi {
 
   private final JdbcTemplate jdbc;
   private final ProposalRepository repository;
+  private final Clock clock;
 
   @Override
   public int countApproved(long userId) {
@@ -29,5 +34,12 @@ public class ProposalQueryService implements ProposalApi {
   /** APP-31 */
   public MyProposalList mine(long userId) {
     return new MyProposalList(countApproved(userId), repository.listMine(userId));
+  }
+
+  /** APP-44; đề xuất đã xóa hoặc đã rút trả 404 (E3). */
+  public ProposalDetailResponse detail(long userId, long proposalId) {
+    return repository
+        .detail(userId, proposalId, Instant.now(clock))
+        .orElseThrow(() -> new NotFoundException("Đề xuất không còn."));
   }
 }
