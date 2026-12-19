@@ -110,6 +110,7 @@ public class ProposalReviewService {
         approve
             ? missions.createFromProposal(
                 new MissionDraftApi.ProposalDraft(
+                    p.id(),
                     p.cityId(),
                     p.title(),
                     p.description(),

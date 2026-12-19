@@ -4,7 +4,7 @@ package vn.gotogether.missions.api;
 public interface MissionDraftApi {
 
   /**
-   * @return mã số nhiệm vụ Nháp, như nhiệm vụ thường, không ghi người đề xuất
+   * @return mã số nhiệm vụ Nháp, nguồn "Đề xuất", không ghi người đề xuất
    */
   long createFromProposal(ProposalDraft draft, String actorId);
 
@@ -13,6 +13,7 @@ public interface MissionDraftApi {
    * @param difficulty gợi ý của người gửi; {@code null} thì Dễ, admin đổi ở ADM-04
    */
   record ProposalDraft(
+      long proposalId,
       long cityId,
       String title,
       String description,

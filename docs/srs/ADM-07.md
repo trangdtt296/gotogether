@@ -68,7 +68,7 @@ ADM-07 ra quyết định cho một đề xuất: Duyệt, Cần bổ sung hoặ
 
 ### Luồng thay thế – A1. Duyệt
 
-1. Đề xuất chuyển “Đã duyệt”; hệ thống tạo nhiệm vụ Nháp trong ADM-03 (như nhiệm vụ thường, không ghi người đề xuất) và mở ADM-04 để hoàn thiện.
+1. Đề xuất chuyển “Đã duyệt”; hệ thống tạo nhiệm vụ Nháp trong ADM-03 (nguồn “Đề xuất” chỉ hiện ở Web admin, không ghi người đề xuất) và mở ADM-04 để hoàn thiện.
 2. Cộng 1 vào tiến độ huy hiệu “Người dẫn đường” của người gửi; đủ 5 đề xuất Đã duyệt thì trao huy hiệu và gửi MSG-26-01 (BR-03 của APP-31).
 
 ### Luồng thay thế – A2. Cần bổ sung

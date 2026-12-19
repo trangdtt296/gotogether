@@ -35,6 +35,8 @@ class MissionDraftService implements MissionDraftApi {
             d.address(),
             d.difficulty() == null ? "EASY" : d.difficulty(),
             "DRAFT");
-    return missions.insert(values, actorId, Instant.now(clock));
+    long id = missions.insert(values, actorId, Instant.now(clock));
+    missions.linkProposal(id, d.proposalId());
+    return id;
   }
 }

@@ -35,7 +35,10 @@ public class ProposalReviewRepository {
     return jdbc
         .query(
             """
-            SELECT p.*, c.name AS city_name, coalesce(u.display_name, u.username) AS sender_name,
+            SELECT p.*, c.name AS city_name,
+                   -- Nhiệm vụ đã xóa thì không còn nút mở
+                   (SELECT m.id FROM mission m
+                    WHERE m.id = p.mission_id AND NOT m.deleted) AS live_mission_id, coalesce(u.display_name, u.username) AS sender_name,
                    (SELECT count(*) FROM mission_proposal a
                     WHERE a.user_id = p.user_id AND NOT a.deleted
                       AND a.status IN ('APPROVED', 'SCHEDULED')) AS approved_count,
@@ -72,7 +75,7 @@ public class ProposalReviewRepository {
                     rs.getInt("resubmits"),
                     rs.getString("reviewer_note"),
                     rs.getString("viewer_name"),
-                    rs.getObject("mission_id") == null ? null : rs.getLong("mission_id")),
+                    rs.getObject("live_mission_id") == null ? null : rs.getLong("live_mission_id")),
             adminId,
             Timestamp.from(holdAfter),
             id)

@@ -196,8 +196,8 @@ export function MissionLibraryScreen() {
       sortValue: (m) => m.source,
       header: "Nguồn",
       width: 130,
-      // BR-04: tên người đề xuất chỉ có khi họ bật "Hiện tên tôi"
-      cell: (m) => (m.proposerName ? `Đề xuất của ${m.proposerName}` : SOURCE_LABEL[m.source]),
+      // Không ghi tên người đề xuất (chốt 19/12/2026)
+      cell: (m) => SOURCE_LABEL[m.source],
     },
     {
       key: "status",
