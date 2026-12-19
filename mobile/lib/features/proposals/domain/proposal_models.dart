@@ -15,6 +15,43 @@ enum ProposalDifficulty {
   hard,
 }
 
+enum ProposalStatus {
+  @JsonValue('SUBMITTED')
+  submitted,
+  @JsonValue('NEEDS_INFO')
+  needsInfo,
+  @JsonValue('APPROVED')
+  approved,
+  @JsonValue('SCHEDULED')
+  scheduled,
+  @JsonValue('REJECTED')
+  rejected,
+}
+
+/// APP-31
+@freezed
+abstract class MyProposals with _$MyProposals {
+  const factory MyProposals({required int approvedCount, required List<MyProposal> items}) =
+      _MyProposals;
+
+  factory MyProposals.fromJson(Map<String, dynamic> json) => _$MyProposalsFromJson(json);
+}
+
+@freezed
+abstract class MyProposal with _$MyProposal {
+  const factory MyProposal({
+    required int id,
+    required String title,
+    required ProposalStatus status,
+    required DateTime submittedAt,
+    String? reviewerNote,
+    String? cityName,
+    int? weekNo,
+  }) = _MyProposal;
+
+  factory MyProposal.fromJson(Map<String, dynamic> json) => _$MyProposalFromJson(json);
+}
+
 @freezed
 abstract class ProposalForm with _$ProposalForm {
   const factory ProposalForm({

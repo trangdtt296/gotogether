@@ -14,8 +14,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import vn.gotogether.proposals.dto.request.SaveProposalRequest;
+import vn.gotogether.proposals.dto.response.MyProposalList;
 import vn.gotogether.proposals.dto.response.ProposalCreatedResponse;
 import vn.gotogether.proposals.dto.response.ProposalFormResponse;
+import vn.gotogether.proposals.service.ProposalQueryService;
 import vn.gotogether.proposals.service.ProposalSubmitService;
 import vn.gotogether.shared.security.AuthenticatedAccess;
 import vn.gotogether.shared.security.CurrentPrincipal;
@@ -29,6 +31,14 @@ public class AppProposalController {
   private static final String BASE = ApiPaths.APP + "/proposals";
 
   private final ProposalSubmitService proposals;
+  private final ProposalQueryService queries;
+
+  @AuthenticatedAccess
+  @Operation(summary = "Đề xuất của tôi (APP-31)")
+  @GetMapping(BASE)
+  public MyProposalList mine() {
+    return queries.mine(CurrentPrincipal.accountId());
+  }
 
   @AuthenticatedAccess
   @Operation(summary = "Dữ liệu mở form đề xuất (APP-29)")

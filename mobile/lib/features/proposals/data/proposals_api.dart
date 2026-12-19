@@ -11,6 +11,9 @@ part 'proposals_api.g.dart';
 abstract class ProposalsApi {
   factory ProposalsApi(Dio dio, {String? baseUrl}) = _ProposalsApi;
 
+  @GET('/app/proposals')
+  Future<MyProposals> getMine();
+
   @GET('/app/proposals/form')
   Future<ProposalForm> getForm({@Query('proposalId') int? proposalId});
 

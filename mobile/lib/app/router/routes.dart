@@ -51,6 +51,8 @@ abstract final class Routes {
 
   /// APP-29: gửi mới; [app29Edit] sửa đề xuất "Cần bổ sung" (mở từ APP-44).
   static const app29Propose = '/me/proposals/new';
+  static const app44ProposalPattern = '/me/proposals/:proposalId';
+  static String app44Proposal(int proposalId) => '/me/proposals/$proposalId';
   static const app29EditPattern = '/me/proposals/:proposalId/edit';
   static String app29Edit(int proposalId) => '/me/proposals/$proposalId/edit';
 
