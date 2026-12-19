@@ -31,6 +31,24 @@ class CurrentLocation {
       return null;
     }
   }
+
+  /// Vị trí chính xác để đưa bản đồ tới (APP-30 A2). Không hỏi quyền và không gửi đi đâu; chưa cấp
+  /// quyền hoặc không lấy được thì trả `null`.
+  Future<({double latitude, double longitude})?> readPrecise() async {
+    try {
+      final permission = await Geolocator.checkPermission();
+      if (permission != LocationPermission.whileInUse && permission != LocationPermission.always) {
+        return null;
+      }
+      final position = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(timeLimit: Duration(seconds: 5)),
+      );
+      return (latitude: position.latitude, longitude: position.longitude);
+    } on Object catch (e) {
+      debugPrint('[location] Không lấy được vị trí (${e.runtimeType})');
+      return null;
+    }
+  }
 }
 
 @Riverpod(keepAlive: true)

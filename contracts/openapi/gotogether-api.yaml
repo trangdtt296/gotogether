@@ -661,6 +661,65 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/HomeCityListResponse" }
+  /app/places/area:
+    get:
+      tags: [App – Đề xuất]
+      summary: Vùng bản đồ của thành phố (APP-30)
+      parameters:
+        - { name: cityId, in: query, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "200":
+          description: Thành công
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AppPlaceArea" }
+        "503":
+          description: MSG-47-08 dịch vụ bản đồ lỗi hoặc quá hạn mức
+  /app/places/search:
+    get:
+      tags: [App – Đề xuất]
+      summary: Tìm địa điểm trong thành phố (APP-30)
+      parameters:
+        - { name: cityId, in: query, required: true, schema: { type: integer, format: int64 } }
+        - { name: q, in: query, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Thành công
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AppPlaceList" }
+        "503":
+          description: MSG-47-08 dịch vụ bản đồ lỗi hoặc quá hạn mức
+  /app/places/detail:
+    get:
+      tags: [App – Đề xuất]
+      summary: Tọa độ của một gợi ý chưa có tọa độ (APP-30)
+      parameters:
+        - { name: id, in: query, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Thành công
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AppPlace" }
+        "503":
+          description: MSG-47-08 dịch vụ bản đồ lỗi hoặc quá hạn mức
+  /app/places/pin:
+    get:
+      tags: [App – Đề xuất]
+      summary: Địa chỉ của điểm dưới ghim (APP-30)
+      parameters:
+        - { name: cityId, in: query, required: true, schema: { type: integer, format: int64 } }
+        - { name: lat, in: query, required: true, schema: { type: number, format: double } }
+        - { name: lng, in: query, required: true, schema: { type: number, format: double } }
+      responses:
+        "200":
+          description: Thành công
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AppPin" }
+        "503":
+          description: MSG-47-08 dịch vụ bản đồ lỗi hoặc quá hạn mức
   /app/leaderboard:
     get:
       tags: [App – Xếp hạng]
@@ -3898,6 +3957,37 @@ components:
         currentWeekNo: { type: integer, nullable: true }
         weeks: { type: array, items: { $ref: "#/components/schemas/GroupRankWeek" } }
         scoring: { $ref: "#/components/schemas/ScoringRule" }
+    AppPlaceArea:
+      type: object
+      required: [cityId, cityName]
+      properties:
+        cityId: { type: integer, format: int64 }
+        cityName: { type: string }
+        minLat: { type: number, format: double, nullable: true }
+        minLng: { type: number, format: double, nullable: true }
+        maxLat: { type: number, format: double, nullable: true }
+        maxLng: { type: number, format: double, nullable: true }
+    AppPlace:
+      type: object
+      required: [id, name, address]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        address: { type: string }
+        latitude: { type: number, format: double, nullable: true }
+        longitude: { type: number, format: double, nullable: true }
+    AppPlaceList:
+      type: object
+      required: [places]
+      properties:
+        places: { type: array, items: { $ref: "#/components/schemas/AppPlace" } }
+    AppPin:
+      type: object
+      required: [insideCity]
+      properties:
+        insideCity: { type: boolean }
+        name: { type: string, nullable: true }
+        address: { type: string, nullable: true }
     LeaderboardOption:
       type: object
       required: [id, name]
