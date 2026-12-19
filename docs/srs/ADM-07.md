@@ -68,8 +68,8 @@ ADM-07 ra quyết định cho một đề xuất: Duyệt, Cần bổ sung hoặ
 
 ### Luồng thay thế – A1. Duyệt
 
-1. Đề xuất chuyển “Đã duyệt”; hệ thống tạo nhiệm vụ Nháp trong ADM-03 (nguồn “Đề xuất của {tên}”) và mở ADM-04 để hoàn thiện.
-2. Cộng 1 vào tiến độ huy hiệu “Người dẫn đường” của người gửi; đủ 5 đề xuất Đã duyệt / Đã lên lịch thì trao huy hiệu và gửi MSG-26-01 (BR-03 của APP-31).
+1. Đề xuất chuyển “Đã duyệt”; hệ thống tạo nhiệm vụ Nháp trong ADM-03 (nguồn “Đề xuất” chỉ hiện ở Web admin, không ghi người đề xuất) và mở ADM-04 để hoàn thiện.
+2. Cộng 1 vào tiến độ huy hiệu “Người dẫn đường” của người gửi; đủ 5 đề xuất Đã duyệt thì trao huy hiệu và gửi MSG-26-01 (BR-03 của APP-31).
 
 ### Luồng thay thế – A2. Cần bổ sung
 
@@ -97,7 +97,7 @@ ADM-07 ra quyết định cho một đề xuất: Duyệt, Cần bổ sung hoặ
 | --- | --- |
 | BR-01 | Đúng 5 trạng thái của QĐ-58. Chỉ đề xuất Đã gửi mới ra quyết định được. |
 | BR-02 | Cần bổ sung và Từ chối bắt buộc ghi chú / lý do. |
-| BR-03 | Duyệt: tạo nhiệm vụ Nháp trong ADM-03 và cộng tiến độ huy hiệu; khi nhiệm vụ đó được xếp ở ADM-05 thì đề xuất tự chuyển “Đã lên lịch”. |
+| BR-03 | Duyệt: tạo nhiệm vụ Nháp trong ADM-03 và cộng tiến độ huy hiệu; đề xuất dừng ở “Đã duyệt”, xếp lịch nhiệm vụ không đổi trạng thái đề xuất. |
 | BR-04 | Duyệt không cộng điểm bảng xếp hạng (BR-05 của APP-29). |
 | BR-05 | Mọi quyết định ghi nhật ký quản trị. |
 

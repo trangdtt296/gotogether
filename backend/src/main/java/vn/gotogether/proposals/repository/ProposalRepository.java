@@ -27,7 +27,6 @@ public class ProposalRepository {
       Double longitude,
       String address,
       String difficulty,
-      boolean showName,
       String status,
       String reviewerNote) {}
 
@@ -40,8 +39,7 @@ public class ProposalRepository {
       Double latitude,
       Double longitude,
       String address,
-      String difficulty,
-      boolean showName) {}
+      String difficulty) {}
 
   /** APP-31: đề xuất đã rút coi như đã xóa; tuần phát hành lấy lịch mới nhất của nhiệm vụ. */
   public List<Item> listMine(long userId) {
@@ -112,7 +110,6 @@ public class ProposalRepository {
                   rs.getString("address"),
                   rs.getObject("latitude") == null ? null : rs.getDouble("latitude"),
                   rs.getObject("longitude") == null ? null : rs.getDouble("longitude"),
-                  rs.getBoolean("show_name"),
                   noted ? rs.getString("reviewer_note") : null,
                   rs.getObject("week_no") == null ? null : rs.getInt("week_no"),
                   rs.getObject("open_mission_id") == null ? null : rs.getLong("open_mission_id"));
@@ -184,7 +181,6 @@ public class ProposalRepository {
                     rs.getObject("longitude") == null ? null : rs.getDouble("longitude"),
                     rs.getString("address"),
                     rs.getString("suggested_difficulty"),
-                    rs.getBoolean("show_name"),
                     rs.getString("status"),
                     rs.getString("reviewer_note")),
             id,
@@ -199,8 +195,8 @@ public class ProposalRepository {
             """
             INSERT INTO mission_proposal
                 (user_id, city_id, title, description, location_type, latitude, longitude,
-                 address, suggested_difficulty, show_name, submitted_at, created_by)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id
+                 address, suggested_difficulty, submitted_at, created_by)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id
             """,
             Long.class,
             userId,
@@ -212,7 +208,6 @@ public class ProposalRepository {
             c.longitude(),
             c.address(),
             c.difficulty(),
-            c.showName(),
             Timestamp.from(now),
             String.valueOf(userId));
     return id == null ? 0 : id;
@@ -224,7 +219,7 @@ public class ProposalRepository {
         """
         UPDATE mission_proposal
         SET city_id = ?, title = ?, description = ?, location_type = ?, latitude = ?,
-            longitude = ?, address = ?, suggested_difficulty = ?, show_name = ?,
+            longitude = ?, address = ?, suggested_difficulty = ?,
             status = 'SUBMITTED', reviewing_admin_id = NULL, reviewing_since = NULL,
             updated_at = ?, updated_by = ?
         WHERE id = ?
@@ -237,7 +232,6 @@ public class ProposalRepository {
         c.longitude(),
         c.address(),
         c.difficulty(),
-        c.showName(),
         Timestamp.from(now),
         String.valueOf(userId),
         id);

@@ -6,7 +6,7 @@
 - **Nền tảng:** Web admin
 - **Phân hệ:** Nhiệm vụ
 - **Màn hình làm gì:** Soạn nội dung một nhiệm vụ.
-- **Thành phần chính:** Tên, mô tả, thành phố, loại (một điểm hoặc tự do), địa điểm và bán kính, độ khó, nhà tài trợ và voucher, đánh dấu nhiệm vụ bí mật, người đề xuất.
+- **Thành phần chính:** Tên, mô tả, thành phố, loại (một điểm hoặc tự do), địa điểm và bán kính, độ khó, nhà tài trợ và voucher, đánh dấu nhiệm vụ bí mật.
 - **Ghi chú từ danh sách màn hình:** Bán kính mặc định 100 m. Nhân bản được sang thành phố bất kỳ, kể cả thành phố hiện tại.
 - **Phiên bản SRS:** 1.2 · Hoàn thiện theo SRS v1.2 · cập nhật 30/11/2026
 
@@ -65,7 +65,7 @@ ADM-04 soạn nội dung một nhiệm vụ: tên, mô tả, thành phố, loạ
 
 ### Luồng thay thế – A1. Từ đề xuất
 
-1. Mở từ ADM-07: các ô điền sẵn từ đề xuất, nguồn ghi “Đề xuất của {tên}”; admin được sửa trước khi lưu. Nội dung gốc của đề xuất ở APP-44 không đổi (BR-01 của APP-44).
+1. Mở từ ADM-07: các ô điền sẵn từ đề xuất, admin được sửa trước khi lưu. Nội dung gốc của đề xuất ở APP-44 không đổi (BR-01 của APP-44).
 
 ### Luồng thay thế – A2. Sửa nhiệm vụ đã lên lịch hoặc đã phát hành
 

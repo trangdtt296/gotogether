@@ -50,9 +50,11 @@ public class ProposalQueueRepository {
   }
 
   /** Cũ nhất trên cùng. {@code adminId} là người đang xem bảng, không tự báo mình (BR-03). */
-  public List<Row> search(ProposalQueueFilter filter, long adminId, int limit, long offset) {
+  public List<Row> search(
+      ProposalQueueFilter filter, long adminId, Instant holdAfter, int limit, long offset) {
     List<Object> args = new ArrayList<>();
     args.add(adminId);
+    args.add(Timestamp.from(holdAfter));
     String where = where(filter, args);
     args.add(limit);
     args.add(offset);
@@ -62,7 +64,8 @@ public class ProposalQueueRepository {
                coalesce(u.display_name, u.username) AS sender_name, h.sent_at, p.status,
                h.resubmits,
                (SELECT a.full_name FROM admin_account a
-                WHERE a.id = p.reviewing_admin_id AND a.id <> ?) AS viewer_name
+                WHERE a.id = p.reviewing_admin_id AND a.id <> ?
+                  AND p.reviewing_since > ?) AS viewer_name
         """
             + FROM
             + where

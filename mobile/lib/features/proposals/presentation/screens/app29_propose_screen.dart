@@ -263,24 +263,6 @@ class _App29ProposeScreenState extends ConsumerState<App29ProposeScreen> {
                 value: state.difficulty,
                 onToggle: busy ? null : _controller.toggleDifficulty,
               ),
-              const SizedBox(height: GtSpace.s4),
-              // STT 7, BR-04
-              MergeSemantics(
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        'Hiện tên tôi trên nhiệm vụ',
-                        style: GtTextStyles.bodyMd.copyWith(color: c.textPrimary),
-                      ),
-                    ),
-                    GtSwitch(
-                      value: state.showName,
-                      onChanged: busy ? null : (v) => _controller.setShowName(value: v),
-                    ),
-                  ],
-                ),
-              ),
             ],
           ),
         ),

@@ -19,6 +19,5 @@ public record ProposalFormResponse(int weeklyLimit, boolean limitReached, Propos
       Double longitude,
       String address,
       String difficulty,
-      boolean showName,
       String reviewerNote) {}
 }

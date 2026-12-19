@@ -79,7 +79,7 @@ ADM-03 là kho tất cả nhiệm vụ: do team nội dung tạo hoặc chuyển
 | BR-01 | Mỗi nhiệm vụ thuộc đúng 1 thành phố; dùng ở thành phố khác, hoặc muốn lặp lại nhiệm vụ trong cùng thành phố, phải nhân bản (A1), bản mới có mã mới là một nhiệm vụ khác. |
 | BR-02 | Chỉ nhiệm vụ “Sẵn sàng” mới xếp được ở ADM-05. |
 | BR-03 | Chỉ xóa được nhiệm vụ chưa từng xếp lịch. Đã xếp vào tuần nào (kể cả tuần đã qua, mùa Nháp) thì không xóa được, vì tem và lịch sử của người chơi trỏ vào nhiệm vụ (QĐ-52). Muốn xóa thì gỡ khỏi ô lịch trước (chỉ gỡ được khi tuần chưa phát hành). |
-| BR-04 | Nhiệm vụ nguồn “Đề xuất” ghi tên người đề xuất nếu người đó bật “Hiện tên tôi” (BR-04 của APP-29). |
+| BR-04 | (đã bỏ) Nhiệm vụ tạo từ đề xuất có nguồn “Đề xuất” ở Web admin, không ghi người đề xuất; với người chơi là nhiệm vụ thường (19/12/2026). |
 | BR-05 | Phạm vi MVP (QĐ-65): không tạo nhiệm vụ loại “Bí mật”; bộ lọc này ẩn. |
 | BR-06 | Mã nhiệm vụ do máy chủ cấp, dạng `NV-0001`. |
 | BR-07 | “Đã lên lịch”: còn nằm ở ít nhất một tuần chưa tới, kể cả khi đã từng phát hành. “Đã phát hành”: không còn tuần nào chưa tới và đã chạy ít nhất một tuần (tính cả tuần hiện tại). Một nhiệm vụ chỉ xếp lịch một lần (ADM-05 BR-04) nên không có cột “Lần phát hành”. |

@@ -1,20 +1,11 @@
-// ADM-07 Duyệt đề xuất: khung tạm tới khi làm KAN-74
-import { PageHeader } from "@/components/layout";
-import { Card, EmptyState } from "@/components/ui";
+// ADM-07 Duyệt đề xuất – docs/srs/ADM-07.md
+import { notFound } from "next/navigation";
 import { requireScreen } from "@/lib/auth/session";
+import { ProposalReviewScreen } from "@/features/proposals/components/ProposalReviewScreen";
 
-export default async function ProposalReviewPage() {
+export default async function ProposalReviewPage({ params }: { params: Promise<{ id: string }> }) {
   await requireScreen("ADM-07");
-  return (
-    <>
-      <PageHeader title="Duyệt đề xuất" />
-      <Card>
-        <EmptyState
-          icon="star"
-          title="Màn duyệt đề xuất chưa làm"
-          description="Đang được phát triển (KAN-74)."
-        />
-      </Card>
-    </>
-  );
+  const id = Number((await params).id);
+  if (!Number.isInteger(id)) notFound();
+  return <ProposalReviewScreen id={id} />;
 }

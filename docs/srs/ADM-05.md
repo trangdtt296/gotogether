@@ -56,7 +56,7 @@ ADM-05 xếp nhiệm vụ cho từng tuần và từng thành phố: chọn thà
 
 **Kết quả sau khi hoàn thành**
 
-- Lịch được lưu; đúng giờ phát hành, nhiệm vụ hiện ở APP-07; đề xuất gốc chuyển “Đã lên lịch” (QĐ-58).
+- Lịch được lưu; đúng giờ phát hành, nhiệm vụ hiện ở APP-07.
 
 ## 3. Luồng xử lý
 

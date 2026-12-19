@@ -69,7 +69,7 @@ Nhóm tự hẹn nhau ngoài app (Zalo, Messenger); app không có chức năng 
 
 1. App tải chi tiết nhiệm vụ và trạng thái của nhóm đang chọn.
 2. Phần trên hiển thị bản đồ: nhiệm vụ một điểm có ghim và vùng check-in; nhiệm vụ tự do có vùng thành phố và nhãn “Bất kỳ đâu ở {thành phố}”.
-3. Phần dưới hiển thị: các nhãn, tên, mô tả, thông tin (địa điểm hoặc khu vực, hạn, số người tối thiểu), hộp voucher (nhiệm vụ tài trợ), người đề xuất (nhiệm vụ do người chơi đề xuất).
+3. Phần dưới hiển thị: các nhãn, tên, mô tả, thông tin (địa điểm hoặc khu vực, hạn, số người tối thiểu), hộp voucher (nhiệm vụ tài trợ).
 4. Thanh dưới cùng hiển thị trạng thái của nhóm và nút chính theo BR-05.
 5. Đã tới nơi, một thành viên bấm “Làm nhiệm vụ”: chuyển sang APP-17.
 
@@ -118,7 +118,7 @@ Bỏ nút chia sẻ (chốt 14/12/2026).
 | BR-01 | Loại nhiệm vụ: “Một điểm” (check-in trong bán kính {ban_kinh} m quanh địa điểm; mặc định 100 m, admin đặt riêng cho từng nhiệm vụ ở ADM-04) hoặc “Tự do” (check-in ở bất kỳ đâu trong thành phố của nhiệm vụ). |
 | BR-02 | Điểm: Dễ +1, Vừa +2, Khó +3. (Đã bỏ phần “app không kiểm tra được” và dòng lưu ý, quyết định 09/12/2026.) |
 | BR-03 | Nhiệm vụ tài trợ có nhãn “Tài trợ” và hộp voucher mô tả ưu đãi. Mỗi lần hoàn thành, cả nhóm nhận chung 1 voucher, không phải mỗi thành viên một cái. |
-| BR-04 | Nhiệm vụ do người chơi đề xuất hiện dòng “Đề xuất: {tên}”; nếu người đề xuất chọn ẩn tên thì không hiện dòng này. |
+| BR-04 | (đã bỏ) Không hiện người đề xuất (19/12/2026). |
 | BR-05 | Nút chính theo trạng thái: chưa làm, còn hạn, nhóm từ 2 người → “Làm nhiệm vụ”; nhóm mới có 1 người → “Mời thêm bạn” (BR-11, MSG-09-05); nhóm đã hoàn thành → “Xem tem” (nút phụ); chưa có nhóm → 2 nút “Tạo nhóm” và “Tham gia nhóm / Nhập mã nhóm” (MSG-09-01); hết hạn → “Đã hết hạn” (MSG-09-02, không bấm được); nhiệm vụ bí mật mở từ link hoặc thông báo mà tài khoản chưa có Premium (và nhóm chưa hoàn thành) → không hiện nội dung, nút “Mở khóa bằng Premium” (mở APP-34), giống APP-10 (GT-012); đang chờ trưởng nhóm duyệt → nút khóa “Đang chờ trưởng nhóm duyệt” (GT-038). |
 | BR-06 | Mỗi nhóm làm mỗi nhiệm vụ 1 lần. Trạng thái tính theo nhóm của người dùng ở thành phố của nhiệm vụ (mỗi thành phố tối đa 1 nhóm, BR-01 của APP-11). |
 | BR-07 | Nút “Làm nhiệm vụ” không kiểm tra vị trí ở màn hình này; việc kiểm tra đúng thành phố, đúng địa điểm diễn ra ở APP-17 tới APP-19. |
@@ -176,7 +176,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | 11 | Trạng thái nhóm | Text | Khi chưa làm được (BR-05) | Không | Theo BR-05 | Nhóm làm được thì chỉ hiện nút “Làm nhiệm vụ”, không kèm câu chú thích (14/12/2026). |
 | 12 | Nút chính | Nút | Có | Không | Theo BR-05 | Ghim ở cuối màn hình, không cuộn theo nội dung. |
 | 13 | (đã bỏ) Dòng lưu ý |  |  |  |  | Quyết định 09/12/2026. |
-| 14 | Người đề xuất | Dòng thông tin | Nhiệm vụ do người chơi đề xuất | Không | “Đề xuất: {tên}” | Theo BR-04. |
+| 14 | (đã bỏ) Người đề xuất | Dòng thông tin | Nhiệm vụ do người chơi đề xuất | Không | “Đề xuất: {tên}” | Theo BR-04. |
 | 15 | Trạng thái đã hoàn thành | Text + nút phụ | Khi nhóm đã hoàn thành | Không | “{Tên nhóm} đã hoàn thành lúc {giờ, ngày}”, nút “Xem tem” | Thay cho mục 11, 12. |
 
 ## 7. Mô tả hành động

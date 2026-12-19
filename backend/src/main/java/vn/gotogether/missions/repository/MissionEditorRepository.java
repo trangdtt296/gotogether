@@ -107,6 +107,16 @@ public class MissionEditorRepository {
         .single();
   }
 
+  /** ADM-07: nhãn nguồn "Đề xuất" ở Web admin, không ghi tên người đề xuất. */
+  public void linkProposal(long missionId, long proposalId) {
+    jdbc.sql(
+            "UPDATE mission SET source = 'PROPOSAL', proposal_id = :proposalId,"
+                + " show_proposer_name = FALSE WHERE id = :id")
+        .param("proposalId", proposalId)
+        .param("id", missionId)
+        .update();
+  }
+
   public void update(long id, Values v, String actorId, Instant now) {
     jdbc.sql(
             """

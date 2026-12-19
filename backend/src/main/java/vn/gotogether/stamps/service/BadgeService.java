@@ -8,6 +8,8 @@ import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import vn.gotogether.notifications.api.NotificationApi;
+import vn.gotogether.notifications.api.NotificationApi.Message;
 import vn.gotogether.proposals.api.ProposalApi;
 import vn.gotogether.stamps.repository.BadgeRepository;
 import vn.gotogether.stamps.repository.BadgeRepository.BadgeRow;
@@ -22,6 +24,7 @@ public class BadgeService {
 
   private final BadgeRepository repository;
   private final ProposalApi proposals;
+  private final NotificationApi notifications;
   private final Clock clock;
 
   /** Tiến độ của một huy hiệu; {@code earned} theo điều kiện hiện tại. */
@@ -76,9 +79,9 @@ public class BadgeService {
   }
 
   /**
-   * Trao các huy hiệu người dùng vừa đủ điều kiện.
+   * Trao các huy hiệu người dùng vừa đủ điều kiện. Huy hiệu mới nhận thì gửi MSG-26-01.
    *
-   * @return huy hiệu mới nhận lần này (để gửi MSG-26-01 khi module thông báo sẵn sàng)
+   * @return huy hiệu mới nhận lần này
    */
   @Transactional
   public List<BadgeRow> evaluate(long userId) {
@@ -90,6 +93,8 @@ public class BadgeService {
           && !had.containsKey(p.badge().id())
           && repository.award(userId, p.badge().id(), now)) {
         fresh.add(p.badge());
+        notifications.notifyProposalOrBadge(
+            userId, new Message("MSG-26-01", Map.of("tên", p.badge().name())), "/me/collection");
       }
     }
     return fresh;
