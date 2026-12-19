@@ -4,12 +4,15 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import vn.gotogether.proposals.api.ProposalApi;
+import vn.gotogether.proposals.dto.response.MyProposalList;
+import vn.gotogether.proposals.repository.ProposalRepository;
 
 @Service
 @RequiredArgsConstructor
 public class ProposalQueryService implements ProposalApi {
 
   private final JdbcTemplate jdbc;
+  private final ProposalRepository repository;
 
   @Override
   public int countApproved(long userId) {
@@ -21,5 +24,10 @@ public class ProposalQueryService implements ProposalApi {
             Integer.class,
             userId);
     return n == null ? 0 : n;
+  }
+
+  /** APP-31 */
+  public MyProposalList mine(long userId) {
+    return new MyProposalList(countApproved(userId), repository.listMine(userId));
   }
 }

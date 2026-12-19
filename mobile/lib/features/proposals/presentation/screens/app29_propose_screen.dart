@@ -73,8 +73,8 @@ class _App29ProposeScreenState extends ConsumerState<App29ProposeScreen> {
     if (!mounted) return;
     switch (result) {
       case ProposalSubmitResult.sent:
-        // MSG-29-05 rồi về APP-31
-        showGtToast(msgBody(MsgCode.MSG_29_05));
+        // MSG-29-05; gửi lại thì MSG-31-03 (APP-31). Rồi về APP-31.
+        showGtToast(msgBody(widget.proposalId == null ? MsgCode.MSG_29_05 : MsgCode.MSG_31_03));
         context.canPop() ? context.pop() : context.go(Routes.app31Proposals);
       case ProposalSubmitResult.invalid:
         _scrollToError();

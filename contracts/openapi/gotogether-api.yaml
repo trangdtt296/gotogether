@@ -735,6 +735,15 @@ paths:
         "404":
           description: Đề xuất không còn chờ bổ sung
   /app/proposals:
+    get:
+      tags: [App – Đề xuất]
+      summary: Đề xuất của tôi (APP-31)
+      responses:
+        "200":
+          description: Danh sách, mới nhất trên cùng
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MyProposalList" }
     post:
       tags: [App – Đề xuất]
       summary: Gửi đề xuất nhiệm vụ (APP-29)
@@ -4054,6 +4063,25 @@ components:
         address: { type: string, nullable: true }
         difficulty: { type: string, enum: [EASY, MEDIUM, HARD], nullable: true }
         showName: { type: boolean }
+    MyProposalList:
+      type: object
+      required: [approvedCount, items]
+      properties:
+        approvedCount: { type: integer }
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/MyProposalItem" }
+    MyProposalItem:
+      type: object
+      required: [id, title, status, submittedAt]
+      properties:
+        id: { type: integer, format: int64 }
+        title: { type: string }
+        status: { type: string, enum: [SUBMITTED, NEEDS_INFO, APPROVED, SCHEDULED, REJECTED] }
+        submittedAt: { type: string, format: date-time }
+        reviewerNote: { type: string, nullable: true }
+        cityName: { type: string, nullable: true }
+        weekNo: { type: integer, nullable: true }
     ProposalCreatedResponse:
       type: object
       required: [id]

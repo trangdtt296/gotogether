@@ -2,10 +2,12 @@ package vn.gotogether.proposals.repository;
 
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
+import vn.gotogether.proposals.dto.response.MyProposalList.Item;
 
 /** Bảng {@code mission_proposal} và lịch sử trạng thái (APP-29). */
 @Repository
@@ -39,6 +41,35 @@ public class ProposalRepository {
       String address,
       String difficulty,
       boolean showName) {}
+
+  /** APP-31: đề xuất đã rút coi như đã xóa; tuần phát hành lấy lịch mới nhất của nhiệm vụ. */
+  public List<Item> listMine(long userId) {
+    return jdbc.query(
+        """
+        SELECT p.id, p.title, p.status, p.submitted_at, p.reviewer_note, s.city_name, s.week_no
+        FROM mission_proposal p
+        LEFT JOIN LATERAL (
+            SELECT c.name AS city_name, w.week_no
+            FROM mission_schedule ms
+            JOIN season_week w ON w.id = ms.season_week_id
+            JOIN city c ON c.id = ms.city_id
+            WHERE p.status = 'SCHEDULED' AND ms.mission_id = p.mission_id
+            ORDER BY w.start_at DESC
+            LIMIT 1) s ON TRUE
+        WHERE p.user_id = ? AND NOT p.deleted AND p.status <> 'WITHDRAWN'
+        ORDER BY p.submitted_at DESC, p.id DESC
+        """,
+        (rs, i) ->
+            new Item(
+                rs.getLong("id"),
+                rs.getString("title"),
+                rs.getString("status"),
+                rs.getTimestamp("submitted_at").toInstant(),
+                rs.getString("reviewer_note"),
+                rs.getString("city_name"),
+                rs.getObject("week_no") == null ? null : rs.getInt("week_no")),
+        userId);
+  }
 
   /** Khóa theo người gửi tới hết giao dịch: bấm hai lần không lách được giới hạn và BR-10. */
   public void lockUser(long userId) {
