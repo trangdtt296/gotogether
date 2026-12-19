@@ -35,6 +35,7 @@ class GtTextField extends StatefulWidget {
     this.textCapitalization = TextCapitalization.none,
     this.showCounter = false,
     this.required = false,
+    this.maxLines = 1,
   });
 
   final String label;
@@ -72,6 +73,9 @@ class GtTextField extends StatefulWidget {
 
   /// Hiện dấu * đỏ sau nhãn (ô bắt buộc).
   final bool required;
+
+  /// Lớn hơn 1: ô nhiều dòng, cao tối thiểu [maxLines] dòng.
+  final int maxLines;
 
   @override
   State<GtTextField> createState() => _GtTextFieldState();
@@ -182,6 +186,8 @@ class _GtTextFieldState extends State<GtTextField> {
             autofillHints: widget.autofillHints,
             inputFormatters: widget.inputFormatters,
             maxLength: widget.maxLength,
+            minLines: widget.maxLines,
+            maxLines: widget.maxLines,
             onChanged: widget.onChanged,
             onSubmitted: widget.onSubmitted,
             style: GtTextStyles.bodyMd.copyWith(

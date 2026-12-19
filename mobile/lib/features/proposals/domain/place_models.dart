@@ -56,7 +56,7 @@ abstract class PlacePin with _$PlacePin {
 
 /// Kết quả trả về APP-29: "Tự do trong thành phố" hoặc một địa điểm đã ghim.
 @freezed
-abstract class PlaceChoice with _$PlaceChoice {
+sealed class PlaceChoice with _$PlaceChoice {
   const PlaceChoice._();
 
   const factory PlaceChoice.free() = FreePlaceChoice;
