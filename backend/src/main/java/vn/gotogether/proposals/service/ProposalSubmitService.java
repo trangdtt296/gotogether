@@ -126,8 +126,8 @@ public class ProposalSubmitService {
     String title = normalize(r.title()).replaceAll("\\s+", " ");
     String description = normalize(r.description());
     // V-01, V-02 (BR-01, BR-03)
-    check(title, TITLE_MIN, TITLE_MAX, MsgCode.MSG_29_01);
-    check(description, DESCRIPTION_MIN, DESCRIPTION_MAX, MsgCode.MSG_29_02);
+    check("title", title, TITLE_MIN, TITLE_MAX, MsgCode.MSG_29_01);
+    check("description", description, DESCRIPTION_MIN, DESCRIPTION_MAX, MsgCode.MSG_29_02);
     // V-04, BR-08
     CitySummary city =
         cities.find(r.cityId()).orElseThrow(() -> new BusinessException(MsgCode.MSG_29_09));
@@ -167,10 +167,14 @@ public class ProposalSubmitService {
         r.cityId(), title, description, type, lat, lng, address, r.difficulty(), r.showName());
   }
 
-  private void check(String text, int min, int max, MsgCode code) {
+  private void check(String field, String text, int min, int max, MsgCode lengthCode) {
     int length = text.codePointCount(0, text.length());
-    if (length < min || length > max || bannedWords.containsBannedWord(text)) {
-      throw new BusinessException(code);
+    if (length < min || length > max) {
+      throw new BusinessException(lengthCode);
+    }
+    // BR-03: app đọc "field" để báo dưới đúng ô
+    if (bannedWords.containsBannedWord(text)) {
+      throw new BusinessException(MsgCode.MSG_29_11).param("field", field);
     }
   }
 

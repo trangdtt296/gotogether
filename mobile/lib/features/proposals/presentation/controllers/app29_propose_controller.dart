@@ -214,6 +214,10 @@ class App29Propose extends _$App29Propose {
         state = state.copyWith(titleError: f.message);
       case MsgCode.MSG_29_02:
         state = state.copyWith(descriptionError: f.message);
+      case MsgCode.MSG_29_11:
+        state = f.params['field'] == 'description'
+            ? state.copyWith(descriptionError: f.message)
+            : state.copyWith(titleError: f.message);
       case MsgCode.MSG_29_03:
       case MsgCode.MSG_30_01:
         state = state.copyWith(placeError: f.message);

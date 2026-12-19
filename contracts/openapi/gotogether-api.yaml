@@ -750,7 +750,7 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/ProposalCreatedResponse" }
         "400":
-          description: MSG-29-01, 02, 03, 09 hoặc MSG-30-01
+          description: MSG-29-01, 02, 03, 09, 11 hoặc MSG-30-01
         "409":
           description: MSG-29-07 đủ giới hạn tuần, MSG-29-10 trùng đề xuất
   /app/proposals/{proposalId}:
