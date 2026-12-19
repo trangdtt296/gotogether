@@ -1673,6 +1673,16 @@
       "deferred": false
     },
     {
+      "code": "MSG-30-02",
+      "screen": "APP-30",
+      "type": "Xác nhận",
+      "display": "Popup",
+      "title": "Cần quyền vị trí",
+      "body": "Bật quyền vị trí trong Cài đặt để đưa bản đồ về chỗ bạn đang đứng.",
+      "buttons": "Để sau / Mở Cài đặt",
+      "deferred": false
+    },
+    {
       "code": "MSG-31-01",
       "screen": "APP-31",
       "type": "Thông báo",

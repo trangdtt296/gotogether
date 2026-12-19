@@ -21,7 +21,7 @@ import 'package:gotogether/features/system_status/presentation/controllers/syste
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 
-const double _cityZoom = 12;
+const double _cityZoom = 13;
 const double _pinZoom = 17;
 const double _pinSize = 44;
 
@@ -85,13 +85,29 @@ class _App30PlaceScreenState extends ConsumerState<App30PlaceScreen> {
       status = await permissions.request(AppPermission.location);
     }
     if (status == AppPermissionState.denied) {
-      await permissions.openSettings();
+      await _askSettings();
       return;
     }
     final here = await ref.read(currentLocationProvider).readPrecise();
     if (!mounted || here == null) return;
     _moveTo(here);
     _controller.movePin(here.latitude, here.longitude);
+  }
+
+  // MSG-30-02: hỏi trước khi rời app sang Cài đặt
+  Future<void> _askSettings() async {
+    if (!mounted) return;
+    final msg = msgInfo(MsgCode.MSG_30_02);
+    final labels = msg.buttons.split(' / ');
+    final open = await showGtDialog(
+      context,
+      title: msg.title,
+      body: msg.body,
+      confirmLabel: labels.last,
+      cancelLabel: labels.first,
+      icon: GtIconName.pin,
+    );
+    if (open ?? false) await ref.read(appPermissionsProvider).openSettings();
   }
 
   // AC-02
@@ -155,6 +171,8 @@ class _App30PlaceScreenState extends ConsumerState<App30PlaceScreen> {
     final LatLng center;
     if (initial is PinnedPlaceChoice) {
       center = LatLng(initial.latitude, initial.longitude);
+    } else if (area.centerLat != null && area.centerLng != null) {
+      center = LatLng(area.centerLat!, area.centerLng!);
     } else if (minLat != null && minLng != null && maxLat != null && maxLng != null) {
       center = LatLng((minLat + maxLat) / 2, (minLng + maxLng) / 2);
     } else {

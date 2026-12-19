@@ -3967,6 +3967,8 @@ components:
         minLng: { type: number, format: double, nullable: true }
         maxLat: { type: number, format: double, nullable: true }
         maxLng: { type: number, format: double, nullable: true }
+        centerLat: { type: number, format: double, nullable: true }
+        centerLng: { type: number, format: double, nullable: true }
     AppPlace:
       type: object
       required: [id, name, address]

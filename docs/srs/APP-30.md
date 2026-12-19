@@ -58,7 +58,7 @@ APP-30 cho ghim nơi làm nhiệm vụ trên bản đồ: tìm theo tên quán, 
 
 ### Luồng chính
 
-1. Bản đồ mở ở thành phố đã chọn (hoặc vị trí hiện tại nếu đang ở thành phố đó) với ghim cố định giữa màn hình.
+1. Bản đồ mở ở trung tâm thành phố đã chọn (theo dịch vụ bản đồ; hoặc vị trí hiện tại nếu đang ở thành phố đó) với ghim cố định giữa màn hình.
 2. Người dùng kéo bản đồ; khung dưới hiện tên, địa chỉ của điểm dưới ghim.
 3. Hoặc gõ vào ô tìm kiếm, chọn một kết quả: bản đồ chuyển tới đó.
 4. Bấm “Chọn địa điểm này”: về APP-29.
@@ -70,6 +70,7 @@ APP-30 cho ghim nơi làm nhiệm vụ trên bản đồ: tìm theo tên quán, 
 ### Luồng thay thế – A2. Vị trí hiện tại
 
 1. Bấm nút định vị: bản đồ về vị trí hiện tại (cần quyền vị trí).
+2. Đã từ chối quyền vị trí: hiện MSG-30-02; bấm “Mở Cài đặt” thì mở trang cài đặt của app.
 
 ### Luồng ngoại lệ – E1. Ngoài thành phố đã chọn
 
@@ -93,7 +94,8 @@ APP-30 cho ghim nơi làm nhiệm vụ trên bản đồ: tìm theo tên quán, 
 | Mã | Quy tắc |
 | --- | --- |
 | BR-01 | Điểm ghim phải nằm trong vùng của thành phố đã chọn ở APP-29. |
-| BR-02 | Tìm kiếm dùng dịch vụ bản đồ của nhà cung cấp (Google Maps hoặc tương đương), giới hạn trong thành phố. |
+| BR-02 | Tìm kiếm dùng dịch vụ bản đồ của nhà cung cấp (Google Maps hoặc tương đương), giới hạn trong thành phố. Gọi qua máy chủ; ô tìm cần từ 3 ký tự. |
+| BR-03 | Điểm trong thành phố nhưng dịch vụ bản đồ không có địa chỉ thì ghi “Điểm đã ghim” kèm tọa độ. |
 
 ## 5. Thiết kế màn hình (wireframe)
 
@@ -137,6 +139,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | Mã | Loại | Cách hiển thị | Tiêu đề | Nội dung | Nút |
 | --- | --- | --- | --- | --- | --- |
 | MSG-30-01 | Lỗi | Khung dưới |  | Điểm này nằm ngoài {thành phố}. Bạn chọn điểm khác nhé. |  |
+| MSG-30-02 | Xác nhận | Popup | Cần quyền vị trí | Bật quyền vị trí trong Cài đặt để đưa bản đồ về chỗ bạn đang đứng. | Để sau / Mở Cài đặt |
 
 ## 10. Dữ liệu sử dụng
 

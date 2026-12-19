@@ -16,6 +16,10 @@ abstract class PlaceArea with _$PlaceArea {
     double? minLng,
     double? maxLat,
     double? maxLng,
+
+    /// Trung tâm đô thị để mở bản đồ.
+    double? centerLat,
+    double? centerLng,
   }) = _PlaceArea;
 
   factory PlaceArea.fromJson(Map<String, dynamic> json) => _$PlaceAreaFromJson(json);

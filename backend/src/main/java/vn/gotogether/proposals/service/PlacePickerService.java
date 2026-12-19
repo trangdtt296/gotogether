@@ -40,6 +40,9 @@ public class PlacePickerService {
   private final Clock clock;
   private final Map<Long, long[]> windows = new ConcurrentHashMap<>();
 
+  /** Trung tâm đô thị không đổi nên chỉ hỏi dịch vụ bản đồ một lần cho mỗi thành phố. */
+  private final Map<Long, Place> centers = new ConcurrentHashMap<>();
+
   PlacePickerService(ObjectProvider<PlaceSearch> provider, CityApi cities, Clock clock) {
     this.provider = provider.getIfAvailable();
     this.cities = cities;
@@ -49,13 +52,46 @@ public class PlacePickerService {
   public AppPlaceArea area(long cityId) {
     CitySummary city = city(cityId);
     var bounds = cities.bounds(cityId).orElse(null);
+    Place center = center(city).orElse(null);
     return new AppPlaceArea(
         city.id(),
         city.name(),
         bounds == null ? null : bounds.minLat(),
         bounds == null ? null : bounds.minLng(),
         bounds == null ? null : bounds.maxLat(),
-        bounds == null ? null : bounds.maxLng());
+        bounds == null ? null : bounds.maxLng(),
+        center == null ? null : center.latitude(),
+        center == null ? null : center.longitude());
+  }
+
+  /**
+   * Trung tâm thành phố = điểm dịch vụ bản đồ trả cho tên thành phố (giữa vùng tỉnh thường rơi vào
+   * ngoại thành). Lỗi thì bỏ qua để app dùng giữa vùng, lần sau hỏi lại.
+   */
+  private Optional<Place> center(CitySummary city) {
+    Place cached = centers.get(city.id());
+    if (cached != null || provider == null) {
+      return Optional.ofNullable(cached);
+    }
+    try {
+      Optional<Place> found =
+          provider.search(city.name(), bias(city.id())).stream()
+              .findFirst()
+              .flatMap(p -> p.latitude() == null ? provider.detail(p.id()) : Optional.of(p))
+              .filter(p -> cities.containsPoint(city.id(), p.latitude(), p.longitude()));
+      found.ifPresent(p -> centers.put(city.id(), p));
+      return found;
+    } catch (PlaceSearchException e) {
+      log.warn("Không lấy được trung tâm thành phố: {}", e.getMessage());
+      return Optional.empty();
+    }
+  }
+
+  private Bias bias(long cityId) {
+    return cities
+        .bounds(cityId)
+        .map(b -> new Bias(b.minLat(), b.minLng(), b.maxLat(), b.maxLng()))
+        .orElse(null);
   }
 
   /** BR-02: tìm trong thành phố đã chọn. */
@@ -65,11 +101,7 @@ public class PlacePickerService {
     if (q.length() < QUERY_MIN || q.length() > QUERY_MAX) {
       return new AppPlaceList(List.of());
     }
-    Bias bias =
-        cities
-            .bounds(cityId)
-            .map(b -> new Bias(b.minLat(), b.minLng(), b.maxLat(), b.maxLng()))
-            .orElse(null);
+    Bias bias = bias(cityId);
     List<Place> found = call(userId, () -> provider.search(q, bias));
     // Khung chữ nhật lấn sang tỉnh bên nên lọc lại theo ranh giới khi đã có tọa độ
     return new AppPlaceList(
