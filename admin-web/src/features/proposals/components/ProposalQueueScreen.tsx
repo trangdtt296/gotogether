@@ -31,7 +31,10 @@ const DEFAULT_STATUS = "SUBMITTED";
 
 const STATUS_OPTIONS = [
   { value: "ALL", label: "Tất cả" },
-  ...Object.entries(PROPOSAL_STATUS).map(([value, { label }]) => ({ value, label })),
+  // Không còn chuyển sang "Đã lên lịch" (chốt 19/12/2026)
+  ...Object.entries(PROPOSAL_STATUS)
+    .filter(([value]) => value !== "SCHEDULED")
+    .map(([value, { label }]) => ({ value, label })),
 ];
 
 /** MSG-A06-01 / MSG-A06-02 (E1). */

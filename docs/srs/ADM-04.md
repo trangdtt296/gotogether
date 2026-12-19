@@ -36,7 +36,7 @@
 | Phân hệ | Web admin – Nhiệm vụ |
 | Nền tảng | Web Desktop (Chrome, Edge, Safari bản mới, rộng từ 1280 px) |
 | Vai trò được phép truy cập | Quản trị, Nội dung |
-| Màn hình trước | ADM-03, ADM-05 (bấm ô đã xếp), ADM-07 (duyệt đề xuất) |
+| Màn hình trước | ADM-03, ADM-05 (bấm ô đã xếp) |
 | Màn hình tiếp theo | ADM-03 |
 | Màn hình liên quan | APP-09 (hiển thị), APP-17 (bán kính check-in), ADM-08, ADM-09 (tài trợ) |
 | Thiết kế | Web admin cho team vận hành; mockup ở mục Thiết kế màn hình, team design hoàn thiện sau |
@@ -65,7 +65,6 @@ ADM-04 soạn nội dung một nhiệm vụ: tên, mô tả, thành phố, loạ
 
 ### Luồng thay thế – A1. Từ đề xuất
 
-1. Mở từ ADM-07: các ô điền sẵn từ đề xuất, nguồn ghi “Đề xuất của {tên}”; admin được sửa trước khi lưu. Nội dung gốc của đề xuất ở APP-44 không đổi (BR-01 của APP-44).
 
 ### Luồng thay thế – A2. Sửa nhiệm vụ đã lên lịch hoặc đã phát hành
 

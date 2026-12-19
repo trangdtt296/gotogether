@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import vn.gotogether.proposals.dto.request.ProposalDecisionRequest;
-import vn.gotogether.proposals.dto.response.ProposalDecisionResponse;
 import vn.gotogether.proposals.dto.response.ProposalReviewResponse;
 import vn.gotogether.proposals.service.ProposalReviewService;
 import vn.gotogether.proposals.service.ProposalReviewService.Actor;
@@ -47,7 +46,8 @@ public class AdminProposalReviewController {
 
   @Operation(summary = "Duyệt, yêu cầu bổ sung hoặc từ chối (ADM-07 AC-01)")
   @PostMapping(BASE + "/decision")
-  public ProposalDecisionResponse decide(
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  public void decide(
       @PathVariable long proposalId,
       @Valid @RequestBody ProposalDecisionRequest body,
       HttpServletRequest request) {
@@ -56,6 +56,6 @@ public class AdminProposalReviewController {
             CurrentPrincipal.accountId(),
             CurrentPrincipal.adminRole().map(Enum::name).orElse(null),
             request.getRemoteAddr());
-    return new ProposalDecisionResponse(service.decide(proposalId, body, actor));
+    service.decide(proposalId, body, actor);
   }
 }

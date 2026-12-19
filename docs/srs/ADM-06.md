@@ -42,7 +42,7 @@
 
 ## 2. Mô tả nghiệp vụ
 
-ADM-06 liệt kê đề xuất nhiệm vụ của người chơi theo bảng trạng thái dùng chung 5 trạng thái: Đã gửi, Cần bổ sung, Đã duyệt, Đã lên lịch, Từ chối (QĐ-58).
+ADM-06 liệt kê đề xuất nhiệm vụ của người chơi theo bảng trạng thái dùng chung 4 trạng thái: Đã gửi, Cần bổ sung, Đã duyệt, Từ chối (QĐ-58).
 
 **Sự kiện kích hoạt**
 
@@ -68,7 +68,7 @@ ADM-06 liệt kê đề xuất nhiệm vụ của người chơi theo bảng tr�
 
 | Mã | Quy tắc |
 | --- | --- |
-| BR-01 | Đúng 5 trạng thái của QĐ-58; không có trạng thái “Đang xem xét”. |
+| BR-01 | Đúng 4 trạng thái của QĐ-58; không có trạng thái “Đang xem xét”. |
 | BR-02 | Đề xuất đã rút (người chơi bấm Rút ở APP-44) không hiện trong hàng chờ nhưng vẫn đếm vào giới hạn tuần của người gửi. |
 | BR-03 | Một đề xuất chỉ do 1 người xử lý tại một thời điểm: đang mở ở ADM-07 thì dòng hiện “Đang được {tên} xem”. |
 

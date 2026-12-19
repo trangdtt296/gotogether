@@ -11,13 +11,11 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.gotogether.cities.api.CityApi;
 import vn.gotogether.cities.api.CityApi.CitySummary;
-import vn.gotogether.missions.api.MissionScheduleChanged;
 import vn.gotogether.missions.dto.request.SaveScheduleRequest;
 import vn.gotogether.missions.dto.request.SaveScheduleRequest.ScheduleChange;
 import vn.gotogether.missions.dto.response.ScheduleCandidateResponse;
@@ -59,7 +57,6 @@ public class MissionScheduleService {
   private final CityApi cities;
   private final SystemParameterApi params;
   private final AdminAuditLogger audit;
-  private final ApplicationEventPublisher events;
   private final Clock clock;
 
   @Transactional(readOnly = true)
@@ -186,15 +183,6 @@ public class MissionScheduleService {
           before == null ? null : before.code() + " – " + before.title(),
           after == null ? null : after.code() + " – " + after.title(),
           "Tuần " + weeks.get(c.weekId()).weekNo() + ", " + city.name() + ", " + c.slot());
-    }
-    // QĐ-58: đề xuất gốc của các nhiệm vụ vừa xếp hoặc gỡ đổi trạng thái theo
-    Set<Long> touched = new HashSet<>(added);
-    changes.keySet().stream()
-        .map(current::get)
-        .filter(Objects::nonNull)
-        .forEach(s -> touched.add(s.missionId()));
-    if (!touched.isEmpty()) {
-      events.publishEvent(new MissionScheduleChanged(touched));
     }
     return buildGrid(seasonId, cityId, now);
   }

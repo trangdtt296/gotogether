@@ -6,8 +6,8 @@
 - **Nền tảng:** App người dùng (mobile)
 - **Phân hệ:** Đề xuất nhiệm vụ
 - **Màn hình làm gì:** Theo dõi các đề xuất đã gửi.
-- **Thành phần chính:** Danh sách đề xuất kèm trạng thái theo bảng dùng chung: Đã gửi, Cần bổ sung, Đã duyệt, Đã lên lịch, Từ chối (kèm lý do).
-- **Ghi chú từ danh sách màn hình:** Đủ 5 đề xuất Đã duyệt / Đã lên lịch thì nhận huy hiệu “Người dẫn đường”. Không cộng điểm (QĐ-58).
+- **Thành phần chính:** Danh sách đề xuất kèm trạng thái theo bảng dùng chung: Đã gửi, Cần bổ sung, Đã duyệt, Từ chối (kèm lý do).
+- **Ghi chú từ danh sách màn hình:** Đủ 5 đề xuất Đã duyệt thì nhận huy hiệu “Người dẫn đường”. Không cộng điểm (QĐ-58).
 - **Phiên bản SRS:** 1.2 · Cập nhật theo review SRS v1.1 (GT-014, GT-082) · cập nhật 30/11/2026
 
 ## 0. Checklist cho lập trình
@@ -79,9 +79,9 @@ APP-31 theo dõi các đề xuất đã gửi và trạng thái duyệt, kèm gh
 
 | Mã | Quy tắc |
 | --- | --- |
-| BR-01 | Đề xuất có đúng 5 trạng thái theo bảng ngay dưới (QĐ-58): Đã gửi, Cần bổ sung, Đã duyệt, Đã lên lịch, Từ chối. Bỏ trạng thái “Đang xem xét”. Đây là bảng gốc; APP-29 và APP-44 dùng chung. |
+| BR-01 | Đề xuất có đúng 4 trạng thái theo bảng ngay dưới (QĐ-58): Đã gửi, Cần bổ sung, Đã duyệt, Từ chối. Bỏ trạng thái “Đang xem xét”. Đây là bảng gốc; APP-29 và APP-44 dùng chung. |
 | BR-02 | Mỗi lần đổi trạng thái người gửi nhận thông báo. |
-| BR-03 | Đủ 5 đề xuất ở trạng thái “Đã duyệt” hoặc “Đã lên lịch” thì nhận huy hiệu “Người dẫn đường” (cùng mốc với BR-09 của APP-29 và BR-02 của APP-26). |
+| BR-03 | Đủ 5 đề xuất ở trạng thái “Đã duyệt” thì nhận huy hiệu “Người dẫn đường” (cùng mốc với BR-09 của APP-29 và BR-02 của APP-26). |
 
 ### Bảng trạng thái đề xuất dùng chung cho APP-29, APP-31, APP-44 (BR-01, QĐ-58)
 
@@ -90,7 +90,6 @@ APP-31 theo dõi các đề xuất đã gửi và trạng thái duyệt, kèm gh
 | Đã gửi | Người dùng vừa gửi (hoặc gửi lại), admin chưa xử lý | Rút đề xuất (MSG-31-02). Đề xuất đã rút vẫn tính vào giới hạn 3 đề xuất mỗi tuần. |
 | Cần bổ sung | Admin yêu cầu sửa, kèm ghi chú | Sửa và gửi lại (APP-29 chế độ sửa); lần gửi lại không tính vào giới hạn tuần, trạng thái về “Đã gửi”. |
 | Đã duyệt | Admin chấp nhận ý tưởng, chưa xếp tuần | Không có thao tác. Tính vào mốc 5 đề xuất của huy hiệu “Người dẫn đường”. |
-| Đã lên lịch | Admin đã xếp tuần và thành phố phát hành (ADM-05) | Xem nhiệm vụ (khi nhiệm vụ đã mở, APP-09). Tính vào mốc huy hiệu. |
 | Từ chối | Admin từ chối, kèm lý do | Bị khóa: không sửa, không gửi lại. Muốn gửi ý tưởng khác thì tạo đề xuất mới (tính vào giới hạn tuần). |
 
 ## 5. Thiết kế màn hình (wireframe)

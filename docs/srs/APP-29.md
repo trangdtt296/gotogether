@@ -80,7 +80,7 @@ APP-29 cho người chơi góp ý tưởng nhiệm vụ để team vận hành k
 
 ### Luồng ngoại lệ – E5. Đề xuất trùng
 
-1. Máy chủ thấy cùng tài khoản đã có đề xuất cùng tên (không phân biệt hoa thường, bỏ dấu cách thừa) ở cùng thành phố đang ở trạng thái Đã gửi, Cần bổ sung, Đã duyệt hoặc Đã lên lịch (BR-10): hiện MSG-29-10 dưới ô tên, không gửi.
+1. Máy chủ thấy cùng tài khoản đã có đề xuất cùng tên (không phân biệt hoa thường, bỏ dấu cách thừa) ở cùng thành phố đang ở trạng thái Đã gửi, Cần bổ sung hoặc Đã duyệt (BR-10): hiện MSG-29-10 dưới ô tên, không gửi.
 
 ### Luồng ngoại lệ – E3. Máy chủ lỗi
 
@@ -107,7 +107,7 @@ APP-29 cho người chơi góp ý tưởng nhiệm vụ để team vận hành k
 | BR-07 | (đã bỏ) Ảnh minh họa của đề xuất. Quyết định 09/12/2026. |
 | BR-08 | Thành phố của đề xuất mặc định là thành phố đang xem ở APP-07 và phải là thành phố đang hoạt động (V-04, MSG-29-09). |
 | BR-09 | Huy hiệu “Người dẫn đường” trao khi người dùng có đủ 5 đề xuất ở trạng thái “Đã duyệt”. Mốc này dùng thống nhất ở APP-26 và APP-31. |
-| BR-10 | Chống trùng (GT-046): máy chủ từ chối đề xuất mới hoặc gửi lại nếu cùng tài khoản đã có đề xuất cùng tên ở cùng thành phố đang ở trạng thái Đã gửi, Cần bổ sung, Đã duyệt hoặc Đã lên lịch (MSG-29-10). Đề xuất bị Từ chối không chặn đề xuất mới cùng tên. |
+| BR-10 | Chống trùng (GT-046): máy chủ từ chối đề xuất mới hoặc gửi lại nếu cùng tài khoản đã có đề xuất cùng tên ở cùng thành phố đang ở trạng thái Đã gửi, Cần bổ sung hoặc Đã duyệt (MSG-29-10). Đề xuất bị Từ chối không chặn đề xuất mới cùng tên. |
 
 ## 5. Thiết kế màn hình (wireframe)
 

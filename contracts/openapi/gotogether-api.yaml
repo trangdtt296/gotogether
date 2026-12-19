@@ -2691,11 +2691,8 @@ paths:
           application/json:
             schema: { $ref: "#/components/schemas/ProposalDecisionRequest" }
       responses:
-        "200":
+        "204":
           description: Đã lưu quyết định
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/ProposalDecisionResponse" }
         "400":
           description: MSG-A07-01 thiếu ghi chú, MSG-A07-04 chưa tích đủ
         "409":
@@ -4206,7 +4203,6 @@ components:
         resubmitCount: { type: integer }
         reviewerNote: { type: string, nullable: true }
         viewerName: { type: string, nullable: true }
-        missionId: { type: integer, format: int64, nullable: true }
     ProposalDecisionRequest:
       type: object
       required: [decision]
@@ -4217,10 +4213,6 @@ components:
           type: array
           uniqueItems: true
           items: { type: string, enum: [SAFE, LEGAL, AGE_16, NO_HIDDEN_ADS, VERIFIABLE] }
-    ProposalDecisionResponse:
-      type: object
-      properties:
-        missionId: { type: integer, format: int64, nullable: true }
     AdminProposalPage:
       type: object
       required: [items, page, size, totalItems, totalPages]

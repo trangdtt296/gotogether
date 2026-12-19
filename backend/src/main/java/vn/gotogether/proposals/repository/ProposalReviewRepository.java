@@ -2,9 +2,6 @@ package vn.gotogether.proposals.repository;
 
 import java.sql.Timestamp;
 import java.time.Instant;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -33,8 +30,6 @@ public class ProposalReviewRepository {
       String status,
       String decidedBy,
       Long holderId) {}
-
-  public record Linked(long proposalId, long userId, String title, String status) {}
 
   /** {@code adminId} là người đang xem, không tự báo mình. */
   public Optional<ProposalReviewResponse> find(long id, long adminId, Instant holdAfter) {
@@ -78,8 +73,7 @@ public class ProposalReviewRepository {
                     rs.getInt("approved_count"),
                     rs.getInt("resubmits"),
                     rs.getString("reviewer_note"),
-                    rs.getString("viewer_name"),
-                    rs.getObject("mission_id") == null ? null : rs.getLong("mission_id")),
+                    rs.getString("viewer_name")),
             adminId,
             Timestamp.from(holdAfter),
             id)
@@ -156,18 +150,16 @@ public class ProposalReviewRepository {
         adminId);
   }
 
-  public void decide(
-      long id, String status, String note, Long missionId, String adminId, Instant now) {
+  public void decide(long id, String status, String note, String adminId, Instant now) {
     jdbc.update(
         """
         UPDATE mission_proposal
-        SET status = ?, reviewer_note = ?, mission_id = ?, decided_at = ?, decided_by = ?,
+        SET status = ?, reviewer_note = ?, decided_at = ?, decided_by = ?,
             reviewing_admin_id = NULL, reviewing_since = NULL, updated_at = ?, updated_by = ?
         WHERE id = ?
         """,
         status,
         note,
-        missionId,
         Timestamp.from(now),
         adminId,
         Timestamp.from(now),
@@ -188,39 +180,5 @@ public class ProposalReviewRepository {
         actorType,
         actorId,
         Timestamp.from(now));
-  }
-
-  /**
-   * Đề xuất gốc có trạng thái lệch với lịch: Đã duyệt nhưng đã xếp, hoặc Đã lên lịch nhưng đã gỡ
-   * hết.
-   */
-  public List<Linked> outOfSync(Collection<Long> missionIds) {
-    String in = String.join(",", Collections.nCopies(missionIds.size(), "?"));
-    return jdbc.query(
-        """
-        SELECT p.id, p.user_id, p.title,
-               CASE WHEN p.status = 'APPROVED' THEN 'SCHEDULED' ELSE 'APPROVED' END AS next_status
-        FROM mission_proposal p
-        WHERE NOT p.deleted AND p.mission_id IN (%s)
-          AND (p.status = 'APPROVED') =
-              EXISTS (SELECT 1 FROM mission_schedule ms WHERE ms.mission_id = p.mission_id)
-          AND p.status IN ('APPROVED', 'SCHEDULED')
-        """
-            .formatted(in),
-        (rs, i) ->
-            new Linked(
-                rs.getLong("id"),
-                rs.getLong("user_id"),
-                rs.getString("title"),
-                rs.getString("next_status")),
-        missionIds.toArray());
-  }
-
-  public void setStatus(long id, String status, Instant now) {
-    jdbc.update(
-        "UPDATE mission_proposal SET status = ?, updated_at = ?, updated_by = 'system' WHERE id = ?",
-        status,
-        Timestamp.from(now),
-        id);
   }
 }

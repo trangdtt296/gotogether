@@ -49,7 +49,7 @@ const CHECKLIST: { value: ChecklistItem; label: string }[] = [
 ];
 
 const DECISIONS = [
-  { value: "APPROVE", label: "Duyệt (tạo nhiệm vụ Nháp)" },
+  { value: "APPROVE", label: "Duyệt" },
   { value: "NEEDS_INFO", label: "Cần bổ sung" },
   { value: "REJECT", label: "Từ chối" },
 ];
@@ -90,15 +90,9 @@ export function ProposalReviewScreen({ id }: { id: number }) {
   const decide = useMutation({
     mutationFn: (body: Schema<"ProposalDecisionRequest">) =>
       unwrap(api.POST("/admin/proposals/{proposalId}/decision", { params: { path }, body })),
-    onSuccess: (result, body) => {
+    onSuccess: () => {
       toast({ tone: "success", title: "Đã lưu quyết định." });
-      // A1: mở ADM-04 để hoàn thiện nhiệm vụ Nháp
-      if (body.decision === "APPROVE" && result.missionId) {
-        void queryClient.invalidateQueries({ queryKey: proposalQueryKeys.all });
-        router.push(`/missions/${result.missionId}`);
-      } else {
-        back();
-      }
+      back();
     },
     onError: (error) => {
       if (!(error instanceof ApiError)) return;
@@ -298,14 +292,6 @@ export function ProposalReviewScreen({ id }: { id: number }) {
               <div className={styles.fields}>
                 <p>Đề xuất đã ở trạng thái “{status.label}”.</p>
                 {p.reviewerNote && <p>Ghi chú đã gửi: {p.reviewerNote}</p>}
-                {p.missionId && (
-                  <Button
-                    variant="secondary"
-                    onClick={() => router.push(`/missions/${p.missionId}`)}
-                  >
-                    Mở nhiệm vụ
-                  </Button>
-                )}
               </div>
             )}
           </Card>

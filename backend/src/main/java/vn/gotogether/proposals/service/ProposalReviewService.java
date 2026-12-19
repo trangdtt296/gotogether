@@ -7,12 +7,9 @@ import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.context.event.EventListener;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import vn.gotogether.missions.api.MissionDraftApi;
-import vn.gotogether.missions.api.MissionScheduleChanged;
 import vn.gotogether.proposals.api.ProposalApproved;
 import vn.gotogether.proposals.dto.request.ProposalDecisionRequest;
 import vn.gotogether.proposals.dto.request.ProposalDecisionRequest.ChecklistItem;
@@ -40,7 +37,6 @@ public class ProposalReviewService {
 
   private final ProposalReviewRepository repository;
   private final ProposalNotifier notifier;
-  private final MissionDraftApi missions;
   private final AdminAuditLogger audit;
   private final ApplicationEventPublisher events;
   private final Clock clock;
@@ -63,13 +59,9 @@ public class ProposalReviewService {
     repository.release(proposalId, adminId);
   }
 
-  /**
-   * AC-01, A1–A3.
-   *
-   * @return nhiệm vụ Nháp vừa tạo khi Duyệt, {@code null} với quyết định khác
-   */
+  /** AC-01, A1–A3. Đề xuất chỉ để admin tham khảo: duyệt không tạo nhiệm vụ (chốt 19/12/2026). */
   @Transactional
-  public Long decide(long proposalId, ProposalDecisionRequest request, Actor actor) {
+  public void decide(long proposalId, ProposalDecisionRequest request, Actor actor) {
     String status =
         switch (request.decision()) {
           case APPROVE -> "APPROVED";
@@ -108,23 +100,7 @@ public class ProposalReviewService {
     }
 
     String adminId = String.valueOf(actor.adminId());
-    Long missionId =
-        approve
-            ? missions.createFromProposal(
-                new MissionDraftApi.ProposalDraft(
-                    p.id(),
-                    p.cityId(),
-                    p.title(),
-                    p.description(),
-                    p.free(),
-                    p.latitude(),
-                    p.longitude(),
-                    p.address(),
-                    p.difficulty(),
-                    p.showName()),
-                adminId)
-            : null;
-    repository.decide(p.id(), status, note, missionId, adminId, now);
+    repository.decide(p.id(), status, note, adminId, now);
     repository.addHistory(p.id(), p.status(), status, note, "ADMIN", adminId, now);
     // BR-05
     audit.log(
@@ -141,19 +117,5 @@ public class ProposalReviewService {
     }
     // Mục 12
     log.info("event=proposal_decision decision={}", request.decision());
-    return missionId;
-  }
-
-  /** BR-03, QĐ-58: xếp lịch ở ADM-05 thì thành "Đã lên lịch"; gỡ hết thì về "Đã duyệt". */
-  @EventListener
-  @Transactional
-  public void onScheduleChanged(MissionScheduleChanged event) {
-    Instant now = Instant.now(clock);
-    for (var p : repository.outOfSync(event.missionIds())) {
-      String from = "SCHEDULED".equals(p.status()) ? "APPROVED" : "SCHEDULED";
-      repository.setStatus(p.proposalId(), p.status(), now);
-      repository.addHistory(p.proposalId(), from, p.status(), null, "SYSTEM", null, now);
-      notifier.statusChanged(p.userId(), p.proposalId(), p.title(), p.status());
-    }
   }
 }
