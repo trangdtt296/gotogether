@@ -1,4 +1,6 @@
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gotogether/app/env/app_env.dart';
 import 'package:gotogether/core/messages/msg.dart';
 import 'package:gotogether/core/messages/msg_catalog.g.dart';
 import 'package:gotogether/design_system/design_system.dart';
@@ -6,10 +8,21 @@ import 'package:gotogether/features/missions/data/missions_api.dart';
 import 'package:gotogether/features/missions/domain/mission_models.dart';
 import 'package:gotogether/features/missions/presentation/screens/app09_mission_screen.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
+import '../../support/platform_fakes.dart';
 import '../../support/screen_test_app.dart';
 
 class _Api extends Mock implements MissionsApi;
+
+const _env = AppEnv(
+  flavor: AppFlavor.prod,
+  apiBaseUrl: 'http://test',
+  webBaseUrl: 'http://test',
+  googleServerClientId: '',
+  googleIosClientId: '',
+  appleSignInEnabled: false,
+);
 
 const _group = MissionGroup(id: 3, name: 'Team Bánh Mì');
 
@@ -44,7 +57,10 @@ void main() {
       tester,
       location: '/missions/5',
       screens: {'/missions/:id': const App09MissionScreen(missionId: 5)},
-      overrides: [missionsApiProvider.overrideWithValue(api)],
+      overrides: [
+        missionsApiProvider.overrideWithValue(api),
+        appEnvProvider.overrideWithValue(_env),
+      ],
     );
   }
 
@@ -59,13 +75,43 @@ void main() {
     expect(app.path, '/missions/5/checkin');
   });
 
+  testWidgets('AT-02 (APP-09): một điểm có ghim, vùng check-in, bán kính, "Chỉ đường"', (
+    tester,
+  ) async {
+    final links = FakeUrlLauncher();
+    UrlLauncherPlatform.instance = links;
+    await open(
+      tester,
+      _mission(MissionGroupStatus.ready).copyWith(
+        singlePoint: true,
+        latitude: 21.03,
+        longitude: 105.85,
+        radiusM: 100,
+        address: 'Phở Thìn, Lò Đúc',
+      ),
+    );
+
+    expect(find.byType(CircleLayer), findsOneWidget);
+    expect(find.byType(MarkerLayer), findsOneWidget);
+    expect(find.text('Trong 100 m quanh ghim trên bản đồ'), findsOneWidget);
+    await tapAndAdvance(
+      tester,
+      find.byWidgetPredicate((w) => w is GtIconTile && w.icon == GtIconName.directions),
+    );
+    expect(Uri.decodeFull(links.opened.single), contains('21.03'));
+    expect(Uri.decodeFull(links.opened.single), contains('105.85'));
+  });
+
   testWidgets('AT-03 (APP-09): nhiệm vụ tự do ghi "Bất kỳ đâu", không có "Chỉ đường"', (
     tester,
   ) async {
     await open(tester, _mission(MissionGroupStatus.ready));
 
     expect(find.text('Bất kỳ đâu ở Hà Nội'), findsOneWidget);
-    expect(find.bySemanticsLabel('Chỉ đường'), findsNothing);
+    expect(
+      find.byWidgetPredicate((w) => w is GtIconTile && w.icon == GtIconName.directions),
+      findsNothing,
+    );
   });
 
   testWidgets('AT-04 (APP-09): chưa có nhóm thì có 2 nút mở APP-12, APP-14', (tester) async {

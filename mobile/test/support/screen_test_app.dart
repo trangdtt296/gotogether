@@ -52,6 +52,7 @@ Future<ScreenTestApp> openScreenApp(
   required String location,
   required Map<String, Widget> screens,
   List<Override> overrides = const [],
+  List<GoRoute> routes = const [],
 }) async {
   tester.view.physicalSize = const Size(400, 1000);
   tester.view.devicePixelRatio = 1;
@@ -61,6 +62,7 @@ Future<ScreenTestApp> openScreenApp(
     initialLocation: location,
     routes: [
       for (final entry in screens.entries) GoRoute(path: entry.key, builder: (_, _) => entry.value),
+      ...routes,
       GoRoute(path: '/:rest(.*)', builder: (_, state) => Text(state.matchedLocation)),
     ],
   );
