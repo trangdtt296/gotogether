@@ -25,12 +25,13 @@ import vn.gotogether.shared.storage.FileStorage;
 
 /**
  * Quản lý nhóm (APP-16). Mọi thao tác khóa dòng nhóm trước rồi mới đọc vai trò, số thành viên. V-01
- * kiểm tra ở máy chủ. TODO(APP-39): gửi thông báo đẩy cho người liên quan (BR-06, MSG-14-10).
+ * kiểm tra ở máy chủ. Thông báo cho người liên quan: {@link GroupNotifier}.
  */
 @Service
 @RequiredArgsConstructor
 public class GroupManageService {
 
+  private final GroupNotifier notifier;
   private final GroupManageRepository repository;
   private final GroupWriteRepository groups;
   private final MyGroupRepository myGroups;
@@ -115,6 +116,7 @@ public class GroupManageService {
     asLeader(userId, groupId);
     Member target = otherMember(userId, groupId, targetId);
     repository.transferLeader(groupId, userId, target.userId(), Instant.now(clock));
+    notifier.becameLeader(groupId, target.userId());
   }
 
   /** A4, BR-03. */
@@ -123,12 +125,14 @@ public class GroupManageService {
     asLeader(userId, groupId);
     Member target = otherMember(userId, groupId, targetId);
     repository.remove(groupId, target.userId(), Instant.now(clock));
+    notifier.removed(groupId, target.userId());
   }
 
   /** A5, BR-04. */
   @Transactional
   public void dissolve(long userId, long groupId) {
     asLeader(userId, groupId);
+    notifier.dissolving(groupId, userId);
     groups.dissolve(groupId, Instant.now(clock));
   }
 
@@ -145,10 +149,13 @@ public class GroupManageService {
       }
       Member successor = otherMember(userId, groupId, successorId);
       repository.transferLeader(groupId, userId, successor.userId(), now);
+      notifier.becameLeader(groupId, successor.userId());
     }
     groups.leave(groupId, userId, now);
     if (last) {
       groups.dissolve(groupId, now);
+    } else {
+      notifier.left(groupId, userId);
     }
   }
 
@@ -171,14 +178,16 @@ public class GroupManageService {
     }
     repository.insertMember(groupId, request.userId(), request.cityId(), now);
     repository.decide(requestId, "APPROVED", userId, now);
+    notifier.approved(groupId, request.userId(), userId);
   }
 
   @Transactional
   public void reject(long userId, long groupId, long requestId) {
     asLeader(userId, groupId);
     Instant now = Instant.now(clock);
-    pendingRequest(groupId, requestId, now);
+    RequestRow request = pendingRequest(groupId, requestId, now);
     repository.decide(requestId, "REJECTED", userId, now);
+    notifier.declined(request.userId(), repository.groupName(groupId));
   }
 
   private RequestRow pendingRequest(long groupId, long requestId, Instant now) {

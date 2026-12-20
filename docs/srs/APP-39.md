@@ -84,7 +84,7 @@ APP-39 lưu lại mọi thông báo trong app để người dùng xem lại, k�
 | --- | --- |
 | BR-01 | Bảng ánh xạ loại thông báo, công tắc ở APP-42 và màn hình đích khi bấm vào (xem bảng ngay dưới). Mọi loại thông báo thuộc đúng 1 trong 4 công tắc, hoặc thuộc nhóm thông báo hệ thống luôn gửi (BR-05). |
 | BR-02 | Giữ thông báo 90 ngày, sau đó tự xóa khỏi danh sách. |
-| BR-03 | Lịch tự động: 07:00 Thứ Hai (nhiệm vụ mới, đã mở từ 00:00:00), 18:00 Chủ nhật (nhắc hạn). |
+| BR-03 | Lịch tự động theo tuần chơi (QĐ-75): 07:00 ngày đầu tuần (nhiệm vụ mới, MSG-39-03), 18:00 ngày cuối tuần (nhắc hạn, MSG-39-04). |
 | BR-04 | Loại bị tắt ở APP-42 vẫn lưu trong APP-39, chỉ không đẩy lên điện thoại. |
 | BR-05 | Nhóm thông báo hệ thống luôn gửi, không tắt được bằng công tắc nào (GT-020): Premium sắp hết hạn / đã gia hạn / đã hết hạn hoặc gia hạn lỗi / đã hoàn tiền; lượt hoàn thành bị Admin hủy; tài khoản bị khóa; sự kiện chung kết dời lịch / bị hủy / có lịch thay thế / đã hoàn tiền vé (gửi thêm email tới email tài khoản để người dùng không bỏ lỡ khi đã tắt thông báo đẩy); đội vận hành trả lời báo cáo ở APP-43. Lý do: các thông báo này ảnh hưởng trực tiếp tới tiền, vé hoặc quyền dùng app của người dùng. Bảng ở BR-01 là bảng gốc duy nhất; APP-42 trỏ về đây, không lặp lại (GT-084). |
 | BR-06 | Phạm vi MVP (QĐ-65): chưa có các thông báo về Premium, vé, sự kiện chung kết, hoàn tiền và nhiệm vụ bí mật; các dòng đó trong bảng ánh xạ giữ nguyên để phát triển sau. Công tắc “Sự kiện và vé” ở APP-42 tạm ẩn. |
@@ -121,6 +121,8 @@ APP-39 lưu lại mọi thông báo trong app để người dùng xem lại, k�
 | Đã hoàn tiền vé | Luôn gửi, không tắt được, kèm email (BR-05) | APP-38 Vé của tôi |
 | Tài khoản bị khóa | Luôn gửi, không tắt được (BR-05) | APP-03 Đăng nhập (kèm MSG-01-05) |
 
+Người không còn (hoặc chưa) ở trong nhóm không mở được APP-15, nên thông báo bị từ chối, hết hạn (MSG-14-10) và bị xóa khỏi nhóm (MSG-39-09) mở APP-11. Người vừa thao tác (người duyệt, người rời, trưởng nhóm giải tán) không nhận thông báo về việc đó.
+
 ## 5. Thiết kế màn hình (wireframe)
 
 UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8 px), vùng màn hình bo góc 48 px; CSS các class (`screen`, `sb`, `hi`, `btn-p`, `btn-s`, `dlg`…) nằm trong file Quy tắc chung. Để xem trước: dán HTML vào trong `<div class="device">…</div>` cùng CSS đó.
@@ -154,6 +156,16 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | --- | --- | --- | --- | --- | --- |
 | MSG-39-01 | (đã bỏ) |  |  | App không lưu dữ liệu trên máy nên không còn chế độ xem ngoại tuyến. Lỗi mạng dùng banner MSG-47-01 của APP-47, nội dung phía dưới để rỗng. |  |
 | MSG-39-02 | (đã bỏ) |  |  | Màn hình không còn khối báo lỗi riêng. Máy chủ lỗi thì hiện banner MSG-47-08, lỗi mạng thì MSG-47-01; danh sách phía dưới để rỗng (QĐ-16). |  |
+| MSG-39-03 | Thông báo | Thông báo đẩy và hộp thông báo: Người chơi trong thành phố |  | Tuần mới ở {thành phố} đã có 3 nhiệm vụ. |  |
+| MSG-39-04 | Thông báo | Thông báo đẩy và hộp thông báo: Nhóm chưa hoàn thành nhiệm vụ nào |  | Sắp hết tuần, nhóm {tên nhóm} chưa hoàn thành nhiệm vụ nào. |  |
+| MSG-39-05 | Thông báo | Thông báo đẩy và hộp thông báo: Trưởng nhóm |  | {tên} muốn vào nhóm {tên nhóm}. |  |
+| MSG-39-06 | Thông báo | Thông báo đẩy và hộp thông báo: Người gửi yêu cầu |  | Bạn đã vào nhóm {tên nhóm}. |  |
+| MSG-39-07 | Thông báo | Thông báo đẩy và hộp thông báo: Thành viên khác trong nhóm |  | {tên} vừa vào nhóm {tên nhóm}. |  |
+| MSG-39-08 | Thông báo | Thông báo đẩy và hộp thông báo: Thành viên còn lại |  | {tên} đã rời nhóm {tên nhóm}. |  |
+| MSG-39-09 | Thông báo | Thông báo đẩy và hộp thông báo: Người bị xóa |  | Bạn không còn trong nhóm {tên nhóm}. |  |
+| MSG-39-10 | Thông báo | Thông báo đẩy và hộp thông báo: Thành viên (trừ trưởng nhóm giải tán) |  | Nhóm {tên nhóm} đã giải tán. |  |
+| MSG-39-11 | Thông báo | Thông báo đẩy và hộp thông báo: Trưởng nhóm mới |  | Bạn là trưởng nhóm mới của {tên nhóm}. |  |
+| MSG-39-12 | Thông báo | Thông báo đẩy và hộp thông báo: Người nhận tem của lượt đó |  | Lượt hoàn thành “{tên nhiệm vụ}” đã bị hủy. |  |
 
 ## 9. Dữ liệu sử dụng
 

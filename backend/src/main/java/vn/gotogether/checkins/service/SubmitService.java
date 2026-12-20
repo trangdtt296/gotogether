@@ -10,6 +10,7 @@ import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -20,6 +21,9 @@ import vn.gotogether.checkins.repository.CheckinRepository;
 import vn.gotogether.checkins.repository.CheckinRepository.AttemptRow;
 import vn.gotogether.groups.api.GroupApi;
 import vn.gotogether.groups.api.GroupApi.ActiveGroup;
+import vn.gotogether.notifications.api.NotificationApi;
+import vn.gotogether.notifications.api.NotificationApi.Category;
+import vn.gotogether.notifications.api.NotificationApi.Message;
 import vn.gotogether.settings.api.ParamKey;
 import vn.gotogether.settings.api.SystemParameterApi;
 import vn.gotogether.shared.error.BusinessException;
@@ -42,6 +46,7 @@ public class SubmitService {
   private final FileStorage storage;
   private final Clock clock;
   private final StampApi stamps;
+  private final NotificationApi notifications;
   private final SecureRandom random = new SecureRandom();
 
   @Transactional
@@ -129,6 +134,18 @@ public class SubmitService {
             now,
             members));
     repository.finishAttempt(a.id(), "COMPLETED", now);
+    // MSG-19-01: mọi thành viên; bấm vào mở tem (APP-39 BR-01)
+    var message =
+        new Message(
+            "MSG-19-01",
+            Map.of(
+                "Tên nhóm", group.name(),
+                "tên nhiệm vụ", repository.missionTitle(a.missionId()),
+                "điểm", String.valueOf(points)));
+    for (Long member : members) {
+      notifications.send(
+          member, Category.GROUP_ACTIVITY, message, "/missions/" + a.missionId() + "/stamp");
+    }
     return new SubmitResponse(completionId.get(), now, points, members.size());
   }
 

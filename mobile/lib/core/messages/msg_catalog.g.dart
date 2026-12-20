@@ -215,6 +215,16 @@ abstract final class MsgCode {
   static const MSG_38_05 = "MSG-38-05";
   static const MSG_39_01 = "MSG-39-01";
   static const MSG_39_02 = "MSG-39-02";
+  static const MSG_39_03 = "MSG-39-03";
+  static const MSG_39_04 = "MSG-39-04";
+  static const MSG_39_05 = "MSG-39-05";
+  static const MSG_39_06 = "MSG-39-06";
+  static const MSG_39_07 = "MSG-39-07";
+  static const MSG_39_08 = "MSG-39-08";
+  static const MSG_39_09 = "MSG-39-09";
+  static const MSG_39_10 = "MSG-39-10";
+  static const MSG_39_11 = "MSG-39-11";
+  static const MSG_39_12 = "MSG-39-12";
   static const MSG_40_01 = "MSG-40-01";
   static const MSG_40_02 = "MSG-40-02";
   static const MSG_41_01 = "MSG-41-01";
@@ -647,6 +657,16 @@ const Map<String, MsgInfo> msgCatalog = {
   "MSG-38-05": MsgInfo(code: "MSG-38-05", screen: "APP-38", type: "Thông báo", display: "Khung trên thẻ vé", title: "Sự kiện đã hủy", body: "Sự kiện đã bị hủy bởi Ban tổ chức. Tiền vé sẽ được hoàn thủ công 100% về phương thức thanh toán ban đầu trong 7–14 ngày làm việc. Số tiền hoàn: {số tiền đã thanh toán}.", buttons: ""),
   "MSG-39-01": MsgInfo(code: "MSG-39-01", screen: "APP-39", type: "(đã bỏ)", display: "", title: "", body: "App không lưu dữ liệu trên máy nên không còn chế độ xem ngoại tuyến. Lỗi mạng dùng banner MSG-47-01 của APP-47, nội dung phía dưới để rỗng.", buttons: ""),
   "MSG-39-02": MsgInfo(code: "MSG-39-02", screen: "APP-39", type: "(đã bỏ)", display: "", title: "", body: "Màn hình không còn khối báo lỗi riêng. Máy chủ lỗi thì hiện banner MSG-47-08, lỗi mạng thì MSG-47-01; danh sách phía dưới để rỗng (QĐ-16).", buttons: ""),
+  "MSG-39-03": MsgInfo(code: "MSG-39-03", screen: "APP-39", type: "Thông báo", display: "Thông báo đẩy và hộp thông báo: Người chơi trong thành phố", title: "", body: "Tuần mới ở {thành phố} đã có 3 nhiệm vụ.", buttons: ""),
+  "MSG-39-04": MsgInfo(code: "MSG-39-04", screen: "APP-39", type: "Thông báo", display: "Thông báo đẩy và hộp thông báo: Nhóm chưa hoàn thành nhiệm vụ nào", title: "", body: "Sắp hết tuần, nhóm {tên nhóm} chưa hoàn thành nhiệm vụ nào.", buttons: ""),
+  "MSG-39-05": MsgInfo(code: "MSG-39-05", screen: "APP-39", type: "Thông báo", display: "Thông báo đẩy và hộp thông báo: Trưởng nhóm", title: "", body: "{tên} muốn vào nhóm {tên nhóm}.", buttons: ""),
+  "MSG-39-06": MsgInfo(code: "MSG-39-06", screen: "APP-39", type: "Thông báo", display: "Thông báo đẩy và hộp thông báo: Người gửi yêu cầu", title: "", body: "Bạn đã vào nhóm {tên nhóm}.", buttons: ""),
+  "MSG-39-07": MsgInfo(code: "MSG-39-07", screen: "APP-39", type: "Thông báo", display: "Thông báo đẩy và hộp thông báo: Thành viên khác trong nhóm", title: "", body: "{tên} vừa vào nhóm {tên nhóm}.", buttons: ""),
+  "MSG-39-08": MsgInfo(code: "MSG-39-08", screen: "APP-39", type: "Thông báo", display: "Thông báo đẩy và hộp thông báo: Thành viên còn lại", title: "", body: "{tên} đã rời nhóm {tên nhóm}.", buttons: ""),
+  "MSG-39-09": MsgInfo(code: "MSG-39-09", screen: "APP-39", type: "Thông báo", display: "Thông báo đẩy và hộp thông báo: Người bị xóa", title: "", body: "Bạn không còn trong nhóm {tên nhóm}.", buttons: ""),
+  "MSG-39-10": MsgInfo(code: "MSG-39-10", screen: "APP-39", type: "Thông báo", display: "Thông báo đẩy và hộp thông báo: Thành viên (trừ trưởng nhóm giải tán)", title: "", body: "Nhóm {tên nhóm} đã giải tán.", buttons: ""),
+  "MSG-39-11": MsgInfo(code: "MSG-39-11", screen: "APP-39", type: "Thông báo", display: "Thông báo đẩy và hộp thông báo: Trưởng nhóm mới", title: "", body: "Bạn là trưởng nhóm mới của {tên nhóm}.", buttons: ""),
+  "MSG-39-12": MsgInfo(code: "MSG-39-12", screen: "APP-39", type: "Thông báo", display: "Thông báo đẩy và hộp thông báo: Người nhận tem của lượt đó", title: "", body: "Lượt hoàn thành “{tên nhiệm vụ}” đã bị hủy.", buttons: ""),
   "MSG-40-01": MsgInfo(code: "MSG-40-01", screen: "APP-40", type: "(đã bỏ)", display: "", title: "", body: "App không lưu dữ liệu trên máy nên không còn chế độ xem ngoại tuyến. Lỗi mạng dùng banner MSG-47-01 của APP-47, nội dung phía dưới để rỗng.", buttons: ""),
   "MSG-40-02": MsgInfo(code: "MSG-40-02", screen: "APP-40", type: "Thông báo", display: "Dấu gạch ngang thay cho số", title: "", body: "Chưa có số liệu thì 3 ô hiện dấu gạch ngang, không hiện nút hay thông báo lỗi riêng (QĐ-16).", buttons: ""),
   "MSG-41-01": MsgInfo(code: "MSG-41-01", screen: "APP-41", type: "Thông báo", display: "Toast", title: "", body: "Đã lưu hồ sơ.", buttons: ""),

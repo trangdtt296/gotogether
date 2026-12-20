@@ -69,12 +69,22 @@ class SubmitServiceTest {
             return now;
           }
         };
-    service = new SubmitService(repository, groups, parameters, storage, clock, stamps);
+    service =
+        new SubmitService(
+            repository,
+            groups,
+            parameters,
+            storage,
+            clock,
+            stamps,
+            mock(vn.gotogether.notifications.api.NotificationApi.class));
     when(parameters.getInt(ParamKey.MISSION_UPLOAD_GRACE_SECONDS)).thenReturn(10);
     when(parameters.getInt(ParamKey.GROUP_MIN_MEMBERS_FOR_MISSION)).thenReturn(2);
     when(parameters.getInt(ParamKey.MISSION_POINTS_EASY)).thenReturn(1);
     when(groups.activeGroups(1L)).thenReturn(List.of(new ActiveGroup(7, "Nhóm", null, 3, 3)));
     when(groups.activeMemberIds(7L)).thenReturn(List.of(1L, 2L, 4L));
+    when(repository.missionTitle(5L)).thenReturn("Nhiệm vụ");
+    when(repository.missionTitle(10L)).thenReturn("Nhiệm vụ");
     attempt("CHECKED_IN", CHECKIN.plusSeconds(120), CHECKIN.plusSeconds(86_400));
     when(repository.insertCompletion(any(), any(), anyInt(), anyString(), anyInt()))
         .thenReturn(Optional.of(50L));

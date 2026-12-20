@@ -355,8 +355,14 @@ class _HomeContent extends ConsumerWidget {
           displayName: data.displayName,
           hasUnread: data.unreadNotifications > 0,
           onCityTap: onPickCity,
-          // AC-02: APP-39 đang là khung tạm (KAN-78)
-          onBellTap: () => unawaited(context.push(Routes.app39Notifications)),
+          // AC-02: quay về thì lấy lại để chấm đỏ đúng (APP-39 AC-02)
+          onBellTap: () => unawaited(
+            context.push<void>(Routes.app39Notifications).then((_) {
+              if (context.mounted) {
+                unawaited(ref.read(app07HomeControllerProvider.notifier).reloadAfterReturn());
+              }
+            }),
+          ),
         ),
         const SizedBox(height: GtSpace.s4),
         if (group != null)

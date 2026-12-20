@@ -9,6 +9,7 @@ import 'package:gotogether/design_system/theme/gt_theme.dart';
 import 'package:gotogether/design_system/tokens/gt_tokens.g.dart';
 import 'package:gotogether/features/auth/domain/login_notice.dart';
 import 'package:gotogether/features/auth/presentation/auth_route_args.dart';
+import 'package:gotogether/features/notifications/presentation/push_opener.dart';
 import 'package:gotogether/features/settings/data/push_registrar.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -25,7 +26,10 @@ class GoTogetherApp extends ConsumerWidget {
     });
     // Thông báo đẩy: đăng ký mã của máy khi mở app đã có phiên và mỗi khi bắt đầu phiên mới
     final registrar = ref.watch(pushRegistrarProvider);
-    ref.listen(sessionStartedProvider, (_, _) => unawaited(registrar.sync()));
+    ref
+      ..listen(sessionStartedProvider, (_, _) => unawaited(registrar.sync()))
+      // APP-39 AC-01: bấm thông báo đẩy thì mở màn đích
+      ..watch(pushOpenerProvider);
     return MaterialApp.router(
       title: env.isDev ? 'GoTogether Dev' : 'GoTogether',
       theme: GtTheme.light(),

@@ -2700,6 +2700,34 @@ paths:
           description: MSG-A07-01 thiếu ghi chú, MSG-A07-04 chưa tích đủ
         "409":
           description: MSG-A07-02 đã được xử lý, hoặc người khác đang xử lý
+  /app/me/notifications:
+    get:
+      tags: [App – Thông báo]
+      summary: Hộp thông báo, mới nhất trước (APP-39)
+      parameters:
+        - { name: before, in: query, schema: { type: integer, format: int64 }, description: id cũ nhất đã tải }
+      responses:
+        "200":
+          description: Tối đa 30 thông báo trong 90 ngày
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AppNotificationList" }
+  /app/me/notifications/{id}/read:
+    post:
+      tags: [App – Thông báo]
+      summary: Đánh dấu đã đọc một thông báo (APP-39 AC-01)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "204":
+          description: Đã đọc
+  /app/me/notifications/read-all:
+    post:
+      tags: [App – Thông báo]
+      summary: Đọc hết (APP-39 AC-02)
+      responses:
+        "204":
+          description: Đã đọc hết
   /admin/leaderboard:
     get:
       tags: [Admin – Xếp hạng]
@@ -4307,6 +4335,26 @@ components:
       properties:
         name: { type: string, nullable: true }
         leader: { type: boolean }
+    AppNotificationList:
+      type: object
+      required: [items, hasMore, unreadCount]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/AppNotification" }
+        hasMore: { type: boolean }
+        unreadCount: { type: integer }
+    AppNotification:
+      type: object
+      required: [id, type, category, body, createdAt, read]
+      properties:
+        id: { type: integer, format: int64 }
+        type: { type: string, description: Mã MSG }
+        category: { type: string, enum: [NEW_MISSION, GROUP_ACTIVITY, PROPOSAL_BADGE_VOUCHER, EVENT_TICKET, ALWAYS] }
+        body: { type: string }
+        createdAt: { type: string, format: date-time }
+        read: { type: boolean }
+        route: { type: string, nullable: true }
     ProposalCreatedResponse:
       type: object
       required: [id]

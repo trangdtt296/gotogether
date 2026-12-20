@@ -9,12 +9,21 @@ public interface NotificationApi {
   int countUnread(long userId);
 
   /**
-   * Lưu vào hộp thông báo, rồi gửi đẩy sau khi giao dịch commit nếu người nhận bật công tắc "Đề
-   * xuất, huy hiệu, voucher" (APP-42).
+   * Lưu vào hộp thông báo, rồi gửi đẩy sau khi giao dịch commit nếu người nhận bật công tắc của
+   * nhóm đó ở APP-42 (BR-01, BR-04 của APP-39).
    *
    * @param route đường dẫn trong app mở khi bấm thông báo
    */
-  void notifyProposalOrBadge(long userId, Message message, String route);
+  void send(long userId, Category category, Message message, String route);
+
+  /** Công tắc ở APP-42; {@code ALWAYS} là nhóm luôn gửi (BR-05 của APP-39). */
+  enum Category {
+    NEW_MISSION,
+    GROUP_ACTIVITY,
+    PROPOSAL_BADGE_VOUCHER,
+    EVENT_TICKET,
+    ALWAYS
+  }
 
   /**
    * @param type mã MSG của thông báo

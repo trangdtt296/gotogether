@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.gotogether.notifications.api.NotificationApi;
+import vn.gotogether.notifications.api.NotificationApi.Category;
 import vn.gotogether.notifications.api.NotificationApi.Message;
 import vn.gotogether.proposals.api.ProposalApi;
 import vn.gotogether.stamps.repository.BadgeRepository;
@@ -93,8 +94,11 @@ public class BadgeService {
           && !had.containsKey(p.badge().id())
           && repository.award(userId, p.badge().id(), now)) {
         fresh.add(p.badge());
-        notifications.notifyProposalOrBadge(
-            userId, new Message("MSG-26-01", Map.of("tên", p.badge().name())), "/me/collection");
+        notifications.send(
+            userId,
+            Category.PROPOSAL_BADGE_VOUCHER,
+            new Message("MSG-26-01", Map.of("tên", p.badge().name())),
+            "/me/collection");
       }
     }
     return fresh;

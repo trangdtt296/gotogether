@@ -16,6 +16,9 @@ public class GroupManageRepository {
   private final JdbcTemplate jdbc;
 
   /** Một người đang ở trong nhóm còn hoạt động. */
+  /** Người có yêu cầu vào nhóm không được duyệt. */
+  public record DeclinedRequest(long userId, String groupName) {}
+
   public record Member(long userId, String name, boolean leader) {}
 
   public record RequestRow(
@@ -70,12 +73,26 @@ public class GroupManageRepository {
   }
 
   /** APP-16 BR-10: yêu cầu gửi trước {@code cutoff} thì hết hạn. */
-  public void expireRequests(Instant cutoff, Instant now) {
-    jdbc.update(
-        "UPDATE group_join_request SET status = 'CANCELLED', decided_at = ?"
-            + " WHERE status = 'PENDING' AND requested_at < ?",
+  public List<DeclinedRequest> expireRequests(Instant cutoff, Instant now) {
+    return jdbc.query(
+        """
+        UPDATE group_join_request r SET status = 'CANCELLED', decided_at = ?
+        FROM player_group g
+        WHERE g.id = r.group_id AND r.status = 'PENDING' AND r.requested_at < ?
+        RETURNING r.user_id, g.name
+        """,
+        (rs, i) -> new DeclinedRequest(rs.getLong("user_id"), rs.getString("name")),
         Timestamp.from(now),
         Timestamp.from(cutoff));
+  }
+
+  public String userName(long userId) {
+    return jdbc.queryForObject(
+        "SELECT display_name FROM app_user WHERE id = ?", String.class, userId);
+  }
+
+  public String groupName(long groupId) {
+    return jdbc.queryForObject("SELECT name FROM player_group WHERE id = ?", String.class, groupId);
   }
 
   public void decide(long requestId, String status, long decidedBy, Instant at) {

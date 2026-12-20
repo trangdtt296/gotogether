@@ -19,11 +19,13 @@ class JoinRequestExpiry {
 
   private final GroupManageRepository repository;
   private final SystemParameterApi parameters;
+  private final GroupNotifier notifier;
 
-  // TODO(APP-39): báo MSG-14-10 cho người gửi yêu cầu hết hạn
   @Transactional
   void expire(Instant now) {
     Duration ttl = Duration.ofDays(parameters.getInt(ParamKey.GROUP_JOIN_REQUEST_EXPIRE_DAYS));
-    repository.expireRequests(now.minus(ttl), now);
+    repository
+        .expireRequests(now.minus(ttl), now)
+        .forEach(r -> notifier.declined(r.userId(), r.groupName()));
   }
 }
