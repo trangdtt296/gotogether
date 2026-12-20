@@ -54,7 +54,7 @@ void main() {
     );
   });
 
-  Future<GroupTestApp> open(WidgetTester tester) async {
+  Future<ScreenTestApp> open(WidgetTester tester) async {
     final profile = _ProfileApi();
     when(profile.getProfile).thenThrow(offline());
     final app = await openGroupApp(

@@ -1,0 +1,144 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gotogether/core/messages/msg.dart';
+import 'package:gotogether/core/messages/msg_catalog.g.dart';
+import 'package:gotogether/design_system/design_system.dart';
+import 'package:gotogether/features/missions/data/missions_api.dart';
+import 'package:gotogether/features/missions/domain/mission_models.dart';
+import 'package:gotogether/features/missions/presentation/screens/app09_mission_screen.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../support/screen_test_app.dart';
+
+class _Api extends Mock implements MissionsApi;
+
+const _group = MissionGroup(id: 3, name: 'Team Bánh Mì');
+
+MissionDetail _mission(
+  MissionGroupStatus status, {
+  MissionGroup? group = _group,
+  DateTime? completedAt,
+}) => MissionDetail(
+  id: 5,
+  cityId: 1,
+  cityName: 'Hà Nội',
+  title: 'Ăn phở sáng',
+  description: 'Cả nhóm ăn một bát phở trước 9 giờ.',
+  difficulty: GtDifficulty.medium,
+  points: 2,
+  singlePoint: false,
+  // 23:59 Chủ nhật 27/12 giờ Việt Nam
+  deadline: DateTime.utc(2026, 12, 27, 16, 59),
+  groupStatus: status,
+  group: group,
+  completedAt: completedAt,
+);
+
+void main() {
+  late _Api api;
+
+  setUp(() => api = _Api());
+
+  Future<ScreenTestApp> open(WidgetTester tester, [MissionDetail? mission]) {
+    if (mission != null) when(() => api.getMission(5)).thenAnswer((_) async => mission);
+    return openScreenApp(
+      tester,
+      location: '/missions/5',
+      screens: {'/missions/:id': const App09MissionScreen(missionId: 5)},
+      overrides: [missionsApiProvider.overrideWithValue(api)],
+    );
+  }
+
+  testWidgets('AT-01 (APP-09): đủ thông tin, "Làm nhiệm vụ" mở APP-17', (tester) async {
+    final app = await open(tester, _mission(MissionGroupStatus.ready));
+
+    expect(find.textContaining('+2 điểm'), findsOneWidget);
+    expect(find.text('Ăn phở sáng'), findsOneWidget);
+    expect(find.text('Cả nhóm ăn một bát phở trước 9 giờ.'), findsOneWidget);
+    expect(find.text('23:59 Chủ nhật, 27/12'), findsOneWidget);
+    await tapAndAdvance(tester, find.text('Làm nhiệm vụ'));
+    expect(app.path, '/missions/5/checkin');
+  });
+
+  testWidgets('AT-03 (APP-09): nhiệm vụ tự do ghi "Bất kỳ đâu", không có "Chỉ đường"', (
+    tester,
+  ) async {
+    await open(tester, _mission(MissionGroupStatus.ready));
+
+    expect(find.text('Bất kỳ đâu ở Hà Nội'), findsOneWidget);
+    expect(find.bySemanticsLabel('Chỉ đường'), findsNothing);
+  });
+
+  testWidgets('AT-04 (APP-09): chưa có nhóm thì có 2 nút mở APP-12, APP-14', (tester) async {
+    final app = await open(tester, _mission(MissionGroupStatus.noGroup, group: null));
+    expect(find.text('Làm nhiệm vụ'), findsNothing);
+
+    await tapAndAdvance(tester, find.text('Tạo nhóm'));
+    expect(app.path, '/groups/new');
+    app.router.pop();
+    await advance(tester);
+
+    await tapAndAdvance(tester, find.text('Nhập mã nhóm'));
+    expect(app.path, '/join');
+  });
+
+  testWidgets('AT-05 (APP-09): nhóm 1 người thì hiện MSG-09-05, "Mời thêm bạn" mở APP-13', (
+    tester,
+  ) async {
+    final app = await open(tester, _mission(MissionGroupStatus.needMembers));
+    expect(find.text(msgBody(MsgCode.MSG_09_05)), findsOneWidget);
+    expect(find.text('Làm nhiệm vụ'), findsNothing);
+
+    await tapAndAdvance(tester, find.text(msgInfo(MsgCode.MSG_09_05).buttons));
+
+    expect(app.path, '/groups/3/invite');
+  });
+
+  testWidgets('AT-06 (APP-09): đang chờ duyệt thì nút chính bị khóa', (tester) async {
+    await open(tester, _mission(MissionGroupStatus.pendingApproval, group: null));
+
+    final button = find.widgetWithText(GtButton, 'Đang chờ trưởng nhóm duyệt');
+    expect(tester.widget<GtButton>(button).onPressed, isNull);
+  });
+
+  testWidgets('AT-07 (APP-09): đã hoàn thành thì ghi giờ, "Xem tem" mở APP-23', (tester) async {
+    final app = await open(
+      tester,
+      _mission(MissionGroupStatus.completed, completedAt: DateTime.utc(2026, 12, 20, 2, 5)),
+    );
+    expect(find.text('Team Bánh Mì đã hoàn thành lúc 09:05, 20/12'), findsOneWidget);
+
+    await tapAndAdvance(tester, find.text('Xem tem'));
+
+    expect(app.path, '/missions/5/stamp');
+  });
+
+  testWidgets('AT-08 (APP-09): quá hạn thì nút "Đã hết hạn" không bấm được', (tester) async {
+    await open(tester, _mission(MissionGroupStatus.expired));
+
+    final button = find.widgetWithText(GtButton, msgBody(MsgCode.MSG_09_02));
+    expect(tester.widget<GtButton>(button).onPressed, isNull);
+  });
+
+  testWidgets('AT-09 (APP-09): nhiệm vụ đã gỡ thì hiện MSG-09-03 rồi về APP-07', (tester) async {
+    when(() => api.getMission(5)).thenThrow(problem(404, MsgCode.MSG_09_03));
+    final app = await open(tester);
+    expect(find.text(msgBody(MsgCode.MSG_09_03)), findsOneWidget);
+
+    await tapAndAdvance(tester, find.text(msgInfo(MsgCode.MSG_09_03).buttons));
+
+    expect(app.path, '/home');
+  });
+
+  testWidgets('AT-10 (APP-09): mất mạng thì hiện banner MSG-47-01, nội dung để rỗng', (
+    tester,
+  ) async {
+    when(() => api.getMission(5)).thenThrow(offline());
+
+    await open(tester);
+
+    expect(find.text(msgInfo(MsgCode.MSG_47_01).title), findsOneWidget);
+    // Banner trải hết bề ngang, không bị bóp theo nút quay lại
+    expect(tester.getSize(find.byType(GtNetworkBanner)).width, 400);
+    expect(find.text('Ăn phở sáng'), findsNothing);
+  });
+}

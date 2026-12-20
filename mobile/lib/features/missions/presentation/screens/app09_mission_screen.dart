@@ -89,7 +89,10 @@ class _App09MissionScreenState extends ConsumerState<App09MissionScreen> {
                 padding: EdgeInsets.fromLTRB(GtSpace.s6, 72, GtSpace.s6, 0),
                 child: GtSkeletonList(),
               ),
-            ),
+            )
+          else
+            // Lỗi tải: không có nội dung, vẫn giữ Stack rộng cả màn để banner không bị bóp
+            const SizedBox.expand(),
           // STT 1
           SafeArea(
             child: Padding(

@@ -30,7 +30,7 @@ void main() {
   });
 
   /// Mở màn [from] rồi mở APP-13 chồng lên, như luồng thật.
-  Future<GroupTestApp> open(WidgetTester tester, {String from = '/groups/7'}) async {
+  Future<ScreenTestApp> open(WidgetTester tester, {String from = '/groups/7'}) async {
     final app = await openGroupApp(
       tester,
       api: api,

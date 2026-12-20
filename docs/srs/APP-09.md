@@ -218,7 +218,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 
 | Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
 | --- | --- | --- | --- |
-| AT-01 | Nhóm từ 2 người, nhiệm vụ còn hạn và nhóm chưa làm | Mở APP-09, bấm “Làm nhiệm vụ” | Thấy độ khó, điểm, tên, mô tả, hạn, số người tối thiểu; bấm thì mở APP-17 (BR-02, BR-08, AC-01) |
+| AT-01 | Nhóm từ 2 người, nhiệm vụ còn hạn và nhóm chưa làm | Mở APP-09, bấm “Làm nhiệm vụ” | Thấy độ khó, điểm, tên, mô tả, địa điểm hoặc khu vực, hạn; bấm thì mở APP-17 (BR-02, BR-08, AC-01) |
 | AT-02 | Nhiệm vụ loại “Một điểm” | Mở APP-09, bấm “Chỉ đường” | Bản đồ có ghim và vùng check-in, có dòng bán kính cho phép; bấm thì mở ứng dụng bản đồ tới địa điểm (BR-01, A1) |
 | AT-03 | Nhiệm vụ loại “Tự do” | Mở APP-09 | Hiện “Bất kỳ đâu ở {thành phố}”, không có nút “Chỉ đường” (BR-01) |
 | AT-04 | Người dùng chưa có nhóm ở thành phố của nhiệm vụ | Mở APP-09 | Không có nút “Làm nhiệm vụ”; có 2 nút mở thẳng APP-12 và APP-14 (A5, BR-10) |

@@ -42,7 +42,7 @@ void main() {
     when(() => api.getManage(7)).thenAnswer((_) async => _manage());
   });
 
-  Future<GroupTestApp> open(WidgetTester tester) => openGroupApp(
+  Future<ScreenTestApp> open(WidgetTester tester) => openGroupApp(
     tester,
     api: api,
     location: '/groups/7/manage',

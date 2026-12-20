@@ -30,7 +30,7 @@ void main() {
 
   setUp(() => api = MockGroupsApi());
 
-  Future<GroupTestApp> open(WidgetTester tester) => openGroupApp(
+  Future<ScreenTestApp> open(WidgetTester tester) => openGroupApp(
     tester,
     api: api,
     location: '/groups/7',
