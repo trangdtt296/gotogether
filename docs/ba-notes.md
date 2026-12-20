@@ -264,3 +264,4 @@ Các quyết định đã chốt nhưng **chưa có trong SRS** (`docs/srs/`). K
 | 20/12/2026 | ADM-27 BR-08, STT 6 | Mùa đã kết thúc chỉ hiện thành viên tại lúc mùa kết thúc, không đánh dấu trưởng nhóm (cơ sở dữ liệu không lưu lịch sử đổi trưởng nhóm). Mùa đang chạy vẫn đánh dấu. | Đã sửa SRS ADM-27 | Đã chốt |
 | 20/12/2026 | Khung Web admin, ADM-21 | Mục “Thông báo” về lại menu Cấu hình, bỏ chuông ở thanh trên (thay chốt ngày 14/12): màn này quản lý thông báo đẩy cho người chơi, chuông dễ bị hiểu là thông báo của admin. Tài khoản admin vẫn ở góc trên phải. | Đã sửa SRS ADM-21 | Đã chốt |
 | 20/12/2026 | ADM-06, khung Web admin | Admin chưa có hộp thông báo; tạm hiện số đề xuất chờ duyệt cạnh mục “Đề xuất nhiệm vụ” trong menu. Không gửi email. | Đã sửa SRS ADM-06 | Đã chốt |
+| 20/12/2026 | ADM-07 luồng chính 1 | Dòng “Người gửi” chỉ ghi tên, không ghi số đề xuất đã được duyệt. | Đã sửa SRS ADM-07 (phần chữ; wireframe nếu còn vẽ thì cập nhật) | Đã chốt |

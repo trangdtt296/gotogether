@@ -166,7 +166,7 @@ export function ProposalReviewScreen({ id }: { id: number }) {
     ["Thành phố", p.cityName],
     ["Địa điểm", p.free ? "Tự do trong thành phố" : p.address],
     ["Độ khó gợi ý", p.difficulty ? DIFFICULTY_LABEL[p.difficulty] : "Không chọn"],
-    ["Người gửi", `${p.senderName} · ${p.approvedCount} đề xuất đã được duyệt`],
+    ["Người gửi", p.senderName],
     [
       "Gửi lúc",
       formatVnDateTime(p.sentAt) + (p.resubmitCount > 0 ? ` · gửi lại ${p.resubmitCount} lần` : ""),
