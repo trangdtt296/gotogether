@@ -6,6 +6,7 @@ import { Logo } from "@/components/ui";
 import { useSession } from "@/lib/auth/session-context";
 import { menuForRole } from "@/lib/navigation";
 import { SidebarGroup } from "./SidebarGroup";
+import { usePendingCounts } from "./use-pending-counts";
 import styles from "./Sidebar.module.css";
 
 /**
@@ -16,6 +17,7 @@ import styles from "./Sidebar.module.css";
 export function Sidebar({ collapsed = false }: { collapsed?: boolean }) {
   const pathname = usePathname();
   const menu = menuForRole(useSession().role).filter((group) => !group.hidden);
+  const counts = usePendingCounts(pathname);
   const [closed, setClosed] = useState<ReadonlySet<string>>(new Set());
   const toggle = (label: string) => {
     const next = new Set(closed);
@@ -39,6 +41,7 @@ export function Sidebar({ collapsed = false }: { collapsed?: boolean }) {
             // Menu chỉ còn icon thì luôn mở
             open={collapsed || !closed.has(group.label)}
             onToggle={() => toggle(group.label)}
+            counts={counts}
           />
         ))}
       </div>

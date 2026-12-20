@@ -38,9 +38,8 @@ export function LeaderboardScreen() {
         api.GET("/admin/leaderboard", { params: { query: { ...query, page, size: pageSize } } }),
       ),
     placeholderData: keepPreviousData,
-    // Mùa đang chạy chậm tối đa 1 phút như APP-27
+    // Luôn lấy số mới khi mở; không hỏi định kỳ để phiên vẫn hết hạn khi bỏ đó (ADM-01 BR-05)
     staleTime: 0,
-    refetchInterval: 60_000,
   });
 
   const data = board.data;
