@@ -95,9 +95,6 @@ export const ADMIN_MENU: MenuGroup[] = [
   },
 ];
 
-/** ADM-21 mở bằng chuông ở góc trên phải, không nằm trong menu trái. */
-export const NOTIFICATION_SCREEN = "ADM-21";
-
 /**
  * Màn hình mặc định sau đăng nhập và khi mở màn không có quyền (ADM-01 BR-06): Quản trị → ADM-02;
  * Nội dung → ADM-03; Kiểm duyệt → ADM-15; Tài trợ → ADM-08; Nhân viên quán → trang Quét voucher
@@ -122,6 +119,7 @@ export interface Crumb {
 
 /** Trang con không có trong menu: mẫu đường dẫn → tên. */
 const SUB_PAGES: [RegExp, string][] = [
+  [/^\/proposals\/[^/]+$/, "Duyệt đề xuất"],
   [/^\/missions\/new$/, "Tạo nhiệm vụ"],
   [/^\/missions\/[^/]+$/, "Sửa nhiệm vụ"],
   [/^\/legal\/[^/]+\/new$/, "Tạo phiên bản mới"],

@@ -72,6 +72,8 @@ ADM-06 liệt kê đề xuất nhiệm vụ của người chơi theo bảng tr�
 | BR-02 | Đề xuất đã rút (người chơi bấm Rút ở APP-44) không hiện trong hàng chờ nhưng vẫn đếm vào giới hạn tuần của người gửi. |
 | BR-03 | Một đề xuất chỉ do 1 người xử lý tại một thời điểm: đang mở ở ADM-07 thì dòng hiện “Đang được {tên} xem”. |
 
+**Số chờ duyệt ở menu:** mục “Đề xuất nhiệm vụ” hiện số đề xuất “Đã gửi” (ví dụ (3)), bằng 0 thì ẩn. Cập nhật khi chuyển trang, quay lại tab hoặc sau khi ra quyết định; không tự hỏi máy chủ định kỳ để phiên vẫn hết hạn khi không thao tác (ADM-01 BR-05).
+
 ## 5. Thiết kế màn hình (wireframe)
 
 UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang quét trên điện thoại 390×760 px); CSS các class `aw…` nằm trong file Quy tắc chung mục 4. Để xem trước: dán HTML vào `<div style="width:1280px;height:800px">…</div>` cùng CSS đó. Dữ liệu trong mockup chỉ là ví dụ.

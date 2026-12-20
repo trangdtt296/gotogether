@@ -130,16 +130,7 @@ export function ProposalReviewScreen({ id }: { id: number }) {
     decide.mutate({ decision, note: approve ? null : note.trim(), checklist: checked });
   };
 
-  const header = (
-    <PageHeader
-      title="Duyệt đề xuất"
-      actions={
-        <Button variant="secondary" onClick={back}>
-          Về hàng chờ
-        </Button>
-      }
-    />
-  );
+  const header = <PageHeader title="Duyệt đề xuất" />;
 
   const p = proposal.data;
   if (!p) {
@@ -175,7 +166,7 @@ export function ProposalReviewScreen({ id }: { id: number }) {
     ["Thành phố", p.cityName],
     ["Địa điểm", p.free ? "Tự do trong thành phố" : p.address],
     ["Độ khó gợi ý", p.difficulty ? DIFFICULTY_LABEL[p.difficulty] : "Không chọn"],
-    ["Người gửi", `${p.senderName} · ${p.approvedCount} đề xuất đã được duyệt`],
+    ["Người gửi", p.senderName],
     [
       "Gửi lúc",
       formatVnDateTime(p.sentAt) + (p.resubmitCount > 0 ? ` · gửi lại ${p.resubmitCount} lần` : ""),
@@ -242,7 +233,13 @@ export function ProposalReviewScreen({ id }: { id: number }) {
             {open ? (
               <div className={styles.fields}>
                 <fieldset className={styles.checklist} disabled={locked}>
-                  <legend>Checklist duyệt</legend>
+                  <legend>
+                    1. Checklist duyệt
+                    <span className={styles.progress}>
+                      {checked.length}/{CHECKLIST.length}
+                    </span>
+                  </legend>
+                  <p className={styles.hint}>Tích đủ cả {CHECKLIST.length} mục mới duyệt được.</p>
                   {CHECKLIST.map((item) => (
                     <Checkbox
                       key={item.value}
@@ -263,15 +260,18 @@ export function ProposalReviewScreen({ id }: { id: number }) {
                     </p>
                   )}
                 </fieldset>
-                <RadioGroup
-                  aria-label="Quyết định"
-                  value={decision}
-                  onValueChange={(v) => {
-                    setDecision(v as Decision);
-                    setErrors({});
-                  }}
-                  options={DECISIONS.map((d) => ({ ...d, disabled: locked }))}
-                />
+                <div className={styles.decision}>
+                  <p className={styles.sectionTitle}>2. Chọn một kết quả</p>
+                  <RadioGroup
+                    aria-label="Quyết định"
+                    value={decision}
+                    onValueChange={(v) => {
+                      setDecision(v as Decision);
+                      setErrors({});
+                    }}
+                    options={DECISIONS.map((d) => ({ ...d, disabled: locked }))}
+                  />
+                </div>
                 {(decision === "NEEDS_INFO" || decision === "REJECT") && (
                   <Textarea
                     name="note"

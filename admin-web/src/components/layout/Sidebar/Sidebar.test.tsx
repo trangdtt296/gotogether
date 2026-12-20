@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import type { AdminRole } from "@/lib/auth/permissions";
 import { SessionProvider } from "@/lib/auth/session-context";
@@ -7,9 +8,11 @@ vi.mock("next/navigation", () => ({ usePathname: () => "/moderation/123" }));
 
 const renderFor = (role: AdminRole) =>
   render(
-    <SessionProvider session={{ email: "a@gotogether.vn", role }}>
-      <Sidebar />
-    </SessionProvider>,
+    <QueryClientProvider client={new QueryClient()}>
+      <SessionProvider session={{ email: "a@gotogether.vn", role }}>
+        <Sidebar />
+      </SessionProvider>
+    </QueryClientProvider>,
   );
 
 describe("Sidebar", () => {

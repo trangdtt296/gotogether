@@ -1,5 +1,5 @@
 .sidebar {
-  width: 232px;
+  width: 248px;
   flex: none;
   /* Đứng yên khi nội dung cuộn; menu dài thì cuộn riêng */
   position: sticky;
@@ -86,6 +86,7 @@
 }
 
 .item {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -111,6 +112,7 @@
 }
 .itemLabel {
   flex: 1;
+  white-space: nowrap;
 }
 /* Mục đang mở: khối cam đặc, nổi nhẹ */
 .active,
@@ -146,4 +148,21 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* Số việc chờ xử lý: nằm cuối dòng; menu thu gọn thì đè lên góc icon */
+.itemCount {
+  margin-left: auto;
+}
+
+/* Mục đang mở nền cam đặc nên đảo màu số cho khỏi chìm */
+.active .itemCount > span {
+  background: var(--text-on-brand);
+  color: var(--action-strong);
+}
+
+.collapsed .itemCount {
+  position: absolute;
+  top: 0;
+  right: 0;
 }

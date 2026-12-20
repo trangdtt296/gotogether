@@ -46,7 +46,7 @@ ADM-21 quản lý thông báo đẩy: lịch tự động (07:00 Thứ Hai nhi�
 
 **Sự kiện kích hoạt**
 
-- Bấm biểu tượng chuông “Thông báo” ở góc trên phải Web admin (không nằm trong menu trái).
+- Mở menu Cấu hình → Thông báo. Đây là màn quản lý thông báo đẩy gửi cho người chơi, không phải hộp thông báo của admin.
 
 ## 3. Luồng xử lý
 

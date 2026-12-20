@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { Icon } from "@/components/ui";
+import { CountBadge, Icon } from "@/components/ui";
 import type { MenuGroup, MenuItem } from "@/lib/navigation";
 import styles from "./Sidebar.module.css";
 
-function Item({ item, pathname }: { item: MenuItem; pathname: string }) {
+function Item({ item, pathname, count = 0 }: { item: MenuItem; pathname: string; count?: number }) {
   const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
   return (
     <Link
@@ -14,6 +14,11 @@ function Item({ item, pathname }: { item: MenuItem; pathname: string }) {
     >
       <Icon name={item.icon} size={20} />
       <span className={styles.itemLabel}>{item.label}</span>
+      {count > 0 && (
+        <span className={styles.itemCount}>
+          <CountBadge count={count} label="việc chờ xử lý" />
+        </span>
+      )}
     </Link>
   );
 }
@@ -24,11 +29,14 @@ export function SidebarGroup({
   pathname,
   open,
   onToggle,
+  counts,
 }: {
   group: MenuGroup;
   pathname: string;
   open: boolean;
   onToggle: () => void;
+  /** Số việc chờ xử lý theo mã màn hình. */
+  counts: Record<string, number>;
 }) {
   if (group.flat) {
     return (
@@ -48,7 +56,7 @@ export function SidebarGroup({
       {open && (
         <div className={styles.groupItems}>
           {group.items.map((item) => (
-            <Item key={item.code} item={item} pathname={pathname} />
+            <Item key={item.code} item={item} pathname={pathname} count={counts[item.code]} />
           ))}
         </div>
       )}
