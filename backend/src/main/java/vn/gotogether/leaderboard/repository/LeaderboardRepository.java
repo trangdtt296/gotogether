@@ -48,16 +48,6 @@ public class LeaderboardRepository {
       int weekNo, Instant startAt, Instant endAt, int points, int completions) {}
 
   /**
-   * Bảng của một mùa, dùng chung cho APP-27, APP-28, ADM-27 (BR-03 của ADM-27). Mùa đã chốt đọc
-   * bảng chốt; mùa đang chạy ẩn nhóm ngay khi giải tán; mùa đã hết giữ nhóm còn lúc kết thúc.
-   */
-  public List<RankRow> ranking(long cityId, SeasonRow season, Instant now) {
-    return season.finalized()
-        ? snapshot(cityId, season.id())
-        : live(cityId, season.id(), season.ended(now) ? season.endAt() : now);
-  }
-
-  /**
    * ADM-27 BR-08: thành viên của các nhóm tại {@code at}; {@code at} null là thành viên hiện tại.
    * BR-09: chỉ lấy tên. Trưởng nhóm đứng đầu, còn lại theo thứ tự vào nhóm.
    */

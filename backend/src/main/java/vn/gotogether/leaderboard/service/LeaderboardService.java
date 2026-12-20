@@ -52,7 +52,8 @@ public class LeaderboardService {
             .orElseGet(() -> seasons.isEmpty() ? null : seasons.getFirst());
 
     boolean ended = season != null && season.ended(now);
-    List<RankRow> rows = season == null ? List.of() : repository.ranking(city, season, now);
+    List<RankRow> rows =
+        season == null ? List.of() : SeasonRanking.rows(repository, city, season, now);
     // BR-08: chưa có nhóm thì không có thanh ghim
     LeaderboardEntry mine =
         repository

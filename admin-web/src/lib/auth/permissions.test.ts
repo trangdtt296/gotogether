@@ -45,7 +45,7 @@ describe("Phân quyền Web admin (ADM-23, QĐ-63)", () => {
   });
 
   it("Kiểm duyệt chỉ thấy nhóm Cộng đồng", () => {
-    expect(codes("MODERATOR")).toEqual(["ADM-15", "ADM-16", "ADM-17"]);
+    expect(codes("MODERATOR")).toEqual(["ADM-15", "ADM-16", "ADM-17", "ADM-27"]);
   });
 
   it("ADM-23 BR-01: nhân viên quán / soát vé là vai trò giới hạn", () => {

@@ -55,7 +55,7 @@ public class GroupRankService {
 
     // Cùng nguồn với APP-27 để hạng và điểm hai màn khớp nhau
     List<RankRow> rows =
-        season == null ? List.of() : repository.ranking(group.cityId(), season, now);
+        season == null ? List.of() : SeasonRanking.rows(repository, group.cityId(), season, now);
     RankRow row = rows.stream().filter(r -> r.groupId() == groupId).findFirst().orElse(null);
     // Nhóm đã giải tán chỉ xem được khi còn tên trong bảng của mùa đó (APP-27 BR-10)
     if (row == null && !group.active()) {

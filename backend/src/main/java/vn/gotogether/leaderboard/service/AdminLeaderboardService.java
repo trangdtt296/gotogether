@@ -55,7 +55,8 @@ public class AdminLeaderboardService {
             .findFirst()
             .orElseGet(() -> seasons.isEmpty() ? null : seasons.getFirst());
 
-    List<RankRow> rows = season == null ? List.of() : repository.ranking(city, season, now);
+    List<RankRow> rows =
+        season == null ? List.of() : SeasonRanking.rows(repository, city, season, now);
     // BR-05: thấy mọi nhóm, phân trang
     List<RankRow> slice =
         rows.stream().skip((long) (pageNo - 1) * pageSize).limit(pageSize).toList();
