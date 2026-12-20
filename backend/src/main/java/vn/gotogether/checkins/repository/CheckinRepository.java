@@ -189,6 +189,10 @@ public class CheckinRepository {
         .findFirst();
   }
 
+  public String missionTitle(long missionId) {
+    return jdbc.queryForObject("SELECT title FROM mission WHERE id = ?", String.class, missionId);
+  }
+
   public void insertParticipants(long completionId, java.util.List<Long> userIds) {
     jdbc.batchUpdate(
         "INSERT INTO completion_participant (completion_id, user_id) VALUES (?, ?)",

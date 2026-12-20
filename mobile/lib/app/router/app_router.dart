@@ -27,6 +27,7 @@ import 'package:gotogether/features/home/presentation/screens/app07_home_screen.
 import 'package:gotogether/features/leaderboard/presentation/screens/app27_leaderboard_screen.dart';
 import 'package:gotogether/features/leaderboard/presentation/screens/app28_group_rank_screen.dart';
 import 'package:gotogether/features/missions/presentation/screens/app09_mission_screen.dart';
+import 'package:gotogether/features/notifications/presentation/screens/app39_notifications_screen.dart';
 import 'package:gotogether/features/onboarding/domain/onboarding_page.dart';
 import 'package:gotogether/features/onboarding/presentation/screens/app02_onboarding_screen.dart';
 import 'package:gotogether/features/onboarding/presentation/screens/app05_profile_setup_screen.dart';
@@ -317,8 +318,7 @@ GoRouter appRouter(Ref ref) {
           ),
           GoRoute(
             path: Routes.app39Notifications,
-            builder: (context, state) =>
-                const PlaceholderScreen(code: 'APP-39', title: 'Thông báo', ticket: 'KAN-78'),
+            builder: (context, state) => const App39NotificationsScreen(),
           ),
           GoRoute(
             path: Routes.app12CreateGroup,

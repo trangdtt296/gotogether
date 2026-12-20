@@ -29,17 +29,28 @@ class NotificationPushListener {
             SELECT d.push_token FROM user_device d
             LEFT JOIN user_notification_setting s ON s.user_id = d.user_id
             WHERE d.user_id = ? AND d.push_token IS NOT NULL
-              AND coalesce(s.proposal_badge_voucher_enabled, TRUE)
+              AND CASE ?
+                    WHEN 'NEW_MISSION' THEN coalesce(s.new_mission_enabled, TRUE)
+                    WHEN 'GROUP_ACTIVITY' THEN coalesce(s.group_activity_enabled, TRUE)
+                    WHEN 'PROPOSAL_BADGE_VOUCHER'
+                      THEN coalesce(s.proposal_badge_voucher_enabled, TRUE)
+                    WHEN 'EVENT_TICKET' THEN coalesce(s.event_ticket_enabled, TRUE)
+                    ELSE TRUE
+                  END
             """,
             String.class,
-            n.userId());
+            n.userId(),
+            n.category().name());
     if (tokens.isEmpty()) {
       return;
     }
     PushResult result =
         sender.send(
             new PushMessage(
-                tokens, NotificationInboxService.TITLE, n.body(), Map.of("route", n.route())));
+                tokens,
+                NotificationInboxService.TITLE,
+                n.body(),
+                Map.of("route", n.route(), "id", String.valueOf(n.id()), "type", n.type())));
     result
         .invalidTokens()
         .forEach(

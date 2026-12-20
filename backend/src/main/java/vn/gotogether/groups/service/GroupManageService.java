@@ -31,6 +31,7 @@ import vn.gotogether.shared.storage.FileStorage;
 @RequiredArgsConstructor
 public class GroupManageService {
 
+  private final JoinRequestNotifier notifier;
   private final GroupManageRepository repository;
   private final GroupWriteRepository groups;
   private final MyGroupRepository myGroups;
@@ -177,8 +178,9 @@ public class GroupManageService {
   public void reject(long userId, long groupId, long requestId) {
     asLeader(userId, groupId);
     Instant now = Instant.now(clock);
-    pendingRequest(groupId, requestId, now);
+    RequestRow request = pendingRequest(groupId, requestId, now);
     repository.decide(requestId, "REJECTED", userId, now);
+    notifier.declined(request.userId(), repository.groupName(groupId));
   }
 
   private RequestRow pendingRequest(long groupId, long requestId, Instant now) {

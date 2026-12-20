@@ -29,6 +29,12 @@ abstract interface class PushMessaging {
   Stream<String> get registrations;
 
   Stream<String> get unregistrations;
+
+  /// Dữ liệu kèm thông báo đẩy người dùng vừa bấm khi app đang chạy nền (APP-39 AC-01).
+  Stream<Map<String, String>> get opened;
+
+  /// Dữ liệu của thông báo đã mở app từ lúc app đang tắt; `null` nếu mở app cách khác.
+  Future<Map<String, String>?> initialMessage();
 }
 
 /// Khởi tạo Firebase bằng thông số trong file env (không dùng google-services.json /
@@ -85,6 +91,19 @@ class FirebasePushMessaging implements PushMessaging {
 
   @override
   Stream<String> get unregistrations => _messaging.onUnregistered;
+
+  @override
+  Stream<Map<String, String>> get opened => FirebaseMessaging.onMessageOpenedApp.map(_data);
+
+  @override
+  Future<Map<String, String>?> initialMessage() async {
+    final message = await _messaging.getInitialMessage();
+    return message == null ? null : _data(message);
+  }
+
+  static Map<String, String> _data(RemoteMessage message) => {
+    for (final entry in message.data.entries) entry.key: '${entry.value}',
+  };
 }
 
 /// Chưa cấu hình Firebase: không làm gì.
@@ -108,6 +127,12 @@ class DisabledPushMessaging implements PushMessaging {
 
   @override
   Stream<String> get unregistrations => const Stream.empty();
+
+  @override
+  Stream<Map<String, String>> get opened => const Stream.empty();
+
+  @override
+  Future<Map<String, String>?> initialMessage() async => null;
 }
 
 /// Firebase đã khởi tạo xong trong bootstrap() thì dùng FCM, không thì bản tắt.
