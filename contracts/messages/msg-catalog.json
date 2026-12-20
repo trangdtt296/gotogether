@@ -4271,6 +4271,26 @@
       "body": "Các thay đổi chưa lưu sẽ mất.",
       "buttons": "Ở lại, Bỏ",
       "deferred": false
+    },
+    {
+      "code": "MSG-A27-01",
+      "screen": "ADM-27",
+      "type": "Thông báo",
+      "display": "Trong bảng",
+      "title": "",
+      "body": "Chưa có nhóm nào ghi điểm ở {thành phố} mùa này.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A27-02",
+      "screen": "ADM-27",
+      "type": "Thông báo",
+      "display": "Trong bảng",
+      "title": "",
+      "body": "{thành phố} chưa có mùa nào để xem.",
+      "buttons": "",
+      "deferred": false
     }
   ]
 }

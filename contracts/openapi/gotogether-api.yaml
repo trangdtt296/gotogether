@@ -2700,6 +2700,23 @@ paths:
           description: MSG-A07-01 thiếu ghi chú, MSG-A07-04 chưa tích đủ
         "409":
           description: MSG-A07-02 đã được xử lý, hoặc người khác đang xử lý
+  /admin/leaderboard:
+    get:
+      tags: [Admin – Xếp hạng]
+      summary: Bảng xếp hạng theo thành phố và mùa, kèm thành viên (ADM-27)
+      parameters:
+        - { name: cityId, in: query, schema: { type: integer, format: int64 } }
+        - { name: seasonId, in: query, schema: { type: integer, format: int64 } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: size, in: query, schema: { type: integer, default: 10 } }
+      responses:
+        "200":
+          description: Thành phố, mùa đang xem và một trang bảng xếp hạng
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminLeaderboard" }
+        "403":
+          description: Vai trò không được xem
   /admin/missions:
     get:
       tags: [Admin – Kho nhiệm vụ]
@@ -4241,6 +4258,55 @@ components:
         status: { type: string, enum: [SUBMITTED, NEEDS_INFO, APPROVED, SCHEDULED, REJECTED] }
         resubmitCount: { type: integer }
         viewerName: { type: string, nullable: true }
+    AdminLeaderboard:
+      type: object
+      required: [cities, seasons, settling, items, page, size, totalItems]
+      properties:
+        cityId: { type: integer, format: int64, nullable: true, description: null khi chưa có thành phố }
+        cities:
+          type: array
+          items: { $ref: "#/components/schemas/AdminLeaderboardCity" }
+        seasonId: { type: integer, format: int64, nullable: true, description: null khi thành phố chưa có mùa để xem }
+        seasons:
+          type: array
+          items: { $ref: "#/components/schemas/AdminLeaderboardSeason" }
+        settling: { type: boolean, description: Đang chốt kết quả (BR-07) }
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/AdminLeaderboardEntry" }
+        page: { type: integer }
+        size: { type: integer }
+        totalItems: { type: integer, format: int64, description: Số nhóm đã chơi (BR-04) }
+    AdminLeaderboardCity:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+    AdminLeaderboardSeason:
+      type: object
+      required: [id, name, running]
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+        running: { type: boolean }
+    AdminLeaderboardEntry:
+      type: object
+      required: [rank, groupId, name, points, members]
+      properties:
+        rank: { type: integer }
+        groupId: { type: integer, format: int64 }
+        name: { type: string }
+        points: { type: integer }
+        members:
+          type: array
+          items: { $ref: "#/components/schemas/AdminLeaderboardMember" }
+    AdminLeaderboardMember:
+      type: object
+      required: [leader]
+      properties:
+        name: { type: string, nullable: true }
+        leader: { type: boolean }
     ProposalCreatedResponse:
       type: object
       required: [id]

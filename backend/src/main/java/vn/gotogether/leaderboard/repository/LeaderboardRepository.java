@@ -4,20 +4,34 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowCallbackHandler;
 import org.springframework.stereotype.Repository;
 
-/** Bảng xếp hạng cho app (APP-27). */
+/** Bảng xếp hạng cho app (APP-27, 28) và Web admin (ADM-27). */
 @Repository
 @RequiredArgsConstructor
 public class LeaderboardRepository {
 
   private final JdbcTemplate jdbc;
 
-  public record SeasonRow(long id, String name, Instant endAt, boolean finalized) {}
+  public record SeasonRow(long id, String name, Instant endAt, boolean finalized) {
+
+    /** Đã qua ngày kết thúc; chưa thì mùa đang chạy. */
+    public boolean ended(Instant now) {
+      return now.isAfter(endAt.plusSeconds(1));
+    }
+  }
+
+  public record MemberRow(String name, boolean leader) {}
 
   public record RankRow(int rank, long groupId, String name, String avatarKey, int points) {}
 
@@ -32,6 +46,51 @@ public class LeaderboardRepository {
 
   public record WeekPoints(
       int weekNo, Instant startAt, Instant endAt, int points, int completions) {}
+
+  /**
+   * Bảng của một mùa, dùng chung cho APP-27, APP-28, ADM-27 (BR-03 của ADM-27). Mùa đã chốt đọc
+   * bảng chốt; mùa đang chạy ẩn nhóm ngay khi giải tán; mùa đã hết giữ nhóm còn lúc kết thúc.
+   */
+  public List<RankRow> ranking(long cityId, SeasonRow season, Instant now) {
+    return season.finalized()
+        ? snapshot(cityId, season.id())
+        : live(cityId, season.id(), season.ended(now) ? season.endAt() : now);
+  }
+
+  /**
+   * ADM-27 BR-08: thành viên của các nhóm tại {@code at}; {@code at} null là thành viên hiện tại.
+   * BR-09: chỉ lấy tên. Trưởng nhóm đứng đầu, còn lại theo thứ tự vào nhóm.
+   */
+  public Map<Long, List<MemberRow>> members(Collection<Long> groupIds, Instant at) {
+    if (groupIds.isEmpty()) {
+      return Map.of();
+    }
+    String period =
+        at == null
+            ? "m.left_at IS NULL"
+            : "m.joined_at <= ? AND (m.left_at IS NULL OR m.left_at > ?)";
+    List<Object> args = new ArrayList<>(groupIds);
+    if (at != null) {
+      args.add(Timestamp.from(at));
+      args.add(Timestamp.from(at));
+    }
+    Map<Long, List<MemberRow>> result = new HashMap<>();
+    jdbc.query(
+        """
+        SELECT m.group_id, u.display_name, m.role = 'LEADER' AS leader
+        FROM group_member m JOIN app_user u ON u.id = m.user_id
+        WHERE m.group_id IN (%s) AND %s
+        ORDER BY m.group_id, leader DESC, m.joined_at, m.id
+        """
+            .formatted(String.join(",", Collections.nCopies(groupIds.size(), "?")), period),
+        (RowCallbackHandler)
+            rs ->
+                result
+                    .computeIfAbsent(rs.getLong("group_id"), k -> new ArrayList<>())
+                    .add(new MemberRow(rs.getString("display_name"), rs.getBoolean("leader"))),
+        args.toArray());
+    return result;
+  }
 
   /** APP-28 STT 1. */
   public Optional<GroupInfo> group(long groupId, long userId) {

@@ -54,13 +54,8 @@ public class GroupRankService {
             .orElseGet(() -> seasons.isEmpty() ? null : seasons.getFirst());
 
     // Cùng nguồn với APP-27 để hạng và điểm hai màn khớp nhau
-    boolean ended = season != null && now.isAfter(season.endAt().plusSeconds(1));
     List<RankRow> rows =
-        season == null
-            ? List.of()
-            : season.finalized()
-                ? repository.snapshot(group.cityId(), season.id())
-                : repository.live(group.cityId(), season.id(), ended ? season.endAt() : now);
+        season == null ? List.of() : repository.ranking(group.cityId(), season, now);
     RankRow row = rows.stream().filter(r -> r.groupId() == groupId).findFirst().orElse(null);
     // Nhóm đã giải tán chỉ xem được khi còn tên trong bảng của mùa đó (APP-27 BR-10)
     if (row == null && !group.active()) {

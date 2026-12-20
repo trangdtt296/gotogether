@@ -1,9 +1,9 @@
 // GENERATED FILE – không sửa tay. Nguồn: contracts/design/. Chạy: node scripts/gen-design-tokens.mjs
 // Bộ icon nền tảng: lưới 24×24, nét 2px, đầu bo tròn; màu theo currentColor.
 
-export type IconName = "arrow-left" | "bell" | "bold" | "calendar" | "camera" | "check" | "chevron-right" | "chevrons-left" | "chevrons-right" | "clock" | "close" | "collection" | "copy" | "directions" | "divider" | "edit" | "external-link" | "eye-off" | "eye" | "filter" | "flash" | "group-add" | "group" | "home" | "image" | "italic" | "leaderboard" | "link" | "list-bullet" | "list-number" | "locate" | "lock" | "mail" | "passport" | "pin" | "plus" | "profile" | "qr" | "quote" | "redo" | "search" | "settings" | "share" | "star" | "strikethrough" | "swap" | "ticket" | "trash" | "underline" | "undo" | "warning";
+export type IconName = "arrow-left" | "bell" | "bold" | "calendar" | "camera" | "check" | "chevron-right" | "chevrons-left" | "chevrons-right" | "clock" | "close" | "collection" | "copy" | "directions" | "divider" | "edit" | "external-link" | "eye-off" | "eye" | "filter" | "flag" | "flash" | "group-add" | "group" | "home" | "image" | "italic" | "leaderboard" | "link" | "list-bullet" | "list-number" | "locate" | "lock" | "mail" | "passport" | "pin" | "plus" | "profile" | "qr" | "quote" | "redo" | "search" | "settings" | "share" | "star" | "strikethrough" | "swap" | "ticket" | "trash" | "underline" | "undo" | "warning";
 
-export const ICON_NAMES: readonly IconName[] = ["arrow-left", "bell", "bold", "calendar", "camera", "check", "chevron-right", "chevrons-left", "chevrons-right", "clock", "close", "collection", "copy", "directions", "divider", "edit", "external-link", "eye-off", "eye", "filter", "flash", "group-add", "group", "home", "image", "italic", "leaderboard", "link", "list-bullet", "list-number", "locate", "lock", "mail", "passport", "pin", "plus", "profile", "qr", "quote", "redo", "search", "settings", "share", "star", "strikethrough", "swap", "ticket", "trash", "underline", "undo", "warning"];
+export const ICON_NAMES: readonly IconName[] = ["arrow-left", "bell", "bold", "calendar", "camera", "check", "chevron-right", "chevrons-left", "chevrons-right", "clock", "close", "collection", "copy", "directions", "divider", "edit", "external-link", "eye-off", "eye", "filter", "flag", "flash", "group-add", "group", "home", "image", "italic", "leaderboard", "link", "list-bullet", "list-number", "locate", "lock", "mail", "passport", "pin", "plus", "profile", "qr", "quote", "redo", "search", "settings", "share", "star", "strikethrough", "swap", "ticket", "trash", "underline", "undo", "warning"];
 
 export const ICON_SHAPES: Record<IconName, React.ReactNode> = {
   "arrow-left": <><path d="M19.5 12h-15" /><path d="M10.5 6l-6 6 6 6" /></>,
@@ -26,6 +26,7 @@ export const ICON_SHAPES: Record<IconName, React.ReactNode> = {
   "eye-off": <><path d="M10.6 5.6c.46-.07.92-.1 1.4-.1 6 0 9.5 6.5 9.5 6.5a17.4 17.4 0 0 1-2.6 3.4" /><path d="M6.6 6.6C3.9 8.3 2.5 12 2.5 12S6 18.5 12 18.5c2 0 3.8-.7 5.4-1.8" /><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" /><path d="M3 3l18 18" /></>,
   "eye": <><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" /><circle cx="12" cy="12" r="3" /></>,
   "filter": <><path d="M4 5h16l-6 7.5V19l-4-2v-4.5z" /></>,
+  "flag": <><path d="M5 21V4" /><path d="M5 4h12l-2.5 4.5L17 13H5" /></>,
   "flash": <><path d="M13 3 5.5 13.5H11L10 21l7.5-10.5H12z" /></>,
   "group-add": <><circle cx="9" cy="8" r="3.2" /><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5" /><path d="M19 8v6M16 11h6" /></>,
   "group": <><circle cx="9" cy="8" r="3.2" /><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5" /><path d="M16 5.3a3.2 3.2 0 0 1 0 5.4" /><path d="M17.5 14.8c2 .7 3.5 2.6 3.5 5.2" /></>,
