@@ -176,6 +176,22 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | MSG-21-12 | Lỗi | Toàn màn hình | Không kịp trước hạn chót | Nhiệm vụ tuần này đóng lúc 23:59:59 Chủ nhật, không đủ 2 phút để chụp và gửi ảnh. Hẹn bạn với nhiệm vụ tuần mới nhé. | Về trang chủ |
 | MSG-21-13 | Lỗi | Toàn màn hình | Nhiệm vụ bí mật dành cho Premium | Gói Premium của bạn chưa có hoặc đã hết hạn nên chưa làm được nhiệm vụ bí mật này. | Xem Premium, Về trang chủ |
 
+## 8b. Tiêu chí nghiệm thu (Given / When / Then)
+
+> Bổ sung ngày 20/12/2026, chờ BA duyệt.
+
+| Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
+| --- | --- | --- | --- |
+| AT-01 | Check-in ngoài bán kính của nhiệm vụ | Máy chủ từ chối | Hiện MSG-21-01 có khoảng cách, địa điểm, bán kính; “Thử lại” mở APP-17, “Mở bản đồ” mở ứng dụng bản đồ (A1, BR-02) |
+| AT-02 | Máy đang giả lập vị trí | Check-in | Hiện MSG-21-03; “Thử lại” mở APP-17, “Để sau” về APP-09 (A2) |
+| AT-03 | Quá hạn chụp mà chưa gửi ảnh | APP-21 mở | Hiện MSG-21-04; “Làm lại từ đầu” mở APP-17 cùng nhiệm vụ; không giới hạn số lần làm lại (A3, BR-02, BR-03) |
+| AT-04 | Tuần của nhiệm vụ đã đóng, hoặc còn ít thời gian hơn mức đủ để chụp và gửi | Check-in hoặc gửi ảnh | Hiện MSG-21-05 hoặc MSG-21-12, chỉ có nút “Về trang chủ” (A4, QĐ-75) |
+| AT-05 | Thành viên khác đã gửi ảnh trước | Gửi ảnh | Hiện MSG-21-06 có tên người gửi và giờ; “Xem tem của nhóm” mở APP-23 (A5) |
+| AT-06 | Người dùng bị xóa khỏi nhóm hoặc nhóm giải tán trong lúc làm | Gửi ảnh | Hiện MSG-21-07; “Về trang chủ” mở APP-07 (A6) |
+| AT-07 | Có người rời nhóm trong lúc làm, nhóm còn 1 người | Gửi ảnh | Hiện MSG-21-10; “Mời thêm bạn” mở APP-13 (A7, BR-04) |
+| AT-08 | Máy chủ lỗi khi kiểm tra lượt | Check-in hoặc gửi ảnh | Hiện MSG-21-09; “Thử lại” mở APP-17, “Để sau” về APP-09 (A8) |
+| AT-09 | Đang ở APP-21 với bất kỳ lý do nào | Bấm Back | Về APP-09 (AC-03) |
+
 ## 9. Dữ liệu sử dụng
 
 | Nguồn | Dữ liệu |
