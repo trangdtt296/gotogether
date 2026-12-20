@@ -53,7 +53,7 @@ Bảng xếp hạng là chức năng chính người chơi quan tâm, nên admin
 
 1. Chọn sẵn một thành phố có mùa đang chạy (BR-02) và mùa đang chạy của thành phố đó.
 2. Hiển thị nhãn trạng thái mùa, số nhóm đã chơi và bảng xếp hạng.
-3. Bấm một dòng nhóm: mở ngay bên dưới danh sách tên thành viên, đánh dấu trưởng nhóm. Bấm lại thì đóng.
+3. Bấm một dòng nhóm: mở ngay bên dưới danh sách tên thành viên, đánh dấu trưởng nhóm (mùa đang chạy). Bấm lại thì đóng.
 
 ### Luồng thay thế – A1. Đổi thành phố / mùa
 
@@ -83,7 +83,7 @@ Bảng xếp hạng là chức năng chính người chơi quan tâm, nên admin
 | BR-05 | Admin thấy tất cả các nhóm, phân trang (không giới hạn top 100 như APP-27). |
 | BR-06 | Nhóm giải tán: ẩn khỏi bảng mùa đang chạy; bảng đã chốt giữ nguyên tên và hạng (APP-27 BR-10). |
 | BR-07 | Mùa đã chốt hiện bảng đã chốt, không tính lại (APP-27 BR-09). Trong 1 ngày chờ chốt, đầu bảng hiện nhãn “Đang chốt kết quả”. |
-| BR-08 | Thành viên hiện theo thời điểm: mùa đang chạy là thành viên hiện tại; mùa đã kết thúc là thành viên tại lúc mùa kết thúc. |
+| BR-08 | Thành viên hiện theo thời điểm: mùa đang chạy là thành viên hiện tại; mùa đã kết thúc là thành viên tại lúc mùa kết thúc, người vào hoặc rời sau đó không làm đổi danh sách. Chỉ mùa đang chạy đánh dấu trưởng nhóm. |
 | BR-09 | Chỉ hiện tên thành viên, không hiện email, ngày sinh, giới tính. |
 
 ## 5. Thiết kế màn hình
@@ -112,7 +112,7 @@ Menu: nhóm “Cộng đồng”, ngay dưới “Nhóm”, dùng icon xếp h�
 | 3 | Trạng thái mùa | Nhãn | Khi có mùa | Không | Đang chạy / Đã kết thúc, kèm “Đang chốt kết quả” (BR-07) |
 | 4 | Số nhóm đã chơi | Text | Khi có mùa | Không | BR-04 |
 | 5 | Bảng xếp hạng | Bảng phân trang | Có | Không | Hạng, tên nhóm, số thành viên (theo BR-08), điểm |
-| 6 | Danh sách thành viên | Vùng mở rộng dưới dòng | Khi bấm dòng | Không | Tên, đánh dấu trưởng nhóm |
+| 6 | Danh sách thành viên | Vùng mở rộng dưới dòng | Khi bấm dòng | Không | Tên; đánh dấu trưởng nhóm (chỉ mùa đang chạy) |
 
 ## 7. Mô tả hành động
 

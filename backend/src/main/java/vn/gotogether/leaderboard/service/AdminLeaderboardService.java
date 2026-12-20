@@ -61,6 +61,7 @@ public class AdminLeaderboardService {
     List<RankRow> slice =
         rows.stream().skip((long) (pageNo - 1) * pageSize).limit(pageSize).toList();
     // BR-08: mùa đang chạy là thành viên hiện tại, mùa đã kết thúc là thành viên lúc kết thúc
+    boolean running = season != null && !season.ended(now);
     Map<Long, List<MemberRow>> members =
         season == null
             ? Map.of()
@@ -76,7 +77,9 @@ public class AdminLeaderboardService {
             .map(s -> new AdminLeaderboardSeason(s.id(), s.name(), !s.ended(now)))
             .toList(),
         season != null && season.ended(now) && !season.finalized(),
-        slice.stream().map(r -> entry(r, members.getOrDefault(r.groupId(), List.of()))).toList(),
+        slice.stream()
+            .map(r -> entry(r, members.getOrDefault(r.groupId(), List.of()), running))
+            .toList(),
         pageNo,
         pageSize,
         rows.size());
@@ -100,12 +103,15 @@ public class AdminLeaderboardService {
     return all.isEmpty() ? null : all.getFirst().id();
   }
 
-  private static AdminLeaderboardEntry entry(RankRow r, List<MemberRow> members) {
+  /** BR-08: chỉ mùa đang chạy đánh dấu trưởng nhóm, vì không lưu lịch sử đổi trưởng nhóm. */
+  private static AdminLeaderboardEntry entry(RankRow r, List<MemberRow> members, boolean running) {
     return new AdminLeaderboardEntry(
         r.rank(),
         r.groupId(),
         r.name(),
         r.points(),
-        members.stream().map(m -> new AdminLeaderboardMember(m.name(), m.leader())).toList());
+        members.stream()
+            .map(m -> new AdminLeaderboardMember(m.name(), running && m.leader()))
+            .toList());
   }
 }
