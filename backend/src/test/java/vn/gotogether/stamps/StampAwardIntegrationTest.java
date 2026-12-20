@@ -24,7 +24,7 @@ class StampAwardIntegrationTest {
   @Autowired JdbcTemplate jdbc;
 
   @Test
-  void AT_05_APP19_memberWhoSwitchedGroupGetsNoSecondStamp() {
+  void AT_05_APP19_AT_09_APP22_memberWhoSwitchedGroupGetsNoSecondStamp() {
     long city =
         id(
             "INSERT INTO city (code, name, short_name, created_at)"
