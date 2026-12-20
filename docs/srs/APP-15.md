@@ -148,6 +148,17 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | MSG-15-01 | Thông báo | Popup | Bạn không còn trong nhóm này | Nhóm đã giải tán hoặc bạn đã được xóa khỏi nhóm. | Đã hiểu |
 | MSG-15-02 | (đã bỏ) |  |  | App không lưu dữ liệu trên máy nên không còn chế độ xem ngoại tuyến. Lỗi mạng dùng banner MSG-47-01 của APP-47, nội dung phía dưới để rỗng. |  |
 
+## 9b. Tiêu chí nghiệm thu (Given / When / Then)
+
+> Bổ sung ngày 20/12/2026, chờ BA duyệt.
+
+| Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
+| --- | --- | --- | --- |
+| AT-01 | Nhóm có trưởng nhóm và 2 thành viên | Thành viên mở APP-15 | Trưởng nhóm đứng đầu có nhãn “Trưởng nhóm”, người xem có chữ “(bạn)”, còn lại theo thứ tự vào nhóm (BR-01) |
+| AT-02 | Nhóm mới có 1 người | Mở APP-15, bấm “Mời bạn” | Thấy thẻ “Mời thêm ít nhất 1 bạn” thay cho 3 ô số; bấm thì mở APP-13 (A1, AC-03) |
+| AT-03 | Người dùng vừa bị xóa khỏi nhóm hoặc nhóm đã giải tán | Mở APP-15 của nhóm đó | Hiện MSG-15-01 và về APP-11 (E1, V-01) |
+| AT-04 | Máy mất mạng | Mở APP-15 | Hiện banner MSG-47-01, nội dung nhóm để rỗng (E2) |
+
 ## 10. Dữ liệu sử dụng
 
 | Nguồn | Dữ liệu |

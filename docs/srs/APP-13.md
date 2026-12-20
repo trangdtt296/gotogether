@@ -141,6 +141,18 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | MSG-13-04 | Lỗi | Banner đầu màn hình — dùng MSG-47-01 của APP-47 (không khóa app) | Mất kết nối mạng | Bạn kiểm tra Wi-Fi hoặc dữ liệu di động rồi thử lại nhé. | Thử lại, × |
 | MSG-13-05 | Thông báo | Dòng thay nút sao chép mã |  | Nhóm đã đủ 10 thành viên nên tạm ngừng nhận người mới. |  |
 
+## 9b. Tiêu chí nghiệm thu (Given / When / Then)
+
+> Bổ sung ngày 20/12/2026, chờ BA duyệt.
+
+| Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
+| --- | --- | --- | --- |
+| AT-01 | Nhóm còn chỗ | Bấm “Sao chép mã” | Mã nằm trong bộ nhớ tạm, hiện MSG-13-01 (AC-02) |
+| AT-02 | Nhóm đã đủ số thành viên tối đa | Mở APP-13 | Hiện MSG-13-05 thay cho nút “Sao chép mã” (BR-06) |
+| AT-03 | APP-13 mở ngay sau APP-12 | Bấm “Xong” | Sang APP-15 của nhóm vừa tạo; quay lại từ đó không trở về APP-13 (BR-07) |
+| AT-04 | APP-13 mở từ APP-15 | Bấm “Xong” | Về APP-15 (BR-07) |
+| AT-05 | Máy mất mạng | Mở APP-13 | Khu mã để rỗng, hiện banner MSG-47-01 (E1, V-01) |
+
 ## 10. Dữ liệu sử dụng
 
 | Nguồn | Dữ liệu |
