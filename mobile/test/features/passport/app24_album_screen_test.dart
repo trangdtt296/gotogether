@@ -106,7 +106,7 @@ void main() {
     expect(app.path, '/missions/101/stamp');
   });
 
-  testWidgets('AT-03 (APP-24): ảnh không có tem mở màn xem ảnh chỉ có quay lại và "Tải ảnh"', (
+  testWidgets('AT-03 (APP-24): ảnh không có tem mở màn xem ảnh chỉ có "Đóng" và "Tải ảnh"', (
     tester,
   ) async {
     await open(tester);
@@ -118,6 +118,8 @@ void main() {
 
     expect(toasts(), [msgBody(MsgCode.MSG_23_01)]);
     GtToasts.instance.clear();
+    await tapAndAdvance(tester, find.byTooltip('Đóng'));
+    expect(find.text('Ảnh kép'), findsNothing);
   });
 
   testWidgets('AT-04 (APP-24): chọn mùa khác thì lưới hiện ảnh của mùa đó', (tester) async {

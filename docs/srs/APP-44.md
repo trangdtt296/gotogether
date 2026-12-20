@@ -77,7 +77,7 @@ APP-44 cho người gửi xem lại đúng những gì mình đã gửi và tìn
 
 ### Luồng thay thế – A2. Đề xuất đã thành nhiệm vụ
 
-1. Nút “Xem nhiệm vụ” mở APP-09 của nhiệm vụ tương ứng.
+(đã bỏ) Duyệt đề xuất không còn gắn với nhiệm vụ, không có trạng thái “Đã lên lịch” (QĐ-58 sửa ngày 19/12/2026).
 
 ### Luồng ngoại lệ – E1. Lỗi mạng khi tải nội dung
 
@@ -121,7 +121,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | 4 | (đã bỏ) Ảnh minh họa |  |  |  |  | Form gửi đề xuất không còn ô ảnh. |
 | 5 | Ghi chú / lý do của admin | Ô thông tin | Khi Cần bổ sung hoặc Từ chối | Không |  | Theo BR-02. |
 | 6 | Nút “Sửa và gửi lại” / “Rút đề xuất” | Nút chính / nút phụ | Khi Cần bổ sung / Đã gửi | Không |  | Theo BR-03. |
-| 7 | Nút “Xem nhiệm vụ” | Nút chính | Khi đã lên lịch và nhiệm vụ đã mở | Không |  |  |
+| 7 | (đã bỏ) Nút “Xem nhiệm vụ” |  |  |  |  | QĐ-58. |
 
 ## 7. Mô tả hành động
 
@@ -129,7 +129,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | --- | --- | --- | --- |
 | AC-01 | Bấm “Sửa và gửi lại” | Trạng thái Cần bổ sung | Mở APP-29 với nội dung cũ (A1). |
 | AC-04 | Bấm “Rút đề xuất” | Trạng thái Đã gửi | MSG-31-02, đồng ý thì xóa (A3). |
-| AC-02 | Bấm “Xem nhiệm vụ” | Nhiệm vụ đã mở | Mở APP-09 (A2). |
+| AC-02 | (đã bỏ) Bấm “Xem nhiệm vụ” |  | QĐ-58. |
 | AC-03 | Bấm Back | Luôn | Về APP-31. |
 
 ## 8. Thông báo
