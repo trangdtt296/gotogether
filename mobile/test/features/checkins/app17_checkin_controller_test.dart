@@ -139,6 +139,29 @@ void main() {
     expect(api.sent?['accuracyM'], 12);
   });
 
+  test('AT-01 (APP-17): sát hạn chót tuần thì máy chủ từ chối MSG-21-12, không có lượt nào để '
+      'bắt đầu đồng hồ', () async {
+    final api = _Api(
+      error: DioException(
+        requestOptions: RequestOptions(),
+        type: DioExceptionType.badResponse,
+        response: Response(
+          requestOptions: RequestOptions(),
+          statusCode: 409,
+          data: {'code': MsgCode.MSG_21_12},
+        ),
+      ),
+    );
+    final c = container(api)..listen(app17CheckinProvider(10), (_, _) {});
+    await settle();
+    positions.add(_pos(12));
+    await settle();
+
+    expect(await c.read(app17CheckinProvider(10).notifier).submit(7), isNull);
+
+    expect(failureCode(c.read(app17CheckinProvider(10)).failure!), MsgCode.MSG_21_12);
+  });
+
   test('V-09 (APP-17): mất mạng thì hiện MSG-17-04', () async {
     final api = _Api(
       error: DioException(requestOptions: RequestOptions(), type: DioExceptionType.connectionError),

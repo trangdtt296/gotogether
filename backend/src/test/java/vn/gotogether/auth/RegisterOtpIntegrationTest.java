@@ -190,6 +190,48 @@ class RegisterOtpIntegrationTest {
     return count("SELECT count(*) FROM app_user WHERE email_normalized = ?", email);
   }
 
+  // ---------- APP-49 ----------
+
+  @Test
+  void AT_02_APP49_bienTheGmailCuaEmailDaCoTaiKhoan_msg49_06_khongGuiMa() throws Exception {
+    jdbc.update(
+        "INSERT INTO app_user (username, email, email_normalized, status) VALUES (?, ?, ?, 'ACTIVE')",
+        prefix + "_old",
+        prefix + "@gmail.com",
+        prefix + "@gmail.com");
+
+    registerEmail(prefix.substring(0, 3) + "." + prefix.substring(3) + "+go@googlemail.com")
+        .andExpect(status().isConflict())
+        .andExpect(jsonPath("$.code").value("MSG-49-06"));
+    verify(mailSender, never()).send(anyString(), anyString(), anyString());
+  }
+
+  @Test
+  void AT_04_APP49_yeuCauThieuDongY_biTuChoi_khongGuiMa() throws Exception {
+    postJson(
+            "/auth/register/email",
+            """
+            {"email":"%s","acceptTerms":true,"acceptSensitiveData":false,"device":%s}
+            """
+                .formatted(email, device()))
+        .andExpect(status().is4xxClientError())
+        .andExpect(jsonPath("$.code").value("MSG-49-12"));
+    verify(mailSender, never()).send(anyString(), anyString(), anyString());
+    assertThat(accountsWithEmail()).isZero();
+  }
+
+  @Test
+  void AT_05_APP49_guiMaXongChiCoPhienXacThuc_maDaMaHoa_chuaCoTaiKhoan() throws Exception {
+    registerEmail(email).andExpect(status().isOk());
+
+    // Phiên xác thực email ở bước này là dòng email_otp: mã đã băm, kèm phiên bản điều khoản
+    var sent = jdbc.queryForMap("SELECT * FROM email_otp WHERE email_normalized = ?", email);
+    assertThat(sent.get("code_hash")).isNotEqualTo(lastCode());
+    assertThat(sent.get("terms_version_id")).isNotNull();
+    assertThat(sent.get("sensitive_version_id")).isNotNull();
+    assertThat(accountsWithEmail()).isZero();
+  }
+
   // ---------- APP-04 ----------
 
   @Test
