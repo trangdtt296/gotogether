@@ -181,7 +181,6 @@ class _Stats extends StatelessWidget {
     final c = context.gt;
     final tiles = [
       ('Tem', data.stampCount, c.textPrimary),
-      ('Tem hiếm', data.rareStampCount, c.premiumText),
       ('Thành phố', data.cityCount, c.textPrimary),
       ('Đề xuất duyệt', data.approvedProposalCount, c.textPrimary),
     ];

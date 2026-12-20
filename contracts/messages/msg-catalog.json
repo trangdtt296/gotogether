@@ -1318,7 +1318,7 @@
       "type": "Lỗi",
       "display": "Toàn màn hình",
       "title": "Nhiệm vụ đã hết hạn",
-      "body": "Nhiệm vụ tuần này đã đóng lúc 23:59:59 Chủ nhật. Hẹn bạn với nhiệm vụ tuần mới nhé.",
+      "body": "Nhiệm vụ tuần này đã đóng. Hẹn bạn với nhiệm vụ tuần mới nhé.",
       "buttons": "Về trang chủ",
       "deferred": false
     },
@@ -1388,7 +1388,7 @@
       "type": "Lỗi",
       "display": "Toàn màn hình",
       "title": "Không kịp trước hạn chót",
-      "body": "Nhiệm vụ tuần này đóng lúc 23:59:59 Chủ nhật, không đủ 2 phút để chụp và gửi ảnh. Hẹn bạn với nhiệm vụ tuần mới nhé.",
+      "body": "Nhiệm vụ tuần này sắp đóng, không đủ 2 phút để chụp và gửi ảnh. Hẹn bạn với nhiệm vụ tuần mới nhé.",
       "buttons": "Về trang chủ",
       "deferred": false
     },

@@ -269,3 +269,5 @@ Các quyết định đã chốt nhưng **chưa có trong SRS** (`docs/srs/`). K
 | 20/12/2026 | APP-39 BR-03, ADM-21, QĐ-75 | Chưa gửi theo lịch 07:00 Thứ Hai / 18:00 Chủ Nhật (làm cùng ADM-21). Lịch chốt theo ngày đầu và ngày cuối của tuần chơi (QĐ-75). | Đã sửa SRS APP-39 BR-03; ADM-21 cập nhật khi làm | Đã chốt |
 | 20/12/2026 | APP-39 | Danh sách tải 30 thông báo mỗi đoạn, cuộn tới cuối thì tải thêm. Thông báo đẩy đến khi app đang mở không hiện banner hệ điều hành, chỉ hiện trong danh sách. Không có xóa từng thông báo (câu hỏi mở). | Không | Đã chốt tạm |
 | 20/12/2026 | APP-16 BR-06, MSG-39-09 | Thông báo bị xóa khỏi nhóm dùng câu "Bạn không còn trong nhóm {tên nhóm}.", thay câu cũ ở BR-06. | Đã sửa SRS APP-16 | Đã chốt |
+| 20/12/2026 | APP-21 MSG-21-05, MSG-21-12 | Bỏ chữ "23:59:59 Chủ nhật" vì tuần chơi tính từ ngày bắt đầu mùa (QĐ-75). | Đã sửa SRS, msg-catalog | Đã chốt |
+| 20/12/2026 | APP-26 STT 2 | Ẩn ô "Tem hiếm" ở MVP (QĐ-65), còn 3 ô số, giống APP-22. API vẫn trả số tem hiếm để bật lại sau. | Đã sửa SRS APP-26 | Đã chốt |
