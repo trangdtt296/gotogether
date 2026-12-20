@@ -126,7 +126,7 @@ void main() {
       expect(analytics.submitResults, ['consent_missing']);
     });
 
-    test('V-12, E11: chỉ thiếu ô 2 thì chỉ báo dưới ô 2', () async {
+    test('AT-03 (APP-49) V-12, E11: chỉ thiếu ô 2 thì chỉ báo dưới ô 2', () async {
       final c = createContainer();
       controllerOf(c).toggleTerms();
 
@@ -228,24 +228,27 @@ void main() {
   });
 
   group('APP-49 gửi mã xác nhận', () {
-    test('BR-03, luồng chính bước 6: gửi email đã chuẩn hóa kèm 2 ô tích và thiết bị, '
-        'thành công thì chuyển APP-04', () async {
-      when(() => api.registerSendEmailCode(any())).thenAnswer((_) async => _sent);
-      final c = acceptedContainer();
+    test(
+      'AT-01 (APP-49) BR-03, luồng chính bước 6: gửi email đã chuẩn hóa kèm 2 ô tích và thiết bị, '
+      'thành công thì chuyển APP-04',
+      () async {
+        when(() => api.registerSendEmailCode(any())).thenAnswer((_) async => _sent);
+        final c = acceptedContainer();
 
-      final effect = await controllerOf(c).submit('  MinhAnh@Gmail.COM ');
+        final effect = await controllerOf(c).submit('  MinhAnh@Gmail.COM ');
 
-      expect(effect, isA<RegisterGoToOtp>().having((e) => e.sent, 'sent', _sent));
-      final request =
-          verify(() => api.registerSendEmailCode(captureAny())).captured.single
-              as RegisterEmailRequest;
-      expect(request.email, _email);
-      expect(request.acceptTerms, isTrue);
-      expect(request.acceptSensitiveData, isTrue);
-      expect(request.device, _device);
-      expect(stateOf(c).isSubmitting, isFalse);
-      expect(analytics.submitResults, ['success']);
-    });
+        expect(effect, isA<RegisterGoToOtp>().having((e) => e.sent, 'sent', _sent));
+        final request =
+            verify(() => api.registerSendEmailCode(captureAny())).captured.single
+                as RegisterEmailRequest;
+        expect(request.email, _email);
+        expect(request.acceptTerms, isTrue);
+        expect(request.acceptSensitiveData, isTrue);
+        expect(request.device, _device);
+        expect(stateOf(c).isSubmitting, isFalse);
+        expect(analytics.submitResults, ['success']);
+      },
+    );
 
     test('BR-11: đang gửi thì isSubmitting bật, bấm lần nữa không gửi trùng', () async {
       final pending = Completer<OtpSent>();
@@ -272,6 +275,22 @@ void main() {
       expect(effect, _dialog(MsgCode.MSG_49_06));
       expect(stateOf(c).isSubmitting, isFalse);
       expect(analytics.submitResults, ['email_exists']);
+    });
+
+    test('AT-02 (APP-49): biến thể Gmail của email đã có tài khoản thì MSG-49-06, không sang '
+        'APP-04', () async {
+      when(() => api.registerSendEmailCode(any())).thenThrow(_server(MsgCode.MSG_49_06));
+      final c = acceptedContainer();
+
+      final effect = await controllerOf(c).submit('Minh.Anh+go@googlemail.com');
+
+      // Máy chủ quy đổi biến thể Gmail; app chỉ cắt khoảng trắng, đổi chữ thường
+      expect(effect, isA<RegisterShowDialog>());
+      expect((effect as RegisterShowDialog).msgCode, MsgCode.MSG_49_06);
+      final request =
+          verify(() => api.registerSendEmailCode(captureAny())).captured.single
+              as RegisterEmailRequest;
+      expect(request.email, 'minh.anh+go@googlemail.com');
     });
 
     test('E12, V-13: email đang chờ xóa thì popup MSG-49-13 kèm ngày xóa vĩnh viễn', () async {
