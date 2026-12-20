@@ -130,16 +130,7 @@ export function ProposalReviewScreen({ id }: { id: number }) {
     decide.mutate({ decision, note: approve ? null : note.trim(), checklist: checked });
   };
 
-  const header = (
-    <PageHeader
-      title="Duyệt đề xuất"
-      actions={
-        <Button variant="secondary" onClick={back}>
-          Về hàng chờ
-        </Button>
-      }
-    />
-  );
+  const header = <PageHeader title="Duyệt đề xuất" />;
 
   const p = proposal.data;
   if (!p) {

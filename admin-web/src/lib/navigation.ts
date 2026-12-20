@@ -119,6 +119,7 @@ export interface Crumb {
 
 /** Trang con không có trong menu: mẫu đường dẫn → tên. */
 const SUB_PAGES: [RegExp, string][] = [
+  [/^\/proposals\/[^/]+$/, "Duyệt đề xuất"],
   [/^\/missions\/new$/, "Tạo nhiệm vụ"],
   [/^\/missions\/[^/]+$/, "Sửa nhiệm vụ"],
   [/^\/legal\/[^/]+\/new$/, "Tạo phiên bản mới"],
