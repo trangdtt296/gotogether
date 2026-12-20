@@ -76,13 +76,14 @@ export const ADMIN_MENU: MenuGroup[] = [
       { code: "ADM-15", label: "Báo cáo vi phạm", href: "/moderation", icon: "warning" },
       { code: "ADM-16", label: "Người dùng", href: "/users", icon: "profile" },
       { code: "ADM-17", label: "Nhóm", href: "/groups", icon: "group" },
+      { code: "ADM-27", label: "Bảng xếp hạng", href: "/leaderboard", icon: "leaderboard" },
     ],
   },
   {
     label: "Cấu hình",
     items: [
       { code: "ADM-18", label: "Danh mục", href: "/catalog/cities", icon: "list-bullet" },
-      { code: "ADM-19", label: "Mùa chơi", href: "/seasons", icon: "leaderboard" },
+      { code: "ADM-19", label: "Mùa chơi", href: "/seasons", icon: "flag" },
       { code: "ADM-20", label: "Poster và tem", href: "/assets", icon: "image" },
       { code: "ADM-21", label: "Thông báo", href: "/notifications", icon: "bell" },
       { code: "ADM-23", label: "Tài khoản quản trị", href: "/admins", icon: "lock" },

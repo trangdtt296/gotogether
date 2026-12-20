@@ -440,6 +440,8 @@ abstract final class MsgCode {
   static const MSG_A26_10 = "MSG-A26-10";
   static const MSG_A26_11 = "MSG-A26-11";
   static const MSG_A26_12 = "MSG-A26-12";
+  static const MSG_A27_01 = "MSG-A27-01";
+  static const MSG_A27_02 = "MSG-A27-02";
 }
 
 const Map<String, MsgInfo> msgCatalog = {
@@ -870,4 +872,6 @@ const Map<String, MsgInfo> msgCatalog = {
   "MSG-A26-10": MsgInfo(code: "MSG-A26-10", screen: "ADM-26", type: "Xác nhận", display: "Popup", title: "Xóa bản nháp?", body: "Nội dung bản nháp sẽ bị xóa và không khôi phục được.", buttons: "Không, Xóa"),
   "MSG-A26-11": MsgInfo(code: "MSG-A26-11", screen: "ADM-26", type: "Thành công", display: "Toast", title: "", body: "Đã xóa bản nháp.", buttons: ""),
   "MSG-A26-12": MsgInfo(code: "MSG-A26-12", screen: "ADM-26", type: "Xác nhận", display: "Popup", title: "Bỏ thay đổi?", body: "Các thay đổi chưa lưu sẽ mất.", buttons: "Ở lại, Bỏ"),
+  "MSG-A27-01": MsgInfo(code: "MSG-A27-01", screen: "ADM-27", type: "Thông báo", display: "Trong bảng", title: "", body: "Chưa có nhóm nào ghi điểm ở {thành phố} mùa này.", buttons: ""),
+  "MSG-A27-02": MsgInfo(code: "MSG-A27-02", screen: "ADM-27", type: "Thông báo", display: "Trong bảng", title: "", body: "{thành phố} chưa có mùa nào để xem.", buttons: ""),
 };

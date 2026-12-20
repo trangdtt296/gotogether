@@ -51,14 +51,9 @@ public class LeaderboardService {
             .findFirst()
             .orElseGet(() -> seasons.isEmpty() ? null : seasons.getFirst());
 
-    boolean ended = season != null && now.isAfter(season.endAt().plusSeconds(1));
+    boolean ended = season != null && season.ended(now);
     List<RankRow> rows =
-        season == null
-            ? List.of()
-            : season.finalized()
-                ? repository.snapshot(city, season.id())
-                // mùa đang chạy ẩn nhóm ngay khi giải tán; mùa đã hết giữ nhóm còn lúc kết thúc
-                : repository.live(city, season.id(), ended ? season.endAt() : now);
+        season == null ? List.of() : SeasonRanking.rows(repository, city, season, now);
     // BR-08: chưa có nhóm thì không có thanh ghim
     LeaderboardEntry mine =
         repository

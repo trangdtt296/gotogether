@@ -71,6 +71,7 @@ function SeasonDetailDrawer({ season, onClose }: { season: Season; onClose: () =
 export function SeasonScreen() {
   const queryClient = useQueryClient();
   const canSeeLog = useCan("ADM-25");
+  const canSeeLeaderboard = useCan("ADM-27");
   const router = useRouter();
   const [form, setForm] = useState<SeasonFormMode | null>(null);
   const [cancelling, setCancelling] = useState<Season | null>(null);
@@ -117,6 +118,15 @@ export function SeasonScreen() {
         label: "Sửa",
         icon: "edit",
         onSelect: () => setForm({ kind: "edit", season: s }),
+      });
+    }
+    // ADM-27 AC-04
+    if (canSeeLeaderboard && (s.status === "RUNNING" || s.status === "ENDED")) {
+      actions.push({
+        key: "leaderboard",
+        label: "Xem bảng xếp hạng",
+        icon: "leaderboard",
+        onSelect: () => router.push(`/leaderboard?cityId=${s.cityId}&seasonId=${s.id}`),
       });
     }
     if (canSeeLog) {

@@ -22,7 +22,7 @@
       "label": "Kiểm duyệt",
       "fullAccess": false,
       "limited": false,
-      "permissions": ["ADM-15", "ADM-16", "ADM-17"]
+      "permissions": ["ADM-15", "ADM-16", "ADM-17", "ADM-27"]
     },
     {
       "code": "SPONSOR",
