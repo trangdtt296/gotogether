@@ -242,7 +242,13 @@ export function ProposalReviewScreen({ id }: { id: number }) {
             {open ? (
               <div className={styles.fields}>
                 <fieldset className={styles.checklist} disabled={locked}>
-                  <legend>Checklist duyệt</legend>
+                  <legend>
+                    1. Checklist duyệt
+                    <span className={styles.progress}>
+                      {checked.length}/{CHECKLIST.length}
+                    </span>
+                  </legend>
+                  <p className={styles.hint}>Tích đủ cả {CHECKLIST.length} mục mới duyệt được.</p>
                   {CHECKLIST.map((item) => (
                     <Checkbox
                       key={item.value}
@@ -263,15 +269,18 @@ export function ProposalReviewScreen({ id }: { id: number }) {
                     </p>
                   )}
                 </fieldset>
-                <RadioGroup
-                  aria-label="Quyết định"
-                  value={decision}
-                  onValueChange={(v) => {
-                    setDecision(v as Decision);
-                    setErrors({});
-                  }}
-                  options={DECISIONS.map((d) => ({ ...d, disabled: locked }))}
-                />
+                <div className={styles.decision}>
+                  <p className={styles.sectionTitle}>2. Chọn một kết quả</p>
+                  <RadioGroup
+                    aria-label="Quyết định"
+                    value={decision}
+                    onValueChange={(v) => {
+                      setDecision(v as Decision);
+                      setErrors({});
+                    }}
+                    options={DECISIONS.map((d) => ({ ...d, disabled: locked }))}
+                  />
+                </div>
                 {(decision === "NEEDS_INFO" || decision === "REJECT") && (
                   <Textarea
                     name="note"
