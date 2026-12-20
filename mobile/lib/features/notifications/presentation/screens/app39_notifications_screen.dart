@@ -163,8 +163,15 @@ class _NotificationCard extends StatelessWidget {
   }
 
   static GtIconName _icon(String type) => switch (type) {
-    'MSG-14-10' => GtIconName.group,
-    'MSG-19-01' => GtIconName.passport,
+    'MSG-14-10' ||
+    'MSG-39-05' ||
+    'MSG-39-06' ||
+    'MSG-39-07' ||
+    'MSG-39-08' ||
+    'MSG-39-09' ||
+    'MSG-39-10' ||
+    'MSG-39-11' => GtIconName.group,
+    'MSG-19-01' || 'MSG-39-12' => GtIconName.passport,
     _ => GtIconName.bell,
   };
 

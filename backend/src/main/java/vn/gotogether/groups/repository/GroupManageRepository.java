@@ -86,6 +86,11 @@ public class GroupManageRepository {
         Timestamp.from(cutoff));
   }
 
+  public String userName(long userId) {
+    return jdbc.queryForObject(
+        "SELECT display_name FROM app_user WHERE id = ?", String.class, userId);
+  }
+
   public String groupName(long groupId) {
     return jdbc.queryForObject("SELECT name FROM player_group WHERE id = ?", String.class, groupId);
   }

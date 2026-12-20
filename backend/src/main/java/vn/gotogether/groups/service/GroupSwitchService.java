@@ -19,6 +19,7 @@ class GroupSwitchService {
   private final GroupWriteRepository groups;
   private final SystemParameterApi parameters;
   private final GameWeekService gameWeeks;
+  private final GroupNotifier notifier;
 
   /** APP-14 BR-10, QĐ-52: nhóm mới ở thành phố đã từng có nhóm tính là 1 lần đổi trong tuần. */
   void checkLimit(long userId, long cityId, Instant now) {
@@ -51,6 +52,8 @@ class GroupSwitchService {
     groups.leave(current.groupId(), userId, now);
     if (current.memberCount() <= 1) {
       groups.dissolve(current.groupId(), now);
+    } else {
+      notifier.left(current.groupId(), userId);
     }
   }
 }

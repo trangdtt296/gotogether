@@ -19,7 +19,7 @@ class JoinRequestExpiry {
 
   private final GroupManageRepository repository;
   private final SystemParameterApi parameters;
-  private final JoinRequestNotifier notifier;
+  private final GroupNotifier notifier;
 
   @Transactional
   void expire(Instant now) {

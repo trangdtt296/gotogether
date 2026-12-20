@@ -42,6 +42,7 @@ public class JoinGroupService {
   private final SystemParameterApi parameters;
   private final FileStorage storage;
   private final Clock clock;
+  private final GroupNotifier notifier;
 
   /**
    * AC-02. Không chạy trong giao dịch: lần nhập sai phải được lưu lại dù yêu cầu trả lỗi (BR-07).
@@ -89,7 +90,7 @@ public class JoinGroupService {
         // Bấm 2 lần hoặc 2 máy cùng gửi: chỉ mục duy nhất chặn yêu cầu thứ hai
         throw new ApiException(ErrorCode.CONFLICT, "Chưa gửi được yêu cầu. Bạn thử lại nhé.");
       }
-      // TODO(APP-39): báo cho trưởng nhóm có yêu cầu mới (BR-05)
+      notifier.requested(group.id(), userId);
     }
     return response(group, null, false);
   }

@@ -2023,6 +2023,106 @@
       "deferred": false
     },
     {
+      "code": "MSG-39-03",
+      "screen": "APP-39",
+      "type": "Thông báo",
+      "display": "Thông báo đẩy và hộp thông báo: Người chơi trong thành phố",
+      "title": "",
+      "body": "Tuần mới ở {thành phố} đã có 3 nhiệm vụ.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-39-04",
+      "screen": "APP-39",
+      "type": "Thông báo",
+      "display": "Thông báo đẩy và hộp thông báo: Nhóm chưa hoàn thành nhiệm vụ nào",
+      "title": "",
+      "body": "Sắp hết tuần, nhóm {tên nhóm} chưa hoàn thành nhiệm vụ nào.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-39-05",
+      "screen": "APP-39",
+      "type": "Thông báo",
+      "display": "Thông báo đẩy và hộp thông báo: Trưởng nhóm",
+      "title": "",
+      "body": "{tên} muốn vào nhóm {tên nhóm}.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-39-06",
+      "screen": "APP-39",
+      "type": "Thông báo",
+      "display": "Thông báo đẩy và hộp thông báo: Người gửi yêu cầu",
+      "title": "",
+      "body": "Bạn đã vào nhóm {tên nhóm}.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-39-07",
+      "screen": "APP-39",
+      "type": "Thông báo",
+      "display": "Thông báo đẩy và hộp thông báo: Thành viên khác trong nhóm",
+      "title": "",
+      "body": "{tên} vừa vào nhóm {tên nhóm}.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-39-08",
+      "screen": "APP-39",
+      "type": "Thông báo",
+      "display": "Thông báo đẩy và hộp thông báo: Thành viên còn lại",
+      "title": "",
+      "body": "{tên} đã rời nhóm {tên nhóm}.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-39-09",
+      "screen": "APP-39",
+      "type": "Thông báo",
+      "display": "Thông báo đẩy và hộp thông báo: Người bị xóa",
+      "title": "",
+      "body": "Bạn không còn trong nhóm {tên nhóm}.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-39-10",
+      "screen": "APP-39",
+      "type": "Thông báo",
+      "display": "Thông báo đẩy và hộp thông báo: Thành viên (trừ trưởng nhóm giải tán)",
+      "title": "",
+      "body": "Nhóm {tên nhóm} đã giải tán.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-39-11",
+      "screen": "APP-39",
+      "type": "Thông báo",
+      "display": "Thông báo đẩy và hộp thông báo: Trưởng nhóm mới",
+      "title": "",
+      "body": "Bạn là trưởng nhóm mới của {tên nhóm}.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-39-12",
+      "screen": "APP-39",
+      "type": "Thông báo",
+      "display": "Thông báo đẩy và hộp thông báo: Người nhận tem của lượt đó",
+      "title": "",
+      "body": "Lượt hoàn thành “{tên nhiệm vụ}” đã bị hủy.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
       "code": "MSG-40-01",
       "screen": "APP-40",
       "type": "(đã bỏ)",
