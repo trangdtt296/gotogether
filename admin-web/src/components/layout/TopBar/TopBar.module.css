@@ -49,27 +49,6 @@
   margin-left: auto;
 }
 
-.bell {
-  display: grid;
-  place-items: center;
-  width: var(--size-admin-control);
-  height: var(--size-admin-control);
-  border-radius: var(--radius-pill);
-  color: var(--text-primary);
-  transition: background var(--duration-micro) var(--easing-standard);
-}
-.bell:hover {
-  background: var(--surface-sunken);
-}
-.bell:focus-visible {
-  outline: var(--size-focus-ring) solid var(--text-primary);
-  outline-offset: 2px;
-}
-.bar .bell[aria-current="page"] {
-  background: var(--action-strong);
-  color: var(--text-on-brand);
-}
-
 .avatar {
   display: grid;
   place-items: center;
