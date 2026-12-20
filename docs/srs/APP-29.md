@@ -184,6 +184,22 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | MSG-29-10 | Lỗi | Dòng báo lỗi dưới ô tên |  | Bạn đã có một đề xuất cùng tên ở thành phố này đang được xử lý. |  |
 | MSG-29-11 | Lỗi | Dòng báo lỗi dưới ô tên hoặc ô mô tả |  | Tên hoặc mô tả có từ không được phép. Bạn sửa lại nhé. |  |
 
+## 9b. Tiêu chí nghiệm thu (Given / When / Then)
+
+> Bổ sung ngày 20/12/2026, chờ BA duyệt.
+
+| Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
+| --- | --- | --- | --- |
+| AT-01 | Điền đủ tên, mô tả, thành phố và chọn “Tự do trong thành phố” | Bấm “Gửi đề xuất” | Đề xuất ở trạng thái “Đã gửi”, mở APP-31, hiện MSG-29-05 (BR-01, AC-02) |
+| AT-02 | Tên dưới 5 hoặc trên 60 ký tự, mô tả dưới 20 hoặc trên 300, chưa chọn địa điểm | Bấm “Gửi đề xuất” | Hiện MSG-29-01, 02, 03 dưới đúng ô, cuộn tới ô lỗi đầu tiên, không gửi (E1, V-01 tới V-03) |
+| AT-03 | Tên hoặc mô tả có từ cấm | Gửi | Máy chủ từ chối, hiện MSG-29-11 dưới đúng ô (BR-03) |
+| AT-04 | Đã có đề xuất cùng tên, cùng thành phố đang Đã gửi, Cần bổ sung hoặc Đã duyệt | Gửi (khác hoa thường, thừa dấu cách) | Hiện MSG-29-10 dưới ô tên, không tạo đề xuất; đề xuất bị Từ chối thì không chặn (BR-10) |
+| AT-05 | Đã gửi 3 đề xuất trong tuần lịch này, kể cả đề xuất đã rút | Mở APP-29 | Nút gửi bị khóa, hiện MSG-29-07; sang Thứ Hai gửi lại được (BR-06) |
+| AT-06 | Thành phố của đề xuất không còn hoạt động | Gửi | Hiện MSG-29-09 dưới ô thành phố (V-04) |
+| AT-07 | Đề xuất đang “Cần bổ sung” | Bấm “Sửa và gửi lại”, sửa rồi “Gửi lại” | Form điền sẵn và có ghi chú admin; gửi xong về “Đã gửi”, hiện MSG-31-03, không tính vào giới hạn tuần (A1, BR-06) |
+| AT-08 | Đã nhập một phần nội dung | Bấm quay lại | Hiện MSG-29-06; “Ở lại” giữ nội dung, “Bỏ” thì rời màn (AC-03) |
+| AT-09 | Máy mất mạng | Bấm “Gửi đề xuất” | Hiện banner MSG-47-01, nội dung đã nhập còn nguyên (E2) |
+
 ## 10. Dữ liệu sử dụng
 
 | Nguồn | Dữ liệu |

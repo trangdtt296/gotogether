@@ -131,6 +131,23 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | MSG-27-01 | (đã bỏ) |  |  | Người chưa có nhóm vẫn xem bảng xếp hạng bình thường, không hiện nút “Tạo nhóm” ở thanh ghim (BR-08). |  |
 | MSG-27-02 | Thông tin | Nhãn trên đầu bảng |  | Mùa {x} đã kết thúc, đang chốt kết quả. Điểm và hạng có thể còn thay đổi tới khi chốt. |  |
 
+## 8b. Tiêu chí nghiệm thu (Given / When / Then)
+
+> Bổ sung ngày 20/12/2026, chờ BA duyệt.
+
+| Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
+| --- | --- | --- | --- |
+| AT-01 | Mùa đang chạy có hơn 3 nhóm ghi điểm, người dùng có nhóm ở thành phố | Mở tab “Xếp hạng” | Thấy bục top 3, danh sách từ hạng 4, thanh ghim hạng của nhóm mình; chỉ có tên nhóm, không có tên thành viên (BR-05, BR-06) |
+| AT-02 | Các nhóm bằng điểm | Máy chủ xếp hạng | Nhóm đạt số điểm sớm hơn xếp trên, rồi tới nhiều nhiệm vụ Khó hơn, rồi nhóm tạo sớm hơn (BR-04) |
+| AT-03 | Nhóm của người dùng đứng ngoài top 100 | Mở bảng | Danh sách dừng ở 100, thanh ghim vẫn hiện đúng hạng (BR-05) |
+| AT-04 | Người dùng chưa có nhóm ở thành phố đang xem | Mở bảng | Xem đủ bảng, không có thanh ghim, không có lời mời tạo nhóm (A2, BR-08) |
+| AT-05 | Đang xem bảng | Đổi thành phố hoặc mùa | Bảng đổi theo; mùa đã chốt giữ nguyên thứ hạng và điểm (A1, BR-09) |
+| AT-06 | Mùa vừa kết thúc, chưa chốt | Mở bảng của mùa đó | Đầu bảng có nhãn MSG-27-02 (BR-09) |
+| AT-07 | Một nhóm giải tán giữa mùa | Mở bảng đang chạy | Nhóm đó không còn, các nhóm dưới lên hạng (BR-10) |
+| AT-08 | Đang xem bảng | Bấm một nhóm | Mở APP-28 của nhóm đó, theo mùa đang chọn (AC-01) |
+| AT-09 | Thành phố hoặc mùa chưa có nhóm ghi điểm | Mở bảng | Không có bục top 3, hiện “Chưa có nhóm nào ghi điểm ở {thành phố} mùa này.” (E3) |
+| AT-10 | Máy mất mạng | Mở bảng | Hiện banner MSG-47-01, danh sách rỗng; bấm “Thử lại” khi có mạng thì tải được (E1) |
+
 ## 9. Dữ liệu sử dụng
 
 | Nguồn | Dữ liệu |

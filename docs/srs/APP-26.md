@@ -115,6 +115,19 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | --- | --- | --- | --- | --- | --- |
 | MSG-26-01 | Thông báo | Thông báo đẩy |  | Bạn vừa nhận huy hiệu “{tên}”! |  |
 
+## 8b. Tiêu chí nghiệm thu (Given / When / Then)
+
+> Bổ sung ngày 20/12/2026, chờ BA duyệt.
+
+| Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
+| --- | --- | --- | --- |
+| AT-01 | Người dùng có tem ở ít nhất 1 thành phố | Mở APP-26 | Thấy ảnh, tên, số nhóm, 4 ô số (tem, tem hiếm, thành phố, đề xuất duyệt) và mỗi thành phố một dòng số tem; thành phố nhiều tem nhất có thanh dài 100% (BR-04) |
+| AT-02 | Có thành phố đã có tem | Bấm dòng thành phố đó | Mở APP-45 của thành phố (AC-01) |
+| AT-03 | Có huy hiệu đã đạt và chưa đạt | Bấm từng huy hiệu | Đã đạt hiện màu, chưa đạt hiện mờ; bảng nhỏ ghi tên, điều kiện và ngày đạt hoặc tiến độ; “Săn tem hiếm” không hiện (A1, AC-02, QĐ-65) |
+| AT-04 | Người dùng vừa hoàn thành nhiệm vụ đầu tiên | Máy chủ xét huy hiệu | Trao “Chuyến đi đầu tiên” một lần và gửi thông báo MSG-26-01; bấm vào mở APP-26 (BR-02, BR-03) |
+| AT-05 | Người dùng đã rời nhóm hoặc nhóm đã giải tán | Mở APP-26 | Số tem và huy hiệu đã đạt vẫn giữ (BR-01) |
+| AT-06 | Thành phố mở giữa mùa, người dùng có tem mọi tuần còn lại | Máy chủ xét huy hiệu | Không trao “Đủ mùa” cho mùa đó (BR-02) |
+
 ## 9. Dữ liệu sử dụng
 
 | Nguồn | Dữ liệu |
