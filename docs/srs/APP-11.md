@@ -156,6 +156,17 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | MSG-11-01 | (đã bỏ) |  |  | App không lưu dữ liệu trên máy nên không còn chế độ xem ngoại tuyến. Lỗi mạng dùng banner MSG-47-01 của APP-47, nội dung phía dưới để rỗng. |  |
 | MSG-11-02 | (đã bỏ) |  |  | Màn hình không còn khối báo lỗi riêng. Máy chủ lỗi thì hiện banner MSG-47-08, lỗi mạng thì MSG-47-01; danh sách phía dưới để rỗng (QĐ-16). |  |
 
+## 9b. Tiêu chí nghiệm thu (Given / When / Then)
+
+> Bổ sung ngày 20/12/2026, chờ BA duyệt.
+
+| Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
+| --- | --- | --- | --- |
+| AT-01 | Người dùng có 2 nhóm; nhóm B có người vào sau lần hoạt động gần nhất của nhóm A | Mở APP-11 | Nhóm B đứng trên nhóm A (BR-02); mỗi thẻ có đủ thông tin theo BR-03 |
+| AT-02 | Người dùng chưa có nhóm nào | Mở APP-11 | Hiện “Bạn chưa có nhóm nào” cùng 2 nút “Tạo nhóm”, “Nhập mã nhóm” (A1) |
+| AT-03 | Nhóm chưa có điểm trong mùa hiện tại | Mở APP-11 | Ô hạng hiện “–” (BR-04) |
+| AT-04 | Máy mất mạng | Mở APP-11, có mạng lại rồi kéo xuống | Lúc đầu hiện banner MSG-47-01 và danh sách rỗng; sau khi kéo thì tải được (E1, AC-04) |
+
 ## 10. Dữ liệu sử dụng
 
 | Nguồn | Dữ liệu |

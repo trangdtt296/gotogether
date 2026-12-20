@@ -184,6 +184,20 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | MSG-12-10 | Lỗi | Dòng báo lỗi dưới ô |  | Bạn chọn thành phố cho nhóm nhé. |  |
 | MSG-12-11 | Thông báo | Thay danh sách thành phố | Bạn đã có nhóm ở mọi thành phố | Mỗi thành phố bạn chỉ ở 1 nhóm. Muốn lập nhóm mới, bạn rời một nhóm hiện tại trước nhé. | Về Nhóm của tôi |
 
+## 9b. Tiêu chí nghiệm thu (Given / When / Then)
+
+> Bổ sung ngày 20/12/2026, chờ BA duyệt.
+
+| Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
+| --- | --- | --- | --- |
+| AT-01 | Người dùng đã có nhóm ở Hà Nội; TP.HCM đang hoạt động và chưa có nhóm | Mở danh sách chọn thành phố | Không có Hà Nội, có TP.HCM (BR-07) |
+| AT-02 | Đã chọn thành phố | Nhập tên 1 ký tự sau khi bỏ khoảng trắng rồi bấm “Tạo nhóm” | Lỗi MSG-12-02 dưới ô tên, không tạo nhóm (V-02) |
+| AT-03 | Tên chứa từ trong danh sách cấm | Bấm “Tạo nhóm” | Máy chủ từ chối, hiện MSG-12-03 (V-03) |
+| AT-04 | Tên và thành phố hợp lệ | Bấm “Tạo nhóm” | Người tạo là trưởng nhóm, nhóm có mã mời 6 ký tự không chứa O, 0, I, 1; app mở APP-13 (BR-03, BR-04, AC-03) |
+| AT-05 | Đã chọn ảnh, tải ảnh lên bị lỗi | Bấm “Tạo nhóm” | Nhóm vẫn được tạo không kèm ảnh, hiện MSG-12-08 (E3) |
+| AT-06 | Đã nhập tên | Bấm quay lại | Hiện MSG-12-05 hỏi bỏ thay đổi (A1) |
+| AT-07 | Người dùng đã có nhóm ở mọi thành phố | Bấm “Tạo nhóm” ở APP-11 | Không mở APP-12, hiện toast MSG-12-11 (A2) |
+
 ## 10. Dữ liệu sử dụng
 
 | Nguồn | Dữ liệu |

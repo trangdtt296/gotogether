@@ -224,6 +224,22 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | MSG-16-13 | Thông báo | Toast trên APP-11 |  | Đã chuyển quyền cho {tên} và rời nhóm {tên nhóm}. |  |
 | MSG-16-14 | Lỗi | Toast |  | Yêu cầu này không còn hiệu lực (người gửi đã hủy hoặc đã vào nhóm khác). |  |
 
+## 9b. Tiêu chí nghiệm thu (Given / When / Then)
+
+> Bổ sung ngày 20/12/2026, chờ BA duyệt.
+
+| Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
+| --- | --- | --- | --- |
+| AT-01 | Người dùng là thành viên thường | Mở APP-16 | Chỉ xem được tên nhóm; không có nút “…”, không có yêu cầu chờ duyệt, không có “Giải tán nhóm” (BR-01) |
+| AT-02 | Người dùng là thành viên thường, app bị can thiệp | Gọi thao tác của trưởng nhóm | Máy chủ từ chối với MSG-16-10, dữ liệu không đổi (V-01) |
+| AT-03 | Nhóm đã đủ số thành viên tối đa, có 1 yêu cầu chờ | Trưởng nhóm bấm “Duyệt” | Hiện MSG-16-11; yêu cầu vẫn ở trạng thái chờ (BR-10, AC-07) |
+| AT-04 | Có 1 yêu cầu chờ | Trưởng nhóm bấm “Từ chối” | Yêu cầu biến mất, hiện MSG-16-09; người gửi nhận MSG-14-10 (AC-08) |
+| AT-05 | Trưởng nhóm, nhóm còn thành viên khác | Bấm “Rời nhóm”, chưa chọn người kế nhiệm | Hộp MSG-16-07 mở, nút “Chuyển quyền và rời nhóm” bị khóa (V-05) |
+| AT-06 | Hộp MSG-16-07 đang mở, có 1 yêu cầu chờ duyệt | Chọn người kế nhiệm rồi bấm “Chuyển quyền và rời nhóm” | Người được chọn thành trưởng nhóm và thấy yêu cầu chờ; người rời về APP-11, hiện MSG-16-13 (BR-07, AC-09) |
+| AT-07 | Trưởng nhóm là thành viên cuối cùng | Bấm “Rời nhóm” và đồng ý ở MSG-16-05 | Nhóm giải tán (A6) |
+| AT-08 | Thành viên vừa rời ở máy khác | Trưởng nhóm bấm xóa người đó | Hiện MSG-16-08, danh sách tải lại (E2, V-03) |
+| AT-09 | Thành viên đã có tem cùng nhóm | Thành viên đó bị xóa hoặc nhóm giải tán | Tem và ảnh kép gắn với tem vẫn còn trong Hộ chiếu của người đó (BR-03, BR-04) |
+
 ## 10. Dữ liệu sử dụng
 
 | Nguồn | Dữ liệu |
