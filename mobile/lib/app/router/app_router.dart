@@ -70,6 +70,14 @@ CustomTransitionPage<void> _fadePage(BuildContext context, GoRouterState state, 
 GoRouterRedirect _requireExtra<T>(String fallback) =>
     (context, state) => state.extra is T ? null : fallback;
 
+/// Nhóm của lượt làm nhiệm vụ đang mở (APP-17 qua query, APP-18 và APP-19 qua `extra`), để APP-47
+/// BR-05 đưa người dùng về APP-17 sau bảo trì.
+int? _missionGroupId(GoRouterState state) => switch (state.extra) {
+  final App18Args args => args.groupId,
+  (final App18Args args, _) => args.groupId,
+  _ => int.tryParse(state.uri.queryParameters['groupId'] ?? ''),
+};
+
 /// Tab đang chọn theo đường dẫn của màn hình chính. Thêm nhánh khi có route của APP-22, APP-27.
 MainTab _tabOf(String path) => switch (path) {
   Routes.app11Groups => MainTab.groups,
@@ -89,8 +97,11 @@ GoRouter appRouter(Ref ref) {
     redirect: (context, state) => state.uri.path == '/' ? launchPath : null,
     routes: [
       ShellRoute(
-        builder: (context, state, child) =>
-            SystemOverlayHost(currentPath: state.uri.path, child: child),
+        builder: (context, state, child) => SystemOverlayHost(
+          currentPath: state.uri.path,
+          missionGroupId: _missionGroupId(state),
+          child: child,
+        ),
         routes: [
           GoRoute(
             path: Routes.app02Onboarding,
