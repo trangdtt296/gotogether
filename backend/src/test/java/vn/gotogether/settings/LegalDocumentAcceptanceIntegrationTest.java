@@ -52,6 +52,7 @@ class LegalDocumentAcceptanceIntegrationTest {
   @BeforeEach
   void setUp() throws Exception {
     mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
+    baselineVersions();
     adminToken = adminToken();
     appToken = appToken();
     // Người dùng đã đồng ý mọi phiên bản đang hiệu lực: chỉ phiên bản mới của test mới làm đổi
@@ -101,6 +102,21 @@ class LegalDocumentAcceptanceIntegrationTest {
   }
 
   // ---------- Dữ liệu và gọi API ----------
+
+  /** CSDL trống (CI) chưa có bản điều khoản nào: thêm bản 1.0 đang hiệu lực cho cả 2 văn bản. */
+  private void baselineVersions() {
+    for (String type : List.of("TERMS_PRIVACY", "SENSITIVE_DATA")) {
+      Long count =
+          jdbc.queryForObject(
+              "SELECT count(*) FROM legal_document_version WHERE doc_type = ?", Long.class, type);
+      if (count == 0) {
+        jdbc.update(
+            "INSERT INTO legal_document_version (doc_type, version_no, content, effective_at)"
+                + " VALUES (?, 1, 'Bản nền của test', now() - interval '30 days')",
+            type);
+      }
+    }
+  }
 
   private long publish(boolean reconsent, String summary) throws Exception {
     String body =
