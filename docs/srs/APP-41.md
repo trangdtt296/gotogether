@@ -138,6 +138,27 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | MSG-41-04 | (đã bỏ) | Máy chủ lỗi dùng banner MSG-47-08 của APP-47 (QĐ-16, GT-056) |  |  |  |
 | MSG-41-05 | Lỗi | Dòng báo lỗi dưới ảnh |  | Chưa tải được ảnh đại diện. Các thông tin khác đã lưu. |  |
 
+## 9b. Tiêu chí nghiệm thu (Given / When / Then)
+
+> Bổ sung ngày 21/12/2026, chờ BA duyệt.
+
+| Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
+| --- | --- | --- | --- |
+| AT-01 | Mở APP-41 từ APP-40 | Xem form | Ảnh, tên, giới tính, thành phố chính điền sẵn thông tin hiện tại; ngày sinh chỉ đọc kèm dòng “Cần sửa ngày sinh? Gửi yêu cầu qua Báo cáo sự cố và Hỗ trợ” (luồng chính, BR-04) |
+| AT-02 | Chưa sửa gì | Xem nút “Lưu thay đổi” | Nút bị khóa, chỉ bấm được khi có thay đổi (BR-02) |
+| AT-03 | Đã sửa một trường | Xem nút “Lưu thay đổi” | Nút bấm được; sửa lại đúng giá trị cũ thì nút khóa lại (BR-02) |
+| AT-04 | Sửa tên hợp lệ | Bấm “Lưu thay đổi” | Lưu, về APP-40 với toast MSG-41-01 “Đã lưu hồ sơ.”, APP-40 hiện tên mới (AC-01, luồng chính) |
+| AT-05 | Xóa trống tên, hoặc nhập tên chứa ký tự lạ | Bấm “Lưu thay đổi” | Lỗi MSG-05-01, MSG-05-03 dưới ô tên, không gửi máy chủ (E1, V-01) |
+| AT-06 | Đang xem APP-41 | Thử sửa ngày sinh | Không sửa được; gửi ngày sinh trực tiếp lên máy chủ cũng không đổi, máy chủ chỉ nhận tên, giới tính, thành phố, ảnh (BR-04) |
+| AT-07 | Hồ sơ chưa tạo ở APP-05 | Gọi lưu hồ sơ | Máy chủ trả lỗi 409, không lưu (ba-notes 12/12/2026) |
+| AT-08 | Có thay đổi chưa lưu | Bấm quay lại hoặc Back của máy | Popup MSG-41-02 “Bỏ thay đổi?”; “Ở lại” đóng popup giữ nội dung, “Bỏ” về APP-40 và hồ sơ không đổi (A1, AC-02) |
+| AT-09 | Không có thay đổi | Bấm quay lại | Về APP-40 ngay, không hỏi (AC-02) |
+| AT-10 | Đổi ảnh và ảnh tải lên thất bại | Bấm “Lưu thay đổi” | Hiện MSG-41-05 dưới ảnh; thông tin chữ vẫn lưu, ảnh giữ ảnh cũ (E4) |
+| AT-11 | Mất mạng khi lưu | Bấm “Lưu thay đổi” | Banner MSG-41-03 (dùng MSG-47-01) có “Hủy”, “Thử lại”; giữ nguyên nội dung đang sửa (E2) |
+| AT-12 | Máy chủ lỗi khi lưu | Bấm “Lưu thay đổi” | Banner MSG-47-08, giữ nguyên nội dung đang sửa (E3) |
+| AT-13 | Chưa tải được hồ sơ | Mở APP-41 | Các ô để trống và nút Lưu khóa (E5) |
+| AT-14 | Đang xem APP-41 | Tìm tên đăng nhập, email, mật khẩu | Không có ở đây; xem và quản lý ở APP-42 (BR-03) |
+
 ## 10. Dữ liệu sử dụng
 
 | Nguồn | Dữ liệu |

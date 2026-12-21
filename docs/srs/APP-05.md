@@ -248,6 +248,34 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | MSG-05-13 | Lỗi | Popup | Ứng dụng dành cho người từ 16 tuổi | GoTogether có thu thập vị trí và ảnh nên chỉ dành cho người từ đủ 16 tuổi trở lên. Nếu bạn nhập nhầm ngày sinh, bạn sửa lại nhé. | Sửa ngày sinh |
 | MSG-05-14 | Thông báo (phát triển sau) | Popup trên APP-03 | Chưa thể dùng GoTogether | Tài khoản chưa đủ điều kiện độ tuổi nên đã được xóa cùng dữ liệu đã thu thập. Hẹn gặp lại bạn khi đủ 16 tuổi nhé. | Đã hiểu |
 
+## 9b. Tiêu chí nghiệm thu (Given / When / Then)
+
+> Bổ sung ngày 21/12/2026, chờ BA duyệt.
+
+| Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
+| --- | --- | --- | --- |
+| AT-01 | Đăng nhập tên đăng nhập / email, mở APP-05 | Xem màn hình | Thanh “Bước 1 trên 2”, tiêu đề “Tạo hồ sơ của bạn”, các ô tên, ngày sinh, giới tính, thành phố đều trống và chưa chọn (BR-06, STT 1 đến 10) |
+| AT-02 | Đăng nhập bằng Google | Mở APP-05 | Tên và ảnh lấy từ Google được điền sẵn, sửa hoặc xóa được; tên Google dài hơn 30 ký tự thì cắt còn 30 (A2, BR-06) |
+| AT-03 | Chưa nhập gì | Bấm “Tiếp tục” | Hiện lỗi cùng lúc dưới tên (MSG-05-01), ngày sinh (MSG-05-05), giới tính (MSG-05-12), thành phố (MSG-05-07), cuộn tới ô lỗi đầu tiên, không gửi máy chủ (E1) |
+| AT-04 | Đang có lỗi ở một ô | Sửa ô đó | Lỗi của ô đó tự ẩn (E1 bước 2, AC-04, AC-06, AC-07) |
+| AT-05 | Nhập tên | Tên 1 ký tự; tên có ký tự lạ như @; tên 31 ký tự trở lên | 1 ký tự: MSG-05-02; ký tự lạ: MSG-05-03; không gõ quá 30 ký tự được, bộ đếm “x/30” cập nhật khi gõ (BR-02, V-02, V-03, AC-04) |
+| AT-06 | Tên có khoảng trắng đầu, cuối và nhiều khoảng trắng liền nhau | Bấm “Tiếp tục” | Khoảng trắng đầu, cuối bị bỏ, nhiều khoảng trắng gộp một; hai người trùng tên vẫn lưu được (BR-02) |
+| AT-07 | Mở bảng chọn ngày sinh lần đầu | Xem bảng | Mặc định 01/01 của năm hiện tại trừ 18; năm chọn được từ hiện tại lùi 100 năm; tháng 2 năm nhuận có 29 ngày; không chọn được ngày tương lai (STT 13) |
+| AT-08 | Bảng chọn ngày đang mở | Bấm “Xong”, hoặc bấm “Hủy” | “Xong” điền ngày dạng dd/mm/yyyy và ẩn lỗi của ô; “Hủy” giữ giá trị cũ (AC-05, AC-06) |
+| AT-09 | Ngày sinh cho thấy chưa đủ 16 tuổi | Bấm “Tiếp tục” | Hiện popup MSG-05-13 chỉ có nút “Sửa ngày sinh”, không gửi hồ sơ; bấm “Sửa ngày sinh” đóng popup, ô ngày sinh có viền lỗi (E7, V-10) |
+| AT-10 | Ngày sinh vừa đủ 16 tuổi hôm nay | Bấm “Tiếp tục” | Không bị chặn tuổi (BR-03, V-10) |
+| AT-11 | Ứng dụng bị can thiệp để bỏ qua kiểm tra tuổi, ngày sinh chưa đủ 16 tuổi | Gửi hồ sơ lên máy chủ | Máy chủ trả MSG-05-13 và không lưu hồ sơ (E8, BR-11, V-11) |
+| AT-12 | Chọn giới tính hoặc thành phố | Bấm một nút rồi bấm nút khác trong cùng nhóm | Chỉ một nút được chọn trong mỗi nhóm; giới tính có 4 lựa chọn “Nam”, “Nữ”, “Khác”, “Không nói” (BR-10, AC-07) |
+| AT-13 | Chưa có ảnh | Bấm ảnh đại diện | Hiện bảng “Chụp ảnh”, “Chọn từ thư viện”, “Hủy”, không có “Xóa ảnh” (A1, STT 14) |
+| AT-14 | Đã có ảnh | Chọn “Xóa ảnh” | Về ảnh mặc định là chữ cái đầu của tên trên nền màu (A1 bước 4, AC-03) |
+| AT-15 | Chọn ảnh sai định dạng hoặc quá 10 MB | Chọn ảnh | Toast MSG-05-08, giữ ảnh cũ (E3, BR-05, V-08) |
+| AT-16 | Đã từ chối quyền camera | Chọn “Chụp ảnh” | Popup MSG-05-09 có “Để sau” và “Mở Cài đặt” (E4) |
+| AT-17 | Hồ sơ hợp lệ, tải ảnh lên thất bại | Bấm “Tiếp tục” | Hồ sơ vẫn lưu không kèm ảnh, hiện toast MSG-05-11, chuyển sang APP-06 (E5) |
+| AT-18 | Hồ sơ hợp lệ | Bấm “Tiếp tục” | Nút hiện vòng xoay và khóa bấm lặp; lưu xong chuyển sang APP-06 (BR-07, AC-08) |
+| AT-19 | Mất mạng | Bấm “Tiếp tục” | Banner MSG-05-10 (dùng MSG-47-01), không khóa app, giữ nguyên thông tin đã nhập (E6) |
+| AT-20 | Chưa bấm “Tiếp tục” | Thoát app rồi mở lại | Hồ sơ chưa lưu, APP-07 đưa lại tới APP-05 với ô trống (trừ phần điền sẵn từ Google) (A3) |
+| AT-21 | Đang ở APP-05, không có bảng nào mở | Bấm Back (Android) | Thoát app, không quay về APP-03, APP-04; có bảng đang mở thì đóng bảng (BR-09, AC-09) |
+
 ## 10. Dữ liệu sử dụng
 
 | Nguồn | Dữ liệu |

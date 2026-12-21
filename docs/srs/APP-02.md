@@ -229,6 +229,26 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 
 APP-02 không có thông báo lỗi, popup hay toast.
 
+## 9b. Tiêu chí nghiệm thu (Given / When / Then)
+
+> Bổ sung ngày 21/12/2026, chờ BA duyệt.
+
+| Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
+| --- | --- | --- | --- |
+| AT-01 | Mở app lần đầu, chưa đăng nhập | Vào APP-02 | Thấy trang 1 “Mỗi tuần, 3 nhiệm vụ mới”, 3 chấm chỉ báo, “Bỏ qua” ở góc trên, nút “Tiếp” (BR-01) |
+| AT-02 | Đang ở trang 1 | Bấm “Tiếp” hai lần, hoặc vuốt trái hai lần | Sang trang 2 rồi trang 3; trang 3 ẩn “Bỏ qua” và nút chính là “Bắt đầu” (AC-01, AC-03) |
+| AT-03 | Đang ở trang 3, mở lần đầu | Bấm “Bắt đầu” | Lưu cờ “đã xem giới thiệu” và chuyển tới APP-03 (AC-05, BR-02) |
+| AT-04 | Đang ở trang 1 hoặc 2, mở lần đầu | Bấm “Bỏ qua” | Lưu cờ “đã xem giới thiệu” và chuyển tới APP-03 (A1, AC-04) |
+| AT-05 | Đang ở trang 2 hoặc 3 | Vuốt phải, hoặc bấm Back (Android) | Về trang trước; về trang 1, 2 thì “Bỏ qua” hiện lại và nút chính là “Tiếp” (A2, AC-02, AC-07) |
+| AT-06 | Đang ở trang 3 hoặc trang 1 | Vuốt trái ở trang 3, vuốt phải ở trang 1 | Không chuyển trang (BR-04, AC-09) |
+| AT-07 | Mở lần đầu, đang ở trang 1 | Bấm Back (Android) | Thoát app, không quay lại APP-01 (BR-07, AC-08) |
+| AT-08 | Mở lần đầu, tắt app khi chưa bấm “Bắt đầu” hay “Bỏ qua” | Mở app lại | Cờ chưa được lưu nên APP-01 đưa tới APP-02, bắt đầu từ trang 1 (E1) |
+| AT-09 | Mở lần đầu, lưu cờ thất bại | Bấm “Bắt đầu” | Vẫn chuyển tới APP-03, không hiện thông báo (V-01) |
+| AT-10 | Đã đăng nhập, mở “Hướng dẫn cách chơi” ở APP-42 | Đi hết 3 trang | Trang 3 có nút “Đã hiểu”; bấm “Đã hiểu” hoặc “Bỏ qua” thì về APP-42, cờ “đã xem giới thiệu” không đổi (A3, AC-06, BR-02) |
+| AT-11 | Mở từ APP-42, đang ở trang 1 | Bấm Back (Android) hoặc vuốt lùi từ mép trái (iOS) | Quay lại APP-42 (A3, AC-08) |
+| AT-12 | Có link đang chờ mở | Bấm “Bắt đầu” hoặc “Bỏ qua” | Chuyển tới APP-03 và giữ nguyên link để mở sau khi đăng nhập, tạo hồ sơ xong (A4) |
+| AT-13 | Mất mạng | Mở APP-02 và đi hết 3 trang | Hoạt động bình thường, không hiện banner lỗi (BR-06) |
+
 ## 10. Dữ liệu sử dụng
 
 | Nguồn | Dữ liệu |

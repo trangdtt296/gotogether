@@ -212,6 +212,38 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | MSG-42-11 | Xác nhận | Bảng trượt từ dưới lên | Xác nhận đây là bạn | Nhập mật khẩu hiện tại để xóa tài khoản. (Tài khoản chưa có mật khẩu: “Nhập mã 6 số vừa gửi tới {email}.”) | Hủy, Xác nhận xóa |
 | MSG-42-12 | Lỗi | Dòng báo lỗi trong bảng xác thực lại |  | Mật khẩu (hoặc mã) chưa đúng. Bạn còn {n} lần thử. |  |
 
+## 8b. Tiêu chí nghiệm thu (Given / When / Then)
+
+> Bổ sung ngày 21/12/2026, chờ BA duyệt.
+
+| Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
+| --- | --- | --- | --- |
+| AT-01 | Tài khoản có mật khẩu, đăng ký bằng email | Mở APP-42 | Nhóm Thông báo có 3 công tắc (MVP ẩn “Sự kiện và vé”) đều bật mặc định, dòng ghi chú “Thông báo về Premium, lượt hoàn thành bị hủy và tài khoản luôn được gửi.”; nhóm Tài khoản có “Email” và “Tên đăng nhập”, “Đổi mật khẩu”, Google; nhóm Hỗ trợ; nhóm Khác; cuối màn có “Đăng xuất”, “Xóa tài khoản” căn giữa (luồng chính, BR-01, BR-06 của APP-39) |
+| AT-02 | Tài khoản chỉ đăng nhập bằng Google, chưa có mật khẩu | Mở APP-42 | Không có dòng “Tên đăng nhập” và “Đổi mật khẩu”; dòng Google ghi “Đã liên kết” và không có nút “Hủy liên kết” (BR-09, A4 bước 2, ba-notes 12/12/2026) |
+| AT-03 | Tài khoản có mật khẩu, chưa liên kết Google | Xem dòng Google | Ghi “Chưa liên kết” kèm nút “Liên kết” (E4, STT 10) |
+| AT-04 | Đang ở APP-42 | Gạt một công tắc thông báo | Lưu ngay, trạng thái giữ nguyên khi mở lại (AC-01) |
+| AT-05 | Mất mạng hoặc máy chủ lỗi | Gạt công tắc | Công tắc trả về trạng thái trước, hiện banner MSG-47-01 hoặc MSG-47-08, app không lưu để gửi lại sau (E1, E2) |
+| AT-06 | Chưa liên kết Google, email Google trùng email tài khoản | Bấm “Liên kết”, chọn tài khoản Google | Toast MSG-42-01 “Đã liên kết Google.” (A1, AC-02) |
+| AT-07 | Email Google khác email tài khoản, hoặc tài khoản Google đã gắn với tài khoản khác | Bấm “Liên kết” | Popup MSG-42-02 có nút “Đã hiểu” (A1 bước 2, BR-02) |
+| AT-08 | Tài khoản có mật khẩu, đã liên kết Google | Bấm “Hủy liên kết” | Popup MSG-42-06; “Hủy liên kết” gỡ liên kết và dòng Google về “Chưa liên kết”, vẫn đăng nhập bằng mật khẩu (A4, AC-05) |
+| AT-09 | Tài khoản chưa có mật khẩu, Google là cách đăng nhập duy nhất, gọi hủy liên kết trực tiếp lên máy chủ | Gửi yêu cầu | Máy chủ từ chối, liên kết giữ nguyên (A4 bước 2, BR-02) |
+| AT-10 | Tài khoản có mật khẩu | Bấm “Đổi mật khẩu” | Mở APP-51; đổi xong về APP-42 với toast MSG-51-06 (A8, AC-09) |
+| AT-11 | Đang ở APP-42 | Bấm “Hướng dẫn cách chơi” | Mở APP-02 ở chế độ xem lại; bấm “Đã hiểu” về APP-42 (BR-04) |
+| AT-12 | Đang ở APP-42 | Bấm “Điều khoản và quyền riêng tư” | Mở trang web công khai của phiên bản đang hiệu lực trong trình duyệt trong app (ba-notes 04/12/2026) |
+| AT-13 | Đang ở APP-42 | Xem dòng cuối nhóm “Khác” | Hiện số phiên bản app, chỉ để xem (luồng chính) |
+| AT-14 | Đang ở APP-42 | Bấm “Báo cáo sự cố và Hỗ trợ” | Mở APP-43 (A7, AC-08; chờ APP-43) |
+| AT-15 | Ở MVP | Xem APP-42 | Không có “Gói Premium của tôi”, “Khôi phục giao dịch”, nút Apple (BR-12, QĐ-65, ba-notes 08/12/2026) |
+| AT-16 | Đang ở APP-42 | Bấm “Đăng xuất” | Popup MSG-42-03 “Đăng xuất?” với “Không”, “Có”; “Có” xóa phiên trên máy và về APP-03; “Không” ở lại (A2, AC-03) |
+| AT-17 | Thành viên thường | Bấm “Xóa tài khoản” | Popup MSG-42-04 chỉ có đoạn chung, không nhắc Premium, vé (A3, BR-07, BR-12) |
+| AT-18 | Là trưởng nhóm của nhóm “Đi Đâu Đó”, thành viên vào sớm nhất là An | Bấm “Xóa tài khoản” | MSG-42-04 thêm câu quyền trưởng nhóm “Đi Đâu Đó” sẽ tự chuyển cho An; là thành viên cuối cùng thì nói nhóm sẽ giải tán (BR-07, BR-08 của APP-16) |
+| AT-19 | Popup MSG-42-04 đang mở, tài khoản có mật khẩu | Bấm “Tiếp tục”, nhập đúng mật khẩu, “Xác nhận xóa” | Tài khoản vào chờ xóa 30 ngày, đăng xuất mọi thiết bị, toast MSG-42-05 ở APP-03, gửi email “Yêu cầu xóa tài khoản GoTogether” kèm ngày xóa vĩnh viễn (A3, BR-10, BR-11, BR-13, AC-12) |
+| AT-20 | Tài khoản chưa có mật khẩu | Bấm “Tiếp tục” ở MSG-42-04 | Bảng xác thực lại hiện “Bấm “Gửi mã” để nhận mã 6 số qua email {email}.”; gửi mã xong có 6 ô mã và “Gửi lại mã” đếm ngược; nhập đúng mã thì xóa (A3 bước 2, BR-10) |
+| AT-21 | Bảng xác thực lại đang mở | Nhập sai mật khẩu hoặc mã | Dòng lỗi MSG-42-12 “… Bạn còn {n} lần thử.”; ô mật khẩu trống không tính là lần sai (MSG-42-12, ba-notes 11/12/2026) |
+| AT-22 | Bảng xác thực lại đang mở | Sai mật khẩu quá số lần; mã sai quá số lần; mã hết hạn; gửi mã quá giới hạn; dịch vụ email lỗi | Popup MSG-51-04 và đóng bảng; MSG-04-02; MSG-04-03; MSG-04-05; popup MSG-04-09 (A3 bước 2) |
+| AT-23 | Chưa xác thực lại | Gọi yêu cầu xóa trực tiếp lên máy chủ | Máy chủ từ chối (BR-10) |
+| AT-24 | Email xác nhận xóa gửi lỗi | Yêu cầu xóa đã xác thực | Yêu cầu xóa vẫn giữ (BR-13) |
+| AT-25 | Mất mạng | Bấm “Liên kết”, “Hủy liên kết”, “Xóa tài khoản” | Hiện MSG-47-01 và không thực hiện (E1 bước 2) |
+
 ## 9. Dữ liệu sử dụng
 
 | Nguồn | Dữ liệu |

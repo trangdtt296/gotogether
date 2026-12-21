@@ -167,6 +167,33 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | MSG-39-11 | Thông báo | Thông báo đẩy và hộp thông báo: Trưởng nhóm mới |  | Bạn là trưởng nhóm mới của {tên nhóm}. |  |
 | MSG-39-12 | Thông báo | Thông báo đẩy và hộp thông báo: Người nhận tem của lượt đó |  | Lượt hoàn thành “{tên nhiệm vụ}” đã bị hủy. |  |
 
+## 8b. Tiêu chí nghiệm thu (Given / When / Then)
+
+> Bổ sung ngày 21/12/2026, chờ BA duyệt.
+
+| Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
+| --- | --- | --- | --- |
+| AT-01 | Có thông báo hôm nay và trước đó, một số chưa đọc | Mở APP-39 từ chuông ở APP-07 | Danh sách chia nhóm “Hôm nay”, “Trước đó”; thông báo chưa đọc in đậm có chấm đỏ; nút “Đọc hết” hiện (luồng chính, STT 1 đến 3) |
+| AT-02 | Chưa có thông báo nào | Mở APP-39 | Hiện hình chuông và “Chưa có thông báo nào. Khi nhóm bạn hoạt động, thông báo sẽ hiện ở đây.” (E3) |
+| AT-03 | Thông báo chưa đọc | Bấm thông báo | Đánh dấu đã đọc và mở màn hình đích theo bảng ánh xạ (AC-01) |
+| AT-04 | Thông báo huy hiệu mới (MSG-26-01) | Bấm | Mở APP-26 (BR-01) |
+| AT-05 | Thông báo đề xuất đổi trạng thái (MSG-31-01) | Bấm | Mở APP-44 của đề xuất đó (BR-01, ba-notes 19/12/2026) |
+| AT-06 | Thông báo nhóm hoàn thành nhiệm vụ (MSG-19-01) | Bấm | Mở tem tương ứng ở APP-23; mọi thành viên, gồm người gửi ảnh, đều nhận (BR-01) |
+| AT-07 | Thông báo có người xin vào nhóm (MSG-39-05) | Trưởng nhóm bấm | Mở APP-16 (BR-01) |
+| AT-08 | Thông báo yêu cầu vào nhóm được duyệt (MSG-39-06) | Người gửi yêu cầu bấm | Mở APP-15 (BR-01) |
+| AT-09 | Thông báo bị từ chối vào nhóm (MSG-14-10), bị xóa khỏi nhóm (MSG-39-09) hoặc nhóm giải tán (MSG-39-10) | Bấm | Mở APP-11 vì người nhận không còn ở trong nhóm (BR-01, ghi chú dưới bảng) |
+| AT-10 | Người duyệt, người rời nhóm, trưởng nhóm giải tán | Thao tác xong | Không nhận thông báo về chính việc mình vừa làm (ghi chú dưới bảng) |
+| AT-11 | Có thông báo chưa đọc | Bấm “Đọc hết” | Mọi thông báo thành đã đọc, nút “Đọc hết” ẩn, chấm đỏ ở chuông APP-07 tắt (A1, AC-02) |
+| AT-12 | Tất cả thông báo đã đọc | Mở APP-39 | Không hiện nút “Đọc hết” (STT 1) |
+| AT-13 | Người dùng tắt công tắc “Hoạt động của nhóm” ở APP-42 | Nhóm có hoạt động mới | Thông báo vẫn lưu và hiện trong APP-39, chỉ không đẩy lên điện thoại (BR-04) |
+| AT-14 | Có thông báo cũ hơn 90 ngày | Mở APP-39 | Thông báo đó không còn trong danh sách (BR-02) |
+| AT-15 | Có hơn 30 thông báo | Cuộn tới cuối danh sách | Tải thêm đoạn tiếp theo, mỗi đoạn 30 thông báo (ba-notes 20/12/2026) |
+| AT-16 | Mất mạng | Mở APP-39 | Banner MSG-47-01 ở đầu màn hình, không khóa app, danh sách rỗng (E1) |
+| AT-17 | Máy chủ lỗi | Mở APP-39 | Banner MSG-47-08 ở đầu màn hình, danh sách rỗng (E2) |
+| AT-18 | Đầu tuần chơi lúc 07:00 (giờ Việt Nam) | Máy chủ gửi theo lịch | Người chơi trong thành phố nhận MSG-39-03 “Tuần mới ở {thành phố} đã có 3 nhiệm vụ.”, bấm mở APP-07 (BR-03, QĐ-75; làm cùng ADM-21) |
+| AT-19 | Cuối tuần chơi lúc 18:00, nhóm chưa hoàn thành nhiệm vụ nào | Máy chủ gửi theo lịch | Nhóm nhận MSG-39-04, nhóm đã có nhiệm vụ hoàn thành thì không nhận (BR-03, QĐ-75; làm cùng ADM-21) |
+| AT-20 | Admin hủy một lượt hoàn thành | Máy chủ gửi thông báo | Người nhận tem của lượt đó nhận MSG-39-12, luôn gửi dù đã tắt công tắc, bấm mở APP-22 (BR-05; chờ chức năng admin hủy lượt) |
+
 ## 9. Dữ liệu sử dụng
 
 | Nguồn | Dữ liệu |

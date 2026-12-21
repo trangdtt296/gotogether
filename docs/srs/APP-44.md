@@ -140,6 +140,28 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | MSG-44-02 | (đã bỏ) |  |  | Màn hình không còn khối báo lỗi riêng. Máy chủ lỗi thì hiện banner MSG-47-08, lỗi mạng thì MSG-47-01; danh sách phía dưới để rỗng (QĐ-16). |  |
 | MSG-44-03 | Lỗi | Popup | Đề xuất không còn | Đề xuất này đã bị xóa khỏi hệ thống. | Về danh sách |
 
+## 8b. Tiêu chí nghiệm thu (Given / When / Then)
+
+> Bổ sung ngày 21/12/2026, chờ BA duyệt.
+
+| Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
+| --- | --- | --- | --- |
+| AT-01 | Đề xuất “Đã gửi” | Mở APP-44 từ APP-31 | Nhãn “Đã gửi”; thấy tên, mô tả, thành phố, địa điểm, thời điểm gửi, đúng như lúc gửi; nút “Rút đề xuất”; không có “Sửa và gửi lại” (luồng chính 1 đến 3, BR-01, BR-03) |
+| AT-02 | Đề xuất có điểm ghim | Mở APP-44 | Hiện bản đồ tĩnh không tương tác; đề xuất không có điểm ghim thì không hiện bản đồ (STT 3, ba-notes 19/12/2026) |
+| AT-03 | Đề xuất “Cần bổ sung” có ghi chú của admin | Mở APP-44 | Nhãn “Cần bổ sung”, hiện ghi chú của admin và nút “Sửa và gửi lại” (luồng chính 3, BR-02, BR-03) |
+| AT-04 | Đề xuất “Từ chối” có lý do | Mở APP-44 | Nhãn “Từ chối”, hiện lý do từ chối, không có nút nào vì bị khóa (BR-03, QĐ-58) |
+| AT-05 | Đề xuất “Đã duyệt” | Mở APP-44 | Nhãn “Đã duyệt”, không có nút “Xem nhiệm vụ” và không có nút nào (QĐ-58 sửa 19/12/2026) |
+| AT-06 | Đề xuất “Cần bổ sung” | Bấm “Sửa và gửi lại” | Mở APP-29 với nội dung cũ điền sẵn (A1, AC-01) |
+| AT-07 | Đề xuất “Đã gửi” | Bấm “Rút đề xuất”, đồng ý ở MSG-31-02 | Đề xuất bị xóa, về APP-31, không có toast; vẫn tính vào giới hạn 3 đề xuất mỗi tuần (A3, AC-04, ba-notes 19/12/2026) |
+| AT-08 | Đề xuất “Đã gửi” | Bấm “Rút đề xuất”, chọn không đồng ý | Đề xuất giữ nguyên, ở lại APP-44 |
+| AT-09 | Admin vừa đổi trạng thái nên không còn rút được | Bấm “Rút đề xuất” | Tải lại màn hình để hiện trạng thái mới (ba-notes 19/12/2026) |
+| AT-10 | Đề xuất đã bị xóa khỏi hệ thống | Mở APP-44 | Popup MSG-44-03 “Đề xuất không còn”, nút “Về danh sách” về APP-31 (E3) |
+| AT-11 | Đề xuất của người khác | Mở APP-44 bằng đường dẫn | Máy chủ không trả nội dung, lý do từ chối chỉ hiện với người gửi (BR-02) |
+| AT-12 | Đang ở APP-44 | Bấm Back | Về APP-31 (AC-03) |
+| AT-13 | Mất mạng | Mở APP-44 | Banner MSG-47-01, nội dung và bản đồ phía dưới để rỗng (E1) |
+| AT-14 | Máy chủ lỗi | Mở APP-44 | Banner MSG-47-08, phía dưới để rỗng (E2) |
+| AT-15 | Đang ở APP-44 | Kéo để tải lại sau khi admin đổi trạng thái | Nhãn và nút cập nhật theo trạng thái mới (ba-notes 19/12/2026) |
+
 ## 9. Dữ liệu sử dụng
 
 | Nguồn | Dữ liệu |

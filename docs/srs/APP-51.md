@@ -182,6 +182,34 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | MSG-51-08 | Xác nhận | Popup | Bỏ đổi mật khẩu? | Mật khẩu của bạn sẽ giữ nguyên. | Ở lại, Bỏ |
 | MSG-51-09 | Lỗi | Banner đầu màn hình — dùng MSG-47-01 của APP-47 (không khóa app) | Mất kết nối mạng | Bạn kiểm tra Wi-Fi hoặc dữ liệu di động rồi thử lại nhé. | Thử lại |
 
+## 9b. Tiêu chí nghiệm thu (Given / When / Then)
+
+> Bổ sung ngày 21/12/2026, chờ BA duyệt.
+
+| Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
+| --- | --- | --- | --- |
+| AT-01 | Tài khoản có mật khẩu, mở từ APP-42 | Xem APP-51 | 3 ô trống: mật khẩu hiện tại, mật khẩu mới, xác nhận; liên kết “Quên mật khẩu?” căn phải dưới ô hiện tại; khung ghi chú đăng xuất thiết bị khác; nút “Cập nhật mật khẩu” cố định dưới đáy (luồng chính 1, STT 1 đến 9) |
+| AT-02 | Tài khoản chưa có mật khẩu | Gọi mở APP-51 hoặc đổi mật khẩu trực tiếp | Không mở được, máy chủ từ chối (BR-01) |
+| AT-03 | Đang gõ mật khẩu mới | Xem danh sách điều kiện | “8–20 ký tự”, “Chữ hoa, chữ thường, số, ký tự đặc biệt”, “Khác mật khẩu hiện tại” đổi sang dấu tích xanh khi đạt (luồng chính 3, AC-01) |
+| AT-04 | Đang ở APP-51 | Bấm biểu tượng con mắt ở một ô | Chỉ ô đó hiện, ẩn mật khẩu; mặc định cả ba ô ẩn (AC-02, BR-07) |
+| AT-05 | 3 ô trống | Bấm “Cập nhật mật khẩu” | MSG-51-01 dưới từng ô trống, không gửi máy chủ (E1, V-01) |
+| AT-06 | Mật khẩu mới không đạt quy tắc | Bấm “Cập nhật mật khẩu” | MSG-51-02 dưới ô mật khẩu mới (E1, V-02, BR-02) |
+| AT-07 | Mật khẩu mới giống chuỗi ở ô hiện tại | Bấm “Cập nhật mật khẩu” | MSG-51-05 dưới ô mật khẩu mới, không gửi máy chủ (E1, V-03, BR-03) |
+| AT-08 | Xác nhận khác mật khẩu mới | Bấm “Cập nhật mật khẩu” | MSG-51-07 dưới ô xác nhận (E1, V-04) |
+| AT-09 | Mật khẩu hiện tại sai, còn lần thử | Bấm “Cập nhật mật khẩu” | MSG-51-03 dưới ô hiện tại kèm số lần thử còn lại, giữ nguyên nội dung các ô, tính vào bộ đếm sai mật khẩu của tài khoản (E2, V-06, BR-04) |
+| AT-10 | Sai mật khẩu hiện tại tới số lần tối đa (mặc định 5, ADM-22) tính chung với APP-03 | Bấm “Cập nhật mật khẩu” | Popup MSG-51-04 có “Quên mật khẩu?”, “Đã hiểu”; tài khoản khóa tạm (mặc định 15 phút); thiết bị đang dùng không bị đăng xuất (E3, V-05, BR-04) |
+| AT-11 | Tài khoản đang trong thời gian khóa tạm | Nhập đúng mật khẩu hiện tại và gửi | Máy chủ vẫn từ chối, popup MSG-51-04 (E3, V-05) |
+| AT-12 | Mật khẩu hiện tại đúng, mật khẩu mới hợp lệ và khác | Bấm “Cập nhật mật khẩu” | Lưu dạng băm, hủy phiên trên thiết bị khác, thiết bị hiện tại được cấp phiên mới và vẫn đăng nhập, bộ đếm sai về 0, gửi email thông báo, về APP-42 với toast MSG-51-06 (luồng chính 6 đến 8, BR-05, BR-06) |
+| AT-13 | Gọi đổi mật khẩu trực tiếp lên máy chủ với mật khẩu mới giống mật khẩu hiện tại | Gửi yêu cầu | Máy chủ từ chối với MSG-51-05 (V-07) |
+| AT-14 | Đang ở APP-51 | Bấm “Quên mật khẩu?” | Mở APP-48 với email tài khoản điền sẵn và khóa (A1, AC-03) |
+| AT-15 | Đặt lại thành công qua “Quên mật khẩu?” | Hoàn tất ở APP-50 | Mọi thiết bị, kể cả thiết bị đang dùng, bị đăng xuất; người dùng đăng nhập lại ở APP-03 (A1 bước 2) |
+| AT-16 | Đang ở luồng quên mật khẩu | Bấm quay lại ở APP-48, APP-04 hoặc “Hủy” ở MSG-50-06 | Về APP-51, vẫn đăng nhập, mật khẩu giữ nguyên (A1 bước 3) |
+| AT-17 | Có ô đã nhập | Bấm nút quay lại hoặc Back (Android) | Popup MSG-51-08; “Bỏ” về APP-42, mật khẩu không đổi; “Ở lại” đóng popup (A2, AC-05) |
+| AT-18 | Chưa nhập ô nào | Bấm nút quay lại | Về APP-42 ngay, không hỏi (A2) |
+| AT-19 | Đang xử lý | Bấm “Cập nhật mật khẩu” lần nữa | Nút khóa tạm, không gửi trùng (BR-07) |
+| AT-20 | Mất mạng | Bấm “Cập nhật mật khẩu” | Banner MSG-51-09 (dùng MSG-47-01), giữ nguyên nội dung, mật khẩu chưa đổi (E4, V-08) |
+| AT-21 | Máy chủ lỗi | Bấm “Cập nhật mật khẩu” | Banner MSG-47-08, giữ nguyên nội dung (E4) |
+
 ## 10. Dữ liệu sử dụng
 
 | Nguồn | Dữ liệu |
