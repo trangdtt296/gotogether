@@ -1,8 +1,9 @@
-// APP-47 AT-01 → AT-19: trạng thái hệ thống dùng chung (lỗi mạng, bảo trì, cập nhật).
+// APP-47 AT-01 → AT-20: trạng thái hệ thống dùng chung (lỗi mạng, bảo trì, cập nhật).
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:gotogether/core/analytics/analytics_tracker.dart';
 import 'package:gotogether/core/error/app_failure.dart';
 import 'package:gotogether/core/error/error_banner.dart';
@@ -324,7 +325,7 @@ void main() {
     );
 
     testWidgets(
-      'AT-07 (APP-47): không mở được cửa hàng thì hiện MSG-47-07, MSG-47-03 vẫn còn (E4)',
+      'AT-08 (APP-47): không mở được cửa hàng thì hiện MSG-47-07, MSG-47-03 vẫn còn (E4)',
       (tester) async {
         makeContainer();
         storeResult = false;
@@ -347,7 +348,7 @@ void main() {
     );
 
     testWidgets(
-      'AT-08 (APP-47): gợi ý cập nhật đóng được; "Để sau" thì không hiện lại 7 ngày cho cùng phiên bản, bản mới hơn thì hiện lại',
+      'AT-09 (APP-47): gợi ý cập nhật đóng được; "Để sau" thì không hiện lại 7 ngày cho cùng phiên bản, bản mới hơn thì hiện lại',
       (tester) async {
         makeContainer();
         api.config = _config(latest: '1.5.0');
@@ -374,7 +375,7 @@ void main() {
 
   group('Thứ tự ưu tiên (BR-01)', () {
     testWidgets(
-      'AT-09 (APP-47): bảo trì, bắt buộc cập nhật, mất mạng cùng đúng thì chỉ hiện bảo trì, không chồng thông báo',
+      'AT-10 (APP-47): bảo trì, bắt buộc cập nhật, mất mạng cùng đúng thì chỉ hiện bảo trì, không chồng thông báo',
       (tester) async {
         makeContainer();
         api.config = _config(maintenance: true, min: '2.0.0', latest: '2.5.0');
@@ -402,26 +403,120 @@ void main() {
   });
 
   group('Đang làm nhiệm vụ (BR-05, BR-10)', () {
-    test(
-      'AT-10 (APP-47): gợi ý cập nhật không hiện ở APP-17 đến APP-20, chờ lần kiểm tra kế tiếp',
-      () {},
-      skip: 'Chưa làm: SystemOverlayController.activeOverlayMsgCode chưa biết màn hình đang mở, nên MSG-47-04 vẫn hiện giữa luồng làm nhiệm vụ (BR-05). Ghi ở docs/ba-notes.md.',
+    for (final path in [
+      '/missions/5/checkin',
+      '/missions/5/capture',
+      '/missions/5/review',
+      '/missions/5/done',
+    ]) {
+      test('AT-11 (APP-47): ở $path thì không hiện gợi ý MSG-47-04; rời luồng thì hiện', () async {
+        makeContainer();
+        api.config = _config(latest: '2.0.0');
+        await overlay().refreshConfig();
+        overlay().setCurrentPath(path);
+        expect(overlay().activeOverlayMsgCode('1.2.0'), isNull);
+
+        overlay().setCurrentPath('/home');
+        expect(overlay().activeOverlayMsgCode('1.2.0'), MsgCode.MSG_47_04);
+      });
+    }
+
+    test('AT-12 (APP-47): bắt buộc cập nhật hoãn ở APP-17 đến APP-19, hiện ngay ở APP-20 hoặc khi thoát', () async {
+      makeContainer();
+      api.config = _config(min: '2.0.0', latest: '2.0.0');
+      await overlay().refreshConfig();
+
+      for (final path in ['/missions/5/checkin', '/missions/5/capture', '/missions/5/review']) {
+        overlay().setCurrentPath(path);
+        expect(overlay().activeOverlayMsgCode('1.2.0'), isNull, reason: path);
+        // BR-10: chưa chặn lệnh gọi, để lượt làm vẫn nộp được
+        expect(overlay().blocksApiCalls, isFalse, reason: path);
+      }
+      overlay().setCurrentPath('/missions/5/done');
+      expect(overlay().activeOverlayMsgCode('1.2.0'), MsgCode.MSG_47_03);
+      expect(overlay().blocksApiCalls, isTrue);
+
+      overlay().setCurrentPath('/missions/5/review');
+      expect(overlay().activeOverlayMsgCode('1.2.0'), isNull);
+      overlay().setCurrentPath('/home');
+      expect(overlay().activeOverlayMsgCode('1.2.0'), MsgCode.MSG_47_03);
+    });
+
+    testWidgets('AT-12 (APP-47): đang ở APP-19 thì không thấy hộp thoại, sang APP-20 thì hiện', (
+      tester,
+    ) async {
+      makeContainer();
+      api.config = _config(min: '2.0.0', latest: '2.0.0');
+      await openHost(tester, path: '/missions/5/review');
+      await overlay().refreshConfig();
+      await tester.pump();
+      expect(find.text('Cần cập nhật ứng dụng'), findsNothing);
+
+      await openHost(tester, path: '/missions/5/done');
+      await tester.pump();
+      expect(find.text('Cần cập nhật ứng dụng'), findsOneWidget);
+    });
+
+    testWidgets(
+      'AT-13 (APP-47): bảo trì giữa lượt làm thì hiện ngay, lượt bị hủy, hết bảo trì đưa về nhiệm vụ để làm lại',
+      (tester) async {
+        makeContainer();
+        final router = GoRouter(
+          initialLocation: '/missions/5/capture',
+          routes: [
+            ShellRoute(
+              builder: (context, state, child) =>
+                  SystemOverlayHost(currentPath: state.uri.path, child: child),
+              routes: [
+                GoRoute(path: '/missions/:id/capture', builder: (_, _) => const Text('Màn chụp')),
+                GoRoute(path: '/missions/:id', builder: (_, _) => const Text('Màn nhiệm vụ')),
+              ],
+            ),
+          ],
+        );
+        addTearDown(router.dispose);
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: MaterialApp.router(theme: GtTheme.light(), routerConfig: router),
+          ),
+        );
+        await tester.pump();
+
+        api.config = _config(maintenance: true);
+        await overlay().refreshConfig();
+        await tester.pump();
+        expect(find.text('GoTogether đang bảo trì'), findsOneWidget);
+        expect(state().voidedMissionId, 5);
+        // Không nộp được gì trong lúc bảo trì (BR-10)
+        expect(overlay().blocksApiCalls, isTrue);
+
+        api.config = _config();
+        await overlay().refreshConfig();
+        await tester.pumpAndSettle();
+        expect(find.text('GoTogether đang bảo trì'), findsNothing);
+        expect(find.text('Màn nhiệm vụ'), findsOneWidget);
+        expect(state().voidedMissionId, isNull);
+      },
     );
 
-    test(
-      'AT-11 (APP-47): bắt buộc cập nhật được hoãn ở APP-17 đến APP-19, hiện khi rời luồng',
-      () {},
-      skip: 'Chưa làm: như AT-10, MSG-47-03 hiện ngay cả khi đang ở APP-17 đến APP-19 (BR-05, GT-057).',
-    );
+    test('AT-13 (APP-47): bảo trì ở ngoài luồng làm nhiệm vụ thì không hủy lượt nào', () async {
+      makeContainer();
+      overlay().setCurrentPath('/home');
+      api.config = _config(maintenance: true);
+      await overlay().refreshConfig();
+      expect(state().voidedMissionId, isNull);
+
+      // Rời luồng lúc đang bảo trì thì không còn lượt cần làm lại
+      makeContainer();
+      overlay().setCurrentPath('/missions/5/review');
+      await overlay().refreshConfig();
+      overlay().setCurrentPath('/home');
+      expect(state().voidedMissionId, isNull);
+    });
 
     test(
-      'AT-12 (APP-47): bảo trì giữa lượt làm nhiệm vụ thì lượt không ghi nhận, không tính lỗi, làm lại từ check-in',
-      () {},
-      skip: 'Chưa làm: chưa có xử lý hủy lượt khi bảo trì ở app lẫn máy chủ (BR-05, BR-10 của APP-47).',
-    );
-
-    test(
-      'AT-16 (APP-47): đang bảo trì hoặc bắt buộc cập nhật thì app dừng mọi lệnh gọi máy chủ khác',
+      'AT-17 (APP-47): đang bảo trì hoặc bắt buộc cập nhật thì app dừng mọi lệnh gọi máy chủ khác',
       () async {
         makeContainer();
         expect(overlay().blocksApiCalls, isFalse);
@@ -456,7 +551,7 @@ void main() {
 
   group('Lịch gọi cấu hình (BR-08, E1)', () {
     testWidgets(
-      'AT-13 (APP-47): về từ nền quá ngưỡng thì gọi lại cấu hình, chưa quá ngưỡng thì không',
+      'AT-14 (APP-47): về từ nền quá ngưỡng thì gọi lại cấu hình, chưa quá ngưỡng thì không',
       (tester) async {
         makeContainer();
         api.config = _config();
@@ -478,7 +573,7 @@ void main() {
       },
     );
 
-    testWidgets('AT-13 (APP-47): đang mở thì gọi lại cấu hình theo chu kỳ admin đặt', (
+    testWidgets('AT-14 (APP-47): đang mở thì gọi lại cấu hình theo chu kỳ admin đặt', (
       tester,
     ) async {
       makeContainer();
@@ -493,7 +588,7 @@ void main() {
     });
 
     testWidgets(
-      'AT-14 (APP-47): gọi cấu hình thất bại thì không hiện gì, thử lại ở lần kiểm tra kế tiếp',
+      'AT-15 (APP-47): gọi cấu hình thất bại thì không hiện gì, thử lại ở lần kiểm tra kế tiếp',
       (tester) async {
         makeContainer();
         api.fail = true;
@@ -518,7 +613,7 @@ void main() {
 
   group('Phạm vi áp dụng (BR-09, BR-11, BR-12, BR-13)', () {
     testWidgets(
-      'AT-15 (APP-47): chưa đăng nhập (APP-02, APP-03) vẫn bị chặn bởi bảo trì hoặc bắt buộc cập nhật',
+      'AT-16 (APP-47): chưa đăng nhập (APP-02, APP-03) vẫn bị chặn bởi bảo trì hoặc bắt buộc cập nhật',
       (tester) async {
         makeContainer();
         api.config = _config(maintenance: true);
@@ -532,13 +627,13 @@ void main() {
     );
 
     test(
-      'AT-17 (APP-47): không hiện thông báo trên màn khởi động của hệ thống',
+      'AT-18 (APP-47): không hiện thông báo trên màn khởi động của hệ thống',
       () {},
       skip: 'Chưa có cách kiểm tự động: màn khởi động là của hệ điều hành, app chỉ gọi cấu hình sau khi rời APP-01 (bootstrap.dart). Kiểm tay trên máy.',
     );
 
     test(
-      'AT-18 (APP-47): mất mạng thì không hiện nội dung cũ, chỉ có banner và trạng thái rỗng',
+      'AT-19 (APP-47): mất mạng thì không hiện nội dung cũ, chỉ có banner và trạng thái rỗng',
       () {
         // Danh sách của màn hình không lưu trên máy: lỗi thì không còn dữ liệu của lần trước
         const failure = AppFailure(kind: FailureKind.network);
@@ -547,7 +642,7 @@ void main() {
       },
     );
 
-    test('AT-19 (APP-47): lỗi mạng của mọi màn dùng chung banner và nội dung MSG-47-01', () {
+    test('AT-20 (APP-47): lỗi mạng của mọi màn dùng chung banner và nội dung MSG-47-01', () {
       expect(
         ErrorBanner.fromError(const AppFailure(kind: FailureKind.network)),
         ErrorBanner.network,

@@ -34,6 +34,14 @@ abstract class SystemOverlayState with _$SystemOverlayState {
     @Default(false) bool maintenanceRetryFailed,
     @Default(false) bool optionalUpdateSnoozed,
     @Default(false) bool storeOpenFailed,
+
+    /// Đường dẫn màn hình đang mở (do SystemOverlayHost cập nhật), để hoãn thông báo ở giữa luồng
+    /// làm nhiệm vụ (BR-05).
+    String? currentPath,
+
+    /// Mã nhiệm vụ có lượt làm bị hủy vì bảo trì bật giữa chừng (BR-05); hết bảo trì thì app đưa
+    /// người dùng về màn nhiệm vụ để làm lại từ check-in.
+    int? voidedMissionId,
   }) = _SystemOverlayState;
 }
 
@@ -94,6 +102,7 @@ class SystemOverlayController extends _$SystemOverlayController {
         maintenanceRetryFailed: false,
         optionalUpdateSnoozed: snoozed,
       );
+      _voidAttemptIfMaintenance();
       _scheduleNext(Duration(minutes: cfg.configSchedule.refreshMinutes));
     } on Object {
       sw.stop();
@@ -226,16 +235,50 @@ class SystemOverlayController extends _$SystemOverlayController {
     return DateTime.now().toUtc().difference(saved.dismissedAt) < _snoozeDuration;
   }
 
+  /// APP-47 BR-05: giai đoạn của luồng làm nhiệm vụ theo đường dẫn: APP-17 check-in, APP-18 chụp,
+  /// APP-19 duyệt ảnh (đang giữa lượt) và APP-20 kết quả.
+  static final _missionFlowPath = RegExp(r'^/missions/(\d+)/(checkin|capture|review|done)$');
+
+  static ({int missionId, bool inAttempt})? _missionFlow(String? path) {
+    final m = path == null ? null : _missionFlowPath.firstMatch(path);
+    if (m == null) return null;
+    return (missionId: int.parse(m.group(1)!), inAttempt: m.group(2) != 'done');
+  }
+
+  /// Màn hình đang mở đổi (BR-05). Bảo trì bật mà người dùng đang ở APP-17 đến APP-19 thì lượt đó
+  /// bị hủy; hết bảo trì mà vẫn chưa rời luồng thì app đưa về nhiệm vụ để làm lại.
+  void setCurrentPath(String path) {
+    if (state.currentPath == path) return;
+    state = state.copyWith(currentPath: path);
+    // Đã rời luồng (không còn ở APP-17 đến APP-19) thì không còn lượt cần làm lại
+    if (!(_missionFlow(path)?.inAttempt ?? false)) state = state.copyWith(voidedMissionId: null);
+    _voidAttemptIfMaintenance();
+  }
+
+  void _voidAttemptIfMaintenance() {
+    final maintenance = state.config?.maintenance.enabled ?? false;
+    final flow = _missionFlow(state.currentPath);
+    if (maintenance && flow != null && flow.inAttempt) {
+      state = state.copyWith(voidedMissionId: flow.missionId);
+    }
+  }
+
+  /// Host đã đưa người dùng về nhiệm vụ để làm lại (BR-05).
+  void clearVoidedMission() => state = state.copyWith(voidedMissionId: null);
+
   /// APP-47 BR-01: thứ tự ưu tiên 1) bảo trì, 2) bắt buộc cập nhật, 3) banner mạng, 4) gợi ý cập nhật.
+  /// BR-05: bắt buộc cập nhật hoãn ở APP-17 đến APP-19, gợi ý cập nhật hoãn ở APP-17 đến APP-20;
+  /// bảo trì thì hiện ngay.
   String? activeOverlayMsgCode(String currentVersion) {
     final cfg = state.config;
+    final flow = _missionFlow(state.currentPath);
     if (cfg != null && cfg.maintenance.enabled) return MsgCode.MSG_47_02;
     if (cfg != null) {
       final minCmp = compareSemanticVersions(currentVersion, cfg.version.minVersion);
-      if (minCmp != null && minCmp < 0) return MsgCode.MSG_47_03;
+      if (minCmp != null && minCmp < 0 && !(flow?.inAttempt ?? false)) return MsgCode.MSG_47_03;
     }
     if (state.banner case final banner?) return banner.msgCode;
-    if (cfg != null && !state.optionalUpdateSnoozed) {
+    if (cfg != null && !state.optionalUpdateSnoozed && flow == null) {
       final latestCmp = compareSemanticVersions(currentVersion, cfg.version.latestVersion);
       if (latestCmp != null && latestCmp < 0) return MsgCode.MSG_47_04;
     }

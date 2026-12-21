@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:gotogether/app/router/routes.dart';
 import 'package:gotogether/core/messages/msg.dart';
 import 'package:gotogether/core/messages/msg_catalog.g.dart';
 import 'package:gotogether/core/version/app_version.dart';
@@ -32,6 +34,15 @@ class _SystemOverlayHostState extends ConsumerState<SystemOverlayHost> with Widg
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _syncPath();
+  }
+
+  // APP-47 BR-05: controller cần biết màn hình đang mở để hoãn thông báo ở giữa luồng làm nhiệm vụ
+  void _syncPath() {
+    final path = widget.currentPath;
+    scheduleMicrotask(() {
+      if (mounted) ref.read(systemOverlayControllerProvider.notifier).setCurrentPath(path);
+    });
   }
 
   @override
@@ -60,6 +71,7 @@ class _SystemOverlayHostState extends ConsumerState<SystemOverlayHost> with Widg
     // Banner mạng / máy chủ thuộc màn hình vừa rời: chuyển màn thì ẩn, để "Thử lại" không chạy
     // thao tác của màn hình đã đóng.
     if (oldWidget.currentPath != widget.currentPath) {
+      _syncPath();
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) ref.read(systemOverlayControllerProvider.notifier).dismissBanner();
       });
@@ -69,6 +81,13 @@ class _SystemOverlayHostState extends ConsumerState<SystemOverlayHost> with Widg
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(systemOverlayControllerProvider);
+    // BR-05: hết bảo trì mà lượt làm nhiệm vụ đã bị hủy thì đưa người dùng về nhiệm vụ để làm lại
+    ref.listen(systemOverlayControllerProvider, (_, next) {
+      final missionId = next.voidedMissionId;
+      if (missionId == null || (next.config?.maintenance.enabled ?? false)) return;
+      ref.read(systemOverlayControllerProvider.notifier).clearVoidedMission();
+      GoRouter.maybeOf(context)?.go(Routes.app09Mission(missionId));
+    });
     final controller = ref.read(systemOverlayControllerProvider.notifier);
     final version = ref.watch(appVersionProvider);
     final activeCode = controller.activeOverlayMsgCode(version);
