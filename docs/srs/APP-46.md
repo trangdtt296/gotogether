@@ -126,6 +126,21 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | --- | --- | --- | --- | --- | --- |
 | MSG-46-01 | Thông báo | Toast, tự ẩn sau 3 giây |  | Nhóm bạn đang xem đã giải tán. Mình chuyển sang {tên nhóm}. |  |
 
+## 8b. Tiêu chí nghiệm thu (Given / When / Then)
+
+> Bổ sung ngày 21/12/2026, chờ BA duyệt.
+
+| Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
+| --- | --- | --- | --- |
+| AT-01 | Người dùng có nhóm ở Hà Nội và TP. Hồ Chí Minh, đang chọn nhóm Hà Nội | Bấm “Đổi nhóm” ở APP-07 | Bảng trượt lên, tiêu đề “Chọn nhóm”, mỗi dòng có ảnh, tên nhóm, thành phố, tiến độ tuần (x/3), nhóm Hà Nội có dấu tích, không có dòng tạo nhóm, không có 2 nhóm cùng thành phố (luồng chính 1, 2, BR-01, STT 1, 2) |
+| AT-02 | Như AT-01 | Bấm nhóm ở TP. Hồ Chí Minh | Bảng đóng, APP-07 cập nhật ngay theo nhóm đó và thành phố đang xem đổi sang TP. Hồ Chí Minh; ghi sự kiện group_switch (thành phố nguồn, đích) (luồng chính 3, BR-04, AC-01) |
+| AT-03 | Đã đổi sang nhóm TP. Hồ Chí Minh | Tắt app rồi mở lại | Nhóm đang chọn vẫn là nhóm TP. Hồ Chí Minh (BR-02) |
+| AT-04 | Bảng đang mở | Vuốt xuống hoặc chạm ra ngoài | Bảng đóng, nhóm đang chọn giữ nguyên, không ghi group_switch (A2, AC-03) |
+| AT-05 | Người dùng chỉ có nhóm ở 1 thành phố | Xem APP-07 | Không có nút “Đổi nhóm” nên không mở được bảng (điều kiện trước) |
+| AT-06 | Mất mạng | Mở bảng | Banner MSG-47-01, danh sách rỗng nên chưa đổi nhóm được (E1, QĐ-15) |
+| AT-07 | Đang chọn nhóm Hà Nội, trưởng nhóm vừa giải tán nhóm này; người dùng còn nhóm ở TP. Hồ Chí Minh | Mở lại app hoặc mở bảng | Dòng nhóm Hà Nội biến mất; app tự chuyển sang nhóm TP. Hồ Chí Minh và hiện toast MSG-46-01 có tên nhóm mới, tự ẩn sau 3 giây (E2) |
+| AT-08 | Đã mở bảng một lần, sau đó người dùng rời một nhóm | Mở lại bảng | Danh sách lấy lại từ máy chủ, không dùng bản lưu, nhóm vừa rời không còn (NFR, QĐ-15) |
+
 ## 9. Dữ liệu sử dụng
 
 | Nguồn | Dữ liệu |
