@@ -156,6 +156,8 @@ void main() {
     expect(on(tester, 'Nhiệm vụ mới và nhắc hạn'), isTrue);
     expect(on(tester, 'Hoạt động của nhóm'), isTrue);
     expect(on(tester, 'Đề xuất, huy hiệu, voucher'), isTrue);
+    expect(find.text('Sự kiện và vé'), findsNothing);
+    expect(find.byType(GtSwitch), findsNWidgets(3));
     expect(
       find.text('Thông báo về Premium, lượt hoàn thành bị hủy và tài khoản luôn được gửi.'),
       findsOneWidget,
@@ -169,11 +171,7 @@ void main() {
     expect(find.text('Xóa tài khoản'), findsOneWidget);
   });
 
-  testWidgets(
-    'AT-01 (APP-42) phần 3 công tắc và nhóm Hỗ trợ (chưa đạt: app còn công tắc Sự kiện và vé, chưa có nhóm Hỗ trợ)',
-    (tester) async {},
-    skip: true,
-  );
+  testWidgets('AT-01 (APP-42) phần nhóm Hỗ trợ (chờ APP-43)', (tester) async {}, skip: true);
 
   testWidgets(
     'AT-02 (APP-42): chỉ đăng nhập bằng Google thì không có Tên đăng nhập, Đổi mật khẩu, Hủy liên kết',

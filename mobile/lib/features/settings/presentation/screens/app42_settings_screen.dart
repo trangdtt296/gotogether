@@ -155,7 +155,11 @@ class _NotificationSection extends StatelessWidget {
         padding: EdgeInsets.zero,
         child: Column(
           children: [
-            for (final (i, t) in NotificationToggle.values.indexed) ...[
+            // QĐ-65, chốt 21/12/2026: MVP ẩn công tắc "Sự kiện và vé" (vẫn gửi đủ 4 giá trị lên máy chủ)
+            for (final (i, t)
+                in NotificationToggle.values
+                    .where((t) => t != NotificationToggle.eventTicket)
+                    .indexed) ...[
               if (i > 0) const GtListDivider(indent: 0),
               GtListTile(
                 title: t.label,
@@ -174,7 +178,7 @@ class _NotificationSection extends StatelessWidget {
     } else if (state.notificationsLoading) {
       card = Semantics(
         label: 'Đang tải cài đặt thông báo',
-        child: const GtSkeleton(height: 4 * 64 + 3, radius: GtRadius.md),
+        child: const GtSkeleton(height: 3 * 64 + 2, radius: GtRadius.md),
       );
     } else {
       // Tải lỗi: banner đã hiện (E1, E2); chạm dòng này để tải lại
