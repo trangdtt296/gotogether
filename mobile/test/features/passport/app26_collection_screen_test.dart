@@ -1,9 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:gotogether/app/router/routes.dart';
+import 'package:gotogether/design_system/design_system.dart';
 import 'package:gotogether/features/passport/data/collection_api.dart';
 import 'package:gotogether/features/passport/domain/collection_models.dart';
 import 'package:gotogether/features/passport/presentation/screens/app26_collection_screen.dart';
 import 'package:gotogether/features/profile/data/profile_api.dart';
 import 'package:gotogether/features/profile/domain/profile_models.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../support/screen_test_app.dart';
@@ -42,8 +46,10 @@ final _data = CollectionData(
 
 void main() {
   late _Api api;
+  String? posterSeason;
 
   setUp(() {
+    posterSeason = null;
     api = _Api();
     when(api.getCollection).thenAnswer((_) async => _data);
   });
@@ -52,6 +58,15 @@ void main() {
     tester,
     location: '/collection',
     screens: {'/collection': const App26CollectionScreen()},
+    routes: [
+      GoRoute(
+        path: Routes.app25PosterPattern,
+        builder: (_, state) {
+          posterSeason = state.uri.queryParameters['season'];
+          return const SizedBox();
+        },
+      ),
+    ],
     overrides: [
       collectionApiProvider.overrideWithValue(api),
       meOverviewProvider.overrideWith(
@@ -82,6 +97,52 @@ void main() {
     await tapAndAdvance(tester, find.text('Hà Nội'));
 
     expect(app.path, '/me/collection/cities/1');
+  });
+
+  testWidgets('STT 5 (APP-26): không có thành phố đủ tem thì không có nút "Poster mùa của tôi"', (
+    tester,
+  ) async {
+    await open(tester);
+
+    expect(find.text('Poster mùa của tôi'), findsNothing);
+  });
+
+  testWidgets('STT 5 (APP-26): một thành phố đủ tem thì mở thẳng APP-25 của thành phố và mùa đó', (
+    tester,
+  ) async {
+    when(api.getCollection).thenAnswer(
+      (_) async => _data.copyWith(
+        posterCities: const [CollectionPosterCity(cityId: 1, name: 'Hà Nội', seasonId: 4)],
+      ),
+    );
+    final app = await open(tester);
+
+    await tapAndAdvance(tester, find.text('Poster mùa của tôi'));
+
+    expect(app.path, '/cities/1/poster');
+    expect(posterSeason, '4');
+  });
+
+  testWidgets('STT 5 (APP-26): nhiều thành phố đủ tem thì chọn thành phố trước rồi mở APP-25', (
+    tester,
+  ) async {
+    when(api.getCollection).thenAnswer(
+      (_) async => _data.copyWith(
+        posterCities: const [
+          CollectionPosterCity(cityId: 1, name: 'Hà Nội', seasonId: 4),
+          CollectionPosterCity(cityId: 3, name: 'Đà Nẵng', seasonId: 9),
+        ],
+      ),
+    );
+    final app = await open(tester);
+
+    await tapAndAdvance(tester, find.text('Poster mùa của tôi'));
+    expect(find.text('Chọn thành phố'), findsOneWidget);
+    expect(app.path, '/collection');
+    await tapAndAdvance(tester, find.widgetWithText(GtButton, 'Đà Nẵng'));
+
+    expect(app.path, '/cities/3/poster');
+    expect(posterSeason, '9');
   });
 
   testWidgets('AT-03 (APP-26): bấm huy hiệu xem điều kiện, ngày đạt hoặc tiến độ', (tester) async {

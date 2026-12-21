@@ -4178,7 +4178,7 @@ components:
         target: { type: integer }
     CollectionResponse:
       type: object
-      required: [stampCount, rareStampCount, cityCount, approvedProposalCount, cities, badges]
+      required: [stampCount, rareStampCount, cityCount, approvedProposalCount, cities, badges, posterCities]
       properties:
         stampCount: { type: integer }
         rareStampCount: { type: integer }
@@ -4186,6 +4186,17 @@ components:
         approvedProposalCount: { type: integer }
         cities: { type: array, items: { $ref: "#/components/schemas/CollectionCity" } }
         badges: { type: array, items: { $ref: "#/components/schemas/CollectionBadge" } }
+        posterCities:
+          type: array
+          description: Thành phố đủ số tem tối thiểu để mở Poster mùa của tôi (APP-26 STT 5)
+          items: { $ref: "#/components/schemas/CollectionPosterCity" }
+    CollectionPosterCity:
+      type: object
+      required: [cityId, name, seasonId]
+      properties:
+        cityId: { type: integer, format: int64 }
+        name: { type: string }
+        seasonId: { type: integer, format: int64 }
     CityStampSeason:
       type: object
       required: [id, name]

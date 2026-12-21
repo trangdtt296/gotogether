@@ -22,6 +22,7 @@ import vn.gotogether.shared.error.BusinessException;
 import vn.gotogether.shared.error.MsgCode;
 import vn.gotogether.shared.error.NotFoundException;
 import vn.gotogether.stamps.dto.request.PosterSettingRequest;
+import vn.gotogether.stamps.dto.response.CollectionResponse;
 import vn.gotogether.stamps.dto.response.PosterResponse;
 import vn.gotogether.stamps.dto.response.PosterResponse.PosterGroup;
 import vn.gotogether.stamps.dto.response.PosterResponse.PosterPhoto;
@@ -136,6 +137,31 @@ public class PosterService {
             .map(p -> new PosterPhoto(p.stampId(), p.missionId(), p.difficulty(), p.weekNo()))
             .toList(),
         templates());
+  }
+
+  /**
+   * APP-26 STT 5: các thành phố mà poster đã mở (đủ số tem tối thiểu trong mùa mặc định của APP-25:
+   * đang diễn ra, không có thì mùa mới nhất người dùng có tem).
+   */
+  @Transactional(readOnly = true)
+  public List<CollectionResponse.PosterCity> openCities(
+      long userId, java.util.Map<Long, String> cityNames) {
+    Instant now = Instant.now(clock);
+    int min = params.getInt(ParamKey.COMMUNITY_POSTER_MIN_STAMPS);
+    List<CollectionResponse.PosterCity> out = new ArrayList<>();
+    cityNames.forEach(
+        (cityId, name) ->
+            Optional.<Long>empty()
+                .or(() -> stamps.runningSeason(cityId, now))
+                .or(
+                    () ->
+                        stamps.seasons(userId, cityId, now).stream()
+                            .map(StampRepository.SeasonRow::id)
+                            .findFirst())
+                .filter(id -> repository.season(cityId, id).isPresent())
+                .filter(id -> repository.stampCount(userId, id, false) >= min)
+                .ifPresent(id -> out.add(new CollectionResponse.PosterCity(cityId, name, id))));
+    return out;
   }
 
   /** BR-03: ưu tiên nhiệm vụ khó hơn, mỗi tuần tối đa 1 ảnh; tối đa 4 ảnh (khổ 1:1 lấy 3 đầu). */

@@ -28,6 +28,7 @@ public class CollectionService {
   private final BadgeRepository repository;
   private final CityApi cities;
   private final GroupApi groups;
+  private final PosterService posters;
 
   // Trao huy hiệu ngay khi mở màn hình để không sót (vd đề xuất vừa được duyệt)
   @Transactional
@@ -50,13 +51,17 @@ public class CollectionService {
               earned ? p.target() : Math.min(p.current(), p.target()),
               p.target()));
     }
+    List<CollectionCity> cityRows = cityRows(userId, m.cities());
+    Map<Long, String> names = new LinkedHashMap<>();
+    cityRows.forEach(c -> names.put(c.cityId(), c.name()));
     return new CollectionResponse(
         m.totals().stamps(),
         m.totals().rare(),
         m.cities().size(),
         m.approvedProposals(),
-        cityRows(userId, m.cities()),
-        list);
+        cityRows,
+        list,
+        posters.openCities(userId, names));
   }
 
   private List<CollectionCity> cityRows(long userId, List<CityCount> counts) {
