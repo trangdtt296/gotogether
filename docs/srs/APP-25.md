@@ -64,6 +64,8 @@ APP-25 tạo poster tổng kết mùa của cá nhân để đăng TikTok, Faceb
 
 ### Luồng chính
 
+0. Mùa của poster: mùa đang diễn ra của thành phố; không có thì mùa mới nhất người dùng có tem; mở từ APP-22 hoặc thông báo thì đúng mùa được chọn (chốt 21/12/2026).
+
 1. App tự chọn 4 ảnh kép tiêu biểu (BR-03) và dựng poster bằng mẫu đang chọn, khổ 9:16.
 2. Hiển thị: bản xem trước poster, chọn khổ 9:16 / 1:1, “Đổi ảnh”, các mẫu poster, nút “Tải về”, “Chia sẻ”. Poster chỉ xuất ảnh tĩnh (khổ 9:16 và 1:1).
 3. Người dùng tùy chỉnh (A1 tới A3); bản xem trước cập nhật ngay.
@@ -78,7 +80,7 @@ APP-25 tạo poster tổng kết mùa của cá nhân để đăng TikTok, Faceb
 1. Bấm “Đổi ảnh”: bảng “Chọn ảnh cho poster” trượt lên, hiện mọi ảnh kép người dùng còn quyền xem trong mùa (BR-07); ảnh đang dùng được đánh dấu kèm số thứ tự vị trí trên poster.
 2. Bấm một ảnh để chọn hoặc bỏ chọn; ảnh mới chọn nhận số thứ tự kế tiếp. Đã đủ số ảnh mà bấm ảnh khác thì hiện MSG-25-04.
 3. Phải chọn đúng số ảnh của khổ đang dùng (9:16: 4 ảnh, 1:1: 3 ảnh) thì nút “Xong” mới bấm được. “Tự chọn lại” quay về cách app tự chọn (BR-03).
-4. Bấm “Xong”: đóng bảng, poster cập nhật ngay theo ảnh và thứ tự đã chọn.
+4. Bấm “Xong”: đóng bảng, poster cập nhật ngay theo ảnh và thứ tự đã chọn. Máy chủ lưu danh sách ảnh đã chọn (tối đa 4 ảnh) theo từng người; đổi khổ thì giữ nguyên danh sách, poster dùng các ảnh đầu danh sách và bù bằng ảnh app tự chọn nếu thiếu (QĐ chốt 21/12/2026).
 
 ### Luồng thay thế – A3. Chọn mẫu
 
@@ -232,7 +234,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 
 ## 13. Câu hỏi mở (chưa chốt, không tự đoán khi code)
 
-1. Có cần cho người dùng tự viết một dòng chú thích lên poster không?
+1. ~~Có cần cho người dùng tự viết một dòng chú thích lên poster không?~~ Chốt 21/12/2026: không làm ở MVP, poster không có ô nhập chữ (giữ đơn giản, tránh nội dung tự do trên ảnh đăng mạng xã hội).
 
 ## 14. Màn hình liên quan
 

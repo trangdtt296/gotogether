@@ -99,7 +99,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | 2 | 3 ô số | Ô thông tin | Có | Không | Tem, Thành phố, Đề xuất duyệt | Ô “Tem hiếm” phát triển sau (QĐ-65). |
 | 3 | Tem theo thành phố | Danh sách | Có | Không | Tên, thanh so sánh, số tem | Bấm mở APP-45. |
 | 4 | Huy hiệu | Lưới biểu tượng | Có | Không | 8 huy hiệu | Theo BR-02, A1. |
-| 5 | Nút “Poster mùa của tôi” | Nút phụ | Khi có mùa đã mở poster và người dùng đủ điều kiện | Không | “Poster mùa của tôi” | Mở APP-25 (chọn thành phố nếu có nhiều cuốn đủ điều kiện) (GT-043). |
+| 5 | Nút “Poster mùa của tôi” | Nút phụ | Khi có mùa đã mở poster và người dùng đủ điều kiện | Không | “Poster mùa của tôi” | Mở APP-25 (GT-043). Chỉ một thành phố đủ điều kiện thì mở thẳng; nhiều thành phố thì hiện bảng trượt “Chọn thành phố”, bấm thành phố nào mở poster của thành phố đó (chốt 21/12/2026). |
 
 ## 7. Mô tả hành động
 
