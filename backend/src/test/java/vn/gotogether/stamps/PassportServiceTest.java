@@ -15,6 +15,7 @@ import vn.gotogether.cities.api.CityApi;
 import vn.gotogether.cities.api.CityApi.CitySummary;
 import vn.gotogether.groups.api.GroupApi;
 import vn.gotogether.groups.api.GroupApi.ActiveGroup;
+import vn.gotogether.settings.api.SystemParameterApi;
 import vn.gotogether.stamps.dto.response.PassportResponse;
 import vn.gotogether.stamps.dto.response.PassportResponse.WeekStatus;
 import vn.gotogether.stamps.repository.StampRepository;
@@ -36,6 +37,7 @@ class PassportServiceTest {
   UserAccountApi users = mock(UserAccountApi.class);
   CityApi cities = mock(CityApi.class);
   GroupApi groups = mock(GroupApi.class);
+  SystemParameterApi params = mock(SystemParameterApi.class);
   PassportService service;
 
   @BeforeEach
@@ -47,6 +49,7 @@ class PassportServiceTest {
             cities,
             groups,
             mock(BadgeService.class),
+            params,
             Clock.fixed(NOW, ZoneOffset.UTC));
     when(users.findProfile(1L))
         .thenReturn(Optional.of(new UserProfile("Minh Anh", 2L, null, true)));

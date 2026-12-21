@@ -30,6 +30,7 @@ import vn.gotogether.shared.error.BusinessException;
 import vn.gotogether.shared.error.ErrorCode;
 import vn.gotogether.shared.error.MsgCode;
 import vn.gotogether.shared.error.NotFoundException;
+import vn.gotogether.stamps.api.PosterApi;
 
 /** ADM-19 Mùa chơi: danh sách, tạo (Nháp), công bố, sửa / hủy, tự chốt khi hết mùa. */
 @Service
@@ -45,6 +46,7 @@ public class SeasonAdminService {
   private final SeasonWeekRepository weeks;
   private final CityApi cities;
   private final LeaderboardSnapshotApi leaderboard;
+  private final PosterApi posters;
   private final AdminAuditLogger audit;
   private final SystemParameterApi params;
   private final Clock clock;
@@ -251,9 +253,10 @@ public class SeasonAdminService {
     season.setFinalizedBy(SYSTEM.accountId());
     season.setPosterOpenedAt(now);
     seasons.saveAndFlush(season);
-    // TODO APP-39 (AC-03): gửi thông báo "Poster mùa đã sẵn sàng" cho người đủ điều kiện
+    // APP-25 BR-02: báo poster sẵn sàng (MSG-25-02) cho người đủ điều kiện
+    int notified = posters.notifyPosterReady(season.getId(), season.getCityId(), season.getName());
     log(SYSTEM, "SEASON_FINALIZE", season, null, "Số nhóm được xếp hạng: " + ranked);
-    log(SYSTEM, "SEASON_POSTER_OPEN", season, null, null);
+    log(SYSTEM, "SEASON_POSTER_OPEN", season, null, "Số người được báo: " + notified);
   }
 
   /** V-01, BR-02: các mùa của một thành phố không chồng lấn; được sát nhau (AT-02, QĐ-77). */

@@ -12,6 +12,8 @@ import vn.gotogether.cities.api.CityApi;
 import vn.gotogether.cities.api.CityApi.CitySummary;
 import vn.gotogether.groups.api.GroupApi;
 import vn.gotogether.groups.api.GroupApi.ActiveGroup;
+import vn.gotogether.settings.api.ParamKey;
+import vn.gotogether.settings.api.SystemParameterApi;
 import vn.gotogether.shared.error.BusinessException;
 import vn.gotogether.shared.error.MsgCode;
 import vn.gotogether.stamps.api.StampApi;
@@ -38,6 +40,7 @@ public class PassportService implements StampApi {
   private final CityApi cities;
   private final GroupApi groups;
   private final BadgeService badges;
+  private final SystemParameterApi params;
   private final Clock clock;
 
   @Override
@@ -97,6 +100,8 @@ public class PassportService implements StampApi {
         weeks.size(),
         current,
         stamps.size(),
+        // APP-22 BR-09: nút Poster mùa của tôi hiện khi đủ số tem tối thiểu (APP-25 BR-01)
+        params.getInt(ParamKey.COMMUNITY_POSTER_MIN_STAMPS),
         !mine.isEmpty(),
         result);
   }

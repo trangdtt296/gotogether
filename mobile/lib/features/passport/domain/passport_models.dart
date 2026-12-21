@@ -25,6 +25,9 @@ abstract class PassportData with _$PassportData {
     required List<PassportWeek> weeks,
     int? seasonId,
     int? currentWeekNo,
+
+    /// APP-22 BR-09: số tem tối thiểu để mở Poster mùa của tôi.
+    @Default(2) int posterMinStamps,
   }) = _PassportData;
 
   factory PassportData.fromJson(Map<String, dynamic> json) => _$PassportDataFromJson(json);
