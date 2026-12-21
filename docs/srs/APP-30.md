@@ -141,6 +141,21 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | MSG-30-01 | Lỗi | Khung dưới |  | Điểm này nằm ngoài {thành phố}. Bạn chọn điểm khác nhé. |  |
 | MSG-30-02 | Xác nhận | Popup | Cần quyền vị trí | Bật quyền vị trí trong Cài đặt để đưa bản đồ về chỗ bạn đang đứng. | Để sau / Mở Cài đặt |
 
+## 9b. Tiêu chí nghiệm thu (Given / When / Then)
+
+> Bổ sung ngày 20/12/2026, chờ BA duyệt.
+
+| Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
+| --- | --- | --- | --- |
+| AT-01 | Đã chọn thành phố ở APP-29 | Mở APP-30 | Bản đồ mở ở thành phố đó với ghim giữa màn hình (luồng chính 1) |
+| AT-02 | Ghim ở trong thành phố | Kéo bản đồ rồi bấm “Chọn địa điểm này” | Khung dưới cập nhật tên, địa chỉ; về APP-29 với điểm đã chọn (AC-01, AC-03) |
+| AT-03 | Ghim ở ngoài thành phố | Kéo bản đồ tới đó | Hiện MSG-30-01, nút chọn bị khóa (E1, BR-01, V-01) |
+| AT-04 | Đang tìm kiếm | Gõ từ 3 ký tự và chọn một kết quả | Chỉ có kết quả trong thành phố; bản đồ chuyển tới điểm đã chọn (BR-02, AC-02) |
+| AT-05 | Từ khóa không khớp địa điểm nào | Tìm | Hiện “Không tìm thấy địa điểm phù hợp ở {thành phố}…” (E4) |
+| AT-06 | Điểm ghim không có địa chỉ | Xem khung dưới | Ghi “Điểm đã ghim” kèm tọa độ (BR-03) |
+| AT-07 | Đã từ chối quyền vị trí | Bấm nút định vị | Hiện MSG-30-02; “Mở Cài đặt” mở cài đặt của app (A2) |
+| AT-08 | Đang ở APP-30 | Bật “Tự do trong thành phố” rồi xác nhận | Ghim ẩn, nút đổi thành “Dùng tự do trong thành phố”; về APP-29 với lựa chọn tự do (A1) |
+
 ## 10. Dữ liệu sử dụng
 
 | Nguồn | Dữ liệu |

@@ -195,6 +195,33 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | MSG-48-07 | Lỗi | Popup | Chưa gửi được mã | Hệ thống chưa gửi được email xác nhận. Bạn thử lại sau ít phút nhé. | Đóng, Thử lại |
 | MSG-48-08 | Lỗi | Banner đầu màn hình — dùng MSG-47-01 của APP-47 (không khóa app) | Mất kết nối mạng | Bạn kiểm tra Wi-Fi hoặc dữ liệu di động rồi thử lại nhé. | Thử lại |
 
+## 9b. Tiêu chí nghiệm thu (Given / When / Then)
+
+> Bổ sung ngày 21/12/2026, BA đã duyệt ngày 21/12/2026.
+
+| Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
+| --- | --- | --- | --- |
+| AT-01 | Mở từ “Quên mật khẩu?” ở APP-03 | Xem APP-48 | Tiêu đề “Quên mật khẩu?”, mô tả, ô “Email đã đăng ký”, nút “Gửi mã xác nhận”, liên kết “Quay lại đăng nhập” (STT 1 đến 7) |
+| AT-02 | Mang theo email từ APP-03, APP-49 hoặc APP-50 | Mở APP-48 | Ô Email điền sẵn và sửa được (luồng chính 1) |
+| AT-03 | Ô Email trống | Bấm “Gửi mã xác nhận” | MSG-48-01 dưới ô, không gửi máy chủ (E1, V-01) |
+| AT-04 | Nhập email sai định dạng | Bấm “Gửi mã xác nhận” | MSG-48-02 dưới ô (E2, V-02) |
+| AT-05 | Đang có lỗi dưới ô | Gõ vào ô Email | Dòng lỗi ẩn (AC-01) |
+| AT-06 | Email đã đăng ký | Bấm “Gửi mã xác nhận” | Máy chủ gửi mã OTP đặt lại mật khẩu tới email, app chuyển sang APP-04 luồng 2 mang theo email; mật khẩu hiện tại không đổi, không thiết bị nào bị đăng xuất (luồng chính, BR-05) |
+| AT-07 | Email nhập hoa thường, có khoảng trắng đầu cuối hoặc dạng Gmail có dấu chấm, phần + | Gửi mã | Máy chủ tìm tài khoản theo email chuẩn hóa và gửi mã (BR-01) |
+| AT-08 | Email chưa đăng ký | Bấm “Gửi mã xác nhận” | MSG-48-03 dưới ô (E3, V-03, BR-02) |
+| AT-09 | Đã yêu cầu mã vượt giới hạn | Bấm “Gửi mã xác nhận” | MSG-48-04 dưới ô kèm số phút phải chờ (E4, V-05, BR-03) |
+| AT-10 | Mỗi lần gửi mã thành công | Gửi mã nhiều lần | Mỗi lần thành công tính vào giới hạn gửi mã chung của email (BR-03) |
+| AT-11 | Tài khoản bị khóa do vi phạm | Bấm “Gửi mã xác nhận” | Popup MSG-01-05, ở lại APP-48, không gửi mã (E5, V-04) |
+| AT-12 | Tài khoản đang bị khóa tạm do sai mật khẩu | Gửi mã, hoàn tất đặt lại ở APP-50 | Vẫn dùng được APP-48; đặt lại thành công thì gỡ khóa ngay (BR-06) |
+| AT-13 | Email thuộc tài khoản chỉ đăng nhập bằng Google | Gửi mã | Vẫn gửi mã bình thường; lưu mật khẩu xong tài khoản đăng nhập được bằng cả 2 cách và APP-42 hiện “Đổi mật khẩu” (A2, BR-04) |
+| AT-14 | Dịch vụ email lỗi | Bấm “Gửi mã xác nhận” | Popup MSG-48-07 có “Đóng”, “Thử lại”; “Đóng” giữ nội dung đã nhập; lần lỗi này không tính vào giới hạn gửi mã (E6) |
+| AT-15 | Đang xử lý yêu cầu | Bấm “Gửi mã xác nhận” lần nữa | Nút khóa tạm, không gửi trùng (BR-07) |
+| AT-16 | Mất mạng | Bấm “Gửi mã xác nhận” | Banner MSG-48-08 (dùng MSG-47-01), giữ nguyên email đã nhập (E7) |
+| AT-17 | Máy chủ lỗi | Bấm “Gửi mã xác nhận” | Banner MSG-47-08, giữ nguyên email (E7) |
+| AT-18 | Mở từ APP-03 | Bấm “Quay lại đăng nhập” hoặc nút quay lại | Về APP-03 (A1, AC-03) |
+| AT-19 | Đang đăng nhập, mở từ “Quên mật khẩu?” ở APP-51 | Xem APP-48 | Ô Email điền sẵn email tài khoản và khóa không sửa được; ẩn “Quay lại đăng nhập”; nút quay lại về APP-51 (A4, STT 4, STT 7) |
+| AT-20 | Mở từ APP-51, đã tới APP-04 hoặc APP-50 | Bấm quay lại để hủy | Về APP-51, không về APP-03; vẫn đăng nhập, mật khẩu giữ nguyên (A4 bước 4) |
+
 ## 10. Dữ liệu sử dụng
 
 | Nguồn | Dữ liệu |

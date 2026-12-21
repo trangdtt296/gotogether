@@ -74,7 +74,18 @@ class _AlbumPhotoViewerState extends ConsumerState<AlbumPhotoViewer> {
     final bytes = photo.value;
     return Scaffold(
       backgroundColor: c.surfaceApp,
-      appBar: const GtAppBar(title: 'Ảnh kép', showBack: true),
+      appBar: GtAppBar(
+        title: 'Ảnh kép',
+        showBack: false,
+        actions: [
+          // APP-24 A4: nút "Đóng"
+          GtIconButton(
+            icon: GtIconName.close,
+            tooltip: 'Đóng',
+            onPressed: () => Navigator.of(context).maybePop(),
+          ),
+        ],
+      ),
       bottomNavigationBar: GtBottomBar(
         child: GtButton(
           label: 'Tải ảnh',

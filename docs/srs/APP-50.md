@@ -199,6 +199,33 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | MSG-50-08 | Lỗi | Banner đầu màn hình — dùng MSG-47-01 của APP-47 (không khóa app) | Mất kết nối mạng | Bạn kiểm tra Wi-Fi hoặc dữ liệu di động rồi thử lại nhé. | Thử lại |
 | MSG-50-09 | (đã bỏ) | Toast ở APP-42 sau khi tạo mật khẩu; không còn dùng |  |  |  |
 
+## 9b. Tiêu chí nghiệm thu (Given / When / Then)
+
+> Bổ sung ngày 21/12/2026, BA đã duyệt ngày 21/12/2026.
+
+| Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
+| --- | --- | --- | --- |
+| AT-01 | Vừa nhập đúng mã OTP đặt lại mật khẩu | Mở APP-50 | Tiêu đề “Đặt mật khẩu mới”, email của tài khoản in đậm, 2 ô trống, danh sách điều kiện, nút “Lưu mật khẩu” (luồng chính 1, STT 1 đến 8) |
+| AT-02 | Đang ở APP-50 | Gõ mật khẩu mới | Điều kiện “8–20 ký tự”, “Chữ hoa, chữ thường, số, ký tự đặc biệt” đổi sang dấu tích xanh khi đạt; không gõ quá 20 ký tự (AC-01, BR-01) |
+| AT-03 | Đang ở APP-50 | Bấm biểu tượng con mắt ở một ô | Chỉ ô đó hiện, ẩn mật khẩu; mặc định cả hai ô đều ẩn (AC-02, BR-08) |
+| AT-04 | Hai ô trống | Bấm “Lưu mật khẩu” | MSG-50-01 dưới từng ô trống, không gửi máy chủ (E1, V-01) |
+| AT-05 | Mật khẩu mới thiếu chữ hoa, hoặc thiếu ký tự đặc biệt, hoặc có dấu cách, hoặc dưới 8 ký tự | Bấm “Lưu mật khẩu” | MSG-50-02 dưới ô Mật khẩu mới (E2, V-02, BR-01) |
+| AT-06 | Mật khẩu mới hợp lệ, xác nhận khác | Bấm “Lưu mật khẩu” | MSG-50-07 dưới ô Xác nhận (E3, V-03) |
+| AT-07 | Mật khẩu mới giống mật khẩu hiện tại | Bấm “Lưu mật khẩu” | Máy chủ trả lỗi, hiện MSG-50-04 dưới ô Mật khẩu mới và xóa 2 ô (E4, V-05, BR-03) |
+| AT-08 | Tài khoản chưa có mật khẩu (tạo qua Google) | Lưu mật khẩu bất kỳ hợp lệ | Không áp dụng quy tắc khác mật khẩu cũ (BR-03) |
+| AT-09 | Mật khẩu hợp lệ, tài khoản có mật khẩu, nhiều thiết bị đang đăng nhập | Bấm “Lưu mật khẩu” | Lưu dạng băm, hủy phiên đặt lại, bộ đếm sai mật khẩu về 0, gỡ khóa tạm, đăng xuất mọi thiết bị, gửi email “Mật khẩu GoTogether của bạn vừa được thay đổi”, về APP-03 với toast MSG-50-03 và ô email điền sẵn (luồng chính 5 đến 7, BR-05, BR-06, BR-07) |
+| AT-10 | Tài khoản Google chưa từng có mật khẩu, đặt qua “Quên mật khẩu?” ở APP-03 | Bấm “Lưu mật khẩu” | Không thiết bị nào bị đăng xuất, về APP-03 với toast MSG-50-03, có gửi email thông báo (A2 bước 3, BR-06, BR-07) |
+| AT-11 | Email thông báo gửi lỗi | Lưu thành công | Việc đổi mật khẩu vẫn giữ (BR-07) |
+| AT-12 | Mở từ APP-51 | Lưu thành công | Mọi thiết bị, kể cả thiết bị đang dùng, bị đăng xuất; người dùng đăng nhập lại ở APP-03 (BR-06) |
+| AT-13 | Phiên đặt lại quá 10 phút hoặc đã dùng | Bấm “Lưu mật khẩu” | Popup MSG-50-05; “Gửi lại mã” mở APP-48 với email điền sẵn; mật khẩu không đổi (E5, V-04, BR-04) |
+| AT-14 | Đã nhập nội dung | Bấm nút quay lại hoặc Back (Android) | Popup MSG-50-06; “Ở lại” đóng popup giữ nội dung (A1, AC-04) |
+| AT-15 | Popup MSG-50-06 đang mở, luồng mở từ APP-03 | Bấm “Hủy” | Phiên đặt lại bị hủy, mật khẩu cũ giữ nguyên, về APP-03 (A1) |
+| AT-16 | Popup MSG-50-06 đang mở, luồng mở từ APP-51 | Bấm “Hủy” | Về APP-51 (A1) |
+| AT-17 | Đang xử lý | Bấm “Lưu mật khẩu” lần nữa | Nút khóa tạm, không gửi trùng (BR-08) |
+| AT-18 | Mất mạng | Bấm “Lưu mật khẩu” | Banner MSG-50-08 (dùng MSG-47-01), giữ nguyên nội dung, mật khẩu chưa đổi (E6) |
+| AT-19 | Máy chủ lỗi | Bấm “Lưu mật khẩu” | Banner MSG-47-08, giữ nguyên nội dung, mật khẩu chưa đổi (E6) |
+| AT-20 | Đã lưu xong ở APP-50 | Dùng lại phiên đặt lại để lưu lần nữa | Máy chủ từ chối vì phiên chỉ dùng một lần (BR-04) |
+
 ## 10. Dữ liệu sử dụng
 
 | Nguồn | Dữ liệu |

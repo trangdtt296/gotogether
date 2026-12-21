@@ -133,6 +133,18 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | AC-03 | Bấm “Xem” voucher | Có voucher | Mở APP-32 Ví voucher. |
 | AC-04 | Bấm “Về trang chủ” / Back | Bất kỳ | Mở APP-07. |
 
+## 7b. Tiêu chí nghiệm thu (Given / When / Then)
+
+> Bổ sung ngày 20/12/2026, chờ BA duyệt.
+
+| Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
+| --- | --- | --- | --- |
+| AT-01 | Vừa gửi ảnh thành công ở APP-19 | APP-20 mở | Thấy hiệu ứng đóng tem, “Hoàn thành!”, số điểm, tên nhóm và ảnh kép vừa chụp; MVP không có thẻ voucher, tem hiếm (BR-01, QĐ-65) |
+| AT-02 | Tên nhóm đã có chữ “Nhóm” | Xem thẻ ảnh kép | Ghi đúng dạng Nhóm “{tên nhóm}” đã hoàn thành nhiệm vụ, không có avatar thành viên (BR-06) |
+| AT-03 | Đang ở APP-20 | Bấm “Chia sẻ” | Mở bảng chia sẻ của điện thoại với ảnh có ảnh kép, con tem, tên nhiệm vụ, logo; không hỏi xác nhận (A1, BR-02, BR-05) |
+| AT-04 | Đang ở APP-20 | Bấm “Xem hộ chiếu” | Mở APP-22 (AC-02) |
+| AT-05 | Đang ở APP-20 | Bấm “Về trang chủ”, Back hoặc vuốt lùi | Về APP-07, không quay lại APP-17 tới APP-19 (BR-04, AC-04) |
+
 ## 8. Dữ liệu sử dụng
 
 | Nguồn | Dữ liệu |

@@ -114,6 +114,24 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | MSG-40-01 | (đã bỏ) |  |  | App không lưu dữ liệu trên máy nên không còn chế độ xem ngoại tuyến. Lỗi mạng dùng banner MSG-47-01 của APP-47, nội dung phía dưới để rỗng. |  |
 | MSG-40-02 | Thông báo | Dấu gạch ngang thay cho số |  | Chưa có số liệu thì 3 ô hiện dấu gạch ngang, không hiện nút hay thông báo lỗi riêng (QĐ-16). |  |
 
+## 8b. Tiêu chí nghiệm thu (Given / When / Then)
+
+> Bổ sung ngày 21/12/2026, BA đã duyệt ngày 21/12/2026.
+
+| Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
+| --- | --- | --- | --- |
+| AT-01 | Tài khoản có ảnh, tên, thành phố chính, ngày tham gia | Bấm tab “Hồ sơ” | Thấy ảnh, tên, thành phố chính, ngày tham gia, nút biểu tượng bút, nút bánh răng ở góc trên phải và 3 ô số Tem, Nhóm, Huy hiệu, mỗi ô có biểu tượng màu (luồng chính, STT 1 đến 4) |
+| AT-02 | Đang xem APP-40 | Xem toàn màn hình | Không hiện ngày sinh, giới tính (BR-01) |
+| AT-03 | Ở MVP | Xem danh sách mục | Chỉ có “Bộ sưu tập”, “Đề xuất nhiệm vụ”; không có “Ví voucher”, “Vé của tôi”, “Chung kết mùa”, “Premium” và không có khung avatar viền vàng (BR-04, QĐ-65) |
+| AT-04 | Tài khoản có 5 tem, 2 nhóm, 3 huy hiệu | Mở APP-40 | 3 ô số hiện đúng 5, 2, 3 |
+| AT-05 | Tài khoản mới chưa có số liệu | Mở APP-40 | 3 ô số hiện 0, danh sách mục vẫn bấm được (E3) |
+| AT-06 | Đang ở APP-40 | Bấm biểu tượng bút | Mở APP-41 (AC-01) |
+| AT-07 | Đang ở APP-40 | Bấm “Bộ sưu tập”, “Đề xuất nhiệm vụ” | Mở APP-26, APP-31 (AC-02) |
+| AT-08 | Đang ở APP-40 | Bấm bánh răng | Mở APP-42 |
+| AT-09 | Mất mạng | Mở APP-40 | Banner MSG-47-01; đóng banner thì 3 ô số hiện dấu gạch ngang; danh sách mục vẫn bấm được (E1, MSG-40-02) |
+| AT-10 | Máy chủ lỗi | Mở APP-40 | Banner MSG-47-08; đóng banner thì 3 ô số hiện dấu gạch ngang (E2, MSG-40-02) |
+| AT-11 | Đang ở APP-40 | Xem thanh dưới | Tab “Hồ sơ” đang chọn (STT 5) |
+
 ## 9. Dữ liệu sử dụng
 
 | Nguồn | Dữ liệu |

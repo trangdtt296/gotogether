@@ -1,0 +1,208 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gotogether/core/error/error_banner.dart';
+import 'package:gotogether/features/passport/data/passport_api.dart';
+import 'package:gotogether/features/passport/domain/passport_models.dart';
+import 'package:gotogether/features/passport/presentation/screens/app22_passport_screen.dart';
+import 'package:gotogether/features/passport/presentation/widgets/stamp_mark.dart';
+import 'package:gotogether/features/system_status/presentation/controllers/system_overlay_controller.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../support/screen_test_app.dart';
+
+class _Api extends Mock implements PassportApi;
+
+PassportSlot _slot(PassportDifficulty d, {int? stamp, int? mission}) => PassportSlot(
+  difficulty: d,
+  missionId: mission,
+  stamp: stamp == null ? null : PassportStamp(missionId: stamp, awardedAt: DateTime(2026, 12, 14)),
+);
+
+PassportWeek _week(int no, PassportWeekStatus status, {int? stamp, int? mission}) => PassportWeek(
+  weekNo: no,
+  status: status,
+  slots: [
+    _slot(PassportDifficulty.easy, stamp: stamp),
+    _slot(PassportDifficulty.medium, mission: mission),
+    _slot(PassportDifficulty.hard),
+  ],
+);
+
+PassportData _data({
+  int stampCount = 1,
+  bool hasGroup = true,
+  int seasonId = 2,
+  List<PassportWeek>? weeks,
+}) => PassportData(
+  displayName: 'Minh Anh',
+  cityId: 1,
+  cities: const [
+    PassportOption(id: 1, name: 'Hà Nội'),
+    PassportOption(id: 2, name: 'Đà Nẵng'),
+  ],
+  seasons: const [
+    PassportOption(id: 2, name: 'Mùa 2'),
+    PassportOption(id: 1, name: 'Mùa 1'),
+  ],
+  seasonId: seasonId,
+  weekCount: 4,
+  currentWeekNo: 3,
+  stampCount: stampCount,
+  hasGroup: hasGroup,
+  weeks:
+      weeks ??
+      [
+        _week(4, PassportWeekStatus.future),
+        _week(3, PassportWeekStatus.current, mission: 8),
+        _week(2, PassportWeekStatus.past),
+        _week(1, PassportWeekStatus.past, stamp: 5),
+      ],
+);
+
+void main() {
+  late _Api api;
+
+  setUp(() => api = _Api());
+
+  void serve(PassportData data) => when(
+    () => api.getPassport(
+      cityId: any(named: 'cityId'),
+      seasonId: any(named: 'seasonId'),
+    ),
+  ).thenAnswer((_) async => data);
+
+  Future<ScreenTestApp> open(WidgetTester tester) => openScreenApp(
+    tester,
+    location: '/passport',
+    screens: {'/passport': const App22PassportScreen()},
+    overrides: [passportApiProvider.overrideWithValue(api)],
+  );
+
+  testWidgets('AT-01 (APP-22): có tên, số tem, tuần hiện tại; tuần mới nhất ở trên, mỗi tuần '
+      '3 ô, không có tem hiếm', (tester) async {
+    serve(_data());
+
+    await open(tester);
+
+    expect(find.text('Minh Anh'), findsOneWidget);
+    expect(find.text('3/4'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('Tuần 4')).dy,
+      lessThan(tester.getTopLeft(find.text('Tuần 1')).dy),
+    );
+    expect(find.byType(StampMark), findsNWidgets(12));
+    expect(find.textContaining('hiếm'), findsNothing);
+  });
+
+  testWidgets('AT-02 (APP-22): ô đã làm có tem, ô lỡ ghi "Lỡ", tuần này có nhãn, tuần chưa tới '
+      'mờ', (tester) async {
+    serve(_data());
+
+    await open(tester);
+
+    expect(find.bySemanticsLabel('Tem Dễ'), findsOneWidget);
+    expect(find.text('Lỡ'), findsNWidgets(5));
+    expect(find.text(' (tuần này)'), findsOneWidget);
+    final faded = find.byWidgetPredicate(
+      (w) => w is Semantics && w.properties.label == 'Ô Dễ chưa tới',
+    );
+    expect(
+      tester
+          .widget<Opacity>(find.descendant(of: faded, matching: find.byType(Opacity)).first)
+          .opacity,
+      0.4,
+    );
+  });
+
+  testWidgets('AT-03 (APP-22): bấm con tem mở APP-23', (tester) async {
+    serve(_data());
+    final app = await open(tester);
+
+    await tapAndAdvance(tester, find.bySemanticsLabel('Tem Dễ'));
+
+    expect(app.path, '/missions/5/stamp');
+  });
+
+  testWidgets('AT-04 (APP-22): bấm ô trống tuần này mở APP-09 của nhiệm vụ', (tester) async {
+    serve(_data());
+    final app = await open(tester);
+
+    await tapAndAdvance(tester, find.bySemanticsLabel('Ô Vừa còn trống'));
+
+    expect(app.path, '/missions/8');
+  });
+
+  testWidgets('AT-05 (APP-22): chọn mùa cũ thì tải đủ tuần của mùa, ô không làm ghi "Lỡ"', (
+    tester,
+  ) async {
+    serve(_data());
+    when(() => api.getPassport(cityId: 1, seasonId: 1)).thenAnswer(
+      (_) async => _data(
+        seasonId: 1,
+        weeks: [_week(2, PassportWeekStatus.past), _week(1, PassportWeekStatus.past, stamp: 5)],
+      ),
+    );
+    await open(tester);
+
+    await tapAndAdvance(tester, find.text('Mùa 2'));
+    await tapAndAdvance(tester, find.text('Mùa 1').last);
+
+    verify(() => api.getPassport(cityId: 1, seasonId: 1)).called(1);
+    expect(find.text('Lỡ'), findsNWidgets(5));
+    expect(find.text(' (tuần này)'), findsNothing);
+  });
+
+  testWidgets(
+    'AT-06 (APP-22): thành phố chưa có tem thì trống, "Xem nhiệm vụ tuần này" mở APP-07',
+    (tester) async {
+      serve(_data(stampCount: 0));
+      final app = await open(tester);
+      expect(find.text('Hộ chiếu Hà Nội đang trống'), findsOneWidget);
+      expect(find.text('Tạo nhóm'), findsNothing);
+
+      await tapAndAdvance(tester, find.text('Xem nhiệm vụ tuần này'));
+
+      expect(app.path, '/home');
+    },
+  );
+
+  testWidgets('AT-07 (APP-22): chưa có nhóm và chưa có tem thì thêm "Tạo nhóm", "Nhập mã nhóm"', (
+    tester,
+  ) async {
+    serve(_data(stampCount: 0, hasGroup: false));
+
+    await open(tester);
+
+    expect(find.text('Tạo nhóm'), findsOneWidget);
+    expect(find.text('Nhập mã nhóm'), findsOneWidget);
+  });
+
+  testWidgets('AT-08 (APP-22): đã rời nhóm vẫn còn tem và bấm mở được', (tester) async {
+    serve(_data(hasGroup: false));
+    final app = await open(tester);
+
+    await tapAndAdvance(tester, find.bySemanticsLabel('Tem Dễ'));
+
+    expect(app.path, '/missions/5/stamp');
+  });
+
+  testWidgets('AT-10 (APP-22): mất mạng thì banner MSG-47-01, lưới rỗng; "Thử lại" tải được', (
+    tester,
+  ) async {
+    when(
+      () => api.getPassport(
+        cityId: any(named: 'cityId'),
+        seasonId: any(named: 'seasonId'),
+      ),
+    ).thenThrow(offline());
+    final app = await open(tester);
+    expect(app.banner, ErrorBanner.network);
+    expect(find.byType(StampMark), findsNothing);
+
+    serve(_data());
+    await app.container.read(systemOverlayControllerProvider).retryAction!();
+    await advance(tester);
+
+    expect(find.text('Tuần 1'), findsOneWidget);
+  });
+}

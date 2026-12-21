@@ -115,6 +115,18 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | MSG-28-01 | (đã bỏ) |  |  | App không lưu dữ liệu trên máy nên không còn chế độ xem ngoại tuyến. Lỗi mạng dùng banner MSG-47-01 của APP-47, nội dung phía dưới để rỗng. |  |
 | MSG-28-02 | (đã bỏ) |  |  | Màn hình không còn khối báo lỗi riêng. Máy chủ lỗi thì hiện banner MSG-47-08, lỗi mạng thì MSG-47-01; danh sách phía dưới để rỗng (QĐ-16). |  |
 
+## 8b. Tiêu chí nghiệm thu (Given / When / Then)
+
+> Bổ sung ngày 20/12/2026, chờ BA duyệt.
+
+| Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
+| --- | --- | --- | --- |
+| AT-01 | Một nhóm khác có điểm trong mùa | Mở APP-28 | Thấy ảnh, tên, số thành viên, thành phố, 3 ô số, biểu đồ theo tuần và dòng cách tính; không thấy thành viên, ảnh kép (BR-01) |
+| AT-02 | Mùa đang chạy | Xem biểu đồ | Đủ các tuần của mùa, tuần chưa tới để trống, tuần hiện tại tô đậm (BR-02) |
+| AT-03 | Nhóm đang xem là nhóm của người dùng | Bấm “Xem nhóm” | Mở APP-15; nhóm khác không có nút này (A1) |
+| AT-04 | Nhóm chưa có điểm trong mùa | Mở APP-28 | Biểu đồ 0 điểm, hiện “Chưa có nhiệm vụ nào hoàn thành trong mùa này.” (E3) |
+| AT-05 | Máy mất mạng | Mở APP-28 | Hiện banner MSG-47-01, biểu đồ và danh sách tuần để rỗng (E1) |
+
 ## 9. Dữ liệu sử dụng
 
 | Nguồn | Dữ liệu |

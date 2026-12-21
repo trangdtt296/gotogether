@@ -123,7 +123,7 @@ Không còn mục “Tạo mật khẩu” ở APP-42. Tài khoản chỉ đăng
 
 | Mã | Quy tắc |
 | --- | --- |
-| BR-01 | Loại thông báo và công tắc tương ứng, xem bảng ánh xạ ở mục Quy tắc nghiệp vụ của APP-39. Bốn công tắc: Nhiệm vụ mới và nhắc hạn; Hoạt động của nhóm; Đề xuất, huy hiệu, voucher; Sự kiện và vé. Mặc định bật hết. |
+| BR-01 | Loại thông báo và công tắc tương ứng, xem bảng ánh xạ ở mục Quy tắc nghiệp vụ của APP-39. Bốn công tắc: Nhiệm vụ mới và nhắc hạn; Hoạt động của nhóm; Đề xuất, huy hiệu, voucher; Sự kiện và vé. Mặc định bật hết. Ở MVP chỉ hiện 3 công tắc đầu, "Sự kiện và vé" ẩn (BA chốt 21/12/2026). |
 | BR-02 | Cách đăng nhập (QĐ-40, QĐ-46): (1) Tên đăng nhập hoặc Email kèm Mật khẩu; (2) Google; (3) Apple (chỉ iOS). Mỗi tên đăng nhập, email, tài khoản Google, Apple ID chỉ gắn với 1 tài khoản. Tên đăng nhập và email hiển thị để xem, không đổi được trong MVP. Không còn liên kết số điện thoại. Liên kết Google chỉ nhận tài khoản Google có email (chuẩn hóa) trùng email của tài khoản; liên kết Apple chấp nhận email ẩn của Apple. Phải giữ ít nhất 1 cách đăng nhập: tài khoản chưa có mật khẩu không hủy được liên kết cuối cùng còn lại (A4, MSG-42-07). |
 | BR-03 | Xóa tài khoản và ẩn danh hóa dữ liệu (N-03, NFR-06), tách 3 nhóm dữ liệu: (1) Dữ liệu định danh cá nhân (PII): tên hiển thị, tên đăng nhập, email, mật khẩu đã băm, ngày sinh, giới tính, ảnh đại diện, lịch sử tọa độ check-in → xóa vĩnh viễn sau 30 ngày kể từ lúc xác nhận; đăng nhập lại trong 30 ngày thì hủy lệnh xóa và khôi phục tài khoản. (2) Dữ liệu giao dịch và chứng từ kế toán: lịch sử đơn vé (APP-35), giao dịch Premium (APP-34), mã giao dịch cổng thanh toán, số tiền, thời gian → lưu tối thiểu 5 năm theo Luật Kế toán / Thuế, nhưng ẩn danh hóa ngay sau 30 ngày: gỡ hẳn liên kết với User ID thật và gán mã ẩn danh “Deleted_User_#xxxx”. (3) Kỷ niệm chung của nhóm: ảnh kép đã chụp cùng nhóm và tem của nhóm giữ nguyên trong Album / Hộ chiếu của các thành viên còn lại; tên người đã xóa hiện là “Người dùng đã rời đi”. Người dùng rời khỏi mọi nhóm; nếu là trưởng nhóm thì quyền tự chuyển cho thành viên vào nhóm sớm nhất (BR-08 của APP-16). (4) Vé chưa dùng và hoàn tiền đang chờ: mã QR vé, đơn vé và dữ liệu đối soát hoàn tiền được giữ nguyên (gắn với tài khoản) tới khi sự kiện kết thúc hoặc khoản hoàn tiền đã xử lý xong, sau đó mới ẩn danh hóa như nhóm (2) (GT-053). Sau khi xóa vĩnh viễn, tên đăng nhập và email được giải phóng để đăng ký lại; trong 30 ngày chờ xóa, email không đăng ký mới được (BR-12 của APP-49). Người không còn cài app có thể yêu cầu xóa tài khoản và dữ liệu qua trang web công khai ADM-24 (NFR-07). |
 | BR-04 | “Hướng dẫn cách chơi” mở APP-02 ở chế độ xem lại. |
@@ -165,7 +165,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 
 | STT | Thành phần | Loại | Luôn hiển thị | Người dùng sửa được | Nội dung / giá trị mặc định | Mô tả |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Công tắc thông báo | 4 công tắc + dòng ghi chú | Có | Có | Bật | Nhiệm vụ mới và nhắc hạn; Hoạt động của nhóm; Đề xuất, huy hiệu, voucher; Sự kiện và vé. Dưới cùng ghi “Thông báo về Premium, lượt hoàn thành bị hủy và tài khoản luôn được gửi.” (BR-08). |
+| 1 | Công tắc thông báo | 4 công tắc + dòng ghi chú | Có | Có | Bật | Nhiệm vụ mới và nhắc hạn; Hoạt động của nhóm; Đề xuất, huy hiệu, voucher; Sự kiện và vé (MVP ẩn, chỉ hiện 3 công tắc đầu, BA chốt 21/12/2026). Dưới cùng ghi “Thông báo về Premium, lượt hoàn thành bị hủy và tài khoản luôn được gửi.” (BR-08). |
 | 2 | Thông tin tài khoản | Dòng thông tin | Có | Không | “Email” + {email}; tài khoản có mật khẩu thêm dòng “Tên đăng nhập” + {tên đăng nhập} | Chỉ để xem, không bấm được (BR-02). Ảnh và tên hiển thị nằm ở APP-40, không lặp lại ở đây; tài khoản Google không hiện tên đăng nhập tự sinh. |
 | 9 | Đổi mật khẩu | Dòng có thể bấm | Có | Không | “Đổi mật khẩu”; ẩn với tài khoản chưa có mật khẩu | Mở APP-51 (A8), theo BR-09. |
 | 10 | Google | Dòng có nút | Có | Không | “Google” + email Google đã liên kết, nút “Hủy liên kết” ở bên phải dòng; chưa liên kết thì ghi “Chưa liên kết” kèm nút “Liên kết” | A1, A4. Tài khoản chưa có mật khẩu và đây là liên kết cuối cùng: nút “Hủy liên kết” bị ẩn. |
@@ -211,6 +211,38 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | MSG-42-10 | (đã bỏ) |  |  | Máy chủ lỗi dùng banner MSG-47-08 của APP-47 (QĐ-16). |  |
 | MSG-42-11 | Xác nhận | Bảng trượt từ dưới lên | Xác nhận đây là bạn | Nhập mật khẩu hiện tại để xóa tài khoản. (Tài khoản chưa có mật khẩu: “Nhập mã 6 số vừa gửi tới {email}.”) | Hủy, Xác nhận xóa |
 | MSG-42-12 | Lỗi | Dòng báo lỗi trong bảng xác thực lại |  | Mật khẩu (hoặc mã) chưa đúng. Bạn còn {n} lần thử. |  |
+
+## 8b. Tiêu chí nghiệm thu (Given / When / Then)
+
+> Bổ sung ngày 21/12/2026, BA đã duyệt ngày 21/12/2026.
+
+| Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
+| --- | --- | --- | --- |
+| AT-01 | Tài khoản có mật khẩu, đăng ký bằng email | Mở APP-42 | Nhóm Thông báo có 3 công tắc (MVP ẩn “Sự kiện và vé”) đều bật mặc định, dòng ghi chú “Thông báo về Premium, lượt hoàn thành bị hủy và tài khoản luôn được gửi.”; nhóm Tài khoản có “Email” và “Tên đăng nhập”, “Đổi mật khẩu”, Google; nhóm Hỗ trợ; nhóm Khác; cuối màn có “Đăng xuất”, “Xóa tài khoản” căn giữa (luồng chính, BR-01, BR-06 của APP-39) |
+| AT-02 | Tài khoản chỉ đăng nhập bằng Google, chưa có mật khẩu | Mở APP-42 | Không có dòng “Tên đăng nhập” và “Đổi mật khẩu”; dòng Google ghi “Đã liên kết” và không có nút “Hủy liên kết” (BR-09, A4 bước 2, ba-notes 12/12/2026) |
+| AT-03 | Tài khoản có mật khẩu, chưa liên kết Google | Xem dòng Google | Ghi “Chưa liên kết” kèm nút “Liên kết” (E4, STT 10) |
+| AT-04 | Đang ở APP-42 | Gạt một công tắc thông báo | Lưu ngay, trạng thái giữ nguyên khi mở lại (AC-01) |
+| AT-05 | Mất mạng hoặc máy chủ lỗi | Gạt công tắc | Công tắc trả về trạng thái trước, hiện banner MSG-47-01 hoặc MSG-47-08, app không lưu để gửi lại sau (E1, E2) |
+| AT-06 | Chưa liên kết Google, email Google trùng email tài khoản | Bấm “Liên kết”, chọn tài khoản Google | Toast MSG-42-01 “Đã liên kết Google.” (A1, AC-02) |
+| AT-07 | Email Google khác email tài khoản, hoặc tài khoản Google đã gắn với tài khoản khác | Bấm “Liên kết” | Popup MSG-42-02 có nút “Đã hiểu” (A1 bước 2, BR-02) |
+| AT-08 | Tài khoản có mật khẩu, đã liên kết Google | Bấm “Hủy liên kết” | Popup MSG-42-06; “Hủy liên kết” gỡ liên kết và dòng Google về “Chưa liên kết”, vẫn đăng nhập bằng mật khẩu (A4, AC-05) |
+| AT-09 | Tài khoản chưa có mật khẩu, Google là cách đăng nhập duy nhất, gọi hủy liên kết trực tiếp lên máy chủ | Gửi yêu cầu | Máy chủ từ chối, liên kết giữ nguyên (A4 bước 2, BR-02) |
+| AT-10 | Tài khoản có mật khẩu | Bấm “Đổi mật khẩu” | Mở APP-51; đổi xong về APP-42 với toast MSG-51-06 (A8, AC-09) |
+| AT-11 | Đang ở APP-42 | Bấm “Hướng dẫn cách chơi” | Mở APP-02 ở chế độ xem lại; bấm “Đã hiểu” về APP-42 (BR-04) |
+| AT-12 | Đang ở APP-42 | Bấm “Điều khoản và quyền riêng tư” | Mở trang web công khai của phiên bản đang hiệu lực trong trình duyệt trong app (ba-notes 04/12/2026) |
+| AT-13 | Đang ở APP-42 | Xem dòng cuối nhóm “Khác” | Hiện số phiên bản app, chỉ để xem (luồng chính) |
+| AT-14 | Đang ở APP-42 | Bấm “Báo cáo sự cố và Hỗ trợ” | Mở APP-43 (A7, AC-08; chờ APP-43) |
+| AT-15 | Ở MVP | Xem APP-42 | Không có “Gói Premium của tôi”, “Khôi phục giao dịch”, nút Apple (BR-12, QĐ-65, ba-notes 08/12/2026) |
+| AT-16 | Đang ở APP-42 | Bấm “Đăng xuất” | Popup MSG-42-03 “Đăng xuất?” với “Không”, “Có”; “Có” xóa phiên trên máy và về APP-03; “Không” ở lại (A2, AC-03) |
+| AT-17 | Thành viên thường | Bấm “Xóa tài khoản” | Popup MSG-42-04 chỉ có đoạn chung, không nhắc Premium, vé (A3, BR-07, BR-12) |
+| AT-18 | Là trưởng nhóm của nhóm “Đi Đâu Đó”, thành viên vào sớm nhất là An | Bấm “Xóa tài khoản” | MSG-42-04 thêm câu quyền trưởng nhóm “Đi Đâu Đó” sẽ tự chuyển cho An; là thành viên cuối cùng thì nói nhóm sẽ giải tán (BR-07, BR-08 của APP-16) |
+| AT-19 | Popup MSG-42-04 đang mở, tài khoản có mật khẩu | Bấm “Tiếp tục”, nhập đúng mật khẩu, “Xác nhận xóa” | Tài khoản vào chờ xóa 30 ngày, đăng xuất mọi thiết bị, toast MSG-42-05 ở APP-03, gửi email “Yêu cầu xóa tài khoản GoTogether” kèm ngày xóa vĩnh viễn (A3, BR-10, BR-11, BR-13, AC-12) |
+| AT-20 | Tài khoản chưa có mật khẩu | Bấm “Tiếp tục” ở MSG-42-04 | Bảng xác thực lại hiện “Bấm “Gửi mã” để nhận mã 6 số qua email {email}.”; gửi mã xong có 6 ô mã và “Gửi lại mã” đếm ngược; nhập đúng mã thì xóa (A3 bước 2, BR-10) |
+| AT-21 | Bảng xác thực lại đang mở | Nhập sai mật khẩu hoặc mã | Dòng lỗi MSG-42-12 “… Bạn còn {n} lần thử.”; ô mật khẩu trống không tính là lần sai (MSG-42-12, ba-notes 11/12/2026) |
+| AT-22 | Bảng xác thực lại đang mở | Sai mật khẩu quá số lần; mã sai quá số lần; mã hết hạn; gửi mã quá giới hạn; dịch vụ email lỗi | Popup MSG-51-04 và đóng bảng; MSG-04-02; MSG-04-03; MSG-04-05; popup MSG-04-09 (A3 bước 2) |
+| AT-23 | Chưa xác thực lại | Gọi yêu cầu xóa trực tiếp lên máy chủ | Máy chủ từ chối (BR-10) |
+| AT-24 | Email xác nhận xóa gửi lỗi | Yêu cầu xóa đã xác thực | Yêu cầu xóa vẫn giữ (BR-13) |
+| AT-25 | Mất mạng | Bấm “Liên kết”, “Hủy liên kết”, “Xóa tài khoản” | Hiện MSG-47-01 và không thực hiện (E1 bước 2) |
 
 ## 9. Dữ liệu sử dụng
 

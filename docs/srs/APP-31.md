@@ -135,6 +135,20 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | MSG-31-04 | (đã bỏ) |  |  | App không lưu dữ liệu trên máy nên không còn chế độ xem ngoại tuyến. Lỗi mạng dùng banner MSG-47-01 của APP-47, nội dung phía dưới để rỗng. |  |
 | MSG-31-05 | (đã bỏ) |  |  | Màn hình không còn khối báo lỗi riêng. Máy chủ lỗi thì hiện banner MSG-47-08, lỗi mạng thì MSG-47-01; danh sách phía dưới để rỗng (QĐ-16). |  |
 
+## 8b. Tiêu chí nghiệm thu (Given / When / Then)
+
+> Bổ sung ngày 20/12/2026, chờ BA duyệt.
+
+| Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
+| --- | --- | --- | --- |
+| AT-01 | Người dùng có nhiều đề xuất | Mở APP-31 | Thấy số đề xuất đã gửi, danh sách mới nhất ở trên, mỗi thẻ có nhãn trạng thái và ghi chú; đề xuất đã rút không hiện (BR-01) |
+| AT-02 | Đang ở APP-31 | Bấm một thẻ, rồi bấm “+” | Thẻ mở APP-44; “+” mở APP-29 (AC-01, AC-02) |
+| AT-03 | Đề xuất “Đã gửi” | Bấm “Rút đề xuất” và đồng ý MSG-31-02 | Đề xuất bị xóa khỏi danh sách (A1, AC-04) |
+| AT-04 | Đề xuất “Đã duyệt” hoặc “Từ chối” | Mở chi tiết | Không có nút sửa, gửi lại hay rút; “Từ chối” có lý do (bảng trạng thái) |
+| AT-05 | Admin đổi trạng thái đề xuất | Người gửi bấm thông báo MSG-31-01 | Mở APP-44 của đề xuất đó (BR-02) |
+| AT-06 | Chưa gửi đề xuất nào | Mở APP-31 | Hiện “Bạn chưa gửi đề xuất nào.” và nút “Gửi đề xuất” mở APP-29 (E3) |
+| AT-07 | Máy mất mạng | Mở APP-31 | Hiện banner MSG-47-01, danh sách rỗng (E1) |
+
 ## 9. Dữ liệu sử dụng
 
 | Nguồn | Dữ liệu |

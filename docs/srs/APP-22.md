@@ -171,6 +171,23 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | --- | --- | --- | --- | --- | --- |
 | MSG-22-01 | (đã bỏ) |  |  | App không lưu dữ liệu trên máy nên không còn chế độ xem ngoại tuyến. Lỗi mạng dùng banner MSG-47-01 của APP-47, nội dung phía dưới để rỗng. |  |
 
+## 9b. Tiêu chí nghiệm thu (Given / When / Then)
+
+> Bổ sung ngày 20/12/2026, chờ BA duyệt.
+
+| Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
+| --- | --- | --- | --- |
+| AT-01 | Người dùng có tem ở thành phố đang xem, mùa đang diễn ra | Mở tab “Hộ chiếu” | Thấy tên, số tem, tuần hiện tại trên tổng số tuần; các tuần xếp mới nhất ở trên, mỗi tuần 3 ô Dễ, Vừa, Khó; không có ô tem hiếm (BR-04, BR-10) |
+| AT-02 | Một mùa có tuần đã làm, tuần bỏ lỡ, tuần này và tuần chưa tới | Xem lưới | Ô đã làm có con tem theo độ khó, ô lỡ ghi “Lỡ”, tuần này có viền và “(tuần này)”, tuần chưa tới làm mờ (BR-03, BR-05) |
+| AT-03 | Người dùng có tem | Bấm một con tem | Mở APP-23 của tem đó (AC-01) |
+| AT-04 | Ô của tuần này còn trống, thành phố đang có nhóm | Bấm ô đó | Mở APP-09 của nhiệm vụ tương ứng (AC-04) |
+| AT-05 | Người dùng có tem ở mùa cũ | Chọn mùa đó ở bộ lọc | Hiện đủ các tuần của mùa, ô không làm ghi “Lỡ” (A2, BR-07) |
+| AT-06 | Thành phố đang chọn chưa có tem nào | Chọn thành phố đó | Hiện trạng thái trống và nút “Xem nhiệm vụ tuần này” mở APP-07 (A1, A3) |
+| AT-07 | Người dùng chưa có nhóm và chưa có tem | Mở APP-22 | Trạng thái trống có thêm “Tạo nhóm” và “Nhập mã nhóm” (A4) |
+| AT-08 | Người dùng đã rời nhóm từng làm nhiệm vụ cùng | Mở APP-22 | Tem nhận trước đó vẫn còn và bấm mở được (BR-02, A5) |
+| AT-09 | Người dùng đổi nhóm cùng thành phố rồi làm lại nhiệm vụ đã có tem | Hoàn thành | Không nhận tem thứ 2 cho nhiệm vụ đó (BR-06) |
+| AT-10 | Máy mất mạng | Mở APP-22 | Hiện banner MSG-47-01, lưới tem để rỗng; bấm “Thử lại” khi có mạng thì tải được (E1, V-01) |
+
 ## 10. Dữ liệu sử dụng
 
 | Nguồn | Dữ liệu |

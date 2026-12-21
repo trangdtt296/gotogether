@@ -175,6 +175,27 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | MSG-06-04 | Giải thích | Trên thẻ Vị trí trong app (iOS, Android); iOS hiện thêm trong hộp thoại hệ thống |  | Vị trí chỉ được lấy lúc check-in để xác nhận nhóm đã tới địa điểm nhiệm vụ. |  |
 | MSG-06-05 | Giải thích | Trên thẻ Camera trong app (iOS, Android); iOS hiện thêm trong hộp thoại hệ thống |  | Camera dùng để chụp ảnh kép làm bằng chứng hoàn thành nhiệm vụ. |  |
 
+## 9b. Tiêu chí nghiệm thu (Given / When / Then)
+
+> Bổ sung ngày 21/12/2026, BA đã duyệt ngày 21/12/2026.
+
+| Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
+| --- | --- | --- | --- |
+| AT-01 | Hồ sơ vừa lưu ở APP-05, chưa cấp quyền nào | Mở APP-06 | Thanh “Bước 2 trên 2”, tiêu đề “Sẵn sàng đi chơi”, 3 thẻ Vị trí, Camera, Thông báo, mỗi thẻ có nút “Cho phép”; MSG-06-04 trên thẻ Vị trí, MSG-06-05 trên thẻ Camera (BR-06, BR-10) |
+| AT-02 | Chưa cấp quyền | Bấm “Cho phép” ở thẻ Vị trí | Chỉ hộp thoại quyền vị trí hiện ra, 2 quyền còn lại không bị gọi (BR-04, AC-01) |
+| AT-03 | Hộp thoại quyền đang mở | Chọn cho phép | Thẻ đổi sang nhãn “Đã cho phép” (MSG-06-01) (AC-01) |
+| AT-04 | Hộp thoại quyền đang mở | Chọn từ chối | Thẻ hiện nhãn “Đã từ chối” (MSG-06-02) kèm nút “Mở Cài đặt” (AC-01, BR-05) |
+| AT-05 | iOS, hộp thoại vị trí đang mở | Chỉ cho phép vị trí gần đúng | Thẻ Vị trí hiện nhãn “Cần vị trí chính xác” (MSG-06-03) kèm nút “Mở Cài đặt” (A3) |
+| AT-06 | Quyền đã bị từ chối từ trước | Mở APP-06 | Thẻ hiện MSG-06-02 và “Mở Cài đặt”, app không gọi lại hộp thoại hệ điều hành (E1, A2) |
+| AT-07 | Thẻ đang ở trạng thái từ chối | Bấm “Mở Cài đặt”, bật quyền rồi quay lại app | Mở trang cài đặt của GoTogether; quay lại thì thẻ tự đọc lại và hiện “Đã cho phép” (AC-02, AC-03, BR-08) |
+| AT-08 | Android 12 trở xuống | Mở APP-06 | Thẻ Thông báo hiện sẵn “Đã cho phép” (BR-07) |
+| AT-09 | Chưa cấp đủ quyền | Bấm “Bắt đầu chơi” | Luôn bấm được, đánh dấu hoàn tất luồng làm quen rồi mở link đang chờ hoặc APP-07; quyền còn thiếu hỏi lại khi dùng tính năng cần quyền (A1, BR-02, AC-04) |
+| AT-10 | Có link đang chờ mở | Bấm “Bắt đầu chơi” | Mở màn hình đích của link, không phải APP-07 (luồng chính bước 6) |
+| AT-11 | Đang ở APP-06, không có hộp thoại | Bấm Back (Android) | Giống “Bắt đầu chơi”, không quay lại APP-05 (AC-05) |
+| AT-12 | Đã cấp đủ 3 quyền | APP-05 lưu hồ sơ xong | Bỏ qua APP-06, chuyển thẳng tới màn hình đích hoặc APP-07 (A4, BR-01) |
+| AT-13 | Đã bấm “Bắt đầu chơi” ở máy này, đăng nhập trên máy khác | Đăng nhập máy mới | Vào thẳng APP-07, không hiện APP-06 (BR-01) |
+| AT-14 | Quyền thông báo đang bị từ chối | Mở APP-07 | Hiện dải nhắc đóng được “Bạn đang tắt thông báo nên sẽ không biết khi có nhiệm vụ tuần mới” kèm “Bật thông báo”; đóng rồi thì 14 ngày sau mới hiện lại (BR-09) |
+
 ## 10. Dữ liệu sử dụng
 
 | Nguồn | Dữ liệu |

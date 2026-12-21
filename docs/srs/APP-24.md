@@ -143,6 +143,21 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | MSG-24-01 | Thông báo | Thanh tiến độ |  | Đang tải {x}/{y} ảnh… |  |
 | MSG-24-02 | Thông báo | Toast |  | Đã lưu {y} ảnh vào thư viện. |  |
 
+## 9b. Tiêu chí nghiệm thu (Given / When / Then)
+
+> Bổ sung ngày 20/12/2026, chờ BA duyệt.
+
+| Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
+| --- | --- | --- | --- |
+| AT-01 | Nhóm có ảnh trong mùa | Thành viên mở APP-24 | Thấy tên nhóm, số ảnh, lưới 3 cột chia theo tuần, mới nhất ở trên; ảnh bị ẩn không hiện (BR-01, BR-02) |
+| AT-02 | Người xem có tem của nhiệm vụ | Bấm ảnh | Mở APP-23 (AC-01) |
+| AT-03 | Người xem không có tem của nhiệm vụ | Bấm ảnh | Mở màn xem ảnh chỉ có “Đóng” và “Tải ảnh”; tải xong hiện MSG-23-01 (A4, BR-06, QĐ-80) |
+| AT-04 | Nhóm có ảnh ở mùa khác | Chọn mùa đó | Lưới hiện ảnh của mùa đã chọn (A1, AC-02) |
+| AT-05 | Đã cho phép lưu ảnh | Bấm “Tải cả mùa” | Hiện tiến độ MSG-24-01, xong hiện MSG-24-02 (A2) |
+| AT-06 | Mất mạng giữa lúc tải cả mùa | Có mạng lại, bấm “Thử lại” | Lúc mất mạng dừng và hiện banner MSG-47-01; thử lại thì chỉ tải phần còn lại (E1) |
+| AT-07 | Mùa chưa có ảnh | Mở APP-24 | Hiện “Chưa có ảnh nào. Hoàn thành nhiệm vụ để có ảnh kép đầu tiên.” (A3) |
+| AT-08 | Người dùng đã rời nhóm | Mở album của nhóm đó | Máy chủ không trả ảnh; hiện MSG-15-01 và về APP-11 (E2, BR-04) |
+
 ## 10. Dữ liệu sử dụng
 
 | Nguồn | Dữ liệu |

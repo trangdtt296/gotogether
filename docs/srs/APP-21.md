@@ -83,7 +83,7 @@ Luồng làm nhiệm vụ: APP-09 (Làm nhiệm vụ) → APP-17 Check-in → AP
 
 ### Luồng thay thế – A4. Nhiệm vụ đã hết hạn (MSG-21-05)
 
-1. Qua 23:59:59 Chủ nhật. “Về trang chủ” mở APP-07.
+1. Qua hạn của tuần nhiệm vụ (QĐ-75). “Về trang chủ” mở APP-07.
 
 ### Luồng thay thế – A5. Nhóm đã hoàn thành (MSG-21-06)
 
@@ -166,15 +166,31 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | MSG-21-02 | (đã bỏ) |  |  | Lý do “sai thành phố” đã bỏ: mỗi nhóm chỉ gắn với 1 thành phố nên không còn xảy ra. |  |
 | MSG-21-03 | Lỗi | Toàn màn hình | Không xác định được vị trí thật | Bạn tắt ứng dụng giả lập vị trí (nếu có) rồi thử lại nhé. | Thử lại, Để sau |
 | MSG-21-04 | Lỗi | Toàn màn hình | Hết 2 phút rồi | Ảnh kép cần chụp xong trong 2 phút sau khi check-in. Bạn check-in và chụp lại nhé. | Làm lại từ đầu, Để sau |
-| MSG-21-05 | Lỗi | Toàn màn hình | Nhiệm vụ đã hết hạn | Nhiệm vụ tuần này đã đóng lúc 23:59:59 Chủ nhật. Hẹn bạn với nhiệm vụ tuần mới nhé. | Về trang chủ |
+| MSG-21-05 | Lỗi | Toàn màn hình | Nhiệm vụ đã hết hạn | Nhiệm vụ tuần này đã đóng. Hẹn bạn với nhiệm vụ tuần mới nhé. | Về trang chủ |
 | MSG-21-06 | Thông báo | Toàn màn hình | Nhiệm vụ này đã hoàn thành trước đó rồi | {Tên} vừa gửi ảnh cho nhiệm vụ này lúc {giờ}. Ảnh của bạn không cần gửi nữa. | Xem tem của nhóm, Về trang chủ |
 | MSG-21-07 | Lỗi | Toàn màn hình | Bạn không còn trong nhóm này | Nhóm đã giải tán hoặc bạn đã được xóa khỏi nhóm. | Về trang chủ |
 | MSG-21-08 | (đã bỏ) |  |  | Trạng thái “đã lưu, chờ gửi” đã bỏ cùng với chế độ nộp ngoại tuyến. |  |
 | MSG-21-09 | Lỗi | Toàn màn hình | Có lỗi xảy ra | Hệ thống đang bận. Bạn thử lại sau ít phút nhé. | Thử lại, Để sau |
 | MSG-21-10 | Lỗi | Toàn màn hình | Nhóm cần ít nhất 2 người | GoTogether là để cùng nhóm bạn đi cùng nhau. Nhóm cần ít nhất 2 người để làm nhiệm vụ, bạn mời thêm bạn bè rồi quay lại nhé. | Mời thêm bạn, Về trang chủ |
 | MSG-21-11 | (đã bỏ) |  |  | Lý do “chưa đủ người xác nhận có mặt” đã bỏ cùng màn hình Xác nhận có mặt (đã gỡ, QĐ-19). |  |
-| MSG-21-12 | Lỗi | Toàn màn hình | Không kịp trước hạn chót | Nhiệm vụ tuần này đóng lúc 23:59:59 Chủ nhật, không đủ 2 phút để chụp và gửi ảnh. Hẹn bạn với nhiệm vụ tuần mới nhé. | Về trang chủ |
+| MSG-21-12 | Lỗi | Toàn màn hình | Không kịp trước hạn chót | Nhiệm vụ tuần này sắp đóng, không đủ 2 phút để chụp và gửi ảnh. Hẹn bạn với nhiệm vụ tuần mới nhé. | Về trang chủ |
 | MSG-21-13 | Lỗi | Toàn màn hình | Nhiệm vụ bí mật dành cho Premium | Gói Premium của bạn chưa có hoặc đã hết hạn nên chưa làm được nhiệm vụ bí mật này. | Xem Premium, Về trang chủ |
+
+## 8b. Tiêu chí nghiệm thu (Given / When / Then)
+
+> Bổ sung ngày 20/12/2026, chờ BA duyệt.
+
+| Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
+| --- | --- | --- | --- |
+| AT-01 | Check-in ngoài bán kính của nhiệm vụ | Máy chủ từ chối | Hiện MSG-21-01 có khoảng cách, địa điểm, bán kính; “Thử lại” mở APP-17, “Mở bản đồ” mở ứng dụng bản đồ (A1, BR-02) |
+| AT-02 | Máy đang giả lập vị trí | Check-in | Hiện MSG-21-03; “Thử lại” mở APP-17, “Để sau” về APP-09 (A2) |
+| AT-03 | Quá hạn chụp mà chưa gửi ảnh | APP-21 mở | Hiện MSG-21-04; “Làm lại từ đầu” mở APP-17 cùng nhiệm vụ; không giới hạn số lần làm lại (A3, BR-02, BR-03) |
+| AT-04 | Tuần của nhiệm vụ đã đóng, hoặc còn ít thời gian hơn mức đủ để chụp và gửi | Check-in hoặc gửi ảnh | Hiện MSG-21-05 hoặc MSG-21-12, chỉ có nút “Về trang chủ” (A4, QĐ-75) |
+| AT-05 | Thành viên khác đã gửi ảnh trước | Gửi ảnh | Hiện MSG-21-06 có tên người gửi và giờ; “Xem tem của nhóm” mở APP-23 (A5) |
+| AT-06 | Người dùng bị xóa khỏi nhóm hoặc nhóm giải tán trong lúc làm | Gửi ảnh | Hiện MSG-21-07; “Về trang chủ” mở APP-07 (A6) |
+| AT-07 | Có người rời nhóm trong lúc làm, nhóm còn 1 người | Gửi ảnh | Hiện MSG-21-10; “Mời thêm bạn” mở APP-13 (A7, BR-04) |
+| AT-08 | Máy chủ lỗi khi kiểm tra lượt | Check-in hoặc gửi ảnh | Hiện MSG-21-09; “Thử lại” mở APP-17, “Để sau” về APP-09 (A8) |
+| AT-09 | Đang ở APP-21 với bất kỳ lý do nào | Bấm Back | Về APP-09 (AC-03) |
 
 ## 9. Dữ liệu sử dụng
 

@@ -212,6 +212,23 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | MSG-09-04 | Lỗi | Banner đầu màn hình — dùng MSG-47-01 của APP-47 (không khóa app) | Mất kết nối mạng | Bạn kiểm tra Wi-Fi hoặc dữ liệu di động rồi thử lại nhé. | Thử lại, × |
 | MSG-09-05 | Thông báo | Dòng trên nút chính |  | Nhiệm vụ cần ít nhất 2 người trong nhóm. Mời thêm bạn để bắt đầu nhé. | Mời thêm bạn |
 
+## 9b. Tiêu chí nghiệm thu (Given / When / Then)
+
+> Bổ sung ngày 20/12/2026, chờ BA duyệt.
+
+| Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
+| --- | --- | --- | --- |
+| AT-01 | Nhóm từ 2 người, nhiệm vụ còn hạn và nhóm chưa làm | Mở APP-09, bấm “Làm nhiệm vụ” | Thấy độ khó, điểm, tên, mô tả, địa điểm hoặc khu vực, hạn; bấm thì mở APP-17 (BR-02, BR-08, AC-01) |
+| AT-02 | Nhiệm vụ loại “Một điểm” | Mở APP-09, bấm “Chỉ đường” | Bản đồ có ghim và vùng check-in, có dòng bán kính cho phép; bấm thì mở ứng dụng bản đồ tới địa điểm (BR-01, A1) |
+| AT-03 | Nhiệm vụ loại “Tự do” | Mở APP-09 | Hiện “Bất kỳ đâu ở {thành phố}”, không có nút “Chỉ đường” (BR-01) |
+| AT-04 | Người dùng chưa có nhóm ở thành phố của nhiệm vụ | Mở APP-09 | Không có nút “Làm nhiệm vụ”; có 2 nút mở thẳng APP-12 và APP-14 (A5, BR-10) |
+| AT-05 | Nhóm mới có 1 người | Mở APP-09, bấm “Mời thêm bạn” | Hiện MSG-09-05; bấm thì mở APP-13, không vào được APP-17 (BR-11) |
+| AT-06 | Yêu cầu vào nhóm đang chờ trưởng nhóm duyệt | Mở APP-09 | Nút chính bị khóa “Đang chờ trưởng nhóm duyệt” (BR-05) |
+| AT-07 | Nhóm đã hoàn thành nhiệm vụ | Mở APP-09 | Hiện tên nhóm và giờ hoàn thành; có nút “Xem tem” mở APP-23 (A4, BR-06) |
+| AT-08 | Đã qua hạn của tuần nhiệm vụ, nhóm chưa làm | Mở APP-09 | Nút chính “Đã hết hạn” không bấm được (A6, V-02, QĐ-75) |
+| AT-09 | Nhiệm vụ đã bị admin gỡ | Mở APP-09 | Hiện MSG-09-03; bấm “Đã hiểu” về APP-07 (E1, V-01) |
+| AT-10 | Máy mất mạng | Mở APP-09 | Hiện banner MSG-47-01, nội dung nhiệm vụ để rỗng (E2) |
+
 ## 10. Dữ liệu sử dụng
 
 | Nguồn | Dữ liệu |
