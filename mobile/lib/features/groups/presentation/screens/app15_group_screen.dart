@@ -58,7 +58,7 @@ class _App15GroupScreenState extends ConsumerState<App15GroupScreen> {
     if (mounted) await _refresh();
   }
 
-  // AC-02: APP-25 đang là khung tạm (KAN-61)
+  // AC-02
   void _shortcut(String name) {
     _track('group_shortcut', {'shortcut': name});
     final cityId = ref.read(groupDetailProvider(widget.groupId)).value?.cityId;
@@ -66,7 +66,8 @@ class _App15GroupScreenState extends ConsumerState<App15GroupScreen> {
       // Hộ chiếu của thành phố nhóm này, mở chồng lên để quay lại được
       'passport' => cityId == null ? null : Routes.app22CityPassport(cityId),
       'album' => Routes.app24Album(widget.groupId),
-      _ => Routes.app25Poster(widget.groupId),
+      // Poster cá nhân cho thành phố của nhóm (APP-25)
+      _ => cityId == null ? null : Routes.app25Poster(cityId),
     };
     if (route == null) return;
     unawaited(context.push(route));

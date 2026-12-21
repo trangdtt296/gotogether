@@ -1,7 +1,7 @@
 /// APP-22 Hộ chiếu của tôi – docs/srs/APP-22.md
 ///
 /// MVP (BR-10): chỉ 3 ô thường mỗi tuần; cột tem hiếm làm sau cùng Premium. Nút "Poster mùa của
-/// tôi" (BR-09) làm cùng APP-25 (KAN-61).
+/// tôi" (BR-09) hiện khi đủ số tem tối thiểu (APP-25 BR-01).
 library;
 
 import 'dart:async';
@@ -180,6 +180,17 @@ class _Cover extends ConsumerWidget {
                     ),
                   ],
                 ),
+                // BR-09, STT 9: đủ số tem tối thiểu thì mở APP-25 với thành phố và mùa đang xem
+                if (season != null && d.stampCount >= d.posterMinStamps) ...[
+                  const SizedBox(height: GtSpace.s3),
+                  GtButton.secondary(
+                    label: 'Poster mùa của tôi',
+                    icon: GtIconName.star,
+                    compact: true,
+                    onPressed: () =>
+                        unawaited(context.push(Routes.app25Poster(d.cityId, seasonId: season.id))),
+                  ),
+                ],
               ],
             ],
           ),

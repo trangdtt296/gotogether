@@ -20,6 +20,7 @@ public record PassportResponse(
     int weekCount,
     Integer currentWeekNo,
     int stampCount,
+    int posterMinStamps,
     boolean hasGroup,
     List<PassportWeek> weeks) {
 

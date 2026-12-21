@@ -35,9 +35,9 @@ import 'package:gotogether/features/onboarding/presentation/screens/app06_permis
 import 'package:gotogether/features/passport/presentation/screens/app22_passport_screen.dart';
 import 'package:gotogether/features/passport/presentation/screens/app23_stamp_screen.dart';
 import 'package:gotogether/features/passport/presentation/screens/app24_album_screen.dart';
+import 'package:gotogether/features/passport/presentation/screens/app25_poster_screen.dart';
 import 'package:gotogether/features/passport/presentation/screens/app26_collection_screen.dart';
 import 'package:gotogether/features/passport/presentation/screens/app45_city_stamps_screen.dart';
-import 'package:gotogether/features/placeholder/presentation/screens/placeholder_screen.dart';
 import 'package:gotogether/features/profile/presentation/screens/app40_profile_screen.dart';
 import 'package:gotogether/features/profile/presentation/screens/app41_edit_profile_screen.dart';
 import 'package:gotogether/features/proposals/domain/place_models.dart';
@@ -271,11 +271,12 @@ GoRouter appRouter(Ref ref) {
           ),
           GoRoute(
             path: Routes.app25PosterPattern,
-            builder: (context, state) => PlaceholderScreen(
-              code: 'APP-25',
-              title: 'Poster cuối mùa',
-              ticket: 'KAN-61',
-              details: ['Nhóm ${state.pathParameters['groupId']}'],
+            redirect: (context, state) => int.tryParse(state.pathParameters['cityId'] ?? '') == null
+                ? Routes.app07Home
+                : null,
+            builder: (context, state) => App25PosterScreen(
+              cityId: int.parse(state.pathParameters['cityId']!),
+              seasonId: int.tryParse(state.uri.queryParameters['season'] ?? ''),
             ),
           ),
           GoRoute(

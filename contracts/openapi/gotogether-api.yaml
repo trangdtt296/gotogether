@@ -940,6 +940,58 @@ paths:
               schema: { type: string, format: binary }
         "404":
           description: MSG-15-01 không còn là thành viên nhóm, hoặc ảnh không có / đã bị ẩn
+  /app/poster:
+    get:
+      tags: [App – Hộ chiếu]
+      summary: Poster cuối mùa của tôi ở một thành phố (APP-25)
+      parameters:
+        - { name: cityId, in: query, required: true, schema: { type: integer, format: int64 } }
+        - name: seasonId
+          in: query
+          description: Bỏ trống thì lấy mùa đang diễn ra, không có thì mùa mới nhất người dùng có tem
+          schema: { type: integer, format: int64 }
+      responses:
+        "200":
+          description: Dữ liệu poster của riêng người dùng
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PosterResponse" }
+        "404":
+          description: Không tìm thấy thành phố
+  /app/poster/settings:
+    put:
+      tags: [App – Hộ chiếu]
+      summary: Lưu khổ và ảnh của poster, chỉ của người dùng hiện tại (APP-25)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PosterSettingRequest" }
+      responses:
+        "200":
+          description: Poster sau khi lưu
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PosterResponse" }
+        "400":
+          description: MSG-25-04 số ảnh không đúng khổ, hoặc ảnh không phải của người dùng
+  /app/poster/photos/{stampId}:
+    get:
+      tags: [App – Hộ chiếu]
+      summary: Ảnh kép của một tem dùng cho poster (APP-25)
+      parameters:
+        - { name: stampId, in: path, required: true, schema: { type: integer, format: int64 } }
+        - name: thumb
+          in: query
+          schema: { type: boolean, default: false }
+      responses:
+        "200":
+          description: Ảnh (riêng tư, cần đăng nhập, chỉ chủ tem)
+          content:
+            image/jpeg:
+              schema: { type: string, format: binary }
+        "404":
+          description: Ảnh không phải của người dùng, đã hủy hoặc bị ẩn
   /app/home:
     get:
       tags: [App – Trang chủ]
@@ -4057,6 +4109,54 @@ components:
         seasons: { type: array, items: { $ref: "#/components/schemas/AlbumOption" } }
         photoCount: { type: integer }
         weeks: { type: array, items: { $ref: "#/components/schemas/AlbumWeek" } }
+    PosterGroup:
+      type: object
+      required: [name, rank]
+      properties:
+        name: { type: string }
+        rank: { type: integer }
+    PosterPhoto:
+      type: object
+      required: [stampId, missionId, difficulty, weekNo]
+      properties:
+        stampId: { type: integer, format: int64 }
+        missionId: { type: integer, format: int64 }
+        difficulty: { type: string }
+        weekNo: { type: integer }
+    PosterTemplate:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+    PosterResponse:
+      type: object
+      required: [cityId, cityName, finalized, displayName, stampCount, rareStampCount, minStamps, unlocked, aspect, autoStampIds, photos, templates]
+      properties:
+        cityId: { type: integer, format: int64 }
+        cityName: { type: string }
+        seasonId: { type: integer, format: int64, nullable: true }
+        seasonName: { type: string, nullable: true }
+        finalized: { type: boolean, description: "Mùa đã chốt: Tổng kết mùa x, số liệu cố định (BR-02)" }
+        displayName: { type: string }
+        stampCount: { type: integer }
+        rareStampCount: { type: integer }
+        minStamps: { type: integer, description: "Số tem tối thiểu để mở poster (ADM-22)" }
+        unlocked: { type: boolean }
+        group: { $ref: "#/components/schemas/PosterGroup", nullable: true }
+        aspect: { type: string, enum: ["9x16", "1x1"] }
+        autoStampIds: { type: array, items: { type: integer, format: int64 }, description: "Ảnh app tự chọn theo thứ tự trên poster, tối đa 4 (BR-03)" }
+        selectedStampIds: { type: array, nullable: true, items: { type: integer, format: int64 }, description: "Ảnh người dùng tự chọn; null là dùng ảnh tự chọn" }
+        photos: { type: array, items: { $ref: "#/components/schemas/PosterPhoto" } }
+        templates: { type: array, items: { $ref: "#/components/schemas/PosterTemplate" } }
+    PosterSettingRequest:
+      type: object
+      required: [cityId, seasonId, aspect]
+      properties:
+        cityId: { type: integer, format: int64 }
+        seasonId: { type: integer, format: int64 }
+        aspect: { type: string, enum: ["9x16", "1x1"] }
+        selectedStampIds: { type: array, nullable: true, items: { type: integer, format: int64 }, description: "Theo thứ tự trên poster; null là Tự chọn lại" }
     CollectionCity:
       type: object
       required: [cityId, name, stampCount, percent]
@@ -4437,7 +4537,7 @@ components:
           items: { $ref: "#/components/schemas/PassportSlot" }
     PassportResponse:
       type: object
-      required: [displayName, cityId, cities, seasons, weekCount, stampCount, hasGroup, weeks]
+      required: [displayName, cityId, cities, seasons, weekCount, stampCount, posterMinStamps, hasGroup, weeks]
       properties:
         displayName: { type: string }
         cityId: { type: integer, format: int64 }
@@ -4451,6 +4551,7 @@ components:
         weekCount: { type: integer }
         currentWeekNo: { type: integer, nullable: true }
         stampCount: { type: integer }
+        posterMinStamps: { type: integer, description: "Số tem tối thiểu để mở Poster mùa của tôi (APP-22 BR-09, APP-25 BR-01)" }
         hasGroup: { type: boolean }
         weeks:
           type: array

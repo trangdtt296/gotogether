@@ -106,6 +106,11 @@ public class AlbumService {
         repository
             .photoKey(groupId, completionId)
             .orElseThrow(() -> new NotFoundException("Ảnh không có trong album."));
+    return content(key, thumb);
+  }
+
+  /** Đọc ảnh theo khóa lưu trữ; dùng chung với poster (APP-25). */
+  PhotoContent content(String key, boolean thumb) {
     byte[] original;
     try (InputStream in = storage.read(key)) {
       original = in.readAllBytes();

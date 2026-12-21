@@ -1,6 +1,6 @@
 /// APP-26 Bộ sưu tập của tôi – docs/srs/APP-26.md
 ///
-/// Chưa làm STT 5 (nút "Poster mùa của tôi"): chờ APP-25 (KAN-61). Huy hiệu "Săn tem hiếm" chỉ hiện
+/// Chưa làm STT 5 (nút "Poster mùa của tôi"): APP-25 đã có, còn chờ chốt cách chọn thành phố (ba-notes). Huy hiệu "Săn tem hiếm" chỉ hiện
 /// khi quản trị bật (tem hiếm phát triển sau, QĐ-65).
 library;
 

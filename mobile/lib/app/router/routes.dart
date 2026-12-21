@@ -42,8 +42,9 @@ abstract final class Routes {
   static String app23Stamp(int missionId) => '/missions/$missionId/stamp';
   static const app24AlbumPattern = '/groups/:groupId/album';
   static String app24Album(int groupId) => '/groups/$groupId/album';
-  static const app25PosterPattern = '/groups/:groupId/poster';
-  static String app25Poster(int groupId) => '/groups/$groupId/poster';
+  static const app25PosterPattern = '/cities/:cityId/poster';
+  static String app25Poster(int cityId, {int? seasonId}) =>
+      '/cities/$cityId/poster${seasonId == null ? '' : '?season=$seasonId'}';
   static const app26Collection = '/me/collection';
   static const app45CityStampsPattern = '/me/collection/cities/:cityId';
   static String app45CityStamps(int cityId) => '/me/collection/cities/$cityId';

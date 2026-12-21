@@ -13,12 +13,18 @@ enum SaveResult { saved, denied, failed }
 class PhotoSaver {
   const PhotoSaver();
 
-  Future<SaveResult> save(Uint8List photo, {required Color logoColor}) async {
+  Future<SaveResult> save(
+    Uint8List photo, {
+    required Color logoColor,
+
+    /// Poster (APP-25) đã có logo riêng nên không thêm logo ở góc.
+    bool withLogo = true,
+  }) async {
     try {
       // V-02: chỉ xin quyền thêm ảnh
       if (!await Gal.hasPermission() && !await Gal.requestPermission()) return SaveResult.denied;
       await Gal.putImageBytes(
-        await _withLogo(photo, logoColor),
+        withLogo ? await _withLogo(photo, logoColor) : photo,
         name: 'gotogether_${DateTime.now().millisecondsSinceEpoch}',
       );
       return SaveResult.saved;
