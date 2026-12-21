@@ -39,9 +39,9 @@ const _cities = [
   City(id: 2, code: 'HCM', name: 'TP.HCM', shortName: 'HCM'),
 ];
 
-class _FakeUpdate extends Fake implements UpdateProfileRequest {}
+class _FakeUpdate extends Fake implements UpdateProfileRequest;
 
-class _FakeFile extends Fake implements MultipartFile {}
+class _FakeFile extends Fake implements MultipartFile;
 
 void main() {
   late _Api api;

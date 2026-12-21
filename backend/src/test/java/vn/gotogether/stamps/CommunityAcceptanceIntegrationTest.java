@@ -30,6 +30,7 @@ class CommunityAcceptanceIntegrationTest {
   @Autowired LeaderboardService leaderboard;
   @Autowired ProposalReviewService review;
   @Autowired StampApi stamps;
+  @Autowired vn.gotogether.stamps.service.CityStampService cityStamps;
   @Autowired JdbcTemplate jdbc;
 
   long city;
@@ -177,6 +178,81 @@ class CommunityAcceptanceIntegrationTest {
                 String.class,
                 sender))
         .containsExactly("/me/proposals/" + proposal);
+  }
+
+  @Test
+  void AT_01_02_11_APP45_onlyStartedWeeksAreListedNewestFirst_totalsCountStamps() {
+    long user = user("zt_c1");
+    long group = group("ZT A", user);
+    complete(mission(week(1), "EASY"), group, user, "EASY", Instant.now());
+    complete(mission(week(2), "HARD"), group, user, "HARD", Instant.now());
+
+    var res = cityStamps.cityStamps(user, city, null);
+
+    // Tuần 3, 4 chưa bắt đầu nên không hiện; mới nhất ở trên
+    assertThat(res.weeks()).extracting(w -> w.weekNo()).containsExactly(2, 1);
+    assertThat(res.stampCount()).isEqualTo(2);
+    assertThat(res.seasonCount()).isEqualTo(1);
+    assertThat(res.seasonId()).isEqualTo(season);
+    // Mỗi tuần 3 ô thường, ô chưa có tem để trống
+    assertThat(res.weeks().getFirst().slots())
+        .extracting(sl -> sl.difficulty())
+        .containsExactly("EASY", "MEDIUM", "HARD");
+    assertThat(res.weeks().getFirst().slots().get(2).missionId()).isNotNull();
+    assertThat(res.weeks().getFirst().slots().get(0).missionId()).isNull();
+  }
+
+  @Test
+  void AT_05_APP45_seasonFilterHasSeasonsWithStampsAndTheRunningSeason() {
+    long user = user("zt_c2");
+    long group = group("ZT A", user);
+    complete(mission(week(1), "EASY"), group, user, "EASY", Instant.now());
+    // Mùa cũ đã kết thúc, không có tem: không nằm trong bộ lọc
+    long old =
+        id(
+            "INSERT INTO season (city_id, name, start_date, end_date, published_at)"
+                + " VALUES (?, 'ZT cũ', ?, ?, now()) RETURNING id",
+            city,
+            LocalDate.now().minusDays(200),
+            LocalDate.now().minusDays(173));
+    for (int no = 1; no <= 4; no++) {
+      jdbc.update(
+          "INSERT INTO season_week (season_id, week_no, start_at, end_at)"
+              + " VALUES (?, ?, now() - make_interval(days => ?), now() - make_interval(days => ?))",
+          old,
+          no,
+          200 - (no - 1) * 7,
+          200 - no * 7);
+    }
+
+    var res = cityStamps.cityStamps(user, city, null);
+
+    assertThat(res.seasons()).extracting(s -> s.id()).containsExactly(season);
+  }
+
+  @Test
+  void AT_09_APP45_leftOrDissolvedGroup_stampsStillShown() {
+    long user = user("zt_c3");
+    long group = group("ZT A", user);
+    complete(mission(week(1), "EASY"), group, user, "EASY", Instant.now());
+    jdbc.update(
+        "UPDATE player_group SET status = 'DISSOLVED', dissolved_at = now() WHERE id = ?", group);
+
+    var res = cityStamps.cityStamps(user, city, null);
+
+    assertThat(res.stampCount()).isEqualTo(1);
+    assertThat(res.weeks().getLast().slots().getFirst().missionId()).isNotNull();
+  }
+
+  @Test
+  void AT_10_APP45_seasonWithoutStamps_hasEmptyGridButStillListsStartedWeeks() {
+    long user = user("zt_c4");
+
+    var res = cityStamps.cityStamps(user, city, null);
+
+    assertThat(res.stampCount()).isZero();
+    assertThat(res.weeks())
+        .allSatisfy(w -> assertThat(w.slots()).allMatch(sl -> sl.missionId() == null));
   }
 
   private List<LeaderboardEntry> ranking() {

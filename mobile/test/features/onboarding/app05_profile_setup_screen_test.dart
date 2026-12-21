@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:dio/dio.dart' show MultipartFile;
 import 'package:flutter/services.dart';
@@ -40,9 +39,9 @@ final Uint8List _png = base64Decode(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
 );
 
-class _FakeComplete extends Fake implements CompleteProfileRequest {}
+class _FakeComplete extends Fake implements CompleteProfileRequest;
 
-class _FakeFile extends Fake implements MultipartFile {}
+class _FakeFile extends Fake implements MultipartFile;
 
 const _cities = [
   City(id: 1, code: 'HN', name: 'Hà Nội', shortName: 'Hà Nội'),
@@ -86,7 +85,7 @@ void main() {
         null,
       ),
     );
-    return openScreenApp(
+    return await openScreenApp(
       tester,
       location: '/profile-setup',
       screens: {'/profile-setup': const App05ProfileSetupScreen()},
@@ -473,5 +472,18 @@ void main() {
 
     expect(platformCalls.map((c) => c.method), contains('SystemNavigator.pop'));
     expect(app.path, '/profile-setup');
+  });
+
+  testWidgets('AT-12 (APP-06): đã đủ 3 quyền thì lưu hồ sơ xong bỏ qua APP-06, vào thẳng APP-07', (
+    tester,
+  ) async {
+    permissions.state = AppPermissionState.granted;
+    final app = await open(tester);
+    await fillValid(tester);
+
+    await tapAndAdvance(tester, next());
+
+    verify(prefs.markOnboardingDone).called(1);
+    expect(app.path, Routes.app07Home);
   });
 }

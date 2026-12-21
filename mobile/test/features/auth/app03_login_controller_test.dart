@@ -261,6 +261,15 @@ void main() {
       ]);
     });
 
+    test('AT-13 (APP-06) BR-01: đăng nhập máy mới, hồ sơ đã xong thì vào thẳng APP-07, không qua APP-05, APP-06', () async {
+      when(() => api.login(any())).thenAnswer((_) async => _success());
+      final c = createContainer();
+
+      final effect = await controllerOf(c).submit('minhanh_hn', 'Secret@123');
+
+      expect(effect, _navigate(Routes.app07Home));
+    });
+
     test('BR-08: hồ sơ chưa hoàn tất thì chuyển APP-05 và giữ link đang chờ (A7)', () async {
       prefs.pendingLink = '/missions/42';
       when(() => api.login(any())).thenAnswer((_) async => _success(profileCompleted: false));

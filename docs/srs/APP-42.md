@@ -214,7 +214,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 
 ## 8b. Tiêu chí nghiệm thu (Given / When / Then)
 
-> Bổ sung ngày 21/12/2026, chờ BA duyệt.
+> Bổ sung ngày 21/12/2026, BA đã duyệt ngày 21/12/2026.
 
 | Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
 | --- | --- | --- | --- |
