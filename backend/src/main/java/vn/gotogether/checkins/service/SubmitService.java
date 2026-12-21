@@ -52,6 +52,11 @@ public class SubmitService {
   @Transactional
   public SubmitResponse submit(
       long userId, long attemptId, MultipartFile photo, Integer faceCount) {
+    // APP-47 BR-05, BR-10: đang bảo trì thì lượt không được ghi nhận. Chặn trước khi chạm vào lượt
+    // để lượt không bị đổi trạng thái hay tính lỗi; sau bảo trì người dùng check-in làm lại.
+    if (parameters.getBoolean(ParamKey.APP_MAINTENANCE_ENABLED)) {
+      throw new BusinessException(MsgCode.MSG_47_02, HttpStatus.SERVICE_UNAVAILABLE);
+    }
     // BR-05: giờ máy chủ lúc bắt đầu nhận ảnh
     Instant now = Instant.now(clock);
     AttemptRow a =

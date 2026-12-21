@@ -38,10 +38,12 @@ abstract class SystemOverlayState with _$SystemOverlayState {
     /// Đường dẫn màn hình đang mở (do SystemOverlayHost cập nhật), để hoãn thông báo ở giữa luồng
     /// làm nhiệm vụ (BR-05).
     String? currentPath,
+    int? currentGroupId,
 
     /// Mã nhiệm vụ có lượt làm bị hủy vì bảo trì bật giữa chừng (BR-05); hết bảo trì thì app đưa
     /// người dùng về màn nhiệm vụ để làm lại từ check-in.
     int? voidedMissionId,
+    int? voidedGroupId,
   }) = _SystemOverlayState;
 }
 
@@ -246,12 +248,14 @@ class SystemOverlayController extends _$SystemOverlayController {
   }
 
   /// Màn hình đang mở đổi (BR-05). Bảo trì bật mà người dùng đang ở APP-17 đến APP-19 thì lượt đó
-  /// bị hủy; hết bảo trì mà vẫn chưa rời luồng thì app đưa về nhiệm vụ để làm lại.
-  void setCurrentPath(String path) {
-    if (state.currentPath == path) return;
-    state = state.copyWith(currentPath: path);
+  /// bị hủy; hết bảo trì mà vẫn chưa rời luồng thì app đưa về APP-17 để check-in lại.
+  void setCurrentPath(String path, {int? groupId}) {
+    if (state.currentPath == path && state.currentGroupId == groupId) return;
+    state = state.copyWith(currentPath: path, currentGroupId: groupId);
     // Đã rời luồng (không còn ở APP-17 đến APP-19) thì không còn lượt cần làm lại
-    if (!(_missionFlow(path)?.inAttempt ?? false)) state = state.copyWith(voidedMissionId: null);
+    if (!(_missionFlow(path)?.inAttempt ?? false)) {
+      state = state.copyWith(voidedMissionId: null, voidedGroupId: null);
+    }
     _voidAttemptIfMaintenance();
   }
 
@@ -259,12 +263,12 @@ class SystemOverlayController extends _$SystemOverlayController {
     final maintenance = state.config?.maintenance.enabled ?? false;
     final flow = _missionFlow(state.currentPath);
     if (maintenance && flow != null && flow.inAttempt) {
-      state = state.copyWith(voidedMissionId: flow.missionId);
+      state = state.copyWith(voidedMissionId: flow.missionId, voidedGroupId: state.currentGroupId);
     }
   }
 
   /// Host đã đưa người dùng về nhiệm vụ để làm lại (BR-05).
-  void clearVoidedMission() => state = state.copyWith(voidedMissionId: null);
+  void clearVoidedMission() => state = state.copyWith(voidedMissionId: null, voidedGroupId: null);
 
   /// APP-47 BR-01: thứ tự ưu tiên 1) bảo trì, 2) bắt buộc cập nhật, 3) banner mạng, 4) gợi ý cập nhật.
   /// BR-05: bắt buộc cập nhật hoãn ở APP-17 đến APP-19, gợi ý cập nhật hoãn ở APP-17 đến APP-20;

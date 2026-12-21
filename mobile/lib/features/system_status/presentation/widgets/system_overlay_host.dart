@@ -18,9 +18,17 @@ import 'package:material_ui/material_ui.dart';
 
 /// Hiển thị banner chung hoặc hộp thoại APP-47 đè lên các màn hình của app.
 class SystemOverlayHost extends ConsumerStatefulWidget {
-  const SystemOverlayHost({super.key, required this.currentPath, required this.child});
+  const SystemOverlayHost({
+    super.key,
+    required this.currentPath,
+    required this.child,
+    this.missionGroupId,
+  });
 
   final String currentPath;
+
+  /// Nhóm của lượt làm nhiệm vụ đang mở, nếu có (APP-47 BR-05).
+  final int? missionGroupId;
   final Widget child;
 
   @override
@@ -40,8 +48,11 @@ class _SystemOverlayHostState extends ConsumerState<SystemOverlayHost> with Widg
   // APP-47 BR-05: controller cần biết màn hình đang mở để hoãn thông báo ở giữa luồng làm nhiệm vụ
   void _syncPath() {
     final path = widget.currentPath;
+    final groupId = widget.missionGroupId;
     scheduleMicrotask(() {
-      if (mounted) ref.read(systemOverlayControllerProvider.notifier).setCurrentPath(path);
+      if (mounted) {
+        ref.read(systemOverlayControllerProvider.notifier).setCurrentPath(path, groupId: groupId);
+      }
     });
   }
 
@@ -70,8 +81,11 @@ class _SystemOverlayHostState extends ConsumerState<SystemOverlayHost> with Widg
     super.didUpdateWidget(oldWidget);
     // Banner mạng / máy chủ thuộc màn hình vừa rời: chuyển màn thì ẩn, để "Thử lại" không chạy
     // thao tác của màn hình đã đóng.
-    if (oldWidget.currentPath != widget.currentPath) {
+    if (oldWidget.currentPath != widget.currentPath ||
+        oldWidget.missionGroupId != widget.missionGroupId) {
       _syncPath();
+    }
+    if (oldWidget.currentPath != widget.currentPath) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) ref.read(systemOverlayControllerProvider.notifier).dismissBanner();
       });
@@ -85,8 +99,12 @@ class _SystemOverlayHostState extends ConsumerState<SystemOverlayHost> with Widg
     ref.listen(systemOverlayControllerProvider, (_, next) {
       final missionId = next.voidedMissionId;
       if (missionId == null || (next.config?.maintenance.enabled ?? false)) return;
+      final groupId = next.voidedGroupId;
       ref.read(systemOverlayControllerProvider.notifier).clearVoidedMission();
-      GoRouter.maybeOf(context)?.go(Routes.app09Mission(missionId));
+      // Làm lại từ check-in (APP-17); không biết nhóm thì về màn nhiệm vụ (APP-09)
+      GoRouter.maybeOf(context)?.go(
+        groupId == null ? Routes.app09Mission(missionId) : Routes.app17Checkin(missionId, groupId),
+      );
     });
     final controller = ref.read(systemOverlayControllerProvider.notifier);
     final version = ref.watch(appVersionProvider);

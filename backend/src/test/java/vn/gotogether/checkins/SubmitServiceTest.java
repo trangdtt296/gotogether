@@ -3,6 +3,7 @@ package vn.gotogether.checkins;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -119,6 +120,16 @@ class SubmitServiceTest {
         org.mockito.ArgumentCaptor.forClass(StampApi.Award.class);
     verify(stamps).award(award.capture());
     assertThat(award.getValue().userIds()).containsExactly(1L, 2L, 4L);
+  }
+
+  @Test
+  void AT_13_APP47_submitDuringMaintenanceIsRejectedAndAttemptUntouched() {
+    when(parameters.getBoolean(ParamKey.APP_MAINTENANCE_ENABLED)).thenReturn(true);
+    assertThat(rejected(1L)).isEqualTo(MsgCode.MSG_47_02);
+    // Lượt không bị khóa, không ghi nhận, không đổi trạng thái (không tính lỗi)
+    org.mockito.Mockito.verify(repository, org.mockito.Mockito.never()).lockAttempt(anyLong());
+    org.mockito.Mockito.verify(repository, org.mockito.Mockito.never())
+        .finishAttempt(anyLong(), any(), any());
   }
 
   @Test

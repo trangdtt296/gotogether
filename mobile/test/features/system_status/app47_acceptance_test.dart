@@ -458,17 +458,23 @@ void main() {
     });
 
     testWidgets(
-      'AT-13 (APP-47): bảo trì giữa lượt làm thì hiện ngay, lượt bị hủy, hết bảo trì đưa về nhiệm vụ để làm lại',
+      'AT-13 (APP-47): bảo trì giữa lượt làm thì hiện ngay, lượt bị hủy, hết bảo trì đưa về APP-17 để check-in lại',
       (tester) async {
         makeContainer();
         final router = GoRouter(
-          initialLocation: '/missions/5/capture',
+          initialLocation: '/missions/5/checkin?groupId=7',
           routes: [
             ShellRoute(
-              builder: (context, state, child) =>
-                  SystemOverlayHost(currentPath: state.uri.path, child: child),
+              builder: (context, state, child) => SystemOverlayHost(
+                currentPath: state.uri.path,
+                missionGroupId: int.tryParse(state.uri.queryParameters['groupId'] ?? ''),
+                child: child,
+              ),
               routes: [
-                GoRoute(path: '/missions/:id/capture', builder: (_, _) => const Text('Màn chụp')),
+                GoRoute(
+                  path: '/missions/:id/checkin',
+                  builder: (_, _) => const Text('Màn check-in'),
+                ),
                 GoRoute(path: '/missions/:id', builder: (_, _) => const Text('Màn nhiệm vụ')),
               ],
             ),
@@ -495,7 +501,7 @@ void main() {
         await overlay().refreshConfig();
         await tester.pumpAndSettle();
         expect(find.text('GoTogether đang bảo trì'), findsNothing);
-        expect(find.text('Màn nhiệm vụ'), findsOneWidget);
+        expect(find.text('Màn check-in'), findsOneWidget);
         expect(state().voidedMissionId, isNull);
       },
     );
