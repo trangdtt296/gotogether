@@ -12,6 +12,7 @@ import java.util.List;
  * @param approvedProposalCount số đề xuất nhiệm vụ đã được duyệt
  * @param cities nhiều tem nhất đứng đầu; gồm cả thành phố của nhóm đang tham gia dù chưa có tem
  * @param badges chỉ huy hiệu đang bật, theo thứ tự cấu hình
+ * @param posterCities thành phố đủ số tem tối thiểu để mở Poster mùa của tôi (STT 5, APP-25 BR-01)
  */
 public record CollectionResponse(
     int stampCount,
@@ -19,7 +20,11 @@ public record CollectionResponse(
     int cityCount,
     int approvedProposalCount,
     List<CollectionCity> cities,
-    List<CollectionBadge> badges) {
+    List<CollectionBadge> badges,
+    List<PosterCity> posterCities) {
+
+  /** Mùa mà poster của thành phố này mở ra (cùng quy tắc chọn mùa của APP-25). */
+  public record PosterCity(long cityId, String name, long seasonId) {}
 
   /** BR-04: {@code percent} lấy thành phố nhiều tem nhất làm 100. */
   public record CollectionCity(long cityId, String name, int stampCount, int percent) {}

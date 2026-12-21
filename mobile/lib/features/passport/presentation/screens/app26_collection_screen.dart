@@ -1,7 +1,8 @@
 /// APP-26 Bộ sưu tập của tôi – docs/srs/APP-26.md
 ///
-/// Chưa làm STT 5 (nút "Poster mùa của tôi"): APP-25 đã có, còn chờ chốt cách chọn thành phố (ba-notes). Huy hiệu "Săn tem hiếm" chỉ hiện
-/// khi quản trị bật (tem hiếm phát triển sau, QĐ-65).
+/// STT 5 (nút "Poster mùa của tôi"): hiện khi có thành phố đủ tem để mở poster; một thành phố thì mở
+/// thẳng APP-25, nhiều thành phố thì chọn trước (GT-043). Huy hiệu "Săn tem hiếm" chỉ hiện khi quản
+/// trị bật (tem hiếm phát triển sau, QĐ-65).
 library;
 
 import 'dart:async';
@@ -9,6 +10,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:gotogether/app/router/routes.dart';
+import 'package:gotogether/core/analytics/analytics_tracker.dart';
 import 'package:gotogether/core/error/error_banner.dart';
 import 'package:gotogether/core/time/vn_time.dart';
 import 'package:gotogether/design_system/design_system.dart';
@@ -71,6 +73,15 @@ class App26CollectionScreen extends ConsumerWidget {
             else if (data != null) ...[
               // STT 2
               _Stats(data: data),
+              // STT 5
+              if (data.posterCities.isNotEmpty) ...[
+                const SizedBox(height: GtSpace.s3),
+                GtButton.secondary(
+                  label: 'Poster mùa của tôi',
+                  icon: GtIconName.star,
+                  onPressed: () => unawaited(_openPoster(context, ref, data.posterCities)),
+                ),
+              ],
               const SizedBox(height: GtSpace.s6),
               // STT 3
               Text(
@@ -98,6 +109,40 @@ class App26CollectionScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+// STT 5: một thành phố đủ điều kiện thì mở thẳng APP-25, nhiều thì chọn thành phố trước
+Future<void> _openPoster(
+  BuildContext context,
+  WidgetRef ref,
+  List<CollectionPosterCity> cities,
+) async {
+  ref.read(analyticsTrackerProvider).track('collection_poster_tap', {'cityCount': cities.length});
+  var chosen = cities.first;
+  if (cities.length > 1) {
+    final picked = await showGtBottomSheet<CollectionPosterCity>(
+      context,
+      title: 'Chọn thành phố',
+      builder: (sheet) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final city in cities)
+            Padding(
+              padding: const EdgeInsets.only(bottom: GtSpace.s2),
+              child: GtButton.secondary(
+                label: city.name,
+                onPressed: () => Navigator.of(sheet).pop(city),
+              ),
+            ),
+          const SizedBox(height: GtSpace.s2),
+        ],
+      ),
+    );
+    if (picked == null || !context.mounted) return;
+    chosen = picked;
+  }
+  if (!context.mounted) return;
+  await context.push(Routes.app25Poster(chosen.cityId, seasonId: chosen.seasonId));
 }
 
 // A1: tên, điều kiện đạt, ngày đạt (hoặc tiến độ nếu chưa đạt)

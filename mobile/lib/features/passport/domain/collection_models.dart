@@ -20,9 +20,24 @@ abstract class CollectionData with _$CollectionData {
 
     /// Chỉ huy hiệu đang bật, theo thứ tự cấu hình.
     required List<CollectionBadge> badges,
+
+    /// STT 5: thành phố đủ số tem tối thiểu để mở Poster mùa của tôi.
+    @Default(<CollectionPosterCity>[]) List<CollectionPosterCity> posterCities,
   }) = _CollectionData;
 
   factory CollectionData.fromJson(Map<String, dynamic> json) => _$CollectionDataFromJson(json);
+}
+
+@freezed
+abstract class CollectionPosterCity with _$CollectionPosterCity {
+  const factory CollectionPosterCity({
+    required int cityId,
+    required String name,
+    required int seasonId,
+  }) = _CollectionPosterCity;
+
+  factory CollectionPosterCity.fromJson(Map<String, dynamic> json) =>
+      _$CollectionPosterCityFromJson(json);
 }
 
 @freezed

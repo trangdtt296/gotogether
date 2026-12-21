@@ -248,6 +248,30 @@ class PosterServiceTest {
   }
 
   @Test
+  void APP26_openCitiesListsOnlyCitiesWithEnoughStampsInTheirDefaultSeason() {
+    // Đà Nẵng (2): mùa 5 đủ 3 tem; Hà Nội (1): mùa 6 mới 1 tem; Huế (3): chưa có mùa
+    when(stamps.runningSeason(1L, NOW)).thenReturn(Optional.of(6L));
+    when(repository.season(1L, 6L)).thenReturn(Optional.of(new SeasonRow(6, "Mùa 1", false)));
+    when(repository.stampCount(1L, 6L, false)).thenReturn(1);
+    when(stamps.runningSeason(3L, NOW)).thenReturn(Optional.empty());
+    when(stamps.seasons(1L, 3L, NOW)).thenReturn(List.of());
+
+    var open =
+        service.openCities(
+            1L,
+            new java.util.LinkedHashMap<>(java.util.Map.of(2L, "Đà Nẵng")) {
+              {
+                put(1L, "Hà Nội");
+                put(3L, "Huế");
+              }
+            });
+
+    assertThat(open).hasSize(1);
+    assertThat(open.getFirst().cityId()).isEqualTo(2);
+    assertThat(open.getFirst().seasonId()).isEqualTo(5);
+  }
+
+  @Test
   void selectedPhotosThatAreNoLongerValidFallBackToAutoSelect() {
     when(repository.setting(1L, 5L, 2L)).thenReturn(Optional.of(new SettingRow("9x16", "[77,78]")));
 
