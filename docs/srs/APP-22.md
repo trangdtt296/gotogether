@@ -114,7 +114,7 @@ Tem xếp theo các tuần của mùa (4–52 tuần, QĐ-74); mỗi tuần có 
 | BR-06 | Mỗi con tem ứng với 1 lần người dùng cùng nhóm hoàn thành 1 nhiệm vụ. Mỗi người có tối đa 1 tem cho mỗi mã nhiệm vụ (BR-10 của APP-19, QĐ-52): đổi sang nhóm khác cùng thành phố rồi làm lại nhiệm vụ đó thì không nhận tem thứ 2. |
 | BR-07 | Bộ lọc mùa: 1 mùa = 4–52 tuần, ngày bắt đầu và số tuần đặt ở ADM-19 (QĐ-74). Lưới luôn hiện đủ các tuần của mùa đang chọn. |
 | BR-08 | Lượt hoàn thành bị admin hủy thì tem tương ứng bị gỡ khỏi hộ chiếu của mọi thành viên lúc đó, người dùng nhận thông báo hệ thống (APP-39). |
-| BR-09 | Lối vào “Poster mùa của tôi” (GT-043): nút ở đầu cuốn hộ chiếu khi mùa đang chọn đã mở poster (ADM-19) và người dùng đủ điều kiện ở BR-01 của APP-25; bấm mở APP-25 với thành phố và mùa đang xem. Người chưa có nhóm hoặc đã rời nhóm vẫn vào được. |
+| BR-09 | Lối vào “Poster mùa của tôi” (GT-043): nút ở đầu cuốn hộ chiếu khi mùa đang chọn đã mở poster (ADM-19) và người dùng đủ điều kiện ở BR-01 của APP-25; bấm mở APP-25 với thành phố và mùa đang xem. Người chưa có nhóm hoặc đã rời nhóm vẫn vào được. Điều kiện hiển thị chỉ là đủ số tem tối thiểu của APP-25 (BR-01), không cần mùa đã chốt, vì poster mở ngay khi đủ tem kể cả mùa đang diễn ra (APP-25 BR-02) (chốt 21/12/2026). |
 | BR-10 | Phạm vi MVP (QĐ-65): hộ chiếu chỉ hiện 3 ô thường mỗi tuần (3 × số tuần của mùa); cột tem hiếm và ô khóa “Premium” (BR-04) phát triển sau cùng Premium. |
 
 ## 5. Thiết kế màn hình (wireframe)
