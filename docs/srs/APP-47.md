@@ -124,6 +124,16 @@ APP-47 gom 4 trạng thái hệ thống mà màn hình nào cũng có thể gặ
 
 UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8 px), vùng màn hình bo góc 48 px; CSS các class (`screen`, `sb`, `hi`, `btn-p`, `btn-s`, `dlg`…) nằm trong file Quy tắc chung. Để xem trước: dán HTML vào trong `<div class="device">…</div>` cùng CSS đó.
 
+### 5.0 Ảnh chụp bản dựng thật
+
+Chụp từ app (iOS Simulator, bản dev) ngày 22/12/2026, dữ liệu mẫu do `scripts/screenshots/seed.mjs` tạo (người chơi, nhóm, ảnh đều giả). Khi ảnh và wireframe khác nhau, ảnh là bản đang chạy; wireframe bên dưới giữ để tham khảo.
+
+<img src="images/APP-47-network.jpg" width="250" alt="APP-47 – Mất kết nối mạng (MSG-47-01)"> <img src="images/APP-47-maintenance.jpg" width="250" alt="APP-47 – Bảo trì (MSG-47-02)"> <img src="images/APP-47-force.jpg" width="250" alt="APP-47 – Bắt buộc cập nhật (MSG-47-03)"> <img src="images/APP-47-suggest.jpg" width="250" alt="APP-47 – Gợi ý cập nhật (MSG-47-04)">
+
+_1. Mất kết nối mạng (MSG-47-01) · 2. Bảo trì (MSG-47-02) · 3. Bắt buộc cập nhật (MSG-47-03) · 4. Gợi ý cập nhật (MSG-47-04)_
+
+Ảnh 1: Trang chủ không hiện nội dung cũ, chỉ có banner (AT-19). Ảnh 2: cấu hình chưa có giờ kết thúc nên bỏ câu giờ (BR-03).
+
 ### 5.1 Trạng thái: MSG-47-01 Banner mất kết nối mạng (không khóa app) (`sys-net`)
 
 ```html

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:gotogether/app/app.dart';
 import 'package:gotogether/app/env/app_env.dart';
 import 'package:gotogether/app/launch/app_launch.dart';
@@ -20,7 +21,10 @@ import 'package:material_ui/material_ui.dart';
 /// QĐ-72 (bỏ APP-01): màn khởi động của hệ thống (logo, tên app, khẩu hiệu) hiện tới khi Flutter vẽ
 /// khung hình đầu tiên. Trong lúc đó app chọn màn hình đầu tiên từ dữ liệu trên máy rồi mở thẳng
 /// màn đó, không có màn chờ riêng, không chờ thêm.
-Future<void> bootstrap(AppEnv env) async {
+///
+/// [overrides] chỉ dùng cho bài chụp màn hình SRS (integration_test/screenshots_test.dart), vd vị trí
+/// cố định cho APP-17; app chạy thật không truyền.
+Future<void> bootstrap(AppEnv env, {List<Override> overrides = const []}) async {
   WidgetsFlutterBinding.ensureInitialized();
   _registerFontLicenses();
   final firebaseReady = initFirebase(env.firebase)
@@ -29,7 +33,7 @@ Future<void> bootstrap(AppEnv env) async {
   final container = ProviderContainer(
     // Không tự gọi lại khi lỗi; người dùng bấm "Thử lại" trên banner (APP-47 BR-02)
     retry: noProviderRetry,
-    overrides: [appEnvProvider.overrideWithValue(env)],
+    overrides: [appEnvProvider.overrideWithValue(env), ...overrides],
   );
 
   final analytics = container.read(analyticsTrackerProvider)..track('app_open', {'source': 'icon'});

@@ -125,6 +125,14 @@ APP-50 cho người dùng đặt mật khẩu mới sau khi đã xác thực ema
 
 UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8 px), vùng màn hình bo góc 48 px; CSS các class (`screen`, `sb`, `hi`, `btn-p`, `btn-s`, `dlg`…) nằm trong file Quy tắc chung. Để xem trước: dán HTML vào trong `<div class="device">…</div>` cùng CSS đó.
 
+### 5.0 Ảnh chụp bản dựng thật
+
+Chụp từ app (iOS Simulator, bản dev) ngày 22/12/2026, dữ liệu mẫu do `scripts/screenshots/seed.mjs` tạo (người chơi, nhóm, ảnh đều giả). Khi ảnh và wireframe khác nhau, ảnh là bản đang chạy; wireframe bên dưới giữ để tham khảo.
+
+<img src="images/APP-50.jpg" width="250" alt="APP-50 – Đặt mật khẩu mới">
+
+_Đặt mật khẩu mới_
+
 ### 5.1 Trạng thái: Đã nhập hợp lệ (`newpw`)
 
 ```html

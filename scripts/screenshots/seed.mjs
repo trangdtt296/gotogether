@@ -94,7 +94,7 @@ const PEOPLE = [
   ['baolong', 'Bảo Long', 'MALE', '1997-10-05'], ['thanhtruc', 'Thanh Trúc', 'FEMALE', '2002-06-28'],
 ];
 const users = {};
-async function createUser([username, name, gender, birth], i) {
+async function createUser([username, name, gender, birth], i, {profile = true} = {}) {
   const email = username + '@example.com';
   const device = {deviceId: 'shots-' + username, deviceName: 'iPhone', platform: 'IOS'};
   await call('POST', '/auth/register/email', {body: {email, acceptTerms: true, acceptSensitiveData: true, device}});
@@ -102,6 +102,7 @@ async function createUser([username, name, gender, birth], i) {
   const v = await call('POST', '/auth/otp/verify', {body: {email, flow: 'REGISTER', code: '123456'}});
   const r = await call('POST', '/auth/register/complete', {body: {verificationToken: v.verificationToken, username, password: PASSWORD, device}});
   const token = r.tokens.accessToken;
+  if (!profile) return; // APP-05: tài khoản vừa đăng ký, chưa tạo hồ sơ
   await call('PUT', '/app/me/profile', {token, body: {displayName: name, birthDate: birth, gender, mainCityId: 1, avatarAction: 'KEEP'}});
   const id = +sql(`SELECT id FROM app_user WHERE username = '${username}'`);
   users[username] = {id, token, name, device: device.deviceId};
@@ -185,6 +186,9 @@ async function main() {
   // Yêu cầu tham gia nhóm đang chờ trưởng nhóm duyệt (APP-16)
   const g1Code = (await call('GET', `/app/groups/${g1}/invite`, {token: users.minhanh.token})).inviteCode;
   await call('POST', '/app/groups/join-requests', {token: users.thanhtruc.token, body: {code: g1Code, deviceId: users.thanhtruc.device}});
+
+  // Tài khoản mới đăng ký, chưa có hồ sơ: mở app vào thẳng APP-05 Tạo hồ sơ
+  await createUser(['lananh'], 0, {profile: false});
 
   console.log('Xong. Mật khẩu mọi tài khoản:', PASSWORD, '– đăng nhập: minhanh');
 }

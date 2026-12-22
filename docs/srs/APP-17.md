@@ -153,9 +153,9 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 
 Chụp từ app (iOS Simulator, bản dev) ngày 22/12/2026, dữ liệu mẫu do `scripts/screenshots/seed.mjs` tạo (người chơi, nhóm, ảnh đều giả). Khi ảnh và wireframe khác nhau, ảnh là bản đang chạy; wireframe bên dưới giữ để tham khảo.
 
-<img src="images/APP-17.jpg" width="250" alt="APP-17 – Đang xác định vị trí">
+<img src="images/APP-17.jpg" width="250" alt="APP-17 – Đã tới nơi">
 
-_Đang xác định vị trí_
+_Đã tới nơi, cách điểm nhiệm vụ 18 m_
 
 ### 5.1 Trạng thái: Một điểm, đã ở trong vùng (`checkin`)
 

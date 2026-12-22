@@ -35,19 +35,40 @@ SHOTS_API=http://localhost:8089/api/v1 SHOTS_DB=gotogether_shots \
 
 Script chỉ chạy trên database mới (chưa có người dùng); chạy lại thì tạo lại database ở bước 1.
 
-Tạo ra: mùa cũ “Mùa 1” Hà Nội đã kết thúc (có poster), “Mùa 2” đang chạy với lượt hoàn thành ở tuần 1–4, 12 người chơi, 4 nhóm (1 nhóm ở TP.HCM), 3 đề xuất (đã duyệt / cần bổ sung / chờ duyệt), 1 yêu cầu vào nhóm chờ duyệt. Mật khẩu mọi tài khoản `Gotogether@1`; tài khoản chính `minhanh` (trưởng nhóm “Nhóm Đi Đâu Đó”).
+Tạo ra: mùa cũ “Mùa 1” Hà Nội đã kết thúc (có poster), “Mùa 2” đang chạy với lượt hoàn thành ở tuần 1–4, 12 người chơi, 4 nhóm (1 nhóm ở TP.HCM), 3 đề xuất (đã duyệt / cần bổ sung / chờ duyệt), 1 yêu cầu vào nhóm chờ duyệt, tài khoản `lananh` mới đăng ký chưa có hồ sơ (APP-05). Mật khẩu mọi tài khoản `Gotogether@1`; tài khoản chính `minhanh` (trưởng nhóm “Nhóm Đi Đâu Đó”).
 
 ## 3. App (iOS Simulator)
 
 ```bash
 sed 's/localhost:8088/localhost:8089/' mobile/env/dev.json > /tmp/gotogether-shots/env.json
 xcrun simctl status_bar booted override --time 9:41 --batteryState charged --batteryLevel 100
-xcrun simctl privacy booted grant location vn.gotogether.app.dev
 
 export SHOTS_ENV=/tmp/gotogether-shots/env.json SHOTS_OUT=/tmp/gotogether-shots/app
 scripts/screenshots/app.sh "" "APP-02=/onboarding;APP-03=/login"          # chưa đăng nhập
 scripts/screenshots/app.sh minhanh "APP-07=/home;APP-15=/groups/1" 3000   # đã đăng nhập, chờ 3 giây mỗi màn
 ```
+
+Mỗi màn: `tên=đường dẫn[@cảnh][!thao tác]`.
+
+- Cảnh: dữ liệu truyền kèm khi mở màn, xem `_extra` trong `screenshots_test.dart`: `otp` (APP-04), `register` (APP-52), `reset` (APP-50), `review` (APP-19), `done` (APP-20), `failed-<mã MSG>` (APP-21).
+- Thao tác sau khi mở: `tap:<chữ>` (vd `APP-08=/home!tap:Hà Nội`) hoặc `icon:<tên GtIconName>` (vd `APP-46=/home!icon:swap`).
+- Hai màn liền nhau cùng một đường dẫn thì go_router giữ màn cũ: chen một màn khác vào giữa.
+
+```bash
+# APP-17 đã tới nơi: vị trí cố định (test tự coi như đã cấp quyền định vị)
+SHOTS_POSITION=21.03790,105.84982 scripts/screenshots/app.sh minhanh "APP-17=/missions/2/checkin?groupId=1"
+# APP-19, APP-20: ảnh kép mẫu (APP-20 xóa file ảnh khi đóng: dùng bản sao)
+cp /tmp/gotogether-shots/photos/p3.jpg /tmp/gotogether-shots/dual.jpg
+SHOTS_PHOTO=/tmp/gotogether-shots/dual.jpg scripts/screenshots/app.sh minhanh "APP-19=/missions/2/review@review;APP-20=/missions/2/done@done" 4000
+# APP-05: tài khoản chưa có hồ sơ
+scripts/screenshots/app.sh lananh "APP-05=/profile-setup"
+# APP-47 mất mạng: app trỏ tới cổng không chạy, đăng nhập qua backend thật
+sed 's/localhost:8089/localhost:8099/' $SHOTS_ENV > /tmp/gotogether-shots/env-dead.json
+SHOTS_ENV=/tmp/gotogether-shots/env-dead.json SHOTS_LOGIN_API=http://localhost:8089/api/v1 \
+  scripts/screenshots/app.sh minhanh "APP-47-network=/home" 4000
+```
+
+APP-47 bảo trì / cập nhật: đổi `app.maintenance.enabled`, `app.ios.min_version`, `app.ios.latest_version` bằng `PUT /admin/system-parameters` (ADM-22) rồi chụp `/home`; chụp xong trả về giá trị cũ.
 
 `integration_test/screenshots_test.dart` mở app thật, đăng nhập bằng API, đi tới từng đường dẫn bằng go_router rồi chụp. Danh sách đường dẫn: `mobile/lib/app/router/routes.dart`.
 
