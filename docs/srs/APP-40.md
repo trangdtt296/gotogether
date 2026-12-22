@@ -7,7 +7,7 @@
 - **Phân hệ:** Cá nhân và thông báo
 - **Màn hình làm gì:** Trang của tôi.
 - **Thành phần chính:** Ảnh, tên, số tem, số nhóm, huy hiệu; lối vào Bộ sưu tập, Đề xuất, Ví voucher, Vé, Chung kết, Premium, Cài đặt.
-- **Phiên bản SRS:** 1.2 · Cập nhật theo review SRS v1.1 (QĐ-54) · cập nhật 30/11/2026
+- **Phiên bản SRS:** 1.3 · Cập nhật theo review SRS v1.1 (QĐ-54) · cập nhật 22/12/2026
 
 ## 0. Checklist cho lập trình
 
@@ -104,7 +104,7 @@ _Hồ sơ của trưởng nhóm có 14 tem, 2 nhóm, 2 huy hiệu_
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Thông tin người dùng | Ảnh + text | Có | Không | Ảnh, tên, thành phố chính, ngày tham gia | Tài khoản đang có Premium: avatar lớn có khung viền vàng #FFC83A và huy hiệu vương miện ở góc trên bên phải (BR-03). |
 | 2 | Nút sửa hồ sơ | Nút biểu tượng bút | Có | Không |  | Mở APP-41. |
-| 3 | 3 ô số | Ô thông tin | Có | Không | Tem, Nhóm, Huy hiệu | Mỗi ô có một biểu tượng màu phía trên số. |
+| 3 | 3 ô số | Ô thông tin | Có | Không | Tem, Nhóm, Huy hiệu | Mỗi ô có một biểu tượng màu phía trên số. Tem: tổng tem còn hiệu lực ở mọi thành phố, mọi mùa; Huy hiệu: số huy hiệu đã nhận; cả hai cùng số với APP-26 (máy chủ xét huy hiệu còn sót trước khi đếm, như APP-26). Nhóm: số nhóm đang tham gia. |
 | 4 | Danh sách mục | Danh sách | Có | Không | Bộ sưu tập, Đề xuất nhiệm vụ, Ví voucher, Vé của tôi, Chung kết mùa, Premium | Mỗi mục mở màn hình tương ứng. Cài đặt là nút bánh răng ở góc trên phải. |
 | 5 | Thanh điều hướng dưới | Thanh tab | Có | Không | Tab “Hồ sơ” đang chọn |  |
 
@@ -144,7 +144,7 @@ _Hồ sơ của trưởng nhóm có 14 tem, 2 nhóm, 2 huy hiệu_
 
 | Nguồn | Dữ liệu |
 | --- | --- |
-| Máy chủ | Hồ sơ, số liệu tổng hợp. |
+| Máy chủ | Hồ sơ, số liệu tổng hợp (`GET /app/me/overview`: số tem, số nhóm, số huy hiệu, đếm như APP-26). |
 
 ## 10. Yêu cầu phi chức năng riêng
 
