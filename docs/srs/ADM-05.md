@@ -99,7 +99,7 @@ ADM-05 xếp nhiệm vụ cho từng tuần và từng thành phố: chọn thà
 | BR-02 | (đã bỏ) Không giới hạn nhiệm vụ tài trợ mỗi tuần và không kiểm tra đợt voucher khi xếp lịch; không bắt buộc tuần nào cũng có nhiệm vụ tài trợ (quyết định 04/12/2026). |
 | BR-03 | Tuần đã kết thúc: chỉ xem. Tuần đang chạy: chỉ xếp thêm vào ô còn trống, ô đã có nhiệm vụ không đổi, không gỡ. Tuần chưa phát hành: sửa tự do. Mùa Nháp (ADM-19) chưa phát hành nên mọi tuần sửa tự do (QĐ-78). |
 | BR-04 | Một nhiệm vụ chỉ xếp một lần trong toàn bộ các mùa (QĐ-52). Nhiệm vụ đã xếp ở mùa khác không hiện trong danh sách Sẵn sàng; muốn lặp lại thì nhân bản ở ADM-03 thành nhiệm vụ mới. |
-| BR-05 | Phát hành tự động theo giờ máy chủ: mở 00:00:00 ngày đầu tuần, đóng 23:59:59 ngày cuối tuần (QĐ-75); thông báo 07:00 ngày đầu tuần do ADM-21 gửi. |
+| BR-05 | Phát hành tự động theo giờ máy chủ: mở 00:00:00 ngày đầu tuần, đóng 23:59:59 ngày cuối tuần (QĐ-75); nhắc nhiệm vụ tuần mới lúc 07:00 ngày đầu tuần do app tự đặt lịch trên máy (BR-03 của APP-39, QĐ-82). |
 | BR-06 | Mọi thay đổi lịch ghi nhật ký quản trị (người sửa, thời gian, ô, cũ → mới). |
 | BR-07 | Phạm vi MVP (QĐ-65): chỗ “Bí mật” ẩn khỏi lưới (khi làm thì hiện lại cột, đang khóa), không xếp được; đặc tả giữ để phát triển sau (tối đa 1 nhiệm vụ bí mật / tuần / thành phố, BR-01 của APP-10). |
 | BR-08 | Lưới có dòng bấm để ẩn / hiện các tuần đã qua (mặc định hiện). Dưới ngày mỗi tuần ghi: “Đã qua · chỉ xem”, hoặc “Đang chạy”, “Đủ 3/3”, “n/3 đã xếp”. Ô đã xếp của tuần đang chạy và tuần sau tô màu theo độ khó. Ô trống của tuần đã qua ghi “Không có nhiệm vụ”. Khi kéo một nhiệm vụ, mọi ô nhận được nổi màu và ghi “Thả vào đây”. |

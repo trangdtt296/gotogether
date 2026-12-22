@@ -108,7 +108,7 @@ APP-25 tạo poster tổng kết mùa của cá nhân để đăng TikTok, Faceb
 | Mã | Quy tắc |
 | --- | --- |
 | BR-01 | Mở poster khi người dùng có ít nhất 2 tem trong mùa ở thành phố đang chọn (tham số ADM-22). |
-| BR-02 | Trong mùa: poster ghi “Mùa x, đang diễn ra”, số liệu cập nhật theo thời gian thực. Khi hệ thống chốt mùa (ADM-19, QĐ-79): poster ghi “Tổng kết mùa x”, số liệu và hạng cố định; mỗi người dùng có poster nhận thông báo đẩy MSG-25-02 “Poster mùa của bạn đã sẵn sàng”. |
+| BR-02 | Trong mùa: poster ghi “Mùa x, đang diễn ra”, số liệu cập nhật theo thời gian thực. Khi admin chốt mùa (ADM-19, QĐ-82): poster ghi “Tổng kết mùa x”, số liệu và hạng cố định; mỗi người dùng có poster nhận thông báo đẩy MSG-25-02 “Poster mùa của bạn đã sẵn sàng”. |
 | BR-03 | Ảnh tự chọn: ưu tiên nhiệm vụ khó hơn, mỗi tuần tối đa 1 ảnh. |
 | BR-04 | Poster gồm: tên hiển thị của người dùng, mùa, thành phố, ảnh kép, số tem, số tem hiếm, tên và hạng của nhóm đạt điểm cao nhất mà người dùng đã tham gia ở thành phố đó trong mùa (kể cả nhóm đã rời; nhóm đã giải tán thì lấy hạng ở bảng đã chốt) (GT-043), logo GoTogether. Không có tên thật hay thông tin liên hệ của thành viên khác. |
 | BR-05 | Miễn phí cho mọi người: mẫu “Cơ bản”, khổ 9:16 và 1:1. Tài khoản Premium: mở khóa thêm toàn bộ mẫu poster. Poster chỉ xuất ảnh tĩnh; không có video tổng kết (đã gỡ theo QĐ-27). |
@@ -207,7 +207,7 @@ _Poster mùa đã kết thúc (9:16)_
 | AT-01 | Người dùng có 1 tem trong mùa ở thành phố đang chọn; ngưỡng 2 tem (ADM-22) | Mở poster | Poster mờ, ổ khóa, “Còn 1 nhiệm vụ nữa”, thanh tiến độ, nút “Xem nhiệm vụ tuần này” (A5, BR-01, V-01, STT 1) |
 | AT-02 | Người dùng có từ 2 tem trong mùa | Mở poster từ APP-15 | Bản xem trước poster khổ 9:16, mẫu “Cơ bản”, có dòng MSG-25-05 bên dưới, có chọn khổ, “Đổi ảnh”, “Tải về”, “Chia sẻ” (luồng chính 1, 2, STT 2 đến 6) |
 | AT-03 | Mùa 3 đang chạy | Mở poster, rồi hoàn thành thêm một nhiệm vụ nhận tem và mở lại | Poster ghi “Mùa 3, đang diễn ra”, số tem và hạng cập nhật theo thời gian thực (BR-02) |
-| AT-04 | Hệ thống đã chốt mùa 3 (ADM-19, QĐ-79) | Mở poster | Poster ghi “Tổng kết mùa 3”, số liệu và hạng cố định không đổi theo dữ liệu sau đó; mỗi người dùng có poster nhận thông báo đẩy MSG-25-02 “Poster mùa 3 ở {thành phố} của bạn đã sẵn sàng. Khoe ngay nhé!” (BR-02) |
+| AT-04 | Admin đã chốt mùa 3 (ADM-19, QĐ-82) | Mở poster | Poster ghi “Tổng kết mùa 3”, số liệu và hạng cố định không đổi theo dữ liệu sau đó; mỗi người dùng có poster nhận thông báo đẩy MSG-25-02 “Poster mùa 3 ở {thành phố} của bạn đã sẵn sàng. Khoe ngay nhé!” (BR-02) |
 | AT-05 | Người dùng đã ở nhóm X (hạng 5, điểm cao nhất) rồi rời, hiện ở nhóm Y (hạng 9) | Mở poster | Poster ghi tên và hạng của nhóm X, vì là nhóm đạt điểm cao nhất mà người dùng đã tham gia ở thành phố đó trong mùa; có tên hiển thị, mùa, thành phố, số tem, số tem hiếm, logo GoTogether; không có tên thật hay thông tin liên hệ của thành viên khác (BR-04, GT-043) |
 | AT-06 | Nhóm X đã giải tán | Mở poster | Hạng của nhóm X lấy ở bảng đã chốt (BR-04) |
 | AT-07 | Người dùng có nhiều tem trong 6 tuần, tuần 2 có 2 ảnh (Dễ và Khó) | Mở poster, app tự chọn ảnh | Ưu tiên ảnh nhiệm vụ khó hơn, mỗi tuần tối đa 1 ảnh (BR-03) |

@@ -6,7 +6,7 @@
 - **Nền tảng:** Web admin
 - **Phân hệ:** Cấu hình
 - **Màn hình làm gì:** Quản lý thông báo đẩy.
-- **Thành phần chính:** Lịch tự động (07:00 Thứ Hai, 18:00 Chủ nhật), gửi thông báo thủ công theo thành phố.
+- **Thành phần chính:** Gửi thông báo thủ công theo thành phố hoặc nhóm người dùng, lịch sử gửi. (Lịch tự động và hẹn giờ đã bỏ, QĐ-82.)
 - **Phiên bản SRS:** 1.2 · Hoàn thiện theo SRS v1.2 · cập nhật 30/11/2026
 
 ## 0. Checklist cho lập trình
@@ -16,7 +16,7 @@
 - Dựng giao diện Web admin giống mockup ở mục Thiết kế màn hình: bố cục menu trái + thanh trên, bảng, biểu mẫu, màu và chữ theo token ở file Quy tắc chung (CSS các class `aw` ở mục 4). Dữ liệu trong mockup chỉ là ví dụ.
 - Mọi mục trong Mô tả hành động (AC-xx) phải có xử lý.
 - Mọi thông báo dùng đúng mã MSG, đúng tiêu đề, nội dung, nút.
-- Hiển thị và chặn thao tác theo các quy tắc / kiểm tra: BR-01, BR-02, BR-03, BR-04, BR-05, V-01, V-02.
+- Hiển thị và chặn thao tác theo các quy tắc / kiểm tra: BR-01, BR-02, BR-03, BR-04, BR-05, BR-06, V-01, V-02.
 
 **Back-end (API, dữ liệu)**
 
@@ -42,7 +42,7 @@
 
 ## 2. Mô tả nghiệp vụ
 
-ADM-21 quản lý thông báo đẩy: lịch tự động (07:00 Thứ Hai nhiệm vụ tuần mới, 18:00 Chủ nhật nhắc hạn) và gửi thủ công theo thành phố hoặc nhóm người dùng.
+ADM-21 gửi thông báo đẩy thủ công theo thành phố hoặc nhóm người dùng và xem lịch sử gửi. Nhắc nhiệm vụ tuần mới và nhắc hạn cuối tuần do app tự đặt lịch trên máy (BR-03 của APP-39), không quản lý ở đây (QĐ-82).
 
 **Sự kiện kích hoạt**
 
@@ -52,13 +52,14 @@ ADM-21 quản lý thông báo đẩy: lịch tự động (07:00 Thứ Hai nhi�
 
 ### Luồng chính
 
-1. Tab Lịch tự động: 2 lịch cố định, sửa được nội dung mẫu, xem lịch sử gửi (số người nhận, số người mở).
-2. Tab Gửi thủ công: chọn đối tượng (tất cả / thành phố / người có nhóm / người chưa có nhóm), loại thông báo (gắn với 1 trong 4 công tắc của APP-42), tiêu đề (≤ 50 ký tự), nội dung (≤ 150 ký tự), màn hình đích, thời điểm gửi (ngay / hẹn giờ).
-3. Bấm “Gửi” hoặc “Hẹn gửi”: xác nhận MSG-A21-01 kèm số người nhận dự kiến.
+1. (đã bỏ) Tab Lịch tự động: app tự nhắc (QĐ-82).
+2. Biểu mẫu gửi thủ công: chọn đối tượng (tất cả / thành phố / người có nhóm / người chưa có nhóm), loại thông báo (gắn với 1 trong 4 công tắc của APP-42), tiêu đề (≤ 50 ký tự), nội dung (≤ 150 ký tự), màn hình đích. Gửi ngay khi bấm, không hẹn giờ (BR-06).
+3. Bấm “Gửi”: xác nhận MSG-A21-01 kèm số người nhận dự kiến, rồi gửi.
+4. Lịch sử gửi: thời điểm, người gửi, đối tượng, số người nhận, số người mở.
 
-### Luồng thay thế – A1. Hủy lịch hẹn
+### Luồng thay thế – A1. (đã bỏ) Hủy lịch hẹn
 
-1. Bấm “Hủy” trên thông báo chưa tới giờ.
+1. Không còn hẹn giờ (QĐ-82).
 
 ### Luồng ngoại lệ – E1. Dữ liệu chưa hợp lệ
 
@@ -73,6 +74,7 @@ ADM-21 quản lý thông báo đẩy: lịch tự động (07:00 Thứ Hai nhi�
 | BR-03 | Tối đa 2 thông báo thủ công mỗi người mỗi tuần, chống làm phiền. |
 | BR-04 | Không dùng ADM-21 để gửi thông báo thuộc nhóm luôn gửi (BR-05 của APP-39); nhóm đó do hệ thống tự gửi. |
 | BR-05 | Phạm vi MVP (QĐ-65): không có loại thông báo Premium, vé, chung kết. |
+| BR-06 | Không hẹn giờ gửi (QĐ-82): máy chủ không có tác vụ tự chạy theo giờ; admin muốn gửi lúc nào thì bấm “Gửi” lúc đó. |
 
 ## 5. Thiết kế màn hình (wireframe)
 
@@ -88,22 +90,22 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 
 | STT | Thành phần | Loại | Luôn hiển thị | Người dùng sửa được | Nội dung / giá trị mặc định | Mô tả |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Tab Lịch tự động / Gửi thủ công | Thanh tab | Có | Có |  |  |
-| 2 | Biểu mẫu gửi thủ công | Biểu mẫu | Có | Có |  | Đối tượng, loại, tiêu đề, nội dung, màn hình đích, thời điểm. |
+| 1 | (đã bỏ) Tab Lịch tự động / Gửi thủ công | | | | | QĐ-82: chỉ còn gửi thủ công, không chia tab. |
+| 2 | Biểu mẫu gửi thủ công | Biểu mẫu | Có | Có |  | Đối tượng, loại, tiêu đề, nội dung, màn hình đích. |
 | 3 | Lịch sử gửi | Bảng | Có | Không |  |  |
 
 ## 7. Mô tả hành động
 
 | Mã | Hành động | Điều kiện | Kết quả |
 | --- | --- | --- | --- |
-| AC-01 | Bấm “Gửi” / “Hẹn gửi” | Hợp lệ | MSG-A21-01, gửi hoặc xếp lịch. |
+| AC-01 | Bấm “Gửi” | Hợp lệ | MSG-A21-01, bấm “Gửi” trong popup thì gửi ngay, ghi lịch sử gửi. |
 
 ## 8. Kiểm tra dữ liệu
 
 | Mã | Nội dung kiểm tra | Điều kiện hợp lệ | Khi không hợp lệ |
 | --- | --- | --- | --- |
 | V-01 | Tiêu đề, nội dung | 1–50 / 1–150 ký tự. | MSG-A21-02 |
-| V-02 | Thời điểm | Ngoài 22:00–07:00. | MSG-A21-03 |
+| V-02 | Thời điểm bấm gửi (giờ Việt Nam, máy chủ kiểm tra) | Ngoài 22:00–07:00. | MSG-A21-03 |
 
 ## 9. Thông báo
 
@@ -118,13 +120,13 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
 | --- | --- | --- | --- |
 | AT-01 | Người dùng A tắt công tắc “Hoạt động của nhóm” | Gửi thủ công loại Hoạt động của nhóm | A không nhận đẩy nhưng thấy thông báo trong APP-39 |
-| AT-02 | Hẹn gửi lúc 23:00 | Bấm Hẹn gửi | Hiện MSG-A21-03 |
+| AT-02 | Lúc 23:00 | Bấm “Gửi” | Hiện MSG-A21-03, không gửi (BR-02, V-02) |
 
 ## 11. Dữ liệu sử dụng
 
 | Nguồn | Dữ liệu |
 | --- | --- |
-| Máy chủ | Lịch thông báo, mẫu nội dung, lịch sử gửi. |
+| Máy chủ | Lịch sử gửi. |
 
 ## 12. Màn hình liên quan
 
