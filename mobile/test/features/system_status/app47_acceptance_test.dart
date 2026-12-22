@@ -109,7 +109,11 @@ void main() {
   var taps = 0;
 
   /// Màn hình giả có một nút, đặt trong khung APP-47 như app thật.
-  Future<void> openHost(WidgetTester tester, {String path = '/home'}) async {
+  Future<void> openHost(
+    WidgetTester tester, {
+    String path = '/home',
+    Alignment buttonAt = Alignment.center,
+  }) async {
     taps = 0;
     await tester.pumpWidget(
       UncontrolledProviderScope(
@@ -119,7 +123,8 @@ void main() {
           home: SystemOverlayHost(
             currentPath: path,
             child: Scaffold(
-              body: Center(
+              body: Align(
+                alignment: buttonAt,
                 child: TextButton(onPressed: () => taps++, child: const Text('Nút của màn hình')),
               ),
             ),
@@ -291,6 +296,43 @@ void main() {
   });
 
   group('Cập nhật (BR-04, BR-05, BR-06, E3, E4)', () {
+    for (final (name, config) in [
+      ('MSG-47-02 bảo trì', _config(maintenance: true)),
+      ('MSG-47-03 bắt buộc cập nhật', _config(min: '2.0.0', latest: '2.0.0')),
+    ]) {
+      testWidgets(
+        'BR-03, BR-04 (APP-47): $name có nền tối phủ kín, không bấm được màn hình phía dưới',
+        (tester) async {
+          makeContainer();
+          api.config = config;
+          await openHost(tester, buttonAt: Alignment.bottomCenter);
+          await overlay().refreshConfig();
+          await tester.pump();
+
+          final scrim = find.byWidgetPredicate(
+            (w) => w is ColoredBox && w.color == GtColors.light.surfaceScrim,
+          );
+          expect(tester.getSize(scrim), tester.view.physicalSize / tester.view.devicePixelRatio);
+          await tester.tap(find.text('Nút của màn hình'), warnIfMissed: false);
+          await tester.pump();
+          expect(taps, 0);
+        },
+      );
+    }
+
+    testWidgets('AC-05 (APP-47): MSG-47-04 bấm ra ngoài hộp thoại thì đóng', (tester) async {
+      makeContainer();
+      api.config = _config(latest: '2.0.0');
+      await openHost(tester);
+      await overlay().refreshConfig();
+      await tester.pump();
+      expect(find.text('Có phiên bản mới'), findsOneWidget);
+
+      await tester.tapAt(const Offset(5, 300));
+      await tester.pumpAndSettle();
+      expect(find.text('Có phiên bản mới'), findsNothing);
+    });
+
     testWidgets('AT-07 (APP-47): bắt buộc cập nhật chỉ có nút "Cập nhật", không đóng được', (
       tester,
     ) async {

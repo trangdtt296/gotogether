@@ -242,26 +242,16 @@ class _App20DoneScreenState extends ConsumerState<App20DoneScreen>
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: GtButton.secondary(
-                                    label: 'Xem hộ chiếu',
-                                    onPressed: _passport,
-                                  ),
-                                ),
-                                const SizedBox(width: GtSpace.s3),
-                                Expanded(
-                                  flex: 6,
-                                  child: GtButton(
-                                    label: 'Chia sẻ',
-                                    icon: GtIconName.share,
-                                    isLoading: _sharing,
-                                    onPressed: _share,
-                                  ),
-                                ),
-                              ],
+                            // STT 5, 6: xếp dọc, rộng hết màn hình để không cắt chữ khi màn hẹp
+                            // hoặc chữ hệ thống lớn (khác wireframe: wireframe đặt ngang hàng)
+                            GtButton(
+                              label: 'Chia sẻ',
+                              icon: GtIconName.share,
+                              isLoading: _sharing,
+                              onPressed: _share,
                             ),
+                            const SizedBox(height: GtSpace.s3),
+                            GtButton.secondary(label: 'Xem hộ chiếu', onPressed: _passport),
                             const SizedBox(height: GtSpace.s2),
                             GtButton.ghost(label: 'Về trang chủ', onPressed: _home),
                           ],
