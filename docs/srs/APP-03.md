@@ -8,7 +8,7 @@
 - **Màn hình làm gì:** Đăng nhập bằng Tên đăng nhập hoặc Email và Mật khẩu, hoặc đăng nhập / đăng ký nhanh bằng Google, Apple (iOS).
 - **Thành phần chính:** Ô Tên đăng nhập hoặc Email, ô Mật khẩu có nút ẩn / hiện, nút Đăng nhập, liên kết “Quên mật khẩu?” (mở APP-48), nút Google và nút Apple (iOS), liên kết “Chưa có tài khoản? Đăng ký ngay” (mở APP-49), bảng đồng ý điều khoản cho tài khoản mới qua Google / Apple.
 - **Ghi chú từ danh sách màn hình:** Báo chung “sai thông tin đăng nhập”, số lần thử còn lại chỉ hiện với tài khoản có thật. Sai mật khẩu {số lần} lần liên tiếp thì khóa đăng nhập bằng mật khẩu {số phút} phút (ADM-22). Email Google / Apple trùng tài khoản có sẵn thì tự liên kết. Tài khoản đang chờ xóa (30 ngày) đăng nhập thì được hỏi khôi phục. Thiết bị root / máy ảo bị chặn (QĐ-46, QĐ-47).
-- **Phiên bản SRS:** 1.2 · Cập nhật theo review SRS v1.1 (QĐ-42 tới QĐ-47) · cập nhật 30/11/2026
+- **Phiên bản SRS:** 1.3 · Cập nhật theo review SRS v1.1 (QĐ-42 tới QĐ-47); 02/12/2026: ngưỡng báo số lần thử còn lại thành tham số ADM-22, app gửi mã thiết bị ngẫu nhiên (KAN-24) · cập nhật 02/12/2026
 
 ## 0. Checklist cho lập trình
 
@@ -347,9 +347,9 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | --- | --- |
 | Máy chủ (tài khoản) | Tên đăng nhập, email (bản gốc và bản chuẩn hóa), mật khẩu đã băm (có muối), mã tài khoản Google và Apple ID đã liên kết, trạng thái tài khoản (đang hoạt động / bị khóa / chờ xóa kèm ngày xóa vĩnh viễn), trạng thái hồ sơ. |
 | Máy chủ (bảo mật đăng nhập) | Bộ đếm sai mật khẩu liên tiếp, thời điểm hết khóa tạm, nhật ký đăng nhập (thời gian, thiết bị, IP, kết quả). |
-| Máy chủ (cấu hình, ADM-22) | Số lần sai mật khẩu tối đa (mặc định 5), thời gian khóa tạm (mặc định 15 phút), ngưỡng thất bại theo IP (mặc định 10 lần / 15 phút), số email cảnh báo khóa mỗi giờ (mặc định 1). |
+| Máy chủ (cấu hình, ADM-22) | Số lần sai mật khẩu tối đa (mặc định 5), từ lần sai thứ mấy thì báo số lần thử còn lại (mặc định 3), thời gian khóa tạm (mặc định 15 phút), ngưỡng thất bại theo IP (mặc định 10 lần / 15 phút), số email cảnh báo khóa mỗi giờ (mặc định 1). |
 | Máy chủ (đồng ý điều khoản) | Phiên bản từng văn bản (Điều khoản và Chính sách quyền riêng tư; Chính sách dữ liệu nhạy cảm), thời điểm đồng ý, kênh đăng ký (email / Google / Apple) (BR-10). |
-| Lưu trên điện thoại | Phiên đăng nhập; link đang chờ mở (nếu có). App không tự lưu mật khẩu (người dùng có thể lưu vào trình quản lý mật khẩu của hệ điều hành). |
+| Lưu trên điện thoại | Phiên đăng nhập; link đang chờ mở (nếu có); mã thiết bị ngẫu nhiên (NFR-02 mục 7, BR-13). App không tự lưu mật khẩu (người dùng có thể lưu vào trình quản lý mật khẩu của hệ điều hành). |
 
 ## 12. Yêu cầu phi chức năng riêng
 
