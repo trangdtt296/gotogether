@@ -111,6 +111,18 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 
 > Bản dựng thực tế chia 2 cột: bên trái nội dung, độ khó; bên phải bản đồ (hiện ranh giới tỉnh, bấm để đặt điểm, vẽ vòng bán kính), tên địa điểm, bán kính. Các nút Hủy, Lưu nháp, Lưu và đánh dấu Sẵn sàng nằm đầu trang. Wireframe dưới đây là bản gốc để tham khảo.
 
+### 5.0 Ảnh chụp bản dựng thật
+
+Chụp từ Web admin (Chrome, 1440×900) ngày 22/12/2026, dữ liệu mẫu do `scripts/screenshots/seed.mjs` tạo (người chơi, nhóm, ảnh đều giả). Khi ảnh và wireframe khác nhau, ảnh là bản đang chạy; wireframe bên dưới giữ để tham khảo.
+
+![ADM-04 – Sửa nhiệm vụ đã lên lịch](images/ADM-04.jpg)
+
+_Sửa nhiệm vụ đã lên lịch_
+
+![ADM-04 – Tạo nhiệm vụ](images/ADM-04-new.jpg)
+
+_Tạo nhiệm vụ_
+
 ### 5.1 Trạng thái: Tạo / sửa nhiệm vụ (`a04-form`)
 
 ```html
