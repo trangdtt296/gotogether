@@ -8,7 +8,7 @@ chủ được phép tắt khi không có người dùng vì backend không còn
 |---|---|---|
 | Backend | Render Free, khu vực Singapore (`render.yaml`) | 512 MB RAM, 0,1 CPU; tắt sau 15 phút không có request, request đầu mất 1–3 phút để khởi động; 750 giờ chạy / tháng cho cả tài khoản |
 | Database | Neon Free, khu vực Singapore | Tự tắt sau 5 phút không dùng; khoảng 1 GB / project |
-| Ảnh | Backblaze B2 (S3-compatible) | 10 GB miễn phí; bucket công khai để app đọc ảnh |
+| Ảnh | Neon Object Storage (S3-compatible), cùng project Neon | 5 GB / project; Singapore; bucket công khai để app đọc ảnh, không có CDN |
 | Web admin | Vercel Hobby | Không dùng cho mục đích thương mại: chỉ cho giai đoạn thử |
 | Email OTP | Brevo, gửi qua API HTTPS (`MAIL_MODE=brevo`) | Render Free chặn cổng SMTP 25, 465, 587 |
 | Push | Firebase project dev (`gotogether-dev`) | Như máy dev |
@@ -32,31 +32,38 @@ admin).
 
 Bảng được Liquibase tạo khi backend khởi động lần đầu.
 
-## 2. Backblaze B2 (ảnh)
+## 2. Neon Object Storage (ảnh)
 
-1. Đăng ký https://www.backblaze.com/sign-up/s3, tạo bucket (vd `gotogether-dev-media`),
-   **Files in Bucket: Public**.
-2. **Application Keys** → **Add a New Application Key**, chỉ cho bucket này, quyền Read and Write.
-3. Ghi lại cho Render:
-   - `S3_ENDPOINT` = Endpoint của bucket, thêm `https://` (vd `https://s3.us-west-004.backblazeb2.com`)
-   - `S3_REGION` = phần giữa `s3.` và `.backblazeb2.com` (vd `us-west-004`)
-   - `S3_BUCKET` = tên bucket
-   - `S3_ACCESS_KEY` = keyID, `S3_SECRET_KEY` = applicationKey (chỉ hiện một lần)
-   - `STORAGE_PUBLIC_BASE_URL` = `https://<bucket>.<S3_ENDPOINT không có https://>` (vd
-     `https://gotogether-dev-media.s3.us-west-004.backblazeb2.com`)
+Kho ảnh nằm trên branch `dev` của chính project Neon ở mục 1 (Singapore), tương thích S3, chỉ hỗ trợ
+địa chỉ dạng path-style. Đã thử `S3FileStorage` với kho này (ghi, đọc, đọc công khai không cần khóa,
+xóa): chạy đúng, không cần sửa code.
 
-Kho B2 ở Mỹ / châu Âu nên ảnh tải chậm hơn từ Việt Nam; giai đoạn thử chấp nhận được. Có tên miền
-trên Cloudflare thì đặt CDN phía trước rồi đổi `STORAGE_PUBLIC_BASE_URL`.
+Đã tạo cho môi trường dev (ngày 22/12/2026):
 
-B2 bắt xác minh email trước khi tạo bucket công khai; tài liệu B2 cũng nhắc “lịch sử thanh toán” khi
-tạo bucket. Nếu B2 đòi thẻ, dùng **Supabase Storage** (S3-compatible, không cần thẻ, 1 GB miễn phí;
-project miễn phí bị tạm dừng sau 1 tuần không có hoạt động, mở lại trong Dashboard):
+```bash
+neon buckets create gotogether-dev-media --access-level public_read --project-id little-moon-79242363 --branch dev
+neon credentials create --scope storage:read --scope storage:write --name gotogether-dev-backend --project-id little-moon-79242363 --branch dev
+```
 
-- tạo project khu vực Singapore, **Storage** → tạo bucket **Public**;
-- **Storage → S3 Connection**: bật, tạo access key;
-- `S3_ENDPOINT` = `https://<project-ref>.supabase.co/storage/v1/s3`, `S3_REGION` = khu vực của
-  project (vd `ap-southeast-1`), `S3_PATH_STYLE` = `true`;
-- `STORAGE_PUBLIC_BASE_URL` = `https://<project-ref>.supabase.co/storage/v1/object/public/<bucket>`.
+- Bucket `public_read`: ai có link cũng đọc được ảnh, ghi phải có khóa. Chỉ chọn được lúc tạo bucket.
+- Khóa `gotogether-dev-backend`: chỉ đọc / ghi file trên branch `dev` của project này, không đụng
+  database; không hết hạn; thu hồi bằng `neon credentials revoke <token_id>`.
+
+Giá trị cho Render (đã ghi sẵn trong `render.yaml`, trừ khóa):
+
+| Biến | Giá trị |
+|---|---|
+| `S3_ENDPOINT` | `https://br-tiny-voice-biz5bw71.storage.c-5.ap-southeast-1.aws.neon.tech` |
+| `S3_REGION` | `ap-southeast-1` |
+| `S3_BUCKET` | `gotogether-dev-media` |
+| `S3_PATH_STYLE` | `true` |
+| `STORAGE_PUBLIC_BASE_URL` | `https://br-tiny-voice-biz5bw71.storage.c-5.ap-southeast-1.aws.neon.tech/gotogether-dev-media` |
+| `S3_ACCESS_KEY`, `S3_SECRET_KEY` | **Nhập tay trên Render.** Neon Console → **Connect** → tab **Storage** → **Reveal credential** (hoặc `neon credentials reveal <token_id>`): `token_id` (`nak_live_…`) là `S3_ACCESS_KEY`, `s3_secret_access_key` (`nsk_live_…`) là `S3_SECRET_KEY` |
+
+Endpoint gắn với branch (`br-…`): tạo lại branch hoặc project thì lấy endpoint mới bằng Neon Console
+→ Connect → Storage, hoặc `neon api /projects/<project-id>/branches/<branch-id>/storage`.
+
+Lượng tải ra công khai miễn phí khoảng 5 GB / tháng, dùng chung với database: đủ cho dev.
 
 ## 3. Brevo (email OTP)
 

@@ -38,7 +38,7 @@
 - `develop` → bản dev; `main` → bản prod (hoặc tag `v*`).
 
 ## Dev trên internet (Render, miễn phí)
-Chỉ dùng cho dev; prod chưa chốt, sẽ dùng công nghệ khác. Nhánh `develop` tự deploy backend lên Render Free (`render.yaml`, `backend/Dockerfile`, profile `prod`) và web admin lên Vercel Hobby; database Neon, ảnh Backblaze B2, email OTP qua API Brevo (`MAIL_MODE=brevo`, vì Render Free chặn cổng SMTP). App flavor dev gọi bản này bằng `--dart-define-from-file=env/dev-render.json`. Cách dựng từng dịch vụ: [deploy-render.md](deploy-render.md).
+Chỉ dùng cho dev; prod chưa chốt, sẽ dùng công nghệ khác. Nhánh `develop` tự deploy backend lên Render Free (`render.yaml`, `backend/Dockerfile`, profile `prod`) và web admin lên Vercel Hobby; database và kho ảnh trên Neon (Object Storage), email OTP qua API Brevo (`MAIL_MODE=brevo`, vì Render Free chặn cổng SMTP). App flavor dev gọi bản này bằng `--dart-define-from-file=env/dev-render.json`. Cách dựng từng dịch vụ: [deploy-render.md](deploy-render.md).
 
 ## Push iOS: việc cần làm khi có tài khoản Apple Developer
 Đã làm sẵn trong code (KAN-16, APP-42): `ios/Runner/Runner.entitlements` (`aps-environment`), `UIBackgroundModes: remote-notification` và `FirebaseMessagingInstallationIdEnabled` trong `Info.plist`, app đăng ký mã máy qua `PUT /app/me/device`. Chưa có tài khoản Apple Developer trả phí thì chỉ thử được hiển thị bằng `xcrun simctl push` (xem cuối mục); gửi qua FCM tới iOS báo `Invalid APNs credential`.
