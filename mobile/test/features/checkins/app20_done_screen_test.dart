@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gotogether/design_system/design_system.dart';
 import 'package:gotogether/features/checkins/domain/capture_models.dart';
@@ -116,6 +117,21 @@ void main() {
     await tapAndAdvance(tester, find.text('Xem hộ chiếu'));
 
     expect(app.path, '/passport');
+  });
+
+  testWidgets('STT 5, 6 (APP-20): "Chia sẻ" và "Xem hộ chiếu" rộng hết màn hình, không cắt chữ', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 740);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await open(tester);
+
+    for (final label in ['Chia sẻ', 'Xem hộ chiếu']) {
+      final button = find.ancestor(of: find.text(label), matching: find.byType(GtButton));
+      expect(tester.getSize(button).width, greaterThan(300), reason: label);
+      expect(tester.renderObject<RenderParagraph>(find.text(label)).didExceedMaxLines, isFalse);
+    }
   });
 
   testWidgets('AT-05 (APP-20): "Về trang chủ" hoặc Back đều về APP-07', (tester) async {

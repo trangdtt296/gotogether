@@ -142,8 +142,11 @@ class _SystemOverlayHostState extends ConsumerState<SystemOverlayHost> with Widg
         if (activeCode == MsgCode.MSG_47_02 ||
             activeCode == MsgCode.MSG_47_03 ||
             activeCode == MsgCode.MSG_47_04)
-          _BlockingDialogOverlay(code: activeCode!, state: state, controller: controller),
-        if (state.storeOpenFailed) _StoreErrorDialog(onClose: controller.dismissStoreError),
+          Positioned.fill(
+            child: _BlockingDialogOverlay(code: activeCode!, state: state, controller: controller),
+          ),
+        if (state.storeOpenFailed)
+          Positioned.fill(child: _StoreErrorDialog(onClose: controller.dismissStoreError)),
       ],
     );
   }
@@ -196,9 +199,13 @@ class _BlockingDialogOverlay extends StatelessWidget {
       },
       child: Stack(
         children: [
-          GestureDetector(
-            onTap: isOptional ? controller.snoozeOptionalUpdate : null,
-            child: ColoredBox(color: context.gt.surfaceScrim),
+          // Nền tối phủ kín màn hình: chặn thao tác phía dưới (BR-03, BR-04); MSG-47-04 bấm ra ngoài thì đóng (AC-05)
+          Positioned.fill(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: isOptional ? controller.snoozeOptionalUpdate : null,
+              child: ColoredBox(color: context.gt.surfaceScrim),
+            ),
           ),
           _SystemDialogCard(
             icon: isMaintenance ? GtIconName.settings : GtIconName.bell,
@@ -241,7 +248,7 @@ class _StoreErrorDialog extends StatelessWidget {
     final msg = msgInfo(MsgCode.MSG_47_07);
     return Stack(
       children: [
-        ColoredBox(color: context.gt.surfaceScrim),
+        Positioned.fill(child: ColoredBox(color: context.gt.surfaceScrim)),
         _SystemDialogCard(
           icon: GtIconName.warning,
           tone: GtTone.danger,
