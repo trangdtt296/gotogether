@@ -89,8 +89,8 @@ Trả về:
 1. Danh sách file đã tạo / sửa.
 2. Bảng truy vết: mã (AC / V / BR / MSG / AT) → file / hàm / test.
 3. Phần chưa làm và lý do (Phát triển sau, vận hành thật, câu hỏi mở).
-4. Điểm SRS chưa rõ hoặc mâu thuẫn phát hiện khi code, để BA cập nhật SRS (không tự sửa nghiệp vụ).
-5. Điểm UI/UX khác wireframe: vị trí, thay đổi, lý do (để cập nhật wireframe trong SRS).
+4. Điểm SRS chưa rõ hoặc mâu thuẫn phát hiện khi code: chọn cách hợp lý nhất, sửa luôn `docs/srs/` trong cùng PR và ghi `docs/ba-notes.md` (người dùng là BA, từ 22/12/2026); điểm cần người dùng quyết thì hỏi trước.
+5. Điểm UI/UX khác wireframe: vị trí, thay đổi, lý do; cập nhật mô tả trong SRS cùng PR.
 
 ## Không làm
 - Không thêm chức năng, trường, màn hình không có trong SRS.

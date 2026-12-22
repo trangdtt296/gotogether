@@ -35,6 +35,7 @@ git checkout -b feature/KAN-xx-mo-ta-ngan
 | App (iOS Simulator) | không chạy được | `cd mobile && flutter run --flavor dev --dart-define-from-file=env/dev.json` | Gọi `localhost:8088` |
 
 - **Viết test cùng task (từ 22/12/2026):** mỗi tiêu chí AT-xx của màn hình có ít nhất 1 test tự động, tên bắt đầu bằng mã AT (app: `testWidgets` / `test`; web: Vitest; backend: JUnit, phần máy chủ). Viết trong cùng PR với code. Tiêu chí app chưa đáp ứng được thì không sửa test cho qua: để `skip` / `@Disabled` kèm lý do và ghi `docs/ba-notes.md`.
+- **Cập nhật SRS cùng task (từ 22/12/2026):** chỗ nào code khác hoặc làm rõ SRS (luồng, thành phần, MSG, quy tắc, API, điểm UI khác wireframe, cách làm cho chỗ SRS chưa rõ) thì sửa luôn `docs/srs/` trong cùng PR và ghi `docs/ba-notes.md` là "Đã sửa SRS".
 - Kiểm tra trước khi push (chạy đủ, gồm cả test):
 
 | Phần | Windows (PowerShell) | macOS (Terminal) |
