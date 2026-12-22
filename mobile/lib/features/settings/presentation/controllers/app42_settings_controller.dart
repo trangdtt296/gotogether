@@ -9,6 +9,7 @@ import 'package:gotogether/core/messages/msg_catalog.g.dart';
 import 'package:gotogether/core/network/api_guard.dart';
 import 'package:gotogether/features/auth/data/login_device_provider.dart';
 import 'package:gotogether/features/auth/data/social_sign_in.dart';
+import 'package:gotogether/features/notifications/data/weekly_reminders.dart';
 import 'package:gotogether/features/settings/data/push_registrar.dart';
 import 'package:gotogether/features/settings/data/settings_api.dart';
 import 'package:gotogether/features/settings/domain/account_models.dart';
@@ -90,6 +91,10 @@ class App42SettingsController extends _$App42SettingsController {
     });
     try {
       await guardApi(() => _api.updateNotificationSettings(next));
+      // APP-39 BR-03, AT-20: nhắc tuần do app tự đặt nên bật / tắt ngay trên máy
+      if (toggle == NotificationToggle.newMission) {
+        unawaited(ref.read(weeklyRemindersProvider).toggled(enabled: value));
+      }
     } on Object catch (e) {
       if (!ref.mounted) return;
       // Chỉ trả lại công tắc vừa gạt; công tắc khác người dùng gạt tiếp trong lúc chờ giữ nguyên.

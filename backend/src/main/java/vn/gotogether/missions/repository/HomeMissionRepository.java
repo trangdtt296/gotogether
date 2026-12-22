@@ -48,6 +48,28 @@ public class HomeMissionRepository {
         .findFirst();
   }
 
+  /**
+   * Giờ bắt đầu tuần chơi kế tiếp sau {@code now} của mùa đã công bố ở thành phố (APP-39 BR-03,
+   * QĐ-82), kể cả tuần đầu của mùa sau; rỗng khi chưa có tuần nào sau (AT-21).
+   */
+  public Optional<Instant> nextWeekStart(long cityId, Instant now) {
+    return jdbc
+        .query(
+            """
+            SELECT MIN(w.start_at) AS start_at FROM season_week w
+            JOIN season s ON s.id = w.season_id AND NOT s.deleted AND s.city_id = ?
+                AND s.published_at IS NOT NULL
+            WHERE w.start_at > ?
+            """,
+            (rs, i) -> rs.getTimestamp("start_at"),
+            cityId,
+            Timestamp.from(now))
+        .stream()
+        .filter(java.util.Objects::nonNull)
+        .map(Timestamp::toInstant)
+        .findFirst();
+  }
+
   /** Nhiệm vụ đã xếp theo thứ tự Dễ, Vừa, Khó (BR-02); không lấy nhiệm vụ bí mật (BR-13). */
   public List<Row> scheduled(long seasonWeekId, long cityId) {
     return jdbc.query(

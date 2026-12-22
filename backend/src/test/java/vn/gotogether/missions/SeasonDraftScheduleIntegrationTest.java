@@ -185,12 +185,15 @@ class SeasonDraftScheduleIntegrationTest {
   }
 
   @Test
-  void ketThucDuMotNgayThiTuChotVaMoPoster() {
+  void ketThucDuMotNgayThiAdminChotDuocVaMoPoster() {
     long old = publishedSeason("ZT cũ", LocalDate.now(clock).minusDays(60));
     // Kết thúc hôm qua: chưa đủ 1 ngày
     long justEnded = publishedSeason("ZT vừa xong", LocalDate.now(clock).minusDays(28));
 
-    seasons.closeEndedSeasons();
+    // QĐ-82: admin bấm “Chốt mùa”; mùa chưa đủ 1 ngày thì bị từ chối (V-03)
+    seasons.finalizeSeason(old, admin);
+    assertThatThrownBy(() -> seasons.finalizeSeason(justEnded, admin))
+        .isInstanceOf(vn.gotogether.shared.error.BusinessException.class);
 
     var byId =
         seasons.list().stream()

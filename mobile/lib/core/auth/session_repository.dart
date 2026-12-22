@@ -1,5 +1,6 @@
 import 'package:gotogether/core/storage/local_prefs_storage.dart';
 import 'package:gotogether/core/storage/token_storage.dart';
+import 'package:gotogether/features/notifications/data/weekly_reminders.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'session_repository.g.dart';
@@ -37,7 +38,11 @@ class SessionRepository {
 SessionRepository sessionRepository(Ref ref) => SessionRepository(
   ref.watch(tokenStorageProvider),
   onStarted: () => ref.read(sessionStartedProvider.notifier).started(),
-  onCleared: () => ref.read(localPrefsStorageProvider).clearHomeCity(),
+  onCleared: () async {
+    await ref.read(localPrefsStorageProvider).clearHomeCity();
+    // APP-39 AT-20: đăng xuất / xóa tài khoản thì hủy nhắc tuần của tài khoản cũ
+    await ref.read(weeklyRemindersProvider).clear();
+  },
 );
 
 /// Tín hiệu vừa bắt đầu phiên đăng nhập (đăng nhập, đăng ký xong, đổi mật khẩu): `GoTogetherApp`

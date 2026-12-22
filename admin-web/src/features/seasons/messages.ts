@@ -7,6 +7,9 @@ export const SEASON_MSG = {
   confirmCancelDraft: "MSG-A19-14",
   saved: "MSG-A19-08",
   cancelled: "MSG-A19-13",
+  confirmFinalize: "MSG-A19-15",
+  finalized: "MSG-A19-16",
+  cannotFinalize: "MSG-A19-17",
 } as const;
 
 /** Hộp xác nhận: tiêu đề, nội dung, 2 nút [hủy, đồng ý]. */
@@ -25,5 +28,10 @@ function confirmOf(code: string, title: MsgParams, body: MsgParams = {}) {
 export const cancelConfirm = (name: string, draft: boolean) =>
   confirmOf(draft ? SEASON_MSG.confirmCancelDraft : SEASON_MSG.confirmCancel, { x: name });
 
-export const seasonToast = (code: "saved" | "cancelled", x: string) =>
-  fillMsgParams(requireMsg(SEASON_MSG[code]).body, { x });
+/** MSG-A19-15: chốt mùa (BR-07, QĐ-82). */
+export const finalizeConfirm = (name: string) => confirmOf(SEASON_MSG.confirmFinalize, { x: name });
+
+export const seasonToast = (
+  code: "saved" | "cancelled" | "finalized" | "cannotFinalize",
+  x: string,
+) => fillMsgParams(requireMsg(SEASON_MSG[code]).body, { x });

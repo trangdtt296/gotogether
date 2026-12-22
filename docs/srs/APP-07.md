@@ -286,9 +286,9 @@ _Có nhóm, đã xong 1 nhiệm vụ tuần này_
 | --- | --- |
 | Máy chủ (nhiệm vụ) | Nhiệm vụ tuần theo thành phố (ADM-05): tên, độ khó, điểm, loại, địa điểm / khu vực, cờ tài trợ, cờ bí mật. |
 | Máy chủ (nhóm) | Danh sách nhóm của người dùng, thành viên, trạng thái Premium, nhiệm vụ đã hoàn thành trong tuần, điểm tuần, hạng mùa. |
-| Máy chủ (khác) | Số thông báo chưa đọc, sự kiện chung kết đang mở bán (ADM-12), thông tin mùa (ADM-19). |
+| Máy chủ (khác) | Số thông báo chưa đọc, sự kiện chung kết đang mở bán (ADM-12), thông tin mùa (ADM-19): hạn chót tuần này và giờ bắt đầu tuần chơi kế tiếp (không có khi mùa đã công bố hết tuần), để app tự đặt nhắc tuần (APP-39 BR-03, QĐ-82). |
 | Máy chủ (phiên) | `GET /app/auth/session`: phiên còn hiệu lực, trạng thái tài khoản (`ACTIVE` / `LOCKED` / `PENDING_DELETION`), `consentRequired` kèm tóm tắt thay đổi điều khoản (ADM-26), `profileCompleted`. |
-| Lưu trên điện thoại | Thành phố đang xem, nhóm đang chọn, thời điểm ẩn banner Premium; token phiên (xóa khi E4, E5). Không lưu dữ liệu nhiệm vụ (QĐ-15). |
+| Lưu trên điện thoại | Thành phố đang xem, nhóm đang chọn, thời điểm ẩn banner Premium; token phiên (xóa khi E4, E5); lịch nhắc tuần đã hẹn trên hệ điều hành (APP-39 BR-03, hủy khi đăng xuất). Không lưu dữ liệu nhiệm vụ (QĐ-15). |
 
 ## 12. Yêu cầu phi chức năng riêng
 

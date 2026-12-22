@@ -154,6 +154,10 @@ abstract class HomeData with _$HomeData {
     /// Hạn chót tuần theo mùa (QĐ-75); `null` khi đang ngoài mùa.
     DateTime? weekEndsAt,
 
+    /// Giờ bắt đầu tuần chơi kế tiếp, để app tự đặt nhắc (APP-39 BR-03, QĐ-82); `null` khi không
+    /// còn tuần sau.
+    DateTime? nextWeekStartsAt,
+
     /// Giờ máy chủ trừ giờ máy, để đếm ngược theo giờ máy chủ (mục 12).
     @Default(Duration.zero) Duration clockOffset,
   }) = _HomeData;

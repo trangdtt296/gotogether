@@ -10,6 +10,8 @@ import java.util.List;
  * @param nearbyCity thành phố đang đứng khi khác thành phố đang xem (A4, MSG-07-03)
  * @param pendingApproval chưa có nhóm ở thành phố này nhưng đang chờ duyệt (GT-038)
  * @param weekEndsAt hạn chót tuần theo mùa (QĐ-75); {@code null} khi đang ngoài mùa
+ * @param nextWeekStartsAt giờ bắt đầu tuần chơi kế tiếp để app tự đặt nhắc (APP-39 BR-03, QĐ-82);
+ *     {@code null} khi mùa đã công bố không còn tuần nào sau
  * @param serverTime giờ máy chủ, để app đếm ngược không theo giờ máy (mục 12)
  */
 public record HomeResponse(
@@ -24,6 +26,7 @@ public record HomeResponse(
     MissionAreaStatus missionAreaStatus,
     int weekPoints,
     @Schema(nullable = true) Instant weekEndsAt,
+    @Schema(nullable = true) Instant nextWeekStartsAt,
     Instant serverTime,
     int unreadNotifications,
     HomeMissionPoints missionPoints) {

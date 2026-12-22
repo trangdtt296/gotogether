@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import vn.gotogether.cities.api.CityApi;
 import vn.gotogether.cities.api.CityApi.CitySummary;
 import vn.gotogether.leaderboard.api.LeaderboardSnapshotApi;
+import vn.gotogether.seasons.api.SeasonFinalizeApi;
 import vn.gotogether.seasons.domain.Season;
 import vn.gotogether.seasons.domain.SeasonStatus;
 import vn.gotogether.seasons.dto.request.SaveSeasonRequest;
@@ -32,11 +33,11 @@ import vn.gotogether.shared.error.MsgCode;
 import vn.gotogether.shared.error.NotFoundException;
 import vn.gotogether.stamps.api.PosterApi;
 
-/** ADM-19 Mùa chơi: danh sách, tạo (Nháp), công bố, sửa / hủy, tự chốt khi hết mùa. */
+/** ADM-19 Mùa chơi: danh sách, tạo (Nháp), công bố, sửa / hủy, chốt mùa (QĐ-82). */
 @Service
 @RequiredArgsConstructor
 @Transactional
-public class SeasonAdminService {
+public class SeasonAdminService implements SeasonFinalizeApi {
 
   static final String TARGET_TYPE = "SEASON";
 
@@ -53,9 +54,6 @@ public class SeasonAdminService {
 
   /** Người thao tác, ghi vào nhật ký quản trị (ADM-25). */
   public record Actor(String accountId, String role, String ipAddress) {}
-
-  /** Việc tự động, không có người thao tác. */
-  private static final Actor SYSTEM = new Actor("Hệ thống", null, null);
 
   @Transactional(readOnly = true)
   public List<AdminSeasonResponse> list() {
@@ -237,26 +235,38 @@ public class SeasonAdminService {
   }
 
   /**
-   * AC-02, AC-03: mùa kết thúc đủ 1 ngày thì hệ thống tự chốt bảng xếp hạng (BR-03) và mở poster.
+   * AC-02, AC-03, BR-07 (QĐ-82): admin bấm “Chốt mùa” khi mùa đã kết thúc đủ 1 ngày: chốt bảng xếp
+   * hạng (BR-03) và mở poster cùng lúc. Khóa lịch nên hai admin bấm cùng lúc chỉ chốt một lần.
    */
-  public void closeEndedSeasons() {
+  public AdminSeasonResponse finalizeSeason(long id, Actor actor) {
     weeks.lockCalendar();
+    Season season = find(id);
     Instant now = Instant.now(clock);
-    seasons.findByDeletedFalseOrderByStartDateDesc().stream()
-        .filter(s -> s.isDueToClose(now, clock.getZone()))
-        .forEach(s -> close(s, now));
-  }
-
-  private void close(Season season, Instant now) {
+    // V-03: máy chủ kiểm tra lại điều kiện
+    if (!season.isDueToClose(now, clock.getZone())) {
+      throw new BusinessException(MsgCode.MSG_A19_17, HttpStatus.CONFLICT)
+          .param("x", season.getName());
+    }
     int ranked = leaderboard.finalizeSeason(season.getId(), season.endsAt(clock.getZone()), now);
     season.setFinalizedAt(now);
-    season.setFinalizedBy(SYSTEM.accountId());
+    season.setFinalizedBy(actor.accountId());
     season.setPosterOpenedAt(now);
     seasons.saveAndFlush(season);
     // APP-25 BR-02: báo poster sẵn sàng (MSG-25-02) cho người đủ điều kiện
     int notified = posters.notifyPosterReady(season.getId(), season.getCityId(), season.getName());
-    log(SYSTEM, "SEASON_FINALIZE", season, null, "Số nhóm được xếp hạng: " + ranked);
-    log(SYSTEM, "SEASON_POSTER_OPEN", season, null, "Số người được báo: " + notified);
+    log(actor, "SEASON_FINALIZE", season, null, "Số nhóm được xếp hạng: " + ranked);
+    log(actor, "SEASON_POSTER_OPEN", season, null, "Số người được báo: " + notified);
+    return toResponse(season);
+  }
+
+  /** ADM-02 BR-06: số mùa chờ chốt cho ô “Việc cần làm”. */
+  @Override
+  @Transactional(readOnly = true)
+  public long countDueToFinalize() {
+    Instant now = Instant.now(clock);
+    return seasons.findByDeletedFalseOrderByStartDateDesc().stream()
+        .filter(s -> s.isDueToClose(now, clock.getZone()))
+        .count();
   }
 
   /** V-01, BR-02: các mùa của một thành phố không chồng lấn; được sát nhau (AT-02, QĐ-77). */
@@ -309,7 +319,8 @@ public class SeasonAdminService {
         status,
         s.getFinalizedAt(),
         s.getPosterOpenedAt(),
-        editable);
+        editable,
+        s.isDueToClose(Instant.now(clock), clock.getZone()));
   }
 
   private static String normalize(String name) {

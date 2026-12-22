@@ -75,6 +75,12 @@ public class SeasonAdminController {
     return service.update(id, body, actor(request));
   }
 
+  @Operation(summary = "Chốt mùa: chốt bảng xếp hạng và mở poster (ADM-19 AC-02, AC-03, V-03)")
+  @PostMapping(BASE + "/{id}/finalize")
+  public AdminSeasonResponse finalizeSeason(@PathVariable long id, HttpServletRequest request) {
+    return service.finalizeSeason(id, actor(request));
+  }
+
   private static Actor actor(HttpServletRequest request) {
     return new Actor(
         String.valueOf(CurrentPrincipal.accountId()),

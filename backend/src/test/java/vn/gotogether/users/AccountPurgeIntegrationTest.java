@@ -199,6 +199,30 @@ class AccountPurgeIntegrationTest {
         .isEqualTo("kan21_gone");
   }
 
+  @Test
+  void BR12_APP49_dangKyBangEmailCuaTaiKhoanHet30NgayThiXoaNgayTaiKhoanCu() {
+    due(gone);
+
+    // Đăng ký kiểm tra email bằng tra cứu này (RegisterEmailService)
+    assertThat(accounts.findByEmailNormalized("kan21_gone@example.com")).isEmpty();
+
+    assertThat(jdbc.queryForObject("SELECT status FROM app_user WHERE id = ?", String.class, gone))
+        .isEqualTo("DELETED");
+  }
+
+  @Test
+  void BR15_APP03_dangNhapTaiKhoanHet30NgayThiNhuKhongTonTai_conTrong30NgayThiVanHoiKhoiPhuc() {
+    due(gone);
+    jdbc.update("UPDATE app_user SET status = 'PENDING_DELETION' WHERE id = ?", early);
+    jdbc.update(
+        "INSERT INTO account_deletion_request (user_id, source, purge_after)"
+            + " VALUES (?, 'APP', now() + interval '10 days')",
+        early);
+
+    assertThat(accounts.findForPasswordLogin("kan21_gone")).isEmpty();
+    assertThat(accounts.findForPasswordLogin("kan21_early")).isPresent();
+  }
+
   // ---------------------------------------------------------------- dữ liệu mẫu
 
   private long user(String username) {

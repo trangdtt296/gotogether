@@ -9,6 +9,7 @@ import 'package:gotogether/core/analytics/analytics_tracker.dart';
 import 'package:gotogether/core/network/api_guard.dart';
 import 'package:gotogether/core/push/push_messaging.dart';
 import 'package:gotogether/features/notifications/data/notifications_api.dart';
+import 'package:gotogether/features/notifications/data/weekly_reminders.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'push_opener.g.dart';
@@ -20,15 +21,24 @@ class PushOpener {
   PushOpener(this._ref, this._router) {
     final push = _ref.read(pushMessagingProvider);
     final subscription = push.opened.listen(_open);
+    // APP-39 AT-18: bấm nhắc tuần do app tự đặt thì mở Trang chủ
+    final reminders = _ref.read(localReminderSchedulerProvider);
+    final reminderSubscription = reminders.opened.listen((_) => _open(weeklyReminderOpenData));
     _router.routerDelegate.addListener(_openPending);
     _ref.onDispose(() {
       unawaited(subscription.cancel());
+      unawaited(reminderSubscription.cancel());
       _router.routerDelegate.removeListener(_openPending);
     });
     unawaited(
       push.initialMessage().then((data) {
         if (data != null) _open(data);
       }),
+    );
+    unawaited(
+      reminders.launchedFromReminder().then((launched) {
+        if (launched) _open(weeklyReminderOpenData);
+      }, onError: (Object e) => debugPrint('[reminder] Đọc thông báo đã mở app lỗi: $e')),
     );
   }
 

@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { UnsavedChangesGuard } from "@/components/feedback/UnsavedChanges/UnsavedChanges";
 import { PageHeader } from "@/components/layout";
@@ -20,6 +21,8 @@ import {
 } from "@/components/ui";
 import { toVnLocal, vnLocalToIso, formatVnDateTime } from "@/features/legal/effective-time";
 import { auditLogHref } from "@/features/audit/link";
+import { DueDataPanel } from "@/features/operations/components/DueDataPanel";
+import { DUE_DATA_TAB } from "@/features/operations/types";
 import { api, unwrap } from "@/lib/api/client";
 import { errorMessageOf } from "@/lib/http";
 import { outOfRangeMsg, SETTINGS_MSG, settingsConfirm } from "@/features/settings/messages";
@@ -75,6 +78,8 @@ function SettingsForm({ data }: { data: SystemParameters }) {
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [words, setWords] = useState<Partial<Record<WordListId, string>>>({});
   const [step, setStep] = useState<"save" | "maintenance" | null>(null);
+  // ADM-02 “Việc cần làm” mở thẳng tab Dọn dữ liệu (?tab=DUE_DATA)
+  const [tab, setTab] = useState<string | null>(useSearchParams().get("tab"));
 
   const byKey = new Map(data.parameters.map((p) => [p.key, p]));
   const valueOf = (key: string) => draft[key] ?? byKey.get(key)?.value ?? "";
@@ -169,7 +174,10 @@ function SettingsForm({ data }: { data: SystemParameters }) {
     ...groups.map((g) => ({ id: g.code, label: g.label })),
     { id: "WORDS", label: "Danh sách từ" },
     { id: "APP_VERSION", label: "Bảo trì và phiên bản" },
+    // Luồng chính bước 4 (QĐ-82): khối riêng, không dùng nút “Lưu”
+    { id: DUE_DATA_TAB, label: "Dọn dữ liệu" },
   ].map((t) => ({ ...t, changed: changedGroups.has(t.id) }));
+  const activeTab = tabs.some((t) => t.id === tab) ? (tab as string) : (tabs[0]?.id ?? "");
 
   return (
     <>
@@ -200,7 +208,7 @@ function SettingsForm({ data }: { data: SystemParameters }) {
         }
       />
 
-      <Tabs label="Nhóm tham số" items={tabs}>
+      <Tabs label="Nhóm tham số" items={tabs} value={activeTab} onValueChange={setTab}>
         {groups.map((g) => (
           <TabPanel key={g.code} value={g.code}>
             <Card>
@@ -339,6 +347,10 @@ function SettingsForm({ data }: { data: SystemParameters }) {
               ))}
             </div>
           </Card>
+        </TabPanel>
+
+        <TabPanel value={DUE_DATA_TAB}>
+          <DueDataPanel />
         </TabPanel>
       </Tabs>
 
