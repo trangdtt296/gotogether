@@ -1966,7 +1966,7 @@
       "code": "MSG-39-03",
       "screen": "APP-39",
       "type": "Thông báo",
-      "display": "Thông báo đẩy và hộp thông báo: Người chơi trong thành phố",
+      "display": "Thông báo cục bộ do app đặt lịch (BR-03), không có trong hộp thông báo: Người chơi trong thành phố đang xem",
       "title": "",
       "body": "Tuần mới ở {thành phố} đã có 3 nhiệm vụ.",
       "buttons": "",
@@ -1976,9 +1976,9 @@
       "code": "MSG-39-04",
       "screen": "APP-39",
       "type": "Thông báo",
-      "display": "Thông báo đẩy và hộp thông báo: Nhóm chưa hoàn thành nhiệm vụ nào",
+      "display": "Thông báo cục bộ do app đặt lịch (BR-03), không có trong hộp thông báo: Thành viên nhóm ở thành phố đang xem",
       "title": "",
-      "body": "Sắp hết tuần, nhóm {tên nhóm} chưa hoàn thành nhiệm vụ nào.",
+      "body": "Sắp hết tuần ở {thành phố}, đừng quên nhiệm vụ của nhóm {tên nhóm}.",
       "buttons": "",
       "deferred": false
     },
@@ -3993,6 +3993,36 @@
       "deferred": false
     },
     {
+      "code": "MSG-A19-15",
+      "screen": "ADM-19",
+      "type": "Xác nhận",
+      "display": "Popup",
+      "title": "Chốt {x}?",
+      "body": "Sau khi chốt, thứ hạng và điểm của mùa không đổi được nữa và người chơi nhận thông báo poster cuối mùa. Bạn đã xử lý xong báo cáo và lượt check-in sai của mùa này chưa?",
+      "buttons": "Đóng, Chốt mùa",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A19-16",
+      "screen": "ADM-19",
+      "type": "Thông báo",
+      "display": "Toast",
+      "title": "",
+      "body": "Đã chốt {x} và mở poster cuối mùa.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A19-17",
+      "screen": "ADM-19",
+      "type": "Lỗi",
+      "display": "Toast",
+      "title": "",
+      "body": "Chưa chốt được {x}: mùa chưa kết thúc đủ 1 ngày hoặc đã được chốt.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
       "code": "MSG-A20-01",
       "screen": "ADM-20",
       "type": "Lỗi",
@@ -4109,6 +4139,26 @@
       "display": "Toast",
       "title": "",
       "body": "Số thành viên tối thiểu để làm nhiệm vụ và số khuôn mặt tối thiểu không được lớn hơn số thành viên tối đa ({max}).",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A22-09",
+      "screen": "ADM-22",
+      "type": "Xác nhận",
+      "display": "Popup",
+      "title": "Dọn dữ liệu đến hạn?",
+      "body": "Xóa vĩnh viễn {a} tài khoản đã quá 30 ngày chờ xóa và dữ liệu quá thời hạn lưu: {b} nhật ký đăng nhập, mã OTP, phiên xác thực; {c} tọa độ check-in; {d} thông báo. Không hoàn tác được.",
+      "buttons": "Hủy, Dọn dữ liệu",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A22-10",
+      "screen": "ADM-22",
+      "type": "Thông báo",
+      "display": "Toast",
+      "title": "",
+      "body": "Đã dọn: {a} tài khoản, {b} nhật ký, {c} tọa độ, {d} thông báo.",
       "buttons": "",
       "deferred": false
     },

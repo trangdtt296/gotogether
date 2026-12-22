@@ -34,6 +34,7 @@ class UserAccountService implements UserAccountApi {
   private final UserConsentRepository consents;
   private final AccountDeletionRequestRepository deletions;
   private final GroupAccountApi groups;
+  private final AccountPurgeService purges;
   private final ReservedUsernameApi reservedUsernames;
   private final Clock clock;
   private final UsernameGenerator usernameGenerator = new UsernameGenerator();
@@ -45,7 +46,7 @@ class UserAccountService implements UserAccountApi {
         identifier.indexOf('@') >= 0
             ? users.lockByEmailNormalized(identifier)
             : users.lockByUsername(identifier);
-    return user.map(this::toAccount);
+    return user.filter(this::notExpired).map(this::toAccount);
   }
 
   @Override
@@ -54,12 +55,24 @@ class UserAccountService implements UserAccountApi {
         .findByProviderAndProviderSubject(provider, subject)
         .flatMap(i -> users.findById(i.getUserId()))
         .filter(u -> u.getStatus() != AccountStatus.DELETED)
+        .filter(this::notExpired)
         .map(this::toAccount);
   }
 
   @Override
   public Optional<LoginAccount> findByEmailNormalized(String emailNormalized) {
-    return users.findActiveByEmailNormalized(emailNormalized).map(this::toAccount);
+    return users
+        .findActiveByEmailNormalized(emailNormalized)
+        .filter(this::notExpired)
+        .map(this::toAccount);
+  }
+
+  /**
+   * APP-03 BR-15, APP-49 BR-12 (QĐ-82): tài khoản đã hết 30 ngày chờ xóa coi như không tồn tại; xóa
+   * vĩnh viễn ngay lúc có người đăng nhập / đăng ký bằng nó, không chờ admin dọn.
+   */
+  private boolean notExpired(AppUser u) {
+    return u.getStatus() != AccountStatus.PENDING_DELETION || !purges.purgeIfExpired(u.getId());
   }
 
   @Override

@@ -50,6 +50,39 @@ public class AccountPurgeService {
   private final ApplicationEventPublisher events;
   private final Clock clock;
 
+  /** Số yêu cầu xóa đã tới hạn mà tài khoản chưa khôi phục (ADM-02 BR-06, ADM-22 BR-06). */
+  public long countDue() {
+    Long n =
+        jdbc.queryForObject(
+            """
+            SELECT count(*)
+            FROM account_deletion_request r
+            JOIN app_user u ON u.id = r.user_id
+            WHERE r.status = 'PENDING' AND r.purge_after <= ? AND u.status = 'PENDING_DELETION'
+            """,
+            Long.class,
+            Timestamp.from(Instant.now(clock)));
+    return n == null ? 0 : n;
+  }
+
+  /**
+   * APP-49 BR-12, APP-03 BR-15 (QĐ-82): tài khoản đã hết 30 ngày chờ xóa thì xóa ngay khi có người
+   * đăng nhập hoặc đăng ký bằng nó, không chờ admin dọn.
+   *
+   * @return {@code true} nếu tài khoản đã hết hạn và vừa bị xóa
+   */
+  @Transactional
+  public boolean purgeIfExpired(long userId) {
+    List<Long> due =
+        jdbc.queryForList(
+            "SELECT id FROM account_deletion_request"
+                + " WHERE user_id = ? AND status = 'PENDING' AND purge_after <= ?",
+            Long.class,
+            userId,
+            Timestamp.from(Instant.now(clock)));
+    return !due.isEmpty() && purge(due.getFirst());
+  }
+
   /** Yêu cầu xóa đã tới hạn mà tài khoản chưa khôi phục. */
   public List<Long> dueRequests() {
     return jdbc.queryForList(

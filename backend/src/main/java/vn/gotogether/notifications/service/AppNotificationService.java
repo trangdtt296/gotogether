@@ -44,7 +44,7 @@ public class AppNotificationService {
                     rs.getBoolean("read"),
                     rs.getString("route")),
             userId,
-            NotificationRetentionJob.KEEP_DAYS,
+            NotificationCleaner.KEEP_DAYS,
             before == null ? Long.MAX_VALUE : before,
             PAGE_SIZE + 1);
     return new AppNotificationList(

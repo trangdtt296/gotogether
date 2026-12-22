@@ -16,7 +16,8 @@ import { Badge, Button, ConfirmDialog, Drawer, toast } from "@/components/ui";
 import { auditLogHref } from "@/features/audit/link";
 import { cityQueryKeys } from "@/features/cities/types";
 import { formatDate } from "@/features/seasons/dates";
-import { cancelConfirm, seasonToast } from "@/features/seasons/messages";
+import { formatVnDate } from "@/features/legal/effective-time";
+import { cancelConfirm, finalizeConfirm, seasonToast } from "@/features/seasons/messages";
 import { seasonQueryKeys, STATUS, statusOf, type Season } from "@/features/seasons/types";
 import { api, unwrap } from "@/lib/api/client";
 import { useCan } from "@/lib/auth/session-context";
@@ -67,7 +68,7 @@ function SeasonDetailDrawer({ season, onClose }: { season: Season; onClose: () =
   );
 }
 
-/** ADM-19 Mùa chơi: danh sách mùa, tạo, sửa (kể cả công bố), hủy. Hết mùa hệ thống tự chốt bảng. */
+/** ADM-19 Mùa chơi: danh sách mùa, tạo, sửa (kể cả công bố), hủy, chốt mùa (AC-02, QĐ-82). */
 export function SeasonScreen() {
   const queryClient = useQueryClient();
   const canSeeLog = useCan("ADM-25");
@@ -75,6 +76,7 @@ export function SeasonScreen() {
   const router = useRouter();
   const [form, setForm] = useState<SeasonFormMode | null>(null);
   const [cancelling, setCancelling] = useState<Season | null>(null);
+  const [finalizing, setFinalizing] = useState<Season | null>(null);
   const [viewingId, setViewingId] = useState<number | null>(null);
 
   const list = useQuery({
@@ -110,8 +112,36 @@ export function SeasonScreen() {
     },
   });
 
+  // AC-02, AC-03: chốt bảng xếp hạng và mở poster trong một lần bấm
+  const finalize = useMutation({
+    mutationFn: (season: Season) =>
+      unwrap(api.POST("/admin/seasons/{id}/finalize", { params: { path: { id: season.id } } })),
+    onSuccess: (_, season) =>
+      toast({ tone: "success", title: seasonToast("finalized", seasonLabel(season)) }),
+    onError: (error, season) => {
+      // E2, V-03: chưa đủ 1 ngày hoặc admin khác vừa chốt (MSG-A19-17)
+      if (error instanceof ApiError && error.status === 409) {
+        toast({ tone: "danger", title: seasonToast("cannotFinalize", seasonLabel(season)) });
+      } else if (
+        error instanceof ApiError &&
+        error.status < 500 &&
+        ![401, 403].includes(error.status)
+      ) {
+        toast({ tone: "danger", title: error.displayMessage ?? "Không thực hiện được." });
+      }
+    },
+    onSettled: () => {
+      setFinalizing(null);
+      refresh();
+    },
+  });
+
   const rowActions = (s: Season): RowAction[] => {
     const actions: RowAction[] = [];
+    // BR-07: chỉ mùa đã kết thúc đủ 1 ngày, chưa chốt; không gắn icon để nút hiện chữ
+    if (s.finalizable) {
+      actions.push({ key: "finalize", label: "Chốt mùa", onSelect: () => setFinalizing(s) });
+    }
     if (editable(s)) {
       actions.push({
         key: "edit",
@@ -183,8 +213,17 @@ export function SeasonScreen() {
     {
       key: "status",
       header: "Trạng thái",
-      width: 150,
-      cell: (s) => <Badge tone={statusOf(s.status).tone}>{statusOf(s.status).label}</Badge>,
+      width: 240,
+      cell: (s) => (
+        <span className={styles.status}>
+          <Badge tone={statusOf(s.status).tone}>{statusOf(s.status).label}</Badge>
+          {/* BR-07: nhãn phụ của mùa Đã kết thúc */}
+          {s.finalizable && <Badge tone="warning">Chờ chốt</Badge>}
+          {s.finalizedAt && (
+            <span className={styles.muted}>Đã chốt {formatVnDate(s.finalizedAt)}</span>
+          )}
+        </span>
+      ),
     },
   ];
 
@@ -226,6 +265,7 @@ export function SeasonScreen() {
 
   const dialog =
     cancelling && cancelConfirm(seasonLabel(cancelling), cancelling.status === "DRAFT");
+  const finalizeDialog = finalizing && finalizeConfirm(seasonLabel(finalizing));
 
   return (
     <>
@@ -295,6 +335,19 @@ export function SeasonScreen() {
           confirmLabel={dialog.confirm}
           loading={cancel.isPending}
           onConfirm={() => cancel.mutate(cancelling)}
+        />
+      )}
+
+      {finalizing && finalizeDialog && (
+        <ConfirmDialog
+          open
+          onOpenChange={(open) => !open && !finalize.isPending && setFinalizing(null)}
+          title={finalizeDialog.title}
+          description={finalizeDialog.body}
+          cancelLabel={finalizeDialog.cancel}
+          confirmLabel={finalizeDialog.confirm}
+          loading={finalize.isPending}
+          onConfirm={() => finalize.mutate(finalizing)}
         />
       )}
     </>

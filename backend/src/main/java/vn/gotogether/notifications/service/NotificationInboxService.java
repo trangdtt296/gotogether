@@ -33,7 +33,7 @@ class NotificationInboxService implements NotificationApi {
                 + " AND created_at > now() - make_interval(days => ?)",
             Integer.class,
             userId,
-            NotificationRetentionJob.KEEP_DAYS);
+            NotificationCleaner.KEEP_DAYS);
     return count == null ? 0 : count;
   }
 

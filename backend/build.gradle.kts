@@ -41,8 +41,6 @@ dependencies {
 
     // Chia module, job định kỳ, tài liệu API
     implementation("org.springframework.modulith:spring-modulith-starter-core")
-    implementation(libs.shedlock.spring)
-    implementation(libs.shedlock.jdbc)
     implementation(libs.springdoc.webmvc.ui)
 
     // Dịch vụ ngoài (KAN-16): kho ảnh S3-compatible (prod), push FCM (APNs đi qua FCM)

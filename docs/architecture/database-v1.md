@@ -71,7 +71,7 @@ erDiagram
 | notifications | `notification`, `notification_campaign` | APP-39, 42, ADM-21 |
 | moderation | `moderation_item`, `moderation_attachment`, `moderation_action` | APP-43, ADM-15, ADM-24 |
 | payments (**chừa sẵn, chưa dùng – QĐ-65**) | `premium_subscription`, `final_event`, `ticket_order`, `ticket`, `admin_event_assignment` | APP-34 tới 38, ADM-11 tới 14 |
-| hạ tầng | `shedlock` (có từ trước) | Khóa job định kỳ |
+| hạ tầng | (`shedlock` đã xóa) | QĐ-82: máy chủ không có tác vụ theo giờ; dọn dữ liệu khóa bằng `pg_try_advisory_lock`. Bảng `shedlock` xóa ở changeset `202612222130-drop-shedlock` |
 
 ## 4. Ràng buộc nghiệp vụ đặt ở database
 
@@ -93,11 +93,11 @@ Các quy tắc có tham số (giới hạn số lần, thời gian, đổi nhóm
 
 ## 5. Lưu trữ và xóa dữ liệu (NFR-06)
 
-| Dữ liệu | Thời hạn | Cách xử lý (job định kỳ hằng đêm, giờ Việt Nam, KAN-21) |
+| Dữ liệu | Thời hạn | Cách xử lý (admin bấm “Dọn dữ liệu” ở ADM-22, QĐ-82; mỗi module một `DueDataCleaner`) |
 |---|---|---|
-| `mission_attempt.latitude/longitude/accuracy_m`, `security_event_log`, `email_otp` | 90 ngày (`system.data_retention_days`) | Xóa tọa độ (`CheckinLocationRetentionJob`) / xóa dòng (`AuthDataRetentionJob`, kèm `verification_session` trỏ tới mã OTP đã xóa) |
-| `notification` | 90 ngày (APP-39 BR-02) | Xóa dòng |
-| Xóa tài khoản | 30 ngày chờ (`account_deletion_request.purge_after`) | `AccountPurgeJob` (03:00): xóa trắng PII trên `app_user` (giữ dòng, `status = DELETED`, gán `anon_ref` = `Deleted_User_#…`, `display_name` = "Người dùng đã rời đi"); xóa `user_identity`, `user_device`, `user_session`, `user_notification_setting`, `data_export_request`, `security_event_log`, `verification_session`, `email_otp` (theo email), `notification`, `user_poster_setting`; xóa tọa độ `mission_attempt`; `mission_proposal.show_name = false`; rời mọi nhóm (`leave_reason = ACCOUNT_DELETED`, chuyển trưởng nhóm hoặc giải tán nếu là người cuối), hủy yêu cầu vào nhóm đang chờ; `user_consent` gỡ `user_id`, `ip_address`, giữ `anon_ref` 5 năm; yêu cầu xóa sang `COMPLETED`, xóa email. Ảnh đại diện tải lên xóa khỏi kho sau khi commit |
+| `mission_attempt.latitude/longitude/accuracy_m`, `security_event_log`, `email_otp` | 90 ngày (`system.data_retention_days`) | Xóa tọa độ (`CheckinLocationCleaner`) / xóa dòng (`AuthDataCleaner`, kèm `verification_session` hết hạn hoặc trỏ tới mã OTP đã xóa) |
+| `notification` | 90 ngày (APP-39 BR-02) | Xóa dòng (`NotificationCleaner`); hộp thông báo đã ẩn thông báo quá 90 ngày nên chưa dọn vẫn không hiện |
+| Xóa tài khoản | 30 ngày chờ (`account_deletion_request.purge_after`) | `AccountPurgeCleaner` (nút dọn dữ liệu), và xóa ngay khi có người đăng nhập / đăng ký bằng tài khoản đã quá hạn (APP-03, APP-49): xóa trắng PII trên `app_user` (giữ dòng, `status = DELETED`, gán `anon_ref` = `Deleted_User_#…`, `display_name` = "Người dùng đã rời đi"); xóa `user_identity`, `user_device`, `user_session`, `user_notification_setting`, `data_export_request`, `security_event_log`, `verification_session`, `email_otp` (theo email), `notification`, `user_poster_setting`; xóa tọa độ `mission_attempt`; `mission_proposal.show_name = false`; rời mọi nhóm (`leave_reason = ACCOUNT_DELETED`, chuyển trưởng nhóm hoặc giải tán nếu là người cuối), hủy yêu cầu vào nhóm đang chờ; `user_consent` gỡ `user_id`, `ip_address`, giữ `anon_ref` 5 năm; yêu cầu xóa sang `COMPLETED`, xóa email. Ảnh đại diện tải lên xóa khỏi kho sau khi commit |
 | Kỷ niệm nhóm | Giữ | `stamp`, `mission_completion` giữ nguyên; app hiện "Người dùng đã rời đi" |
 | `admin_audit_log` | Tối thiểu 2 năm | Chỉ ghi thêm |
 
@@ -110,5 +110,5 @@ Các quy tắc có tham số (giới hạn số lần, thời gian, đổi nhóm
 ## 7. Để làm ở ticket sau
 
 - Entity JPA và repository cho từng bảng: tạo khi làm chức năng của module đó.
-- Job đóng / mở tuần, job hết hạn voucher (job dọn dữ liệu mục 5 đã làm ở KAN-21).
+- Thông báo theo giờ của phần phát triển sau (voucher, sự kiện, Premium): chốt cách làm khi phát triển, không dùng job theo giờ (QĐ-82).
 - Thống kê ADM-02 (KAN-20): tổng hợp mỗi giờ, có thể thêm bảng tổng hợp riêng.

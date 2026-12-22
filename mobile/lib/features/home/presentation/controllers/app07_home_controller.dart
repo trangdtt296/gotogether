@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:gotogether/core/analytics/analytics_tracker.dart';
 import 'package:gotogether/core/auth/session_repository.dart';
 import 'package:gotogether/core/error/app_failure.dart';
@@ -7,6 +9,7 @@ import 'package:gotogether/features/groups/data/groups_api.dart';
 import 'package:gotogether/features/groups/domain/group_models.dart';
 import 'package:gotogether/features/home/data/home_repository.dart';
 import 'package:gotogether/features/home/domain/home_models.dart';
+import 'package:gotogether/features/notifications/data/weekly_reminders.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'app07_home_controller.g.dart';
@@ -41,6 +44,8 @@ class App07HomeController extends _$App07HomeController {
     if (!ref.mounted) return data;
     _loadedAt = DateTime.now();
     ref.read(viewedCityProvider.notifier).set(data.city.id);
+    // APP-39 BR-03 (QĐ-82): mở app, đổi thành phố thì đặt lại nhắc tuần trên máy
+    unawaited(ref.read(weeklyRemindersProvider).sync(data));
     if (!_viewTracked) {
       _viewTracked = true;
       ref.read(analyticsTrackerProvider).track('home_view', {

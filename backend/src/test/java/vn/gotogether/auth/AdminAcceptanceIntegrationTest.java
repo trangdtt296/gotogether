@@ -101,31 +101,91 @@ class AdminAcceptanceIntegrationTest {
   }
 
   @Test
-  void AT04_ADM19_muaKetThucDu1NgayDuocChotVaMoPoster_muaVuaKetThucThiChua() throws Exception {
+  void AT04_ADM19_muaKetThucDu1NgayCoNutChotMua_muaVuaKetThucThiChua() throws Exception {
     long city = city("ZT-S4");
     LocalDate today = LocalDate.now(java.time.ZoneId.of("Asia/Ho_Chi_Minh"));
-    // Kết thúc 3 ngày trước: đã đủ 1 ngày; kết thúc hôm qua: chưa đủ 1 ngày
+    // Kết thúc 3 ngày trước: đã đủ 1 ngày; kết thúc hôm qua: chưa đủ 1 ngày (BR-07)
     long old = publishedSeason(city, "ZT cũ", today.minusDays(3 + 27), today.minusDays(3));
     long recent = publishedSeason(city, "ZT mới", today.minusDays(1 + 27), today.minusDays(1));
 
-    closeJob();
+    mvc.perform(get("/admin/seasons").header("Authorization", bearer()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$[?(@.id == %d)].finalizable".formatted(old)).value(true))
+        .andExpect(jsonPath("$[?(@.id == %d)].finalizable".formatted(recent)).value(false));
+    // QĐ-82: không có tác vụ tự chốt, chưa bấm thì chưa chốt
+    assertThat(finalizedAt(old)).isNull();
+  }
 
+  @Test
+  void AT05_ADM19_bamChotMuaThiCoDinhBangMoPosterGhiNhatKyTenAdmin() throws Exception {
+    long city = city("ZT-S5");
+    LocalDate today = LocalDate.now(java.time.ZoneId.of("Asia/Ho_Chi_Minh"));
+    long season = publishedSeason(city, "ZT chốt", today.minusDays(3 + 27), today.minusDays(3));
+
+    mvc.perform(post("/admin/seasons/{id}/finalize", season).header("Authorization", bearer()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.finalizable").value(false))
+        .andExpect(jsonPath("$.finalizedAt").isNotEmpty());
+
+    assertThat(finalizedAt(season)).isNotNull();
     assertThat(
             jdbc.queryForObject(
-                "SELECT finalized_at FROM season WHERE id = ?", Timestamp.class, old))
+                "SELECT poster_opened_at FROM season WHERE id = ?", Timestamp.class, season))
         .isNotNull();
+    // BR-03: người thực hiện là admin đã bấm
     assertThat(
-            jdbc.queryForObject(
-                "SELECT poster_opened_at FROM season WHERE id = ?", Timestamp.class, old))
-        .isNotNull();
-    assertThat(
-            jdbc.queryForObject(
-                "SELECT finalized_at FROM season WHERE id = ?", Timestamp.class, recent))
-        .isNull();
-    assertThat(
-            jdbc.queryForObject(
-                "SELECT poster_opened_at FROM season WHERE id = ?", Timestamp.class, recent))
-        .isNull();
+            jdbc.queryForList(
+                "SELECT actor_id FROM admin_audit_log WHERE target_type = 'SEASON'"
+                    + " AND target_id = ? AND action IN ('SEASON_FINALIZE', 'SEASON_POSTER_OPEN')",
+                String.class,
+                String.valueOf(season)))
+        .hasSize(2)
+        .containsOnly(String.valueOf(adminId));
+  }
+
+  @Test
+  void AT06_ADM19_goiThangApiChotMuaChuaDu1NgayHoacDaChotThiMSGA1917() throws Exception {
+    long city = city("ZT-S6");
+    LocalDate today = LocalDate.now(java.time.ZoneId.of("Asia/Ho_Chi_Minh"));
+    long recent = publishedSeason(city, "ZT mới", today.minusDays(1 + 27), today.minusDays(1));
+    long old = publishedSeason(city("ZT-S6B"), "ZT cũ", today.minusDays(30), today.minusDays(3));
+
+    mvc.perform(post("/admin/seasons/{id}/finalize", recent).header("Authorization", bearer()))
+        .andExpect(status().isConflict())
+        .andExpect(jsonPath("$.code").value("MSG-A19-17"));
+    assertThat(finalizedAt(recent)).isNull();
+
+    mvc.perform(post("/admin/seasons/{id}/finalize", old).header("Authorization", bearer()))
+        .andExpect(status().isOk());
+    Timestamp first = finalizedAt(old);
+    mvc.perform(post("/admin/seasons/{id}/finalize", old).header("Authorization", bearer()))
+        .andExpect(status().isConflict())
+        .andExpect(jsonPath("$.code").value("MSG-A19-17"));
+    assertThat(finalizedAt(old)).isEqualTo(first);
+  }
+
+  @Test
+  void AT07_ADM19_ketThuc3NgayChuaChotThiAPP27VanDangChotKetQua() {
+    long city = city("ZT-S7");
+    LocalDate today = LocalDate.now(java.time.ZoneId.of("Asia/Ho_Chi_Minh"));
+    long season = publishedSeason(city, "ZT chờ", today.minusDays(3 + 27), today.minusDays(3));
+    long user =
+        jdbc.queryForObject(
+            "INSERT INTO app_user (username, display_name, status) VALUES ('zt_s7', 'ZT', 'ACTIVE')"
+                + " RETURNING id",
+            Long.class);
+
+    var board = leaderboard.leaderboard(user, city, season);
+
+    // BR-07 của ADM-19, BR-09 của APP-27: MSG-27-02 tới khi admin chốt
+    assertThat(board.settling()).isTrue();
+  }
+
+  @Autowired vn.gotogether.leaderboard.service.LeaderboardService leaderboard;
+
+  private Timestamp finalizedAt(long season) {
+    return jdbc.queryForObject(
+        "SELECT finalized_at FROM season WHERE id = ?", Timestamp.class, season);
   }
 
   @Disabled(
@@ -133,12 +193,6 @@ class AdminAcceptanceIntegrationTest {
           + " chốt đọc từ leaderboard_snapshot nên không đổi theo lượt, đã kiểm ở ADM-27 AT-03.")
   @Test
   void AT03_ADM19_muaDaChotThiHuyLuotCuKhongDoiBang() {}
-
-  @Autowired vn.gotogether.seasons.service.SeasonAdminService seasonService;
-
-  private void closeJob() {
-    seasonService.closeEndedSeasons();
-  }
 
   // ---------- ADM-22 Tham số ----------
 
@@ -426,5 +480,185 @@ class AdminAcceptanceIntegrationTest {
             .content(
                 "{\"identifier\":\"%s\",\"password\":\"%s\",\"device\":%s}"
                     .formatted(identifier, password, device)));
+  }
+
+  // ---------- ADM-22 Dọn dữ liệu đến hạn, ADM-02 Việc cần làm (QĐ-82) ----------
+
+  @Test
+  void AT03_ADM22_donDuLieuXoaTaiKhoanQuaHanVaDuLieuQuaThoiHanLuu() throws Exception {
+    int days = params.getInt(vn.gotogether.settings.api.ParamKey.SYSTEM_DATA_RETENTION_DAYS);
+    long a = appUser("zt_a22_a");
+    long aRequest = deletionRequest(a, "now() - interval '1 day'");
+    long b = appUser("zt_a22_b");
+    // B đã khôi phục: yêu cầu bị hủy, tài khoản hoạt động
+    jdbc.update(
+        "INSERT INTO account_deletion_request (user_id, source, purge_after, status)"
+            + " VALUES (?, 'APP', now() - interval '1 day', 'CANCELLED')",
+        b);
+    long oldAttempt = attempt(b, days + 1);
+    long newAttempt = attempt(b, days - 1);
+    long oldLog = securityLog(days + 1);
+    long newLog = securityLog(days - 1);
+
+    mvc.perform(post("/admin/due-data/clean").header("Authorization", bearer()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.accounts").value(org.hamcrest.Matchers.greaterThanOrEqualTo(1)))
+        .andExpect(jsonPath("$.lastRunAt").isNotEmpty());
+
+    assertThat(userStatus(a)).isEqualTo("DELETED");
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT status FROM account_deletion_request WHERE id = ?", String.class, aRequest))
+        .isEqualTo("COMPLETED");
+    assertThat(userStatus(b)).isEqualTo("ACTIVE");
+    assertThat(latitude(oldAttempt)).isNull();
+    assertThat(latitude(newAttempt)).isNotNull();
+    assertThat(count("SELECT count(*) FROM security_event_log WHERE id = ?", oldLog)).isZero();
+    assertThat(count("SELECT count(*) FROM security_event_log WHERE id = ?", newLog)).isOne();
+    // BR-07: nhật ký chỉ ghi số lượng
+    String reason =
+        jdbc.queryForObject(
+            "SELECT reason FROM admin_audit_log WHERE action = 'DATA_CLEANUP'"
+                + " ORDER BY id DESC LIMIT 1",
+            String.class);
+    assertThat(reason).startsWith("Tài khoản: ").doesNotContain("zt_a22");
+  }
+
+  @Test
+  void AT04_ADM22_khongCoDuLieuDenHanThiDonLaiKhongXoaGi() throws Exception {
+    mvc.perform(post("/admin/due-data/clean").header("Authorization", bearer()))
+        .andExpect(status().isOk());
+
+    mvc.perform(get("/admin/due-data").header("Authorization", bearer()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.accounts").value(0))
+        .andExpect(jsonPath("$.logs").value(0))
+        .andExpect(jsonPath("$.checkinLocations").value(0))
+        .andExpect(jsonPath("$.notifications").value(0));
+    mvc.perform(post("/admin/due-data/clean").header("Authorization", bearer()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.accounts").value(0))
+        .andExpect(jsonPath("$.logs").value(0))
+        .andExpect(jsonPath("$.checkinLocations").value(0))
+        .andExpect(jsonPath("$.notifications").value(0));
+  }
+
+  @Test
+  void AT03_ADM02_viecCanLamDemMuaChoChotVaTaiKhoanQuaHan_vaiTroNoiDungKhongThay()
+      throws Exception {
+    long seasonsBefore = todo("$.seasonsToFinalize");
+    long accountsBefore = todo("$.accountsDue");
+    LocalDate today = LocalDate.now(java.time.ZoneId.of("Asia/Ho_Chi_Minh"));
+    publishedSeason(city("ZT-T1"), "ZT chờ chốt", today.minusDays(30), today.minusDays(3));
+    deletionRequest(appUser("zt_a02_a"), "now() - interval '1 day'");
+    deletionRequest(appUser("zt_a02_b"), "now() - interval '2 days'");
+
+    assertThat(todo("$.seasonsToFinalize")).isEqualTo(seasonsBefore + 1);
+    assertThat(todo("$.accountsDue")).isEqualTo(accountsBefore + 2);
+
+    long content = createAdmin("zt-a02-content@test.invalid", AdminRole.CONTENT);
+    mvc.perform(
+            get("/admin/dashboard/todo")
+                .header("Authorization", "Bearer " + tokenOf(content, AdminRole.CONTENT)))
+        .andExpect(status().isForbidden());
+  }
+
+  private long todo(String path) throws Exception {
+    String body =
+        mvc.perform(get("/admin/dashboard/todo").header("Authorization", bearer()))
+            .andExpect(status().isOk())
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+    return ((Number) com.jayway.jsonpath.JsonPath.read(body, path)).longValue();
+  }
+
+  private long appUser(String username) {
+    return jdbc.queryForObject(
+        "INSERT INTO app_user (username, email, email_normalized, display_name, status)"
+            + " VALUES (?, ?, ?, 'ZT', 'ACTIVE') RETURNING id",
+        Long.class,
+        username,
+        username + "@example.com",
+        username + "@example.com");
+  }
+
+  /** Tài khoản chờ xóa với hạn xóa vĩnh viễn {@code purgeAfter} (biểu thức SQL). */
+  private long deletionRequest(long user, String purgeAfter) {
+    jdbc.update("UPDATE app_user SET status = 'PENDING_DELETION' WHERE id = ?", user);
+    return jdbc.queryForObject(
+        "INSERT INTO account_deletion_request (user_id, source, purge_after) VALUES (?, 'APP', "
+            + purgeAfter
+            + ") RETURNING id",
+        Long.class,
+        user);
+  }
+
+  private long attempt(long user, int daysAgo) {
+    long city = city("ZT-AT" + daysAgo);
+    LocalDate start = LocalDate.now().minusDays(7);
+    long season = publishedSeason(city, "ZT lượt", start, start.plusDays(27));
+    long week =
+        jdbc.queryForObject(
+            "SELECT id FROM season_week WHERE season_id = ? ORDER BY week_no LIMIT 1",
+            Long.class,
+            season);
+    long mission =
+        jdbc.queryForObject(
+            "INSERT INTO mission (code, city_id, title, description, mission_type, difficulty,"
+                + " status) VALUES (?, ?, 'X', 'x', 'CITY_FREE', 'EASY', 'READY') RETURNING id",
+            Long.class,
+            "ZT-AT" + daysAgo,
+            city);
+    long schedule =
+        jdbc.queryForObject(
+            "INSERT INTO mission_schedule (season_id, season_week_id, city_id, slot, mission_id)"
+                + " VALUES (?, ?, ?, 'EASY', ?) RETURNING id",
+            Long.class,
+            season,
+            week,
+            city,
+            mission);
+    long group =
+        jdbc.queryForObject(
+            "INSERT INTO player_group (city_id, name, invite_code, leader_user_id)"
+                + " VALUES (?, 'ZT', ?, ?) RETURNING id",
+            Long.class,
+            city,
+            "ZA" + (1000 + daysAgo),
+            user);
+    return jdbc.queryForObject(
+        "INSERT INTO mission_attempt (mission_schedule_id, mission_id, group_id, user_id,"
+            + " submit_deadline_at, latitude, longitude, accuracy_m, checkin_at)"
+            + " VALUES (?, ?, ?, ?, now(), 21.03, 105.85, 8, now() - make_interval(days => ?))"
+            + " RETURNING id",
+        Long.class,
+        schedule,
+        mission,
+        group,
+        user,
+        daysAgo);
+  }
+
+  private long securityLog(int daysAgo) {
+    return jdbc.queryForObject(
+        "INSERT INTO security_event_log (event_type, ip_address, occurred_at)"
+            + " VALUES ('LOGIN_SUCCESS', '10.0.0.1', now() - make_interval(days => ?))"
+            + " RETURNING id",
+        Long.class,
+        daysAgo);
+  }
+
+  private String userStatus(long user) {
+    return jdbc.queryForObject("SELECT status FROM app_user WHERE id = ?", String.class, user);
+  }
+
+  private Object latitude(long attempt) {
+    return jdbc.queryForObject(
+        "SELECT latitude FROM mission_attempt WHERE id = ?", Object.class, attempt);
+  }
+
+  private long count(String sql, long id) {
+    return jdbc.queryForObject(sql, Long.class, id);
   }
 }

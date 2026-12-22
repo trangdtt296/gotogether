@@ -106,6 +106,7 @@ public class HomeService {
         week == null ? MissionAreaStatus.NO_SEASON : areaStatus(rows.size(), week, now),
         done.stream().mapToInt(Completion::points).sum(),
         week == null ? null : week.endAt(),
+        missions.nextWeekStart(city.id(), now).orElse(null),
         now,
         notifications.countUnread(userId),
         new HomeResponse.HomeMissionPoints(

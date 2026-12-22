@@ -69,7 +69,7 @@ Code: `shared.storage.FileStorage`, gồm `S3FileStorage` (`STORAGE_MODE=s3`) v�
    - Đặt quota và cảnh báo chi phí cho bucket ở nhà cung cấp.
 6. **Xóa theo chính sách:**
    - Bucket chỉ cần 1 lifecycle rule: *hủy multipart upload chưa hoàn tất sau 1 ngày*.
-   - Việc xóa ảnh theo nghiệp vụ do job của từng module gọi `FileStorage.delete`, ví dụ:
+   - Việc xóa ảnh theo nghiệp vụ do service của từng module gọi `FileStorage.delete` (không có job theo giờ, QĐ-82), ví dụ:
      - xóa PII (ảnh đại diện) 30 ngày sau khi xác nhận xóa tài khoản (QĐ-30);
      - ảnh kép giữ cho thành viên còn lại (QĐ-30);
      - ảnh bị yêu cầu gỡ thì ẩn, không xóa tem (GT-033).

@@ -131,6 +131,38 @@ class AppCityListAcceptanceIntegrationTest {
     assertThat(home.cityOptions(0.0, 0.0).nearbyCityId()).isNull();
   }
 
+  @Test
+  void AT18_APP39_coTuanSauThiTrangChuTraGioBatDauTuanSauDeAppDatNhac() {
+    long user = user("zt_a18");
+    long season =
+        jdbc.queryForObject("SELECT id FROM season WHERE city_id = ?", Long.class, openCity);
+    jdbc.update(
+        "INSERT INTO season_week (season_id, week_no, start_at, end_at) VALUES (?, 2,"
+            + " date_trunc('second', now()) + interval '6 days 1 second',"
+            + " now() + interval '13 days')",
+        season);
+
+    HomeResponse result = home.load(user, openCity, null, null);
+
+    // BR-03 (QĐ-82): tuần sau bắt đầu ngay sau hạn chót tuần này
+    assertThat(result.nextWeekStartsAt()).isAfter(result.weekEndsAt());
+    assertThat(result.nextWeekStartsAt())
+        .isEqualTo(
+            jdbc.queryForObject(
+                    "SELECT start_at FROM season_week WHERE season_id = ? AND week_no = 2",
+                    java.sql.Timestamp.class,
+                    season)
+                .toInstant());
+  }
+
+  @Test
+  void AT21_APP39_tuanCuoiMuaChuaCoMuaSauThiKhongCoTuanSau_appKhongDatNhacTuanMoi() {
+    long user = user("zt_a21");
+
+    assertThat(home.load(user, openCity, null, null).nextWeekStartsAt()).isNull();
+    assertThat(home.load(user, closedCity, null, null).nextWeekStartsAt()).isNull();
+  }
+
   // ---------- Dữ liệu ----------
 
   private HomeCityOption option(HomeCityListResponse r, long cityId) {
