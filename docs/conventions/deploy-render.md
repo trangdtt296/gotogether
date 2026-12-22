@@ -21,7 +21,8 @@ chờ khởi động; khi đó gửi email được bằng SMTP trở lại (`MA
 ## 1. Neon (database)
 
 1. Đăng ký https://neon.com, tạo project `gotogether`, khu vực **AWS Asia Pacific (Singapore)**,
-   database `gotogether`.
+   database `gotogether`, **Postgres 19** (cùng bản với máy dev và CI). Chỉ bật dịch vụ Postgres
+   database, các dịch vụ khác (Object storage, Functions…) để tắt.
 2. **Connect** → tắt **Connection pooling** để lấy địa chỉ **kết nối trực tiếp** (host không có
    `-pooler`). Nút “Dọn dữ liệu” (`pg_try_advisory_lock`) và khóa của Liquibase cần giữ một phiên
    kết nối, không chạy đúng qua pooler.
