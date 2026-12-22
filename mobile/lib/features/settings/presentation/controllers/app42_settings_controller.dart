@@ -158,7 +158,7 @@ class App42SettingsController extends _$App42SettingsController {
   }
 
   void _trackGoogle(String action, String result) =>
-      ref.read(analyticsTrackerProvider).track('google_link', {'action': action, 'result': result});
+      ref.read(analyticsTrackerProvider).track('link_google', {'action': action, 'result': result});
 
   /// A2: hủy phiên ở máy chủ (lỗi mạng / máy chủ vẫn đăng xuất trên máy), rồi xóa phiên trên máy.
   Future<void> logout() async {

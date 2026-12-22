@@ -8,8 +8,11 @@ import static org.mockito.Mockito.when;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,6 +30,7 @@ import vn.gotogether.shared.error.MsgCode;
 /** AT phía máy chủ của APP-11, 12, 15, 16 trên database thật. Rollback sau test. */
 @SpringBootTest
 @Transactional
+@ExtendWith(OutputCaptureExtension.class)
 class GroupAcceptanceIntegrationTest {
 
   @Autowired CreateGroupService create;
@@ -130,6 +134,17 @@ class GroupAcceptanceIntegrationTest {
 
     assertThat(rejected(() -> manage.approve(leader, g, request))).isEqualTo(MsgCode.MSG_16_11);
     assertThat(status(request)).isEqualTo("PENDING");
+  }
+
+  @Test
+  void APP14_groupJoinEventIsRecordedWithMemberCountWhenApproved(CapturedOutput output) {
+    long g = group(leader, "ZT A", hanoi);
+    long request = request(g, second, hanoi);
+
+    manage.approve(leader, g, request);
+
+    assertThat(status(request)).isEqualTo("APPROVED");
+    assertThat(output).contains("event=group_join memberCount=2");
   }
 
   @Test

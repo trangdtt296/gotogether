@@ -51,7 +51,7 @@ Làm 2 lần: một lần cho `gotogether-dev`, một lần cho `gotogether-prod
 
 1. Đăng nhập https://console.firebase.google.com bằng tài khoản vận hành → *Add project*.
    - Tên: `gotogether-dev` (lần sau: `gotogether-prod`).
-   - Có thể tắt Google Analytics.
+   - **Bật Google Analytics** (KAN-20 dùng Firebase Analytics); chọn tài khoản Analytics của dự án.
    - Gói **Spark** (miễn phí); FCM không tính phí.
 2. *Project settings → General → Your apps → Add app → Android*:
    - package `vn.gotogether.app.dev` (prod: `vn.gotogether.app`);
@@ -76,6 +76,21 @@ Làm 2 lần: một lần cho `gotogether-dev`, một lần cho `gotogether-prod
    Chạy backend: log có dòng `Push FCM: project=gotogether-dev` là được.
 
 > Tạo Firebase project thì cũng tạo luôn một Google Cloud project trùng tên. Bước A2 dùng chính project này.
+
+### A1b. Đo lường và giám sát lỗi: Firebase Analytics, Crashlytics (KAN-20, ~20 phút)
+Làm cho cả `gotogether-dev` và `gotogether-prod`. App không cần file cấu hình thêm: dùng chung thông số Firebase trong `mobile/env/<flavor>.json`.
+
+1. Project đã tạo mà chưa bật Analytics: *Project settings → Integrations → Google Analytics → Enable*.
+2. *Crashlytics* (menu Run / DevOps) → *Enable Crashlytics*. Crash đầu tiên hiện sau khi chạy bản release (bản debug không gửi).
+3. Cảnh báo crash: *Crashlytics → Alerts* (hoặc *Project settings → Integrations*) bật email cho *New fatal issue*, *Regressed issue*, *Velocity alert*; thêm email vận hành.
+4. iOS (bản phát hành, làm khi có B5): để Crashlytics đọc được stack trace, tải dSYM lên sau khi build. Thêm Run Script `${BUILD_DIR%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run` vào target Runner, hoặc chạy tay `upload-symbols -gsp <GoogleService-Info.plist> -p ios <thư mục dSYM>`.
+5. Android: Gradle plugin `com.google.firebase.crashlytics` đã có trong `mobile/android`; bản phát hành có làm rối mã (obfuscate) thì bật tải mapping khi làm B2.
+
+Nguyên tắc (KAN-20):
+- Sự kiện ở mục "Sự kiện đo lường" của SRS: phần xảy ra trên app gửi Firebase Analytics (`AnalyticsTracker`); phần xảy ra trên máy chủ (thao tác Web admin, duyệt vào nhóm, trao huy hiệu) ghi log `event=<tên> …` qua logger `analytics` của backend (`ServerEvents`).
+- Không gửi dữ liệu cá nhân (email, tên, số điện thoại, token), không đặt user id; Android tắt thu mã quảng cáo.
+- Bản debug không gửi Analytics / Crashlytics, chỉ in log `[analytics] …`.
+- Lỗi API: backend ghi lỗi 5xx mức ERROR kèm `requestId`, method, đường dẫn (bản prod log JSON). Khi có server prod (B7), đặt cảnh báo theo log: có dòng `level=ERROR` hoặc tỉ lệ 5xx vượt ngưỡng thì gửi email vận hành.
 
 ### A2. Google OAuth Client ID (~45 phút)
 `mobile/env/dev.json` đang có sẵn một Web Client ID dev, tạo trong một Google Cloud project của tài khoản cá nhân. Có 2 cách:

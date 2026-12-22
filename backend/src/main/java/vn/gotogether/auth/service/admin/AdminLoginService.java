@@ -5,7 +5,6 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.OptionalLong;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -21,6 +20,7 @@ import vn.gotogether.auth.service.JwtService;
 import vn.gotogether.auth.service.SecureTokens;
 import vn.gotogether.settings.api.ParamKey;
 import vn.gotogether.settings.api.SystemParameterApi;
+import vn.gotogether.shared.analytics.ServerEvents;
 import vn.gotogether.shared.audit.AdminAuditLogger;
 import vn.gotogether.shared.config.AppProperties;
 import vn.gotogether.shared.error.ApiException;
@@ -35,7 +35,6 @@ import vn.gotogether.shared.error.MsgCode;
  * <p>Giao dịch không rollback khi ném {@link BusinessException}: bộ đếm sai, thời điểm khóa và nhật
  * ký vẫn được lưu khi trả lỗi.
  */
-@Slf4j
 @Service
 @RequiredArgsConstructor
 public class AdminLoginService {
@@ -270,9 +269,11 @@ public class AdminLoginService {
 
   /** Sự kiện đo lường {@code admin_login} (ADM-01 mục 13): vai trò, kết quả. */
   private static void track(AdminAccount account, String result) {
-    log.info(
-        "event=admin_login role={} result={}",
+    ServerEvents.record(
+        "admin_login",
+        "role",
         account == null ? "UNKNOWN" : account.getRole().name(),
+        "result",
         result);
   }
 

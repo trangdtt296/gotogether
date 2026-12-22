@@ -17,6 +17,7 @@ import vn.gotogether.groups.repository.MyGroupRepository;
 import vn.gotogether.settings.api.BannedWordApi;
 import vn.gotogether.settings.api.ParamKey;
 import vn.gotogether.settings.api.SystemParameterApi;
+import vn.gotogether.shared.analytics.ServerEvents;
 import vn.gotogether.shared.error.ApiException;
 import vn.gotogether.shared.error.BusinessException;
 import vn.gotogether.shared.error.ErrorCode;
@@ -179,6 +180,8 @@ public class GroupManageService {
     repository.insertMember(groupId, request.userId(), request.cityId(), now);
     repository.decide(requestId, "APPROVED", userId, now);
     notifier.approved(groupId, request.userId(), userId);
+    // APP-14 mục 12: số thành viên sau khi vào
+    ServerEvents.record("group_join", "memberCount", myGroups.findMembers(groupId).size());
   }
 
   @Transactional

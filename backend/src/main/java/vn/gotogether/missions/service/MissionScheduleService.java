@@ -31,6 +31,7 @@ import vn.gotogether.missions.repository.MissionScheduleRepository.WeekRow;
 import vn.gotogether.missions.service.MissionLibraryService.Actor;
 import vn.gotogether.settings.api.ParamKey;
 import vn.gotogether.settings.api.SystemParameterApi;
+import vn.gotogether.shared.analytics.ServerEvents;
 import vn.gotogether.shared.audit.AdminAuditLogger;
 import vn.gotogether.shared.error.ApiException;
 import vn.gotogether.shared.error.BusinessException;
@@ -184,6 +185,8 @@ public class MissionScheduleService {
           after == null ? null : after.code() + " – " + after.title(),
           "Tuần " + weeks.get(c.weekId()).weekNo() + ", " + city.name() + ", " + c.slot());
     }
+    // ADM-05 mục 12: số ô thay đổi
+    ServerEvents.record("schedule_save", "changes", changes.size());
     return buildGrid(seasonId, cityId, now);
   }
 

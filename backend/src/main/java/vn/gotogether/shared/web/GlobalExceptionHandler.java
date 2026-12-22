@@ -1,5 +1,6 @@
 package vn.gotogether.shared.web;
 
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -96,7 +97,7 @@ public class GlobalExceptionHandler {
   }
 
   @ExceptionHandler(Exception.class)
-  ProblemDetail handleOther(Exception ex) {
+  ProblemDetail handleOther(Exception ex, HttpServletRequest request) {
     if (ex instanceof ErrorResponse errorResponse) {
       // Lỗi chuẩn của Spring MVC (sai method, thiếu tham số, JSON hỏng…): giữ nguyên mã HTTP và
       // nội dung, thêm code để app / web xử lý như mọi lỗi khác.
@@ -108,7 +109,9 @@ public class GlobalExceptionHandler {
       }
       return pd;
     }
-    log.error("Lỗi không mong đợi", ex);
+    // KAN-20: lỗi 5xx ghi mức ERROR kèm requestId (MDC), method, đường dẫn (không có query) để
+    // cảnh báo theo log và tra lỗi; không ghi body vì có thể chứa mật khẩu, OTP, token
+    log.error("Lỗi không mong đợi {} {}", request.getMethod(), request.getRequestURI(), ex);
     return problem(ErrorCode.INTERNAL);
   }
 

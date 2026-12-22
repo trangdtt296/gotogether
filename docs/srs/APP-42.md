@@ -268,8 +268,8 @@ _Cài đặt_
 | --- | --- | --- |
 | settings_toggle | Đổi công tắc | Loại, bật / tắt |
 | account_delete | Yêu cầu xóa |  |
-| google_link | Liên kết / hủy liên kết Google | Hành động, kết quả |
-| apple_link | Liên kết / hủy liên kết Apple | Hành động, kết quả |
+| link_google | Liên kết / hủy liên kết Google (tên theo QĐ-81) | Hành động, kết quả |
+| link_apple | Liên kết / hủy liên kết Apple (tên theo QĐ-81) | Hành động, kết quả |
 
 ## 12. Câu hỏi mở (chưa chốt, không tự đoán khi code)
 
