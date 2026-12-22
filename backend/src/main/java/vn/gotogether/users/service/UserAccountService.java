@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import vn.gotogether.groups.api.GroupAccountApi;
 import vn.gotogether.settings.api.ReservedUsernameApi;
 import vn.gotogether.users.api.AccountStatus;
 import vn.gotogether.users.api.IdentityProvider;
@@ -32,6 +33,7 @@ class UserAccountService implements UserAccountApi {
   private final UserIdentityRepository identities;
   private final UserConsentRepository consents;
   private final AccountDeletionRequestRepository deletions;
+  private final GroupAccountApi groups;
   private final ReservedUsernameApi reservedUsernames;
   private final Clock clock;
   private final UsernameGenerator usernameGenerator = new UsernameGenerator();
@@ -213,6 +215,8 @@ class UserAccountService implements UserAccountApi {
     r.setRequestedAt(now);
     r.setPurgeAfter(purgeAfter);
     deletions.save(r);
+    // APP-16 BR-08: quyền trưởng nhóm chuyển ngay, người dùng vẫn giữ chỗ trong nhóm 30 ngày
+    groups.handOverLeadership(userId);
   }
 
   @Override

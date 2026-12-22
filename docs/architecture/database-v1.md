@@ -93,11 +93,11 @@ Các quy tắc có tham số (giới hạn số lần, thời gian, đổi nhóm
 
 ## 5. Lưu trữ và xóa dữ liệu (NFR-06)
 
-| Dữ liệu | Thời hạn | Cách xử lý (job định kỳ, làm ở ticket sau) |
+| Dữ liệu | Thời hạn | Cách xử lý (job định kỳ hằng đêm, giờ Việt Nam, KAN-21) |
 |---|---|---|
-| `mission_attempt.latitude/longitude`, `security_event_log`, `email_otp` | 90 ngày (`system.data_retention_days`) | Xóa tọa độ / xóa dòng |
+| `mission_attempt.latitude/longitude/accuracy_m`, `security_event_log`, `email_otp` | 90 ngày (`system.data_retention_days`) | Xóa tọa độ (`CheckinLocationRetentionJob`) / xóa dòng (`AuthDataRetentionJob`, kèm `verification_session` trỏ tới mã OTP đã xóa) |
 | `notification` | 90 ngày (APP-39 BR-02) | Xóa dòng |
-| Xóa tài khoản | 30 ngày chờ (`account_deletion_request.purge_after`) | Xóa trắng PII trên `app_user` (giữ dòng, `status = DELETED`, gán `anon_ref`); xóa `user_identity`, `user_device`, `user_session`; `user_consent` gỡ `user_id`, giữ `anon_ref` 5 năm |
+| Xóa tài khoản | 30 ngày chờ (`account_deletion_request.purge_after`) | `AccountPurgeJob` (03:00): xóa trắng PII trên `app_user` (giữ dòng, `status = DELETED`, gán `anon_ref` = `Deleted_User_#…`, `display_name` = "Người dùng đã rời đi"); xóa `user_identity`, `user_device`, `user_session`, `user_notification_setting`, `data_export_request`, `security_event_log`, `verification_session`, `email_otp` (theo email), `notification`, `user_poster_setting`; xóa tọa độ `mission_attempt`; `mission_proposal.show_name = false`; rời mọi nhóm (`leave_reason = ACCOUNT_DELETED`, chuyển trưởng nhóm hoặc giải tán nếu là người cuối), hủy yêu cầu vào nhóm đang chờ; `user_consent` gỡ `user_id`, `ip_address`, giữ `anon_ref` 5 năm; yêu cầu xóa sang `COMPLETED`, xóa email. Ảnh đại diện tải lên xóa khỏi kho sau khi commit |
 | Kỷ niệm nhóm | Giữ | `stamp`, `mission_completion` giữ nguyên; app hiện "Người dùng đã rời đi" |
 | `admin_audit_log` | Tối thiểu 2 năm | Chỉ ghi thêm |
 
@@ -110,5 +110,5 @@ Các quy tắc có tham số (giới hạn số lần, thời gian, đổi nhóm
 ## 7. Để làm ở ticket sau
 
 - Entity JPA và repository cho từng bảng: tạo khi làm chức năng của module đó.
-- Job dọn dữ liệu theo mục 5, job đóng / mở tuần, job hết hạn voucher.
+- Job đóng / mở tuần, job hết hạn voucher (job dọn dữ liệu mục 5 đã làm ở KAN-21).
 - Thống kê ADM-02 (KAN-20): tổng hợp mỗi giờ, có thể thêm bảng tổng hợp riêng.

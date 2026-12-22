@@ -112,6 +112,16 @@ public class JoinGroupRepository {
         cityId);
   }
 
+  /** APP-42 BR-03: hủy mọi yêu cầu vào nhóm đang chờ và xóa nhật ký nhập sai mã của người dùng. */
+  public void forgetUser(long userId, Instant at) {
+    jdbc.update(
+        "UPDATE group_join_request SET status = 'CANCELLED', decided_at = ?"
+            + " WHERE user_id = ? AND status = 'PENDING'",
+        Timestamp.from(at),
+        userId);
+    jdbc.update("DELETE FROM group_code_failure WHERE user_id = ?", userId);
+  }
+
   public void insertRequest(
       long groupId, long userId, long cityId, boolean wasRemovedBefore, Instant at) {
     jdbc.update(

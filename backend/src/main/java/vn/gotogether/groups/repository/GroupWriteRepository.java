@@ -144,6 +144,18 @@ public class GroupWriteRepository {
         userId);
   }
 
+  /** APP-42 BR-03: rời nhóm vì tài khoản đã xóa vĩnh viễn. */
+  public void leaveDeletedAccount(long groupId, long userId, Instant at) {
+    jdbc.update(
+        """
+        UPDATE group_member SET left_at = ?, leave_reason = 'ACCOUNT_DELETED'
+        WHERE group_id = ? AND user_id = ? AND left_at IS NULL
+        """,
+        Timestamp.from(at),
+        groupId,
+        userId);
+  }
+
   /** Giải tán nhóm và hủy các yêu cầu đang chờ duyệt (BR-09: điểm mùa không còn tính). */
   public void dissolve(long groupId, Instant at) {
     // Mọi thành viên thôi ở nhóm để lập hoặc vào được nhóm khác cùng thành phố (QĐ-01)
