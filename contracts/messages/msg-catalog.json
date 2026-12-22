@@ -3,36 +3,6 @@
   "version": "1.2",
   "messages": [
     {
-      "code": "MSG-01-01",
-      "screen": "APP-01",
-      "type": "(đã chuyển)",
-      "display": "Dùng MSG-47-01 của APP-47",
-      "title": "",
-      "body": "Xem APP-47 Trạng thái hệ thống.",
-      "buttons": "",
-      "deferred": false
-    },
-    {
-      "code": "MSG-01-02",
-      "screen": "APP-01",
-      "type": "(đã chuyển)",
-      "display": "Chuyển sang MSG-47-03 của APP-47",
-      "title": "",
-      "body": "Xem APP-47 Trạng thái hệ thống.",
-      "buttons": "",
-      "deferred": false
-    },
-    {
-      "code": "MSG-01-03",
-      "screen": "APP-01",
-      "type": "(đã chuyển)",
-      "display": "Chuyển sang MSG-47-04 của APP-47",
-      "title": "",
-      "body": "Xem APP-47 Trạng thái hệ thống.",
-      "buttons": "",
-      "deferred": false
-    },
-    {
       "code": "MSG-01-04",
       "screen": "APP-01",
       "type": "Thông báo",
@@ -50,36 +20,6 @@
       "title": "Tài khoản đã bị khóa",
       "body": "Tài khoản của bạn đã bị khóa do vi phạm quy định của GoTogether. Nếu bạn cho rằng đây là nhầm lẫn, liên hệ hotro@gotogether.vn hoặc fanpage GoTogether để được hỗ trợ.",
       "buttons": "Đã hiểu",
-      "deferred": false
-    },
-    {
-      "code": "MSG-01-06",
-      "screen": "APP-01",
-      "type": "(đã chuyển)",
-      "display": "Chuyển sang MSG-47-02 của APP-47",
-      "title": "",
-      "body": "Xem APP-47 Trạng thái hệ thống.",
-      "buttons": "",
-      "deferred": false
-    },
-    {
-      "code": "MSG-01-07",
-      "screen": "APP-01",
-      "type": "(đã chuyển)",
-      "display": "Dùng MSG-47-01 của APP-47",
-      "title": "",
-      "body": "Xem APP-47 Trạng thái hệ thống.",
-      "buttons": "",
-      "deferred": false
-    },
-    {
-      "code": "MSG-01-08",
-      "screen": "APP-01",
-      "type": "(đã chuyển)",
-      "display": "Chuyển sang MSG-47-05 của APP-47",
-      "title": "",
-      "body": "Xem APP-47 Trạng thái hệ thống.",
-      "buttons": "",
       "deferred": false
     },
     {

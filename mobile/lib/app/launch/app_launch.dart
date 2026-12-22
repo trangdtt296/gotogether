@@ -6,7 +6,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'app_launch.g.dart';
 
-/// Chọn màn hình đầu tiên khi mở app (QĐ-72, thay APP-01 đã bỏ).
+/// Chọn màn hình đầu tiên khi mở app, trong lúc APP-01 Màn hình chờ còn hiện (BR-05, QĐ-72).
 ///
 /// Chạy trong lúc màn khởi động của hệ thống (logo, tên app, khẩu hiệu) còn hiện, trước khung hình
 /// Flutter đầu tiên. Chỉ đọc dữ liệu trên máy (QĐ-71, NFR-02), không gọi API:

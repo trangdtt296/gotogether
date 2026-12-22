@@ -41,7 +41,7 @@
 | Người dùng | Người dùng có phiên đăng nhập trên máy. Khi vào từ APP-01, phiên, tài khoản, điều khoản và hồ sơ được kiểm tra ngay tại APP-07 (BR-14) |
 | Màn hình trước | APP-01 (mở app khi đã có phiên trên máy), APP-06 (xong luồng làm quen), hoặc bấm tab “Trang chủ” từ bất kỳ màn hình chính nào |
 | Màn hình tiếp theo | APP-08 Chọn thành phố, APP-09 Chi tiết nhiệm vụ, APP-10 Nhiệm vụ bí mật, APP-11 Nhóm của tôi, APP-12 Tạo nhóm, APP-14 Tham gia nhóm, APP-39 Thông báo, APP-22 Hộ chiếu của tôi, APP-27 Bảng xếp hạng, APP-34 Giới thiệu Premium, APP-36 Chung kết mùa; APP-03 Đăng nhập (phiên hết hạn, chờ xóa, bị khóa), APP-05 Tạo hồ sơ (hồ sơ chưa hoàn tất) theo BR-14 |
-| Màn hình liên quan | APP-01 Màn hình chờ (đã bỏ, QĐ-72; chuyển trách nhiệm kiểm tra phiên sang APP-07, QĐ-71), APP-47 Trạng thái hệ thống, ADM-05 Lịch nhiệm vụ (nhiệm vụ hiển thị ở đây), ADM-19 Mùa chơi, ADM-26 Điều khoản và chính sách |
+| Màn hình liên quan | APP-01 Màn hình chờ (kiểm tra phiên làm ở APP-07, QĐ-71), APP-47 Trạng thái hệ thống, ADM-05 Lịch nhiệm vụ (nhiệm vụ hiển thị ở đây), ADM-19 Mùa chơi, ADM-26 Điều khoản và chính sách |
 | Thiết kế | Bản mô phỏng theo bộ nhận diện GoTogether để làm prototype; team design hoàn thiện sau |
 
 ## 2. Mô tả nghiệp vụ
@@ -303,7 +303,7 @@ _Có nhóm, đã xong 1 nhiệm vụ tuần này_
 | secret_card_tap | Bấm thẻ nhiệm vụ bí mật | Tài khoản có Premium hay không |
 | group_switch | Đổi nhóm | Số nhóm của người dùng, thành phố nguồn, thành phố đích |
 | city_banner | Bấm trên banner thành phố khác | Hành động (xem / đóng) |
-| session_check_error | Khi kiểm tra phiên ở BR-14 không ra kết quả “ổn” (thay cho splash_error của APP-01) | Kết quả (401_expired, pending_deletion, locked, consent_required, profile_incomplete, network, server_5xx), màn hình đang kiểm tra (APP-07 hay màn hình đích) |
+| session_check_error | Khi kiểm tra phiên ở BR-14 không ra kết quả “ổn” | Kết quả (401_expired, pending_deletion, locked, consent_required, profile_incomplete, network, server_5xx), màn hình đang kiểm tra (APP-07 hay màn hình đích) |
 
 ## 14. Câu hỏi mở (chưa chốt, không tự đoán khi code)
 
@@ -311,7 +311,7 @@ _Có nhóm, đã xong 1 nhiệm vụ tuần này_
 
 ## 15. Màn hình liên quan
 
-- APP-01 – Màn hình chờ (file `APP-01.md`) – (đã bỏ, QĐ-72)
+- APP-01 – Màn hình chờ (file `APP-01.md`)
 - APP-06 – Xin quyền truy cập (file `APP-06.md`)
 - APP-08 – Chọn thành phố (file `APP-08.md`)
 - APP-09 – Chi tiết nhiệm vụ (file `APP-09.md`)
