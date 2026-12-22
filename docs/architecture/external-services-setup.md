@@ -212,6 +212,12 @@ Chuyển MapTiler (hoặc Stadia Maps / Mapbox) sang gói thương mại trướ
 ### B7. Server prod
 Khi có server thì đặt các biến trong `backend/.env.prod.example` làm biến môi trường của dịch vụ (systemd `EnvironmentFile=` với quyền `600`, hoặc secret của nền tảng hosting). File JSON Firebase đặt ngoài thư mục ứng dụng.
 
+Đo lường và giám sát lỗi cho prod (KAN-20, chuyển sang đây khi dev đã xong):
+- [ ] `gotogether-prod`: bật Google Analytics và Crashlytics (mục A1b, bước 1–2).
+- [ ] Bật email cảnh báo Crashlytics cho dev và prod (A1b bước 3), sau khi trang Crashlytics nhận crash đầu tiên từ bản release.
+- [ ] iOS: tải dSYM lên Crashlytics khi build bản phát hành (A1b bước 4, cần B5).
+- [ ] Backend: đặt cảnh báo theo log (dòng `level=ERROR`, tỉ lệ 5xx) gửi email vận hành.
+
 ---
 
 ## Sổ tài khoản (điền khi đăng ký; không ghi khóa ở đây)
