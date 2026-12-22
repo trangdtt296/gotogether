@@ -11,11 +11,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.jayway.jsonpath.JsonPath;
 import jakarta.persistence.EntityManager;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -30,10 +33,11 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
 import vn.gotogether.shared.mail.AppMailSender;
+import vn.gotogether.stamps.api.StampApi;
 
 /**
- * Tiêu chí nghiệm thu phía máy chủ của APP-05 (tạo hồ sơ), APP-41 (sửa hồ sơ) và APP-40 (tab Tôi).
- * Chạy thật qua API và database {@code gotogether_dev}, mỗi test rollback.
+ * Tiêu chí nghiệm thu phía máy chủ của APP-05 (tạo hồ sơ), APP-41 (sửa hồ sơ) và APP-40 (tab Hồ
+ * sơ). Chạy thật qua API và database {@code gotogether_dev}, mỗi test rollback.
  */
 @SpringBootTest
 @TestPropertySource(
@@ -48,6 +52,9 @@ class ProfileAcceptanceIntegrationTest {
   @Autowired JdbcTemplate jdbc;
   @Autowired EntityManager em;
   @Autowired PasswordEncoder passwordEncoder;
+  @Autowired StampApi stamps;
+  final Map<Long, long[]> seasonWeek = new HashMap<>();
+  int missionNo;
   @MockitoBean AppMailSender mailSender;
 
   MockMvc mvc;
@@ -193,7 +200,129 @@ class ProfileAcceptanceIntegrationTest {
   }
 
   @Test
-  @Disabled(
-      "ProfileService.overview() trả cứng số tem và huy hiệu bằng 0 (chưa nối module tem); ghi ở docs/ba-notes.md 21/12/2026")
-  void AT_04_APP40_nam_tem_hai_nhom_ba_huy_hieu() {}
+  void AT_04_APP40_nam_tem_hai_nhom_ba_huy_hieu() throws Exception {
+    saveProfile("Minh Anh", LocalDate.now(VN).minusYears(20)).andExpect(status().isOk());
+    long otherCity =
+        jdbc.queryForObject(
+            "INSERT INTO city (code, name, short_name, created_at)"
+                + " VALUES (?, 'ZT Profile 2', 'ZQ', now()) RETURNING id",
+            Long.class,
+            "ZQ" + userId);
+    // 2 nhóm ở 2 thành phố; 5 tem: 3 ở thành phố chính, 2 ở thành phố kia
+    long groupA = groupOf(cityId, "ZT A");
+    long groupB = groupOf(otherCity, "ZT B");
+    for (String slot : List.of("EASY", "MEDIUM", "HARD")) {
+      awardStamp(cityId, groupA, slot);
+    }
+    for (String slot : List.of("EASY", "MEDIUM")) {
+      awardStamp(otherCity, groupB, slot);
+    }
+    // Huy hiệu: FIRST_TRIP, BACKPACKER (2 thành phố) do máy chủ xét; PATHFINDER đã nhận từ trước;
+    // RARE_HUNTER đang tắt nên không đếm
+    jdbc.update(
+        "INSERT INTO user_badge (user_id, badge_id, awarded_at)"
+            + " SELECT ?, id, now() FROM badge WHERE code IN ('PATHFINDER', 'RARE_HUNTER')",
+        userId);
+    jdbc.update("UPDATE badge SET enabled = false WHERE code = 'RARE_HUNTER'");
+
+    mvc.perform(get("/app/me/overview").header("Authorization", "Bearer " + token))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.stampCount").value(5))
+        .andExpect(jsonPath("$.groupCount").value(2))
+        .andExpect(jsonPath("$.badgeCount").value(3));
+  }
+
+  private long groupOf(long city, String name) {
+    long group =
+        jdbc.queryForObject(
+            "INSERT INTO player_group (city_id, name, invite_code, leader_user_id)"
+                + " VALUES (?, ?, ?, ?) RETURNING id",
+            Long.class,
+            city,
+            name,
+            "Z" + city + name.charAt(name.length() - 1),
+            userId);
+    jdbc.update(
+        "INSERT INTO group_member (group_id, user_id, city_id, role) VALUES (?, ?, ?, 'LEADER')",
+        group,
+        userId,
+        city);
+    return group;
+  }
+
+  /** Mùa thử 4 tuần (đủ độ dài tối thiểu) và tuần 1 đang chạy: {mùa, tuần}. */
+  private long[] newSeasonWeek(long city) {
+    long season =
+        jdbc.queryForObject(
+            "INSERT INTO season (city_id, name, start_date, end_date, published_at)"
+                + " VALUES (?, 'ZT', current_date - 1, current_date + 26, now()) RETURNING id",
+            Long.class,
+            city);
+    long week =
+        jdbc.queryForObject(
+            "INSERT INTO season_week (season_id, week_no, start_at, end_at)"
+                + " VALUES (?, 1, now() - interval '1 day', now() + interval '6 days') RETURNING id",
+            Long.class,
+            season);
+    // Đủ 4 tuần như mùa thật, để không bị tính là "đã chơi trọn mùa" (huy hiệu FULL_SEASON)
+    jdbc.update(
+        "INSERT INTO season_week (season_id, week_no, start_at, end_at)"
+            + " SELECT ?, n, now() + make_interval(days => 7 * n - 8),"
+            + " now() + make_interval(days => 7 * n - 1) FROM generate_series(2, 4) n",
+        season);
+    return new long[] {season, week};
+  }
+
+  /** Một lượt hoàn thành ở tuần đang chạy của mùa thử, trao tem qua module stamps. */
+  private void awardStamp(long city, long group, String slot) {
+    long[] sw = seasonWeek.computeIfAbsent(city, this::newSeasonWeek);
+    long season = sw[0];
+    long week = sw[1];
+    long mission =
+        jdbc.queryForObject(
+            "INSERT INTO mission (code, city_id, title, description, mission_type, difficulty,"
+                + " status) VALUES (?, ?, 'X', 'x', 'CITY_FREE', ?, 'READY') RETURNING id",
+            Long.class,
+            "ZT-P" + ++missionNo,
+            city,
+            slot);
+    long schedule =
+        jdbc.queryForObject(
+            "INSERT INTO mission_schedule (season_id, season_week_id, city_id, slot, mission_id)"
+                + " VALUES (?, ?, ?, ?, ?) RETURNING id",
+            Long.class,
+            season,
+            week,
+            city,
+            slot,
+            mission);
+    long attempt =
+        jdbc.queryForObject(
+            "INSERT INTO mission_attempt (mission_schedule_id, mission_id, group_id, user_id,"
+                + " submit_deadline_at) VALUES (?, ?, ?, ?, now()) RETURNING id",
+            Long.class,
+            schedule,
+            mission,
+            group,
+            userId);
+    long completion =
+        jdbc.queryForObject(
+            "INSERT INTO mission_completion (attempt_id, mission_schedule_id, mission_id,"
+                + " season_id, season_week_id, city_id, group_id, submitted_by, completed_at,"
+                + " difficulty, points, back_photo_url, face_count)"
+                + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, now(), ?, 1, 'zt.jpg', 2) RETURNING id",
+            Long.class,
+            attempt,
+            schedule,
+            mission,
+            season,
+            week,
+            city,
+            group,
+            userId,
+            slot);
+    stamps.award(
+        new StampApi.Award(
+            completion, mission, city, season, week, "ZT", Instant.now(), List.of(userId)));
+  }
 }

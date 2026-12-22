@@ -28,6 +28,7 @@ import vn.gotogether.shared.storage.FileStorage;
 import vn.gotogether.shared.storage.ImageFormat;
 import vn.gotogether.users.api.AccountStatus;
 import vn.gotogether.users.api.IdentityProvider;
+import vn.gotogether.users.api.ProfileStatsProvider;
 import vn.gotogether.users.domain.AppUser;
 import vn.gotogether.users.domain.DisplayNamePolicy;
 import vn.gotogether.users.domain.UserIdentity;
@@ -70,6 +71,7 @@ public class ProfileService {
   private final UserIdentityRepository identities;
   private final CityApi cities;
   private final GroupApi groups;
+  private final ProfileStatsProvider profileStats;
   private final FileStorage storage;
   private final BirthDateCipher birthDateCipher;
   private final Clock clock;
@@ -81,25 +83,26 @@ public class ProfileService {
   }
 
   /**
-   * Tab "Tôi" (APP-40): tên, ảnh, thành phố chính, ngày tham gia và 3 ô số. Ngày sinh, giới tính
-   * không có ở đây (BR-01). Module tem chưa có nên số tem và huy hiệu trả 0 (E3); nối số thật khi
-   * có APP-22.
+   * Tab "Hồ sơ" (APP-40): tên, ảnh, thành phố chính, ngày tham gia và 3 ô số. Ngày sinh, giới tính
+   * không có ở đây (BR-01). Số tem, huy hiệu đếm như APP-26 (AT-04); đếm huy hiệu có thể trao huy
+   * hiệu còn sót nên giao dịch không chỉ đọc.
    */
-  @Transactional(readOnly = true)
+  @Transactional
   public MeOverviewResponse overview(long userId) {
     AppUser u = load(userId);
     String cityName =
         u.getMainCityId() == null
             ? null
             : cities.find(u.getMainCityId()).map(CityApi.CitySummary::name).orElse(null);
+    ProfileStatsProvider.Stats stats = profileStats.stats(userId);
     return new MeOverviewResponse(
         u.getDisplayName(),
         avatarViewUrl(u.getAvatarUrl()),
         cityName,
         u.getCreatedAt(),
-        0,
+        stats.stampCount(),
         groups.countActiveGroups(userId),
-        0);
+        stats.badgeCount());
   }
 
   /** Mục Tài khoản ở APP-42 (STT 2): tên đăng nhập, email, đã có mật khẩu chưa (BR-09). */

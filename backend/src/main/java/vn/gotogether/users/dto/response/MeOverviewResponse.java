@@ -8,9 +8,9 @@ import java.time.Instant;
  * @param avatarUrl địa chỉ xem được của ảnh đại diện; {@code null} khi chưa có ảnh
  * @param cityName tên thành phố chính; {@code null} khi chưa có
  * @param joinedAt thời điểm tạo tài khoản (UTC); app hiển thị "tham gia từ tháng/năm" giờ Việt Nam
- * @param stampCount số tem (APP-22), chưa có module tem thì 0 (E3)
+ * @param stampCount tổng tem còn hiệu lực, cùng số với APP-26 (AT-04)
  * @param groupCount số nhóm đang tham gia (APP-11)
- * @param badgeCount số huy hiệu, chưa có thì 0 (E3)
+ * @param badgeCount số huy hiệu đã nhận, cùng số với APP-26 (AT-04)
  */
 public record MeOverviewResponse(
     String displayName,
