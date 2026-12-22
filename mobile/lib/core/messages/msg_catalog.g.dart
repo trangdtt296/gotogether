@@ -13,14 +13,8 @@ class MsgInfo {
 }
 
 abstract final class MsgCode {
-  static const MSG_01_01 = "MSG-01-01";
-  static const MSG_01_02 = "MSG-01-02";
-  static const MSG_01_03 = "MSG-01-03";
   static const MSG_01_04 = "MSG-01-04";
   static const MSG_01_05 = "MSG-01-05";
-  static const MSG_01_06 = "MSG-01-06";
-  static const MSG_01_07 = "MSG-01-07";
-  static const MSG_01_08 = "MSG-01-08";
   static const MSG_03_01 = "MSG-03-01";
   static const MSG_03_02 = "MSG-03-02";
   static const MSG_03_03 = "MSG-03-03";
@@ -455,14 +449,8 @@ abstract final class MsgCode {
 }
 
 const Map<String, MsgInfo> msgCatalog = {
-  "MSG-01-01": MsgInfo(code: "MSG-01-01", screen: "APP-01", type: "(đã chuyển)", display: "Dùng MSG-47-01 của APP-47", title: "", body: "Xem APP-47 Trạng thái hệ thống.", buttons: ""),
-  "MSG-01-02": MsgInfo(code: "MSG-01-02", screen: "APP-01", type: "(đã chuyển)", display: "Chuyển sang MSG-47-03 của APP-47", title: "", body: "Xem APP-47 Trạng thái hệ thống.", buttons: ""),
-  "MSG-01-03": MsgInfo(code: "MSG-01-03", screen: "APP-01", type: "(đã chuyển)", display: "Chuyển sang MSG-47-04 của APP-47", title: "", body: "Xem APP-47 Trạng thái hệ thống.", buttons: ""),
   "MSG-01-04": MsgInfo(code: "MSG-01-04", screen: "APP-01", type: "Thông báo", display: "Toast trên APP-03, tự ẩn sau 3 giây", title: "", body: "Phiên đăng nhập đã hết hạn. Bạn đăng nhập lại nhé.", buttons: ""),
   "MSG-01-05": MsgInfo(code: "MSG-01-05", screen: "APP-01", type: "Lỗi", display: "Popup trên APP-03", title: "Tài khoản đã bị khóa", body: "Tài khoản của bạn đã bị khóa do vi phạm quy định của GoTogether. Nếu bạn cho rằng đây là nhầm lẫn, liên hệ hotro@gotogether.vn hoặc fanpage GoTogether để được hỗ trợ.", buttons: "Đã hiểu"),
-  "MSG-01-06": MsgInfo(code: "MSG-01-06", screen: "APP-01", type: "(đã chuyển)", display: "Chuyển sang MSG-47-02 của APP-47", title: "", body: "Xem APP-47 Trạng thái hệ thống.", buttons: ""),
-  "MSG-01-07": MsgInfo(code: "MSG-01-07", screen: "APP-01", type: "(đã chuyển)", display: "Dùng MSG-47-01 của APP-47", title: "", body: "Xem APP-47 Trạng thái hệ thống.", buttons: ""),
-  "MSG-01-08": MsgInfo(code: "MSG-01-08", screen: "APP-01", type: "(đã chuyển)", display: "Chuyển sang MSG-47-05 của APP-47", title: "", body: "Xem APP-47 Trạng thái hệ thống.", buttons: ""),
   "MSG-03-01": MsgInfo(code: "MSG-03-01", screen: "APP-03", type: "Lỗi", display: "Dòng báo lỗi dưới ô thứ nhất", title: "", body: "Bạn nhập tên đăng nhập hoặc email nhé.", buttons: ""),
   "MSG-03-02": MsgInfo(code: "MSG-03-02", screen: "APP-03", type: "Lỗi", display: "Dòng báo lỗi dưới ô mật khẩu", title: "", body: "Bạn nhập mật khẩu nhé.", buttons: ""),
   "MSG-03-03": MsgInfo(code: "MSG-03-03", screen: "APP-03", type: "Lỗi", display: "Dòng báo lỗi dưới ô mật khẩu", title: "", body: "Tên đăng nhập, email hoặc mật khẩu chưa đúng.", buttons: ""),

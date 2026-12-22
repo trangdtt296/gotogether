@@ -39,7 +39,7 @@
 | Phân hệ | Bắt đầu và tài khoản |
 | Nền tảng | App iOS, Android (chỉ hướng dọc) |
 | Người dùng | Người dùng chưa đăng nhập, có phiên đăng nhập đã hết hạn, hoặc vừa đăng xuất |
-| Màn hình trước | Mở app (màn khởi động hệ thống, QĐ-72; APP-01 đã bỏ), APP-02 Giới thiệu cách chơi, APP-42 Cài đặt (sau khi đăng xuất), APP-50 Đặt mật khẩu mới (sau khi lưu thành công), APP-49 và APP-48 (bấm “Đăng nhập” / “Quay lại đăng nhập”) |
+| Màn hình trước | APP-01 Màn hình chờ, APP-02 Giới thiệu cách chơi, APP-42 Cài đặt (sau khi đăng xuất), APP-50 Đặt mật khẩu mới (sau khi lưu thành công), APP-49 và APP-48 (bấm “Đăng nhập” / “Quay lại đăng nhập”) |
 | Màn hình tiếp theo | APP-05 Tạo hồ sơ, màn hình đích của link đang chờ hoặc APP-07 Trang chủ (đăng nhập thành công); APP-48 Quên mật khẩu; APP-49 Đăng ký tài khoản |
 | Màn hình liên quan | APP-42 Cài đặt (xóa tài khoản), ADM-16 Người dùng (khóa tài khoản), ADM-22 Tham số hệ thống (số lần sai mật khẩu, thời gian khóa tạm, ngưỡng theo IP), ADM-24 Trang web yêu cầu xóa tài khoản |
 | Thiết kế | Bản mô phỏng theo bộ nhận diện GoTogether để làm prototype; team design hoàn thiện sau |
@@ -387,7 +387,7 @@ _Đăng nhập_
 
 ## 15. Màn hình liên quan
 
-- APP-01 – Màn hình chờ (file `APP-01.md`) – (đã bỏ, QĐ-72)
+- APP-01 – Màn hình chờ (file `APP-01.md`)
 - APP-02 – Giới thiệu cách chơi (file `APP-02.md`)
 - APP-42 – Cài đặt (file `APP-42.md`)
 - APP-50 – Đặt mật khẩu mới (file `APP-50.md`)

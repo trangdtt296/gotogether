@@ -76,7 +76,7 @@ ADM-22 chỉnh các con số nghiệp vụ và bảo mật mà không cần sử
 | BR-01 | Chỉ Quản trị sửa; mọi thay đổi ghi nhật ký quản trị (NFR-08). |
 | BR-02 | Không áp dụng ngược cho lượt đang diễn ra. |
 | BR-03 | Email: mọi nơi nhận email chấp nhận mọi định dạng hợp lệ (QĐ-43); không có tham số giới hạn tên miền email. |
-| BR-04 | Phiên bản tối thiểu không được lớn hơn phiên bản mới nhất của cùng nền tảng; so sánh theo BR-07 của APP-47 (APP-01 đã bỏ, QĐ-72). |
+| BR-04 | Phiên bản tối thiểu không được lớn hơn phiên bản mới nhất của cùng nền tảng; so sánh theo BR-07 của APP-47. |
 | BR-05 | Số thành viên tối thiểu để làm nhiệm vụ và số khuôn mặt tối thiểu trong ảnh không lớn hơn số thành viên tối đa. |
 
 ### Bảng tham số và giá trị mặc định (QĐ-47)
