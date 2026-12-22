@@ -10,7 +10,8 @@ services:
     region: singapore
     dockerContext: ./backend
     dockerfilePath: ./backend/Dockerfile
-    branch: develop
+    # Chỉ deploy khi merge vào main; develop chỉ để code (không tốn phút build của Render)
+    branch: main
     autoDeploy: true
     buildFilter:
       paths: ["backend/**"]

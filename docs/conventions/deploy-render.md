@@ -15,8 +15,12 @@ chủ được phép tắt khi không có người dùng vì backend không còn
 
 Backend chạy profile `prod` vì máy chủ mở ra internet (log JSON, tắt Swagger, không có dữ liệu mẫu
 `dev-seed`, không có token giả Google / Apple), nhưng là môi trường dev: `APP_ENV=dev` nên
-`/public/health` báo `"env":"dev"`. Nhánh `develop` tự deploy lên Render (backend) và Vercel (web
-admin).
+`/public/health` báo `"env":"dev"`.
+
+**Chỉ deploy khi merge vào `main`**: `develop` để code hằng ngày, không deploy. Muốn cập nhật bản dev
+trên internet thì mở PR `develop` → `main` và merge; Render (backend, chỉ khi có thay đổi trong
+`backend/`) và Vercel (web admin) tự deploy từ `main`. Cách này giữ phút build miễn phí của Render
+(500 phút / tháng, mỗi lần build backend khoảng 5–10 phút).
 
 ## 1. Neon (database)
 
@@ -76,7 +80,8 @@ Lượng tải ra công khai miễn phí khoảng 5 GB / tháng, dùng chung v�
 
 1. Đăng ký https://render.com bằng GitHub, cho phép đọc repo `gotogether`.
 2. **New** → **Blueprint** → chọn repo; Render đọc `render.yaml` và tạo dịch vụ `gotogether-api`
-   (Docker, gói Free, Singapore, nhánh `develop`).
+   (Docker, gói Free, Singapore, nhánh `main`). Lần đầu: `main` phải có `render.yaml`, tức đã merge
+   `develop` vào `main`.
 3. Nhập các biến `sync: false`:
    - mục 1, 2, 3 ở trên;
    - `FIREBASE_CREDENTIALS_JSON`: khóa service account của Firebase project dev (dán JSON hoặc base64);
@@ -104,7 +109,8 @@ dùng. Xem log một request: nếu mọi request cùng một IP nội bộ củ
    - `API_BASE_URL` = `https://gotogether-api.onrender.com/api/v1`
    - `NEXT_PUBLIC_APP_ENV` = `dev` (hiện nhãn DEV, để không nhầm với bản thật)
    - `NEXT_PUBLIC_MAP_TILE_URL`, `NEXT_PUBLIC_MAP_ATTRIBUTION`: như `.env.production.example`
-4. **Settings → Git → Production Branch** = `develop`.
+4. **Settings → Git → Production Branch** = `main`. Vercel vẫn tạo bản xem thử (Preview) cho nhánh
+   khác; muốn tắt: **Settings → Git → Ignored Build Step** → chọn *Only build production*.
 5. Deploy xong, lấy địa chỉ (vd `https://gotogether-admin.vercel.app`) điền vào `ADMIN_WEB_BASE_URL`
    và `CORS_ALLOWED_ORIGINS` ở Render.
 
