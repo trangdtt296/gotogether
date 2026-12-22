@@ -56,8 +56,14 @@ public record AppProperties(
         boolean pathStyle) {}
   }
 
-  /** Cách gửi email: {@code log} (dev – chỉ ghi log) hoặc {@code smtp} (prod). */
-  public record Mail(String mode, String from) {}
+  /**
+   * Cách gửi email: {@code log} (dev – chỉ ghi log), {@code smtp}, hoặc {@code brevo} (API HTTPS
+   * của Brevo, cho máy chủ chặn cổng SMTP như Render Free).
+   */
+  public record Mail(String mode, String from, Brevo brevo) {}
+
+  /** API gửi email của Brevo; khóa chỉ đặt bằng biến môi trường {@code BREVO_API_KEY}. */
+  public record Brevo(String apiKey, String baseUrl) {}
 
   /**
    * Push notification (KAN-16): {@code log} (dev – chỉ ghi log) hoặc {@code fcm} (Firebase Cloud

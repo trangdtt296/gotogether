@@ -19,7 +19,7 @@ Dio dio(Ref ref) {
     BaseOptions(
       baseUrl: env.apiBaseUrl,
       connectTimeout: const Duration(seconds: 10),
-      receiveTimeout: const Duration(seconds: 20),
+      receiveTimeout: env.apiTimeout,
       headers: {'Accept': 'application/json', 'Accept-Language': 'vi'},
     ),
   );
