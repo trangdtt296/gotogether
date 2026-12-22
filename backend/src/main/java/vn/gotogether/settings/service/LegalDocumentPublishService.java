@@ -6,7 +6,6 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,13 +16,13 @@ import vn.gotogether.settings.domain.LegalDocumentDraft;
 import vn.gotogether.settings.domain.LegalDocumentVersion;
 import vn.gotogether.settings.repository.LegalDocumentDraftRepository;
 import vn.gotogether.settings.repository.LegalDocumentVersionRepository;
+import vn.gotogether.shared.analytics.ServerEvents;
 import vn.gotogether.shared.audit.AdminAuditLogger;
 import vn.gotogether.shared.error.BusinessException;
 import vn.gotogether.shared.error.MsgCode;
 import vn.gotogether.shared.error.NotFoundException;
 
 /** Cài đặt {@link LegalDocumentAdminApi} (ADM-26). */
-@Slf4j
 @Service
 @RequiredArgsConstructor
 class LegalDocumentPublishService implements LegalDocumentAdminApi {
@@ -159,7 +158,7 @@ class LegalDocumentPublishService implements LegalDocumentAdminApi {
                 format(v.getEffectiveAt()),
                 v.isRequireReconsent() ? "có" : "không"));
     // Sự kiện đo lường terms_publish (ADM-26 mục 12): văn bản, có bắt đồng ý lại
-    log.info("event=terms_publish doc={} reconsent={}", input.type(), v.isRequireReconsent());
+    ServerEvents.record("terms_publish", "doc", input.type(), "reconsent", v.isRequireReconsent());
 
     return toView(v, VersionStatus.SCHEDULED);
   }

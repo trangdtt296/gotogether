@@ -5,7 +5,6 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -17,6 +16,7 @@ import vn.gotogether.proposals.dto.request.ProposalDecisionRequest.ChecklistItem
 import vn.gotogether.proposals.dto.response.ProposalReviewResponse;
 import vn.gotogether.proposals.repository.ProposalReviewRepository;
 import vn.gotogether.proposals.repository.ProposalReviewRepository.Locked;
+import vn.gotogether.shared.analytics.ServerEvents;
 import vn.gotogether.shared.audit.AdminAuditLogger;
 import vn.gotogether.shared.error.ApiException;
 import vn.gotogether.shared.error.BusinessException;
@@ -25,7 +25,6 @@ import vn.gotogether.shared.error.MsgCode;
 import vn.gotogether.shared.error.NotFoundException;
 
 /** ADM-07 Duyệt đề xuất. */
-@Slf4j
 @Service
 @RequiredArgsConstructor
 public class ProposalReviewService {
@@ -137,7 +136,7 @@ public class ProposalReviewService {
       events.publishEvent(new ProposalApproved(p.userId()));
     }
     // Mục 12
-    log.info("event=proposal_decision decision={}", request.decision());
+    ServerEvents.record("proposal_decision", "decision", request.decision());
     return missionId;
   }
 }

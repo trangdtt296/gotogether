@@ -12,6 +12,7 @@ import vn.gotogether.notifications.api.NotificationApi;
 import vn.gotogether.notifications.api.NotificationApi.Category;
 import vn.gotogether.notifications.api.NotificationApi.Message;
 import vn.gotogether.proposals.api.ProposalApi;
+import vn.gotogether.shared.analytics.ServerEvents;
 import vn.gotogether.stamps.repository.BadgeRepository;
 import vn.gotogether.stamps.repository.BadgeRepository.BadgeRow;
 import vn.gotogether.stamps.repository.BadgeRepository.CityCount;
@@ -94,6 +95,8 @@ public class BadgeService {
           && !had.containsKey(p.badge().id())
           && repository.award(userId, p.badge().id(), now)) {
         fresh.add(p.badge());
+        // APP-26 mục 12: mã huy hiệu
+        ServerEvents.record("badge_earned", "badge", p.badge().code());
         notifications.send(
             userId,
             Category.PROPOSAL_BADGE_VOUCHER,

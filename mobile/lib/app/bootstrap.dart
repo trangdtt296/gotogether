@@ -8,6 +8,7 @@ import 'package:gotogether/app/app.dart';
 import 'package:gotogether/app/env/app_env.dart';
 import 'package:gotogether/app/launch/app_launch.dart';
 import 'package:gotogether/core/analytics/analytics_tracker.dart';
+import 'package:gotogether/core/monitoring/firebase_monitoring.dart';
 import 'package:gotogether/core/push/push_messaging.dart';
 import 'package:gotogether/core/state/provider_retry.dart';
 import 'package:gotogether/core/storage/local_prefs_storage.dart';
@@ -44,7 +45,8 @@ Future<void> bootstrap(AppEnv env, {List<Override> overrides = const []}) async 
     prefs: container.read(localPrefsStorageProvider),
   ).timeout(_launchReadTimeout, onTimeout: () => launchFallbackPath);
   container.read(launchPathProvider.notifier).set(path);
-  await firebaseReady;
+  // KAN-20: Firebase xong thì gửi các sự kiện đang chờ (app_open) và bật Crashlytics
+  await startMonitoring(firebaseReady: await firebaseReady, tracker: analytics);
   analytics.track('launch_route', {'target': path, 'durationMs': sw.elapsedMilliseconds});
 
   runApp(UncontrolledProviderScope(container: container, child: const GoTogetherApp()));

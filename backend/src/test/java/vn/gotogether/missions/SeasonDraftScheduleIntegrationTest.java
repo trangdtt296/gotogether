@@ -11,8 +11,11 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 import vn.gotogether.missions.dto.request.SaveScheduleRequest;
@@ -30,6 +33,7 @@ import vn.gotogether.shared.error.BusinessException;
 /** ADM-19 mùa Nháp và ADM-05 BR-03 bù nhiệm vụ cho tuần đang chạy. Rollback sau test. */
 @SpringBootTest
 @Transactional
+@ExtendWith(OutputCaptureExtension.class)
 class SeasonDraftScheduleIntegrationTest {
 
   @Autowired SeasonAdminService seasons;
@@ -81,7 +85,7 @@ class SeasonDraftScheduleIntegrationTest {
   }
 
   @Test
-  void muaMoiLaNhap_xepVaSuaThoaiMai_congBoThiChay() {
+  void muaMoiLaNhap_xepVaSuaThoaiMai_congBoThiChay(CapturedOutput output) {
     var season = seasons.create(body(6), admin);
     assertThat(season.status()).isEqualTo(SeasonStatus.DRAFT);
 
@@ -89,6 +93,8 @@ class SeasonDraftScheduleIntegrationTest {
     assertThat(grid.weeks()).allMatch(w -> !w.locked() && !w.addOnly());
     grid = put(season.id(), grid, 1, easy);
     put(season.id(), grid, 6, otherEasy);
+    // ADM-05 mục 12: schedule_save kèm số ô thay đổi
+    assertThat(output).contains("event=schedule_save changes=1");
 
     // Rút còn 4 tuần: lịch tuần 6 bị bỏ, lịch tuần 1 giữ
     var shorter = seasons.update(season.id(), body(4), admin);

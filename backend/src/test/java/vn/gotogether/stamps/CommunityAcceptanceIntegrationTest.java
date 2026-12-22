@@ -9,8 +9,11 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 import vn.gotogether.leaderboard.dto.response.LeaderboardResponse.LeaderboardEntry;
@@ -24,6 +27,7 @@ import vn.gotogether.stamps.service.BadgeService;
 /** AT phía máy chủ của APP-26, 27, 31 trên database thật. Rollback sau test. */
 @SpringBootTest
 @Transactional
+@ExtendWith(OutputCaptureExtension.class)
 class CommunityAcceptanceIntegrationTest {
 
   @Autowired BadgeService badges;
@@ -63,7 +67,7 @@ class CommunityAcceptanceIntegrationTest {
   }
 
   @Test
-  void AT_04_APP26_firstStampAwardsFirstTripOnceWithNotification() {
+  void AT_04_APP26_firstStampAwardsFirstTripOnceWithNotification(CapturedOutput output) {
     long user = user("zt_b1");
     complete(mission(week(1), "EASY"), group("ZT A", user), user, "EASY", Instant.now());
 
@@ -71,6 +75,8 @@ class CommunityAcceptanceIntegrationTest {
     badges.evaluate(user);
 
     assertThat(badgeCodes(user)).containsExactly("FIRST_TRIP");
+    // Mục 12: badge_earned ghi một lần, kèm mã huy hiệu
+    assertThat(output.getOut().split("event=badge_earned badge=FIRST_TRIP", -1)).hasSize(2);
     assertThat(
             jdbc.queryForList(
                 "SELECT target_params ->> 'route' FROM notification"
