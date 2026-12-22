@@ -14,7 +14,7 @@ MVP do 1 người làm, chạy local trước, không dùng Docker. Tham chiếu
 | App mobile | Flutter (Dart), build cả iOS và Android |
 | Web (admin + trang công khai) | Next.js (TypeScript) |
 | Backend | Spring Boot 4.1 / Java 25, 1 source dùng chung cho app và web |
-| Database | PostgreSQL 16 cài trực tiếp, xem bằng DBeaver |
+| Database | PostgreSQL cài trực tiếp, xem bằng DBeaver. Ban đầu bản 16; từ 22/12/2026 dùng bản 19 ở máy dev, CI và Neon |
 | Môi trường | 2 môi trường dev / prod; trước mắt code và build ở local |
 
 **Build iOS:** trước mắt chạy trên iOS Simulator hoặc iPhone thật qua Xcode (cần máy Mac). Chưa đưa lên TestFlight / App Store nên chưa cần tài khoản Apple Developer trả phí.
