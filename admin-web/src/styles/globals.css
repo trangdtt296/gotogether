@@ -1,4 +1,5 @@
 @import "./tokens.css";
+@import "./admin-theme.generated.css";
 
 *,
 *::before,
@@ -10,20 +11,59 @@ html,
 body {
   margin: 0;
   padding: 0;
-  background: var(--aw-bg);
-  color: var(--gt-ink);
-  font: 14px/1.45 var(--font-body);
+  background: var(--surface-app);
+  color: var(--text-primary);
+  font: var(--type-admin-body);
+  -webkit-font-smoothing: antialiased;
 }
 
 h1,
 h2,
 h3 {
-  font-family: var(--font-heading);
-  font-weight: 900;
   margin: 0;
+  font-family: var(--font-display);
+  /* Chữ Việt có dấu ở cỡ đậm cần line-height ≥ 1,3 */
+  line-height: 1.3;
 }
 
 a {
   color: inherit;
   text-decoration: none;
+}
+
+/* Vòng focus cho nút, link khi dùng bàn phím. Ô nhập / chọn thì đổi màu viền thay cho vòng ngoài. */
+:focus-visible {
+  outline: var(--size-focus-ring) solid var(--border-focus);
+  outline-offset: var(--size-focus-ring);
+}
+
+input:not([type="checkbox"], [type="radio"]):focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--border-focus);
+}
+
+/* Giảm chuyển động: bỏ nảy, rung, nhịp đập; chỉ giữ chuyển cảnh mờ ngắn */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* Chữ chỉ dành cho trình đọc màn hình */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }

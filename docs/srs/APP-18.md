@@ -182,6 +182,21 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | MSG-18-03 | Lỗi | Popup | Chưa mở được camera | Bạn thử lại nhé. | Thử lại |
 | MSG-18-04 | Lỗi | Popup | Chưa thấy đủ 2 người trong ảnh | Ảnh kép cần có ít nhất 2 khuôn mặt. Bạn chụp lại sao cho thấy rõ mặt mọi người nhé. | Chụp lại |
 
+## 9b. Tiêu chí nghiệm thu (Given / When / Then)
+
+> Bổ sung ngày 20/12/2026, chờ BA duyệt.
+
+| Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
+| --- | --- | --- | --- |
+| AT-01 | Vừa check-in hợp lệ, đã cho phép camera | Mở APP-18 | Camera sau mở, đồng hồ đếm ngược thời gian còn lại của lượt; không có lối chọn ảnh từ thư viện (BR-01, BR-03) |
+| AT-02 | Camera sau đang mở, ảnh có đủ 2 khuôn mặt | Bấm nút chụp | Chụp camera sau, đếm 3 giây rồi tự chụp camera trước, ghép ảnh kép và mở APP-19 (BR-02, AC-01) |
+| AT-03 | Ảnh kép chỉ đếm được dưới 2 khuôn mặt | Chụp xong | Hiện MSG-18-04, không mở APP-19; bấm “Chụp lại” thì quay về camera sau, đồng hồ vẫn chạy tiếp (BR-07, V-03, AC-04) |
+| AT-04 | Người dùng từ chối quyền camera | Mở APP-18 | Hiện MSG-18-01 với nút “Mở Cài đặt” (E1, V-01) |
+| AT-05 | Camera không mở được | Mở APP-18 | Hiện MSG-18-03; bấm “Thử lại” thì mở lại camera (E4) |
+| AT-06 | Đang ở APP-18 | Bấm “×” hoặc Back | Hiện MSG-18-02; “Ở lại” thì tiếp tục, “Dừng” thì hủy lượt và về APP-09 (A3, AC-03) |
+| AT-07 | Còn 30 giây | Đồng hồ chạy tiếp tới 0 | Lúc còn 30 giây đồng hồ đổi màu cảnh báo; về 0 thì mở APP-21 lý do MSG-21-04 (E2, V-02) |
+| AT-08 | App ở nền cho tới quá hạn chụp | Mở lại app | Mở APP-21 lý do MSG-21-04 (E3) |
+
 ## 10. Dữ liệu sử dụng
 
 | Nguồn | Dữ liệu |

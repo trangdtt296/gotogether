@@ -103,6 +103,14 @@ APP-23 cho xem lại một lần đi chơi: ảnh kép, con tem, nhiệm vụ, t
 
 UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8 px), vùng màn hình bo góc 48 px; CSS các class (`screen`, `sb`, `hi`, `btn-p`, `btn-s`, `dlg`…) nằm trong file Quy tắc chung. Để xem trước: dán HTML vào trong `<div class="device">…</div>` cùng CSS đó.
 
+### 5.0 Ảnh chụp bản dựng thật
+
+Chụp từ app (iOS Simulator, bản dev) ngày 22/12/2026, dữ liệu mẫu do `scripts/screenshots/seed.mjs` tạo (người chơi, nhóm, ảnh đều giả). Khi ảnh và wireframe khác nhau, ảnh là bản đang chạy; wireframe bên dưới giữ để tham khảo.
+
+<img src="images/APP-23.jpg" width="250" alt="APP-23 – Tem đã nhận">
+
+_Tem đã nhận_
+
 ### 5.1 Trạng thái: Mặc định (`stamp`)
 
 ```html
@@ -153,6 +161,21 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | MSG-23-02 | Lỗi | Popup | Bạn không xem được tem này | Tem này không thuộc hộ chiếu của bạn. | Đã hiểu |
 | MSG-23-04 | Thông báo | Dòng chú thích dưới ảnh kép (chỉ hiện với người đã rời nhóm) |  | Ảnh chụp khi bạn còn ở {tên nhóm}. Bạn vẫn xem và tải lại được ảnh này. |  |
 | MSG-23-03 | Lỗi | Popup | Chưa có quyền lưu ảnh | Bạn mở Cài đặt để cho GoTogether lưu ảnh nhé. | Để sau, Mở Cài đặt |
+
+## 9b. Tiêu chí nghiệm thu (Given / When / Then)
+
+> Bổ sung ngày 20/12/2026, chờ BA duyệt.
+
+| Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
+| --- | --- | --- | --- |
+| AT-01 | Người dùng có tem | Mở APP-23 | Thấy ảnh kép, con tem, độ khó, điểm, tuần, tên nhiệm vụ, thời gian, địa điểm và dòng Nhóm “{tên nhóm}” đã hoàn thành nhiệm vụ; không có tên, avatar thành viên (BR-04) |
+| AT-02 | Có tem trước và sau trong cùng thành phố | Vuốt ảnh | Chuyển sang tem tương ứng (AC-03) |
+| AT-03 | Đã cho phép lưu ảnh | Bấm “Tải ảnh” | Ảnh có logo GoTogether được lưu vào thư viện, hiện MSG-23-01 (A1, BR-03) |
+| AT-04 | Chưa cho phép lưu ảnh | Bấm “Tải ảnh” | Hiện MSG-23-03 với nút “Mở Cài đặt” (V-02) |
+| AT-05 | Đang xem một tem | Bấm “Xem nhiệm vụ” | Mở APP-09 của nhiệm vụ đó (AC-02) |
+| AT-06 | Người dùng không còn trong nhóm của lần đó | Mở tem cũ | Vẫn xem và tải được ảnh, có chú thích MSG-23-04, không có lối mở album (A4, BR-01) |
+| AT-07 | Tem không thuộc hộ chiếu của người dùng | Mở APP-23 của tem đó | Máy chủ không trả ảnh; app hiện MSG-23-02 rồi quay lại (E1, BR-02, V-01) |
+| AT-08 | Ảnh đã bị admin ẩn do vi phạm | Mở tem | Hiện khung “Ảnh đã bị ẩn” thay ảnh (E2) |
 
 ## 10. Dữ liệu sử dụng
 

@@ -1,4 +1,5 @@
-# Test dùng chung database với dev (gotogether_dev). Test hiện tại không cần database.
+# Test dùng chung database với dev (gotogether_dev). Test tích hợp cần PostgreSQL chạy sẵn;
+# trên CI có service postgres trong .github/workflows/ci-backend.yml.
 # Test nào ghi dữ liệu thì phải tự dọn (@Transactional để rollback).
 spring:
   datasource:
@@ -12,3 +13,8 @@ app:
   env: test
   jwt:
     secret: test-only-secret-at-least-32-bytes-long
+  admin-auth:
+    totp-encryption-key: dGVzdC1vbmx5LWFkbWluLXRvdHAta2V5LTMyLWJ5dGU=
+  auth:
+    # Bản giả Google / Apple / xác thực ứng dụng (KAN-24): token dạng dev:<sub>:<email>, mã "valid" / "invalid"
+    dev-stubs: true

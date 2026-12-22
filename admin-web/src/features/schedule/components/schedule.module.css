@@ -1,0 +1,737 @@
+/* ADM-05 Lịch nhiệm vụ */
+/* Chiếm hết phần còn lại của vùng nội dung: lưới và danh sách Sẵn sàng tự cuộn bên trong */
+.page {
+  container-type: inline-size;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: flex-end;
+}
+
+.toolbarField {
+  min-width: 220px;
+}
+
+/* Tiến độ xếp lịch: cùng hàng với ô chọn mùa / thành phố, đẩy sang phải */
+/* Tiến độ: rộng đúng bằng khung Nhiệm vụ Sẵn sàng bên phải (320px), chữ nằm trên thanh */
+.status {
+  width: 320px;
+  max-width: 100%;
+  margin-left: auto;
+}
+
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font: var(--type-admin-table);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.unsaved {
+  color: var(--danger-text);
+  font-weight: 700;
+}
+.progress strong {
+  color: var(--text-primary);
+  font-weight: 800;
+}
+.bar {
+  display: block;
+  width: 100%;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-sunken);
+  overflow: hidden;
+}
+.bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--success);
+  transition: width var(--duration-micro) var(--easing-standard);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+/* Màn rộng: hai cột cao đúng phần còn lại của màn hình, mỗi cột cuộn riêng (không vượt mép dưới) */
+@container (min-width: 1100px) {
+  .layout {
+    flex: 1;
+    min-height: 360px;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  /* .layout .grid: phải đậm hơn .grid gốc (overflow: clip) khai báo phía dưới */
+  .layout .grid {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .side {
+    min-height: 0;
+  }
+}
+
+/* Cả lưới nằm trong một khung; các tuần ngăn bằng đường kẻ mảnh thay vì từng ô nổi riêng */
+.grid {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: var(--size-hairline) solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-card);
+  /* clip: màn hẹp để cả trang cuộn, hàng tiêu đề vẫn dính; màn rộng .grid tự cuộn (xem container query) */
+  overflow: clip;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 136px repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  align-items: stretch;
+  padding: var(--space-2) var(--space-3);
+  border-top: var(--size-hairline) solid var(--border-hairline);
+}
+
+/* Cột Bí mật (khi bật SECRET_SLOT_VISIBLE) */
+.grid[data-secret] .row {
+  grid-template-columns: 136px repeat(3, minmax(0, 1fr)) 56px;
+}
+
+/* Tuần đã phát hành: cả hàng chìm xuống, nhìn là biết chỉ xem */
+.row[data-locked] {
+  background: var(--surface-sunken);
+}
+
+/* Tuần đang phát hành: nền nhạt và vạch trái để nhận ra ngay giữa các tuần khác */
+.row[data-running] {
+  background: var(--info-tint);
+  box-shadow: inset 4px 0 0 var(--info);
+}
+
+.row[data-running] .cell[data-empty]:not([data-warning], [data-drop]) {
+  background: var(--surface-card);
+}
+
+.running {
+  align-self: flex-start;
+  margin-top: var(--space-1);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--info);
+  color: var(--text-primary);
+  font: var(--type-caption);
+  font-weight: 800;
+}
+
+.head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding-top: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-top: 0;
+  border-bottom: var(--size-hairline) solid var(--border-default);
+  background: var(--surface-card);
+  font: var(--type-admin-label);
+  color: var(--text-secondary);
+  align-items: center;
+  /* Bóng trên che các hàng cuộn qua khe phía trên; bóng dưới tách tiêu đề khỏi lưới */
+  box-shadow:
+    0 calc(-1 * var(--space-6)) 0 var(--surface-card),
+    var(--shadow-card);
+}
+/* Đường kẻ dưới đã nằm ở tiêu đề */
+.head + .row {
+  border-top: 0;
+}
+
+.headWeek {
+  font: var(--type-admin-h2);
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.headSecret {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding-bottom: var(--space-2);
+  font: var(--type-caption);
+  color: var(--text-muted);
+}
+
+.weekLabel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+}
+
+.weekNo {
+  font: var(--type-admin-h2);
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.weekDates {
+  font: var(--type-caption);
+  color: var(--text-secondary);
+}
+
+/* Trạng thái tuần: đã qua, đủ 3/3, còn thiếu */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--text-primary) 8%, var(--surface-card));
+  color: var(--text-secondary);
+  font: var(--type-caption);
+  font-weight: 800;
+}
+.chip[data-tone="full"] {
+  background: var(--success-tint);
+  color: var(--diff-easy-text);
+}
+
+/* Dòng ẩn / hiện các tuần đã qua */
+.pastToggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  width: 100%;
+  padding: var(--space-3);
+  border: 0;
+  border-bottom: var(--size-hairline) solid var(--border-hairline);
+  background: var(--surface-sunken);
+  font: var(--type-admin-label);
+  font-weight: 800;
+  color: var(--text-secondary);
+  text-align: left;
+  cursor: pointer;
+}
+.pastToggle[aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}
+.pastToggle:focus-visible {
+  outline: var(--size-focus-ring) solid var(--border-focus);
+  outline-offset: -2px;
+}
+
+/* Ô nhiệm vụ: thẻ trắng gọn; màu độ khó đã nằm ở đầu cột nên không cần vạch trái */
+.cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-height: 64px;
+  padding: var(--space-2) var(--space-3);
+  border: var(--size-hairline) solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-card);
+  font: var(--type-admin-table);
+  color: var(--text-primary);
+  text-align: left;
+  transition:
+    border-color var(--duration-micro) var(--easing-standard),
+    background var(--duration-micro) var(--easing-standard);
+}
+
+.cell:not([data-empty]),
+.item {
+  cursor: pointer;
+}
+.cell:not([data-fixed], [data-empty]) {
+  cursor: grab;
+}
+.cell:not([data-fixed], [data-empty]):hover {
+  border-color: var(--border-strong);
+}
+
+/* Ô đã xếp tô nền theo độ khó, cùng màu với đầu cột; viền đậm hơn nền và bóng để nổi khỏi hàng */
+.cell[data-easy]:not([data-empty], [data-locked]) {
+  border-color: color-mix(in srgb, var(--diff-easy) 70%, var(--surface-card));
+  background: var(--success-tint);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--text-primary) 14%, transparent);
+}
+.cell[data-medium]:not([data-empty], [data-locked]) {
+  border-color: color-mix(in srgb, var(--diff-medium) 70%, var(--surface-card));
+  background: var(--warning-tint);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--text-primary) 14%, transparent);
+}
+.cell[data-hard]:not([data-empty], [data-locked]) {
+  border-color: color-mix(in srgb, var(--diff-hard) 70%, var(--surface-card));
+  background: var(--action-tint);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--text-primary) 14%, transparent);
+}
+
+/* Ô trống: viền đứt nhạt, chữ gợi ý mờ */
+.cell[data-empty] {
+  border-style: dashed;
+  border-color: var(--border-default);
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-muted);
+  align-items: center;
+}
+button.cell[data-empty]:not(:disabled):hover,
+button.cell[data-empty]:focus-visible {
+  border-color: var(--action);
+  color: var(--action);
+}
+button.cell:disabled {
+  cursor: default;
+}
+
+/* Chỗ còn thiếu sắp tới giờ: nền trắng, viền đứt đỏ (không tô vàng để khỏi nhầm với mức Vừa) */
+.cell[data-warning],
+.row[data-running] .cell[data-warning] {
+  border: 2px dashed var(--danger-text);
+  background: var(--surface-card);
+  color: var(--danger-text);
+}
+.cell[data-warning] .dragHint {
+  color: var(--danger-text);
+}
+
+/* Tuần khóa: ô đã xếp phẳng, ô trống chỉ còn dấu gạch, không khung */
+.cell[data-locked] {
+  background: color-mix(in srgb, var(--text-primary) 6%, var(--surface-sunken));
+  box-shadow: none;
+  border-color: var(--border-default);
+  color: var(--text-secondary);
+}
+/* Mã và tên ở tuần đã qua xám như cả ô; vẫn bấm được để xem chi tiết */
+.cell[data-locked] .cellTitle {
+  font-weight: 600;
+}
+.cell[data-locked][data-empty] {
+  border-color: transparent;
+  background: transparent;
+  justify-content: center;
+  align-items: center;
+  color: var(--text-muted);
+}
+
+.cell[data-reject] {
+  opacity: var(--opacity-disabled);
+}
+
+button.cell {
+  cursor: pointer;
+}
+
+.cellTitle {
+  display: -webkit-box;
+  width: 100%;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-weight: 700;
+}
+
+.cellHint {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font: var(--type-caption);
+}
+
+.dragHint {
+  font: var(--type-caption);
+  color: var(--text-muted);
+}
+button.cell[data-empty]:not(:disabled):hover .dragHint,
+button.cell[data-empty]:focus-visible .dragHint {
+  color: var(--action);
+}
+
+.remove {
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-1);
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--duration-micro) var(--easing-standard);
+}
+.cell:hover .remove,
+.remove:focus-visible {
+  opacity: 1;
+}
+
+.remove:hover {
+  background: var(--danger-tint);
+  color: var(--danger-text);
+}
+
+/* Cột Bí mật hẹp: chỉ một ổ khóa mờ, chữ "Phát triển sau" nằm ở tooltip */
+.secret {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.secret:hover {
+  background: var(--surface-sunken);
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: var(--size-hairline) solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-card);
+  min-height: 0;
+}
+
+.sideTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font: var(--type-admin-h2);
+  margin: 0;
+}
+
+.sideCount {
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--surface-sunken);
+  color: var(--text-secondary);
+  font: var(--type-label-md);
+  font-weight: 700;
+}
+
+/* Ô Tìm một hàng riêng; Độ khó và Trạng thái chia đều hàng dưới, mỗi ô rộng bằng nửa ô Tìm */
+.sideFilters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.sideFilters > :first-child {
+  grid-column: 1 / -1;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: var(--size-hairline) solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-card);
+  font: var(--type-admin-table);
+  color: var(--text-primary);
+  cursor: grab;
+}
+
+.item:hover {
+  border-color: var(--border-strong);
+}
+
+/* Đã xếp rồi: phẳng, mờ, không kéo được */
+.item[data-placed] {
+  cursor: default;
+  background: var(--surface-sunken);
+  box-shadow: none;
+  border-color: var(--border-hairline);
+  color: var(--text-secondary);
+}
+
+.itemMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font: var(--type-caption);
+  color: var(--text-secondary);
+}
+
+.itemTitle {
+  min-width: 0;
+  font-weight: 700;
+}
+
+.itemAddress {
+  font: var(--type-caption);
+  color: var(--text-secondary);
+}
+
+.itemPlaced {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font: var(--type-caption);
+  font-weight: 700;
+  color: var(--success-text);
+}
+
+.skeletonRows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+}
+
+/* Popup chọn nhiệm vụ cho ô trống */
+.picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+/* Hết nhiệm vụ để chọn: khung rộng nền trắng, chữ đỏ nhỏ */
+.pickerEmpty {
+  display: grid;
+  place-items: center;
+  min-height: 140px;
+  margin: 0;
+  padding: var(--space-4);
+  border: var(--size-hairline) dashed var(--danger-text);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  color: var(--danger-text);
+  font: var(--type-caption);
+  text-align: center;
+}
+.picker .list {
+  max-height: 50vh;
+}
+.pick {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: var(--size-hairline) solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  font: var(--type-admin-table);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+/* Màu trung tính như .item:hover; màu action (đỏ) dễ bị hiểu là lỗi */
+.pick:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-sunken);
+}
+
+/* Popup xem nhanh nhiệm vụ (AC-04) */
+.detail {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+  font: var(--type-admin-body);
+}
+
+.detail dt {
+  color: var(--text-secondary);
+}
+
+.detail dd {
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.detailText {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Tiêu đề cột Dễ / Vừa / Khó: khối nền nhạt theo độ khó, điểm ở viên trắng bên phải */
+.headSlot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+}
+
+.headSlot[data-diff="easy"] {
+  background: var(--success-tint);
+  color: var(--diff-easy-text);
+}
+
+.headSlot[data-diff="medium"] {
+  background: var(--warning-tint);
+  color: var(--diff-medium-text);
+}
+
+.headSlot[data-diff="hard"] {
+  background: var(--action-tint);
+  color: var(--diff-hard-text);
+}
+
+.headLabel {
+  font: var(--type-admin-h2);
+  font-weight: 800;
+}
+
+/* Điểm +1 / +2 / +3 */
+.pts {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--surface-card);
+  font: var(--type-label-md);
+  font-weight: 800;
+}
+
+.cellTop {
+  display: flex;
+  align-items: center;
+  padding-right: 28px;
+}
+
+/* Mã nhiệm vụ: chữ thường; cả thẻ bấm được để xem chi tiết (AC-04) */
+.code {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: var(--type-admin-mono);
+  font-weight: 700;
+  color: var(--text-secondary);
+  cursor: inherit;
+}
+
+.code:focus-visible {
+  outline: var(--size-focus-ring) solid var(--border-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* Thanh cuộn mảnh: chỉ một thanh nhỏ màu nhạt, không nền, đậm lên khi rê chuột */
+.layout .grid,
+.list {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+.layout .grid::-webkit-scrollbar,
+.list::-webkit-scrollbar {
+  width: 8px;
+}
+.layout .grid::-webkit-scrollbar-track,
+.list::-webkit-scrollbar-track {
+  background: transparent;
+}
+.layout .grid::-webkit-scrollbar-thumb,
+.list::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: var(--radius-pill);
+  background: var(--border-strong);
+  background-clip: content-box;
+}
+.layout .grid::-webkit-scrollbar-thumb:hover,
+.list::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+  background-clip: content-box;
+}
+
+/* Đang kéo nhiệm vụ: mọi ô nhận được đổi màu đậm theo độ khó và phủ chữ "Thả vào đây" */
+.cell[data-easy] {
+  --drop-color: var(--diff-easy);
+  --drop-text: var(--diff-easy-text);
+}
+.cell[data-medium] {
+  --drop-color: var(--diff-medium);
+  --drop-text: var(--diff-medium-text);
+}
+.cell[data-hard] {
+  --drop-color: var(--diff-hard);
+  --drop-text: var(--diff-hard-text);
+}
+.row .cell[data-accept] {
+  border: 2px dashed var(--drop-color);
+  opacity: 1;
+}
+.dropLabel {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  /* Nằm trong viền 2px của ô nên bo nhỏ hơn ô đúng bằng độ dày viền, nếu không 4 góc bị hở */
+  border-radius: calc(var(--radius-md) - 2px);
+  background: color-mix(in srgb, var(--drop-color) 30%, var(--surface-card));
+  color: var(--drop-text);
+  font: var(--type-admin-h2);
+  font-weight: 800;
+  pointer-events: none;
+}
+/* Ô đang rê tới: viền liền và nền đậm hơn nữa */
+.row .cell[data-drop][data-accept] {
+  border-style: solid;
+}
+.cell[data-drop] .dropLabel {
+  background: color-mix(in srgb, var(--drop-color) 60%, var(--surface-card));
+  color: var(--text-primary);
+}
+
+/* Danh sách bên phải: thanh cuộn nằm sát mép khung (trong lề), thẻ vẫn thẳng hàng với ô lọc */
+.side .list {
+  margin-right: calc(-1 * var(--space-4));
+  padding-right: calc(var(--space-4) - 8px);
+  scrollbar-gutter: stable;
+}
+/* Chrome, Safari: bỏ thuộc tính chuẩn để thanh cuộn rộng đúng 8px như khai báo ::-webkit-scrollbar */
+@supports selector(::-webkit-scrollbar) {
+  .side .list {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+}

@@ -13,14 +13,8 @@ class MsgInfo {
 }
 
 abstract final class MsgCode {
-  static const MSG_01_01 = "MSG-01-01";
-  static const MSG_01_02 = "MSG-01-02";
-  static const MSG_01_03 = "MSG-01-03";
   static const MSG_01_04 = "MSG-01-04";
   static const MSG_01_05 = "MSG-01-05";
-  static const MSG_01_06 = "MSG-01-06";
-  static const MSG_01_07 = "MSG-01-07";
-  static const MSG_01_08 = "MSG-01-08";
   static const MSG_03_01 = "MSG-03-01";
   static const MSG_03_02 = "MSG-03-02";
   static const MSG_03_03 = "MSG-03-03";
@@ -69,6 +63,7 @@ abstract final class MsgCode {
   static const MSG_07_03 = "MSG-07-03";
   static const MSG_07_04 = "MSG-07-04";
   static const MSG_07_05 = "MSG-07-05";
+  static const MSG_07_06 = "MSG-07-06";
   static const MSG_08_01 = "MSG-08-01";
   static const MSG_08_02 = "MSG-08-02";
   static const MSG_09_01 = "MSG-09-01";
@@ -124,6 +119,7 @@ abstract final class MsgCode {
   static const MSG_16_11 = "MSG-16-11";
   static const MSG_16_12 = "MSG-16-12";
   static const MSG_16_13 = "MSG-16-13";
+  static const MSG_16_14 = "MSG-16-14";
   static const MSG_17_01 = "MSG-17-01";
   static const MSG_17_02 = "MSG-17-02";
   static const MSG_17_03 = "MSG-17-03";
@@ -175,10 +171,11 @@ abstract final class MsgCode {
   static const MSG_29_05 = "MSG-29-05";
   static const MSG_29_06 = "MSG-29-06";
   static const MSG_29_07 = "MSG-29-07";
-  static const MSG_29_08 = "MSG-29-08";
   static const MSG_29_09 = "MSG-29-09";
   static const MSG_29_10 = "MSG-29-10";
+  static const MSG_29_11 = "MSG-29-11";
   static const MSG_30_01 = "MSG-30-01";
+  static const MSG_30_02 = "MSG-30-02";
   static const MSG_31_01 = "MSG-31-01";
   static const MSG_31_02 = "MSG-31-02";
   static const MSG_31_03 = "MSG-31-03";
@@ -212,6 +209,16 @@ abstract final class MsgCode {
   static const MSG_38_05 = "MSG-38-05";
   static const MSG_39_01 = "MSG-39-01";
   static const MSG_39_02 = "MSG-39-02";
+  static const MSG_39_03 = "MSG-39-03";
+  static const MSG_39_04 = "MSG-39-04";
+  static const MSG_39_05 = "MSG-39-05";
+  static const MSG_39_06 = "MSG-39-06";
+  static const MSG_39_07 = "MSG-39-07";
+  static const MSG_39_08 = "MSG-39-08";
+  static const MSG_39_09 = "MSG-39-09";
+  static const MSG_39_10 = "MSG-39-10";
+  static const MSG_39_11 = "MSG-39-11";
+  static const MSG_39_12 = "MSG-39-12";
   static const MSG_40_01 = "MSG-40-01";
   static const MSG_40_02 = "MSG-40-02";
   static const MSG_41_01 = "MSG-41-01";
@@ -284,7 +291,6 @@ abstract final class MsgCode {
   static const MSG_50_06 = "MSG-50-06";
   static const MSG_50_07 = "MSG-50-07";
   static const MSG_50_08 = "MSG-50-08";
-  static const MSG_50_09 = "MSG-50-09";
   static const MSG_51_01 = "MSG-51-01";
   static const MSG_51_02 = "MSG-51-02";
   static const MSG_51_03 = "MSG-51-03";
@@ -311,6 +317,16 @@ abstract final class MsgCode {
   static const MSG_A01_05 = "MSG-A01-05";
   static const MSG_A01_06 = "MSG-A01-06";
   static const MSG_A01_07 = "MSG-A01-07";
+  static const MSG_A01_08 = "MSG-A01-08";
+  static const MSG_A01_09 = "MSG-A01-09";
+  static const MSG_A01_10 = "MSG-A01-10";
+  static const MSG_A01_11 = "MSG-A01-11";
+  static const MSG_A01_12 = "MSG-A01-12";
+  static const MSG_A01_13 = "MSG-A01-13";
+  static const MSG_A01_14 = "MSG-A01-14";
+  static const MSG_A01_15 = "MSG-A01-15";
+  static const MSG_A01_16 = "MSG-A01-16";
+  static const MSG_A01_17 = "MSG-A01-17";
   static const MSG_A02_01 = "MSG-A02-01";
   static const MSG_A02_02 = "MSG-A02-02";
   static const MSG_A02_03 = "MSG-A02-03";
@@ -322,6 +338,9 @@ abstract final class MsgCode {
   static const MSG_A04_02 = "MSG-A04-02";
   static const MSG_A04_03 = "MSG-A04-03";
   static const MSG_A04_04 = "MSG-A04-04";
+  static const MSG_A04_05 = "MSG-A04-05";
+  static const MSG_A04_07 = "MSG-A04-07";
+  static const MSG_A04_09 = "MSG-A04-09";
   static const MSG_A05_01 = "MSG-A05-01";
   static const MSG_A05_02 = "MSG-A05-02";
   static const MSG_A05_03 = "MSG-A05-03";
@@ -329,6 +348,7 @@ abstract final class MsgCode {
   static const MSG_A05_05 = "MSG-A05-05";
   static const MSG_A05_06 = "MSG-A05-06";
   static const MSG_A05_07 = "MSG-A05-07";
+  static const MSG_A05_08 = "MSG-A05-08";
   static const MSG_A06_01 = "MSG-A06-01";
   static const MSG_A06_02 = "MSG-A06-02";
   static const MSG_A07_01 = "MSG-A07-01";
@@ -373,8 +393,28 @@ abstract final class MsgCode {
   static const MSG_A18_02 = "MSG-A18-02";
   static const MSG_A18_03 = "MSG-A18-03";
   static const MSG_A18_04 = "MSG-A18-04";
+  static const MSG_A18_05 = "MSG-A18-05";
+  static const MSG_A18_07 = "MSG-A18-07";
+  static const MSG_A18_08 = "MSG-A18-08";
+  static const MSG_A18_09 = "MSG-A18-09";
+  static const MSG_A18_10 = "MSG-A18-10";
   static const MSG_A19_01 = "MSG-A19-01";
   static const MSG_A19_02 = "MSG-A19-02";
+  static const MSG_A19_03 = "MSG-A19-03";
+  static const MSG_A19_04 = "MSG-A19-04";
+  static const MSG_A19_05 = "MSG-A19-05";
+  static const MSG_A19_06 = "MSG-A19-06";
+  static const MSG_A19_07 = "MSG-A19-07";
+  static const MSG_A19_08 = "MSG-A19-08";
+  static const MSG_A19_09 = "MSG-A19-09";
+  static const MSG_A19_10 = "MSG-A19-10";
+  static const MSG_A19_11 = "MSG-A19-11";
+  static const MSG_A19_12 = "MSG-A19-12";
+  static const MSG_A19_13 = "MSG-A19-13";
+  static const MSG_A19_14 = "MSG-A19-14";
+  static const MSG_A19_15 = "MSG-A19-15";
+  static const MSG_A19_16 = "MSG-A19-16";
+  static const MSG_A19_17 = "MSG-A19-17";
   static const MSG_A20_01 = "MSG-A20-01";
   static const MSG_A21_01 = "MSG-A21-01";
   static const MSG_A21_02 = "MSG-A21-02";
@@ -382,6 +422,13 @@ abstract final class MsgCode {
   static const MSG_A22_01 = "MSG-A22-01";
   static const MSG_A22_02 = "MSG-A22-02";
   static const MSG_A22_03 = "MSG-A22-03";
+  static const MSG_A22_04 = "MSG-A22-04";
+  static const MSG_A22_05 = "MSG-A22-05";
+  static const MSG_A22_06 = "MSG-A22-06";
+  static const MSG_A22_07 = "MSG-A22-07";
+  static const MSG_A22_08 = "MSG-A22-08";
+  static const MSG_A22_09 = "MSG-A22-09";
+  static const MSG_A22_10 = "MSG-A22-10";
   static const MSG_A23_01 = "MSG-A23-01";
   static const MSG_A23_02 = "MSG-A23-02";
   static const MSG_A23_03 = "MSG-A23-03";
@@ -393,17 +440,22 @@ abstract final class MsgCode {
   static const MSG_A26_01 = "MSG-A26-01";
   static const MSG_A26_02 = "MSG-A26-02";
   static const MSG_A26_03 = "MSG-A26-03";
+  static const MSG_A26_04 = "MSG-A26-04";
+  static const MSG_A26_05 = "MSG-A26-05";
+  static const MSG_A26_06 = "MSG-A26-06";
+  static const MSG_A26_07 = "MSG-A26-07";
+  static const MSG_A26_08 = "MSG-A26-08";
+  static const MSG_A26_09 = "MSG-A26-09";
+  static const MSG_A26_10 = "MSG-A26-10";
+  static const MSG_A26_11 = "MSG-A26-11";
+  static const MSG_A26_12 = "MSG-A26-12";
+  static const MSG_A27_01 = "MSG-A27-01";
+  static const MSG_A27_02 = "MSG-A27-02";
 }
 
 const Map<String, MsgInfo> msgCatalog = {
-  "MSG-01-01": MsgInfo(code: "MSG-01-01", screen: "APP-01", type: "(đã chuyển)", display: "Dùng MSG-47-01 của APP-47", title: "", body: "Xem APP-47 Trạng thái hệ thống.", buttons: ""),
-  "MSG-01-02": MsgInfo(code: "MSG-01-02", screen: "APP-01", type: "(đã chuyển)", display: "Chuyển sang MSG-47-03 của APP-47", title: "", body: "Xem APP-47 Trạng thái hệ thống.", buttons: ""),
-  "MSG-01-03": MsgInfo(code: "MSG-01-03", screen: "APP-01", type: "(đã chuyển)", display: "Chuyển sang MSG-47-04 của APP-47", title: "", body: "Xem APP-47 Trạng thái hệ thống.", buttons: ""),
   "MSG-01-04": MsgInfo(code: "MSG-01-04", screen: "APP-01", type: "Thông báo", display: "Toast trên APP-03, tự ẩn sau 3 giây", title: "", body: "Phiên đăng nhập đã hết hạn. Bạn đăng nhập lại nhé.", buttons: ""),
   "MSG-01-05": MsgInfo(code: "MSG-01-05", screen: "APP-01", type: "Lỗi", display: "Popup trên APP-03", title: "Tài khoản đã bị khóa", body: "Tài khoản của bạn đã bị khóa do vi phạm quy định của GoTogether. Nếu bạn cho rằng đây là nhầm lẫn, liên hệ hotro@gotogether.vn hoặc fanpage GoTogether để được hỗ trợ.", buttons: "Đã hiểu"),
-  "MSG-01-06": MsgInfo(code: "MSG-01-06", screen: "APP-01", type: "(đã chuyển)", display: "Chuyển sang MSG-47-02 của APP-47", title: "", body: "Xem APP-47 Trạng thái hệ thống.", buttons: ""),
-  "MSG-01-07": MsgInfo(code: "MSG-01-07", screen: "APP-01", type: "(đã chuyển)", display: "Dùng MSG-47-01 của APP-47", title: "", body: "Xem APP-47 Trạng thái hệ thống.", buttons: ""),
-  "MSG-01-08": MsgInfo(code: "MSG-01-08", screen: "APP-01", type: "(đã chuyển)", display: "Chuyển sang MSG-47-05 của APP-47", title: "", body: "Xem APP-47 Trạng thái hệ thống.", buttons: ""),
   "MSG-03-01": MsgInfo(code: "MSG-03-01", screen: "APP-03", type: "Lỗi", display: "Dòng báo lỗi dưới ô thứ nhất", title: "", body: "Bạn nhập tên đăng nhập hoặc email nhé.", buttons: ""),
   "MSG-03-02": MsgInfo(code: "MSG-03-02", screen: "APP-03", type: "Lỗi", display: "Dòng báo lỗi dưới ô mật khẩu", title: "", body: "Bạn nhập mật khẩu nhé.", buttons: ""),
   "MSG-03-03": MsgInfo(code: "MSG-03-03", screen: "APP-03", type: "Lỗi", display: "Dòng báo lỗi dưới ô mật khẩu", title: "", body: "Tên đăng nhập, email hoặc mật khẩu chưa đúng.", buttons: ""),
@@ -426,7 +478,7 @@ const Map<String, MsgInfo> msgCatalog = {
   "MSG-04-06": MsgInfo(code: "MSG-04-06", screen: "APP-04", type: "(đã bỏ)", display: "Bỏ theo QĐ-42; phiên đăng ký hết hạn dùng MSG-52-09", title: "", body: "", buttons: ""),
   "MSG-04-07": MsgInfo(code: "MSG-04-07", screen: "APP-04", type: "Lỗi", display: "Banner đầu màn hình — dùng MSG-47-01 của APP-47 (không khóa app)", title: "Mất kết nối mạng", body: "Bạn kiểm tra Wi-Fi hoặc dữ liệu di động rồi thử lại nhé.", buttons: "Thử lại"),
   "MSG-04-08": MsgInfo(code: "MSG-04-08", screen: "APP-04", type: "(đã gộp)", display: "Dùng MSG-01-05 (thông báo khóa tài khoản dùng chung)", title: "", body: "", buttons: ""),
-  "MSG-04-09": MsgInfo(code: "MSG-04-09", screen: "APP-04", type: "Lỗi", display: "Popup", title: "Chưa gửi được mã", body: "Hệ thống chưa gửi được email xác nhận. Bạn thử lại sau ít phút nhé.", buttons: "Thử lại"),
+  "MSG-04-09": MsgInfo(code: "MSG-04-09", screen: "APP-04", type: "Lỗi", display: "Popup", title: "Chưa gửi được mã", body: "Hệ thống chưa gửi được email xác nhận. Bạn thử lại sau ít phút nhé.", buttons: "Đóng, Thử lại"),
   "MSG-04-10": MsgInfo(code: "MSG-04-10", screen: "APP-04", type: "(đã chuyển)", display: "Chuyển sang MSG-52-08 của APP-52", title: "", body: "", buttons: ""),
   "MSG-05-01": MsgInfo(code: "MSG-05-01", screen: "APP-05", type: "Lỗi", display: "Dòng báo lỗi dưới ô", title: "", body: "Bạn nhập tên hiển thị nhé.", buttons: ""),
   "MSG-05-02": MsgInfo(code: "MSG-05-02", screen: "APP-05", type: "Lỗi", display: "Dòng báo lỗi dưới ô", title: "", body: "Tên cần từ 2 đến 30 ký tự.", buttons: ""),
@@ -436,7 +488,7 @@ const Map<String, MsgInfo> msgCatalog = {
   "MSG-05-06": MsgInfo(code: "MSG-05-06", screen: "APP-05", type: "Lỗi", display: "Dòng báo lỗi dưới ô", title: "", body: "Ngày sinh chưa hợp lệ.", buttons: ""),
   "MSG-05-07": MsgInfo(code: "MSG-05-07", screen: "APP-05", type: "Lỗi", display: "Dòng báo lỗi dưới nhóm thành phố", title: "", body: "Bạn chọn thành phố chính nhé.", buttons: ""),
   "MSG-05-08": MsgInfo(code: "MSG-05-08", screen: "APP-05", type: "Lỗi", display: "Toast, tự ẩn sau 3 giây", title: "", body: "Ảnh cần là JPG, PNG hoặc HEIC và không quá 10 MB.", buttons: ""),
-  "MSG-05-09": MsgInfo(code: "MSG-05-09", screen: "APP-05", type: "Lỗi", display: "Popup", title: "Chưa có quyền truy cập ảnh", body: "Bạn mở Cài đặt để cho GoTogether dùng camera hoặc thư viện ảnh nhé.", buttons: "Để sau, Mở Cài đặt"),
+  "MSG-05-09": MsgInfo(code: "MSG-05-09", screen: "APP-05", type: "Lỗi", display: "Popup", title: "Chưa có quyền truy cập ảnh", body: "Bạn mở Cài đặt để cho GoTogether dùng camera nhé.", buttons: "Để sau, Mở Cài đặt"),
   "MSG-05-10": MsgInfo(code: "MSG-05-10", screen: "APP-05", type: "Lỗi", display: "Banner đầu màn hình — dùng MSG-47-01 của APP-47 (không khóa app)", title: "Mất kết nối mạng", body: "Bạn kiểm tra Wi-Fi hoặc dữ liệu di động rồi thử lại nhé.", buttons: "Thử lại"),
   "MSG-05-11": MsgInfo(code: "MSG-05-11", screen: "APP-05", type: "Thông báo", display: "Toast, tự ẩn sau 3 giây", title: "", body: "Chưa tải được ảnh lên. Bạn thêm ảnh sau trong phần Hồ sơ nhé.", buttons: ""),
   "MSG-05-12": MsgInfo(code: "MSG-05-12", screen: "APP-05", type: "Lỗi", display: "Dòng báo lỗi dưới nhóm giới tính", title: "", body: "Bạn chọn giới tính nhé.", buttons: ""),
@@ -452,6 +504,7 @@ const Map<String, MsgInfo> msgCatalog = {
   "MSG-07-03": MsgInfo(code: "MSG-07-03", screen: "APP-07", type: "Gợi ý", display: "Banner đầu màn hình", title: "", body: "Bạn đang ở {thành phố}. Xem nhiệm vụ {thành phố}?", buttons: "Xem, ×"),
   "MSG-07-04": MsgInfo(code: "MSG-07-04", screen: "APP-07", type: "(đã bỏ)", display: "", title: "", body: "Màn hình không còn khối báo lỗi riêng. Máy chủ lỗi thì hiện banner MSG-47-08, lỗi mạng thì MSG-47-01; danh sách phía dưới để rỗng (QĐ-16).", buttons: ""),
   "MSG-07-05": MsgInfo(code: "MSG-07-05", screen: "APP-07", type: "Thông báo", display: "Thay khu nhiệm vụ còn thiếu", title: "Nhiệm vụ tuần này chưa đủ", body: "Nhiệm vụ của {thành phố} đang được cập nhật. Bạn quay lại sau nhé, nhiệm vụ đã có vẫn làm được bình thường.", buttons: ""),
+  "MSG-07-06": MsgInfo(code: "MSG-07-06", screen: "APP-07", type: "Thông báo", display: "Giữa màn hình, thay khu nhiệm vụ và đồng hồ", title: "Chưa có mùa ở thành phố này", body: "{thành phố} chưa mở mùa chơi nên chưa có nhiệm vụ. Bạn quay lại sau nhé.", buttons: ""),
   "MSG-08-01": MsgInfo(code: "MSG-08-01", screen: "APP-08", type: "Gợi ý", display: "Ô thông tin trong bảng", title: "", body: "Bật vị trí để gợi ý thành phố bạn đang ở.", buttons: "Bật"),
   "MSG-08-02": MsgInfo(code: "MSG-08-02", screen: "APP-08", type: "Thông báo", display: "Ô thông tin trong bảng", title: "", body: "Bạn đang ở ngoài các thành phố GoTogether đang hỗ trợ.", buttons: ""),
   "MSG-09-01": MsgInfo(code: "MSG-09-01", screen: "APP-09", type: "Thông báo", display: "Dòng trên nút chính", title: "", body: "Bạn cần có nhóm để làm nhiệm vụ.", buttons: ""),
@@ -471,7 +524,7 @@ const Map<String, MsgInfo> msgCatalog = {
   "MSG-12-04": MsgInfo(code: "MSG-12-04", screen: "APP-12", type: "Lỗi", display: "Banner đầu màn hình — dùng MSG-47-01 của APP-47 (không khóa app)", title: "Mất kết nối mạng", body: "Bạn kiểm tra Wi-Fi hoặc dữ liệu di động rồi thử lại nhé.", buttons: "Thử lại, ×"),
   "MSG-12-05": MsgInfo(code: "MSG-12-05", screen: "APP-12", type: "Xác nhận", display: "Popup", title: "Bỏ tạo nhóm?", body: "Tên và ảnh bạn vừa nhập sẽ không được lưu.", buttons: "Ở lại, Bỏ"),
   "MSG-12-06": MsgInfo(code: "MSG-12-06", screen: "APP-12", type: "Lỗi", display: "Toast, tự ẩn sau 3 giây", title: "", body: "Ảnh cần là JPG, PNG hoặc HEIC và không quá 10 MB.", buttons: ""),
-  "MSG-12-07": MsgInfo(code: "MSG-12-07", screen: "APP-12", type: "Lỗi", display: "Popup", title: "Chưa có quyền truy cập ảnh", body: "Bạn mở Cài đặt để cho GoTogether dùng camera hoặc thư viện ảnh nhé.", buttons: "Để sau, Mở Cài đặt"),
+  "MSG-12-07": MsgInfo(code: "MSG-12-07", screen: "APP-12", type: "Lỗi", display: "Popup", title: "Chưa có quyền truy cập ảnh", body: "Bạn mở Cài đặt để cho GoTogether dùng camera nhé.", buttons: "Để sau, Mở Cài đặt"),
   "MSG-12-08": MsgInfo(code: "MSG-12-08", screen: "APP-12", type: "Thông báo", display: "Toast", title: "", body: "Đã tạo nhóm nhưng chưa tải được ảnh. Bạn thêm ảnh sau trong Quản lý nhóm nhé.", buttons: ""),
   "MSG-12-09": MsgInfo(code: "MSG-12-09", screen: "APP-12", type: "Xác nhận", display: "Popup", title: "Rời {tên nhóm cũ} để tạo nhóm mới?", body: "Mỗi thành phố bạn chỉ ở 1 nhóm. Muốn tạo nhóm mới ở {thành phố}, bạn phải rời {tên nhóm cũ}. Bạn vẫn giữ 100% tem trong Hộ chiếu của tôi và vẫn xem được ảnh của các tem đã đạt trước khi rời. Bạn sẽ mất quyền dùng các voucher chưa dùng của nhóm và không xem được album nhóm từ lúc rời. Nếu bạn là thành viên cuối cùng, nhóm sẽ giải tán và điểm mùa bị xóa.", buttons: "Hủy, Rời và tạo mới"),
   "MSG-12-10": MsgInfo(code: "MSG-12-10", screen: "APP-12", type: "Lỗi", display: "Dòng báo lỗi dưới ô", title: "", body: "Bạn chọn thành phố cho nhóm nhé.", buttons: ""),
@@ -480,14 +533,14 @@ const Map<String, MsgInfo> msgCatalog = {
   "MSG-13-02": MsgInfo(code: "MSG-13-02", screen: "APP-13", type: "(đã bỏ)", display: "", title: "", body: "Xác nhận đổi mã mời đã bỏ cùng với chức năng đổi mã (QĐ-17).", buttons: ""),
   "MSG-13-03": MsgInfo(code: "MSG-13-03", screen: "APP-13", type: "(đã bỏ)", display: "", title: "", body: "Thông báo đã đổi mã mời đã bỏ cùng với chức năng đổi mã (QĐ-17).", buttons: ""),
   "MSG-13-04": MsgInfo(code: "MSG-13-04", screen: "APP-13", type: "Lỗi", display: "Banner đầu màn hình — dùng MSG-47-01 của APP-47 (không khóa app)", title: "Mất kết nối mạng", body: "Bạn kiểm tra Wi-Fi hoặc dữ liệu di động rồi thử lại nhé.", buttons: "Thử lại, ×"),
-  "MSG-13-05": MsgInfo(code: "MSG-13-05", screen: "APP-13", type: "Thông báo", display: "Dòng thay nút chia sẻ", title: "", body: "Nhóm đã đủ 10 thành viên nên tạm ngừng nhận người mới.", buttons: ""),
+  "MSG-13-05": MsgInfo(code: "MSG-13-05", screen: "APP-13", type: "Thông báo", display: "Dòng thay nút sao chép mã", title: "", body: "Nhóm đã đủ 10 thành viên nên tạm ngừng nhận người mới.", buttons: ""),
   "MSG-14-01": MsgInfo(code: "MSG-14-01", screen: "APP-14", type: "Thông báo", display: "Toast trên APP-15", title: "", body: "Đã vào nhóm {tên nhóm}. Rủ cả nhóm đi làm nhiệm vụ thôi!", buttons: ""),
   "MSG-14-02": MsgInfo(code: "MSG-14-02", screen: "APP-14", type: "Lỗi", display: "Dòng báo lỗi dưới ô", title: "", body: "Không tìm thấy nhóm với mã này. Bạn kiểm tra lại nhé.", buttons: ""),
-  "MSG-14-03": MsgInfo(code: "MSG-14-03", screen: "APP-14", type: "Lỗi", display: "Popup", title: "Link mời không đúng", body: "Bạn xin lại link mời từ người trong nhóm nhé.", buttons: "Đã hiểu"),
+  "MSG-14-03": MsgInfo(code: "MSG-14-03", screen: "APP-14", type: "(đã bỏ)", display: "", title: "", body: "Không còn link mời, chỉ nhập mã (QĐ-76).", buttons: ""),
   "MSG-14-04": MsgInfo(code: "MSG-14-04", screen: "APP-14", type: "(đã bỏ)", display: "", title: "", body: "Mã mời cố định suốt vòng đời nhóm nên không còn trường hợp link hết hiệu lực do đổi mã (QĐ-17).", buttons: ""),
   "MSG-14-05": MsgInfo(code: "MSG-14-05", screen: "APP-14", type: "Lỗi", display: "Dòng báo lỗi / Popup", title: "Nhóm không còn hoạt động", body: "Nhóm này đã giải tán.", buttons: "Đã hiểu"),
   "MSG-14-06": MsgInfo(code: "MSG-14-06", screen: "APP-14", type: "Lỗi", display: "Dòng báo lỗi dưới ô", title: "", body: "Bạn thử sai quá nhiều lần. Thử lại sau 10 phút nhé.", buttons: ""),
-  "MSG-14-07": MsgInfo(code: "MSG-14-07", screen: "APP-14", type: "Xác nhận", display: "Popup", title: "Bạn đang ở nhóm {tên nhóm cũ}", body: "Mỗi thành phố bạn chỉ ở 1 nhóm. {Tên nhóm mới} là nhóm ở {thành phố}, muốn vào thì bạn phải rời {tên nhóm cũ}. Bạn vẫn giữ 100% tem trong Hộ chiếu của tôi và vẫn xem được ảnh của các tem đã đạt trước khi rời. Bạn sẽ mất quyền dùng các voucher chưa dùng của nhóm và không xem được album nhóm từ lúc rời. Nếu bạn là thành viên cuối cùng, nhóm sẽ giải tán và điểm mùa bị xóa.", buttons: "Hủy, Rời và vào nhóm"),
+  "MSG-14-07": MsgInfo(code: "MSG-14-07", screen: "APP-14", type: "Xác nhận", display: "Popup", title: "Bạn đang ở nhóm {tên nhóm cũ}", body: "Bạn sẽ rời {tên nhóm cũ} ngay khi gửi yêu cầu, kể cả khi {Tên nhóm mới} chưa duyệt hoặc từ chối. Mỗi thành phố bạn chỉ ở 1 nhóm. Bạn vẫn giữ 100% tem trong Hộ chiếu của tôi và vẫn xem được ảnh của các tem đã đạt trước khi rời, nhưng không xem được album nhóm từ lúc rời. Nếu bạn là thành viên cuối cùng, nhóm sẽ giải tán và điểm mùa bị xóa.", buttons: "Hủy, Rời và gửi yêu cầu"),
   "MSG-14-08": MsgInfo(code: "MSG-14-08", screen: "APP-14", type: "Lỗi", display: "Banner đầu màn hình — dùng MSG-47-01 của APP-47 (không khóa app)", title: "Mất kết nối mạng", body: "Bạn kiểm tra Wi-Fi hoặc dữ liệu di động rồi thử lại nhé.", buttons: "Thử lại, ×"),
   "MSG-14-09": MsgInfo(code: "MSG-14-09", screen: "APP-14", type: "Thông báo", display: "Toàn màn hình", title: "Đã gửi yêu cầu tham gia", body: "Trưởng nhóm {tên nhóm} sẽ duyệt yêu cầu của bạn. Mình sẽ báo bạn ngay khi có kết quả.", buttons: "Về trang chủ"),
   "MSG-14-10": MsgInfo(code: "MSG-14-10", screen: "APP-14", type: "Thông báo", display: "Thông báo đẩy", title: "", body: "Yêu cầu tham gia {tên nhóm} chưa được duyệt.", buttons: ""),
@@ -498,15 +551,16 @@ const Map<String, MsgInfo> msgCatalog = {
   "MSG-16-02": MsgInfo(code: "MSG-16-02", screen: "APP-16", type: "(đã bỏ)", display: "", title: "", body: "Thông báo đổi mã mời đã bỏ cùng với chức năng đổi mã (QĐ-17).", buttons: ""),
   "MSG-16-03": MsgInfo(code: "MSG-16-03", screen: "APP-16", type: "Xác nhận", display: "Popup", title: "Chuyển quyền trưởng nhóm?", body: "{tên} sẽ thành trưởng nhóm. Bạn sẽ là thành viên thường.", buttons: "Hủy, Chuyển quyền"),
   "MSG-16-04": MsgInfo(code: "MSG-16-04", screen: "APP-16", type: "Xác nhận", display: "Popup", title: "Xóa {tên} khỏi nhóm?", body: "{tên} vẫn giữ tem đã nhận. Người này vẫn gửi được yêu cầu mới; bạn từ chối yêu cầu để chặn.", buttons: "Hủy, Xóa"),
-  "MSG-16-05": MsgInfo(code: "MSG-16-05", screen: "APP-16", type: "Xác nhận", display: "Popup", title: "Giải tán nhóm?", body: "Nhóm, album ảnh và điểm mùa của nhóm sẽ bị xóa. Cả nhóm sẽ mất quyền dùng {n} voucher chưa dùng (voucher bị thu hồi, không chuyển sang nhóm khác). Mỗi thành viên vẫn giữ tem trong Hộ chiếu cá nhân. Không thể hoàn tác.", buttons: "Hủy, Giải tán"),
-  "MSG-16-06": MsgInfo(code: "MSG-16-06", screen: "APP-16", type: "Xác nhận", display: "Popup", title: "Rời nhóm {tên nhóm}?", body: "Bạn vẫn giữ 100% tem trong Hộ chiếu của tôi và vẫn xem được ảnh của các tem đã đạt trước khi rời. Bạn sẽ mất quyền dùng các voucher chưa dùng của nhóm và không xem được album nhóm từ lúc rời. Nếu bạn là thành viên cuối cùng, nhóm sẽ giải tán và điểm mùa bị xóa. Bạn vào lại được bằng mã mời nếu trưởng nhóm duyệt.", buttons: "Hủy, Rời nhóm"),
-  "MSG-16-07": MsgInfo(code: "MSG-16-07", screen: "APP-16", type: "Xác nhận", display: "Popup", title: "Chọn trưởng nhóm mới trước khi rời", body: "Bạn đang là trưởng nhóm. Chọn 1 thành viên để nhận quyền trưởng nhóm và danh sách yêu cầu chờ duyệt. Bạn vẫn giữ tem trong Hộ chiếu cá nhân, mất quyền dùng các voucher chưa dùng của nhóm và không còn xem được Album ảnh nhóm từ lúc rời.", buttons: "Hủy, Chuyển quyền và rời nhóm"),
+  "MSG-16-05": MsgInfo(code: "MSG-16-05", screen: "APP-16", type: "Xác nhận", display: "Popup", title: "Giải tán nhóm?", body: "Nhóm, album ảnh và điểm mùa của nhóm sẽ bị xóa. Mỗi thành viên vẫn giữ tem trong Hộ chiếu cá nhân. Không thể hoàn tác.", buttons: "Hủy, Giải tán"),
+  "MSG-16-06": MsgInfo(code: "MSG-16-06", screen: "APP-16", type: "Xác nhận", display: "Popup", title: "Rời nhóm {tên nhóm}?", body: "Bạn vẫn giữ 100% tem trong Hộ chiếu của tôi và vẫn xem được ảnh của các tem đã đạt trước khi rời. Bạn sẽ không xem được album nhóm từ lúc rời. Nếu bạn là thành viên cuối cùng, nhóm sẽ giải tán và điểm mùa bị xóa. Bạn vào lại được bằng mã mời nếu trưởng nhóm duyệt.", buttons: "Hủy, Rời nhóm"),
+  "MSG-16-07": MsgInfo(code: "MSG-16-07", screen: "APP-16", type: "Xác nhận", display: "Popup", title: "Chọn trưởng nhóm mới trước khi rời", body: "Bạn đang là trưởng nhóm. Chọn 1 thành viên để nhận quyền trưởng nhóm và danh sách yêu cầu chờ duyệt. Bạn vẫn giữ tem trong Hộ chiếu cá nhân và không còn xem được Album ảnh nhóm từ lúc rời.", buttons: "Hủy, Chuyển quyền và rời nhóm"),
   "MSG-16-08": MsgInfo(code: "MSG-16-08", screen: "APP-16", type: "Lỗi", display: "Toast", title: "", body: "Thành viên này đã rời nhóm.", buttons: ""),
   "MSG-16-09": MsgInfo(code: "MSG-16-09", screen: "APP-16", type: "Thông báo", display: "Toast", title: "", body: "Đã cập nhật yêu cầu tham gia.", buttons: ""),
   "MSG-16-10": MsgInfo(code: "MSG-16-10", screen: "APP-16", type: "Lỗi", display: "Toast", title: "", body: "Chỉ trưởng nhóm làm được việc này.", buttons: ""),
-  "MSG-16-11": MsgInfo(code: "MSG-16-11", screen: "APP-16", type: "Lỗi", display: "Popup", title: "Nhóm đã đủ 10 người", body: "Nhóm chỉ nhận tối đa 10 thành viên (BR-09). Bạn xóa bớt thành viên rồi duyệt lại nhé.", buttons: "Đã hiểu"),
+  "MSG-16-11": MsgInfo(code: "MSG-16-11", screen: "APP-16", type: "Lỗi", display: "Popup", title: "Nhóm đã đủ {số} người", body: "Nhóm chỉ nhận tối đa {số} thành viên. Bạn xóa bớt thành viên rồi duyệt lại nhé.", buttons: "Đã hiểu"),
   "MSG-16-12": MsgInfo(code: "MSG-16-12", screen: "APP-16", type: "Lỗi", display: "Banner đầu màn hình — dùng MSG-47-01 của APP-47 (không khóa app)", title: "Mất kết nối mạng", body: "Bạn kiểm tra Wi-Fi hoặc dữ liệu di động rồi thử lại nhé.", buttons: "Thử lại, ×"),
   "MSG-16-13": MsgInfo(code: "MSG-16-13", screen: "APP-16", type: "Thông báo", display: "Toast trên APP-11", title: "", body: "Đã chuyển quyền cho {tên} và rời nhóm {tên nhóm}.", buttons: ""),
+  "MSG-16-14": MsgInfo(code: "MSG-16-14", screen: "APP-16", type: "Lỗi", display: "Toast", title: "", body: "Yêu cầu này không còn hiệu lực (người gửi đã hủy hoặc đã vào nhóm khác).", buttons: ""),
   "MSG-17-01": MsgInfo(code: "MSG-17-01", screen: "APP-17", type: "Lỗi", display: "Khung trạng thái + nút", title: "", body: "Cần vị trí chính xác để check-in. Bạn bật trong Cài đặt nhé.", buttons: "Mở Cài đặt"),
   "MSG-17-02": MsgInfo(code: "MSG-17-02", screen: "APP-17", type: "Thông báo", display: "Khung trạng thái", title: "", body: "Tín hiệu vị trí đang yếu. Ra chỗ thoáng hơn một chút nhé.", buttons: ""),
   "MSG-17-03": MsgInfo(code: "MSG-17-03", screen: "APP-17", type: "Lỗi", display: "Khung trạng thái + nút", title: "", body: "Hệ thống đang bận, chưa check-in được. Bạn thử lại nhé.", buttons: "Thử lại"),
@@ -525,14 +579,14 @@ const Map<String, MsgInfo> msgCatalog = {
   "MSG-21-02": MsgInfo(code: "MSG-21-02", screen: "APP-21", type: "(đã bỏ)", display: "", title: "", body: "Lý do “sai thành phố” đã bỏ: mỗi nhóm chỉ gắn với 1 thành phố nên không còn xảy ra.", buttons: ""),
   "MSG-21-03": MsgInfo(code: "MSG-21-03", screen: "APP-21", type: "Lỗi", display: "Toàn màn hình", title: "Không xác định được vị trí thật", body: "Bạn tắt ứng dụng giả lập vị trí (nếu có) rồi thử lại nhé.", buttons: "Thử lại, Để sau"),
   "MSG-21-04": MsgInfo(code: "MSG-21-04", screen: "APP-21", type: "Lỗi", display: "Toàn màn hình", title: "Hết 2 phút rồi", body: "Ảnh kép cần chụp xong trong 2 phút sau khi check-in. Bạn check-in và chụp lại nhé.", buttons: "Làm lại từ đầu, Để sau"),
-  "MSG-21-05": MsgInfo(code: "MSG-21-05", screen: "APP-21", type: "Lỗi", display: "Toàn màn hình", title: "Nhiệm vụ đã hết hạn", body: "Nhiệm vụ tuần này đã đóng lúc 23:59:59 Chủ nhật. Hẹn bạn với nhiệm vụ tuần mới nhé.", buttons: "Về trang chủ"),
-  "MSG-21-06": MsgInfo(code: "MSG-21-06", screen: "APP-21", type: "Thông báo", display: "Toàn màn hình", title: "Nhóm đã hoàn thành rồi", body: "{Tên} vừa gửi ảnh cho nhiệm vụ này lúc {giờ}. Ảnh của bạn không cần gửi nữa.", buttons: "Xem tem của nhóm, Về trang chủ"),
+  "MSG-21-05": MsgInfo(code: "MSG-21-05", screen: "APP-21", type: "Lỗi", display: "Toàn màn hình", title: "Nhiệm vụ đã hết hạn", body: "Nhiệm vụ tuần này đã đóng. Hẹn bạn với nhiệm vụ tuần mới nhé.", buttons: "Về trang chủ"),
+  "MSG-21-06": MsgInfo(code: "MSG-21-06", screen: "APP-21", type: "Thông báo", display: "Toàn màn hình", title: "Nhiệm vụ này đã hoàn thành trước đó rồi", body: "{Tên} vừa gửi ảnh cho nhiệm vụ này lúc {giờ}. Ảnh của bạn không cần gửi nữa.", buttons: "Xem tem của nhóm, Về trang chủ"),
   "MSG-21-07": MsgInfo(code: "MSG-21-07", screen: "APP-21", type: "Lỗi", display: "Toàn màn hình", title: "Bạn không còn trong nhóm này", body: "Nhóm đã giải tán hoặc bạn đã được xóa khỏi nhóm.", buttons: "Về trang chủ"),
   "MSG-21-08": MsgInfo(code: "MSG-21-08", screen: "APP-21", type: "(đã bỏ)", display: "", title: "", body: "Trạng thái “đã lưu, chờ gửi” đã bỏ cùng với chế độ nộp ngoại tuyến.", buttons: ""),
   "MSG-21-09": MsgInfo(code: "MSG-21-09", screen: "APP-21", type: "Lỗi", display: "Toàn màn hình", title: "Có lỗi xảy ra", body: "Hệ thống đang bận. Bạn thử lại sau ít phút nhé.", buttons: "Thử lại, Để sau"),
   "MSG-21-10": MsgInfo(code: "MSG-21-10", screen: "APP-21", type: "Lỗi", display: "Toàn màn hình", title: "Nhóm cần ít nhất 2 người", body: "GoTogether là để cùng nhóm bạn đi cùng nhau. Nhóm cần ít nhất 2 người để làm nhiệm vụ, bạn mời thêm bạn bè rồi quay lại nhé.", buttons: "Mời thêm bạn, Về trang chủ"),
   "MSG-21-11": MsgInfo(code: "MSG-21-11", screen: "APP-21", type: "(đã bỏ)", display: "", title: "", body: "Lý do “chưa đủ người xác nhận có mặt” đã bỏ cùng màn hình Xác nhận có mặt (đã gỡ, QĐ-19).", buttons: ""),
-  "MSG-21-12": MsgInfo(code: "MSG-21-12", screen: "APP-21", type: "Lỗi", display: "Toàn màn hình", title: "Không kịp trước hạn chót", body: "Nhiệm vụ tuần này đóng lúc 23:59:59 Chủ nhật, không đủ 2 phút để chụp và gửi ảnh. Hẹn bạn với nhiệm vụ tuần mới nhé.", buttons: "Về trang chủ"),
+  "MSG-21-12": MsgInfo(code: "MSG-21-12", screen: "APP-21", type: "Lỗi", display: "Toàn màn hình", title: "Không kịp trước hạn chót", body: "Nhiệm vụ tuần này sắp đóng, không đủ 2 phút để chụp và gửi ảnh. Hẹn bạn với nhiệm vụ tuần mới nhé.", buttons: "Về trang chủ"),
   "MSG-21-13": MsgInfo(code: "MSG-21-13", screen: "APP-21", type: "Lỗi", display: "Toàn màn hình", title: "Nhiệm vụ bí mật dành cho Premium", body: "Gói Premium của bạn chưa có hoặc đã hết hạn nên chưa làm được nhiệm vụ bí mật này.", buttons: "Xem Premium, Về trang chủ"),
   "MSG-22-01": MsgInfo(code: "MSG-22-01", screen: "APP-22", type: "(đã bỏ)", display: "", title: "", body: "App không lưu dữ liệu trên máy nên không còn chế độ xem ngoại tuyến. Lỗi mạng dùng banner MSG-47-01 của APP-47, nội dung phía dưới để rỗng.", buttons: ""),
   "MSG-23-01": MsgInfo(code: "MSG-23-01", screen: "APP-23", type: "Thông báo", display: "Toast", title: "", body: "Đã lưu ảnh vào thư viện.", buttons: ""),
@@ -558,10 +612,11 @@ const Map<String, MsgInfo> msgCatalog = {
   "MSG-29-05": MsgInfo(code: "MSG-29-05", screen: "APP-29", type: "Thông báo", display: "Toast", title: "", body: "Đã gửi đề xuất. Cảm ơn bạn!", buttons: ""),
   "MSG-29-06": MsgInfo(code: "MSG-29-06", screen: "APP-29", type: "Xác nhận", display: "Popup", title: "Bỏ đề xuất này?", body: "Nội dung bạn vừa nhập sẽ không được lưu.", buttons: "Ở lại, Bỏ"),
   "MSG-29-07": MsgInfo(code: "MSG-29-07", screen: "APP-29", type: "Lỗi", display: "Popup", title: "Bạn đã gửi đủ đề xuất tuần này", body: "Mỗi người gửi tối đa 3 đề xuất mỗi tuần. Bạn quay lại vào tuần sau nhé.", buttons: "Đã hiểu"),
-  "MSG-29-08": MsgInfo(code: "MSG-29-08", screen: "APP-29", type: "Lỗi", display: "Dòng báo lỗi dưới ô ảnh", title: "", body: "Ảnh phải là JPG hoặc PNG và không quá 10 MB.", buttons: ""),
   "MSG-29-09": MsgInfo(code: "MSG-29-09", screen: "APP-29", type: "Lỗi", display: "Dòng báo lỗi dưới ô thành phố", title: "", body: "Thành phố này chưa hoạt động. Bạn chọn Hà Nội, TP.HCM hoặc Đà Nẵng nhé.", buttons: ""),
   "MSG-29-10": MsgInfo(code: "MSG-29-10", screen: "APP-29", type: "Lỗi", display: "Dòng báo lỗi dưới ô tên", title: "", body: "Bạn đã có một đề xuất cùng tên ở thành phố này đang được xử lý.", buttons: ""),
+  "MSG-29-11": MsgInfo(code: "MSG-29-11", screen: "APP-29", type: "Lỗi", display: "Dòng báo lỗi dưới ô tên hoặc ô mô tả", title: "", body: "Tên hoặc mô tả có từ không được phép. Bạn sửa lại nhé.", buttons: ""),
   "MSG-30-01": MsgInfo(code: "MSG-30-01", screen: "APP-30", type: "Lỗi", display: "Khung dưới", title: "", body: "Điểm này nằm ngoài {thành phố}. Bạn chọn điểm khác nhé.", buttons: ""),
+  "MSG-30-02": MsgInfo(code: "MSG-30-02", screen: "APP-30", type: "Xác nhận", display: "Popup", title: "Cần quyền vị trí", body: "Bật quyền vị trí trong Cài đặt để đưa bản đồ về chỗ bạn đang đứng.", buttons: "Để sau / Mở Cài đặt"),
   "MSG-31-01": MsgInfo(code: "MSG-31-01", screen: "APP-31", type: "Thông báo", display: "Thông báo đẩy", title: "", body: "Đề xuất “{tên}” đã chuyển sang “{trạng thái}”.", buttons: ""),
   "MSG-31-02": MsgInfo(code: "MSG-31-02", screen: "APP-31", type: "Xác nhận", display: "Popup", title: "Rút đề xuất?", body: "Đề xuất sẽ bị xóa.", buttons: "Hủy, Rút"),
   "MSG-31-03": MsgInfo(code: "MSG-31-03", screen: "APP-31", type: "Thông báo", display: "Toast", title: "", body: "Đã gửi lại đề xuất.", buttons: ""),
@@ -595,6 +650,16 @@ const Map<String, MsgInfo> msgCatalog = {
   "MSG-38-05": MsgInfo(code: "MSG-38-05", screen: "APP-38", type: "Thông báo", display: "Khung trên thẻ vé", title: "Sự kiện đã hủy", body: "Sự kiện đã bị hủy bởi Ban tổ chức. Tiền vé sẽ được hoàn thủ công 100% về phương thức thanh toán ban đầu trong 7–14 ngày làm việc. Số tiền hoàn: {số tiền đã thanh toán}.", buttons: ""),
   "MSG-39-01": MsgInfo(code: "MSG-39-01", screen: "APP-39", type: "(đã bỏ)", display: "", title: "", body: "App không lưu dữ liệu trên máy nên không còn chế độ xem ngoại tuyến. Lỗi mạng dùng banner MSG-47-01 của APP-47, nội dung phía dưới để rỗng.", buttons: ""),
   "MSG-39-02": MsgInfo(code: "MSG-39-02", screen: "APP-39", type: "(đã bỏ)", display: "", title: "", body: "Màn hình không còn khối báo lỗi riêng. Máy chủ lỗi thì hiện banner MSG-47-08, lỗi mạng thì MSG-47-01; danh sách phía dưới để rỗng (QĐ-16).", buttons: ""),
+  "MSG-39-03": MsgInfo(code: "MSG-39-03", screen: "APP-39", type: "Thông báo", display: "Thông báo cục bộ do app đặt lịch (BR-03), không có trong hộp thông báo: Người chơi trong thành phố đang xem", title: "", body: "Tuần mới ở {thành phố} đã có 3 nhiệm vụ.", buttons: ""),
+  "MSG-39-04": MsgInfo(code: "MSG-39-04", screen: "APP-39", type: "Thông báo", display: "Thông báo cục bộ do app đặt lịch (BR-03), không có trong hộp thông báo: Thành viên nhóm ở thành phố đang xem", title: "", body: "Sắp hết tuần ở {thành phố}, đừng quên nhiệm vụ của nhóm {tên nhóm}.", buttons: ""),
+  "MSG-39-05": MsgInfo(code: "MSG-39-05", screen: "APP-39", type: "Thông báo", display: "Thông báo đẩy và hộp thông báo: Trưởng nhóm", title: "", body: "{tên} muốn vào nhóm {tên nhóm}.", buttons: ""),
+  "MSG-39-06": MsgInfo(code: "MSG-39-06", screen: "APP-39", type: "Thông báo", display: "Thông báo đẩy và hộp thông báo: Người gửi yêu cầu", title: "", body: "Bạn đã vào nhóm {tên nhóm}.", buttons: ""),
+  "MSG-39-07": MsgInfo(code: "MSG-39-07", screen: "APP-39", type: "Thông báo", display: "Thông báo đẩy và hộp thông báo: Thành viên khác trong nhóm", title: "", body: "{tên} vừa vào nhóm {tên nhóm}.", buttons: ""),
+  "MSG-39-08": MsgInfo(code: "MSG-39-08", screen: "APP-39", type: "Thông báo", display: "Thông báo đẩy và hộp thông báo: Thành viên còn lại", title: "", body: "{tên} đã rời nhóm {tên nhóm}.", buttons: ""),
+  "MSG-39-09": MsgInfo(code: "MSG-39-09", screen: "APP-39", type: "Thông báo", display: "Thông báo đẩy và hộp thông báo: Người bị xóa", title: "", body: "Bạn không còn trong nhóm {tên nhóm}.", buttons: ""),
+  "MSG-39-10": MsgInfo(code: "MSG-39-10", screen: "APP-39", type: "Thông báo", display: "Thông báo đẩy và hộp thông báo: Thành viên (trừ trưởng nhóm giải tán)", title: "", body: "Nhóm {tên nhóm} đã giải tán.", buttons: ""),
+  "MSG-39-11": MsgInfo(code: "MSG-39-11", screen: "APP-39", type: "Thông báo", display: "Thông báo đẩy và hộp thông báo: Trưởng nhóm mới", title: "", body: "Bạn là trưởng nhóm mới của {tên nhóm}.", buttons: ""),
+  "MSG-39-12": MsgInfo(code: "MSG-39-12", screen: "APP-39", type: "Thông báo", display: "Thông báo đẩy và hộp thông báo: Người nhận tem của lượt đó", title: "", body: "Lượt hoàn thành “{tên nhiệm vụ}” đã bị hủy.", buttons: ""),
   "MSG-40-01": MsgInfo(code: "MSG-40-01", screen: "APP-40", type: "(đã bỏ)", display: "", title: "", body: "App không lưu dữ liệu trên máy nên không còn chế độ xem ngoại tuyến. Lỗi mạng dùng banner MSG-47-01 của APP-47, nội dung phía dưới để rỗng.", buttons: ""),
   "MSG-40-02": MsgInfo(code: "MSG-40-02", screen: "APP-40", type: "Thông báo", display: "Dấu gạch ngang thay cho số", title: "", body: "Chưa có số liệu thì 3 ô hiện dấu gạch ngang, không hiện nút hay thông báo lỗi riêng (QĐ-16).", buttons: ""),
   "MSG-41-01": MsgInfo(code: "MSG-41-01", screen: "APP-41", type: "Thông báo", display: "Toast", title: "", body: "Đã lưu hồ sơ.", buttons: ""),
@@ -604,7 +669,7 @@ const Map<String, MsgInfo> msgCatalog = {
   "MSG-41-05": MsgInfo(code: "MSG-41-05", screen: "APP-41", type: "Lỗi", display: "Dòng báo lỗi dưới ảnh", title: "", body: "Chưa tải được ảnh đại diện. Các thông tin khác đã lưu.", buttons: ""),
   "MSG-42-01": MsgInfo(code: "MSG-42-01", screen: "APP-42", type: "Thông báo", display: "Toast", title: "", body: "Đã liên kết Google.", buttons: ""),
   "MSG-42-02": MsgInfo(code: "MSG-42-02", screen: "APP-42", type: "Lỗi", display: "Popup", title: "Không liên kết được", body: "Tài khoản Google này đã thuộc một tài khoản khác, hoặc có email khác email tài khoản của bạn.", buttons: "Đã hiểu"),
-  "MSG-42-03": MsgInfo(code: "MSG-42-03", screen: "APP-42", type: "Xác nhận", display: "Popup", title: "Đăng xuất?", body: "", buttons: "Hủy, Đăng xuất"),
+  "MSG-42-03": MsgInfo(code: "MSG-42-03", screen: "APP-42", type: "Xác nhận", display: "Popup", title: "Đăng xuất?", body: "Bạn có chắc chắn muốn đăng xuất không?", buttons: "Không, Có"),
   "MSG-42-04": MsgInfo(code: "MSG-42-04", screen: "APP-42", type: "Xác nhận", display: "Popup", title: "Xóa tài khoản?", body: "Thông tin cá nhân của bạn sẽ bị xóa vĩnh viễn sau 30 ngày (dữ liệu giao dịch vé/Premium được ẩn danh hóa để lưu chứng từ theo quy định pháp luật). Ảnh kép và tem đã góp cho nhóm vẫn được giữ lại cho các thành viên khác. Đăng nhập lại trong 30 ngày để hủy xóa. [Nếu đang có Premium] Xóa tài khoản không tự hủy gói: bạn vào App Store / Google Play để hủy gia hạn trước nhé. [Nếu là trưởng nhóm] Quyền trưởng nhóm {tên nhóm} sẽ tự chuyển cho {tên người vào nhóm sớm nhất}. [Nếu còn vé chưa dùng] Bạn còn {n} vé {tên sự kiện} chưa dùng. Vé vẫn dùng được nếu bạn khôi phục tài khoản trong 30 ngày; quá hạn thì vé bị hủy và không hoàn tiền.", buttons: "Hủy, Tiếp tục"),
   "MSG-42-05": MsgInfo(code: "MSG-42-05", screen: "APP-42", type: "Thông báo", display: "Toast", title: "", body: "Đã gửi yêu cầu xóa tài khoản. Bạn còn 30 ngày để hủy.", buttons: ""),
   "MSG-42-06": MsgInfo(code: "MSG-42-06", screen: "APP-42", type: "Xác nhận", display: "Popup", title: "Hủy liên kết Google?", body: "Bạn sẽ không đăng nhập bằng Google được nữa. Bạn vẫn đăng nhập bằng tên đăng nhập hoặc email và mật khẩu.", buttons: "Hủy, Hủy liên kết"),
@@ -644,7 +709,7 @@ const Map<String, MsgInfo> msgCatalog = {
   "MSG-48-04": MsgInfo(code: "MSG-48-04", screen: "APP-48", type: "Lỗi", display: "Dòng báo lỗi dưới ô", title: "", body: "Bạn đã yêu cầu mã quá nhiều lần. Thử lại sau {số phút} phút nhé.", buttons: ""),
   "MSG-48-05": MsgInfo(code: "MSG-48-05", screen: "APP-48", type: "(đã gộp)", display: "Dùng MSG-01-05 (thông báo khóa tài khoản dùng chung)", title: "", body: "", buttons: ""),
   "MSG-48-06": MsgInfo(code: "MSG-48-06", screen: "APP-48", type: "(đã bỏ)", display: "Bỏ theo QĐ-42: không còn email chưa hoàn tất đăng ký", title: "", body: "", buttons: ""),
-  "MSG-48-07": MsgInfo(code: "MSG-48-07", screen: "APP-48", type: "Lỗi", display: "Popup", title: "Chưa gửi được mã", body: "Hệ thống chưa gửi được email xác nhận. Bạn thử lại sau ít phút nhé.", buttons: "Thử lại"),
+  "MSG-48-07": MsgInfo(code: "MSG-48-07", screen: "APP-48", type: "Lỗi", display: "Popup", title: "Chưa gửi được mã", body: "Hệ thống chưa gửi được email xác nhận. Bạn thử lại sau ít phút nhé.", buttons: "Đóng, Thử lại"),
   "MSG-48-08": MsgInfo(code: "MSG-48-08", screen: "APP-48", type: "Lỗi", display: "Banner đầu màn hình — dùng MSG-47-01 của APP-47 (không khóa app)", title: "Mất kết nối mạng", body: "Bạn kiểm tra Wi-Fi hoặc dữ liệu di động rồi thử lại nhé.", buttons: "Thử lại"),
   "MSG-49-01": MsgInfo(code: "MSG-49-01", screen: "APP-49", type: "Lỗi", display: "Dòng báo lỗi dưới ô", title: "", body: "Bạn nhập email nhé.", buttons: ""),
   "MSG-49-02": MsgInfo(code: "MSG-49-02", screen: "APP-49", type: "(đã chuyển)", display: "Chuyển sang MSG-52-02 của APP-52", title: "", body: "", buttons: ""),
@@ -656,20 +721,19 @@ const Map<String, MsgInfo> msgCatalog = {
   "MSG-49-08": MsgInfo(code: "MSG-49-08", screen: "APP-49", type: "(đã chuyển)", display: "Chuyển sang MSG-52-06 của APP-52", title: "", body: "", buttons: ""),
   "MSG-49-09": MsgInfo(code: "MSG-49-09", screen: "APP-49", type: "Lỗi", display: "Dòng báo lỗi phía trên nút “Gửi mã xác nhận”", title: "", body: "Bạn đã yêu cầu mã quá nhiều lần. Thử lại sau {số phút} phút nhé.", buttons: ""),
   "MSG-49-10": MsgInfo(code: "MSG-49-10", screen: "APP-49", type: "Lỗi", display: "Banner đầu màn hình — dùng MSG-47-01 của APP-47 (không khóa app)", title: "Mất kết nối mạng", body: "Bạn kiểm tra Wi-Fi hoặc dữ liệu di động rồi thử lại nhé.", buttons: "Thử lại"),
-  "MSG-49-11": MsgInfo(code: "MSG-49-11", screen: "APP-49", type: "Lỗi", display: "Popup", title: "Chưa gửi được mã", body: "Hệ thống chưa gửi được email xác nhận. Bạn thử lại sau ít phút nhé.", buttons: "Thử lại"),
+  "MSG-49-11": MsgInfo(code: "MSG-49-11", screen: "APP-49", type: "Lỗi", display: "Popup", title: "Chưa gửi được mã", body: "Hệ thống chưa gửi được email xác nhận. Bạn thử lại sau ít phút nhé.", buttons: "Đóng, Thử lại"),
   "MSG-49-12": MsgInfo(code: "MSG-49-12", screen: "APP-49", type: "Lỗi", display: "Dòng báo lỗi dưới ô tích", title: "", body: "Bạn cần đồng ý mục này để tạo tài khoản.", buttons: ""),
   "MSG-49-13": MsgInfo(code: "MSG-49-13", screen: "APP-49", type: "Thông báo", display: "Popup", title: "Tài khoản đang chờ xóa", body: "Email này thuộc một tài khoản đang chờ xóa. Bạn đăng nhập để khôi phục tài khoản, hoặc đăng ký lại sau ngày {ngày xóa vĩnh viễn}.", buttons: "Đã hiểu, Đăng nhập để khôi phục"),
   "MSG-50-01": MsgInfo(code: "MSG-50-01", screen: "APP-50", type: "Lỗi", display: "Dòng báo lỗi dưới ô", title: "", body: "Bạn nhập {mật khẩu mới / xác nhận mật khẩu mới} nhé.", buttons: ""),
-  "MSG-50-02": MsgInfo(code: "MSG-50-02", screen: "APP-50", type: "Lỗi", display: "Dòng báo lỗi dưới ô", title: "", body: "Mật khẩu cần tối thiểu 8 ký tự, có cả chữ và số, không chứa dấu cách.", buttons: ""),
+  "MSG-50-02": MsgInfo(code: "MSG-50-02", screen: "APP-50", type: "Lỗi", display: "Dòng báo lỗi dưới ô", title: "", body: "Mật khẩu cần 8–20 ký tự, có chữ hoa, chữ thường, số và ký tự đặc biệt, không chứa dấu cách.", buttons: ""),
   "MSG-50-03": MsgInfo(code: "MSG-50-03", screen: "APP-50", type: "Thông báo", display: "Toast ở đầu APP-03, tự ẩn sau 3 giây", title: "", body: "Đã đặt mật khẩu mới. Bạn đăng nhập lại nhé.", buttons: ""),
   "MSG-50-04": MsgInfo(code: "MSG-50-04", screen: "APP-50", type: "Lỗi", display: "Dòng báo lỗi dưới ô", title: "", body: "Mật khẩu mới phải khác mật khẩu hiện tại.", buttons: ""),
   "MSG-50-05": MsgInfo(code: "MSG-50-05", screen: "APP-50", type: "Lỗi", display: "Popup", title: "Phiên đặt lại đã hết hạn", body: "Bạn yêu cầu mã xác nhận mới để đặt lại mật khẩu nhé.", buttons: "Gửi lại mã"),
   "MSG-50-06": MsgInfo(code: "MSG-50-06", screen: "APP-50", type: "Xác nhận", display: "Popup", title: "Hủy đặt lại mật khẩu?", body: "Mật khẩu hiện tại của bạn sẽ được giữ nguyên.", buttons: "Ở lại, Hủy"),
   "MSG-50-07": MsgInfo(code: "MSG-50-07", screen: "APP-50", type: "Lỗi", display: "Dòng báo lỗi dưới ô", title: "", body: "Mật khẩu xác nhận chưa khớp.", buttons: ""),
   "MSG-50-08": MsgInfo(code: "MSG-50-08", screen: "APP-50", type: "Lỗi", display: "Banner đầu màn hình — dùng MSG-47-01 của APP-47 (không khóa app)", title: "Mất kết nối mạng", body: "Bạn kiểm tra Wi-Fi hoặc dữ liệu di động rồi thử lại nhé.", buttons: "Thử lại"),
-  "MSG-50-09": MsgInfo(code: "MSG-50-09", screen: "APP-50", type: "Thông báo", display: "Toast ở đầu APP-42, tự ẩn sau 3 giây", title: "", body: "Đã tạo mật khẩu. Từ nay bạn đăng nhập được bằng tên đăng nhập / email và mật khẩu.", buttons: ""),
   "MSG-51-01": MsgInfo(code: "MSG-51-01", screen: "APP-51", type: "Lỗi", display: "Dòng báo lỗi dưới ô", title: "", body: "Bạn nhập {mật khẩu hiện tại / mật khẩu mới / xác nhận mật khẩu mới} nhé.", buttons: ""),
-  "MSG-51-02": MsgInfo(code: "MSG-51-02", screen: "APP-51", type: "Lỗi", display: "Dòng báo lỗi dưới ô", title: "", body: "Mật khẩu cần tối thiểu 8 ký tự, có cả chữ và số, không chứa dấu cách.", buttons: ""),
+  "MSG-51-02": MsgInfo(code: "MSG-51-02", screen: "APP-51", type: "Lỗi", display: "Dòng báo lỗi dưới ô", title: "", body: "Mật khẩu cần 8–20 ký tự, có chữ hoa, chữ thường, số và ký tự đặc biệt, không chứa dấu cách.", buttons: ""),
   "MSG-51-03": MsgInfo(code: "MSG-51-03", screen: "APP-51", type: "Lỗi", display: "Dòng báo lỗi dưới ô", title: "", body: "Mật khẩu hiện tại chưa đúng. Bạn còn {n} lần thử.", buttons: ""),
   "MSG-51-04": MsgInfo(code: "MSG-51-04", screen: "APP-51", type: "Lỗi", display: "Popup", title: "Tạm khóa đổi mật khẩu", body: "Bạn đã nhập sai mật khẩu {số lần tối đa} lần. Bạn thử lại sau {số phút} phút, hoặc đặt lại mật khẩu qua email nhé.", buttons: "Quên mật khẩu?, Đã hiểu"),
   "MSG-51-05": MsgInfo(code: "MSG-51-05", screen: "APP-51", type: "Lỗi", display: "Dòng báo lỗi dưới ô", title: "", body: "Mật khẩu mới phải khác mật khẩu hiện tại.", buttons: ""),
@@ -681,7 +745,7 @@ const Map<String, MsgInfo> msgCatalog = {
   "MSG-52-02": MsgInfo(code: "MSG-52-02", screen: "APP-52", type: "Lỗi", display: "Dòng báo lỗi dưới ô", title: "", body: "Tên đăng nhập gồm 4–20 ký tự, chỉ dùng chữ thường không dấu, số và dấu gạch dưới _.", buttons: ""),
   "MSG-52-03": MsgInfo(code: "MSG-52-03", screen: "APP-52", type: "Lỗi", display: "Dòng báo lỗi dưới ô", title: "", body: "Tên đã có người dùng. Thử: {gợi ý 1}, {gợi ý 2}.", buttons: ""),
   "MSG-52-04": MsgInfo(code: "MSG-52-04", screen: "APP-52", type: "Lỗi", display: "Dòng báo lỗi dưới ô", title: "", body: "Tên này được GoTogether dành riêng. Bạn chọn tên khác nhé.", buttons: ""),
-  "MSG-52-05": MsgInfo(code: "MSG-52-05", screen: "APP-52", type: "Lỗi", display: "Dòng báo lỗi dưới ô", title: "", body: "Mật khẩu cần tối thiểu 8 ký tự, có cả chữ và số, không chứa dấu cách.", buttons: ""),
+  "MSG-52-05": MsgInfo(code: "MSG-52-05", screen: "APP-52", type: "Lỗi", display: "Dòng báo lỗi dưới ô", title: "", body: "Mật khẩu cần 8–20 ký tự, có chữ hoa, chữ thường, số và ký tự đặc biệt, không chứa dấu cách.", buttons: ""),
   "MSG-52-06": MsgInfo(code: "MSG-52-06", screen: "APP-52", type: "Lỗi", display: "Dòng báo lỗi dưới ô", title: "", body: "Mật khẩu xác nhận chưa khớp.", buttons: ""),
   "MSG-52-07": MsgInfo(code: "MSG-52-07", screen: "APP-52", type: "Thông báo", display: "Dòng chữ xám dưới ô", title: "", body: "Hệ thống sẽ kiểm tra tên khi bạn bấm “Hoàn tất đăng ký”.", buttons: ""),
   "MSG-52-08": MsgInfo(code: "MSG-52-08", screen: "APP-52", type: "Thông báo", display: "Toast ở đầu APP-05, tự ẩn sau 3 giây", title: "", body: "Tạo tài khoản thành công. Cùng tạo hồ sơ nhé!", buttons: ""),
@@ -690,28 +754,42 @@ const Map<String, MsgInfo> msgCatalog = {
   "MSG-A01-01": MsgInfo(code: "MSG-A01-01", screen: "ADM-01", type: "Lỗi", display: "Dòng lỗi dưới ô mật khẩu", title: "", body: "Email hoặc mật khẩu chưa đúng.", buttons: ""),
   "MSG-A01-02": MsgInfo(code: "MSG-A01-02", screen: "ADM-01", type: "Lỗi", display: "Khung cảnh báo", title: "Tạm khóa đăng nhập", body: "Bạn đã nhập sai 5 lần. Thử lại sau {số phút} phút hoặc đặt lại mật khẩu.", buttons: "Quên mật khẩu?"),
   "MSG-A01-03": MsgInfo(code: "MSG-A01-03", screen: "ADM-01", type: "Lỗi", display: "Khung cảnh báo", title: "Tài khoản đã bị khóa", body: "Liên hệ Quản trị viên để được mở khóa.", buttons: ""),
-  "MSG-A01-04": MsgInfo(code: "MSG-A01-04", screen: "ADM-01", type: "Thông báo", display: "Khung thông tin", title: "", body: "Nếu email có tài khoản quản trị, link đặt lại mật khẩu đã được gửi.", buttons: ""),
+  "MSG-A01-04": MsgInfo(code: "MSG-A01-04", screen: "ADM-01", type: "Thông báo", display: "Khung thông tin", title: "", body: "Nếu email có tài khoản quản trị, link đặt lại mật khẩu đã được gửi. Vui lòng kiểm tra hộp thư, kể cả mục Spam.", buttons: ""),
   "MSG-A01-05": MsgInfo(code: "MSG-A01-05", screen: "ADM-01", type: "Lỗi", display: "Banner đầu trang", title: "Mất kết nối", body: "Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại.", buttons: "Thử lại"),
   "MSG-A01-06": MsgInfo(code: "MSG-A01-06", screen: "ADM-01", type: "Lỗi", display: "Banner đầu trang", title: "Hệ thống đang bận", body: "Máy chủ chưa phản hồi. Bạn thử lại sau ít phút.", buttons: "Thử lại"),
   "MSG-A01-07": MsgInfo(code: "MSG-A01-07", screen: "ADM-01", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Mã xác thực chưa đúng.", buttons: ""),
+  "MSG-A01-08": MsgInfo(code: "MSG-A01-08", screen: "ADM-01", type: "Lỗi", display: "Dòng lỗi dưới ô Email", title: "", body: "Bạn nhập Email.", buttons: ""),
+  "MSG-A01-09": MsgInfo(code: "MSG-A01-09", screen: "ADM-01", type: "Lỗi", display: "Dòng lỗi dưới ô mật khẩu", title: "", body: "Bạn nhập mật khẩu.", buttons: ""),
+  "MSG-A01-10": MsgInfo(code: "MSG-A01-10", screen: "ADM-01", type: "Lỗi", display: "Dòng lỗi dưới ô Email", title: "", body: "Email chưa đúng định dạng.", buttons: ""),
+  "MSG-A01-11": MsgInfo(code: "MSG-A01-11", screen: "ADM-01", type: "Lỗi", display: "Khung cảnh báo", title: "Link đã hết hạn", body: "Link đặt mật khẩu đã hết hạn hoặc đã được dùng. Bạn yêu cầu link mới.", buttons: "Gửi link mới"),
+  "MSG-A01-12": MsgInfo(code: "MSG-A01-12", screen: "ADM-01", type: "Lỗi", display: "Dòng lỗi dưới ô mật khẩu hiện tại", title: "", body: "Mật khẩu hiện tại chưa đúng.", buttons: ""),
+  "MSG-A01-13": MsgInfo(code: "MSG-A01-13", screen: "ADM-01", type: "Lỗi", display: "Dòng lỗi dưới ô mật khẩu mới", title: "", body: "Mật khẩu mới phải khác mật khẩu hiện tại.", buttons: ""),
+  "MSG-A01-14": MsgInfo(code: "MSG-A01-14", screen: "ADM-01", type: "Lỗi", display: "Dòng lỗi dưới ô mật khẩu mới", title: "", body: "Mật khẩu 8–20 ký tự, có chữ hoa, chữ thường, chữ số và ký tự đặc biệt, không chứa dấu cách.", buttons: ""),
+  "MSG-A01-15": MsgInfo(code: "MSG-A01-15", screen: "ADM-01", type: "Lỗi", display: "Dòng lỗi dưới ô nhập lại mật khẩu", title: "", body: "Mật khẩu nhập lại chưa khớp.", buttons: ""),
+  "MSG-A01-16": MsgInfo(code: "MSG-A01-16", screen: "ADM-01", type: "Thành công", display: "Toast", title: "Đã đổi mật khẩu", body: "Các phiên đăng nhập khác đã được đăng xuất.", buttons: ""),
+  "MSG-A01-17": MsgInfo(code: "MSG-A01-17", screen: "ADM-01", type: "Thành công", display: "Khung thông tin", title: "", body: "Đã đặt mật khẩu. Bạn đăng nhập bằng mật khẩu mới.", buttons: "Đến trang đăng nhập"),
   "MSG-A02-01": MsgInfo(code: "MSG-A02-01", screen: "ADM-02", type: "Thông báo", display: "Trong thẻ", title: "", body: "Chưa có dữ liệu cho bộ lọc này.", buttons: ""),
   "MSG-A02-02": MsgInfo(code: "MSG-A02-02", screen: "ADM-02", type: "Lỗi", display: "Banner đầu trang", title: "Mất kết nối", body: "Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại.", buttons: "Thử lại"),
   "MSG-A02-03": MsgInfo(code: "MSG-A02-03", screen: "ADM-02", type: "Lỗi", display: "Banner đầu trang", title: "Hệ thống đang bận", body: "Máy chủ chưa phản hồi. Bạn thử lại sau ít phút.", buttons: "Thử lại"),
-  "MSG-A03-01": MsgInfo(code: "MSG-A03-01", screen: "ADM-03", type: "Xác nhận", display: "Popup", title: "Lưu trữ nhiệm vụ?", body: "Nhiệm vụ sẽ không xếp lịch được nữa. Lịch sử và tem của người chơi vẫn giữ.", buttons: "Hủy, Lưu trữ"),
-  "MSG-A03-02": MsgInfo(code: "MSG-A03-02", screen: "ADM-03", type: "Lỗi", display: "Toast", title: "", body: "Nhiệm vụ đang ở lịch tuần {x}. Gỡ khỏi lịch trước khi lưu trữ.", buttons: ""),
+  "MSG-A03-01": MsgInfo(code: "MSG-A03-01", screen: "ADM-03", type: "Xác nhận", display: "Popup", title: "Xóa nhiệm vụ?", body: "Nhiệm vụ sẽ bị xóa khỏi kho, không khôi phục được.", buttons: "Hủy, Xóa"),
+  "MSG-A03-02": MsgInfo(code: "MSG-A03-02", screen: "ADM-03", type: "Lỗi", display: "Toast", title: "", body: "Nhiệm vụ đã xếp vào lịch (tuần {x}), không xóa được.", buttons: ""),
   "MSG-A03-03": MsgInfo(code: "MSG-A03-03", screen: "ADM-03", type: "Lỗi", display: "Banner đầu trang", title: "Mất kết nối", body: "Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại.", buttons: "Thử lại"),
   "MSG-A03-04": MsgInfo(code: "MSG-A03-04", screen: "ADM-03", type: "Lỗi", display: "Banner đầu trang", title: "Hệ thống đang bận", body: "Máy chủ chưa phản hồi. Bạn thử lại sau ít phút.", buttons: "Thử lại"),
   "MSG-A04-01": MsgInfo(code: "MSG-A04-01", screen: "ADM-04", type: "Lỗi", display: "Dòng lỗi dưới ô", title: "", body: "{Chi tiết lỗi của ô}.", buttons: ""),
   "MSG-A04-02": MsgInfo(code: "MSG-A04-02", screen: "ADM-04", type: "Lỗi", display: "Dòng lỗi dưới bản đồ", title: "", body: "Địa điểm nằm ngoài vùng của {thành phố}.", buttons: ""),
   "MSG-A04-03": MsgInfo(code: "MSG-A04-03", screen: "ADM-04", type: "Lỗi", display: "Banner đầu trang", title: "Mất kết nối", body: "Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại.", buttons: "Thử lại"),
   "MSG-A04-04": MsgInfo(code: "MSG-A04-04", screen: "ADM-04", type: "Lỗi", display: "Banner đầu trang", title: "Hệ thống đang bận", body: "Máy chủ chưa phản hồi. Bạn thử lại sau ít phút.", buttons: "Thử lại"),
+  "MSG-A04-05": MsgInfo(code: "MSG-A04-05", screen: "ADM-04", type: "Thành công", display: "Toast", title: "", body: "Đã lưu {mã nhiệm vụ}.", buttons: ""),
+  "MSG-A04-07": MsgInfo(code: "MSG-A04-07", screen: "ADM-04", type: "Lỗi", display: "Banner đầu trang", title: "", body: "Nhiệm vụ đã lên lịch hoặc đã phát hành: chỉ sửa được tên, mô tả. Tải lại trang để xem bản mới nhất.", buttons: ""),
+  "MSG-A04-09": MsgInfo(code: "MSG-A04-09", screen: "ADM-04", type: "Thông tin", display: "Banner đầu trang", title: "", body: "Nhiệm vụ đã lên lịch hoặc đã phát hành: chỉ sửa được tên, mô tả. Mọi lần sửa được ghi nhật ký quản trị.", buttons: ""),
   "MSG-A05-01": MsgInfo(code: "MSG-A05-01", screen: "ADM-05", type: "Lỗi", display: "Toast", title: "", body: "Nhiệm vụ không đúng độ khó hoặc thành phố của ô.", buttons: ""),
-  "MSG-A05-02": MsgInfo(code: "MSG-A05-02", screen: "ADM-05", type: "Lỗi", display: "Toast", title: "", body: "Tuần này đã có nhiệm vụ tài trợ, hoặc đợt voucher không còn hiệu lực trong tuần.", buttons: ""),
+  "MSG-A05-02": MsgInfo(code: "MSG-A05-02", screen: "ADM-05", type: "Lỗi", display: "Toast", title: "", body: "Nhiệm vụ đã được xếp ở mùa khác, không dùng lại. Muốn lặp lại thì nhân bản nhiệm vụ.", buttons: ""),
   "MSG-A05-03": MsgInfo(code: "MSG-A05-03", screen: "ADM-05", type: "Lỗi", display: "Toast", title: "", body: "Nhiệm vụ đã được xếp ở tuần {x} của mùa này.", buttons: ""),
   "MSG-A05-04": MsgInfo(code: "MSG-A05-04", screen: "ADM-05", type: "Lỗi", display: "Toast", title: "", body: "Tuần đã phát hành, không đổi được lịch.", buttons: ""),
   "MSG-A05-05": MsgInfo(code: "MSG-A05-05", screen: "ADM-05", type: "Cảnh báo", display: "Viền ô + email", title: "", body: "Tuần {x} ở {thành phố} còn thiếu nhiệm vụ {độ khó}.", buttons: ""),
   "MSG-A05-06": MsgInfo(code: "MSG-A05-06", screen: "ADM-05", type: "Lỗi", display: "Banner đầu trang", title: "Mất kết nối", body: "Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại.", buttons: "Thử lại"),
   "MSG-A05-07": MsgInfo(code: "MSG-A05-07", screen: "ADM-05", type: "Thông báo", display: "Toast", title: "", body: "Nhiệm vụ bí mật sẽ có ở giai đoạn sau.", buttons: ""),
+  "MSG-A05-08": MsgInfo(code: "MSG-A05-08", screen: "ADM-05", type: "Xác nhận", display: "Popup", title: "Thêm vào tuần đang chạy?", body: "Nhiệm vụ sẽ hiện ngay trên app và không đổi được nữa.", buttons: "Hủy, Lưu lịch"),
   "MSG-A06-01": MsgInfo(code: "MSG-A06-01", screen: "ADM-06", type: "Lỗi", display: "Banner đầu trang", title: "Mất kết nối", body: "Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại.", buttons: "Thử lại"),
   "MSG-A06-02": MsgInfo(code: "MSG-A06-02", screen: "ADM-06", type: "Lỗi", display: "Banner đầu trang", title: "Hệ thống đang bận", body: "Máy chủ chưa phản hồi. Bạn thử lại sau ít phút.", buttons: "Thử lại"),
   "MSG-A07-01": MsgInfo(code: "MSG-A07-01", screen: "ADM-07", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Bạn nhập ghi chú cho người gửi (10–300 ký tự).", buttons: ""),
@@ -756,8 +834,28 @@ const Map<String, MsgInfo> msgCatalog = {
   "MSG-A18-02": MsgInfo(code: "MSG-A18-02", screen: "ADM-18", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Vùng không hợp lệ hoặc chồng lên {thành phố khác}.", buttons: ""),
   "MSG-A18-03": MsgInfo(code: "MSG-A18-03", screen: "ADM-18", type: "Lỗi", display: "Banner đầu trang", title: "Mất kết nối", body: "Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại.", buttons: "Thử lại"),
   "MSG-A18-04": MsgInfo(code: "MSG-A18-04", screen: "ADM-18", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Tên thành phố 2–40 ký tự và không trùng.", buttons: ""),
-  "MSG-A19-01": MsgInfo(code: "MSG-A19-01", screen: "ADM-19", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Ngày bắt đầu phải là Thứ Hai và cách mùa trước 6–8 ngày.", buttons: ""),
+  "MSG-A18-05": MsgInfo(code: "MSG-A18-05", screen: "ADM-18", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Mã thành phố 2–10 ký tự, chỉ gồm chữ in hoa không dấu và số, không trùng.", buttons: ""),
+  "MSG-A18-07": MsgInfo(code: "MSG-A18-07", screen: "ADM-18", type: "Xác nhận", display: "Popup", title: "Xóa {thành phố}?", body: "Thành phố chưa có nhóm hay nhiệm vụ nào. Không hoàn tác được.", buttons: "Hủy, Xóa"),
+  "MSG-A18-08": MsgInfo(code: "MSG-A18-08", screen: "ADM-18", type: "Lỗi", display: "Toast", title: "", body: "{thành phố} đã có nhóm, nhiệm vụ hoặc người chơi nên không xóa được.", buttons: ""),
+  "MSG-A18-09": MsgInfo(code: "MSG-A18-09", screen: "ADM-18", type: "Thành công", display: "Toast", title: "", body: "Đã lưu {thành phố}.", buttons: ""),
+  "MSG-A18-10": MsgInfo(code: "MSG-A18-10", screen: "ADM-18", type: "Thành công", display: "Toast", title: "", body: "Đã xóa {thành phố}.", buttons: ""),
+  "MSG-A19-01": MsgInfo(code: "MSG-A19-01", screen: "ADM-19", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Thời gian của mùa không được trùng với mùa khác của thành phố này.", buttons: ""),
   "MSG-A19-02": MsgInfo(code: "MSG-A19-02", screen: "ADM-19", type: "Xác nhận", display: "Popup", title: "Chốt bảng xếp hạng mùa {x}?", body: "Sau khi chốt, điểm và hạng không đổi nữa.", buttons: "Hủy, Chốt"),
+  "MSG-A19-03": MsgInfo(code: "MSG-A19-03", screen: "ADM-19", type: "Xác nhận", display: "Popup", title: "Mở poster cuối mùa {x}?", body: "Người dùng đủ điều kiện sẽ thấy poster mùa của mình. Không đóng lại được.", buttons: "Hủy, Mở poster"),
+  "MSG-A19-04": MsgInfo(code: "MSG-A19-04", screen: "ADM-19", type: "Xác nhận", display: "Popup", title: "Xóa {x}?", body: "Mùa và {n} tuần của mùa sẽ bị xóa.", buttons: "Hủy, Xóa"),
+  "MSG-A19-05": MsgInfo(code: "MSG-A19-05", screen: "ADM-19", type: "Thông báo", display: "Toast", title: "", body: "Đã chốt bảng xếp hạng {x}.", buttons: ""),
+  "MSG-A19-06": MsgInfo(code: "MSG-A19-06", screen: "ADM-19", type: "Thông báo", display: "Toast", title: "", body: "Đã mở poster cuối mùa {x}.", buttons: ""),
+  "MSG-A19-07": MsgInfo(code: "MSG-A19-07", screen: "ADM-19", type: "Thông báo", display: "Toast", title: "", body: "Đã xóa {x}.", buttons: ""),
+  "MSG-A19-08": MsgInfo(code: "MSG-A19-08", screen: "ADM-19", type: "Thông báo", display: "Toast", title: "", body: "Đã lưu {x}.", buttons: ""),
+  "MSG-A19-09": MsgInfo(code: "MSG-A19-09", screen: "ADM-19", type: "Xác nhận", display: "Popup", title: "Công bố {x}?", body: "Người dùng sẽ thấy mùa này trên app. Không đưa về Nháp được.", buttons: "Hủy, Công bố"),
+  "MSG-A19-10": MsgInfo(code: "MSG-A19-10", screen: "ADM-19", type: "Xác nhận", display: "Popup", title: "Công bố {x}?", body: "Mùa đã qua ngày bắt đầu {d}. Công bố xong mùa chạy ngay từ tuần hiện tại, tuần đã qua không chơi bù. Không đưa về Nháp được.", buttons: "Hủy, Công bố"),
+  "MSG-A19-11": MsgInfo(code: "MSG-A19-11", screen: "ADM-19", type: "Thông báo", display: "Toast", title: "", body: "Đã công bố {x}.", buttons: ""),
+  "MSG-A19-12": MsgInfo(code: "MSG-A19-12", screen: "ADM-19", type: "Xác nhận", display: "Popup", title: "Hủy {x}?", body: "Mùa đã hủy không khôi phục được. Nhiệm vụ đã xếp trở về lại kho. Bạn có chắc chắn hủy không?", buttons: "Đóng, Hủy"),
+  "MSG-A19-13": MsgInfo(code: "MSG-A19-13", screen: "ADM-19", type: "Thông báo", display: "Toast", title: "", body: "Đã hủy {x}.", buttons: ""),
+  "MSG-A19-14": MsgInfo(code: "MSG-A19-14", screen: "ADM-19", type: "Xác nhận", display: "Popup", title: "Hủy bản nháp {x}?", body: "Bản nháp chuyển sang Đã hủy. Bạn có chắc chắn hủy không?", buttons: "Đóng, Hủy"),
+  "MSG-A19-15": MsgInfo(code: "MSG-A19-15", screen: "ADM-19", type: "Xác nhận", display: "Popup", title: "Chốt {x}?", body: "Sau khi chốt, thứ hạng và điểm của mùa không đổi được nữa và người chơi nhận thông báo poster cuối mùa. Bạn đã xử lý xong báo cáo và lượt check-in sai của mùa này chưa?", buttons: "Đóng, Chốt mùa"),
+  "MSG-A19-16": MsgInfo(code: "MSG-A19-16", screen: "ADM-19", type: "Thông báo", display: "Toast", title: "", body: "Đã chốt {x} và mở poster cuối mùa.", buttons: ""),
+  "MSG-A19-17": MsgInfo(code: "MSG-A19-17", screen: "ADM-19", type: "Lỗi", display: "Toast", title: "", body: "Chưa chốt được {x}: mùa chưa kết thúc đủ 1 ngày hoặc đã được chốt.", buttons: ""),
   "MSG-A20-01": MsgInfo(code: "MSG-A20-01", screen: "ADM-20", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Tệp chưa đúng định dạng hoặc kích thước khung chuẩn.", buttons: ""),
   "MSG-A21-01": MsgInfo(code: "MSG-A21-01", screen: "ADM-21", type: "Xác nhận", display: "Popup", title: "Gửi thông báo?", body: "Dự kiến {n} người nhận đẩy (đã trừ người tắt loại này).", buttons: "Hủy, Gửi"),
   "MSG-A21-02": MsgInfo(code: "MSG-A21-02", screen: "ADM-21", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Tiêu đề tối đa 50 ký tự, nội dung tối đa 150 ký tự.", buttons: ""),
@@ -765,6 +863,13 @@ const Map<String, MsgInfo> msgCatalog = {
   "MSG-A22-01": MsgInfo(code: "MSG-A22-01", screen: "ADM-22", type: "Xác nhận", display: "Popup", title: "Lưu tham số?", body: "{tham số}: {cũ} → {mới}. Áp dụng ngay cho mọi người dùng.", buttons: "Hủy, Lưu"),
   "MSG-A22-02": MsgInfo(code: "MSG-A22-02", screen: "ADM-22", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Giá trị phải trong khoảng {min}–{max}.", buttons: ""),
   "MSG-A22-03": MsgInfo(code: "MSG-A22-03", screen: "ADM-22", type: "Xác nhận", display: "Popup", title: "Bật chế độ bảo trì?", body: "Mọi người dùng app sẽ thấy màn hình bảo trì và không dùng được app tới khi tắt.", buttons: "Hủy, Bật bảo trì"),
+  "MSG-A22-04": MsgInfo(code: "MSG-A22-04", screen: "ADM-22", type: "Thông báo", display: "Toast", title: "", body: "Đã lưu tham số.", buttons: ""),
+  "MSG-A22-05": MsgInfo(code: "MSG-A22-05", screen: "ADM-22", type: "Lỗi", display: "Toast", title: "", body: "Phiên bản phải có dạng chính.phụ.vá, ví dụ 1.2.0.", buttons: ""),
+  "MSG-A22-06": MsgInfo(code: "MSG-A22-06", screen: "ADM-22", type: "Lỗi", display: "Toast", title: "", body: "Đường dẫn cửa hàng phải bắt đầu bằng http:// hoặc https://.", buttons: ""),
+  "MSG-A22-07": MsgInfo(code: "MSG-A22-07", screen: "ADM-22", type: "Lỗi", display: "Toast", title: "", body: "{nền tảng}: phiên bản tối thiểu không được lớn hơn phiên bản mới nhất.", buttons: ""),
+  "MSG-A22-08": MsgInfo(code: "MSG-A22-08", screen: "ADM-22", type: "Lỗi", display: "Toast", title: "", body: "Số thành viên tối thiểu để làm nhiệm vụ và số khuôn mặt tối thiểu không được lớn hơn số thành viên tối đa ({max}).", buttons: ""),
+  "MSG-A22-09": MsgInfo(code: "MSG-A22-09", screen: "ADM-22", type: "Xác nhận", display: "Popup", title: "Dọn dữ liệu đến hạn?", body: "Xóa vĩnh viễn {a} tài khoản đã quá 30 ngày chờ xóa và dữ liệu quá thời hạn lưu: {b} nhật ký đăng nhập, mã OTP, phiên xác thực; {c} tọa độ check-in; {d} thông báo. Không hoàn tác được.", buttons: "Hủy, Dọn dữ liệu"),
+  "MSG-A22-10": MsgInfo(code: "MSG-A22-10", screen: "ADM-22", type: "Thông báo", display: "Toast", title: "", body: "Đã dọn: {a} tài khoản, {b} nhật ký, {c} tọa độ, {d} thông báo.", buttons: ""),
   "MSG-A23-01": MsgInfo(code: "MSG-A23-01", screen: "ADM-23", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Email này đã có tài khoản quản trị.", buttons: ""),
   "MSG-A23-02": MsgInfo(code: "MSG-A23-02", screen: "ADM-23", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Bạn chọn nhà tài trợ / sự kiện cho vai trò này.", buttons: ""),
   "MSG-A23-03": MsgInfo(code: "MSG-A23-03", screen: "ADM-23", type: "Lỗi", display: "Popup", title: "", body: "Phải còn ít nhất 1 tài khoản Quản trị đang hoạt động.", buttons: "Đã hiểu"),
@@ -773,7 +878,18 @@ const Map<String, MsgInfo> msgCatalog = {
   "MSG-A25-01": MsgInfo(code: "MSG-A25-01", screen: "ADM-25", type: "Thông báo", display: "Khung", title: "", body: "Không có nhật ký phù hợp bộ lọc.", buttons: ""),
   "MSG-A25-02": MsgInfo(code: "MSG-A25-02", screen: "ADM-25", type: "Lỗi", display: "Banner đầu trang", title: "Mất kết nối", body: "Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại.", buttons: "Thử lại"),
   "MSG-A25-03": MsgInfo(code: "MSG-A25-03", screen: "ADM-25", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Mỗi lần lọc tối đa 1 năm.", buttons: ""),
-  "MSG-A26-01": MsgInfo(code: "MSG-A26-01", screen: "ADM-26", type: "Xác nhận", display: "Popup", title: "Đăng phiên bản {x}?", body: "Có hiệu lực lúc {thời điểm}. {Nếu bắt đồng ý lại: Khoảng {n} người dùng sẽ được hỏi đồng ý lại khi mở app.}", buttons: "Hủy, Đăng"),
+  "MSG-A26-01": MsgInfo(code: "MSG-A26-01", screen: "ADM-26", type: "Xác nhận", display: "Popup", title: "Đăng phiên bản {x}?", body: "Có hiệu lực lúc {thời điểm}. {Nếu hỏi đồng ý lại: Khoảng {n} người dùng sẽ được hỏi đồng ý lại khi mở app.}", buttons: "Hủy, Đăng"),
   "MSG-A26-02": MsgInfo(code: "MSG-A26-02", screen: "ADM-26", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Bạn nhập nội dung và tóm tắt thay đổi (10–300 ký tự).", buttons: ""),
   "MSG-A26-03": MsgInfo(code: "MSG-A26-03", screen: "ADM-26", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Thời điểm hiệu lực phải ở tương lai.", buttons: ""),
+  "MSG-A26-04": MsgInfo(code: "MSG-A26-04", screen: "ADM-26", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Thời điểm hiệu lực phải sau thời điểm hiệu lực của phiên bản {x} ({thời điểm}).", buttons: ""),
+  "MSG-A26-05": MsgInfo(code: "MSG-A26-05", screen: "ADM-26", type: "Thành công", display: "Toast", title: "", body: "Đã đăng phiên bản {x}, có hiệu lực lúc {thời điểm}.", buttons: ""),
+  "MSG-A26-06": MsgInfo(code: "MSG-A26-06", screen: "ADM-26", type: "Xác nhận", display: "Popup", title: "Hủy lịch phiên bản {x}?", body: "Phiên bản này sẽ không có hiệu lực lúc {thời điểm}. Nội dung được giữ lại thành bản nháp để sửa và đăng lại. Văn bản tiếp tục dùng phiên bản đang hiệu lực.", buttons: "Không, Hủy lịch"),
+  "MSG-A26-07": MsgInfo(code: "MSG-A26-07", screen: "ADM-26", type: "Lỗi", display: "Toast", title: "", body: "Chỉ hủy được phiên bản mới nhất khi chưa tới giờ hiệu lực.", buttons: ""),
+  "MSG-A26-08": MsgInfo(code: "MSG-A26-08", screen: "ADM-26", type: "Thành công", display: "Toast", title: "", body: "Đã hủy lịch phiên bản {x}. Nội dung đã chuyển về bản nháp.", buttons: ""),
+  "MSG-A26-09": MsgInfo(code: "MSG-A26-09", screen: "ADM-26", type: "Thành công", display: "Toast", title: "", body: "Đã lưu bản nháp.", buttons: ""),
+  "MSG-A26-10": MsgInfo(code: "MSG-A26-10", screen: "ADM-26", type: "Xác nhận", display: "Popup", title: "Xóa bản nháp?", body: "Nội dung bản nháp sẽ bị xóa và không khôi phục được.", buttons: "Không, Xóa"),
+  "MSG-A26-11": MsgInfo(code: "MSG-A26-11", screen: "ADM-26", type: "Thành công", display: "Toast", title: "", body: "Đã xóa bản nháp.", buttons: ""),
+  "MSG-A26-12": MsgInfo(code: "MSG-A26-12", screen: "ADM-26", type: "Xác nhận", display: "Popup", title: "Bỏ thay đổi?", body: "Các thay đổi chưa lưu sẽ mất.", buttons: "Ở lại, Bỏ"),
+  "MSG-A27-01": MsgInfo(code: "MSG-A27-01", screen: "ADM-27", type: "Thông báo", display: "Trong bảng", title: "", body: "Chưa có nhóm nào ghi điểm ở {thành phố} mùa này.", buttons: ""),
+  "MSG-A27-02": MsgInfo(code: "MSG-A27-02", screen: "ADM-27", type: "Thông báo", display: "Trong bảng", title: "", body: "{thành phố} chưa có mùa nào để xem.", buttons: ""),
 };

@@ -3,7 +3,9 @@
 ## Nhánh
 - `main` – bản ổn định, ứng với môi trường prod.
 - `develop` – bản tích hợp, ứng với môi trường dev.
-- Nhánh làm việc tạo từ `develop`: `feature/KAN-53-checkin`, `fix/KAN-61-sai-ban-kinh`, `chore/KAN-100-source-base`.
+- Nhánh làm việc tạo từ `develop`: `feature/KAN-53-checkin`, `fix/KAN-61-checkin-radius`, `chore/KAN-100-source-base`.
+
+Phần mô tả trong tên nhánh viết bằng tiếng Anh, chữ thường, nối bằng `-` ([naming.md](naming.md)).
 
 ## Commit (Conventional Commits + mã Jira)
 ```

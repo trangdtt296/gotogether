@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12+ (QĐ-72): hệ thống chỉ cho 1 ảnh ở giữa, cắt tròn đường kính 192dp. Ảnh launch_icon gộp
+         logo + tên app + khẩu hiệu trong vòng tròn đó để chữ nằm ngay dưới logo. Xong là vào thẳng
+         màn hình đầu tiên. App luôn dùng giao diện sáng. -->
+    <style name="LaunchTheme" parent="@android:style/Theme.Light.NoTitleBar">
+        <item name="android:windowBackground">@color/gt_cream</item>
+        <item name="android:windowSplashScreenBackground">@color/gt_cream</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/launch_icon</item>
+    </style>
+    <style name="NormalTheme" parent="@android:style/Theme.Light.NoTitleBar">
+        <item name="android:windowBackground">?android:colorBackground</item>
+    </style>
+</resources>

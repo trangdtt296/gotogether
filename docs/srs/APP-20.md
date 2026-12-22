@@ -97,6 +97,16 @@ Luồng làm nhiệm vụ: APP-09 (Làm nhiệm vụ) → APP-17 Check-in → AP
 
 UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8 px), vùng màn hình bo góc 48 px; CSS các class (`screen`, `sb`, `hi`, `btn-p`, `btn-s`, `dlg`…) nằm trong file Quy tắc chung. Để xem trước: dán HTML vào trong `<div class="device">…</div>` cùng CSS đó.
 
+### 5.0 Ảnh chụp bản dựng thật
+
+Chụp từ app (iOS Simulator, bản dev) ngày 22/12/2026, dữ liệu mẫu do `scripts/screenshots/seed.mjs` tạo (người chơi, nhóm, ảnh đều giả). Khi ảnh và wireframe khác nhau, ảnh là bản đang chạy; wireframe bên dưới giữ để tham khảo.
+
+<img src="images/APP-20.jpg" width="250" alt="APP-20 – Hoàn thành nhiệm vụ">
+
+_Hoàn thành nhiệm vụ_
+
+Khác wireframe: nút “Chia sẻ” và “Xem hộ chiếu” xếp dọc, rộng hết màn hình (wireframe đặt ngang hàng) để chữ không bị cắt khi màn hẹp hoặc cỡ chữ hệ thống lớn.
+
 ### 5.1 Trạng thái: Nhiệm vụ thường, có voucher (`done`)
 
 ```html
@@ -132,6 +142,18 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | AC-02 | Bấm “Xem hộ chiếu” | Bất kỳ | Mở APP-22. |
 | AC-03 | Bấm “Xem” voucher | Có voucher | Mở APP-32 Ví voucher. |
 | AC-04 | Bấm “Về trang chủ” / Back | Bất kỳ | Mở APP-07. |
+
+## 7b. Tiêu chí nghiệm thu (Given / When / Then)
+
+> Bổ sung ngày 20/12/2026, chờ BA duyệt.
+
+| Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
+| --- | --- | --- | --- |
+| AT-01 | Vừa gửi ảnh thành công ở APP-19 | APP-20 mở | Thấy hiệu ứng đóng tem, “Hoàn thành!”, số điểm, tên nhóm và ảnh kép vừa chụp; MVP không có thẻ voucher, tem hiếm (BR-01, QĐ-65) |
+| AT-02 | Tên nhóm đã có chữ “Nhóm” | Xem thẻ ảnh kép | Ghi đúng dạng Nhóm “{tên nhóm}” đã hoàn thành nhiệm vụ, không có avatar thành viên (BR-06) |
+| AT-03 | Đang ở APP-20 | Bấm “Chia sẻ” | Mở bảng chia sẻ của điện thoại với ảnh có ảnh kép, con tem, tên nhiệm vụ, logo; không hỏi xác nhận (A1, BR-02, BR-05) |
+| AT-04 | Đang ở APP-20 | Bấm “Xem hộ chiếu” | Mở APP-22 (AC-02) |
+| AT-05 | Đang ở APP-20 | Bấm “Về trang chủ”, Back hoặc vuốt lùi | Về APP-07, không quay lại APP-17 tới APP-19 (BR-04, AC-04) |
 
 ## 8. Dữ liệu sử dụng
 

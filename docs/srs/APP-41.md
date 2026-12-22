@@ -93,12 +93,20 @@ APP-41 sửa ảnh đại diện, tên hiển thị, giới tính, thành phố 
 | --- | --- |
 | BR-01 | Quy tắc các trường như BR-01 tới BR-10 của APP-05. |
 | BR-02 | Nút “Lưu thay đổi” chỉ bấm được khi có thay đổi. |
-| BR-03 | Tên đăng nhập, email, mật khẩu và liên kết Google / Apple không sửa ở đây: xem và quản lý ở APP-42 (đổi mật khẩu ở APP-51, tạo mật khẩu qua APP-48). |
+| BR-03 | Tên đăng nhập, email, mật khẩu và liên kết Google / Apple không sửa ở đây: xem và quản lý ở APP-42 (đổi mật khẩu ở APP-51). |
 | BR-04 | Ngày sinh bị khóa sau khi lưu ở APP-05 (QĐ-48): ô ngày sinh hiện dạng chỉ đọc kèm dòng “Cần sửa ngày sinh? Gửi yêu cầu qua Báo cáo sự cố và Hỗ trợ” (mở APP-43, danh mục “Khác”). Đội vận hành sửa trên ADM-16 sau khi xác minh; máy chủ vẫn kiểm tra tuổi theo BR-11 của APP-05. |
 
 ## 5. Thiết kế màn hình (wireframe)
 
 UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8 px), vùng màn hình bo góc 48 px; CSS các class (`screen`, `sb`, `hi`, `btn-p`, `btn-s`, `dlg`…) nằm trong file Quy tắc chung. Để xem trước: dán HTML vào trong `<div class="device">…</div>` cùng CSS đó.
+
+### 5.0 Ảnh chụp bản dựng thật
+
+Chụp từ app (iOS Simulator, bản dev) ngày 22/12/2026, dữ liệu mẫu do `scripts/screenshots/seed.mjs` tạo (người chơi, nhóm, ảnh đều giả). Khi ảnh và wireframe khác nhau, ảnh là bản đang chạy; wireframe bên dưới giữ để tham khảo.
+
+<img src="images/APP-41.jpg" width="250" alt="APP-41 – Chỉnh sửa hồ sơ">
+
+_Chỉnh sửa hồ sơ_
 
 ### 5.1 Trạng thái: Sửa hồ sơ (`editp`)
 
@@ -137,6 +145,27 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | MSG-41-03 | Lỗi | Banner đầu màn hình — dùng MSG-47-01 của APP-47 (không khóa app) | Mất kết nối mạng | Chưa lưu được thay đổi. Bạn kiểm tra mạng rồi thử lại nhé. | Hủy, Thử lại |
 | MSG-41-04 | (đã bỏ) | Máy chủ lỗi dùng banner MSG-47-08 của APP-47 (QĐ-16, GT-056) |  |  |  |
 | MSG-41-05 | Lỗi | Dòng báo lỗi dưới ảnh |  | Chưa tải được ảnh đại diện. Các thông tin khác đã lưu. |  |
+
+## 9b. Tiêu chí nghiệm thu (Given / When / Then)
+
+> Bổ sung ngày 21/12/2026, BA đã duyệt ngày 21/12/2026.
+
+| Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
+| --- | --- | --- | --- |
+| AT-01 | Mở APP-41 từ APP-40 | Xem form | Ảnh, tên, giới tính, thành phố chính điền sẵn thông tin hiện tại; ngày sinh chỉ đọc kèm dòng “Cần sửa ngày sinh? Gửi yêu cầu qua Báo cáo sự cố và Hỗ trợ” (luồng chính, BR-04) |
+| AT-02 | Chưa sửa gì | Xem nút “Lưu thay đổi” | Nút bị khóa, chỉ bấm được khi có thay đổi (BR-02) |
+| AT-03 | Đã sửa một trường | Xem nút “Lưu thay đổi” | Nút bấm được; sửa lại đúng giá trị cũ thì nút khóa lại (BR-02) |
+| AT-04 | Sửa tên hợp lệ | Bấm “Lưu thay đổi” | Lưu, về APP-40 với toast MSG-41-01 “Đã lưu hồ sơ.”, APP-40 hiện tên mới (AC-01, luồng chính) |
+| AT-05 | Xóa trống tên, hoặc nhập tên chứa ký tự lạ | Bấm “Lưu thay đổi” | Lỗi MSG-05-01, MSG-05-03 dưới ô tên, không gửi máy chủ (E1, V-01) |
+| AT-06 | Đang xem APP-41 | Thử sửa ngày sinh | Không sửa được; gửi ngày sinh trực tiếp lên máy chủ cũng không đổi, máy chủ chỉ nhận tên, giới tính, thành phố, ảnh (BR-04) |
+| AT-07 | Hồ sơ chưa tạo ở APP-05 | Gọi lưu hồ sơ | Máy chủ trả lỗi 409, không lưu (ba-notes 12/12/2026) |
+| AT-08 | Có thay đổi chưa lưu | Bấm quay lại hoặc Back của máy | Popup MSG-41-02 “Bỏ thay đổi?”; “Ở lại” đóng popup giữ nội dung, “Bỏ” về APP-40 và hồ sơ không đổi (A1, AC-02) |
+| AT-09 | Không có thay đổi | Bấm quay lại | Về APP-40 ngay, không hỏi (AC-02) |
+| AT-10 | Đổi ảnh và ảnh tải lên thất bại | Bấm “Lưu thay đổi” | Hiện MSG-41-05 dưới ảnh; thông tin chữ vẫn lưu, ảnh giữ ảnh cũ (E4) |
+| AT-11 | Mất mạng khi lưu | Bấm “Lưu thay đổi” | Banner MSG-41-03 (dùng MSG-47-01) có “Hủy”, “Thử lại”; giữ nguyên nội dung đang sửa (E2) |
+| AT-12 | Máy chủ lỗi khi lưu | Bấm “Lưu thay đổi” | Banner MSG-47-08, giữ nguyên nội dung đang sửa (E3) |
+| AT-13 | Chưa tải được hồ sơ | Mở APP-41 | Các ô để trống và nút Lưu khóa (E5) |
+| AT-14 | Đang xem APP-41 | Tìm tên đăng nhập, email, mật khẩu | Không có ở đây; xem và quản lý ở APP-42 (BR-03) |
 
 ## 10. Dữ liệu sử dụng
 

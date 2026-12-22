@@ -5,7 +5,7 @@
 
 - **Nền tảng:** App người dùng (mobile)
 - **Phân hệ:** Nhóm
-- **Màn hình làm gì:** Xem trước nhóm và gửi yêu cầu tham gia từ link, QR hoặc mã.
+- **Màn hình làm gì:** Xem trước nhóm và gửi yêu cầu tham gia bằng mã (QĐ-76).
 - **Thành phần chính:** Thông tin nhóm, thành viên hiện có, nút Gửi yêu cầu tham gia, màn hình chờ duyệt.
 - **Ghi chú từ danh sách màn hình:** Nhập đúng mã chỉ tạo yêu cầu “Chờ duyệt” (MSG-14-09), rồi quay về màn hình xuất phát với trạng thái “Đang chờ trưởng nhóm duyệt”. Đã có nhóm ở cùng thành phố thì phải rời nhóm đó (có cảnh báo hệ quả). Đổi nhóm trong cùng thành phố tối đa 1 lần mỗi tuần (QĐ-52).
 - **Phiên bản SRS:** 1.2 · Cập nhật theo review SRS v1.1 (GT-011, GT-036, GT-038) · cập nhật 30/11/2026
@@ -38,22 +38,21 @@
 | Phân hệ | Nhóm |
 | Nền tảng | App iOS, Android (chỉ hướng dọc) |
 | Người dùng | Người dùng đã đăng nhập, được mời vào nhóm |
-| Màn hình trước | Link mời / QR (qua APP-01), APP-11, APP-07 hoặc APP-09 (nút “Nhập mã nhóm” / “Tham gia nhóm”) |
+| Màn hình trước | APP-11, APP-07 hoặc APP-09 (nút “Nhập mã nhóm” / “Tham gia nhóm”) |
 | Màn hình tiếp theo | Màn hình xuất phát (APP-07, APP-09 hoặc APP-11) sau khi gửi yêu cầu; APP-15 Chi tiết nhóm sau khi trưởng nhóm duyệt |
 | Màn hình liên quan | APP-13 (phía người mời), APP-16 (trưởng nhóm duyệt yêu cầu) |
 | Thiết kế | Bản mô phỏng theo bộ nhận diện GoTogether để làm prototype; team design hoàn thiện sau |
 
 ## 2. Mô tả nghiệp vụ
 
-APP-14 cho người được mời xem trước nhóm rồi bấm vào nhóm. Có 2 chế độ: mở từ link hoặc QR (thông tin nhóm hiện ngay), và tự nhập mã nhóm 6 ký tự.
+APP-14 cho người được mời xem trước nhóm rồi bấm vào nhóm. Người dùng tự nhập mã nhóm 6 ký tự; không mở từ link hay QR (QĐ-76).
 
 **Điều kiện trước**
 
-- Người dùng đã đăng nhập và hồ sơ hoàn tất (nếu chưa, link mời được giữ lại tới khi xong, theo APP-01).
+- Người dùng đã đăng nhập và hồ sơ hoàn tất.
 
 **Sự kiện kích hoạt**
 
-- Mở link mời hoặc quét QR.
 - Bấm “Nhập mã nhóm”.
 
 **Kết quả sau khi hoàn thành**
@@ -64,35 +63,26 @@ APP-14 cho người được mời xem trước nhóm rồi bấm vào nhóm. C�
 
 ### Luồng chính
 
-1. Mở từ link: app lấy mã trong link và tải thông tin nhóm.
+1. Người dùng gõ mã (tự chuyển chữ in hoa, bỏ khoảng trắng) và bấm “Tìm nhóm”.
 2. App hiển thị thẻ nhóm: ảnh nhóm (hoặc avatar mặc định của nhóm), tên, số thành viên, thành phố của nhóm, tên trưởng nhóm. Không hiện avatar thành viên (QĐ-38).
 3. Người dùng bấm “Gửi yêu cầu tham gia”.
 4. Máy chủ tạo yêu cầu ở trạng thái “Chờ duyệt” và gửi thông báo cho trưởng nhóm (BR-05).
 5. App hiện màn hình chờ duyệt MSG-14-09; bấm “Về trang chủ” (hoặc quay lại) thì về đúng màn hình xuất phát: APP-07, APP-09 hoặc APP-11 (khi mở từ tab Nhóm). Màn hình xuất phát hiện trạng thái “Đang chờ trưởng nhóm duyệt” (GT-038).
 6. Trưởng nhóm duyệt ở APP-16: người dùng nhận thông báo đẩy, vào nhóm và thấy MSG-14-01 khi mở APP-15. Trưởng nhóm từ chối: người dùng nhận MSG-14-10.
 
-### Luồng thay thế – A1. Nhập mã
-
-1. Chế độ nhập mã: người dùng gõ mã (tự chuyển chữ in hoa, bỏ khoảng trắng) và bấm “Tìm nhóm”.
-2. Tìm thấy: chuyển sang hiển thị thẻ nhóm như bước 2.
-
 ### Luồng thay thế – A2. Đã là thành viên
 
-1. Mở link của nhóm mình đã ở: không hiện nút “Gửi yêu cầu tham gia” mà mở thẳng APP-15.
-
-### Luồng thay thế – A3. Để sau
-
-1. Bấm “Để sau”: về đúng màn hình xuất phát (APP-07, APP-09 hoặc APP-11; mở từ link thì về APP-07), không gửi yêu cầu.
+1. Nhập mã của nhóm mình đã ở: không hiện nút “Gửi yêu cầu tham gia” mà mở thẳng APP-15.
 
 ### Luồng thay thế – A4. Đã có nhóm ở cùng thành phố
 
 1. Bấm “Gửi yêu cầu tham gia” khi đang ở 1 nhóm cùng thành phố với nhóm mới: hiện MSG-14-07.
-2. MSG-14-07 nêu 4 hệ quả khi rời nhóm cũ (BR-09).
+2. MSG-14-07 nêu 4 hệ quả khi rời nhóm cũ (BR-09). Popup ghi rõ: rời nhóm cũ ngay khi gửi yêu cầu, không chờ trưởng nhóm mới duyệt (chốt 13/12/2026).
 3. Chọn “Rời và vào nhóm”: nếu là trưởng nhóm cũ và nhóm còn người khác thì phải chọn người kế nhiệm ở APP-16 trước (BR-07 của APP-16); sau đó rời nhóm cũ rồi gửi yêu cầu sang nhóm mới. Chọn “Hủy”: không vào.
 
 ### Luồng ngoại lệ – E1. Mã sai / không tồn tại
 
-1. Hiện MSG-14-02 dưới ô (nhập mã) hoặc popup MSG-14-03 (mở từ link).
+1. Hiện MSG-14-02 dưới ô.
 
 ### Luồng ngoại lệ – E2. Nhóm đã giải tán
 
@@ -133,6 +123,16 @@ APP-14 cho người được mời xem trước nhóm rồi bấm vào nhóm. C�
 
 UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8 px), vùng màn hình bo góc 48 px; CSS các class (`screen`, `sb`, `hi`, `btn-p`, `btn-s`, `dlg`…) nằm trong file Quy tắc chung. Để xem trước: dán HTML vào trong `<div class="device">…</div>` cùng CSS đó.
 
+> **QĐ-76:** chỉ còn mã nhóm, bỏ chế độ mở từ link / QR, nút “Để sau” và dòng “Có mã QR?”. Wireframe bên dưới còn vẽ các phần đã bỏ, không làm theo phần đó.
+
+### 5.0 Ảnh chụp bản dựng thật
+
+Chụp từ app (iOS Simulator, bản dev) ngày 22/12/2026, dữ liệu mẫu do `scripts/screenshots/seed.mjs` tạo (người chơi, nhóm, ảnh đều giả). Khi ảnh và wireframe khác nhau, ảnh là bản đang chạy; wireframe bên dưới giữ để tham khảo.
+
+<img src="images/APP-14.jpg" width="250" alt="APP-14 – Nhập mã nhóm">
+
+_Nhập mã nhóm_
+
 ### 5.1 Trạng thái: Mở từ link mời hoặc QR (`gjoin`)
 
 ```html
@@ -148,7 +148,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 ### 5.3 Trạng thái: MSG-14-07 Đã có nhóm ở cùng thành phố (cảnh báo hệ quả) (`gjoin-conflict`)
 
 ```html
-<div class="screen" style="background:#FFF8EE"><div class="sb"><span>9:41</span><span class="sb-r"><svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#1E2A4A"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="#1E2A4A"/><rect x="10" y="3" width="3" height="9" rx="1" fill="#1E2A4A"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#1E2A4A"/></svg><svg width="16" height="12" viewBox="0 0 16 12"><path d="M1 4.2a10.5 10.5 0 0 1 14 0M3.5 6.9a7 7 0 0 1 9 0M6 9.5a3.4 3.4 0 0 1 4 0" fill="none" stroke="#1E2A4A" stroke-width="1.8" stroke-linecap="round"/><circle cx="8" cy="11" r="1" fill="#1E2A4A"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x=".6" y=".6" width="22.8" height="11.8" rx="3.4" fill="none" stroke="#1E2A4A" stroke-opacity=".45" stroke-width="1.2"/><rect x="2.4" y="2.4" width="17" height="8.2" rx="2" fill="#1E2A4A"/><path d="M25 4.3v4.4c.9-.3 1.5-1.2 1.5-2.2s-.6-1.9-1.5-2.2z" fill="#1E2A4A" fill-opacity=".45"/></svg></span></div><div style="position:absolute;left:0;right:0;top:50px;height:52px;display:flex;align-items:center;justify-content:center"><div style="position:absolute;left:16px;width:44px;height:44px;border-radius:50%;background:#FFFFFF;box-shadow:inset 0 0 0 1.5px #F0E4D2;display:grid;place-items:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E2A4A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></div><div style="font-size:17px;font-weight:900;color:#1E2A4A">Tham gia nhóm</div></div><div style="position:absolute;left:24px;right:24px;top:128px;border-radius:28px;background:#FFFFFF;box-shadow:inset 0 0 0 1.5px #F0E4D2;padding:28px 20px 24px;text-align:center"><div style="display:inline-block"><div style="width:88px;height:88px;border-radius:26px;background:#FF5A47;display:grid;place-items:center;flex:none;color:#fff;font-weight:900;font-size:28px"><svg width="44" height="44" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5" fill="none" stroke="#fff" stroke-width="2"/><path d="M2.5 20c.8-3.4 3.4-5.2 6.5-5.2s5.7 1.8 6.5 5.2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M16 5a3 3 0 0 1 0 6M17.5 14.6c2.2.5 3.6 2.3 4 5.4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></div></div><div style="font-size:23px;font-weight:900;color:#1E2A4A;margin-top:14px">Nhóm Đi Đâu Đó</div><div style="font-size:14px;font-weight:750;color:#6A7390;margin-top:2px">5 thành viên, ở Hà Nội</div><div style="font-size:13.5px;font-weight:700;color:#6A7390;margin-top:12px">Trưởng nhóm: <b style="color:#1E2A4A">Minh Anh</b></div></div><div style="position:absolute;left:24px;right:24px;top:440px;font-size:14px;font-weight:650;line-height:1.5;color:#6A7390;text-align:center">Vào nhóm để cùng làm nhiệm vụ, sưu tầm tem và đua bảng xếp hạng.</div><div class="btn-p" style="position:absolute;left:24px;top:666px;width:327px">Gửi yêu cầu tham gia</div><div style="position:absolute;left:0;right:0;top:736px;text-align:center;font-size:15.5px;font-weight:900;color:#6A7390">Để sau</div><div class="hi"></div><div style="position:absolute;inset:0;background:rgba(30,42,74,.55)"></div><div class="dlg"><div class="dlg-t">Bạn đang ở nhóm Team Bánh Mì</div><div class="dlg-b" style="text-align:left;font-size:13.5px">Nhóm Đi Đâu Đó là nhóm ở Hà Nội, muốn vào thì bạn phải rời Team Bánh Mì.<br>• Bạn vẫn giữ 100% tem trong Hộ chiếu, xem lại được ảnh của tem đã đạt.<br>• Bạn mất quyền dùng voucher chưa dùng của nhóm cũ.<br>• Bạn không xem được album nhóm cũ từ lúc rời.<br>• Nếu bạn là người cuối cùng, nhóm cũ giải tán và mất điểm mùa.</div><div class="dlg-acts"><div class="btn-s" style="flex:1">Hủy</div><div class="btn-p" style="flex:1;background:#D63A2A">Rời và vào nhóm</div></div></div><span class="pin" style="left:14px;top:300px">9</span></div>
+<div class="screen" style="background:#FFF8EE"><div class="sb"><span>9:41</span><span class="sb-r"><svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#1E2A4A"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="#1E2A4A"/><rect x="10" y="3" width="3" height="9" rx="1" fill="#1E2A4A"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#1E2A4A"/></svg><svg width="16" height="12" viewBox="0 0 16 12"><path d="M1 4.2a10.5 10.5 0 0 1 14 0M3.5 6.9a7 7 0 0 1 9 0M6 9.5a3.4 3.4 0 0 1 4 0" fill="none" stroke="#1E2A4A" stroke-width="1.8" stroke-linecap="round"/><circle cx="8" cy="11" r="1" fill="#1E2A4A"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x=".6" y=".6" width="22.8" height="11.8" rx="3.4" fill="none" stroke="#1E2A4A" stroke-opacity=".45" stroke-width="1.2"/><rect x="2.4" y="2.4" width="17" height="8.2" rx="2" fill="#1E2A4A"/><path d="M25 4.3v4.4c.9-.3 1.5-1.2 1.5-2.2s-.6-1.9-1.5-2.2z" fill="#1E2A4A" fill-opacity=".45"/></svg></span></div><div style="position:absolute;left:0;right:0;top:50px;height:52px;display:flex;align-items:center;justify-content:center"><div style="position:absolute;left:16px;width:44px;height:44px;border-radius:50%;background:#FFFFFF;box-shadow:inset 0 0 0 1.5px #F0E4D2;display:grid;place-items:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E2A4A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></div><div style="font-size:17px;font-weight:900;color:#1E2A4A">Tham gia nhóm</div></div><div style="position:absolute;left:24px;right:24px;top:128px;border-radius:28px;background:#FFFFFF;box-shadow:inset 0 0 0 1.5px #F0E4D2;padding:28px 20px 24px;text-align:center"><div style="display:inline-block"><div style="width:88px;height:88px;border-radius:26px;background:#FF5A47;display:grid;place-items:center;flex:none;color:#fff;font-weight:900;font-size:28px"><svg width="44" height="44" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5" fill="none" stroke="#fff" stroke-width="2"/><path d="M2.5 20c.8-3.4 3.4-5.2 6.5-5.2s5.7 1.8 6.5 5.2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M16 5a3 3 0 0 1 0 6M17.5 14.6c2.2.5 3.6 2.3 4 5.4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></div></div><div style="font-size:23px;font-weight:900;color:#1E2A4A;margin-top:14px">Nhóm Đi Đâu Đó</div><div style="font-size:14px;font-weight:750;color:#6A7390;margin-top:2px">5 thành viên, ở Hà Nội</div><div style="font-size:13.5px;font-weight:700;color:#6A7390;margin-top:12px">Trưởng nhóm: <b style="color:#1E2A4A">Minh Anh</b></div></div><div style="position:absolute;left:24px;right:24px;top:440px;font-size:14px;font-weight:650;line-height:1.5;color:#6A7390;text-align:center">Vào nhóm để cùng làm nhiệm vụ, sưu tầm tem và đua bảng xếp hạng.</div><div class="btn-p" style="position:absolute;left:24px;top:666px;width:327px">Gửi yêu cầu tham gia</div><div style="position:absolute;left:0;right:0;top:736px;text-align:center;font-size:15.5px;font-weight:900;color:#6A7390">Để sau</div><div class="hi"></div><div style="position:absolute;inset:0;background:rgba(30,42,74,.55)"></div><div class="dlg"><div class="dlg-t">Bạn đang ở nhóm Team Bánh Mì</div><div class="dlg-b" style="text-align:left;font-size:13.5px">Nhóm Đi Đâu Đó là nhóm ở Hà Nội, muốn vào thì bạn phải rời Team Bánh Mì.<br>• Bạn vẫn giữ 100% tem trong Hộ chiếu, xem lại được ảnh của tem đã đạt.<br>• Bạn mất quyền dùng voucher chưa dùng của nhóm cũ.<br>• Bạn không xem được album nhóm cũ từ lúc rời.<br>• Nếu bạn là người cuối cùng, nhóm cũ giải tán và mất điểm mùa.</div><div class="dlg-acts"><div class="btn-s" style="flex:1">Hủy</div><div class="btn-p" style="flex:1;background:#D63A2A">Rời và gửi yêu cầu</div></div></div><span class="pin" style="left:14px;top:300px">9</span></div>
 ```
 
 ### 5.4 Trạng thái: MSG-14-09 Đã gửi yêu cầu tham gia (`gjoin-wait`)
@@ -167,7 +167,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | 2 | Tên nhóm và số thành viên | Text | Khi đã có thông tin nhóm | Không | “{tên nhóm}”; “{số} thành viên, ở {thành phố của nhóm}” |  |
 | 3 | Trưởng nhóm | Text | Khi đã có thông tin nhóm | Không | “Trưởng nhóm: {tên}” | Không hiện avatar thành viên (QĐ-38). |
 | 4 | Nút “Gửi yêu cầu tham gia” | Nút chính | Khi chưa là thành viên | Không | “Gửi yêu cầu tham gia” | Vào nhóm phải được trưởng nhóm duyệt (BR-02, BR-05). |
-| 5 | Nút “Để sau” | Nút chữ | Khi mở từ link | Không | “Để sau” | Về APP-07. |
+| 5 | (đã bỏ) Nút “Để sau” |  |  |  |  | Chỉ dùng khi mở từ link (QĐ-76). |
 | 6 | Ô mã nhóm | Ô nhập (input) | Chế độ nhập mã | Có | Trống; gợi ý mờ “Ví dụ: K7M2QP” | Tối đa 6 ký tự chữ và số, tự in hoa. |
 | 7 | Dòng báo lỗi | Text | Không | Không | Ẩn | MSG-14-02, 05, 06, 11. |
 | 8 | Nút “Tìm nhóm” | Nút chính | Chế độ nhập mã | Không | “Tìm nhóm” |  |
@@ -179,14 +179,14 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | --- | --- | --- | --- |
 | AC-01 | Bấm “Gửi yêu cầu tham gia” | Chưa là thành viên | Tạo yêu cầu ở trạng thái “Chờ duyệt”, báo cho trưởng nhóm (BR-05), hiện MSG-14-09 rồi về APP-07. Trưởng nhóm duyệt thì người dùng vào nhóm và thấy MSG-14-01 ở APP-15. |
 | AC-02 | Bấm “Tìm nhóm” | Chế độ nhập mã | Kiểm tra định dạng, tìm nhóm, hiện thẻ nhóm hoặc lỗi. |
-| AC-03 | Bấm “Để sau” / quay lại | Bất kỳ | Về màn hình trước (APP-07 nếu mở từ link). |
+| AC-03 | Bấm quay lại | Bất kỳ | Về màn hình trước. |
 
 ## 8. Kiểm tra dữ liệu
 
 | Mã | Nội dung kiểm tra | Điều kiện hợp lệ | Khi không hợp lệ |
 | --- | --- | --- | --- |
 | V-01 | Định dạng mã | Đủ 6 chữ cái hoặc số. | MSG-14-02 |
-| V-02 | Mã tồn tại | Có nhóm khớp mã. | MSG-14-02 / MSG-14-03 |
+| V-02 | Mã tồn tại | Có nhóm khớp mã. | MSG-14-02 |
 | V-03 | (đã bỏ) Mã còn hiệu lực | Mã mời cố định, không bị đổi (QĐ-17). |  |
 | V-04 | Nhóm còn hoạt động | Chưa giải tán. | MSG-14-05 |
 | V-05 | Số lần thử | Dưới 10 lần trong 10 phút. | MSG-14-06 |
@@ -198,11 +198,11 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | --- | --- | --- | --- | --- | --- |
 | MSG-14-01 | Thông báo | Toast trên APP-15 |  | Đã vào nhóm {tên nhóm}. Rủ cả nhóm đi làm nhiệm vụ thôi! |  |
 | MSG-14-02 | Lỗi | Dòng báo lỗi dưới ô |  | Không tìm thấy nhóm với mã này. Bạn kiểm tra lại nhé. |  |
-| MSG-14-03 | Lỗi | Popup | Link mời không đúng | Bạn xin lại link mời từ người trong nhóm nhé. | Đã hiểu |
+| MSG-14-03 | (đã bỏ) |  |  | Không còn link mời, chỉ nhập mã (QĐ-76). |  |
 | MSG-14-04 | (đã bỏ) |  |  | Mã mời cố định suốt vòng đời nhóm nên không còn trường hợp link hết hiệu lực do đổi mã (QĐ-17). |  |
 | MSG-14-05 | Lỗi | Dòng báo lỗi / Popup | Nhóm không còn hoạt động | Nhóm này đã giải tán. | Đã hiểu |
 | MSG-14-06 | Lỗi | Dòng báo lỗi dưới ô |  | Bạn thử sai quá nhiều lần. Thử lại sau 10 phút nhé. |  |
-| MSG-14-07 | Xác nhận | Popup | Bạn đang ở nhóm {tên nhóm cũ} | Mỗi thành phố bạn chỉ ở 1 nhóm. {Tên nhóm mới} là nhóm ở {thành phố}, muốn vào thì bạn phải rời {tên nhóm cũ}. Bạn vẫn giữ 100% tem trong Hộ chiếu của tôi và vẫn xem được ảnh của các tem đã đạt trước khi rời. Bạn sẽ mất quyền dùng các voucher chưa dùng của nhóm và không xem được album nhóm từ lúc rời. Nếu bạn là thành viên cuối cùng, nhóm sẽ giải tán và điểm mùa bị xóa. | Hủy, Rời và vào nhóm |
+| MSG-14-07 | Xác nhận | Popup | Bạn đang ở nhóm {tên nhóm cũ} | Bạn sẽ rời {tên nhóm cũ} ngay khi gửi yêu cầu, kể cả khi {Tên nhóm mới} chưa duyệt hoặc từ chối. Mỗi thành phố bạn chỉ ở 1 nhóm. Bạn vẫn giữ 100% tem trong Hộ chiếu của tôi và vẫn xem được ảnh của các tem đã đạt trước khi rời, nhưng không xem được album nhóm từ lúc rời. Nếu bạn là thành viên cuối cùng, nhóm sẽ giải tán và điểm mùa bị xóa. | Hủy, Rời và gửi yêu cầu |
 | MSG-14-08 | Lỗi | Banner đầu màn hình — dùng MSG-47-01 của APP-47 (không khóa app) | Mất kết nối mạng | Bạn kiểm tra Wi-Fi hoặc dữ liệu di động rồi thử lại nhé. | Thử lại, × |
 | MSG-14-09 | Thông báo | Toàn màn hình | Đã gửi yêu cầu tham gia | Trưởng nhóm {tên nhóm} sẽ duyệt yêu cầu của bạn. Mình sẽ báo bạn ngay khi có kết quả. | Về trang chủ |
 | MSG-14-10 | Thông báo | Thông báo đẩy |  | Yêu cầu tham gia {tên nhóm} chưa được duyệt. |  |
@@ -220,17 +220,16 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | Nguồn | Dữ liệu |
 | --- | --- |
 | Máy chủ | Thông tin xem trước của nhóm theo mã (ảnh nhóm, tên, số thành viên, thành phố, trưởng nhóm), trạng thái nhóm; tạo yêu cầu tham gia “Chờ duyệt”. |
-| Lưu trên điện thoại | Link mời đang chờ (khi chưa đăng nhập). |
 
 ## 12. Yêu cầu phi chức năng riêng
 
-- Thẻ nhóm hiển thị trong 1,5 giây sau khi mở link.
+- Thẻ nhóm hiển thị trong 1,5 giây sau khi bấm “Tìm nhóm”.
 
 ## 13. Sự kiện đo lường
 
 | Tên sự kiện | Khi nào ghi nhận | Thông tin kèm theo |
 | --- | --- | --- |
-| group_join_view | Mở APP-14 | Nguồn (link / QR / nhập mã) |
+| group_join_view | Mở APP-14 |  |
 | group_join_request | Gửi yêu cầu tham gia thành công | Số thành viên hiện tại, có rời nhóm cũ hay không |
 | group_join | Được duyệt vào nhóm | Số thành viên sau khi vào |
 | group_join_fail | Lỗi | Mã lỗi |

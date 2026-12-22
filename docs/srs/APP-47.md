@@ -39,7 +39,7 @@
 | Phân hệ | Trang chủ và nhiệm vụ |
 | Nền tảng | App iOS, Android (chỉ hướng dọc); lỗi mạng và máy chủ lỗi là banner ở đầu màn hình (không khóa app); bảo trì và cập nhật là hộp thoại đè lên màn hình đang mở |
 | Người dùng | Mọi người dùng, kể cả chưa đăng nhập |
-| Màn hình trước | Bất kỳ màn hình nào đang mở, trừ APP-01 Màn hình chờ |
+| Màn hình trước | Bất kỳ màn hình nào đang mở, trừ màn khởi động của hệ thống lúc mở app (QĐ-72) |
 | Màn hình tiếp theo | Trở lại màn hình đang mở, hoặc cửa hàng ứng dụng khi bắt buộc cập nhật |
 | Màn hình liên quan | APP-01 Màn hình chờ, APP-07 Trang chủ, ADM-22 Cấu hình hệ thống |
 | Thiết kế | Bản mô phỏng theo bộ nhận diện GoTogether để làm prototype; team design hoàn thiện sau |
@@ -113,16 +113,26 @@ APP-47 gom 4 trạng thái hệ thống mà màn hình nào cũng có thể gặ
 | BR-06 | Một số phiên bản chỉ gợi ý tối đa 1 lần trong 7 ngày. App lưu trên máy số phiên bản đã gợi ý và thời điểm gợi ý. Có số phiên bản mới hơn thì đếm lại từ đầu. |
 | BR-07 | So sánh phiên bản theo từng phần số: chính.phụ.vá, so sánh từng phần như số nguyên (1.2.0 nhỏ hơn 1.10.0). iOS và Android có cấu hình phiên bản riêng; app chỉ so với cấu hình của nền tảng mình đang chạy. |
 | BR-08 | Lịch gọi cấu hình: khi khởi động (chạy nền, sau khi rời APP-01), khi app quay lại màn hình trước mặt sau hơn 5 phút, và định kỳ 30 phút khi app đang mở. Ba mốc này admin chỉnh được ở ADM-22. |
-| BR-09 | Banner và hộp thoại của APP-47 không bao giờ hiện trên APP-01 Màn hình chờ (BR-12 của APP-01); sớm nhất là sau khi app đã sang màn hình tiếp theo. Ngoài APP-01, hộp thoại bảo trì / cập nhật nằm trên mọi thành phần khác của app; banner lỗi mạng nằm ở đầu màn hình, trên nội dung nhưng không che thanh điều hướng dưới. Trình đọc màn hình đọc banner, hộp thoại ngay khi hiện. |
+| BR-09 | Banner và hộp thoại của APP-47 không bao giờ hiện trên APP-01 Màn hình chờ (QĐ-72); sớm nhất là sau khi màn hình đầu tiên đã hiện. Ngoài màn khởi động, hộp thoại bảo trì / cập nhật nằm trên mọi thành phần khác của app; banner lỗi mạng nằm ở đầu màn hình, trên nội dung nhưng không che thanh điều hướng dưới. Trình đọc màn hình đọc banner, hộp thoại ngay khi hiện. |
 | BR-10 | Khi hộp thoại bảo trì hoặc bắt buộc cập nhật đang hiện, app dừng mọi lệnh gọi máy chủ khác. Đồng hồ đếm ngược của lượt làm nhiệm vụ (APP-18, APP-19) không dừng vì tính theo giờ máy chủ; vì vậy bắt buộc cập nhật được hoãn trong luồng này (BR-05), còn bảo trì làm lượt đó hết hiệu lực và cho làm lại (BR-05). Các đồng hồ chỉ để hiển thị (ví dụ đếm ngược hạn tuần ở APP-07) dừng cập nhật và tính lại khi hộp thoại đóng. |
 | BR-11 | Trạng thái bảo trì và bắt buộc cập nhật không phụ thuộc việc đã đăng nhập hay chưa; cả người dùng chưa đăng nhập ở APP-02, APP-03 cũng bị chặn. |
 | BR-12 | Mọi thông báo lỗi mạng trong tài liệu (MSG-03-06, MSG-04-07, MSG-48-08, MSG-49-10, MSG-50-08, MSG-05-10, MSG-09-04, MSG-10-04, MSG-12-04, MSG-13-04, MSG-14-08, MSG-16-12, MSG-41-03, MSG-43-02, MSG-51-09) dùng chung banner và nội dung của MSG-47-01; phần riêng của từng màn hình chỉ là lệnh gọi nào được gọi lại khi bấm “Thử lại”. Mọi màn hình khi chưa tải được nội dung đều dùng chung banner MSG-47-01 và trạng thái rỗng của chính màn hình đó, không màn hình nào có màn báo lỗi riêng. Ngoại lệ luồng làm nhiệm vụ (APP-17 tới APP-19, GT-075): vì lượt làm nhiệm vụ có đồng hồ 2 phút, luồng này giữ thông báo riêng để nói rõ hậu quả: MSG-17-04 (khung trạng thái check-in kèm banner MSG-47-01), MSG-19-03 (banner có nút “Hủy, Thử lại” và câu nhắc hết 2 phút phải làm lại), MSG-17-03 và MSG-19-04 (lỗi máy chủ trong luồng, có nút “Thử lại” trong thời gian còn lại). |
-| BR-13 | App không lưu dữ liệu nghiệp vụ trên máy (QĐ-15) nên không có chế độ xem ngoại tuyến. Mất mạng thì hiện banner MSG-47-01 và danh sách rỗng, không bao giờ hiện nội dung cũ; không lưu check-in, ảnh hay lượt nộp để gửi sau. App chỉ giữ trên máy đúng danh sách ở NFR-02 (QĐ-15, GT-058): phiên đăng nhập, cờ “đã xem giới thiệu”, thành phố đang xem, nhóm đang chọn, link đang chờ mở, mốc ẩn banner (banner Premium, gợi ý cập nhật, nhắc bật thông báo). Ngoại lệ duy nhất: người dùng tự lưu thẻ vé thành ảnh (PNG/JPG) vào Thư viện ảnh ở APP-38 để quét QR khi mất mạng. |
+| BR-13 | App không lưu dữ liệu nghiệp vụ trên máy (QĐ-15) nên không có chế độ xem ngoại tuyến. Mất mạng thì hiện banner MSG-47-01 và danh sách rỗng, không bao giờ hiện nội dung cũ; không lưu check-in, ảnh hay lượt nộp để gửi sau. App chỉ giữ trên máy đúng danh sách ở NFR-02 (QĐ-15, GT-058): phiên đăng nhập, cờ “đã xem giới thiệu”, thành phố đang xem, nhóm đang chọn, link đang chờ mở, mốc ẩn banner (banner Premium, gợi ý cập nhật, nhắc bật thông báo), mã thiết bị ngẫu nhiên chống dò mật khẩu (APP-03 BR-13). Ngoại lệ duy nhất: người dùng tự lưu thẻ vé thành ảnh (PNG/JPG) vào Thư viện ảnh ở APP-38 để quét QR khi mất mạng. |
 | BR-14 | Banner lỗi mạng không khóa app: không có nền tối, người dùng vẫn chuyển tab và dùng tiếp được mọi thứ không cần máy chủ (đóng banner hoặc để nguyên đều được): chuyển tab, mở Cài đặt, xem lại màn giới thiệu, đổi thành phố đang xem, đổi nhóm đang chọn, đọc nội dung đóng gói sẵn trong app, nhập liệu vào biểu mẫu. Chỉ đúng thao tác cần gọi máy chủ mới báo lỗi, và báo ngay lúc bấm chứ không chặn trước. Điều này khác hẳn 2 hộp thoại bảo trì và bắt buộc cập nhật — chỉ 2 cái đó mới khóa app (BR-03, BR-04, BR-10). |
 
 ## 5. Thiết kế màn hình (wireframe)
 
 UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8 px), vùng màn hình bo góc 48 px; CSS các class (`screen`, `sb`, `hi`, `btn-p`, `btn-s`, `dlg`…) nằm trong file Quy tắc chung. Để xem trước: dán HTML vào trong `<div class="device">…</div>` cùng CSS đó.
+
+### 5.0 Ảnh chụp bản dựng thật
+
+Chụp từ app (iOS Simulator, bản dev) ngày 22/12/2026, dữ liệu mẫu do `scripts/screenshots/seed.mjs` tạo (người chơi, nhóm, ảnh đều giả). Khi ảnh và wireframe khác nhau, ảnh là bản đang chạy; wireframe bên dưới giữ để tham khảo.
+
+<img src="images/APP-47-network.jpg" width="250" alt="APP-47 – Mất kết nối mạng (MSG-47-01)"> <img src="images/APP-47-maintenance.jpg" width="250" alt="APP-47 – Bảo trì (MSG-47-02)"> <img src="images/APP-47-force.jpg" width="250" alt="APP-47 – Bắt buộc cập nhật (MSG-47-03)"> <img src="images/APP-47-suggest.jpg" width="250" alt="APP-47 – Gợi ý cập nhật (MSG-47-04)">
+
+_1. Mất kết nối mạng (MSG-47-01) · 2. Bảo trì (MSG-47-02) · 3. Bắt buộc cập nhật (MSG-47-03) · 4. Gợi ý cập nhật (MSG-47-04)_
+
+Ảnh 1: Trang chủ không hiện nội dung cũ, chỉ có banner (AT-19). Ảnh 2: cấu hình chưa có giờ kết thúc nên bỏ câu giờ (BR-03).
 
 ### 5.1 Trạng thái: MSG-47-01 Banner mất kết nối mạng (không khóa app) (`sys-net`)
 
@@ -160,7 +170,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 
 | STT | Thành phần | Loại | Luôn hiển thị | Người dùng sửa được | Nội dung / giá trị mặc định | Mô tả |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Banner lỗi mạng / máy chủ lỗi | Dải cảnh báo ở đầu màn hình | Khi có MSG-47-01 hoặc MSG-47-08 | Không | Nền đỏ cam, chữ trắng | Nằm ngay dưới thanh trạng thái, không có nền tối, không chặn thao tác phía dưới; tự ẩn khi gọi lại thành công. |
+| 1 | Banner lỗi mạng / máy chủ lỗi | Dải cảnh báo ở đầu màn hình | Khi có MSG-47-01 hoặc MSG-47-08 | Không | Nền đỏ cam, chữ trắng | Nằm ngay dưới thanh trạng thái, không có nền tối, không chặn thao tác phía dưới; tự ẩn khi gọi lại thành công hoặc khi chuyển sang màn khác. |
 | 2 | Biểu tượng và nội dung banner | Ảnh + text | Có | Không | Wifi gạch chéo (lỗi mạng) / dấu chấm than (máy chủ lỗi); tiêu đề và 1 dòng nội dung | Theo MSG. |
 | 3 | Nút “Thử lại” và nút đóng “×” trên banner | Nút chữ + nút biểu tượng | Có | Không | “Thử lại”, “×” | Thử lại gọi lại đúng lệnh vừa thất bại; × ẩn banner. |
 | 4 | Nền tối phía sau hộp thoại | Lớp phủ màu | Chỉ với MSG-47-02, 03, 04, 07 | Không | Nền xanh đậm, độ mờ 55% | Phủ kín màn hình, chặn mọi thao tác phía sau. |
@@ -200,6 +210,33 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | MSG-47-06 | Lỗi | Dòng chữ nhỏ trong banner / dưới nút |  | Vẫn chưa kết nối được. Bạn thử lại sau ít phút nhé. |  |
 | MSG-47-07 | Lỗi | Popup, đóng được | Không mở được cửa hàng ứng dụng | Bạn mở App Store hoặc Google Play rồi tìm “GoTogether” để cập nhật nhé. | Đã hiểu |
 | MSG-47-08 | Lỗi | Banner / toast đầu màn hình, đóng được, không khóa app | Có lỗi xảy ra | Hệ thống đang bận. Bạn thử lại sau ít phút nhé. | Thử lại, × |
+
+## 9b. Tiêu chí nghiệm thu (Given / When / Then)
+
+> Bổ sung ngày 21/12/2026, chờ BA duyệt.
+
+| Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
+| --- | --- | --- | --- |
+| AT-01 | Phiên bản đang cài 1.2.0, cấu hình bản tối thiểu 1.10.0 | App kiểm tra cấu hình | Hiện bắt buộc cập nhật vì 1.2.0 nhỏ hơn 1.10.0 (so từng phần số nguyên); app 1.10.0, bản tối thiểu 1.2.0 thì không hiện (BR-07) |
+| AT-02 | iOS tối thiểu 1.0.0, Android tối thiểu 2.0.0; người dùng đang cài bản 1.5.0 trên iOS | App kiểm tra cấu hình | Không hiện gì, vì app chỉ so với cấu hình của nền tảng mình (BR-07) |
+| AT-03 | Một lệnh gọi máy chủ thất bại vì mất mạng ở màn có nội dung (ví dụ APP-07) | Màn hình tải dữ liệu | Banner MSG-47-01 ở đầu màn hình, không nền tối, đóng được bằng ×; chuyển tab, đổi thành phố, đổi nhóm, nhập biểu mẫu vẫn dùng được; màn hình hiện trạng thái rỗng của chính nó; “Thử lại” gọi lại đúng lệnh vừa lỗi, không tải lại cả màn hình (BR-02, BR-12, BR-14) |
+| AT-04 | Máy chủ trả lỗi 5xx | Gọi một lệnh bất kỳ | Banner MSG-47-08 “Có lỗi xảy ra”, cách hiện như AT-03 (BR-02) |
+| AT-05 | Cấu hình báo bảo trì, giờ kết thúc 14:00 | App kiểm tra cấu hình | Popup MSG-47-02 “GoTogether đang bảo trì” kèm giờ 14:00; không có nút tắt, bấm ra ngoài hoặc Back không đóng được; cấu hình không có giờ thì bỏ câu giờ, không ghi giờ tự đoán (BR-03) |
+| AT-06 | Hộp thoại bảo trì đang hiện | Bấm “Thử lại” khi đã hết bảo trì; bấm “Thử lại” khi vẫn mất mạng | Hết bảo trì: đóng hộp thoại và tải lại màn hình đang mở (A2); mất mạng: giữ hộp thoại, hiện MSG-47-06 dưới nút, không hiện thêm banner lỗi mạng (E2) |
+| AT-07 | Cấu hình có bản tối thiểu lớn hơn bản đang cài | App kiểm tra cấu hình | Popup MSG-47-03 chỉ có nút “Cập nhật”, không đóng được; người dùng tắt app rồi mở lại thì sau khi rời APP-01 hộp thoại hiện lại (BR-04, E3) |
+| AT-08 | Đang hiện MSG-47-03; hệ điều hành không mở được cửa hàng ứng dụng | Bấm “Cập nhật” | Popup MSG-47-07 “Không mở được cửa hàng ứng dụng”, nút “Đã hiểu”; MSG-47-03 vẫn còn (E4) |
+| AT-09 | Cấu hình có bản mới nhất 1.5.0, người dùng đang cài 1.4.0, không ở giữa việc dở | App kiểm tra cấu hình; người dùng bấm “Để sau” | Popup MSG-47-04 đóng được; sau “Để sau” không hiện lại trong 7 ngày cho cùng số phiên bản 1.5.0; khi có bản 1.6.0 thì hiện lại ngay (A1, BR-05, BR-06) |
+| AT-10 | Bảo trì, bắt buộc cập nhật và mất mạng cùng đúng | App kiểm tra | Chỉ hiện bảo trì (MSG-47-02), không hiện banner mất mạng, không chồng 2 thông báo; hết bảo trì thì hiện bắt buộc cập nhật, còn mất mạng thì chỉ hiện banner khi hết 2 trạng thái trên; gợi ý cập nhật xếp sau cùng (BR-01) |
+| AT-11 | Người dùng đang ở APP-17 đến APP-20 (luồng làm nhiệm vụ) và cấu hình có gợi ý cập nhật | App kiểm tra cấu hình | Không hiện MSG-47-04; chờ lần kiểm tra kế tiếp (BR-05) |
+| AT-12 | Người dùng đang ở APP-17 đến APP-19 và cấu hình báo bắt buộc cập nhật | App kiểm tra cấu hình | Hoãn MSG-47-03; hiện ngay khi người dùng sang APP-20, APP-21 hoặc thoát luồng (BR-05, GT-057) |
+| AT-13 | Người dùng đang làm nhiệm vụ (lượt đang chạy), bảo trì bật | App kiểm tra cấu hình | Hộp thoại bảo trì hiện ngay; lượt đó không được ghi nhận, không bị tính lỗi, sau bảo trì làm lại từ check-in không giới hạn số lần (BR-05, BR-10) |
+| AT-14 | App vừa khởi động xong APP-01; sau đó chạy nền 6 phút rồi quay lại; rồi để mở 30 phút | Quan sát lệnh gọi cấu hình | Gọi cấu hình sau khi rời APP-01, khi quay lại sau hơn 5 phút (quay lại trong 5 phút thì không gọi) và mỗi 30 phút khi đang mở; ba mốc đọc từ ADM-22 (luồng chính 1, BR-08) |
+| AT-15 | Lệnh gọi cấu hình thất bại | App kiểm tra cấu hình | Không hiện thông báo gì; thử lại ở lần kiểm tra kế tiếp (E1) |
+| AT-16 | Người dùng chưa đăng nhập, đang ở APP-02 hoặc APP-03; cấu hình báo bảo trì hoặc bắt buộc cập nhật | App kiểm tra cấu hình | Vẫn bị chặn bởi hộp thoại tương ứng (BR-11) |
+| AT-17 | Hộp thoại bảo trì hoặc bắt buộc cập nhật đang hiện | Quan sát lệnh gọi máy chủ | Các lệnh gọi khác dừng; đồng hồ chỉ để hiển thị (đếm ngược hạn tuần ở APP-07) dừng và tính lại khi hộp thoại đóng (BR-10) |
+| AT-18 | App vừa mở, màn khởi động của hệ thống đang chạy | Cấu hình có bảo trì hoặc lỗi | Không hiện banner hay hộp thoại trên màn khởi động; sớm nhất sau khi màn hình đầu tiên hiện; hộp thoại nằm trên mọi thành phần, banner nằm đầu màn hình không che thanh điều hướng dưới (BR-09) |
+| AT-19 | Mất mạng ở màn vừa mở lần đầu, trước đó đã xem nhiều nội dung | Mở lại một màn hình | Không hiện nội dung cũ, chỉ banner MSG-47-01 và trạng thái rỗng; không lưu check-in, ảnh hay lượt nộp để gửi sau (BR-13, QĐ-15) |
+| AT-20 | Lỗi mạng ở APP-03, APP-04, APP-48, APP-49, APP-50, APP-05, APP-09, APP-12, APP-13, APP-14, APP-16, APP-41, APP-43, APP-51 | Gọi lệnh bị lỗi mạng | Đều dùng banner và nội dung của MSG-47-01; nút “Thử lại” gọi đúng lệnh của màn đó (BR-12) |
 
 ## 10. Dữ liệu sử dụng
 

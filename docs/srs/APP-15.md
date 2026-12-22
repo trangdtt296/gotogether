@@ -40,7 +40,7 @@
 | Nền tảng | App iOS, Android (chỉ hướng dọc) |
 | Người dùng | Thành viên của nhóm |
 | Màn hình trước | APP-11, APP-07 (bấm thẻ nhóm), APP-13, APP-14 |
-| Màn hình tiếp theo | APP-16 Quản lý nhóm, APP-13 Mời thành viên, APP-22 Hộ chiếu của tôi (mở sẵn thành phố của nhóm), APP-24 Album ảnh nhóm, APP-25 Poster cuối mùa (của cá nhân) |
+| Màn hình tiếp theo | APP-16 Quản lý nhóm, APP-13 Mời thành viên, APP-22 Hộ chiếu của tôi (mở chồng lên, có nút quay lại, không có thanh tab; cố định thành phố của nhóm và mùa đang diễn ra), APP-24 Album ảnh nhóm, APP-25 Poster cuối mùa (của cá nhân) |
 | Màn hình liên quan | ADM-17 Nhóm |
 | Thiết kế | Bản mô phỏng theo bộ nhận diện GoTogether để làm prototype; team design hoàn thiện sau |
 
@@ -90,7 +90,7 @@ APP-15 là trang chung của nhóm: ai trong nhóm, nhóm đang ở đâu trong 
 | Mã | Quy tắc |
 | --- | --- |
 | BR-01 | Danh sách thành viên: trưởng nhóm đứng đầu có nhãn “Trưởng nhóm”, người dùng có chữ “(bạn)”, còn lại theo thứ tự vào nhóm. |
-| BR-05 | Premium là gói cá nhân (QĐ-05) nên nhóm không có nhãn Premium. Thành viên có Premium: avatar có khung viền vàng nổi bật và huy hiệu vương miện ở góc trên bên phải (hiển thị tại tab Tôi và danh sách thành viên nhóm). Quy chuẩn avatar Premium (QĐ-37): viền ngoài màu vàng #FFC83A dày 2–2,5px kèm vòng sáng nhẹ bao quanh hình tròn avatar; huy hiệu tròn nhỏ nền #FFC83A, viền trắng 1,5px, chứa biểu tượng vương miện màu mực #1E2A4A, đè nhẹ lên góc trên bên phải của khung avatar. Không đặt vương miện dạng ký tự cạnh tên. |
+| BR-05 | (Phát triển sau, QĐ-65: MVP chưa làm avatar viền vàng và vương miện) Premium là gói cá nhân (QĐ-05) nên nhóm không có nhãn Premium. Thành viên có Premium: avatar có khung viền vàng nổi bật và huy hiệu vương miện ở góc trên bên phải (hiển thị tại tab Tôi và danh sách thành viên nhóm). Quy chuẩn avatar Premium (QĐ-37): viền ngoài màu vàng #FFC83A dày 2–2,5px kèm vòng sáng nhẹ bao quanh hình tròn avatar; huy hiệu tròn nhỏ nền #FFC83A, viền trắng 1,5px, chứa biểu tượng vương miện màu mực #1E2A4A, đè nhẹ lên góc trên bên phải của khung avatar. Không đặt vương miện dạng ký tự cạnh tên. |
 | BR-02 | Bấm vào một thành viên không có hành động ở MVP (chưa có trang cá nhân công khai). |
 | BR-03 | “Poster mùa” mở poster cá nhân của người dùng cho thành phố của nhóm (QĐ-10). Poster mở khóa khi người dùng có ít nhất 2 tem trong mùa ở thành phố đó; chưa đủ thì APP-25 hiện tiến độ. |
 | BR-04 | 3 ô số giống thẻ nhóm ở APP-11 (BR-03, BR-04 của APP-11). Chỉ để xem, không bấm được: muốn xem điểm và hạng chi tiết thì vào tab Xếp hạng (APP-27) rồi bấm nhóm của mình, hoặc bấm thanh ghim hạng của mình ở cuối bảng. |
@@ -98,6 +98,14 @@ APP-15 là trang chung của nhóm: ai trong nhóm, nhóm đang ở đâu trong 
 ## 5. Thiết kế màn hình (wireframe)
 
 UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8 px), vùng màn hình bo góc 48 px; CSS các class (`screen`, `sb`, `hi`, `btn-p`, `btn-s`, `dlg`…) nằm trong file Quy tắc chung. Để xem trước: dán HTML vào trong `<div class="device">…</div>` cùng CSS đó.
+
+### 5.0 Ảnh chụp bản dựng thật
+
+Chụp từ app (iOS Simulator, bản dev) ngày 22/12/2026, dữ liệu mẫu do `scripts/screenshots/seed.mjs` tạo (người chơi, nhóm, ảnh đều giả). Khi ảnh và wireframe khác nhau, ảnh là bản đang chạy; wireframe bên dưới giữ để tham khảo.
+
+<img src="images/APP-15.jpg" width="250" alt="APP-15 – Trưởng nhóm xem nhóm">
+
+_Trưởng nhóm xem nhóm_
 
 ### 5.1 Trạng thái: Trưởng nhóm xem nhóm; Minh Anh và Thu Linh có Premium (avatar viền vàng + vương miện) (`gdetail`)
 
@@ -120,7 +128,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | 1 | Nút cài đặt nhóm | Nút biểu tượng | Có | Không | Bánh răng | Mở APP-16. |
 | 2 | Đầu trang nhóm | Ảnh + text + nhãn | Có | Không | Ảnh nhóm, tên nhóm, thành phố, số thành viên dạng “x/10 thành viên” |  |
 | 3 | 3 ô số | Ô thông tin | Khi nhóm có từ 2 người | Không | Tuần này “x/3”, Điểm mùa, Hạng “#x” | Chỉ hiển thị, không bấm được. Theo BR-04. 3 ô cao bằng nhau, giá trị nằm trên 1 dòng (không xuống dòng); hạng ghi gọn “#8”, tên thành phố đã có ở đầu trang. |
-| 4 | Lối tắt | 4 nút biểu tượng | Có | Không | Mời bạn, Hộ chiếu, Album, Poster mùa | Mở APP-13, APP-22, APP-24, APP-25. |
+| 4 | Lối tắt | 4 nút biểu tượng | Có | Không | Mời bạn, Hộ chiếu, Album, Poster mùa | Mở APP-13, APP-22, APP-24, APP-25. Nhóm 1 người thì ẩn lối tắt “Mời bạn” vì thẻ mời (mục 6) đã có nút. |
 | 5 | Danh sách thành viên | Danh sách | Có | Không | “Thành viên (x)” | Theo BR-01. Mỗi dòng: avatar, tên, nhãn “Trưởng nhóm” nếu có. Thành viên có Premium: avatar viền vàng #FFC83A và huy hiệu vương miện ở góc trên bên phải (BR-05). |
 | 6 | Thẻ “Mời thêm ít nhất 1 bạn” | Thẻ + nút | Khi nhóm có 1 người | Không | “Mời thêm ít nhất 1 bạn”; “Nhóm cần từ 2 người để làm nhiệm vụ.”; nút “Mời bạn” | Thay mục 3. |
 
@@ -147,6 +155,17 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | --- | --- | --- | --- | --- | --- |
 | MSG-15-01 | Thông báo | Popup | Bạn không còn trong nhóm này | Nhóm đã giải tán hoặc bạn đã được xóa khỏi nhóm. | Đã hiểu |
 | MSG-15-02 | (đã bỏ) |  |  | App không lưu dữ liệu trên máy nên không còn chế độ xem ngoại tuyến. Lỗi mạng dùng banner MSG-47-01 của APP-47, nội dung phía dưới để rỗng. |  |
+
+## 9b. Tiêu chí nghiệm thu (Given / When / Then)
+
+> Bổ sung ngày 20/12/2026, chờ BA duyệt.
+
+| Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
+| --- | --- | --- | --- |
+| AT-01 | Nhóm có trưởng nhóm và 2 thành viên | Thành viên mở APP-15 | Trưởng nhóm đứng đầu có nhãn “Trưởng nhóm”, người xem có chữ “(bạn)”, còn lại theo thứ tự vào nhóm (BR-01) |
+| AT-02 | Nhóm mới có 1 người | Mở APP-15, bấm “Mời bạn” | Thấy thẻ “Mời thêm ít nhất 1 bạn” thay cho 3 ô số; bấm thì mở APP-13 (A1, AC-03) |
+| AT-03 | Người dùng vừa bị xóa khỏi nhóm hoặc nhóm đã giải tán | Mở APP-15 của nhóm đó | Hiện MSG-15-01 và về APP-11 (E1, V-01) |
+| AT-04 | Máy mất mạng | Mở APP-15 | Hiện banner MSG-47-01, nội dung nhóm để rỗng (E2) |
 
 ## 10. Dữ liệu sử dụng
 

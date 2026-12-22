@@ -122,7 +122,7 @@ APP-16 cho trưởng nhóm sửa thông tin nhóm và quản lý thành viên: �
 | BR-03 | Rời nhóm hoặc bị xóa: người đó giữ toàn bộ tem đã nhận trong Hộ chiếu của tôi (APP-22) và vẫn xem được ảnh kép gắn với các tem đó, tính đến thời điểm rời (APP-23); điểm của nhóm không mất. Người đó mất quyền dùng voucher chưa dùng của nhóm (APP-32) và không còn xem, tải Album nhóm (APP-24) cũng như ảnh nhóm phát sinh sau khi rời. |
 | BR-04 | Giải tán nhóm: xóa nhóm, album nhóm, voucher chưa dùng và điểm mùa của nhóm khỏi bảng xếp hạng thành phố; mỗi thành viên giữ tem trong Hộ chiếu cá nhân, kèm ảnh kép đã gắn với từng tem (xem ở APP-23). Không hoàn tác được. |
 | BR-05 | Mọi thao tác xóa, chuyển quyền, rời, giải tán đều cần xác nhận. |
-| BR-06 | Người bị xóa nhận thông báo “Bạn đã được xóa khỏi nhóm {tên nhóm}”; giải tán thì mọi thành viên nhận “Nhóm {tên nhóm} đã giải tán”. |
+| BR-06 | Người bị xóa nhận thông báo “Bạn không còn trong nhóm {tên nhóm}.” (MSG-39-09); giải tán thì mọi thành viên nhận “Nhóm {tên nhóm} đã giải tán.” (MSG-39-10). |
 | BR-07 | Trưởng nhóm tự rời nhóm: bắt buộc chọn một thành viên khác làm trưởng nhóm mới trước khi rời (MSG-16-07), trừ khi là thành viên cuối cùng thì nhóm tự giải tán (MSG-16-05). Danh sách yêu cầu chờ duyệt được giữ nguyên và chuyển cho trưởng nhóm mới, kể cả khi quyền được bàn giao tự động theo BR-08. |
 | BR-08 | Trưởng nhóm rời tự động (bị admin khóa tài khoản hoặc tự xóa tài khoản ở APP-42): hệ thống tự chuyển quyền trưởng nhóm cho thành viên vào nhóm sớm nhất (tính theo thời điểm được duyệt vào nhóm), kèm danh sách yêu cầu chờ duyệt. Nhóm không bao giờ ở trạng thái không có trưởng nhóm. |
 | BR-09 | Mỗi nhóm có 1–10 thành viên; nhóm khởi tạo với 1 người và cần tối thiểu 2 thành viên để bắt đầu làm nhiệm vụ (QĐ-20 sửa đổi), áp dụng như nhau cho mọi nhóm. Nhóm còn 1 người sau khi thành viên rời vẫn hợp lệ, chỉ tạm không làm được nhiệm vụ. |
@@ -134,6 +134,14 @@ APP-16 cho trưởng nhóm sửa thông tin nhóm và quản lý thành viên: �
 ## 5. Thiết kế màn hình (wireframe)
 
 UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8 px), vùng màn hình bo góc 48 px; CSS các class (`screen`, `sb`, `hi`, `btn-p`, `btn-s`, `dlg`…) nằm trong file Quy tắc chung. Để xem trước: dán HTML vào trong `<div class="device">…</div>` cùng CSS đó.
+
+### 5.0 Ảnh chụp bản dựng thật
+
+Chụp từ app (iOS Simulator, bản dev) ngày 22/12/2026, dữ liệu mẫu do `scripts/screenshots/seed.mjs` tạo (người chơi, nhóm, ảnh đều giả). Khi ảnh và wireframe khác nhau, ảnh là bản đang chạy; wireframe bên dưới giữ để tham khảo.
+
+<img src="images/APP-16.jpg" width="250" alt="APP-16 – Có yêu cầu chờ duyệt">
+
+_Có yêu cầu chờ duyệt_
 
 ### 5.1 Trạng thái: Trưởng nhóm (`gmanage`)
 
@@ -213,15 +221,32 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | MSG-16-02 | (đã bỏ) |  |  | Thông báo đổi mã mời đã bỏ cùng với chức năng đổi mã (QĐ-17). |  |
 | MSG-16-03 | Xác nhận | Popup | Chuyển quyền trưởng nhóm? | {tên} sẽ thành trưởng nhóm. Bạn sẽ là thành viên thường. | Hủy, Chuyển quyền |
 | MSG-16-04 | Xác nhận | Popup | Xóa {tên} khỏi nhóm? | {tên} vẫn giữ tem đã nhận. Người này vẫn gửi được yêu cầu mới; bạn từ chối yêu cầu để chặn. | Hủy, Xóa |
-| MSG-16-05 | Xác nhận | Popup | Giải tán nhóm? | Nhóm, album ảnh và điểm mùa của nhóm sẽ bị xóa. Cả nhóm sẽ mất quyền dùng {n} voucher chưa dùng (voucher bị thu hồi, không chuyển sang nhóm khác). Mỗi thành viên vẫn giữ tem trong Hộ chiếu cá nhân. Không thể hoàn tác. | Hủy, Giải tán |
-| MSG-16-06 | Xác nhận | Popup | Rời nhóm {tên nhóm}? | Bạn vẫn giữ 100% tem trong Hộ chiếu của tôi và vẫn xem được ảnh của các tem đã đạt trước khi rời. Bạn sẽ mất quyền dùng các voucher chưa dùng của nhóm và không xem được album nhóm từ lúc rời. Nếu bạn là thành viên cuối cùng, nhóm sẽ giải tán và điểm mùa bị xóa. Bạn vào lại được bằng mã mời nếu trưởng nhóm duyệt. | Hủy, Rời nhóm |
-| MSG-16-07 | Xác nhận | Popup | Chọn trưởng nhóm mới trước khi rời | Bạn đang là trưởng nhóm. Chọn 1 thành viên để nhận quyền trưởng nhóm và danh sách yêu cầu chờ duyệt. Bạn vẫn giữ tem trong Hộ chiếu cá nhân, mất quyền dùng các voucher chưa dùng của nhóm và không còn xem được Album ảnh nhóm từ lúc rời. | Hủy, Chuyển quyền và rời nhóm |
+| MSG-16-05 | Xác nhận | Popup | Giải tán nhóm? | Nhóm, album ảnh và điểm mùa của nhóm sẽ bị xóa. Mỗi thành viên vẫn giữ tem trong Hộ chiếu cá nhân. Không thể hoàn tác. | Hủy, Giải tán |
+| MSG-16-06 | Xác nhận | Popup | Rời nhóm {tên nhóm}? | Bạn vẫn giữ 100% tem trong Hộ chiếu của tôi và vẫn xem được ảnh của các tem đã đạt trước khi rời. Bạn sẽ không xem được album nhóm từ lúc rời. Nếu bạn là thành viên cuối cùng, nhóm sẽ giải tán và điểm mùa bị xóa. Bạn vào lại được bằng mã mời nếu trưởng nhóm duyệt. | Hủy, Rời nhóm |
+| MSG-16-07 | Xác nhận | Popup | Chọn trưởng nhóm mới trước khi rời | Bạn đang là trưởng nhóm. Chọn 1 thành viên để nhận quyền trưởng nhóm và danh sách yêu cầu chờ duyệt. Bạn vẫn giữ tem trong Hộ chiếu cá nhân và không còn xem được Album ảnh nhóm từ lúc rời. | Hủy, Chuyển quyền và rời nhóm |
 | MSG-16-08 | Lỗi | Toast |  | Thành viên này đã rời nhóm. |  |
 | MSG-16-09 | Thông báo | Toast |  | Đã cập nhật yêu cầu tham gia. |  |
 | MSG-16-10 | Lỗi | Toast |  | Chỉ trưởng nhóm làm được việc này. |  |
-| MSG-16-11 | Lỗi | Popup | Nhóm đã đủ 10 người | Nhóm chỉ nhận tối đa 10 thành viên (BR-09). Bạn xóa bớt thành viên rồi duyệt lại nhé. | Đã hiểu |
+| MSG-16-11 | Lỗi | Popup | Nhóm đã đủ {số} người | Nhóm chỉ nhận tối đa {số} thành viên. Bạn xóa bớt thành viên rồi duyệt lại nhé. | Đã hiểu |
 | MSG-16-12 | Lỗi | Banner đầu màn hình — dùng MSG-47-01 của APP-47 (không khóa app) | Mất kết nối mạng | Bạn kiểm tra Wi-Fi hoặc dữ liệu di động rồi thử lại nhé. | Thử lại, × |
 | MSG-16-13 | Thông báo | Toast trên APP-11 |  | Đã chuyển quyền cho {tên} và rời nhóm {tên nhóm}. |  |
+| MSG-16-14 | Lỗi | Toast |  | Yêu cầu này không còn hiệu lực (người gửi đã hủy hoặc đã vào nhóm khác). |  |
+
+## 9b. Tiêu chí nghiệm thu (Given / When / Then)
+
+> Bổ sung ngày 20/12/2026, chờ BA duyệt.
+
+| Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
+| --- | --- | --- | --- |
+| AT-01 | Người dùng là thành viên thường | Mở APP-16 | Chỉ xem được tên nhóm; không có nút “…”, không có yêu cầu chờ duyệt, không có “Giải tán nhóm” (BR-01) |
+| AT-02 | Người dùng là thành viên thường, app bị can thiệp | Gọi thao tác của trưởng nhóm | Máy chủ từ chối với MSG-16-10, dữ liệu không đổi (V-01) |
+| AT-03 | Nhóm đã đủ số thành viên tối đa, có 1 yêu cầu chờ | Trưởng nhóm bấm “Duyệt” | Hiện MSG-16-11; yêu cầu vẫn ở trạng thái chờ (BR-10, AC-07) |
+| AT-04 | Có 1 yêu cầu chờ | Trưởng nhóm bấm “Từ chối” | Yêu cầu biến mất, hiện MSG-16-09; người gửi nhận MSG-14-10 (AC-08) |
+| AT-05 | Trưởng nhóm, nhóm còn thành viên khác | Bấm “Rời nhóm”, chưa chọn người kế nhiệm | Hộp MSG-16-07 mở, nút “Chuyển quyền và rời nhóm” bị khóa (V-05) |
+| AT-06 | Hộp MSG-16-07 đang mở, có 1 yêu cầu chờ duyệt | Chọn người kế nhiệm rồi bấm “Chuyển quyền và rời nhóm” | Người được chọn thành trưởng nhóm và thấy yêu cầu chờ; người rời về APP-11, hiện MSG-16-13 (BR-07, AC-09) |
+| AT-07 | Trưởng nhóm là thành viên cuối cùng | Bấm “Rời nhóm” và đồng ý ở MSG-16-05 | Nhóm giải tán (A6) |
+| AT-08 | Thành viên vừa rời ở máy khác | Trưởng nhóm bấm xóa người đó | Hiện MSG-16-08, danh sách tải lại (E2, V-03) |
+| AT-09 | Thành viên đã có tem cùng nhóm | Thành viên đó bị xóa hoặc nhóm giải tán | Tem và ảnh kép gắn với tem vẫn còn trong Hộ chiếu của người đó (BR-03, BR-04) |
 
 ## 10. Dữ liệu sử dụng
 

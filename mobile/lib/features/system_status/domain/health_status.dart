@@ -1,16 +1,20 @@
-/// Kết quả health của backend.
-class HealthStatus {
-  const HealthStatus({required this.status, required this.env, required this.version});
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-  factory HealthStatus.fromJson(Map<String, dynamic> json) => HealthStatus(
-        status: json['status'] as String? ?? 'UNKNOWN',
-        env: json['env'] as String? ?? '',
-        version: json['version'] as String? ?? '',
-      );
+part 'health_status.freezed.dart';
+part 'health_status.g.dart';
 
-  final String status;
-  final String env;
-  final String version;
+/// Kết quả `GET /public/health` (HealthResponse trong contracts/openapi).
+@freezed
+abstract class HealthStatus with _$HealthStatus {
+  const factory HealthStatus({
+    @Default('UNKNOWN') String status,
+    @Default('') String env,
+    @Default('') String version,
+  }) = _HealthStatus;
+
+  const HealthStatus._();
+
+  factory HealthStatus.fromJson(Map<String, dynamic> json) => _$HealthStatusFromJson(json);
 
   bool get isUp => status == 'UP';
 }

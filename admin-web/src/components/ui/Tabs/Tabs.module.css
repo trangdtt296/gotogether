@@ -1,0 +1,63 @@
+.list {
+  display: flex;
+  /* Hẹp thì cuộn ngang, không xuống dòng */
+  overflow-x: auto;
+  margin-bottom: var(--space-4);
+  /* Không nền: chỉ một đường kẻ mảnh, vạch của tab đang chọn nằm đè lên */
+  border-bottom: var(--size-hairline) solid var(--border-default);
+}
+
+.tab {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 52px;
+  padding: 0 var(--space-4);
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font: var(--type-admin-table);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color var(--duration-micro) var(--easing-standard);
+}
+
+.tab:hover {
+  color: var(--text-primary);
+}
+
+/* Không vẽ vòng focus quanh tab; dùng bàn phím thì đổi nền để biết đang ở tab nào */
+.tab:focus-visible {
+  outline: none;
+  background: var(--surface-sunken);
+}
+
+.tab[data-state="active"] {
+  color: var(--text-primary);
+  font-weight: 800;
+}
+
+/* Vạch dưới tab đang chọn: chuyển từ cam sang vàng, có quầng nhẹ phía trên */
+.tab[data-state="active"]::after {
+  position: absolute;
+  right: var(--space-4);
+  bottom: 0;
+  left: var(--space-4);
+  height: 3px;
+  border-radius: var(--radius-pill) var(--radius-pill) 0 0;
+  background: linear-gradient(90deg, var(--action), var(--warning));
+  box-shadow: 0 -4px 10px color-mix(in srgb, var(--warning) 45%, transparent);
+  content: "";
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--action-strong);
+}

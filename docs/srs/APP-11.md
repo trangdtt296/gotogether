@@ -101,11 +101,19 @@ Mỗi thẻ nhóm cho thấy nhanh tình hình của nhóm: số thành viên, v
 | BR-02 | Sắp xếp: nhóm có hoạt động gần nhất (hoàn thành nhiệm vụ, có người vào nhóm) lên đầu. |
 | BR-03 | Thẻ nhóm gồm: ảnh nhóm, tên nhóm, thành phố của nhóm, số thành viên (tối đa 10), dòng “bạn là trưởng nhóm” nếu đúng, 3 ô số: tiến độ tuần (x/3), điểm mùa, hạng trong bảng xếp hạng thành phố. 3 ô số chỉ để xem, không bấm được; bấm vào thẻ là mở APP-15. |
 | BR-05 | Quy mô nhóm: tối thiểu 2, tối đa 10 thành viên, áp dụng như nhau cho mọi nhóm (BR-09 của APP-16). |
-| BR-04 | Mỗi nhóm chỉ thuộc một thành phố nên hạng hiển thị là hạng của nhóm trong bảng xếp hạng thành phố đó trong mùa hiện tại; nhóm chưa có điểm hiện “Chưa xếp hạng”. |
+| BR-04 | Mỗi nhóm chỉ thuộc một thành phố nên hạng hiển thị là hạng của nhóm trong bảng xếp hạng thành phố đó trong mùa hiện tại; nhóm chưa có điểm hiện “–” (chốt 14/12/2026). |
 
 ## 5. Thiết kế màn hình (wireframe)
 
 UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8 px), vùng màn hình bo góc 48 px; CSS các class (`screen`, `sb`, `hi`, `btn-p`, `btn-s`, `dlg`…) nằm trong file Quy tắc chung. Để xem trước: dán HTML vào trong `<div class="device">…</div>` cùng CSS đó.
+
+### 5.0 Ảnh chụp bản dựng thật
+
+Chụp từ app (iOS Simulator, bản dev) ngày 22/12/2026, dữ liệu mẫu do `scripts/screenshots/seed.mjs` tạo (người chơi, nhóm, ảnh đều giả). Khi ảnh và wireframe khác nhau, ảnh là bản đang chạy; wireframe bên dưới giữ để tham khảo.
+
+<img src="images/APP-11.jpg" width="250" alt="APP-11 – Có nhóm ở 2 thành phố">
+
+_Có nhóm ở 2 thành phố_
 
 ### 5.1 Trạng thái: Mặc định (`groups`)
 
@@ -126,8 +134,8 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | STT | Thành phần | Loại | Luôn hiển thị | Người dùng sửa được | Nội dung / giá trị mặc định | Mô tả |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Tiêu đề | Text | Có | Không | “Nhóm của tôi” |  |
-| 2 | Nút “Tạo nhóm” | Nút chính | Có | Không | “Tạo nhóm” | Mở APP-12. |
-| 3 | Nút “Nhập mã nhóm” | Nút phụ | Có | Không | “Nhập mã nhóm” | Mở APP-14 (chế độ nhập mã). |
+| 2 | Nút “Tạo nhóm” | Mục trong bảng “Thêm nhóm” | Có | Không | “Tạo nhóm” | Đã có nhóm: nút biểu tượng “Thêm nhóm” ở góc trên phải mở bảng chọn (chốt 14/12/2026). Chưa có nhóm: nút chính giữa màn hình. Mở APP-12. |
+| 3 | Nút “Nhập mã nhóm” | Mục trong bảng “Thêm nhóm” | Có | Không | “Nhập mã nhóm” | Mở APP-14 (chế độ nhập mã). |
 | 4 | Thẻ nhóm | Thẻ có thể bấm | Khi có nhóm | Không |  | Nội dung theo BR-03. Bấm mở APP-15. |
 | 5 | 3 ô số trên thẻ | Ô thông tin | Khi có nhóm | Không | “Tuần này x/3”, “Điểm mùa”, “Hạng” | Theo BR-03, BR-04. |
 | 6 | Thanh điều hướng dưới | Thanh tab | Có | Không | Tab “Nhóm” đang chọn | Dùng chung (BR-10 của APP-07). |
@@ -155,6 +163,17 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | --- | --- | --- | --- | --- | --- |
 | MSG-11-01 | (đã bỏ) |  |  | App không lưu dữ liệu trên máy nên không còn chế độ xem ngoại tuyến. Lỗi mạng dùng banner MSG-47-01 của APP-47, nội dung phía dưới để rỗng. |  |
 | MSG-11-02 | (đã bỏ) |  |  | Màn hình không còn khối báo lỗi riêng. Máy chủ lỗi thì hiện banner MSG-47-08, lỗi mạng thì MSG-47-01; danh sách phía dưới để rỗng (QĐ-16). |  |
+
+## 9b. Tiêu chí nghiệm thu (Given / When / Then)
+
+> Bổ sung ngày 20/12/2026, chờ BA duyệt.
+
+| Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
+| --- | --- | --- | --- |
+| AT-01 | Người dùng có 2 nhóm; nhóm B có người vào sau lần hoạt động gần nhất của nhóm A | Mở APP-11 | Nhóm B đứng trên nhóm A (BR-02); mỗi thẻ có đủ thông tin theo BR-03 |
+| AT-02 | Người dùng chưa có nhóm nào | Mở APP-11 | Hiện “Bạn chưa có nhóm nào” cùng 2 nút “Tạo nhóm”, “Nhập mã nhóm” (A1) |
+| AT-03 | Nhóm chưa có điểm trong mùa hiện tại | Mở APP-11 | Ô hạng hiện “–” (BR-04) |
+| AT-04 | Máy mất mạng | Mở APP-11, có mạng lại rồi kéo xuống | Lúc đầu hiện banner MSG-47-01 và danh sách rỗng; sau khi kéo thì tải được (E1, AC-04) |
 
 ## 10. Dữ liệu sử dụng
 

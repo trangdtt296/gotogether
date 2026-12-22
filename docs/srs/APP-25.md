@@ -64,6 +64,8 @@ APP-25 tạo poster tổng kết mùa của cá nhân để đăng TikTok, Faceb
 
 ### Luồng chính
 
+0. Mùa của poster: mùa đang diễn ra của thành phố; không có thì mùa mới nhất người dùng có tem; mở từ APP-22 hoặc thông báo thì đúng mùa được chọn (chốt 21/12/2026).
+
 1. App tự chọn 4 ảnh kép tiêu biểu (BR-03) và dựng poster bằng mẫu đang chọn, khổ 9:16.
 2. Hiển thị: bản xem trước poster, chọn khổ 9:16 / 1:1, “Đổi ảnh”, các mẫu poster, nút “Tải về”, “Chia sẻ”. Poster chỉ xuất ảnh tĩnh (khổ 9:16 và 1:1).
 3. Người dùng tùy chỉnh (A1 tới A3); bản xem trước cập nhật ngay.
@@ -78,7 +80,7 @@ APP-25 tạo poster tổng kết mùa của cá nhân để đăng TikTok, Faceb
 1. Bấm “Đổi ảnh”: bảng “Chọn ảnh cho poster” trượt lên, hiện mọi ảnh kép người dùng còn quyền xem trong mùa (BR-07); ảnh đang dùng được đánh dấu kèm số thứ tự vị trí trên poster.
 2. Bấm một ảnh để chọn hoặc bỏ chọn; ảnh mới chọn nhận số thứ tự kế tiếp. Đã đủ số ảnh mà bấm ảnh khác thì hiện MSG-25-04.
 3. Phải chọn đúng số ảnh của khổ đang dùng (9:16: 4 ảnh, 1:1: 3 ảnh) thì nút “Xong” mới bấm được. “Tự chọn lại” quay về cách app tự chọn (BR-03).
-4. Bấm “Xong”: đóng bảng, poster cập nhật ngay theo ảnh và thứ tự đã chọn.
+4. Bấm “Xong”: đóng bảng, poster cập nhật ngay theo ảnh và thứ tự đã chọn. Máy chủ lưu danh sách ảnh đã chọn (tối đa 4 ảnh) theo từng người; đổi khổ thì giữ nguyên danh sách, poster dùng các ảnh đầu danh sách và bù bằng ảnh app tự chọn nếu thiếu (QĐ chốt 21/12/2026).
 
 ### Luồng thay thế – A3. Chọn mẫu
 
@@ -106,7 +108,7 @@ APP-25 tạo poster tổng kết mùa của cá nhân để đăng TikTok, Faceb
 | Mã | Quy tắc |
 | --- | --- |
 | BR-01 | Mở poster khi người dùng có ít nhất 2 tem trong mùa ở thành phố đang chọn (tham số ADM-22). |
-| BR-02 | Trong mùa: poster ghi “Mùa x, đang diễn ra”, số liệu cập nhật theo thời gian thực. Khi admin chốt mùa (ADM-19): poster ghi “Tổng kết mùa x”, số liệu và hạng cố định; mỗi người dùng có poster nhận thông báo đẩy MSG-25-02 “Poster mùa của bạn đã sẵn sàng”. |
+| BR-02 | Trong mùa: poster ghi “Mùa x, đang diễn ra”, số liệu cập nhật theo thời gian thực. Khi admin chốt mùa (ADM-19, QĐ-82): poster ghi “Tổng kết mùa x”, số liệu và hạng cố định; mỗi người dùng có poster nhận thông báo đẩy MSG-25-02 “Poster mùa của bạn đã sẵn sàng”. |
 | BR-03 | Ảnh tự chọn: ưu tiên nhiệm vụ khó hơn, mỗi tuần tối đa 1 ảnh. |
 | BR-04 | Poster gồm: tên hiển thị của người dùng, mùa, thành phố, ảnh kép, số tem, số tem hiếm, tên và hạng của nhóm đạt điểm cao nhất mà người dùng đã tham gia ở thành phố đó trong mùa (kể cả nhóm đã rời; nhóm đã giải tán thì lấy hạng ở bảng đã chốt) (GT-043), logo GoTogether. Không có tên thật hay thông tin liên hệ của thành viên khác. |
 | BR-05 | Miễn phí cho mọi người: mẫu “Cơ bản”, khổ 9:16 và 1:1. Tài khoản Premium: mở khóa thêm toàn bộ mẫu poster. Poster chỉ xuất ảnh tĩnh; không có video tổng kết (đã gỡ theo QĐ-27). |
@@ -117,6 +119,14 @@ APP-25 tạo poster tổng kết mùa của cá nhân để đăng TikTok, Faceb
 ## 5. Thiết kế màn hình (wireframe)
 
 UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8 px), vùng màn hình bo góc 48 px; CSS các class (`screen`, `sb`, `hi`, `btn-p`, `btn-s`, `dlg`…) nằm trong file Quy tắc chung. Để xem trước: dán HTML vào trong `<div class="device">…</div>` cùng CSS đó.
+
+### 5.0 Ảnh chụp bản dựng thật
+
+Chụp từ app (iOS Simulator, bản dev) ngày 22/12/2026, dữ liệu mẫu do `scripts/screenshots/seed.mjs` tạo (người chơi, nhóm, ảnh đều giả). Khi ảnh và wireframe khác nhau, ảnh là bản đang chạy; wireframe bên dưới giữ để tham khảo.
+
+<img src="images/APP-25.jpg" width="250" alt="APP-25 – Poster mùa đã kết thúc (9:16)">
+
+_Poster mùa đã kết thúc (9:16)_
 
 ### 5.1 Trạng thái: Chưa đủ 2 nhiệm vụ (`poster-locked`)
 
@@ -188,6 +198,29 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | MSG-25-03 | Lỗi | Popup | Chưa tạo được poster | Bạn thử lại nhé. | Thử lại |
 | MSG-25-04 | Thông báo | Toast |  | Đã đủ {số} ảnh. Bỏ chọn một ảnh trước khi chọn ảnh khác nhé. |  |
 
+## 9b. Tiêu chí nghiệm thu (Given / When / Then)
+
+> Bổ sung ngày 21/12/2026, chờ BA duyệt.
+
+| Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
+| --- | --- | --- | --- |
+| AT-01 | Người dùng có 1 tem trong mùa ở thành phố đang chọn; ngưỡng 2 tem (ADM-22) | Mở poster | Poster mờ, ổ khóa, “Còn 1 nhiệm vụ nữa”, thanh tiến độ, nút “Xem nhiệm vụ tuần này” (A5, BR-01, V-01, STT 1) |
+| AT-02 | Người dùng có từ 2 tem trong mùa | Mở poster từ APP-15 | Bản xem trước poster khổ 9:16, mẫu “Cơ bản”, có dòng MSG-25-05 bên dưới, có chọn khổ, “Đổi ảnh”, “Tải về”, “Chia sẻ” (luồng chính 1, 2, STT 2 đến 6) |
+| AT-03 | Mùa 3 đang chạy | Mở poster, rồi hoàn thành thêm một nhiệm vụ nhận tem và mở lại | Poster ghi “Mùa 3, đang diễn ra”, số tem và hạng cập nhật theo thời gian thực (BR-02) |
+| AT-04 | Admin đã chốt mùa 3 (ADM-19, QĐ-82) | Mở poster | Poster ghi “Tổng kết mùa 3”, số liệu và hạng cố định không đổi theo dữ liệu sau đó; mỗi người dùng có poster nhận thông báo đẩy MSG-25-02 “Poster mùa 3 ở {thành phố} của bạn đã sẵn sàng. Khoe ngay nhé!” (BR-02) |
+| AT-05 | Người dùng đã ở nhóm X (hạng 5, điểm cao nhất) rồi rời, hiện ở nhóm Y (hạng 9) | Mở poster | Poster ghi tên và hạng của nhóm X, vì là nhóm đạt điểm cao nhất mà người dùng đã tham gia ở thành phố đó trong mùa; có tên hiển thị, mùa, thành phố, số tem, số tem hiếm, logo GoTogether; không có tên thật hay thông tin liên hệ của thành viên khác (BR-04, GT-043) |
+| AT-06 | Nhóm X đã giải tán | Mở poster | Hạng của nhóm X lấy ở bảng đã chốt (BR-04) |
+| AT-07 | Người dùng có nhiều tem trong 6 tuần, tuần 2 có 2 ảnh (Dễ và Khó) | Mở poster, app tự chọn ảnh | Ưu tiên ảnh nhiệm vụ khó hơn, mỗi tuần tối đa 1 ảnh (BR-03) |
+| AT-08 | Poster đang khổ 9:16 | Đổi sang 1:1, rồi đổi lại | Khổ 1:1 dùng 3 ảnh, 9:16 dùng 4 ảnh; bản xem trước dựng lại trong 1 giây (A1, AC-01, NFR) |
+| AT-09 | Mùa có ít ảnh hơn số cần (hoặc ảnh bị ẩn do vi phạm) | Mở poster | Dùng ít ảnh hơn, phần trống thay bằng con tem (E1) |
+| AT-10 | Khổ 9:16 (4 ảnh), đang chọn đủ 4 ảnh | Bấm “Đổi ảnh”, bấm ảnh thứ 5 | Hiện MSG-25-04 “Đã đủ 4 ảnh…”, không chọn thêm; bỏ chọn 1 ảnh thì chọn ảnh khác được, ảnh mới nhận số thứ tự kế tiếp; chưa đủ 4 ảnh thì nút “Xong” khóa (A2, AC-03, AC-04, STT 8 đến 10) |
+| AT-11 | Bảng chọn ảnh đang mở, đã chọn đủ ảnh theo thứ tự mới | Bấm “Xong”; sau đó mở lại và bấm “Tự chọn lại” | “Xong” đóng bảng, poster cập nhật đúng ảnh và thứ tự đã chọn; “Tự chọn lại” quay về ảnh app tự chọn (AC-05, BR-03) |
+| AT-12 | Người dùng có tem đạt ở nhóm đã rời (ảnh chụp trước lúc rời) | Mở bảng “Chọn ảnh cho poster” | Lưới liệt kê cả ảnh của các tem đó (BR-07, BR-01 của APP-23) |
+| AT-13 | MVP, người dùng chưa có Premium | Xem hàng mẫu poster | Chỉ có mẫu “Cơ bản”, không hiện mẫu Premium bị khóa, không mở APP-34 (BR-09, A3, QĐ-65) |
+| AT-14 | Poster đã mở | Bấm “Tải về”; bấm “Chia sẻ” | “Tải về” lưu ảnh vào thư viện, toast MSG-25-01; “Chia sẻ” tạo ảnh và mở bảng chia sẻ; ảnh tĩnh khổ 9:16 hoặc 1:1, không có video (AC-06, AC-07, BR-05, QĐ-27) |
+| AT-15 | Tạo ảnh poster bị lỗi | Bấm “Chia sẻ” hoặc “Tải về” | Popup MSG-25-03 “Chưa tạo được poster”, nút “Thử lại” tạo lại (E2) |
+| AT-16 | Hai thành viên A và B cùng nhóm, cùng thành phố | A đổi khổ, ảnh của poster; B mở poster của mình | Poster của B không đổi; mỗi người chỉ xem được poster của mình (BR-06, QĐ-10) |
+
 ## 10. Dữ liệu sử dụng
 
 | Nguồn | Dữ liệu |
@@ -209,7 +242,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 
 ## 13. Câu hỏi mở (chưa chốt, không tự đoán khi code)
 
-1. Có cần cho người dùng tự viết một dòng chú thích lên poster không?
+1. ~~Có cần cho người dùng tự viết một dòng chú thích lên poster không?~~ Chốt 21/12/2026: không làm ở MVP, poster không có ô nhập chữ (giữ đơn giản, tránh nội dung tự do trên ảnh đăng mạng xã hội).
 
 ## 14. Màn hình liên quan
 

@@ -83,7 +83,7 @@ Luồng làm nhiệm vụ: APP-09 (Làm nhiệm vụ) → APP-17 Check-in → AP
 
 ### Luồng thay thế – A4. Nhiệm vụ đã hết hạn (MSG-21-05)
 
-1. Qua 23:59:59 Chủ nhật. “Về trang chủ” mở APP-07.
+1. Qua hạn của tuần nhiệm vụ (QĐ-75). “Về trang chủ” mở APP-07.
 
 ### Luồng thay thế – A5. Nhóm đã hoàn thành (MSG-21-06)
 
@@ -115,6 +115,14 @@ Luồng làm nhiệm vụ: APP-09 (Làm nhiệm vụ) → APP-17 Check-in → AP
 
 UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8 px), vùng màn hình bo góc 48 px; CSS các class (`screen`, `sb`, `hi`, `btn-p`, `btn-s`, `dlg`…) nằm trong file Quy tắc chung. Để xem trước: dán HTML vào trong `<div class="device">…</div>` cùng CSS đó.
 
+### 5.0 Ảnh chụp bản dựng thật
+
+Chụp từ app (iOS Simulator, bản dev) ngày 22/12/2026, dữ liệu mẫu do `scripts/screenshots/seed.mjs` tạo (người chơi, nhóm, ảnh đều giả). Khi ảnh và wireframe khác nhau, ảnh là bản đang chạy; wireframe bên dưới giữ để tham khảo.
+
+<img src="images/APP-21.jpg" width="250" alt="APP-21 – Bạn chưa tới nơi (MSG-21-01)"> <img src="images/APP-21-timeout.jpg" width="250" alt="APP-21 – Hết 2 phút (MSG-21-04)">
+
+_1. Bạn chưa tới nơi (MSG-21-01) · 2. Hết 2 phút (MSG-21-04)_
+
 ### 5.1 Trạng thái: Ngoài vùng check-in (`fail-out`)
 
 ```html
@@ -130,7 +138,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 ### 5.3 Trạng thái: Thành viên khác đã hoàn thành trước (`fail-taken`)
 
 ```html
-<div class="screen" style="background:#FFF8EE"><div class="sb"><span>9:41</span><span class="sb-r"><svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#1E2A4A"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="#1E2A4A"/><rect x="10" y="3" width="3" height="9" rx="1" fill="#1E2A4A"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#1E2A4A"/></svg><svg width="16" height="12" viewBox="0 0 16 12"><path d="M1 4.2a10.5 10.5 0 0 1 14 0M3.5 6.9a7 7 0 0 1 9 0M6 9.5a3.4 3.4 0 0 1 4 0" fill="none" stroke="#1E2A4A" stroke-width="1.8" stroke-linecap="round"/><circle cx="8" cy="11" r="1" fill="#1E2A4A"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x=".6" y=".6" width="22.8" height="11.8" rx="3.4" fill="none" stroke="#1E2A4A" stroke-opacity=".45" stroke-width="1.2"/><rect x="2.4" y="2.4" width="17" height="8.2" rx="2" fill="#1E2A4A"/><path d="M25 4.3v4.4c.9-.3 1.5-1.2 1.5-2.2s-.6-1.9-1.5-2.2z" fill="#1E2A4A" fill-opacity=".45"/></svg></span></div><div style="position:absolute;left:0;right:0;top:180px;display:flex;justify-content:center"><div style="width:132px;height:132px;border-radius:50%;background:#DDF7EC;display:grid;place-items:center"><svg width="56" height="56" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5" fill="none" stroke="#109A60" stroke-width="2"/><path d="M2.5 20c.8-3.4 3.4-5.2 6.5-5.2s5.7 1.8 6.5 5.2" fill="none" stroke="#109A60" stroke-width="2" stroke-linecap="round"/><path d="M16 5a3 3 0 0 1 0 6M17.5 14.6c2.2.5 3.6 2.3 4 5.4" fill="none" stroke="#109A60" stroke-width="2" stroke-linecap="round"/></svg></div></div><div style="position:absolute;left:32px;right:32px;top:340px;text-align:center"><div style="font-size:26px;font-weight:900;color:#1E2A4A">Nhóm đã hoàn thành rồi</div><div style="font-size:16px;font-weight:650;line-height:1.5;color:#6A7390;margin-top:8px">Hoàng Nam vừa gửi ảnh cho nhiệm vụ này lúc 19:41. Ảnh của bạn không cần gửi nữa.</div></div><div class="btn-p" style="position:absolute;left:24px;top:650px;width:327px">Xem tem của nhóm</div><div style="position:absolute;left:0;right:0;top:724px;text-align:center;font-size:15.5px;font-weight:900;color:#6A7390">Về trang chủ</div><div class="hi"></div></div>
+<div class="screen" style="background:#FFF8EE"><div class="sb"><span>9:41</span><span class="sb-r"><svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#1E2A4A"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="#1E2A4A"/><rect x="10" y="3" width="3" height="9" rx="1" fill="#1E2A4A"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#1E2A4A"/></svg><svg width="16" height="12" viewBox="0 0 16 12"><path d="M1 4.2a10.5 10.5 0 0 1 14 0M3.5 6.9a7 7 0 0 1 9 0M6 9.5a3.4 3.4 0 0 1 4 0" fill="none" stroke="#1E2A4A" stroke-width="1.8" stroke-linecap="round"/><circle cx="8" cy="11" r="1" fill="#1E2A4A"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x=".6" y=".6" width="22.8" height="11.8" rx="3.4" fill="none" stroke="#1E2A4A" stroke-opacity=".45" stroke-width="1.2"/><rect x="2.4" y="2.4" width="17" height="8.2" rx="2" fill="#1E2A4A"/><path d="M25 4.3v4.4c.9-.3 1.5-1.2 1.5-2.2s-.6-1.9-1.5-2.2z" fill="#1E2A4A" fill-opacity=".45"/></svg></span></div><div style="position:absolute;left:0;right:0;top:180px;display:flex;justify-content:center"><div style="width:132px;height:132px;border-radius:50%;background:#DDF7EC;display:grid;place-items:center"><svg width="56" height="56" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5" fill="none" stroke="#109A60" stroke-width="2"/><path d="M2.5 20c.8-3.4 3.4-5.2 6.5-5.2s5.7 1.8 6.5 5.2" fill="none" stroke="#109A60" stroke-width="2" stroke-linecap="round"/><path d="M16 5a3 3 0 0 1 0 6M17.5 14.6c2.2.5 3.6 2.3 4 5.4" fill="none" stroke="#109A60" stroke-width="2" stroke-linecap="round"/></svg></div></div><div style="position:absolute;left:32px;right:32px;top:340px;text-align:center"><div style="font-size:26px;font-weight:900;color:#1E2A4A">Nhiệm vụ này đã hoàn thành trước đó rồi</div><div style="font-size:16px;font-weight:650;line-height:1.5;color:#6A7390;margin-top:8px">Hoàng Nam vừa gửi ảnh cho nhiệm vụ này lúc 19:41. Ảnh của bạn không cần gửi nữa.</div></div><div class="btn-p" style="position:absolute;left:24px;top:650px;width:327px">Xem tem của nhóm</div><div style="position:absolute;left:0;right:0;top:724px;text-align:center;font-size:15.5px;font-weight:900;color:#6A7390">Về trang chủ</div><div class="hi"></div></div>
 ```
 
 ### 5.4 Trạng thái: MSG-21-10 Nhóm chưa đủ 2 người (`fail-solo`)
@@ -166,15 +174,31 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | MSG-21-02 | (đã bỏ) |  |  | Lý do “sai thành phố” đã bỏ: mỗi nhóm chỉ gắn với 1 thành phố nên không còn xảy ra. |  |
 | MSG-21-03 | Lỗi | Toàn màn hình | Không xác định được vị trí thật | Bạn tắt ứng dụng giả lập vị trí (nếu có) rồi thử lại nhé. | Thử lại, Để sau |
 | MSG-21-04 | Lỗi | Toàn màn hình | Hết 2 phút rồi | Ảnh kép cần chụp xong trong 2 phút sau khi check-in. Bạn check-in và chụp lại nhé. | Làm lại từ đầu, Để sau |
-| MSG-21-05 | Lỗi | Toàn màn hình | Nhiệm vụ đã hết hạn | Nhiệm vụ tuần này đã đóng lúc 23:59:59 Chủ nhật. Hẹn bạn với nhiệm vụ tuần mới nhé. | Về trang chủ |
-| MSG-21-06 | Thông báo | Toàn màn hình | Nhóm đã hoàn thành rồi | {Tên} vừa gửi ảnh cho nhiệm vụ này lúc {giờ}. Ảnh của bạn không cần gửi nữa. | Xem tem của nhóm, Về trang chủ |
+| MSG-21-05 | Lỗi | Toàn màn hình | Nhiệm vụ đã hết hạn | Nhiệm vụ tuần này đã đóng. Hẹn bạn với nhiệm vụ tuần mới nhé. | Về trang chủ |
+| MSG-21-06 | Thông báo | Toàn màn hình | Nhiệm vụ này đã hoàn thành trước đó rồi | {Tên} vừa gửi ảnh cho nhiệm vụ này lúc {giờ}. Ảnh của bạn không cần gửi nữa. | Xem tem của nhóm, Về trang chủ |
 | MSG-21-07 | Lỗi | Toàn màn hình | Bạn không còn trong nhóm này | Nhóm đã giải tán hoặc bạn đã được xóa khỏi nhóm. | Về trang chủ |
 | MSG-21-08 | (đã bỏ) |  |  | Trạng thái “đã lưu, chờ gửi” đã bỏ cùng với chế độ nộp ngoại tuyến. |  |
 | MSG-21-09 | Lỗi | Toàn màn hình | Có lỗi xảy ra | Hệ thống đang bận. Bạn thử lại sau ít phút nhé. | Thử lại, Để sau |
 | MSG-21-10 | Lỗi | Toàn màn hình | Nhóm cần ít nhất 2 người | GoTogether là để cùng nhóm bạn đi cùng nhau. Nhóm cần ít nhất 2 người để làm nhiệm vụ, bạn mời thêm bạn bè rồi quay lại nhé. | Mời thêm bạn, Về trang chủ |
 | MSG-21-11 | (đã bỏ) |  |  | Lý do “chưa đủ người xác nhận có mặt” đã bỏ cùng màn hình Xác nhận có mặt (đã gỡ, QĐ-19). |  |
-| MSG-21-12 | Lỗi | Toàn màn hình | Không kịp trước hạn chót | Nhiệm vụ tuần này đóng lúc 23:59:59 Chủ nhật, không đủ 2 phút để chụp và gửi ảnh. Hẹn bạn với nhiệm vụ tuần mới nhé. | Về trang chủ |
+| MSG-21-12 | Lỗi | Toàn màn hình | Không kịp trước hạn chót | Nhiệm vụ tuần này sắp đóng, không đủ 2 phút để chụp và gửi ảnh. Hẹn bạn với nhiệm vụ tuần mới nhé. | Về trang chủ |
 | MSG-21-13 | Lỗi | Toàn màn hình | Nhiệm vụ bí mật dành cho Premium | Gói Premium của bạn chưa có hoặc đã hết hạn nên chưa làm được nhiệm vụ bí mật này. | Xem Premium, Về trang chủ |
+
+## 8b. Tiêu chí nghiệm thu (Given / When / Then)
+
+> Bổ sung ngày 20/12/2026, chờ BA duyệt.
+
+| Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
+| --- | --- | --- | --- |
+| AT-01 | Check-in ngoài bán kính của nhiệm vụ | Máy chủ từ chối | Hiện MSG-21-01 có khoảng cách, địa điểm, bán kính; “Thử lại” mở APP-17, “Mở bản đồ” mở ứng dụng bản đồ (A1, BR-02) |
+| AT-02 | Máy đang giả lập vị trí | Check-in | Hiện MSG-21-03; “Thử lại” mở APP-17, “Để sau” về APP-09 (A2) |
+| AT-03 | Quá hạn chụp mà chưa gửi ảnh | APP-21 mở | Hiện MSG-21-04; “Làm lại từ đầu” mở APP-17 cùng nhiệm vụ; không giới hạn số lần làm lại (A3, BR-02, BR-03) |
+| AT-04 | Tuần của nhiệm vụ đã đóng, hoặc còn ít thời gian hơn mức đủ để chụp và gửi | Check-in hoặc gửi ảnh | Hiện MSG-21-05 hoặc MSG-21-12, chỉ có nút “Về trang chủ” (A4, QĐ-75) |
+| AT-05 | Thành viên khác đã gửi ảnh trước | Gửi ảnh | Hiện MSG-21-06 có tên người gửi và giờ; “Xem tem của nhóm” mở APP-23 (A5) |
+| AT-06 | Người dùng bị xóa khỏi nhóm hoặc nhóm giải tán trong lúc làm | Gửi ảnh | Hiện MSG-21-07; “Về trang chủ” mở APP-07 (A6) |
+| AT-07 | Có người rời nhóm trong lúc làm, nhóm còn 1 người | Gửi ảnh | Hiện MSG-21-10; “Mời thêm bạn” mở APP-13 (A7, BR-04) |
+| AT-08 | Máy chủ lỗi khi kiểm tra lượt | Check-in hoặc gửi ảnh | Hiện MSG-21-09; “Thử lại” mở APP-17, “Để sau” về APP-09 (A8) |
+| AT-09 | Đang ở APP-21 với bất kỳ lý do nào | Bấm Back | Về APP-09 (AC-03) |
 
 ## 9. Dữ liệu sử dụng
 

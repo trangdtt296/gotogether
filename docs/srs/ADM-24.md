@@ -1,6 +1,6 @@
 # ADM-24 – Yêu cầu xóa tài khoản và dữ liệu
 
-> Tài liệu đặc tả cho lập trình FE + BE, xuất từ SRS GoTogether (Baseline v1.2, xuất ngày 30/11/2026).
+> Tài liệu đặc tả cho lập trình FE + BE, xuất từ SRS GoTogether (Baseline v1.2, xuất ngày 01/12/2026).
 > **Đọc kèm file `GoTogether_00_Quy-tac-chung.md`** (bộ nhận diện, CSS wireframe, quy ước mã, yêu cầu phi chức năng, quyết định QĐ). Khi hai file mâu thuẫn: file màn hình này thắng cho phạm vi màn hình; quyết định QĐ mới hơn thắng quyết định cũ.
 
 - **Nền tảng:** Web admin
@@ -8,7 +8,7 @@
 - **Màn hình làm gì:** Cho người dùng yêu cầu xóa tài khoản và dữ liệu mà không cần mở app.
 - **Thành phần chính:** Nội dung giải thích dữ liệu bị xóa / được giữ, ô Email, ô tích xác nhận, mã OTP qua email, nút Xác nhận xóa; lối vào yêu cầu gỡ ảnh có mặt mình.
 - **Ghi chú từ danh sách màn hình:** Theo yêu cầu khai báo Data deletion của Google Play (NFR-07, GT-003). Kết quả giống xóa trong app: chờ xóa 30 ngày, đăng nhập app để khôi phục.
-- **Phiên bản SRS:** 1.2 · Hoàn thiện theo SRS v1.2 · cập nhật 30/11/2026
+- **Phiên bản SRS:** 1.2 · Hoàn thiện theo SRS v1.2 · cập nhật 01/12/2026
 
 ## 0. Checklist cho lập trình
 
@@ -34,7 +34,7 @@
 | Mã màn hình | ADM-24 |
 | Tên màn hình | Trang web yêu cầu xóa tài khoản và dữ liệu |
 | Phân hệ | Trang web công khai |
-| Nền tảng | Trang web công khai Responsive (gotogether.vn/xoa-tai-khoan), không cần đăng nhập |
+| Nền tảng | Trang web công khai Responsive (gotogether.vn/delete-account), không cần đăng nhập |
 | Vai trò được phép truy cập | Bất kỳ ai có email của một tài khoản GoTogether |
 | Màn hình trước | Link trong Chính sách quyền riêng tư và khai báo Data safety của Google Play |
 | Màn hình tiếp theo | — |

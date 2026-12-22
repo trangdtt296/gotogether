@@ -14,7 +14,7 @@ MVP do 1 người làm, chạy local trước, không dùng Docker. Tham chiếu
 | App mobile | Flutter (Dart), build cả iOS và Android |
 | Web (admin + trang công khai) | Next.js (TypeScript) |
 | Backend | Spring Boot 4.1 / Java 25, 1 source dùng chung cho app và web |
-| Database | PostgreSQL 16 cài trực tiếp, xem bằng DBeaver |
+| Database | PostgreSQL cài trực tiếp, xem bằng DBeaver. Ban đầu bản 16; từ 22/12/2026 dùng bản 19 ở máy dev, CI và Neon |
 | Môi trường | 2 môi trường dev / prod; trước mắt code và build ở local |
 
 **Build iOS:** trước mắt chạy trên iOS Simulator hoặc iPhone thật qua Xcode (cần máy Mac). Chưa đưa lên TestFlight / App Store nên chưa cần tài khoản Apple Developer trả phí.
@@ -25,7 +25,7 @@ MVP do 1 người làm, chạy local trước, không dùng Docker. Tham chiếu
 | Kiến trúc | Modular monolith, package theo tính năng, Spring Modulith |
 | Build | Gradle wrapper + version catalog |
 | ORM / migration | Spring Data JPA (`ddl-auto: validate`, `open-in-view=false`) + Liquibase |
-| Validate / mapping | Bean Validation, MapStruct, Lombok; DTO dùng `record` |
+| Validate / mapping | Bean Validation, Lombok; DTO dùng `record`, đổi entity ↔ DTO viết tay (bỏ MapStruct ngày 04/12/2026: chưa dùng, thêm bước sinh code) |
 | Xác thực | Spring Security + OAuth2 Resource Server, backend tự cấp JWT (access + refresh) |
 | Phân quyền | Mặc định là cấm; `@PublicAccess` / `@AuthenticatedAccess` / `@RequiresPermission` |
 | Lỗi | RFC 9457 `ProblemDetail` + thuộc tính `code` = mã MSG của SRS |

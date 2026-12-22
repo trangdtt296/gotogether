@@ -6,7 +6,7 @@
 - **Nền tảng:** App người dùng (mobile)
 - **Phân hệ:** Cá nhân và thông báo
 - **Màn hình làm gì:** Xem lại mọi thông báo trong app.
-- **Thành phần chính:** Nhiệm vụ mới (07:00 Thứ Hai), hoạt động nhóm, nhắc hạn (18:00 Chủ nhật), đề xuất, voucher, vé, Premium.
+- **Thành phần chính:** Hoạt động nhóm, đề xuất, voucher, vé, Premium. Nhắc nhiệm vụ mới (07:00 ngày đầu tuần) và nhắc hạn (18:00 ngày cuối tuần) do app tự nhắc trên máy, không có trong danh sách (QĐ-82).
 - **Ghi chú từ danh sách màn hình:** Bấm thông báo thì mở đúng màn hình liên quan. Bảng ánh xạ 4 công tắc và nhóm thông báo luôn gửi.
 - **Phiên bản SRS:** 1.2 · Cập nhật theo review SRS v1.1 (GT-020, GT-081, GT-084) · cập nhật 30/11/2026
 
@@ -83,9 +83,9 @@ APP-39 lưu lại mọi thông báo trong app để người dùng xem lại, k�
 | Mã | Quy tắc |
 | --- | --- |
 | BR-01 | Bảng ánh xạ loại thông báo, công tắc ở APP-42 và màn hình đích khi bấm vào (xem bảng ngay dưới). Mọi loại thông báo thuộc đúng 1 trong 4 công tắc, hoặc thuộc nhóm thông báo hệ thống luôn gửi (BR-05). |
-| BR-02 | Giữ thông báo 90 ngày, sau đó tự xóa khỏi danh sách. |
-| BR-03 | Lịch tự động: 07:00 Thứ Hai (nhiệm vụ mới, đã mở từ 00:00:00), 18:00 Chủ nhật (nhắc hạn). |
-| BR-04 | Loại bị tắt ở APP-42 vẫn lưu trong APP-39, chỉ không đẩy lên điện thoại. |
+| BR-02 | Giữ thông báo 90 ngày: danh sách chỉ hiện thông báo trong 90 ngày gần nhất; dữ liệu cũ hơn bị xóa khi admin chạy “Dọn dữ liệu đến hạn” (BR-06 của ADM-22, QĐ-82). |
+| BR-03 | Nhắc theo tuần chơi do app tự đặt lịch trên máy (thông báo cục bộ, QĐ-82, QĐ-75), máy chủ không gửi: 07:00 ngày đầu tuần (nhiệm vụ mới, MSG-39-03) cho thành phố đang xem; 18:00 ngày cuối tuần (nhắc hạn, MSG-39-04) cho nhóm của người dùng ở thành phố đó. Giờ Việt Nam, không theo múi giờ của máy. App đặt lại lịch mỗi lần mở app hoặc đổi thành phố, theo lịch tuần của mùa đã công bố; không đặt cho tuần sau khi mùa kết thúc. Không đặt MSG-39-04 khi người dùng chưa có nhóm ở thành phố đó, hoặc lúc đặt lịch app đã biết nhóm có nhiệm vụ hoàn thành trong tuần. Chỉ đặt khi công tắc “Nhiệm vụ mới và nhắc hạn” (APP-42) đang bật và hệ điều hành cho phép thông báo; tắt công tắc, đăng xuất hoặc tài khoản chờ xóa thì hủy lịch đã đặt. Hai thông báo này không lưu trong APP-39 (ngoại lệ của BR-04). |
+| BR-04 | Loại bị tắt ở APP-42 vẫn lưu trong APP-39, chỉ không đẩy lên điện thoại. Ngoại lệ: 2 nhắc ở BR-03 do app tự nhắc, không lưu trong APP-39; tắt công tắc thì không nhắc. |
 | BR-05 | Nhóm thông báo hệ thống luôn gửi, không tắt được bằng công tắc nào (GT-020): Premium sắp hết hạn / đã gia hạn / đã hết hạn hoặc gia hạn lỗi / đã hoàn tiền; lượt hoàn thành bị Admin hủy; tài khoản bị khóa; sự kiện chung kết dời lịch / bị hủy / có lịch thay thế / đã hoàn tiền vé (gửi thêm email tới email tài khoản để người dùng không bỏ lỡ khi đã tắt thông báo đẩy); đội vận hành trả lời báo cáo ở APP-43. Lý do: các thông báo này ảnh hưởng trực tiếp tới tiền, vé hoặc quyền dùng app của người dùng. Bảng ở BR-01 là bảng gốc duy nhất; APP-42 trỏ về đây, không lặp lại (GT-084). |
 | BR-06 | Phạm vi MVP (QĐ-65): chưa có các thông báo về Premium, vé, sự kiện chung kết, hoàn tiền và nhiệm vụ bí mật; các dòng đó trong bảng ánh xạ giữ nguyên để phát triển sau. Công tắc “Sự kiện và vé” ở APP-42 tạm ẩn. |
 
@@ -93,8 +93,8 @@ APP-39 lưu lại mọi thông báo trong app để người dùng xem lại, k�
 
 | Loại thông báo | Công tắc ở APP-42 | Màn hình đích |
 | --- | --- | --- |
-| Nhiệm vụ tuần mới | Nhiệm vụ mới và nhắc hạn | APP-07 Trang chủ |
-| Nhắc hạn chót Chủ nhật | Nhiệm vụ mới và nhắc hạn | APP-07 Trang chủ |
+| Nhiệm vụ tuần mới (app tự nhắc trên máy, BR-03) | Nhiệm vụ mới và nhắc hạn | APP-07 Trang chủ |
+| Nhắc hạn cuối tuần (app tự nhắc trên máy, BR-03) | Nhiệm vụ mới và nhắc hạn | APP-07 Trang chủ |
 | Nhiệm vụ bí mật tuần này đã mở | Nhiệm vụ mới và nhắc hạn | APP-10 Nhiệm vụ bí mật |
 | Nhóm vừa hoàn thành nhiệm vụ | Hoạt động của nhóm | APP-23 Chi tiết tem |
 | Tem hiếm mới vào hộ chiếu | Hoạt động của nhóm | APP-22 Hộ chiếu của tôi |
@@ -121,9 +121,19 @@ APP-39 lưu lại mọi thông báo trong app để người dùng xem lại, k�
 | Đã hoàn tiền vé | Luôn gửi, không tắt được, kèm email (BR-05) | APP-38 Vé của tôi |
 | Tài khoản bị khóa | Luôn gửi, không tắt được (BR-05) | APP-03 Đăng nhập (kèm MSG-01-05) |
 
+Người không còn (hoặc chưa) ở trong nhóm không mở được APP-15, nên thông báo bị từ chối, hết hạn (MSG-14-10) và bị xóa khỏi nhóm (MSG-39-09) mở APP-11. Người vừa thao tác (người duyệt, người rời, trưởng nhóm giải tán) không nhận thông báo về việc đó.
+
 ## 5. Thiết kế màn hình (wireframe)
 
 UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8 px), vùng màn hình bo góc 48 px; CSS các class (`screen`, `sb`, `hi`, `btn-p`, `btn-s`, `dlg`…) nằm trong file Quy tắc chung. Để xem trước: dán HTML vào trong `<div class="device">…</div>` cùng CSS đó.
+
+### 5.0 Ảnh chụp bản dựng thật
+
+Chụp từ app (iOS Simulator, bản dev) ngày 22/12/2026, dữ liệu mẫu do `scripts/screenshots/seed.mjs` tạo (người chơi, nhóm, ảnh đều giả). Khi ảnh và wireframe khác nhau, ảnh là bản đang chạy; wireframe bên dưới giữ để tham khảo.
+
+<img src="images/APP-39.jpg" width="250" alt="APP-39 – Danh sách thông báo">
+
+_Danh sách thông báo_
 
 ### 5.1 Trạng thái: Danh sách thông báo (`notif`)
 
@@ -154,6 +164,45 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | --- | --- | --- | --- | --- | --- |
 | MSG-39-01 | (đã bỏ) |  |  | App không lưu dữ liệu trên máy nên không còn chế độ xem ngoại tuyến. Lỗi mạng dùng banner MSG-47-01 của APP-47, nội dung phía dưới để rỗng. |  |
 | MSG-39-02 | (đã bỏ) |  |  | Màn hình không còn khối báo lỗi riêng. Máy chủ lỗi thì hiện banner MSG-47-08, lỗi mạng thì MSG-47-01; danh sách phía dưới để rỗng (QĐ-16). |  |
+| MSG-39-03 | Thông báo | Thông báo cục bộ do app đặt lịch (BR-03), không có trong hộp thông báo: Người chơi trong thành phố đang xem |  | Tuần mới ở {thành phố} đã có 3 nhiệm vụ. |  |
+| MSG-39-04 | Thông báo | Thông báo cục bộ do app đặt lịch (BR-03), không có trong hộp thông báo: Thành viên nhóm ở thành phố đang xem |  | Sắp hết tuần ở {thành phố}, đừng quên nhiệm vụ của nhóm {tên nhóm}. |  |
+| MSG-39-05 | Thông báo | Thông báo đẩy và hộp thông báo: Trưởng nhóm |  | {tên} muốn vào nhóm {tên nhóm}. |  |
+| MSG-39-06 | Thông báo | Thông báo đẩy và hộp thông báo: Người gửi yêu cầu |  | Bạn đã vào nhóm {tên nhóm}. |  |
+| MSG-39-07 | Thông báo | Thông báo đẩy và hộp thông báo: Thành viên khác trong nhóm |  | {tên} vừa vào nhóm {tên nhóm}. |  |
+| MSG-39-08 | Thông báo | Thông báo đẩy và hộp thông báo: Thành viên còn lại |  | {tên} đã rời nhóm {tên nhóm}. |  |
+| MSG-39-09 | Thông báo | Thông báo đẩy và hộp thông báo: Người bị xóa |  | Bạn không còn trong nhóm {tên nhóm}. |  |
+| MSG-39-10 | Thông báo | Thông báo đẩy và hộp thông báo: Thành viên (trừ trưởng nhóm giải tán) |  | Nhóm {tên nhóm} đã giải tán. |  |
+| MSG-39-11 | Thông báo | Thông báo đẩy và hộp thông báo: Trưởng nhóm mới |  | Bạn là trưởng nhóm mới của {tên nhóm}. |  |
+| MSG-39-12 | Thông báo | Thông báo đẩy và hộp thông báo: Người nhận tem của lượt đó |  | Lượt hoàn thành “{tên nhiệm vụ}” đã bị hủy. |  |
+
+## 8b. Tiêu chí nghiệm thu (Given / When / Then)
+
+> Bổ sung ngày 21/12/2026, BA đã duyệt ngày 21/12/2026.
+
+| Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
+| --- | --- | --- | --- |
+| AT-01 | Có thông báo hôm nay và trước đó, một số chưa đọc | Mở APP-39 từ chuông ở APP-07 | Danh sách chia nhóm “Hôm nay”, “Trước đó”; thông báo chưa đọc in đậm có chấm đỏ; nút “Đọc hết” hiện (luồng chính, STT 1 đến 3) |
+| AT-02 | Chưa có thông báo nào | Mở APP-39 | Hiện hình chuông và “Chưa có thông báo nào. Khi nhóm bạn hoạt động, thông báo sẽ hiện ở đây.” (E3) |
+| AT-03 | Thông báo chưa đọc | Bấm thông báo | Đánh dấu đã đọc và mở màn hình đích theo bảng ánh xạ (AC-01) |
+| AT-04 | Thông báo huy hiệu mới (MSG-26-01) | Bấm | Mở APP-26 (BR-01) |
+| AT-05 | Thông báo đề xuất đổi trạng thái (MSG-31-01) | Bấm | Mở APP-44 của đề xuất đó (BR-01, ba-notes 19/12/2026) |
+| AT-06 | Thông báo nhóm hoàn thành nhiệm vụ (MSG-19-01) | Bấm | Mở tem tương ứng ở APP-23; mọi thành viên, gồm người gửi ảnh, đều nhận (BR-01) |
+| AT-07 | Thông báo có người xin vào nhóm (MSG-39-05) | Trưởng nhóm bấm | Mở APP-16 (BR-01) |
+| AT-08 | Thông báo yêu cầu vào nhóm được duyệt (MSG-39-06) | Người gửi yêu cầu bấm | Mở APP-15 (BR-01) |
+| AT-09 | Thông báo bị từ chối vào nhóm (MSG-14-10), bị xóa khỏi nhóm (MSG-39-09) hoặc nhóm giải tán (MSG-39-10) | Bấm | Mở APP-11 vì người nhận không còn ở trong nhóm (BR-01, ghi chú dưới bảng) |
+| AT-10 | Người duyệt, người rời nhóm, trưởng nhóm giải tán | Thao tác xong | Không nhận thông báo về chính việc mình vừa làm (ghi chú dưới bảng) |
+| AT-11 | Có thông báo chưa đọc | Bấm “Đọc hết” | Mọi thông báo thành đã đọc, nút “Đọc hết” ẩn, chấm đỏ ở chuông APP-07 tắt (A1, AC-02) |
+| AT-12 | Tất cả thông báo đã đọc | Mở APP-39 | Không hiện nút “Đọc hết” (STT 1) |
+| AT-13 | Người dùng tắt công tắc “Hoạt động của nhóm” ở APP-42 | Nhóm có hoạt động mới | Thông báo vẫn lưu và hiện trong APP-39, chỉ không đẩy lên điện thoại (BR-04) |
+| AT-14 | Có thông báo cũ hơn 90 ngày, admin chưa dọn dữ liệu | Mở APP-39 | Thông báo đó không có trong danh sách (BR-02) |
+| AT-15 | Có hơn 30 thông báo | Cuộn tới cuối danh sách | Tải thêm đoạn tiếp theo, mỗi đoạn 30 thông báo (ba-notes 20/12/2026) |
+| AT-16 | Mất mạng | Mở APP-39 | Banner MSG-47-01 ở đầu màn hình, không khóa app, danh sách rỗng (E1) |
+| AT-17 | Máy chủ lỗi | Mở APP-39 | Banner MSG-47-08 ở đầu màn hình, danh sách rỗng (E2) |
+| AT-18 | Mùa Hà Nội đang chạy, tuần sau bắt đầu thứ Tư; công tắc “Nhiệm vụ mới và nhắc hạn” bật; đang xem Hà Nội | Mở app | App đặt lịch MSG-39-03 “Tuần mới ở Hà Nội đã có 3 nhiệm vụ.” lúc 07:00 thứ Tư (giờ Việt Nam); bấm vào mở APP-07; thông báo không có trong APP-39 (BR-03, QĐ-75, QĐ-82) |
+| AT-19 | Có nhóm “Đi Đâu Đó” ở Hà Nội, nhóm chưa hoàn thành nhiệm vụ nào trong tuần | Mở app | App đặt lịch MSG-39-04 “Sắp hết tuần ở Hà Nội, đừng quên nhiệm vụ của nhóm Đi Đâu Đó.” lúc 18:00 ngày cuối tuần; nhóm đã có nhiệm vụ hoàn thành khi mở app thì không đặt (BR-03) |
+| AT-20 | Đã đặt lịch nhắc | Tắt công tắc “Nhiệm vụ mới và nhắc hạn” hoặc đăng xuất | Lịch nhắc đã đặt bị hủy, không hiện thông báo (BR-03) |
+| AT-21 | Tuần cuối của mùa, chưa có mùa tiếp theo được công bố | Mở app | Không đặt MSG-39-03 cho tuần sau (BR-03) |
+| AT-20 | Admin hủy một lượt hoàn thành | Máy chủ gửi thông báo | Người nhận tem của lượt đó nhận MSG-39-12, luôn gửi dù đã tắt công tắc, bấm mở APP-22 (BR-05; chờ chức năng admin hủy lượt) |
 
 ## 9. Dữ liệu sử dụng
 

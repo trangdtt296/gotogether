@@ -1,0 +1,168 @@
+.sidebar {
+  width: 248px;
+  flex: none;
+  /* Đứng yên khi nội dung cuộn; menu dài thì cuộn riêng */
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  /* Nền tối: chữ và đường kẻ lấy từ text-on-inverse (độ đậm khác nhau), không thêm màu mới */
+  --nav-text: var(--text-on-inverse);
+  --nav-item: color-mix(in srgb, var(--text-on-inverse) 85%, transparent);
+  --nav-muted: color-mix(in srgb, var(--text-on-inverse) 65%, transparent);
+  --nav-line: color-mix(in srgb, var(--text-on-inverse) 16%, transparent);
+  --nav-hover: color-mix(in srgb, var(--text-on-inverse) 10%, transparent);
+  --border-hairline: var(--nav-line);
+  --border-default: var(--nav-line);
+  background: var(--surface-inverse);
+  color: var(--nav-text);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  /* Cùng chiều cao với thanh trên cùng (TopBar) để hai đường kẻ thẳng hàng */
+  flex: none;
+  height: var(--space-16);
+  padding: 0 var(--space-3);
+  border-bottom: 1px solid var(--border-hairline);
+}
+.groups {
+  flex: 1;
+  overflow-y: auto;
+  /* Ẩn thanh cuộn nhưng vẫn cuộn được bằng chuột / bàn phím */
+  scrollbar-width: none;
+  padding: var(--space-1) var(--space-3) var(--space-3);
+}
+.groups::-webkit-scrollbar {
+  display: none;
+}
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.group + .group {
+  margin-top: var(--space-2);
+}
+.groupLabel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-2) var(--space-3) var(--space-1);
+  border: 0;
+  background: none;
+  color: var(--nav-text);
+  font: var(--type-admin-body);
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.groupLabel:focus-visible {
+  outline: var(--size-focus-ring) solid var(--nav-text);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+.chevron {
+  color: var(--nav-muted);
+  /* Đóng: mũi tên xuống; mở: mũi tên lên */
+  transform: rotate(90deg);
+  transition: transform var(--duration-micro) var(--easing-standard);
+}
+.groupLabel[aria-expanded="true"] .chevron {
+  transform: rotate(-90deg);
+}
+/* Mục con thụt vào, có đường kẻ dọc dẫn từ tiêu đề nhóm */
+.groupItems {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-left: var(--space-3);
+  padding-left: var(--space-2);
+  border-left: 1px solid var(--border-hairline);
+}
+
+.item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  font: var(--type-admin-body);
+  color: var(--nav-item);
+  transition:
+    background-color var(--duration-micro) var(--easing-standard),
+    color var(--duration-micro) var(--easing-standard);
+}
+.item:hover {
+  background: var(--nav-hover);
+  color: var(--nav-text);
+}
+.item:focus-visible {
+  outline: var(--size-focus-ring) solid var(--nav-text);
+  outline-offset: 2px;
+}
+.item > svg {
+  flex: none;
+}
+.itemLabel {
+  flex: 1;
+  white-space: nowrap;
+}
+/* Mục đang mở: khối cam đặc, nổi nhẹ */
+.active,
+.active:hover {
+  background: var(--action-strong);
+  color: var(--text-on-brand);
+  font-weight: 700;
+  box-shadow: var(--shadow-raised);
+}
+/* Thu gọn: chỉ còn icon; chữ vẫn đọc được bằng trình đọc màn hình */
+.collapsed {
+  width: 72px;
+}
+.collapsed .header {
+  justify-content: center;
+  padding: 0;
+}
+.collapsed .groupLabel {
+  display: none;
+}
+.collapsed .groupItems {
+  margin-left: 0;
+  padding-left: 0;
+  border-left: 0;
+}
+.collapsed .item {
+  justify-content: center;
+}
+.collapsed .itemLabel {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Số việc chờ xử lý: nằm cuối dòng; menu thu gọn thì đè lên góc icon */
+.itemCount {
+  margin-left: auto;
+}
+
+/* Mục đang mở nền cam đặc nên đảo màu số cho khỏi chìm */
+.active .itemCount > span {
+  background: var(--text-on-brand);
+  color: var(--action-strong);
+}
+
+.collapsed .itemCount {
+  position: absolute;
+  top: 0;
+  right: 0;
+}

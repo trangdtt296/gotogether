@@ -49,6 +49,8 @@ APP-06 giải thích vì sao app cần 3 quyền (vị trí, camera, thông báo
 
 Không quyền nào bắt buộc để vào app. Quyền chưa có sẽ được hỏi lại đúng lúc cần: check-in thì hỏi vị trí, chụp ảnh kép thì hỏi camera.
 
+App không xin quyền thư viện ảnh ở màn này: chọn ảnh dùng trình chọn ảnh của hệ điều hành, không cần cấp quyền (chốt ngày 09/12/2026).
+
 **Điều kiện trước**
 
 - Người dùng đã hoàn tất hồ sơ ở APP-05.
@@ -114,6 +116,14 @@ Không quyền nào bắt buộc để vào app. Quyền chưa có sẽ được
 
 UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8 px), vùng màn hình bo góc 48 px; CSS các class (`screen`, `sb`, `hi`, `btn-p`, `btn-s`, `dlg`…) nằm trong file Quy tắc chung. Để xem trước: dán HTML vào trong `<div class="device">…</div>` cùng CSS đó.
 
+### 5.0 Ảnh chụp bản dựng thật
+
+Chụp từ app (iOS Simulator, bản dev) ngày 22/12/2026, dữ liệu mẫu do `scripts/screenshots/seed.mjs` tạo (người chơi, nhóm, ảnh đều giả). Khi ảnh và wireframe khác nhau, ảnh là bản đang chạy; wireframe bên dưới giữ để tham khảo.
+
+<img src="images/APP-06.jpg" width="250" alt="APP-06 – Xin quyền truy cập">
+
+_Xin quyền truy cập_
+
 ### 5.1 Trạng thái: Mặc định (chưa cấp quyền nào) (`perm`)
 
 ```html
@@ -143,7 +153,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | 3 | Mô tả | Text | Có | Không | “GoTogether cần 3 quyền để chơi trọn vẹn. Bạn có thể đổi lại bất cứ lúc nào trong Cài đặt của điện thoại.” |  |
 | 4 | Thẻ quyền Vị trí | Thẻ thông tin + nút | Có | Không | Biểu tượng ghim; “Vị trí”; “Chỉ lấy lúc check-in để xác nhận nhóm đã tới nơi. Không theo dõi liên tục.” | Bên phải là nút hoặc nhãn trạng thái theo BR-06. |
 | 5 | Thẻ quyền Camera | Thẻ thông tin + nút | Có | Không | Biểu tượng máy ảnh; “Camera”; “Để chụp ảnh kép khi hoàn thành nhiệm vụ.” | Như mục 4. |
-| 6 | Thẻ quyền Thông báo | Thẻ thông tin + nút | Có | Không | Biểu tượng chuông; “Thông báo”; “Báo nhiệm vụ mới mỗi tuần và nhắc trước khi hết hạn.” | Như mục 4. |
+| 6 | Thẻ quyền Thông báo | Thẻ thông tin + nút | Có | Không | Biểu tượng chuông; “Thông báo”; “Báo nhiệm vụ mới mỗi tuần và nhắc trước khi hết hạn.” | Câu của thẻ Thông báo là chữ giao diện; thẻ Vị trí, Camera dùng MSG-06-04, MSG-06-05 (BR-10). |
 | 7 | Nút “Bắt đầu chơi” | Nút chính | Có | Không | “Bắt đầu chơi” | Luôn bấm được. |
 | 8 | Hộp thoại xin quyền | Hộp thoại của hệ điều hành | Không | Không | Ẩn | Do iOS, Android hiển thị, app không tùy chỉnh được giao diện. App chỉ cung cấp câu giải thích lý do (mục BR-03) để hệ điều hành hiển thị trong hộp thoại. |
 
@@ -173,6 +183,27 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | MSG-06-04 | Giải thích | Trên thẻ Vị trí trong app (iOS, Android); iOS hiện thêm trong hộp thoại hệ thống |  | Vị trí chỉ được lấy lúc check-in để xác nhận nhóm đã tới địa điểm nhiệm vụ. |  |
 | MSG-06-05 | Giải thích | Trên thẻ Camera trong app (iOS, Android); iOS hiện thêm trong hộp thoại hệ thống |  | Camera dùng để chụp ảnh kép làm bằng chứng hoàn thành nhiệm vụ. |  |
 
+## 9b. Tiêu chí nghiệm thu (Given / When / Then)
+
+> Bổ sung ngày 21/12/2026, BA đã duyệt ngày 21/12/2026.
+
+| Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
+| --- | --- | --- | --- |
+| AT-01 | Hồ sơ vừa lưu ở APP-05, chưa cấp quyền nào | Mở APP-06 | Thanh “Bước 2 trên 2”, tiêu đề “Sẵn sàng đi chơi”, 3 thẻ Vị trí, Camera, Thông báo, mỗi thẻ có nút “Cho phép”; MSG-06-04 trên thẻ Vị trí, MSG-06-05 trên thẻ Camera (BR-06, BR-10) |
+| AT-02 | Chưa cấp quyền | Bấm “Cho phép” ở thẻ Vị trí | Chỉ hộp thoại quyền vị trí hiện ra, 2 quyền còn lại không bị gọi (BR-04, AC-01) |
+| AT-03 | Hộp thoại quyền đang mở | Chọn cho phép | Thẻ đổi sang nhãn “Đã cho phép” (MSG-06-01) (AC-01) |
+| AT-04 | Hộp thoại quyền đang mở | Chọn từ chối | Thẻ hiện nhãn “Đã từ chối” (MSG-06-02) kèm nút “Mở Cài đặt” (AC-01, BR-05) |
+| AT-05 | iOS, hộp thoại vị trí đang mở | Chỉ cho phép vị trí gần đúng | Thẻ Vị trí hiện nhãn “Cần vị trí chính xác” (MSG-06-03) kèm nút “Mở Cài đặt” (A3) |
+| AT-06 | Quyền đã bị từ chối từ trước | Mở APP-06 | Thẻ hiện MSG-06-02 và “Mở Cài đặt”, app không gọi lại hộp thoại hệ điều hành (E1, A2) |
+| AT-07 | Thẻ đang ở trạng thái từ chối | Bấm “Mở Cài đặt”, bật quyền rồi quay lại app | Mở trang cài đặt của GoTogether; quay lại thì thẻ tự đọc lại và hiện “Đã cho phép” (AC-02, AC-03, BR-08) |
+| AT-08 | Android 12 trở xuống | Mở APP-06 | Thẻ Thông báo hiện sẵn “Đã cho phép” (BR-07) |
+| AT-09 | Chưa cấp đủ quyền | Bấm “Bắt đầu chơi” | Luôn bấm được, đánh dấu hoàn tất luồng làm quen rồi mở link đang chờ hoặc APP-07; quyền còn thiếu hỏi lại khi dùng tính năng cần quyền (A1, BR-02, AC-04) |
+| AT-10 | Có link đang chờ mở | Bấm “Bắt đầu chơi” | Mở màn hình đích của link, không phải APP-07 (luồng chính bước 6) |
+| AT-11 | Đang ở APP-06, không có hộp thoại | Bấm Back (Android) | Giống “Bắt đầu chơi”, không quay lại APP-05 (AC-05) |
+| AT-12 | Đã cấp đủ 3 quyền | APP-05 lưu hồ sơ xong | Bỏ qua APP-06, chuyển thẳng tới màn hình đích hoặc APP-07 (A4, BR-01) |
+| AT-13 | Đã bấm “Bắt đầu chơi” ở máy này, đăng nhập trên máy khác | Đăng nhập máy mới | Vào thẳng APP-07, không hiện APP-06 (BR-01) |
+| AT-14 | Quyền thông báo đang bị từ chối | Mở APP-07 | Hiện dải nhắc đóng được “Bạn đang tắt thông báo nên sẽ không biết khi có nhiệm vụ tuần mới” kèm “Bật thông báo”; đóng rồi thì 14 ngày sau mới hiện lại (BR-09) |
+
 ## 10. Dữ liệu sử dụng
 
 | Nguồn | Dữ liệu |
@@ -195,7 +226,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 
 ## 13. Câu hỏi mở (chưa chốt, không tự đoán khi code)
 
-1. Có muốn xin cả quyền thư viện ảnh ở bước này không? Hiện BA để hỏi đúng lúc khi người dùng thêm ảnh đại diện hoặc lưu ảnh.
+Không còn. Câu hỏi về quyền thư viện ảnh đã chốt ngày 09/12/2026: không xin (xem mục 2).
 
 ## 14. Màn hình liên quan
 

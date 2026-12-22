@@ -1,0 +1,32 @@
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-lg);
+  /* Nền nhạt để khối tiêu đề tách khỏi nền trang */
+  background: linear-gradient(
+    110deg,
+    color-mix(in srgb, var(--action-tint) 75%, var(--surface-card)),
+    color-mix(in srgb, var(--warning-tint) 65%, var(--surface-card))
+  );
+}
+/* Chữ chiếm phần còn lại và tự xuống dòng, nút giữ bên phải; chỉ màn hẹp nút mới xuống dưới */
+.text {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+.title {
+  font: var(--type-admin-h1);
+  color: var(--text-primary);
+}
+.description {
+  margin: var(--space-1) 0 0;
+  color: var(--text-secondary);
+}
+.actions {
+  margin-left: auto;
+  display: flex;
+  gap: var(--space-2);
+}

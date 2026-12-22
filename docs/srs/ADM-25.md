@@ -64,7 +64,7 @@ ADM-25 tra cứu nhật ký quản trị (audit log) mà NFR-08 bắt buộc ghi
 
 ### Luồng thay thế – A2. Xuất nhật ký
 
-1. Bấm “Xuất CSV”: tải các dòng đang lọc, tối đa 50.000 dòng; việc xuất cũng được ghi nhật ký.
+1. Bấm “Xuất CSV”: tải các dòng đang lọc, tối đa 50.000 dòng; việc xuất cũng được ghi nhật ký. Thao tác, loại đối tượng, vai trò ghi bằng tiếng Việt như trên màn hình.
 
 ### Luồng ngoại lệ – E1. Không có kết quả
 
@@ -83,14 +83,24 @@ ADM-25 tra cứu nhật ký quản trị (audit log) mà NFR-08 bắt buộc ghi
 | BR-03 | Không ghi mật khẩu, mã OTP, mã voucher đầy đủ; dữ liệu cá nhân trong giá trị cũ / mới được che một phần (ví dụ email m***@gmail.com). |
 | BR-04 | Chỉ vai trò Quản trị xem được. |
 
+> Bản dựng thực tế: chi tiết cũ → mới mở ở ngăn bên phải; khoảng thời gian chọn 7 / 30 / 90 ngày, 1 năm hoặc chọn ngày; IP hiện đầy đủ (chỉ vai trò Quản trị xem được). Nút “Xem nhật ký” gắn theo từng màn khi màn đó được làm.
+
 ## 5. Thiết kế màn hình (wireframe)
 
 UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang quét trên điện thoại 390×760 px); CSS các class `aw…` nằm trong file Quy tắc chung mục 4. Để xem trước: dán HTML vào `<div style="width:1280px;height:800px">…</div>` cùng CSS đó. Dữ liệu trong mockup chỉ là ví dụ.
 
+### 5.0 Ảnh chụp bản dựng thật
+
+Chụp từ Web admin (Chrome, 1440×900) ngày 22/12/2026, dữ liệu mẫu do `scripts/screenshots/seed.mjs` tạo (người chơi, nhóm, ảnh đều giả). Khi ảnh và wireframe khác nhau, ảnh là bản đang chạy; wireframe bên dưới giữ để tham khảo.
+
+![ADM-25 – Nhật ký quản trị](images/ADM-25.jpg)
+
+_Nhật ký quản trị_
+
 ### 5.1 Trạng thái: Nhật ký quản trị (`a25-log`)
 
 ```html
-<div class="aw"><div class="sd"><div class="lg"><b>G</b>GoTogether Admin</div><div class="gh">Tổng quan</div><div class="it">Dashboard go/kill</div><div class="gh">Nhiệm vụ</div><div class="it">Kho nhiệm vụ</div><div class="it">Lịch phát hành tuần</div><div class="it">Đề xuất nhiệm vụ</div><div class="gh">Tài trợ</div><div class="it">Nhà tài trợ</div><div class="it">Voucher</div><div class="it">Báo cáo nhà tài trợ</div><div class="it">Gói Premium<span class="lk">Sau</span></div><div class="it">Sự kiện chung kết<span class="lk">Sau</span></div><div class="it">Đơn hàng<span class="lk">Sau</span></div><div class="it">Soát vé<span class="lk">Sau</span></div><div class="gh">Cộng đồng</div><div class="it">Báo cáo vi phạm</div><div class="it">Người dùng</div><div class="it">Nhóm</div><div class="gh">Cấu hình</div><div class="it">Danh mục</div><div class="it">Mùa chơi</div><div class="it">Poster và tem</div><div class="it">Thông báo</div><div class="it">Tham số hệ thống</div><div class="it">Tài khoản quản trị</div><div class="it on">Nhật ký quản trị</div><div class="it">Điều khoản</div></div><div class="mn"><div class="tb"><div class="bc">Cấu hình / <b>Nhật ký quản trị</b></div><div class="us"><span class="pl gy">Quản trị</span><span>linh.tran@gotogether.vn</span><div class="av">LT</div></div></div><div class="ct"><div class="hd"><h1>Nhật ký quản trị</h1><div class="sp"></div><span class="bt s">Xuất CSV</span></div><div class="fl"><span class="sel" style="width:160px">7 ngày gần nhất</span><span class="sel">Tài khoản: Tất cả</span><span class="sel">Vai trò: Tất cả</span><span class="sel">Thao tác: Tất cả</span><span class="inp ph" style="width:150px">Mã đối tượng</span></div><div style="display:grid;grid-template-columns:1.4fr 1fr;gap:14px"><table class="t"><thead><tr><th>Thời gian</th><th>Tài khoản</th><th>IP</th><th>Thao tác</th><th>Đối tượng</th></tr></thead><tbody><tr class="hl"><td>30/11 21:32</td><td>linh.tran (Quản trị)</td><td>113.161.x.x</td><td>Sửa tham số</td><td>Bán kính check-in</td></tr><tr><td>30/11 20:18</td><td>kiemduyet.01 (Kiểm duyệt)</td><td>14.232.x.x</td><td>Hủy lượt hoàn thành</td><td>LHT-88213</td></tr><tr><td>30/11 17:05</td><td>noidung.01 (Nội dung)</td><td>171.224.x.x</td><td>Lưu lịch tuần</td><td>Mùa Đông · Hà Nội</td></tr><tr><td>29/11 09:41</td><td>linh.tran (Quản trị)</td><td>113.161.x.x</td><td>Thêm tài khoản</td><td>ha@nhamay.vn</td></tr></tbody></table><div class="card"><h3>Chi tiết thay đổi</h3><dl class="dl" style="grid-template-columns:100px 1fr"><dt>Thao tác</dt><dd>Sửa tham số · ADM-22</dd><dt>Đối tượng</dt><dd>checkin.radius.default</dd><dt>Giá trị cũ</dt><dd style="color:#C2301F">100 m</dd><dt>Giá trị mới</dt><dd style="color:#0E7A57">120 m</dd><dt>Lý do</dt><dd style="font-weight:400">Nhiều quán trong ngõ, GPS lệch.</dd></dl></div></div></div></div></div>
+<div class="aw"><div class="sd"><div class="lg"><b>G</b>GoTogether Admin</div><div class="gh">Tổng quan</div><div class="it">Dashboard go/kill</div><div class="gh">Nhiệm vụ</div><div class="it">Kho nhiệm vụ</div><div class="it">Lịch nhiệm vụ</div><div class="it">Đề xuất nhiệm vụ</div><div class="gh">Tài trợ</div><div class="it">Nhà tài trợ</div><div class="it">Voucher</div><div class="it">Báo cáo nhà tài trợ</div><div class="it">Gói Premium<span class="lk">Sau</span></div><div class="it">Sự kiện chung kết<span class="lk">Sau</span></div><div class="it">Đơn hàng<span class="lk">Sau</span></div><div class="it">Soát vé<span class="lk">Sau</span></div><div class="gh">Cộng đồng</div><div class="it">Báo cáo vi phạm</div><div class="it">Người dùng</div><div class="it">Nhóm</div><div class="gh">Cấu hình</div><div class="it">Danh mục</div><div class="it">Mùa chơi</div><div class="it">Poster và tem</div><div class="it">Thông báo</div><div class="it">Tham số hệ thống</div><div class="it">Tài khoản quản trị</div><div class="it on">Nhật ký quản trị</div><div class="it">Điều khoản</div></div><div class="mn"><div class="tb"><div class="bc">Cấu hình / <b>Nhật ký quản trị</b></div><div class="us"><span class="pl gy">Quản trị</span><span>linh.tran@gotogether.vn</span><div class="av">LT</div></div></div><div class="ct"><div class="hd"><h1>Nhật ký quản trị</h1><div class="sp"></div><span class="bt s">Xuất CSV</span></div><div class="fl"><span class="sel" style="width:160px">7 ngày gần nhất</span><span class="sel">Tài khoản: Tất cả</span><span class="sel">Vai trò: Tất cả</span><span class="sel">Thao tác: Tất cả</span><span class="inp ph" style="width:150px">Mã đối tượng</span></div><div style="display:grid;grid-template-columns:1.4fr 1fr;gap:14px"><table class="t"><thead><tr><th>Thời gian</th><th>Tài khoản</th><th>IP</th><th>Thao tác</th><th>Đối tượng</th></tr></thead><tbody><tr class="hl"><td>30/11 21:32</td><td>linh.tran (Quản trị)</td><td>113.161.x.x</td><td>Sửa tham số</td><td>Bán kính check-in</td></tr><tr><td>30/11 20:18</td><td>kiemduyet.01 (Kiểm duyệt)</td><td>14.232.x.x</td><td>Hủy lượt hoàn thành</td><td>LHT-88213</td></tr><tr><td>30/11 17:05</td><td>noidung.01 (Nội dung)</td><td>171.224.x.x</td><td>Lưu lịch tuần</td><td>Mùa Đông · Hà Nội</td></tr><tr><td>29/11 09:41</td><td>linh.tran (Quản trị)</td><td>113.161.x.x</td><td>Thêm tài khoản</td><td>ha@nhamay.vn</td></tr></tbody></table><div class="card"><h3>Chi tiết thay đổi</h3><dl class="dl" style="grid-template-columns:100px 1fr"><dt>Thao tác</dt><dd>Sửa tham số · ADM-22</dd><dt>Đối tượng</dt><dd>checkin.radius.default</dd><dt>Giá trị cũ</dt><dd style="color:#C2301F">100 m</dd><dt>Giá trị mới</dt><dd style="color:#0E7A57">120 m</dd><dt>Lý do</dt><dd style="font-weight:400">Nhiều quán trong ngõ, GPS lệch.</dd></dl></div></div></div></div></div>
 ```
 
 ## 6. Mô tả thành phần
@@ -143,4 +153,4 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 
 ## 13. Màn hình liên quan
 
-- ADM-05 – Lịch phát hành tuần (file `ADM-05.md`)
+- ADM-05 – Lịch nhiệm vụ (file `ADM-05.md`)

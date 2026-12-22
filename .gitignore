@@ -6,6 +6,8 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 *.log
+# Cache Vite / Vitest khi chạy công cụ JS từ thư mục gốc
+node_modules/
 
 # Biến môi trường thật – chỉ commit file *.example
 .env
@@ -19,6 +21,9 @@ backend/.gradle/
 backend/build/
 backend/out/
 backend/storage-dev/
+# Khóa service account Firebase (FCM, KAN-16) – để ngoài repo, trỏ bằng FIREBASE_CREDENTIALS_PATH
+*firebase-adminsdk*.json
+**/secrets/
 backend/bin/
 
 # ===== Mobile =====

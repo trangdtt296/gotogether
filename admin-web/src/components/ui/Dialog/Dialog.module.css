@@ -1,0 +1,110 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--surface-scrim);
+  animation: fade var(--duration-slow) var(--easing-decelerate);
+}
+
+.content {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 101;
+  display: flex;
+  flex-direction: column;
+  max-height: 80vh;
+  width: calc(100vw - var(--space-8));
+  transform: translate(-50%, -50%);
+  padding: var(--space-6);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-sheet);
+  animation: pop var(--duration-slow) var(--easing-decelerate);
+}
+.sm {
+  max-width: 480px;
+}
+.md {
+  max-width: 600px;
+}
+.lg {
+  max-width: 720px;
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+.headText {
+  min-width: 0;
+}
+.icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-pill);
+}
+.success {
+  background: var(--success-tint);
+  color: var(--success-text);
+}
+.warning {
+  background: var(--warning-tint);
+  color: var(--warning-text);
+}
+.danger {
+  background: var(--danger-tint);
+  color: var(--danger-text);
+}
+.info {
+  background: var(--info-tint);
+  color: var(--info-text);
+}
+.premium {
+  background: var(--premium-tint);
+  color: var(--premium-text);
+}
+.neutral {
+  background: var(--surface-sunken);
+  color: var(--text-secondary);
+}
+
+.title {
+  font: var(--type-admin-h1);
+  color: var(--text-primary);
+}
+.description {
+  margin: var(--space-2) 0 0;
+  font: var(--type-admin-body);
+  color: var(--text-secondary);
+}
+
+/* Nội dung dài cuộn bên trong, tiêu đề và nút không bao giờ bị cắt */
+.body {
+  margin-top: var(--space-4);
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-6);
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.98);
+  }
+}

@@ -6,8 +6,8 @@
 - **Nền tảng:** App người dùng (mobile)
 - **Phân hệ:** Đề xuất nhiệm vụ
 - **Màn hình làm gì:** Theo dõi các đề xuất đã gửi.
-- **Thành phần chính:** Danh sách đề xuất kèm trạng thái theo bảng dùng chung: Đã gửi, Cần bổ sung, Đã duyệt, Đã lên lịch, Từ chối (kèm lý do).
-- **Ghi chú từ danh sách màn hình:** Đủ 5 đề xuất Đã duyệt / Đã lên lịch thì nhận huy hiệu “Người dẫn đường”. Không cộng điểm (QĐ-58).
+- **Thành phần chính:** Danh sách đề xuất kèm trạng thái theo bảng dùng chung: Đã gửi, Cần bổ sung, Đã duyệt, Từ chối (kèm lý do).
+- **Ghi chú từ danh sách màn hình:** Đủ 5 đề xuất Đã duyệt thì nhận huy hiệu “Người dẫn đường”. Không cộng điểm (QĐ-58).
 - **Phiên bản SRS:** 1.2 · Cập nhật theo review SRS v1.1 (GT-014, GT-082) · cập nhật 30/11/2026
 
 ## 0. Checklist cho lập trình
@@ -79,9 +79,9 @@ APP-31 theo dõi các đề xuất đã gửi và trạng thái duyệt, kèm gh
 
 | Mã | Quy tắc |
 | --- | --- |
-| BR-01 | Đề xuất có đúng 5 trạng thái theo bảng ngay dưới (QĐ-58): Đã gửi, Cần bổ sung, Đã duyệt, Đã lên lịch, Từ chối. Bỏ trạng thái “Đang xem xét”. Đây là bảng gốc; APP-29 và APP-44 dùng chung. |
+| BR-01 | Đề xuất có đúng 4 trạng thái theo bảng ngay dưới (QĐ-58): Đã gửi, Cần bổ sung, Đã duyệt, Từ chối. Bỏ trạng thái “Đang xem xét”. Đây là bảng gốc; APP-29 và APP-44 dùng chung. |
 | BR-02 | Mỗi lần đổi trạng thái người gửi nhận thông báo. |
-| BR-03 | Đủ 5 đề xuất ở trạng thái “Đã duyệt” hoặc “Đã lên lịch” thì nhận huy hiệu “Người dẫn đường” (cùng mốc với BR-09 của APP-29 và BR-02 của APP-26). |
+| BR-03 | Đủ 5 đề xuất ở trạng thái “Đã duyệt” thì nhận huy hiệu “Người dẫn đường” (cùng mốc với BR-09 của APP-29 và BR-02 của APP-26). |
 
 ### Bảng trạng thái đề xuất dùng chung cho APP-29, APP-31, APP-44 (BR-01, QĐ-58)
 
@@ -90,12 +90,19 @@ APP-31 theo dõi các đề xuất đã gửi và trạng thái duyệt, kèm gh
 | Đã gửi | Người dùng vừa gửi (hoặc gửi lại), admin chưa xử lý | Rút đề xuất (MSG-31-02). Đề xuất đã rút vẫn tính vào giới hạn 3 đề xuất mỗi tuần. |
 | Cần bổ sung | Admin yêu cầu sửa, kèm ghi chú | Sửa và gửi lại (APP-29 chế độ sửa); lần gửi lại không tính vào giới hạn tuần, trạng thái về “Đã gửi”. |
 | Đã duyệt | Admin chấp nhận ý tưởng, chưa xếp tuần | Không có thao tác. Tính vào mốc 5 đề xuất của huy hiệu “Người dẫn đường”. |
-| Đã lên lịch | Admin đã xếp tuần và thành phố phát hành (ADM-05) | Xem nhiệm vụ (khi nhiệm vụ đã mở, APP-09). Tính vào mốc huy hiệu. |
 | Từ chối | Admin từ chối, kèm lý do | Bị khóa: không sửa, không gửi lại. Muốn gửi ý tưởng khác thì tạo đề xuất mới (tính vào giới hạn tuần). |
 
 ## 5. Thiết kế màn hình (wireframe)
 
 UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8 px), vùng màn hình bo góc 48 px; CSS các class (`screen`, `sb`, `hi`, `btn-p`, `btn-s`, `dlg`…) nằm trong file Quy tắc chung. Để xem trước: dán HTML vào trong `<div class="device">…</div>` cùng CSS đó.
+
+### 5.0 Ảnh chụp bản dựng thật
+
+Chụp từ app (iOS Simulator, bản dev) ngày 22/12/2026, dữ liệu mẫu do `scripts/screenshots/seed.mjs` tạo (người chơi, nhóm, ảnh đều giả). Khi ảnh và wireframe khác nhau, ảnh là bản đang chạy; wireframe bên dưới giữ để tham khảo.
+
+<img src="images/APP-31.jpg" width="250" alt="APP-31 – 3 đề xuất với 3 trạng thái">
+
+_3 đề xuất với 3 trạng thái_
 
 ### 5.1 Trạng thái: Danh sách đề xuất (`proposals`)
 
@@ -136,6 +143,20 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | MSG-31-04 | (đã bỏ) |  |  | App không lưu dữ liệu trên máy nên không còn chế độ xem ngoại tuyến. Lỗi mạng dùng banner MSG-47-01 của APP-47, nội dung phía dưới để rỗng. |  |
 | MSG-31-05 | (đã bỏ) |  |  | Màn hình không còn khối báo lỗi riêng. Máy chủ lỗi thì hiện banner MSG-47-08, lỗi mạng thì MSG-47-01; danh sách phía dưới để rỗng (QĐ-16). |  |
 
+## 8b. Tiêu chí nghiệm thu (Given / When / Then)
+
+> Bổ sung ngày 20/12/2026, chờ BA duyệt.
+
+| Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
+| --- | --- | --- | --- |
+| AT-01 | Người dùng có nhiều đề xuất | Mở APP-31 | Thấy số đề xuất đã gửi, danh sách mới nhất ở trên, mỗi thẻ có nhãn trạng thái và ghi chú; đề xuất đã rút không hiện (BR-01) |
+| AT-02 | Đang ở APP-31 | Bấm một thẻ, rồi bấm “+” | Thẻ mở APP-44; “+” mở APP-29 (AC-01, AC-02) |
+| AT-03 | Đề xuất “Đã gửi” | Bấm “Rút đề xuất” và đồng ý MSG-31-02 | Đề xuất bị xóa khỏi danh sách (A1, AC-04) |
+| AT-04 | Đề xuất “Đã duyệt” hoặc “Từ chối” | Mở chi tiết | Không có nút sửa, gửi lại hay rút; “Từ chối” có lý do (bảng trạng thái) |
+| AT-05 | Admin đổi trạng thái đề xuất | Người gửi bấm thông báo MSG-31-01 | Mở APP-44 của đề xuất đó (BR-02) |
+| AT-06 | Chưa gửi đề xuất nào | Mở APP-31 | Hiện “Bạn chưa gửi đề xuất nào.” và nút “Gửi đề xuất” mở APP-29 (E3) |
+| AT-07 | Máy mất mạng | Mở APP-31 | Hiện banner MSG-47-01, danh sách rỗng (E1) |
+
 ## 9. Dữ liệu sử dụng
 
 | Nguồn | Dữ liệu |
@@ -158,5 +179,5 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 - APP-29 – Gửi đề xuất nhiệm vụ (file `APP-29.md`)
 - APP-44 – Chi tiết đề xuất (file `APP-44.md`)
 - ADM-07 – Duyệt đề xuất (file `ADM-07.md`)
-- ADM-05 – Lịch phát hành tuần (file `ADM-05.md`)
+- ADM-05 – Lịch nhiệm vụ (file `ADM-05.md`)
 - APP-09 – Chi tiết nhiệm vụ (file `APP-09.md`)

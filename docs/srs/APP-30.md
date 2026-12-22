@@ -58,7 +58,7 @@ APP-30 cho ghim nơi làm nhiệm vụ trên bản đồ: tìm theo tên quán, 
 
 ### Luồng chính
 
-1. Bản đồ mở ở thành phố đã chọn (hoặc vị trí hiện tại nếu đang ở thành phố đó) với ghim cố định giữa màn hình.
+1. Bản đồ mở ở trung tâm thành phố đã chọn (theo dịch vụ bản đồ; hoặc vị trí hiện tại nếu đang ở thành phố đó) với ghim cố định giữa màn hình.
 2. Người dùng kéo bản đồ; khung dưới hiện tên, địa chỉ của điểm dưới ghim.
 3. Hoặc gõ vào ô tìm kiếm, chọn một kết quả: bản đồ chuyển tới đó.
 4. Bấm “Chọn địa điểm này”: về APP-29.
@@ -70,6 +70,7 @@ APP-30 cho ghim nơi làm nhiệm vụ trên bản đồ: tìm theo tên quán, 
 ### Luồng thay thế – A2. Vị trí hiện tại
 
 1. Bấm nút định vị: bản đồ về vị trí hiện tại (cần quyền vị trí).
+2. Đã từ chối quyền vị trí: hiện MSG-30-02; bấm “Mở Cài đặt” thì mở trang cài đặt của app.
 
 ### Luồng ngoại lệ – E1. Ngoài thành phố đã chọn
 
@@ -93,11 +94,20 @@ APP-30 cho ghim nơi làm nhiệm vụ trên bản đồ: tìm theo tên quán, 
 | Mã | Quy tắc |
 | --- | --- |
 | BR-01 | Điểm ghim phải nằm trong vùng của thành phố đã chọn ở APP-29. |
-| BR-02 | Tìm kiếm dùng dịch vụ bản đồ của nhà cung cấp (Google Maps hoặc tương đương), giới hạn trong thành phố. |
+| BR-02 | Tìm kiếm dùng dịch vụ bản đồ của nhà cung cấp (Google Maps hoặc tương đương), giới hạn trong thành phố. Gọi qua máy chủ; ô tìm cần từ 3 ký tự. |
+| BR-03 | Điểm trong thành phố nhưng dịch vụ bản đồ không có địa chỉ thì ghi “Điểm đã ghim” kèm tọa độ. |
 
 ## 5. Thiết kế màn hình (wireframe)
 
 UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8 px), vùng màn hình bo góc 48 px; CSS các class (`screen`, `sb`, `hi`, `btn-p`, `btn-s`, `dlg`…) nằm trong file Quy tắc chung. Để xem trước: dán HTML vào trong `<div class="device">…</div>` cùng CSS đó.
+
+### 5.0 Ảnh chụp bản dựng thật
+
+Chụp từ app (iOS Simulator, bản dev) ngày 22/12/2026, dữ liệu mẫu do `scripts/screenshots/seed.mjs` tạo (người chơi, nhóm, ảnh đều giả). Khi ảnh và wireframe khác nhau, ảnh là bản đang chạy; wireframe bên dưới giữ để tham khảo.
+
+<img src="images/APP-30.jpg" width="250" alt="APP-30 – Chọn địa điểm">
+
+_Chọn địa điểm_
 
 ### 5.1 Trạng thái: Ghim địa điểm (`place`)
 
@@ -137,6 +147,22 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | Mã | Loại | Cách hiển thị | Tiêu đề | Nội dung | Nút |
 | --- | --- | --- | --- | --- | --- |
 | MSG-30-01 | Lỗi | Khung dưới |  | Điểm này nằm ngoài {thành phố}. Bạn chọn điểm khác nhé. |  |
+| MSG-30-02 | Xác nhận | Popup | Cần quyền vị trí | Bật quyền vị trí trong Cài đặt để đưa bản đồ về chỗ bạn đang đứng. | Để sau / Mở Cài đặt |
+
+## 9b. Tiêu chí nghiệm thu (Given / When / Then)
+
+> Bổ sung ngày 20/12/2026, chờ BA duyệt.
+
+| Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
+| --- | --- | --- | --- |
+| AT-01 | Đã chọn thành phố ở APP-29 | Mở APP-30 | Bản đồ mở ở thành phố đó với ghim giữa màn hình (luồng chính 1) |
+| AT-02 | Ghim ở trong thành phố | Kéo bản đồ rồi bấm “Chọn địa điểm này” | Khung dưới cập nhật tên, địa chỉ; về APP-29 với điểm đã chọn (AC-01, AC-03) |
+| AT-03 | Ghim ở ngoài thành phố | Kéo bản đồ tới đó | Hiện MSG-30-01, nút chọn bị khóa (E1, BR-01, V-01) |
+| AT-04 | Đang tìm kiếm | Gõ từ 3 ký tự và chọn một kết quả | Chỉ có kết quả trong thành phố; bản đồ chuyển tới điểm đã chọn (BR-02, AC-02) |
+| AT-05 | Từ khóa không khớp địa điểm nào | Tìm | Hiện “Không tìm thấy địa điểm phù hợp ở {thành phố}…” (E4) |
+| AT-06 | Điểm ghim không có địa chỉ | Xem khung dưới | Ghi “Điểm đã ghim” kèm tọa độ (BR-03) |
+| AT-07 | Đã từ chối quyền vị trí | Bấm nút định vị | Hiện MSG-30-02; “Mở Cài đặt” mở cài đặt của app (A2) |
+| AT-08 | Đang ở APP-30 | Bật “Tự do trong thành phố” rồi xác nhận | Ghim ẩn, nút đổi thành “Dùng tự do trong thành phố”; về APP-29 với lựa chọn tự do (A1) |
 
 ## 10. Dữ liệu sử dụng
 

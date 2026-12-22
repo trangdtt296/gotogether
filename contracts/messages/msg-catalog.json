@@ -3,36 +3,6 @@
   "version": "1.2",
   "messages": [
     {
-      "code": "MSG-01-01",
-      "screen": "APP-01",
-      "type": "(đã chuyển)",
-      "display": "Dùng MSG-47-01 của APP-47",
-      "title": "",
-      "body": "Xem APP-47 Trạng thái hệ thống.",
-      "buttons": "",
-      "deferred": false
-    },
-    {
-      "code": "MSG-01-02",
-      "screen": "APP-01",
-      "type": "(đã chuyển)",
-      "display": "Chuyển sang MSG-47-03 của APP-47",
-      "title": "",
-      "body": "Xem APP-47 Trạng thái hệ thống.",
-      "buttons": "",
-      "deferred": false
-    },
-    {
-      "code": "MSG-01-03",
-      "screen": "APP-01",
-      "type": "(đã chuyển)",
-      "display": "Chuyển sang MSG-47-04 của APP-47",
-      "title": "",
-      "body": "Xem APP-47 Trạng thái hệ thống.",
-      "buttons": "",
-      "deferred": false
-    },
-    {
       "code": "MSG-01-04",
       "screen": "APP-01",
       "type": "Thông báo",
@@ -50,36 +20,6 @@
       "title": "Tài khoản đã bị khóa",
       "body": "Tài khoản của bạn đã bị khóa do vi phạm quy định của GoTogether. Nếu bạn cho rằng đây là nhầm lẫn, liên hệ hotro@gotogether.vn hoặc fanpage GoTogether để được hỗ trợ.",
       "buttons": "Đã hiểu",
-      "deferred": false
-    },
-    {
-      "code": "MSG-01-06",
-      "screen": "APP-01",
-      "type": "(đã chuyển)",
-      "display": "Chuyển sang MSG-47-02 của APP-47",
-      "title": "",
-      "body": "Xem APP-47 Trạng thái hệ thống.",
-      "buttons": "",
-      "deferred": false
-    },
-    {
-      "code": "MSG-01-07",
-      "screen": "APP-01",
-      "type": "(đã chuyển)",
-      "display": "Dùng MSG-47-01 của APP-47",
-      "title": "",
-      "body": "Xem APP-47 Trạng thái hệ thống.",
-      "buttons": "",
-      "deferred": false
-    },
-    {
-      "code": "MSG-01-08",
-      "screen": "APP-01",
-      "type": "(đã chuyển)",
-      "display": "Chuyển sang MSG-47-05 của APP-47",
-      "title": "",
-      "body": "Xem APP-47 Trạng thái hệ thống.",
-      "buttons": "",
       "deferred": false
     },
     {
@@ -309,7 +249,7 @@
       "display": "Popup",
       "title": "Chưa gửi được mã",
       "body": "Hệ thống chưa gửi được email xác nhận. Bạn thử lại sau ít phút nhé.",
-      "buttons": "Thử lại",
+      "buttons": "Đóng, Thử lại",
       "deferred": false
     },
     {
@@ -408,7 +348,7 @@
       "type": "Lỗi",
       "display": "Popup",
       "title": "Chưa có quyền truy cập ảnh",
-      "body": "Bạn mở Cài đặt để cho GoTogether dùng camera hoặc thư viện ảnh nhé.",
+      "body": "Bạn mở Cài đặt để cho GoTogether dùng camera nhé.",
       "buttons": "Để sau, Mở Cài đặt",
       "deferred": false
     },
@@ -559,6 +499,16 @@
       "display": "Thay khu nhiệm vụ còn thiếu",
       "title": "Nhiệm vụ tuần này chưa đủ",
       "body": "Nhiệm vụ của {thành phố} đang được cập nhật. Bạn quay lại sau nhé, nhiệm vụ đã có vẫn làm được bình thường.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-07-06",
+      "screen": "APP-07",
+      "type": "Thông báo",
+      "display": "Giữa màn hình, thay khu nhiệm vụ và đồng hồ",
+      "title": "Chưa có mùa ở thành phố này",
+      "body": "{thành phố} chưa mở mùa chơi nên chưa có nhiệm vụ. Bạn quay lại sau nhé.",
       "buttons": "",
       "deferred": false
     },
@@ -758,7 +708,7 @@
       "type": "Lỗi",
       "display": "Popup",
       "title": "Chưa có quyền truy cập ảnh",
-      "body": "Bạn mở Cài đặt để cho GoTogether dùng camera hoặc thư viện ảnh nhé.",
+      "body": "Bạn mở Cài đặt để cho GoTogether dùng camera nhé.",
       "buttons": "Để sau, Mở Cài đặt",
       "deferred": false
     },
@@ -846,7 +796,7 @@
       "code": "MSG-13-05",
       "screen": "APP-13",
       "type": "Thông báo",
-      "display": "Dòng thay nút chia sẻ",
+      "display": "Dòng thay nút sao chép mã",
       "title": "",
       "body": "Nhóm đã đủ 10 thành viên nên tạm ngừng nhận người mới.",
       "buttons": "",
@@ -875,11 +825,11 @@
     {
       "code": "MSG-14-03",
       "screen": "APP-14",
-      "type": "Lỗi",
-      "display": "Popup",
-      "title": "Link mời không đúng",
-      "body": "Bạn xin lại link mời từ người trong nhóm nhé.",
-      "buttons": "Đã hiểu",
+      "type": "(đã bỏ)",
+      "display": "",
+      "title": "",
+      "body": "Không còn link mời, chỉ nhập mã (QĐ-76).",
+      "buttons": "",
       "deferred": false
     },
     {
@@ -918,8 +868,8 @@
       "type": "Xác nhận",
       "display": "Popup",
       "title": "Bạn đang ở nhóm {tên nhóm cũ}",
-      "body": "Mỗi thành phố bạn chỉ ở 1 nhóm. {Tên nhóm mới} là nhóm ở {thành phố}, muốn vào thì bạn phải rời {tên nhóm cũ}. Bạn vẫn giữ 100% tem trong Hộ chiếu của tôi và vẫn xem được ảnh của các tem đã đạt trước khi rời. Bạn sẽ mất quyền dùng các voucher chưa dùng của nhóm và không xem được album nhóm từ lúc rời. Nếu bạn là thành viên cuối cùng, nhóm sẽ giải tán và điểm mùa bị xóa.",
-      "buttons": "Hủy, Rời và vào nhóm",
+      "body": "Bạn sẽ rời {tên nhóm cũ} ngay khi gửi yêu cầu, kể cả khi {Tên nhóm mới} chưa duyệt hoặc từ chối. Mỗi thành phố bạn chỉ ở 1 nhóm. Bạn vẫn giữ 100% tem trong Hộ chiếu của tôi và vẫn xem được ảnh của các tem đã đạt trước khi rời, nhưng không xem được album nhóm từ lúc rời. Nếu bạn là thành viên cuối cùng, nhóm sẽ giải tán và điểm mùa bị xóa.",
+      "buttons": "Hủy, Rời và gửi yêu cầu",
       "deferred": false
     },
     {
@@ -1028,7 +978,7 @@
       "type": "Xác nhận",
       "display": "Popup",
       "title": "Giải tán nhóm?",
-      "body": "Nhóm, album ảnh và điểm mùa của nhóm sẽ bị xóa. Cả nhóm sẽ mất quyền dùng {n} voucher chưa dùng (voucher bị thu hồi, không chuyển sang nhóm khác). Mỗi thành viên vẫn giữ tem trong Hộ chiếu cá nhân. Không thể hoàn tác.",
+      "body": "Nhóm, album ảnh và điểm mùa của nhóm sẽ bị xóa. Mỗi thành viên vẫn giữ tem trong Hộ chiếu cá nhân. Không thể hoàn tác.",
       "buttons": "Hủy, Giải tán",
       "deferred": false
     },
@@ -1038,7 +988,7 @@
       "type": "Xác nhận",
       "display": "Popup",
       "title": "Rời nhóm {tên nhóm}?",
-      "body": "Bạn vẫn giữ 100% tem trong Hộ chiếu của tôi và vẫn xem được ảnh của các tem đã đạt trước khi rời. Bạn sẽ mất quyền dùng các voucher chưa dùng của nhóm và không xem được album nhóm từ lúc rời. Nếu bạn là thành viên cuối cùng, nhóm sẽ giải tán và điểm mùa bị xóa. Bạn vào lại được bằng mã mời nếu trưởng nhóm duyệt.",
+      "body": "Bạn vẫn giữ 100% tem trong Hộ chiếu của tôi và vẫn xem được ảnh của các tem đã đạt trước khi rời. Bạn sẽ không xem được album nhóm từ lúc rời. Nếu bạn là thành viên cuối cùng, nhóm sẽ giải tán và điểm mùa bị xóa. Bạn vào lại được bằng mã mời nếu trưởng nhóm duyệt.",
       "buttons": "Hủy, Rời nhóm",
       "deferred": false
     },
@@ -1048,7 +998,7 @@
       "type": "Xác nhận",
       "display": "Popup",
       "title": "Chọn trưởng nhóm mới trước khi rời",
-      "body": "Bạn đang là trưởng nhóm. Chọn 1 thành viên để nhận quyền trưởng nhóm và danh sách yêu cầu chờ duyệt. Bạn vẫn giữ tem trong Hộ chiếu cá nhân, mất quyền dùng các voucher chưa dùng của nhóm và không còn xem được Album ảnh nhóm từ lúc rời.",
+      "body": "Bạn đang là trưởng nhóm. Chọn 1 thành viên để nhận quyền trưởng nhóm và danh sách yêu cầu chờ duyệt. Bạn vẫn giữ tem trong Hộ chiếu cá nhân và không còn xem được Album ảnh nhóm từ lúc rời.",
       "buttons": "Hủy, Chuyển quyền và rời nhóm",
       "deferred": false
     },
@@ -1087,8 +1037,8 @@
       "screen": "APP-16",
       "type": "Lỗi",
       "display": "Popup",
-      "title": "Nhóm đã đủ 10 người",
-      "body": "Nhóm chỉ nhận tối đa 10 thành viên (BR-09). Bạn xóa bớt thành viên rồi duyệt lại nhé.",
+      "title": "Nhóm đã đủ {số} người",
+      "body": "Nhóm chỉ nhận tối đa {số} thành viên. Bạn xóa bớt thành viên rồi duyệt lại nhé.",
       "buttons": "Đã hiểu",
       "deferred": false
     },
@@ -1109,6 +1059,16 @@
       "display": "Toast trên APP-11",
       "title": "",
       "body": "Đã chuyển quyền cho {tên} và rời nhóm {tên nhóm}.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-16-14",
+      "screen": "APP-16",
+      "type": "Lỗi",
+      "display": "Toast",
+      "title": "",
+      "body": "Yêu cầu này không còn hiệu lực (người gửi đã hủy hoặc đã vào nhóm khác).",
       "buttons": "",
       "deferred": false
     },
@@ -1298,7 +1258,7 @@
       "type": "Lỗi",
       "display": "Toàn màn hình",
       "title": "Nhiệm vụ đã hết hạn",
-      "body": "Nhiệm vụ tuần này đã đóng lúc 23:59:59 Chủ nhật. Hẹn bạn với nhiệm vụ tuần mới nhé.",
+      "body": "Nhiệm vụ tuần này đã đóng. Hẹn bạn với nhiệm vụ tuần mới nhé.",
       "buttons": "Về trang chủ",
       "deferred": false
     },
@@ -1307,7 +1267,7 @@
       "screen": "APP-21",
       "type": "Thông báo",
       "display": "Toàn màn hình",
-      "title": "Nhóm đã hoàn thành rồi",
+      "title": "Nhiệm vụ này đã hoàn thành trước đó rồi",
       "body": "{Tên} vừa gửi ảnh cho nhiệm vụ này lúc {giờ}. Ảnh của bạn không cần gửi nữa.",
       "buttons": "Xem tem của nhóm, Về trang chủ",
       "deferred": false
@@ -1368,7 +1328,7 @@
       "type": "Lỗi",
       "display": "Toàn màn hình",
       "title": "Không kịp trước hạn chót",
-      "body": "Nhiệm vụ tuần này đóng lúc 23:59:59 Chủ nhật, không đủ 2 phút để chụp và gửi ảnh. Hẹn bạn với nhiệm vụ tuần mới nhé.",
+      "body": "Nhiệm vụ tuần này sắp đóng, không đủ 2 phút để chụp và gửi ảnh. Hẹn bạn với nhiệm vụ tuần mới nhé.",
       "buttons": "Về trang chủ",
       "deferred": false
     },
@@ -1623,16 +1583,6 @@
       "deferred": false
     },
     {
-      "code": "MSG-29-08",
-      "screen": "APP-29",
-      "type": "Lỗi",
-      "display": "Dòng báo lỗi dưới ô ảnh",
-      "title": "",
-      "body": "Ảnh phải là JPG hoặc PNG và không quá 10 MB.",
-      "buttons": "",
-      "deferred": false
-    },
-    {
       "code": "MSG-29-09",
       "screen": "APP-29",
       "type": "Lỗi",
@@ -1653,6 +1603,16 @@
       "deferred": false
     },
     {
+      "code": "MSG-29-11",
+      "screen": "APP-29",
+      "type": "Lỗi",
+      "display": "Dòng báo lỗi dưới ô tên hoặc ô mô tả",
+      "title": "",
+      "body": "Tên hoặc mô tả có từ không được phép. Bạn sửa lại nhé.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
       "code": "MSG-30-01",
       "screen": "APP-30",
       "type": "Lỗi",
@@ -1660,6 +1620,16 @@
       "title": "",
       "body": "Điểm này nằm ngoài {thành phố}. Bạn chọn điểm khác nhé.",
       "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-30-02",
+      "screen": "APP-30",
+      "type": "Xác nhận",
+      "display": "Popup",
+      "title": "Cần quyền vị trí",
+      "body": "Bật quyền vị trí trong Cài đặt để đưa bản đồ về chỗ bạn đang đứng.",
+      "buttons": "Để sau / Mở Cài đặt",
       "deferred": false
     },
     {
@@ -1993,6 +1963,106 @@
       "deferred": false
     },
     {
+      "code": "MSG-39-03",
+      "screen": "APP-39",
+      "type": "Thông báo",
+      "display": "Thông báo cục bộ do app đặt lịch (BR-03), không có trong hộp thông báo: Người chơi trong thành phố đang xem",
+      "title": "",
+      "body": "Tuần mới ở {thành phố} đã có 3 nhiệm vụ.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-39-04",
+      "screen": "APP-39",
+      "type": "Thông báo",
+      "display": "Thông báo cục bộ do app đặt lịch (BR-03), không có trong hộp thông báo: Thành viên nhóm ở thành phố đang xem",
+      "title": "",
+      "body": "Sắp hết tuần ở {thành phố}, đừng quên nhiệm vụ của nhóm {tên nhóm}.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-39-05",
+      "screen": "APP-39",
+      "type": "Thông báo",
+      "display": "Thông báo đẩy và hộp thông báo: Trưởng nhóm",
+      "title": "",
+      "body": "{tên} muốn vào nhóm {tên nhóm}.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-39-06",
+      "screen": "APP-39",
+      "type": "Thông báo",
+      "display": "Thông báo đẩy và hộp thông báo: Người gửi yêu cầu",
+      "title": "",
+      "body": "Bạn đã vào nhóm {tên nhóm}.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-39-07",
+      "screen": "APP-39",
+      "type": "Thông báo",
+      "display": "Thông báo đẩy và hộp thông báo: Thành viên khác trong nhóm",
+      "title": "",
+      "body": "{tên} vừa vào nhóm {tên nhóm}.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-39-08",
+      "screen": "APP-39",
+      "type": "Thông báo",
+      "display": "Thông báo đẩy và hộp thông báo: Thành viên còn lại",
+      "title": "",
+      "body": "{tên} đã rời nhóm {tên nhóm}.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-39-09",
+      "screen": "APP-39",
+      "type": "Thông báo",
+      "display": "Thông báo đẩy và hộp thông báo: Người bị xóa",
+      "title": "",
+      "body": "Bạn không còn trong nhóm {tên nhóm}.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-39-10",
+      "screen": "APP-39",
+      "type": "Thông báo",
+      "display": "Thông báo đẩy và hộp thông báo: Thành viên (trừ trưởng nhóm giải tán)",
+      "title": "",
+      "body": "Nhóm {tên nhóm} đã giải tán.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-39-11",
+      "screen": "APP-39",
+      "type": "Thông báo",
+      "display": "Thông báo đẩy và hộp thông báo: Trưởng nhóm mới",
+      "title": "",
+      "body": "Bạn là trưởng nhóm mới của {tên nhóm}.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-39-12",
+      "screen": "APP-39",
+      "type": "Thông báo",
+      "display": "Thông báo đẩy và hộp thông báo: Người nhận tem của lượt đó",
+      "title": "",
+      "body": "Lượt hoàn thành “{tên nhiệm vụ}” đã bị hủy.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
       "code": "MSG-40-01",
       "screen": "APP-40",
       "type": "(đã bỏ)",
@@ -2088,8 +2158,8 @@
       "type": "Xác nhận",
       "display": "Popup",
       "title": "Đăng xuất?",
-      "body": "",
-      "buttons": "Hủy, Đăng xuất",
+      "body": "Bạn có chắc chắn muốn đăng xuất không?",
+      "buttons": "Không, Có",
       "deferred": false
     },
     {
@@ -2489,7 +2559,7 @@
       "display": "Popup",
       "title": "Chưa gửi được mã",
       "body": "Hệ thống chưa gửi được email xác nhận. Bạn thử lại sau ít phút nhé.",
-      "buttons": "Thử lại",
+      "buttons": "Đóng, Thử lại",
       "deferred": false
     },
     {
@@ -2609,7 +2679,7 @@
       "display": "Popup",
       "title": "Chưa gửi được mã",
       "body": "Hệ thống chưa gửi được email xác nhận. Bạn thử lại sau ít phút nhé.",
-      "buttons": "Thử lại",
+      "buttons": "Đóng, Thử lại",
       "deferred": false
     },
     {
@@ -2648,7 +2718,7 @@
       "type": "Lỗi",
       "display": "Dòng báo lỗi dưới ô",
       "title": "",
-      "body": "Mật khẩu cần tối thiểu 8 ký tự, có cả chữ và số, không chứa dấu cách.",
+      "body": "Mật khẩu cần 8–20 ký tự, có chữ hoa, chữ thường, số và ký tự đặc biệt, không chứa dấu cách.",
       "buttons": "",
       "deferred": false
     },
@@ -2713,16 +2783,6 @@
       "deferred": false
     },
     {
-      "code": "MSG-50-09",
-      "screen": "APP-50",
-      "type": "Thông báo",
-      "display": "Toast ở đầu APP-42, tự ẩn sau 3 giây",
-      "title": "",
-      "body": "Đã tạo mật khẩu. Từ nay bạn đăng nhập được bằng tên đăng nhập / email và mật khẩu.",
-      "buttons": "",
-      "deferred": false
-    },
-    {
       "code": "MSG-51-01",
       "screen": "APP-51",
       "type": "Lỗi",
@@ -2738,7 +2798,7 @@
       "type": "Lỗi",
       "display": "Dòng báo lỗi dưới ô",
       "title": "",
-      "body": "Mật khẩu cần tối thiểu 8 ký tự, có cả chữ và số, không chứa dấu cách.",
+      "body": "Mật khẩu cần 8–20 ký tự, có chữ hoa, chữ thường, số và ký tự đặc biệt, không chứa dấu cách.",
       "buttons": "",
       "deferred": false
     },
@@ -2858,7 +2918,7 @@
       "type": "Lỗi",
       "display": "Dòng báo lỗi dưới ô",
       "title": "",
-      "body": "Mật khẩu cần tối thiểu 8 ký tự, có cả chữ và số, không chứa dấu cách.",
+      "body": "Mật khẩu cần 8–20 ký tự, có chữ hoa, chữ thường, số và ký tự đặc biệt, không chứa dấu cách.",
       "buttons": "",
       "deferred": false
     },
@@ -2948,7 +3008,7 @@
       "type": "Thông báo",
       "display": "Khung thông tin",
       "title": "",
-      "body": "Nếu email có tài khoản quản trị, link đặt lại mật khẩu đã được gửi.",
+      "body": "Nếu email có tài khoản quản trị, link đặt lại mật khẩu đã được gửi. Vui lòng kiểm tra hộp thư, kể cả mục Spam.",
       "buttons": "",
       "deferred": false
     },
@@ -2980,6 +3040,106 @@
       "title": "",
       "body": "Mã xác thực chưa đúng.",
       "buttons": "",
+      "deferred": true
+    },
+    {
+      "code": "MSG-A01-08",
+      "screen": "ADM-01",
+      "type": "Lỗi",
+      "display": "Dòng lỗi dưới ô Email",
+      "title": "",
+      "body": "Bạn nhập Email.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A01-09",
+      "screen": "ADM-01",
+      "type": "Lỗi",
+      "display": "Dòng lỗi dưới ô mật khẩu",
+      "title": "",
+      "body": "Bạn nhập mật khẩu.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A01-10",
+      "screen": "ADM-01",
+      "type": "Lỗi",
+      "display": "Dòng lỗi dưới ô Email",
+      "title": "",
+      "body": "Email chưa đúng định dạng.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A01-11",
+      "screen": "ADM-01",
+      "type": "Lỗi",
+      "display": "Khung cảnh báo",
+      "title": "Link đã hết hạn",
+      "body": "Link đặt mật khẩu đã hết hạn hoặc đã được dùng. Bạn yêu cầu link mới.",
+      "buttons": "Gửi link mới",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A01-12",
+      "screen": "ADM-01",
+      "type": "Lỗi",
+      "display": "Dòng lỗi dưới ô mật khẩu hiện tại",
+      "title": "",
+      "body": "Mật khẩu hiện tại chưa đúng.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A01-13",
+      "screen": "ADM-01",
+      "type": "Lỗi",
+      "display": "Dòng lỗi dưới ô mật khẩu mới",
+      "title": "",
+      "body": "Mật khẩu mới phải khác mật khẩu hiện tại.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A01-14",
+      "screen": "ADM-01",
+      "type": "Lỗi",
+      "display": "Dòng lỗi dưới ô mật khẩu mới",
+      "title": "",
+      "body": "Mật khẩu 8–20 ký tự, có chữ hoa, chữ thường, chữ số và ký tự đặc biệt, không chứa dấu cách.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A01-15",
+      "screen": "ADM-01",
+      "type": "Lỗi",
+      "display": "Dòng lỗi dưới ô nhập lại mật khẩu",
+      "title": "",
+      "body": "Mật khẩu nhập lại chưa khớp.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A01-16",
+      "screen": "ADM-01",
+      "type": "Thành công",
+      "display": "Toast",
+      "title": "Đã đổi mật khẩu",
+      "body": "Các phiên đăng nhập khác đã được đăng xuất.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A01-17",
+      "screen": "ADM-01",
+      "type": "Thành công",
+      "display": "Khung thông tin",
+      "title": "",
+      "body": "Đã đặt mật khẩu. Bạn đăng nhập bằng mật khẩu mới.",
+      "buttons": "Đến trang đăng nhập",
       "deferred": false
     },
     {
@@ -3017,9 +3177,9 @@
       "screen": "ADM-03",
       "type": "Xác nhận",
       "display": "Popup",
-      "title": "Lưu trữ nhiệm vụ?",
-      "body": "Nhiệm vụ sẽ không xếp lịch được nữa. Lịch sử và tem của người chơi vẫn giữ.",
-      "buttons": "Hủy, Lưu trữ",
+      "title": "Xóa nhiệm vụ?",
+      "body": "Nhiệm vụ sẽ bị xóa khỏi kho, không khôi phục được.",
+      "buttons": "Hủy, Xóa",
       "deferred": false
     },
     {
@@ -3028,7 +3188,7 @@
       "type": "Lỗi",
       "display": "Toast",
       "title": "",
-      "body": "Nhiệm vụ đang ở lịch tuần {x}. Gỡ khỏi lịch trước khi lưu trữ.",
+      "body": "Nhiệm vụ đã xếp vào lịch (tuần {x}), không xóa được.",
       "buttons": "",
       "deferred": false
     },
@@ -3093,6 +3253,36 @@
       "deferred": false
     },
     {
+      "code": "MSG-A04-05",
+      "screen": "ADM-04",
+      "type": "Thành công",
+      "display": "Toast",
+      "title": "",
+      "body": "Đã lưu {mã nhiệm vụ}.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A04-07",
+      "screen": "ADM-04",
+      "type": "Lỗi",
+      "display": "Banner đầu trang",
+      "title": "",
+      "body": "Nhiệm vụ đã lên lịch hoặc đã phát hành: chỉ sửa được tên, mô tả. Tải lại trang để xem bản mới nhất.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A04-09",
+      "screen": "ADM-04",
+      "type": "Thông tin",
+      "display": "Banner đầu trang",
+      "title": "",
+      "body": "Nhiệm vụ đã lên lịch hoặc đã phát hành: chỉ sửa được tên, mô tả. Mọi lần sửa được ghi nhật ký quản trị.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
       "code": "MSG-A05-01",
       "screen": "ADM-05",
       "type": "Lỗi",
@@ -3108,7 +3298,7 @@
       "type": "Lỗi",
       "display": "Toast",
       "title": "",
-      "body": "Tuần này đã có nhiệm vụ tài trợ, hoặc đợt voucher không còn hiệu lực trong tuần.",
+      "body": "Nhiệm vụ đã được xếp ở mùa khác, không dùng lại. Muốn lặp lại thì nhân bản nhiệm vụ.",
       "buttons": "",
       "deferred": false
     },
@@ -3160,6 +3350,16 @@
       "title": "",
       "body": "Nhiệm vụ bí mật sẽ có ở giai đoạn sau.",
       "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A05-08",
+      "screen": "ADM-05",
+      "type": "Xác nhận",
+      "display": "Popup",
+      "title": "Thêm vào tuần đang chạy?",
+      "body": "Nhiệm vụ sẽ hiện ngay trên app và không đổi được nữa.",
+      "buttons": "Hủy, Lưu lịch",
       "deferred": false
     },
     {
@@ -3603,12 +3803,62 @@
       "deferred": false
     },
     {
+      "code": "MSG-A18-05",
+      "screen": "ADM-18",
+      "type": "Lỗi",
+      "display": "Dòng lỗi",
+      "title": "",
+      "body": "Mã thành phố 2–10 ký tự, chỉ gồm chữ in hoa không dấu và số, không trùng.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A18-07",
+      "screen": "ADM-18",
+      "type": "Xác nhận",
+      "display": "Popup",
+      "title": "Xóa {thành phố}?",
+      "body": "Thành phố chưa có nhóm hay nhiệm vụ nào. Không hoàn tác được.",
+      "buttons": "Hủy, Xóa",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A18-08",
+      "screen": "ADM-18",
+      "type": "Lỗi",
+      "display": "Toast",
+      "title": "",
+      "body": "{thành phố} đã có nhóm, nhiệm vụ hoặc người chơi nên không xóa được.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A18-09",
+      "screen": "ADM-18",
+      "type": "Thành công",
+      "display": "Toast",
+      "title": "",
+      "body": "Đã lưu {thành phố}.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A18-10",
+      "screen": "ADM-18",
+      "type": "Thành công",
+      "display": "Toast",
+      "title": "",
+      "body": "Đã xóa {thành phố}.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
       "code": "MSG-A19-01",
       "screen": "ADM-19",
       "type": "Lỗi",
       "display": "Dòng lỗi",
       "title": "",
-      "body": "Ngày bắt đầu phải là Thứ Hai và cách mùa trước 6–8 ngày.",
+      "body": "Thời gian của mùa không được trùng với mùa khác của thành phố này.",
       "buttons": "",
       "deferred": false
     },
@@ -3620,6 +3870,156 @@
       "title": "Chốt bảng xếp hạng mùa {x}?",
       "body": "Sau khi chốt, điểm và hạng không đổi nữa.",
       "buttons": "Hủy, Chốt",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A19-03",
+      "screen": "ADM-19",
+      "type": "Xác nhận",
+      "display": "Popup",
+      "title": "Mở poster cuối mùa {x}?",
+      "body": "Người dùng đủ điều kiện sẽ thấy poster mùa của mình. Không đóng lại được.",
+      "buttons": "Hủy, Mở poster",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A19-04",
+      "screen": "ADM-19",
+      "type": "Xác nhận",
+      "display": "Popup",
+      "title": "Xóa {x}?",
+      "body": "Mùa và {n} tuần của mùa sẽ bị xóa.",
+      "buttons": "Hủy, Xóa",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A19-05",
+      "screen": "ADM-19",
+      "type": "Thông báo",
+      "display": "Toast",
+      "title": "",
+      "body": "Đã chốt bảng xếp hạng {x}.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A19-06",
+      "screen": "ADM-19",
+      "type": "Thông báo",
+      "display": "Toast",
+      "title": "",
+      "body": "Đã mở poster cuối mùa {x}.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A19-07",
+      "screen": "ADM-19",
+      "type": "Thông báo",
+      "display": "Toast",
+      "title": "",
+      "body": "Đã xóa {x}.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A19-08",
+      "screen": "ADM-19",
+      "type": "Thông báo",
+      "display": "Toast",
+      "title": "",
+      "body": "Đã lưu {x}.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A19-09",
+      "screen": "ADM-19",
+      "type": "Xác nhận",
+      "display": "Popup",
+      "title": "Công bố {x}?",
+      "body": "Người dùng sẽ thấy mùa này trên app. Không đưa về Nháp được.",
+      "buttons": "Hủy, Công bố",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A19-10",
+      "screen": "ADM-19",
+      "type": "Xác nhận",
+      "display": "Popup",
+      "title": "Công bố {x}?",
+      "body": "Mùa đã qua ngày bắt đầu {d}. Công bố xong mùa chạy ngay từ tuần hiện tại, tuần đã qua không chơi bù. Không đưa về Nháp được.",
+      "buttons": "Hủy, Công bố",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A19-11",
+      "screen": "ADM-19",
+      "type": "Thông báo",
+      "display": "Toast",
+      "title": "",
+      "body": "Đã công bố {x}.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A19-12",
+      "screen": "ADM-19",
+      "type": "Xác nhận",
+      "display": "Popup",
+      "title": "Hủy {x}?",
+      "body": "Mùa đã hủy không khôi phục được. Nhiệm vụ đã xếp trở về lại kho. Bạn có chắc chắn hủy không?",
+      "buttons": "Đóng, Hủy",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A19-13",
+      "screen": "ADM-19",
+      "type": "Thông báo",
+      "display": "Toast",
+      "title": "",
+      "body": "Đã hủy {x}.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A19-14",
+      "screen": "ADM-19",
+      "type": "Xác nhận",
+      "display": "Popup",
+      "title": "Hủy bản nháp {x}?",
+      "body": "Bản nháp chuyển sang Đã hủy. Bạn có chắc chắn hủy không?",
+      "buttons": "Đóng, Hủy",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A19-15",
+      "screen": "ADM-19",
+      "type": "Xác nhận",
+      "display": "Popup",
+      "title": "Chốt {x}?",
+      "body": "Sau khi chốt, thứ hạng và điểm của mùa không đổi được nữa và người chơi nhận thông báo poster cuối mùa. Bạn đã xử lý xong báo cáo và lượt check-in sai của mùa này chưa?",
+      "buttons": "Đóng, Chốt mùa",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A19-16",
+      "screen": "ADM-19",
+      "type": "Thông báo",
+      "display": "Toast",
+      "title": "",
+      "body": "Đã chốt {x} và mở poster cuối mùa.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A19-17",
+      "screen": "ADM-19",
+      "type": "Lỗi",
+      "display": "Toast",
+      "title": "",
+      "body": "Chưa chốt được {x}: mùa chưa kết thúc đủ 1 ngày hoặc đã được chốt.",
+      "buttons": "",
       "deferred": false
     },
     {
@@ -3690,6 +4090,76 @@
       "title": "Bật chế độ bảo trì?",
       "body": "Mọi người dùng app sẽ thấy màn hình bảo trì và không dùng được app tới khi tắt.",
       "buttons": "Hủy, Bật bảo trì",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A22-04",
+      "screen": "ADM-22",
+      "type": "Thông báo",
+      "display": "Toast",
+      "title": "",
+      "body": "Đã lưu tham số.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A22-05",
+      "screen": "ADM-22",
+      "type": "Lỗi",
+      "display": "Toast",
+      "title": "",
+      "body": "Phiên bản phải có dạng chính.phụ.vá, ví dụ 1.2.0.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A22-06",
+      "screen": "ADM-22",
+      "type": "Lỗi",
+      "display": "Toast",
+      "title": "",
+      "body": "Đường dẫn cửa hàng phải bắt đầu bằng http:// hoặc https://.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A22-07",
+      "screen": "ADM-22",
+      "type": "Lỗi",
+      "display": "Toast",
+      "title": "",
+      "body": "{nền tảng}: phiên bản tối thiểu không được lớn hơn phiên bản mới nhất.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A22-08",
+      "screen": "ADM-22",
+      "type": "Lỗi",
+      "display": "Toast",
+      "title": "",
+      "body": "Số thành viên tối thiểu để làm nhiệm vụ và số khuôn mặt tối thiểu không được lớn hơn số thành viên tối đa ({max}).",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A22-09",
+      "screen": "ADM-22",
+      "type": "Xác nhận",
+      "display": "Popup",
+      "title": "Dọn dữ liệu đến hạn?",
+      "body": "Xóa vĩnh viễn {a} tài khoản đã quá 30 ngày chờ xóa và dữ liệu quá thời hạn lưu: {b} nhật ký đăng nhập, mã OTP, phiên xác thực; {c} tọa độ check-in; {d} thông báo. Không hoàn tác được.",
+      "buttons": "Hủy, Dọn dữ liệu",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A22-10",
+      "screen": "ADM-22",
+      "type": "Thông báo",
+      "display": "Toast",
+      "title": "",
+      "body": "Đã dọn: {a} tài khoản, {b} nhật ký, {c} tọa độ, {d} thông báo.",
+      "buttons": "",
       "deferred": false
     },
     {
@@ -3778,7 +4248,7 @@
       "type": "Xác nhận",
       "display": "Popup",
       "title": "Đăng phiên bản {x}?",
-      "body": "Có hiệu lực lúc {thời điểm}. {Nếu bắt đồng ý lại: Khoảng {n} người dùng sẽ được hỏi đồng ý lại khi mở app.}",
+      "body": "Có hiệu lực lúc {thời điểm}. {Nếu hỏi đồng ý lại: Khoảng {n} người dùng sẽ được hỏi đồng ý lại khi mở app.}",
       "buttons": "Hủy, Đăng",
       "deferred": false
     },
@@ -3799,6 +4269,116 @@
       "display": "Dòng lỗi",
       "title": "",
       "body": "Thời điểm hiệu lực phải ở tương lai.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A26-04",
+      "screen": "ADM-26",
+      "type": "Lỗi",
+      "display": "Dòng lỗi",
+      "title": "",
+      "body": "Thời điểm hiệu lực phải sau thời điểm hiệu lực của phiên bản {x} ({thời điểm}).",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A26-05",
+      "screen": "ADM-26",
+      "type": "Thành công",
+      "display": "Toast",
+      "title": "",
+      "body": "Đã đăng phiên bản {x}, có hiệu lực lúc {thời điểm}.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A26-06",
+      "screen": "ADM-26",
+      "type": "Xác nhận",
+      "display": "Popup",
+      "title": "Hủy lịch phiên bản {x}?",
+      "body": "Phiên bản này sẽ không có hiệu lực lúc {thời điểm}. Nội dung được giữ lại thành bản nháp để sửa và đăng lại. Văn bản tiếp tục dùng phiên bản đang hiệu lực.",
+      "buttons": "Không, Hủy lịch",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A26-07",
+      "screen": "ADM-26",
+      "type": "Lỗi",
+      "display": "Toast",
+      "title": "",
+      "body": "Chỉ hủy được phiên bản mới nhất khi chưa tới giờ hiệu lực.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A26-08",
+      "screen": "ADM-26",
+      "type": "Thành công",
+      "display": "Toast",
+      "title": "",
+      "body": "Đã hủy lịch phiên bản {x}. Nội dung đã chuyển về bản nháp.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A26-09",
+      "screen": "ADM-26",
+      "type": "Thành công",
+      "display": "Toast",
+      "title": "",
+      "body": "Đã lưu bản nháp.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A26-10",
+      "screen": "ADM-26",
+      "type": "Xác nhận",
+      "display": "Popup",
+      "title": "Xóa bản nháp?",
+      "body": "Nội dung bản nháp sẽ bị xóa và không khôi phục được.",
+      "buttons": "Không, Xóa",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A26-11",
+      "screen": "ADM-26",
+      "type": "Thành công",
+      "display": "Toast",
+      "title": "",
+      "body": "Đã xóa bản nháp.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A26-12",
+      "screen": "ADM-26",
+      "type": "Xác nhận",
+      "display": "Popup",
+      "title": "Bỏ thay đổi?",
+      "body": "Các thay đổi chưa lưu sẽ mất.",
+      "buttons": "Ở lại, Bỏ",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A27-01",
+      "screen": "ADM-27",
+      "type": "Thông báo",
+      "display": "Trong bảng",
+      "title": "",
+      "body": "Chưa có nhóm nào ghi điểm ở {thành phố} mùa này.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A27-02",
+      "screen": "ADM-27",
+      "type": "Thông báo",
+      "display": "Trong bảng",
+      "title": "",
+      "body": "{thành phố} chưa có mùa nào để xem.",
       "buttons": "",
       "deferred": false
     }

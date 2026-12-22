@@ -120,7 +120,7 @@ Màn hình dùng chung cho 2 luồng: (1) Xác thực email đăng ký từ APP-
 
 ### Luồng ngoại lệ – E7. Không gửi được email
 
-1. Bấm “Gửi lại mã” mà dịch vụ email lỗi: hiện popup MSG-04-09; lần lỗi này không tính vào giới hạn BR-03.
+1. Bấm “Gửi lại mã” mà dịch vụ email lỗi: hiện popup MSG-04-09 (nút “Thử lại” hoặc “Đóng” để ở lại màn hình); lần lỗi này không tính vào giới hạn BR-03.
 
 ### Luồng ngoại lệ – E8. Mất mạng
 
@@ -132,7 +132,7 @@ Màn hình dùng chung cho 2 luồng: (1) Xác thực email đăng ký từ APP-
 | --- | --- |
 | BR-01 | Mã gồm 6 chữ số, hiệu lực 5 phút kể từ lúc gửi, chỉ dùng được 1 lần. Mỗi mã gắn với một email và một mục đích (đăng ký hoặc đặt lại mật khẩu); mã của luồng này không dùng được cho luồng kia. |
 | BR-02 | Được gửi lại mã sau 60 giây. Mã mới làm mã cũ cùng mục đích hết hiệu lực. |
-| BR-03 | Giới hạn gửi mã: tối đa 5 lần gửi thành công cho mỗi email trong 60 phút gần nhất (cửa sổ trượt), tính chung cho mọi nơi gửi mã (APP-49, APP-48 và “Gửi lại mã” ở APP-04). Lần gửi lỗi do hệ thống không tính. Máy chủ còn giới hạn theo thiết bị và địa chỉ IP, và yêu cầu mã xác thực ứng dụng (App Attest, Play Integrity) như BR-13 của APP-03. |
+| BR-03 | Giới hạn gửi mã: tối đa 5 lần gửi thành công cho mỗi email trong 60 phút gần nhất (cửa sổ trượt), tính chung cho mọi nơi gửi mã (APP-49, APP-48 và “Gửi lại mã” ở APP-04). Lần gửi lỗi do hệ thống không tính. Máy chủ còn giới hạn theo địa chỉ IP (mặc định 20 lần) và theo thiết bị (mặc định 10 lần) trong cùng cửa sổ, tham số ADM-22; vượt ngưỡng nào cũng báo cùng thông báo giới hạn gửi mã (QĐ-73). Yêu cầu mã xác thực ứng dụng (App Attest, Play Integrity) như BR-13 của APP-03 (Áp dụng khi vận hành thật, QĐ-60, QĐ-73). |
 | BR-04 | Mỗi mã được nhập sai tối đa 5 lần; sai lần thứ 5 thì mã bị hủy. |
 | BR-05 | Nhập đủ 6 số thì app tự kiểm tra, không có nút “Xác nhận”. |
 | BR-06 | Sau khi mã đúng: luồng 1 (đăng ký) → APP-52 Tạo tên đăng nhập và mật khẩu, rồi APP-05 Tạo hồ sơ (link đang chờ, nếu có, được mở sau khi tạo hồ sơ xong); luồng 2 (đặt lại mật khẩu) → APP-50 Đặt mật khẩu mới. |
@@ -146,6 +146,14 @@ Màn hình dùng chung cho 2 luồng: (1) Xác thực email đăng ký từ APP-
 ## 5. Thiết kế màn hình (wireframe)
 
 UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8 px), vùng màn hình bo góc 48 px; CSS các class (`screen`, `sb`, `hi`, `btn-p`, `btn-s`, `dlg`…) nằm trong file Quy tắc chung. Để xem trước: dán HTML vào trong `<div class="device">…</div>` cùng CSS đó.
+
+### 5.0 Ảnh chụp bản dựng thật
+
+Chụp từ app (iOS Simulator, bản dev) ngày 22/12/2026, dữ liệu mẫu do `scripts/screenshots/seed.mjs` tạo (người chơi, nhóm, ảnh đều giả). Khi ảnh và wireframe khác nhau, ảnh là bản đang chạy; wireframe bên dưới giữ để tham khảo.
+
+<img src="images/APP-04.jpg" width="250" alt="APP-04 – Nhập mã xác nhận (đăng ký)">
+
+_Nhập mã xác nhận (đăng ký)_
 
 ### 5.1 Trạng thái: Luồng 1: xác thực email đăng ký, đang nhập mã (`otp`)
 
@@ -231,7 +239,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | MSG-04-06 | (đã bỏ) | Bỏ theo QĐ-42; phiên đăng ký hết hạn dùng MSG-52-09 |  |  |  |
 | MSG-04-07 | Lỗi | Banner đầu màn hình — dùng MSG-47-01 của APP-47 (không khóa app) | Mất kết nối mạng | Bạn kiểm tra Wi-Fi hoặc dữ liệu di động rồi thử lại nhé. | Thử lại |
 | MSG-04-08 | (đã gộp) | Dùng MSG-01-05 (thông báo khóa tài khoản dùng chung) |  |  |  |
-| MSG-04-09 | Lỗi | Popup | Chưa gửi được mã | Hệ thống chưa gửi được email xác nhận. Bạn thử lại sau ít phút nhé. | Thử lại |
+| MSG-04-09 | Lỗi | Popup | Chưa gửi được mã | Hệ thống chưa gửi được email xác nhận. Bạn thử lại sau ít phút nhé. | Đóng, Thử lại |
 | MSG-04-10 | (đã chuyển) | Chuyển sang MSG-52-08 của APP-52 |  |  |  |
 
 ## 10. Tiêu chí nghiệm thu (Given / When / Then)

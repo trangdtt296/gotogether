@@ -102,12 +102,20 @@ Người dùng làm được nhiệm vụ của thành phố mình đang có m�
 | BR-01 | Danh sách gồm các thành phố đang hoạt động trong ADM-18, sắp theo thứ tự admin đặt (hiện tại: Hà Nội, TP. Hồ Chí Minh, Đà Nẵng). Thêm thành phố mới không cần cập nhật app. |
 | BR-02 | Chọn thành phố đổi thành phố đang xem (lưu trên máy) và tự chuyển nhóm đang chọn sang nhóm của thành phố đó (nếu có); không đổi thành phố chính trong hồ sơ. |
 | BR-03 | Xác định “Bạn đang ở”: vị trí hiện tại nằm trong vùng địa lý của thành phố nào (ADM-18) thì là thành phố đó. |
-| BR-04 | Mỗi dòng hiện số nhiệm vụ tuần này của thành phố (thường là “3 nhiệm vụ tuần này”). |
+| BR-04 | Mỗi dòng hiện số nhiệm vụ tuần này của thành phố (thường là “3 nhiệm vụ tuần này”). Thành phố chưa mở mùa thì ghi “Chưa mở mùa” (QĐ-77). |
 | BR-05 | Chọn lại đúng thành phố đang xem: chỉ đóng bảng, không tải lại. |
 
 ## 5. Thiết kế màn hình (wireframe)
 
 UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8 px), vùng màn hình bo góc 48 px; CSS các class (`screen`, `sb`, `hi`, `btn-p`, `btn-s`, `dlg`…) nằm trong file Quy tắc chung. Để xem trước: dán HTML vào trong `<div class="device">…</div>` cùng CSS đó.
+
+### 5.0 Ảnh chụp bản dựng thật
+
+Chụp từ app (iOS Simulator, bản dev) ngày 22/12/2026, dữ liệu mẫu do `scripts/screenshots/seed.mjs` tạo (người chơi, nhóm, ảnh đều giả). Khi ảnh và wireframe khác nhau, ảnh là bản đang chạy; wireframe bên dưới giữ để tham khảo.
+
+<img src="images/APP-08.jpg" width="250" alt="APP-08 – Chọn thành phố">
+
+_Chọn thành phố_
 
 ### 5.1 Trạng thái: Bảng chọn thành phố (`city`)
 
@@ -155,6 +163,25 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | --- | --- | --- | --- | --- | --- |
 | MSG-08-01 | Gợi ý | Ô thông tin trong bảng |  | Bật vị trí để gợi ý thành phố bạn đang ở. | Bật |
 | MSG-08-02 | Thông báo | Ô thông tin trong bảng |  | Bạn đang ở ngoài các thành phố GoTogether đang hỗ trợ. |  |
+
+## 9b. Tiêu chí nghiệm thu (Given / When / Then)
+
+> Bổ sung ngày 21/12/2026, chờ BA duyệt.
+
+| Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
+| --- | --- | --- | --- |
+| AT-01 | Đang xem Hà Nội; admin đặt thứ tự Hà Nội, TP. Hồ Chí Minh, Đà Nẵng; Hà Nội, TP. Hồ Chí Minh có mùa đang chạy | Bấm nút chọn thành phố ở APP-07 | Bảng trượt lên, tiêu đề “Chọn thành phố”, danh sách đúng thứ tự admin, Hà Nội có dấu chọn, mỗi dòng ghi “3 nhiệm vụ tuần này”, có ghi chú check-in (luồng chính 1, BR-01, BR-04, STT 1, 3, 4) |
+| AT-02 | Đà Nẵng chưa mở mùa (QĐ-77) | Mở bảng | Dòng Đà Nẵng ghi “Chưa mở mùa” thay cho số nhiệm vụ (BR-04) |
+| AT-03 | Đang xem Hà Nội, thành phố chính trong hồ sơ là Hà Nội | Bấm TP. Hồ Chí Minh | Bảng đóng, APP-07 tải nhiệm vụ TP. Hồ Chí Minh, thành phố đang xem được lưu trên máy (mở lại app vẫn là TP. Hồ Chí Minh), thành phố chính trong hồ sơ vẫn là Hà Nội (luồng chính 3, 4, BR-02, AC-01) |
+| AT-04 | Người dùng có nhóm ở TP. Hồ Chí Minh | Chọn TP. Hồ Chí Minh | Nhóm đang chọn tự chuyển sang nhóm ở TP. Hồ Chí Minh (BR-02) |
+| AT-05 | Đang xem Hà Nội | Bấm lại Hà Nội | Chỉ đóng bảng, APP-07 không tải lại (BR-05) |
+| AT-06 | Có quyền vị trí, vị trí hiện tại nằm trong vùng TP. Hồ Chí Minh (ADM-18) | Mở bảng rồi bấm ô “Bạn đang ở TP. Hồ Chí Minh” | Ô hiện đúng thành phố; bấm ô thì chọn TP. Hồ Chí Minh như bấm dòng trong danh sách (A1, BR-03, AC-02) |
+| AT-07 | Chưa cấp quyền vị trí | Mở bảng rồi bấm “Bật” | Thay ô vị trí bằng MSG-08-01 kèm nút “Bật”; lần đầu thì xin quyền, đã bị từ chối thì mở Cài đặt; có quyền xong ô cập nhật (A2, V-01, AC-03) |
+| AT-08 | Có quyền vị trí, vị trí nằm ngoài vùng mọi thành phố đang hoạt động | Mở bảng | Ô vị trí hiện MSG-08-02; vẫn chọn được thành phố trong danh sách (A3, V-02) |
+| AT-09 | Có quyền vị trí nhưng quá 5 giây không lấy được vị trí | Mở bảng | Ẩn ô vị trí, danh sách vẫn dùng bình thường (E1) |
+| AT-10 | Mất mạng | Mở bảng | Banner MSG-47-01 ở đầu bảng, danh sách thành phố rỗng, không dùng bản lưu (QĐ-15); ô vị trí vẫn dùng được nếu có vị trí; bấm “Thử lại” thì tải lại danh sách (E2) |
+| AT-11 | Bảng đang mở, đang xem Hà Nội | Vuốt bảng xuống, hoặc bấm ra ngoài, hoặc bấm Back (Android) | Bảng đóng, vẫn là Hà Nội, APP-07 không đổi (A4, AC-04) |
+| AT-12 | Admin thêm một thành phố đang hoạt động ở ADM-18 | Mở bảng | Thành phố mới có trong danh sách, không cần cập nhật app (BR-01) |
 
 ## 10. Dữ liệu sử dụng
 

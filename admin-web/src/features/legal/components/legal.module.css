@@ -1,0 +1,218 @@
+/* ADM-26 Điều khoản và chính sách */
+
+/* Ô tóm tắt trong bảng: 1 dòng, cắt bằng dấu …, di chuột xem đủ */
+.summaryCell {
+  display: block;
+  max-width: 420px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.detailStatus {
+  margin-bottom: var(--space-4);
+}
+
+.meta {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-2) var(--space-5);
+  margin: 0 0 var(--space-4);
+  font: var(--type-admin-body);
+}
+
+.meta dt {
+  color: var(--text-secondary);
+}
+
+.meta dd {
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.sectionLabel {
+  margin: 0 0 var(--space-2);
+  font: var(--type-admin-label);
+  color: var(--text-secondary);
+}
+
+.document {
+  padding: var(--space-5);
+  border: var(--size-hairline) solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  background: var(--surface-card);
+}
+
+.summary {
+  margin: 0 0 var(--space-4);
+  font: var(--type-admin-body);
+  color: var(--text-primary);
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+/* Bản xem trước như trên app (AC-02) */
+
+/* Danh sách: dải trạng thái hiện tại phía trên bảng */
+
+.tabContent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.statusLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--action-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.statusLink:hover {
+  text-decoration: underline;
+}
+
+/* Trang soạn thảo: thanh nút dính trên cùng, nội dung trái, thiết lập phát hành phải */
+
+.editorPage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.editorHeader {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  /* Tràn ra hai bên; phía trên để chỗ cho đường dẫn */
+  margin: 0 calc(-1 * var(--space-6));
+  padding: var(--space-3) var(--space-6);
+  border-bottom: var(--size-hairline) solid var(--border-hairline);
+  background: color-mix(in srgb, var(--surface-app) 92%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+.editorTitle {
+  flex: 1;
+  min-width: 0;
+}
+
+.editorTitle h1 {
+  margin: 0;
+  font: var(--type-admin-h1);
+  color: var(--text-primary);
+}
+
+.editorTitle p {
+  margin: 2px 0 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: var(--type-admin-table);
+  color: var(--text-secondary);
+}
+
+.unsaved {
+  color: var(--warning-text);
+  font-weight: 600;
+}
+
+.editorActions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.editorGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.editorMain {
+  min-width: 0;
+}
+
+.editorAside {
+  /* Hạ xuống ngang mép trên của khung soạn (dưới nhãn "Nội dung") */
+  margin-top: var(--space-5);
+  position: sticky;
+  top: calc(72px + var(--space-4));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.versionBadge {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+  font: var(--type-admin-table);
+  color: var(--text-secondary);
+}
+
+.versionBadge strong {
+  font: var(--type-admin-mono);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.versionBadge small {
+  grid-column: 1 / -1;
+  font: var(--type-admin-table);
+  color: var(--text-secondary);
+}
+
+.counter {
+  display: block;
+  margin-top: var(--space-1);
+  text-align: right;
+  font: var(--type-admin-table);
+  color: var(--text-muted);
+}
+
+.counterOver {
+  color: var(--danger-text);
+}
+
+.asideNote {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0 var(--space-1);
+  font: var(--type-admin-table);
+  color: var(--text-secondary);
+}
+
+.asideNote svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+@media (max-width: 1100px) {
+  .editorGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .editorAside {
+    position: static;
+    margin-top: 0;
+  }
+}

@@ -3,13 +3,29 @@ name: CI Backend
 on:
   push:
     branches: [main, develop]
-    paths: ["backend/**", ".github/workflows/ci-backend.yml"]
+    paths: ["backend/**", "contracts/**", "render.yaml", ".github/workflows/ci-backend.yml"]
   pull_request:
-    paths: ["backend/**", ".github/workflows/ci-backend.yml"]
+    paths: ["backend/**", "contracts/**", "render.yaml", ".github/workflows/ci-backend.yml"]
 
 jobs:
   check:
     runs-on: ubuntu-latest
+    # Test tích hợp (vd AuthFoundationIntegrationTest) cần PostgreSQL thật.
+    # Tên database, user, mật khẩu trùng giá trị mặc định trong application-test.yml.
+    services:
+      postgres:
+        image: postgres:19
+        env:
+          POSTGRES_DB: gotogether_dev
+          POSTGRES_USER: gotogether
+          POSTGRES_PASSWORD: gotogether_dev_pw
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U gotogether -d gotogether_dev"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     defaults:
       run:
         working-directory: backend
@@ -20,7 +36,7 @@ jobs:
           distribution: corretto
           java-version: "25"
       - uses: gradle/actions/setup-gradle@v4
-      - name: Kiểm tra format, lint, test kiến trúc, unit test
+      - name: Kiểm tra format, lint, test kiến trúc, unit test, test tích hợp
         run: ./gradlew check --no-daemon
       - name: Build bản prod (bootJar)
         run: ./gradlew bootJar --no-daemon
@@ -29,3 +45,11 @@ jobs:
         with:
           name: backend-jar
           path: backend/build/libs/*.jar
+
+  docker:
+    # Kiểm tra image deploy (Render) build được; không đẩy image đi đâu
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image backend
+        run: docker build --tag gotogether-api:ci backend

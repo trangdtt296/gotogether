@@ -61,7 +61,7 @@ Hộ chiếu cá nhân gắn với tài khoản và tách theo từng thành ph�
 
 ### Luồng chính
 
-1. App hiển thị ảnh, tên, số nhóm; 4 ô số: tổng tem, tem hiếm, số thành phố, số đề xuất được duyệt.
+1. App hiển thị ảnh, tên, số nhóm; 3 ô số: tổng tem, số thành phố, số đề xuất được duyệt (ô tem hiếm phát triển sau, QĐ-65).
 2. Phần “Tem theo thành phố”: mỗi thành phố một dòng với số tem và thanh so sánh.
 3. Phần “Huy hiệu”: huy hiệu đã đạt hiện màu, chưa đạt hiện mờ. Khi người dùng vừa đạt một huy hiệu, máy chủ gửi thông báo đẩy MSG-26-01; bấm vào mở APP-26.
 4. Bấm một thành phố: mở APP-45 Tem theo thành phố (lưới tem, bấm mở APP-23).
@@ -75,13 +75,21 @@ Hộ chiếu cá nhân gắn với tài khoản và tách theo từng thành ph�
 | Mã | Quy tắc |
 | --- | --- |
 | BR-01 | Tem cá nhân: mỗi lần nhóm của người dùng hoàn thành nhiệm vụ (mọi thành viên của nhóm lúc đó đều được tính). Rời nhóm hay nhóm giải tán vẫn giữ. |
-| BR-02 | Huy hiệu MVP: Chuyến đi đầu tiên (tem đầu tiên); Người dẫn đường (có 5 đề xuất nhiệm vụ được duyệt); Dân phượt (tem ở 2 thành phố); Săn tem hiếm (1 tem hiếm); Chăm chỉ 4 tuần (có tem 4 tuần liên tiếp); Ba thành phố (tem ở 3 thành phố); Khó mà vẫn đi (5 nhiệm vụ Khó); Đủ mùa (có tem tất cả các tuần của 1 mùa). Danh sách do admin cấu hình được về sau. |
+| BR-02 | Huy hiệu MVP: Chuyến đi đầu tiên (tem đầu tiên); Người dẫn đường (có 5 đề xuất nhiệm vụ được duyệt); Dân phượt (tem ở 2 thành phố); Săn tem hiếm (1 tem hiếm); Chăm chỉ 4 tuần (có tem 4 tuần liên tiếp); Ba thành phố (tem ở 3 thành phố); Khó mà vẫn đi (5 nhiệm vụ Khó); Đủ mùa (có tem tất cả các tuần của 1 mùa). Danh sách do admin cấu hình được về sau. Huy hiệu “Đủ mùa” tính theo số tuần thật của mùa (QĐ-74). Thành phố mở giữa mùa (tuần 1 của mùa chưa có nhiệm vụ) không cấp huy hiệu “Đủ mùa” trong mùa đó. |
 | BR-03 | Huy hiệu đạt được nhận thông báo “Bạn vừa nhận huy hiệu {tên}”. |
 | BR-04 | Thanh so sánh thành phố tính theo thành phố có nhiều tem nhất là 100%. |
 
 ## 5. Thiết kế màn hình (wireframe)
 
 UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8 px), vùng màn hình bo góc 48 px; CSS các class (`screen`, `sb`, `hi`, `btn-p`, `btn-s`, `dlg`…) nằm trong file Quy tắc chung. Để xem trước: dán HTML vào trong `<div class="device">…</div>` cùng CSS đó.
+
+### 5.0 Ảnh chụp bản dựng thật
+
+Chụp từ app (iOS Simulator, bản dev) ngày 22/12/2026, dữ liệu mẫu do `scripts/screenshots/seed.mjs` tạo (người chơi, nhóm, ảnh đều giả). Khi ảnh và wireframe khác nhau, ảnh là bản đang chạy; wireframe bên dưới giữ để tham khảo.
+
+<img src="images/APP-26.jpg" width="250" alt="APP-26 – Bộ sưu tập">
+
+_Bộ sưu tập_
 
 ### 5.1 Trạng thái: Mặc định (`collection`)
 
@@ -96,10 +104,10 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | STT | Thành phần | Loại | Luôn hiển thị | Người dùng sửa được | Nội dung / giá trị mặc định | Mô tả |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Thông tin người dùng | Ảnh + text | Có | Không | Ảnh, tên, “Thành viên của x nhóm” |  |
-| 2 | 4 ô số | Ô thông tin | Có | Không | Tem, Tem hiếm, Thành phố, Đề xuất duyệt |  |
+| 2 | 3 ô số | Ô thông tin | Có | Không | Tem, Thành phố, Đề xuất duyệt | Ô “Tem hiếm” phát triển sau (QĐ-65). |
 | 3 | Tem theo thành phố | Danh sách | Có | Không | Tên, thanh so sánh, số tem | Bấm mở APP-45. |
 | 4 | Huy hiệu | Lưới biểu tượng | Có | Không | 8 huy hiệu | Theo BR-02, A1. |
-| 5 | Nút “Poster mùa của tôi” | Nút phụ | Khi có mùa đã mở poster và người dùng đủ điều kiện | Không | “Poster mùa của tôi” | Mở APP-25 (chọn thành phố nếu có nhiều cuốn đủ điều kiện) (GT-043). |
+| 5 | Nút “Poster mùa của tôi” | Nút phụ | Khi có mùa đã mở poster và người dùng đủ điều kiện | Không | “Poster mùa của tôi” | Mở APP-25 (GT-043). Chỉ một thành phố đủ điều kiện thì mở thẳng; nhiều thành phố thì hiện bảng trượt “Chọn thành phố”, bấm thành phố nào mở poster của thành phố đó (chốt 21/12/2026). |
 
 ## 7. Mô tả hành động
 
@@ -114,6 +122,19 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | Mã | Loại | Cách hiển thị | Tiêu đề | Nội dung | Nút |
 | --- | --- | --- | --- | --- | --- |
 | MSG-26-01 | Thông báo | Thông báo đẩy |  | Bạn vừa nhận huy hiệu “{tên}”! |  |
+
+## 8b. Tiêu chí nghiệm thu (Given / When / Then)
+
+> Bổ sung ngày 20/12/2026, chờ BA duyệt.
+
+| Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
+| --- | --- | --- | --- |
+| AT-01 | Người dùng có tem ở ít nhất 1 thành phố | Mở APP-26 | Thấy ảnh, tên, số nhóm, 3 ô số (tem, thành phố, đề xuất duyệt), không có ô tem hiếm và mỗi thành phố một dòng số tem; thành phố nhiều tem nhất có thanh dài 100% (BR-04) |
+| AT-02 | Có thành phố đã có tem | Bấm dòng thành phố đó | Mở APP-45 của thành phố (AC-01) |
+| AT-03 | Có huy hiệu đã đạt và chưa đạt | Bấm từng huy hiệu | Đã đạt hiện màu, chưa đạt hiện mờ; bảng nhỏ ghi tên, điều kiện và ngày đạt hoặc tiến độ; “Săn tem hiếm” không hiện (A1, AC-02, QĐ-65) |
+| AT-04 | Người dùng vừa hoàn thành nhiệm vụ đầu tiên | Máy chủ xét huy hiệu | Trao “Chuyến đi đầu tiên” một lần và gửi thông báo MSG-26-01; bấm vào mở APP-26 (BR-02, BR-03) |
+| AT-05 | Người dùng đã rời nhóm hoặc nhóm đã giải tán | Mở APP-26 | Số tem và huy hiệu đã đạt vẫn giữ (BR-01) |
+| AT-06 | Thành phố mở giữa mùa, người dùng có tem mọi tuần còn lại | Máy chủ xét huy hiệu | Không trao “Đủ mùa” cho mùa đó (BR-02) |
 
 ## 9. Dữ liệu sử dụng
 

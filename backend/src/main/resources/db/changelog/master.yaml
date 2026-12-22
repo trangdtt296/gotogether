@@ -1,9 +1,76 @@
 # Thứ tự chạy migration. Thêm file mới ở cuối nhóm tương ứng; không sửa changeset đã chạy.
+# Từ KAN-14 dùng định dạng Liquibase formatted SQL (.sql) để đọc và chạy thử trực tiếp bằng psql.
+# Các file .yaml cũ (trước KAN-14) giữ nguyên định dạng, không chuyển sang .sql.
+#
+# Tên file: <module>/yyyyMMddHHmm-mo-ta.sql, là thời điểm thật (phút 00–59).
+# Lưu ý: 202612011260 / 1270 / 1280 / 1290 bên dưới là mốc giờ không hợp lệ (phút ≥ 60) nhưng đã
+# chạy nên KHÔNG đổi tên (Liquibase nhận diện changeset theo đường dẫn file). File mới đặt đúng giờ.
 databaseChangeLog:
   # --- Hạ tầng chung ---
   - include: { file: db/changelog/baseline/202612010900-create-shedlock.yaml }
   - include: { file: db/changelog/baseline/202612010905-create-admin-audit-log.yaml }
   # --- Module ---
   - include: { file: db/changelog/cities/202612010910-create-city.yaml }
+  # --- KAN-14: lược đồ dữ liệu v1 ---
+  - include: { file: db/changelog/settings/202612011100-create-settings.sql }
+  - include: { file: db/changelog/sponsors/202612011110-create-sponsor.sql }
+  - include: { file: db/changelog/auth/202612011120-create-admin-account.sql }
+  - include: { file: db/changelog/users/202612011130-create-users.sql }
+  - include: { file: db/changelog/auth/202612011140-create-user-auth.sql }
+  - include: { file: db/changelog/seasons/202612011150-create-season.sql }
+  - include: { file: db/changelog/missions/202612011200-create-mission.sql }
+  - include: { file: db/changelog/groups/202612011210-create-group.sql }
+  - include: { file: db/changelog/checkins/202612011220-create-checkin.sql }
+  - include: { file: db/changelog/stamps/202612011230-create-stamp.sql }
+  - include: { file: db/changelog/leaderboard/202612011240-create-leaderboard.sql }
+  - include: { file: db/changelog/proposals/202612011250-create-proposal.sql }
+  - include: { file: db/changelog/sponsors/202612011260-create-voucher.sql }
+  - include: { file: db/changelog/notifications/202612011270-create-notification.sql }
+  - include: { file: db/changelog/moderation/202612011280-create-moderation.sql }
+  # Chừa sẵn cho Premium / vé, chưa dùng ở MVP (QĐ-65)
+  - include: { file: db/changelog/payments/202612011290-create-payments-reserved.sql }
+  # --- Dữ liệu nền (mọi môi trường) ---
+  - include: { file: db/changelog/settings/202612011300-seed-reference-data.sql }
+  - include: { file: db/changelog/settings/202612011500-add-config-resume-param.sql }
+  - include: { file: db/changelog/settings/202612021248-update-splash-min-display-ms.sql }
+  - include: { file: db/changelog/auth/202612021530-add-security-event-attestation.sql }
+  - include: { file: db/changelog/settings/202612021700-add-password-warn-param.sql }
+  - include: { file: db/changelog/settings/202612022100-drop-splash-params.sql }
+  - include: { file: db/changelog/auth/202612031000-add-email-otp-consent.sql }
+  - include: { file: db/changelog/settings/202612031100-add-otp-ip-device-limit.sql }
+  - include: { file: db/changelog/auth/202612041000-add-admin-totp-last-step.sql }
+  - include: { file: db/changelog/settings/202612041100-add-legal-document-version-minor.sql }
+  - include: { file: db/changelog/users/202612041101-add-user-consent-version-index.sql }
+  - include: { file: db/changelog/settings/202612051000-add-legal-document-draft.sql }
+  - include: { file: db/changelog/cities/202612071100-city-admin-catalog.sql }
+  - include: { file: db/changelog/cities/202612072340-add-city-province.sql }
+  - include: { file: db/changelog/cities/202612080900-drop-city-hidden-status.sql }
   # --- Dữ liệu mẫu (chỉ chạy ở context dev) ---
   - include: { file: db/changelog/dev-seed/202612011000-seed-cities.yaml }
+  - include: { file: db/changelog/dev-seed/202612011310-seed-dev-data.sql }
+  - include: { file: db/changelog/dev-seed/202612041010-seed-admin-accounts.sql }
+  - include: { file: db/changelog/dev-seed/202612071110-seed-city-boundaries.sql }
+  - include: { file: db/changelog/dev-seed/202612072341-seed-city-provinces.sql }
+  - include: { file: db/changelog/seasons/202612081500-season-finalize-reminder.sql }
+  - include: { file: db/changelog/seasons/202612081700-season-flexible-length.sql }
+  - include: { file: db/changelog/settings/202612081701-add-season-default-weeks-param.sql }
+  - include: { file: db/changelog/seasons/202612082230-season-any-start-day.sql }
+  - include: { file: db/changelog/seasons/202612082345-season-max-52-weeks.sql }
+  - include: { file: db/changelog/missions/202612091000-mission-draft-location-code.sql }
+  - include: { file: db/changelog/missions/202612091700-drop-mission-unused-columns.sql }
+  - include: { file: db/changelog/proposals/202612091710-drop-proposal-unused-columns.sql }
+  - include: { file: db/changelog/missions/202612101500-schedule-mission-once.sql }
+  - include: { file: db/changelog/settings/202612101700-enable-unaccent.sql }
+  - include: { file: db/changelog/groups/202612131400-create-group-code-failure.sql }
+  - include: { file: db/changelog/groups/202612132201-add-join-request-welcomed.sql }
+  - include: { file: db/changelog/settings/202612131401-add-group-code-params.sql }
+  - include: { file: db/changelog/settings/202612132200-add-join-request-expire-param.sql }
+  - include: { file: db/changelog/settings/202612151400-add-checkin-accuracy-param.sql }
+  - include: { file: db/changelog/checkins/202612151600-completion-single-photo.sql }
+  - include: { file: db/changelog/dev-seed/202612101600-seed-more-ready-missions.sql }
+  - include: { file: db/changelog/seasons/202612132330-season-per-city.sql }
+  - include: { file: db/changelog/seasons/202612141400-season-draft.sql }
+  - include: { file: db/changelog/seasons/202612141600-season-cancel.sql }
+  - include: { file: db/changelog/missions/202612141700-mission-remove-archive.sql }
+  - include: { file: db/changelog/stamps/202612161000-backfill-stamps.sql }
+  - include: { file: db/changelog/baseline/202612222130-drop-shedlock.sql }

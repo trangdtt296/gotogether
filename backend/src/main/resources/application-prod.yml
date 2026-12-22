@@ -6,19 +6,17 @@ spring:
     password: ${DB_PASS}
   liquibase:
     contexts: prod
-  mail:
-    host: ${SMTP_HOST:}
-    port: ${SMTP_PORT:587}
-    username: ${SMTP_USER:}
-    password: ${SMTP_PASS:}
-    properties:
-      mail.smtp.auth: true
-      mail.smtp.starttls.enable: true
 
 app:
-  env: prod
+  env: ${APP_ENV:prod} # nhãn môi trường ở /public/health; bản dev trên Render đặt APP_ENV=dev
   mail:
-    mode: smtp
+    mode: ${MAIL_MODE:smtp} # Render Free chặn cổng SMTP: đặt MAIL_MODE=brevo
+  storage:
+    mode: ${STORAGE_MODE:s3}
+  push:
+    mode: ${PUSH_MODE:fcm}
+  places:
+    provider: ${PLACES_PROVIDER:nominatim} # OpenStreetMap, không cần khóa; đổi sang goong thì cần GOONG_API_KEY
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS}
 

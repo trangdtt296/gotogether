@@ -7,7 +7,7 @@
 - **Phân hệ:** Bảng xếp hạng
 - **Màn hình làm gì:** Cho thấy nhóm nào đang dẫn đầu thành phố mùa này.
 - **Thành phần chính:** Thanh chọn thành phố (Hà Nội, TP.HCM, Đà Nẵng) và mùa, bục top 3, danh sách, dòng nhóm của tôi ghim ở cuối (khi có nhóm).
-- **Ghi chú từ danh sách màn hình:** Xếp theo điểm → đạt điểm sớm hơn → nhiều nhiệm vụ Khó hơn → nhóm tạo sớm hơn (QĐ-59). Nhóm giải tán bị ẩn khỏi bảng đang chạy. Admin có 1 ngày sau khi mùa kết thúc để chốt.
+- **Ghi chú từ danh sách màn hình:** Xếp theo điểm → đạt điểm sớm hơn → nhiều nhiệm vụ Khó hơn → nhóm tạo sớm hơn (QĐ-59). Nhóm giải tán bị ẩn khỏi bảng đang chạy. Admin chốt (ADM-19, QĐ-82) sớm nhất sau khi mùa kết thúc 1 ngày (QĐ-79).
 - **Phiên bản SRS:** 1.2 · Cập nhật theo review SRS v1.1 (GT-013, GT-086) · cập nhật 30/11/2026
 
 ## 0. Checklist cho lập trình
@@ -94,11 +94,19 @@ APP-27 xếp hạng các nhóm theo thành phố, chỉ tính điểm nhiệm v�
 | BR-10 | Nhóm giải tán giữa mùa (QĐ-59): bị ẩn khỏi bảng đang chạy ngay khi giải tán, các nhóm phía dưới lên hạng. Bảng đã chốt của mùa trước giữ nguyên tên và hạng của nhóm đó để đối chiếu giải thưởng. |
 | BR-07 | Cập nhật gần thời gian thực (chậm tối đa 1 phút). |
 | BR-08 | Người dùng chưa có nhóm vẫn xem được bảng xếp hạng đầy đủ, chỉ không có dòng “nhóm của bạn” ghim ở cuối màn hình. Màn này không mời tạo nhóm (MSG-27-01 đã bỏ). |
-| BR-09 | Mùa kết thúc lúc 23:59:59 Chủ nhật của tuần 12; admin có 1 ngày để chốt mùa (ADM-19). Trong ngày đó đầu bảng hiện nhãn MSG-27-02 “Đang chốt kết quả”. Sau khi chốt, thứ hạng và điểm của mùa đó cố định, không đổi nữa; mọi điều chỉnh phát sinh sau đó (ví dụ hủy một lượt hoàn thành) chỉ ảnh hưởng mùa đang chạy. Vì đã bỏ chế độ nộp ngoại tuyến (QĐ-04) nên không còn lượt nộp đến muộn sau hạn chót. |
+| BR-09 | Mùa kết thúc lúc 23:59:59 ngày cuối của mùa (QĐ-75); từ đó tới khi admin bấm “Chốt mùa” ở ADM-19 (sớm nhất sau 1 ngày, QĐ-82) là thời gian chờ chốt: admin xử lý xong báo cáo, lượt check-in sai; đầu bảng hiện nhãn MSG-27-02 “Đang chốt kết quả”, kể cả khi đã quá 1 ngày mà admin chưa chốt. Sau khi chốt, thứ hạng và điểm của mùa đó cố định, không đổi nữa; mọi điều chỉnh phát sinh sau đó (ví dụ hủy một lượt hoàn thành) chỉ ảnh hưởng mùa đang chạy. Vì đã bỏ chế độ nộp ngoại tuyến (QĐ-04) nên không còn lượt nộp đến muộn sau hạn chót. |
 
 ## 5. Thiết kế màn hình (wireframe)
 
 UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8 px), vùng màn hình bo góc 48 px; CSS các class (`screen`, `sb`, `hi`, `btn-p`, `btn-s`, `dlg`…) nằm trong file Quy tắc chung. Để xem trước: dán HTML vào trong `<div class="device">…</div>` cùng CSS đó.
+
+### 5.0 Ảnh chụp bản dựng thật
+
+Chụp từ app (iOS Simulator, bản dev) ngày 22/12/2026, dữ liệu mẫu do `scripts/screenshots/seed.mjs` tạo (người chơi, nhóm, ảnh đều giả). Khi ảnh và wireframe khác nhau, ảnh là bản đang chạy; wireframe bên dưới giữ để tham khảo.
+
+<img src="images/APP-27.jpg" width="250" alt="APP-27 – Bục 3 nhóm dẫn đầu">
+
+_Bục 3 nhóm dẫn đầu_
 
 ### 5.1 Trạng thái: Xếp hạng nhóm theo thành phố (`lb-city`)
 
@@ -130,6 +138,23 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | --- | --- | --- | --- | --- | --- |
 | MSG-27-01 | (đã bỏ) |  |  | Người chưa có nhóm vẫn xem bảng xếp hạng bình thường, không hiện nút “Tạo nhóm” ở thanh ghim (BR-08). |  |
 | MSG-27-02 | Thông tin | Nhãn trên đầu bảng |  | Mùa {x} đã kết thúc, đang chốt kết quả. Điểm và hạng có thể còn thay đổi tới khi chốt. |  |
+
+## 8b. Tiêu chí nghiệm thu (Given / When / Then)
+
+> Bổ sung ngày 20/12/2026, chờ BA duyệt.
+
+| Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
+| --- | --- | --- | --- |
+| AT-01 | Mùa đang chạy có hơn 3 nhóm ghi điểm, người dùng có nhóm ở thành phố | Mở tab “Xếp hạng” | Thấy bục top 3, danh sách từ hạng 4, thanh ghim hạng của nhóm mình; chỉ có tên nhóm, không có tên thành viên (BR-05, BR-06) |
+| AT-02 | Các nhóm bằng điểm | Máy chủ xếp hạng | Nhóm đạt số điểm sớm hơn xếp trên, rồi tới nhiều nhiệm vụ Khó hơn, rồi nhóm tạo sớm hơn (BR-04) |
+| AT-03 | Nhóm của người dùng đứng ngoài top 100 | Mở bảng | Danh sách dừng ở 100, thanh ghim vẫn hiện đúng hạng (BR-05) |
+| AT-04 | Người dùng chưa có nhóm ở thành phố đang xem | Mở bảng | Xem đủ bảng, không có thanh ghim, không có lời mời tạo nhóm (A2, BR-08) |
+| AT-05 | Đang xem bảng | Đổi thành phố hoặc mùa | Bảng đổi theo; mùa đã chốt giữ nguyên thứ hạng và điểm (A1, BR-09) |
+| AT-06 | Mùa đã kết thúc, admin chưa chốt (kể cả đã quá 1 ngày) | Mở bảng của mùa đó | Đầu bảng có nhãn MSG-27-02 (BR-09) |
+| AT-07 | Một nhóm giải tán giữa mùa | Mở bảng đang chạy | Nhóm đó không còn, các nhóm dưới lên hạng (BR-10) |
+| AT-08 | Đang xem bảng | Bấm một nhóm | Mở APP-28 của nhóm đó, theo mùa đang chọn (AC-01) |
+| AT-09 | Thành phố hoặc mùa chưa có nhóm ghi điểm | Mở bảng | Không có bục top 3, hiện “Chưa có nhóm nào ghi điểm ở {thành phố} mùa này.” (E3) |
+| AT-10 | Máy mất mạng | Mở bảng | Hiện banner MSG-47-01, danh sách rỗng; bấm “Thử lại” khi có mạng thì tải được (E1) |
 
 ## 9. Dữ liệu sử dụng
 

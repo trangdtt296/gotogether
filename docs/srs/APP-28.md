@@ -6,7 +6,7 @@
 - **Nền tảng:** App người dùng (mobile)
 - **Phân hệ:** Bảng xếp hạng
 - **Màn hình làm gì:** Xem điểm và thứ hạng của một nhóm trong bảng xếp hạng thành phố.
-- **Thành phần chính:** Tên nhóm, hạng hiện tại, tổng điểm mùa, điểm theo từng tuần (12 tuần), số tem trong mùa.
+- **Thành phần chính:** Tên nhóm, hạng hiện tại, tổng điểm mùa, điểm theo từng tuần của mùa, số tem trong mùa.
 - **Ghi chú từ danh sách màn hình:** Mở khi bấm một dòng ở bảng xếp hạng thành phố.
 - **Phiên bản SRS:** 1.0 · Đã cập nhật theo review · cập nhật 27/11/2026
 
@@ -79,11 +79,19 @@ APP-28 là nơi duy nhất xem điểm và thứ hạng của một nhóm trong 
 | Mã | Quy tắc |
 | --- | --- |
 | BR-01 | Nhóm khác: chỉ thấy tên, ảnh nhóm, số thành viên, số liệu điểm; không thấy thành viên, ảnh kép. |
-| BR-02 | Biểu đồ hiện đủ 12 tuần của mùa; tuần chưa tới để trống; tuần hiện tại tô đậm. |
+| BR-02 | Biểu đồ hiện đủ các tuần của mùa (QĐ-74); tuần chưa tới để trống; tuần hiện tại tô đậm. |
 
 ## 5. Thiết kế màn hình (wireframe)
 
 UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8 px), vùng màn hình bo góc 48 px; CSS các class (`screen`, `sb`, `hi`, `btn-p`, `btn-s`, `dlg`…) nằm trong file Quy tắc chung. Để xem trước: dán HTML vào trong `<div class="device">…</div>` cùng CSS đó.
+
+### 5.0 Ảnh chụp bản dựng thật
+
+Chụp từ app (iOS Simulator, bản dev) ngày 22/12/2026, dữ liệu mẫu do `scripts/screenshots/seed.mjs` tạo (người chơi, nhóm, ảnh đều giả). Khi ảnh và wireframe khác nhau, ảnh là bản đang chạy; wireframe bên dưới giữ để tham khảo.
+
+<img src="images/APP-28.jpg" width="250" alt="APP-28 – Hạng của nhóm khác">
+
+_Hạng của nhóm khác_
 
 ### 5.1 Trạng thái: Mặc định (`rank`)
 
@@ -114,6 +122,18 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | --- | --- | --- | --- | --- | --- |
 | MSG-28-01 | (đã bỏ) |  |  | App không lưu dữ liệu trên máy nên không còn chế độ xem ngoại tuyến. Lỗi mạng dùng banner MSG-47-01 của APP-47, nội dung phía dưới để rỗng. |  |
 | MSG-28-02 | (đã bỏ) |  |  | Màn hình không còn khối báo lỗi riêng. Máy chủ lỗi thì hiện banner MSG-47-08, lỗi mạng thì MSG-47-01; danh sách phía dưới để rỗng (QĐ-16). |  |
+
+## 8b. Tiêu chí nghiệm thu (Given / When / Then)
+
+> Bổ sung ngày 20/12/2026, chờ BA duyệt.
+
+| Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
+| --- | --- | --- | --- |
+| AT-01 | Một nhóm khác có điểm trong mùa | Mở APP-28 | Thấy ảnh, tên, số thành viên, thành phố, 3 ô số, biểu đồ theo tuần và dòng cách tính; không thấy thành viên, ảnh kép (BR-01) |
+| AT-02 | Mùa đang chạy | Xem biểu đồ | Đủ các tuần của mùa, tuần chưa tới để trống, tuần hiện tại tô đậm (BR-02) |
+| AT-03 | Nhóm đang xem là nhóm của người dùng | Bấm “Xem nhóm” | Mở APP-15; nhóm khác không có nút này (A1) |
+| AT-04 | Nhóm chưa có điểm trong mùa | Mở APP-28 | Biểu đồ 0 điểm, hiện “Chưa có nhiệm vụ nào hoàn thành trong mùa này.” (E3) |
+| AT-05 | Máy mất mạng | Mở APP-28 | Hiện banner MSG-47-01, biểu đồ và danh sách tuần để rỗng (E1) |
 
 ## 9. Dữ liệu sử dụng
 

@@ -67,9 +67,9 @@ APP-46 là bảng trượt dùng chung cho mọi chỗ cần chọn nhóm đang 
 2. Mỗi dòng: ảnh nhóm, tên nhóm, thành phố, tiến độ tuần (x/3); nhóm đang chọn có dấu tích.
 3. Bấm một nhóm: đóng bảng và màn hình gọi cập nhật ngay theo nhóm đó.
 
-### Luồng thay thế – A1. Tạo nhóm mới
+### Luồng thay thế – A1. (đã bỏ) Tạo nhóm mới
 
-1. Cuối danh sách có dòng “Tạo nhóm ở thành phố khác” mở APP-12; chỉ hiện khi người dùng còn thành phố chưa có nhóm (BR-07 của APP-12).
+1. (đã bỏ) Bảng chỉ chọn nhóm, không có dòng tạo nhóm.
 
 ### Luồng thay thế – A2. Đóng bảng
 
@@ -96,6 +96,14 @@ APP-46 là bảng trượt dùng chung cho mọi chỗ cần chọn nhóm đang 
 
 UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8 px), vùng màn hình bo góc 48 px; CSS các class (`screen`, `sb`, `hi`, `btn-p`, `btn-s`, `dlg`…) nằm trong file Quy tắc chung. Để xem trước: dán HTML vào trong `<div class="device">…</div>` cùng CSS đó.
 
+### 5.0 Ảnh chụp bản dựng thật
+
+Chụp từ app (iOS Simulator, bản dev) ngày 22/12/2026, dữ liệu mẫu do `scripts/screenshots/seed.mjs` tạo (người chơi, nhóm, ảnh đều giả). Khi ảnh và wireframe khác nhau, ảnh là bản đang chạy; wireframe bên dưới giữ để tham khảo.
+
+<img src="images/APP-46.jpg" width="250" alt="APP-46 – Chọn nhóm">
+
+_Chọn nhóm_
+
 ### 5.1 Trạng thái: Mở từ APP-07 (Đổi nhóm) (`group-sheet`)
 
 ```html
@@ -110,14 +118,14 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Tiêu đề | Text | Có | Không | “Chọn nhóm” |  |
 | 2 | Dòng nhóm | Danh sách | Có | Có | Ảnh, tên, thành phố, tiến độ tuần | Nhóm đang chọn có dấu tích. |
-| 3 | Dòng tạo nhóm | Dòng có thể bấm | Khi còn thành phố chưa có nhóm | Không | “Tạo nhóm ở thành phố khác” | Theo A1. |
+| 3 | (đã bỏ) Dòng tạo nhóm |  |  |  |  |  |
 
 ## 7. Mô tả hành động
 
 | Mã | Hành động | Điều kiện | Kết quả |
 | --- | --- | --- | --- |
 | AC-01 | Bấm một nhóm | Luôn | Đổi nhóm đang chọn, đóng bảng. |
-| AC-02 | Bấm dòng tạo nhóm | Còn thành phố chưa có nhóm | Mở APP-12 (A1). |
+| AC-02 | (đã bỏ) Bấm dòng tạo nhóm |  |  |
 | AC-03 | Đóng bảng | Luôn | Giữ nguyên nhóm đang chọn (A2). |
 
 ## 8. Thông báo
@@ -125,6 +133,21 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | Mã | Loại | Cách hiển thị | Tiêu đề | Nội dung | Nút |
 | --- | --- | --- | --- | --- | --- |
 | MSG-46-01 | Thông báo | Toast, tự ẩn sau 3 giây |  | Nhóm bạn đang xem đã giải tán. Mình chuyển sang {tên nhóm}. |  |
+
+## 8b. Tiêu chí nghiệm thu (Given / When / Then)
+
+> Bổ sung ngày 21/12/2026, chờ BA duyệt.
+
+| Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
+| --- | --- | --- | --- |
+| AT-01 | Người dùng có nhóm ở Hà Nội và TP. Hồ Chí Minh, đang chọn nhóm Hà Nội | Bấm “Đổi nhóm” ở APP-07 | Bảng trượt lên, tiêu đề “Chọn nhóm”, mỗi dòng có ảnh, tên nhóm, thành phố, tiến độ tuần (x/3), nhóm Hà Nội có dấu tích, không có dòng tạo nhóm, không có 2 nhóm cùng thành phố (luồng chính 1, 2, BR-01, STT 1, 2) |
+| AT-02 | Như AT-01 | Bấm nhóm ở TP. Hồ Chí Minh | Bảng đóng, APP-07 cập nhật ngay theo nhóm đó và thành phố đang xem đổi sang TP. Hồ Chí Minh; ghi sự kiện group_switch (thành phố nguồn, đích) (luồng chính 3, BR-04, AC-01) |
+| AT-03 | Đã đổi sang nhóm TP. Hồ Chí Minh | Tắt app rồi mở lại | Nhóm đang chọn vẫn là nhóm TP. Hồ Chí Minh (BR-02) |
+| AT-04 | Bảng đang mở | Vuốt xuống hoặc chạm ra ngoài | Bảng đóng, nhóm đang chọn giữ nguyên, không ghi group_switch (A2, AC-03) |
+| AT-05 | Người dùng chỉ có nhóm ở 1 thành phố | Xem APP-07 | Không có nút “Đổi nhóm” nên không mở được bảng (điều kiện trước) |
+| AT-06 | Mất mạng | Mở bảng | Banner MSG-47-01, danh sách rỗng nên chưa đổi nhóm được (E1, QĐ-15) |
+| AT-07 | Đang chọn nhóm Hà Nội, trưởng nhóm vừa giải tán nhóm này; người dùng còn nhóm ở TP. Hồ Chí Minh | Mở lại app hoặc mở bảng | Dòng nhóm Hà Nội biến mất; app tự chuyển sang nhóm TP. Hồ Chí Minh và hiện toast MSG-46-01 có tên nhóm mới, tự ẩn sau 3 giây (E2) |
+| AT-08 | Đã mở bảng một lần, sau đó người dùng rời một nhóm | Mở lại bảng | Danh sách lấy lại từ máy chủ, không dùng bản lưu, nhóm vừa rời không còn (NFR, QĐ-15) |
 
 ## 9. Dữ liệu sử dụng
 

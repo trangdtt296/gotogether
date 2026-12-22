@@ -1,0 +1,60 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { render, screen } from "@testing-library/react";
+import { http, HttpResponse } from "msw";
+import { SessionProvider } from "@/lib/auth/session-context";
+import { server } from "@/test/msw/server";
+import { CityCatalogScreen } from "./CityCatalogScreen";
+
+vi.stubGlobal(
+  "ResizeObserver",
+  class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  },
+);
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+  usePathname: () => "/catalog/cities",
+  useSearchParams: () => new URLSearchParams(),
+}));
+vi.mock("next/dynamic", () => ({ default: () => () => <div data-testid="map" /> }));
+
+const city = (id: number, name: string, groupCount: number, deletable: boolean) => ({
+  id,
+  code: `C${id}`,
+  name,
+  shortName: name.slice(0, 2),
+  provinceCode: null,
+  provinceName: null,
+  missionCount: groupCount,
+  groupCount,
+  deletable,
+});
+
+describe("CityCatalogScreen (ADM-18)", () => {
+  it("AT-01 (ADM-18): Hà Nội có 40 nhóm thì dòng Hà Nội không có nút Xóa, thành phố trống thì có", async () => {
+    server.use(
+      http.get("*/admin/cities", () =>
+        HttpResponse.json([city(1, "Hà Nội", 40, false), city(2, "Cần Thơ", 0, true)]),
+      ),
+      http.get("*/admin/cities/:id", () =>
+        HttpResponse.json({ ...city(1, "Hà Nội", 40, false), boundary: null }),
+      ),
+    );
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <SessionProvider session={{ email: "a@gotogether.vn", role: "ADMIN" }}>
+          <CityCatalogScreen />
+        </SessionProvider>
+      </QueryClientProvider>,
+    );
+
+    const hanoi = (await screen.findByText("Hà Nội", { selector: "td, td *" })).closest("tr")!;
+    const canTho = screen.getByText("Cần Thơ", { selector: "td, td *" }).closest("tr")!;
+
+    expect(hanoi.querySelector('[aria-label="Sửa"]')).not.toBeNull();
+    expect(hanoi.querySelector('[aria-label="Xóa"]')).toBeNull();
+    expect(canTho.querySelector('[aria-label="Xóa"]')).not.toBeNull();
+  });
+});

@@ -42,7 +42,7 @@
 
 ## 2. Mô tả nghiệp vụ
 
-ADM-06 liệt kê đề xuất nhiệm vụ của người chơi theo bảng trạng thái dùng chung 5 trạng thái: Đã gửi, Cần bổ sung, Đã duyệt, Đã lên lịch, Từ chối (QĐ-58).
+ADM-06 liệt kê đề xuất nhiệm vụ của người chơi theo bảng trạng thái dùng chung 4 trạng thái: Đã gửi, Cần bổ sung, Đã duyệt, Từ chối (QĐ-58).
 
 **Sự kiện kích hoạt**
 
@@ -52,7 +52,7 @@ ADM-06 liệt kê đề xuất nhiệm vụ của người chơi theo bảng tr�
 
 ### Luồng chính
 
-1. Bảng đề xuất: tên, thành phố, người gửi, thời điểm gửi / gửi lại, trạng thái, số lần gửi lại, cờ “Có thể trùng” (tên giống nhiệm vụ trong kho hoặc đề xuất khác cùng thành phố).
+1. Bảng đề xuất: tên, thành phố, người gửi, thời điểm gửi / gửi lại, trạng thái, số lần gửi lại. Không tự kiểm tra, không cảnh báo tên trùng (quyết định 19/12/2026).
 2. Mặc định lọc trạng thái “Đã gửi”, cũ nhất trên cùng.
 3. Bấm một dòng: mở ADM-07.
 
@@ -68,18 +68,28 @@ ADM-06 liệt kê đề xuất nhiệm vụ của người chơi theo bảng tr�
 
 | Mã | Quy tắc |
 | --- | --- |
-| BR-01 | Đúng 5 trạng thái của QĐ-58; không có trạng thái “Đang xem xét”. |
+| BR-01 | Đúng 4 trạng thái của QĐ-58; không có trạng thái “Đang xem xét”. |
 | BR-02 | Đề xuất đã rút (người chơi bấm Rút ở APP-44) không hiện trong hàng chờ nhưng vẫn đếm vào giới hạn tuần của người gửi. |
 | BR-03 | Một đề xuất chỉ do 1 người xử lý tại một thời điểm: đang mở ở ADM-07 thì dòng hiện “Đang được {tên} xem”. |
+
+**Số chờ duyệt ở menu:** mục “Đề xuất nhiệm vụ” hiện số đề xuất “Đã gửi” (ví dụ (3)), bằng 0 thì ẩn. Cập nhật khi chuyển trang, quay lại tab hoặc sau khi ra quyết định; không tự hỏi máy chủ định kỳ để phiên vẫn hết hạn khi không thao tác (ADM-01 BR-05).
 
 ## 5. Thiết kế màn hình (wireframe)
 
 UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang quét trên điện thoại 390×760 px); CSS các class `aw…` nằm trong file Quy tắc chung mục 4. Để xem trước: dán HTML vào `<div style="width:1280px;height:800px">…</div>` cùng CSS đó. Dữ liệu trong mockup chỉ là ví dụ.
 
+### 5.0 Ảnh chụp bản dựng thật
+
+Chụp từ Web admin (Chrome, 1440×900) ngày 22/12/2026, dữ liệu mẫu do `scripts/screenshots/seed.mjs` tạo (người chơi, nhóm, ảnh đều giả). Khi ảnh và wireframe khác nhau, ảnh là bản đang chạy; wireframe bên dưới giữ để tham khảo.
+
+![ADM-06 – Hàng chờ đề xuất](images/ADM-06.jpg)
+
+_Hàng chờ đề xuất_
+
 ### 5.1 Trạng thái: Hàng chờ đề xuất (`a06-list`)
 
 ```html
-<div class="aw"><div class="sd"><div class="lg"><b>G</b>GoTogether Admin</div><div class="gh">Tổng quan</div><div class="it">Dashboard go/kill</div><div class="gh">Nhiệm vụ</div><div class="it">Kho nhiệm vụ</div><div class="it">Lịch phát hành tuần</div><div class="it on">Đề xuất nhiệm vụ</div><div class="gh">Tài trợ</div><div class="it">Nhà tài trợ</div><div class="it">Voucher</div><div class="it">Báo cáo nhà tài trợ</div><div class="it">Gói Premium<span class="lk">Sau</span></div><div class="it">Sự kiện chung kết<span class="lk">Sau</span></div><div class="it">Đơn hàng<span class="lk">Sau</span></div><div class="it">Soát vé<span class="lk">Sau</span></div><div class="gh">Cộng đồng</div><div class="it">Báo cáo vi phạm</div><div class="it">Người dùng</div><div class="it">Nhóm</div><div class="gh">Cấu hình</div><div class="it">Danh mục</div><div class="it">Mùa chơi</div><div class="it">Poster và tem</div><div class="it">Thông báo</div><div class="it">Tham số hệ thống</div><div class="it">Tài khoản quản trị</div><div class="it">Nhật ký quản trị</div><div class="it">Điều khoản</div></div><div class="mn"><div class="tb"><div class="bc">Nhiệm vụ / <b>Đề xuất nhiệm vụ</b></div><div class="us"><span class="pl gy">Quản trị</span><span>linh.tran@gotogether.vn</span><div class="av">LT</div></div></div><div class="ct"><div class="hd"><h1>Hàng chờ đề xuất</h1><div class="sp"></div></div><div class="fl"><span class="sel">Trạng thái: Đã gửi</span><span class="sel">Thành phố: Tất cả</span><span class="inp ph" style="width:260px">🔍 Tìm theo tên đề xuất</span></div><table class="t"><thead><tr><th>Tên đề xuất</th><th>Thành phố</th><th>Người gửi</th><th>Gửi lúc</th><th>Trạng thái</th><th>Lần gửi lại</th><th>Cảnh báo</th></tr></thead><tbody><tr><td>Ăn kem Tràng Tiền</td><td>Hà Nội</td><td>minh.anh</td><td>25/11/2026 09:12</td><td><span class="pl bl">Đã gửi</span></td><td>0</td><td><span class="pl yl">Có thể trùng</span></td></tr><tr><td>Chụp ảnh phố đường tàu</td><td>Hà Nội</td><td>quang.h</td><td>26/11/2026 14:40</td><td><span class="pl bl">Đã gửi</span></td><td>1</td><td></td></tr><tr><td>Ngắm bình minh ở cầu Rồng</td><td>Đà Nẵng</td><td>thu.ng</td><td>27/11/2026 08:05</td><td><span class="pl bl">Đã gửi</span></td><td>0</td><td></td></tr><tr><td>Ăn cơm tấm Sài Gòn</td><td>TP.HCM</td><td>bao.le</td><td>28/11/2026 19:22</td><td><span class="pl bl">Đã gửi</span></td><td>0</td><td><span class="pl yl">Có thể trùng</span></td></tr><tr><td>Đi bộ phố đi bộ Nguyễn Huệ</td><td>TP.HCM</td><td>an.pham</td><td>29/11/2026 21:01</td><td><span class="pl bl">Đã gửi</span></td><td>2</td><td></td></tr></tbody></table><div class="pg">5 đề xuất đang chờ · cũ nhất trên cùng<b>‹</b><b class="on">1</b><b>2</b><b>3</b><b>›</b></div></div></div></div>
+<div class="aw"><div class="sd"><div class="lg"><b>G</b>GoTogether Admin</div><div class="gh">Tổng quan</div><div class="it">Dashboard go/kill</div><div class="gh">Nhiệm vụ</div><div class="it">Kho nhiệm vụ</div><div class="it">Lịch nhiệm vụ</div><div class="it on">Đề xuất nhiệm vụ</div><div class="gh">Tài trợ</div><div class="it">Nhà tài trợ</div><div class="it">Voucher</div><div class="it">Báo cáo nhà tài trợ</div><div class="it">Gói Premium<span class="lk">Sau</span></div><div class="it">Sự kiện chung kết<span class="lk">Sau</span></div><div class="it">Đơn hàng<span class="lk">Sau</span></div><div class="it">Soát vé<span class="lk">Sau</span></div><div class="gh">Cộng đồng</div><div class="it">Báo cáo vi phạm</div><div class="it">Người dùng</div><div class="it">Nhóm</div><div class="gh">Cấu hình</div><div class="it">Danh mục</div><div class="it">Mùa chơi</div><div class="it">Poster và tem</div><div class="it">Thông báo</div><div class="it">Tham số hệ thống</div><div class="it">Tài khoản quản trị</div><div class="it">Nhật ký quản trị</div><div class="it">Điều khoản</div></div><div class="mn"><div class="tb"><div class="bc">Nhiệm vụ / <b>Đề xuất nhiệm vụ</b></div><div class="us"><span class="pl gy">Quản trị</span><span>linh.tran@gotogether.vn</span><div class="av">LT</div></div></div><div class="ct"><div class="hd"><h1>Hàng chờ đề xuất</h1><div class="sp"></div></div><div class="fl"><span class="sel">Trạng thái: Đã gửi</span><span class="sel">Thành phố: Tất cả</span><span class="inp ph" style="width:260px">🔍 Tìm theo tên đề xuất</span></div><table class="t"><thead><tr><th>Tên đề xuất</th><th>Thành phố</th><th>Người gửi</th><th>Gửi lúc</th><th>Trạng thái</th><th>Lần gửi lại</th></tr></thead><tbody><tr><td>Ăn kem Tràng Tiền</td><td>Hà Nội</td><td>minh.anh</td><td>25/11/2026 09:12</td><td><span class="pl bl">Đã gửi</span></td><td>0</td></tr><tr><td>Chụp ảnh phố đường tàu</td><td>Hà Nội</td><td>quang.h</td><td>26/11/2026 14:40</td><td><span class="pl bl">Đã gửi</span></td><td>1</td></tr><tr><td>Ngắm bình minh ở cầu Rồng</td><td>Đà Nẵng</td><td>thu.ng</td><td>27/11/2026 08:05</td><td><span class="pl bl">Đã gửi</span></td><td>0</td></tr><tr><td>Ăn cơm tấm Sài Gòn</td><td>TP.HCM</td><td>bao.le</td><td>28/11/2026 19:22</td><td><span class="pl bl">Đã gửi</span></td><td>0</td></tr><tr><td>Đi bộ phố đi bộ Nguyễn Huệ</td><td>TP.HCM</td><td>an.pham</td><td>29/11/2026 21:01</td><td><span class="pl bl">Đã gửi</span></td><td>2</td></tr></tbody></table><div class="pg">5 đề xuất đang chờ · cũ nhất trên cùng<b>‹</b><b class="on">1</b><b>2</b><b>3</b><b>›</b></div></div></div></div>
 ```
 
 ## 6. Mô tả thành phần

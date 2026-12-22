@@ -1,5 +1,9 @@
 # Môi trường dev – chạy ở máy local.
 spring:
+  config:
+    # Khóa dịch vụ ngoài của từng máy dev (KAN-16): copy .env.dev.example thành backend/.env.dev
+    # (không commit). Không có file thì bỏ qua.
+    import: optional:file:.env.dev[.properties]
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/gotogether_dev}
     username: ${DB_USER:gotogether}
@@ -11,10 +15,22 @@ spring:
 
 app:
   env: dev
+  storage:
+    # Chưa có CDN thì backend tự phát ảnh đại diện, ảnh nhóm trong storage-dev (chỉ dùng ở dev)
+    serve-local-files: ${STORAGE_SERVE_LOCAL_FILES:true}
   jwt:
     secret: ${JWT_SECRET:dev-only-secret-change-me-at-least-32-bytes}
+  admin-auth:
+    # Khóa chỉ dùng ở máy dev (ADM-01 BR-04); prod đặt ADMIN_TOTP_KEY
+    totp-encryption-key: ${ADMIN_TOTP_KEY:ZGV2LW9ubHktYWRtaW4tdG90cC1rZXktMzItYnl0ZXM=}
+  users:
+    # Khóa mã hóa ngày sinh chỉ dùng ở máy dev (APP-05 BR-03); prod đặt BIRTH_DATE_KEY
+    birth-date-key: ${BIRTH_DATE_KEY:ZGV2LW9ubHktYmlydGgtZGF0ZS1rZXktMzItYnl0ZXM=}
   mail:
-    mode: log # email OTP chỉ ghi ra log
+    mode: ${MAIL_MODE:log} # email OTP chỉ ghi ra log; đặt MAIL_MODE=smtp + SMTP_* để thử gửi thật
+  auth:
+    # Bản giả Google / Apple / xác thực ứng dụng (KAN-24): token dạng dev:<sub>:<email>, mã "valid" / "invalid"
+    dev-stubs: true
 
 springdoc:
   swagger-ui:

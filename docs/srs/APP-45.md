@@ -45,7 +45,7 @@
 
 ## 2. Mô tả nghiệp vụ
 
-APP-45 hiện toàn bộ tem cá nhân của người dùng trong một thành phố qua mọi mùa, mở từ Bộ sưu tập (APP-26). APP-22 là cùng cuốn hộ chiếu cá nhân nhưng xem theo 12 tuần của một mùa; APP-45 là dạng lưới gọn để xem hết tem đã có. Cả hai đi theo tài khoản nên vẫn còn nguyên khi người dùng đổi nhóm hoặc nhóm giải tán.
+APP-45 hiện toàn bộ tem cá nhân của người dùng trong một thành phố qua mọi mùa, mở từ Bộ sưu tập (APP-26). APP-22 là cùng cuốn hộ chiếu cá nhân nhưng xem theo các tuần của một mùa; APP-45 là dạng lưới gọn để xem hết tem đã có. Cả hai đi theo tài khoản nên vẫn còn nguyên khi người dùng đổi nhóm hoặc nhóm giải tán.
 
 **Điều kiện trước**
 
@@ -93,13 +93,21 @@ APP-45 hiện toàn bộ tem cá nhân của người dùng trong một thành p
 | Mã | Quy tắc |
 | --- | --- |
 | BR-01 | Tem cá nhân thuộc về tài khoản, không thuộc về nhóm. Rời nhóm hay nhóm giải tán thì tem vẫn còn. |
-| BR-02 | Một mùa có 12 tuần (QĐ-02), mỗi tuần 3 ô thường và 1 ô bí mật. |
+| BR-02 | Một mùa có 4–52 tuần (QĐ-74), mỗi tuần 3 ô thường và 1 ô bí mật. |
 | BR-03 | Ô chưa có tem hiện trạng thái trống. Ô bí mật theo đúng BR-04 của APP-22: cột tem hiếm riêng bên phải mỗi tuần; tài khoản chưa có Premium (và nhóm không có ai mở nhiệm vụ bí mật tuần đó) thấy ổ khóa kèm nhãn “Premium” thay cho ô nét đứt; tuần không có nhiệm vụ bí mật thì ghi “Không có nhiệm vụ bí mật”. |
 | BR-04 | Phạm vi MVP (QĐ-65): không hiện ô bí mật / tem hiếm (theo BR-10 của APP-22). |
 
 ## 5. Thiết kế màn hình (wireframe)
 
 UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8 px), vùng màn hình bo góc 48 px; CSS các class (`screen`, `sb`, `hi`, `btn-p`, `btn-s`, `dlg`…) nằm trong file Quy tắc chung. Để xem trước: dán HTML vào trong `<div class="device">…</div>` cùng CSS đó.
+
+### 5.0 Ảnh chụp bản dựng thật
+
+Chụp từ app (iOS Simulator, bản dev) ngày 22/12/2026, dữ liệu mẫu do `scripts/screenshots/seed.mjs` tạo (người chơi, nhóm, ảnh đều giả). Khi ảnh và wireframe khác nhau, ảnh là bản đang chạy; wireframe bên dưới giữ để tham khảo.
+
+<img src="images/APP-45.jpg" width="250" alt="APP-45 – Tem ở Hà Nội qua các mùa">
+
+_Tem ở Hà Nội qua các mùa_
 
 ### 5.1 Trạng thái: Mặc định (`stamps-city`)
 
@@ -132,6 +140,27 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | --- | --- | --- | --- | --- | --- |
 | MSG-45-01 | (đã bỏ) |  |  | App không lưu dữ liệu trên máy nên không còn chế độ xem ngoại tuyến. Lỗi mạng dùng banner MSG-47-01 của APP-47, nội dung phía dưới để rỗng. |  |
 | MSG-45-02 | (đã bỏ) |  |  | Màn hình không còn khối báo lỗi riêng. Máy chủ lỗi thì hiện banner MSG-47-08, lỗi mạng thì MSG-47-01; danh sách phía dưới để rỗng (QĐ-16). |  |
+
+## 8b. Tiêu chí nghiệm thu (Given / When / Then)
+
+> Bổ sung ngày 21/12/2026, BA đã duyệt ngày 21/12/2026.
+
+| Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
+| --- | --- | --- | --- |
+| AT-01 | Có 8 tem ở Hà Nội qua 2 mùa | Bấm Hà Nội ở APP-26 | Tiêu đề “Tem ở Hà Nội”, thấy tổng 8 tem và số mùa 2; bộ lọc mùa mặc định là mùa hiện tại (luồng chính, STT 1, 2, ba-notes 19/12/2026) |
+| AT-02 | Mùa đang chọn có tem ở một số tuần | Xem lưới | Lưới theo tuần, mới nhất ở trên, chỉ gồm các tuần đã bắt đầu, không hiện tuần chưa tới; ô chưa có tem hiện trạng thái trống (luồng chính 3, BR-03, ba-notes 19/12/2026) |
+| AT-03 | Ở MVP | Xem lưới | Mỗi tuần 3 ô thường, không có ô bí mật, tem hiếm, ổ khóa “Premium” (BR-04, QĐ-65) |
+| AT-04 | Ô tem theo độ khó | Xem ô có tem | Dùng hình theo độ khó giống APP-22 (ba-notes 19/12/2026) |
+| AT-05 | Bộ lọc mùa đang mở | Xem danh sách mùa | Chỉ có các mùa đã có tem ở thành phố này và mùa đang diễn ra (ba-notes 19/12/2026) |
+| AT-06 | Đang xem mùa hiện tại | Chọn mùa khác | Lưới vẽ lại theo mùa đó (A1, AC-01) |
+| AT-07 | Ô đã có tem | Bấm ô | Mở APP-23 của tem đó (AC-02) |
+| AT-08 | Ô chưa có tem | Bấm ô | Không mở gì |
+| AT-09 | Người dùng đã rời nhóm hoặc nhóm đã giải tán | Mở APP-45 | Tem vẫn còn đủ, tem nhận ở nhóm cũ vẫn hiện bình thường (BR-01, A2) |
+| AT-10 | Mùa đang chọn chưa có tem | Mở APP-45 | Khối trống “Mùa này bạn chưa có tem nào ở {thành phố}.” kèm nút “Xem nhiệm vụ tuần này” mở APP-07 (E3, STT 4) |
+| AT-11 | Mùa có 4 tuần, mùa có 52 tuần | Xem lưới | Lưới có đúng số tuần đã bắt đầu của mùa, không cố định 12 tuần (BR-02, QĐ-74) |
+| AT-12 | Đang ở APP-45 | Bấm Back | Về APP-26 (AC-03) |
+| AT-13 | Mất mạng | Mở APP-45 | Banner MSG-47-01, lưới phía dưới để rỗng (E1) |
+| AT-14 | Máy chủ lỗi | Mở APP-45 | Banner MSG-47-08, phía dưới để rỗng (E2) |
 
 ## 9. Dữ liệu sử dụng
 

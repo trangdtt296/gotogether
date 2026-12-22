@@ -43,7 +43,7 @@
 | Người dùng | Tài khoản chưa có Premium |
 | Màn hình trước | APP-07 Trang chủ (bấm thẻ nhiệm vụ bí mật) |
 | Màn hình tiếp theo | APP-34 Giới thiệu Premium; APP-07 khi quay lại |
-| Màn hình liên quan | APP-09 Chi tiết nhiệm vụ (tài khoản Premium xem nhiệm vụ bí mật ở đây), ADM-05 Lịch phát hành tuần (ô nhiệm vụ bí mật) |
+| Màn hình liên quan | APP-09 Chi tiết nhiệm vụ (tài khoản Premium xem nhiệm vụ bí mật ở đây), ADM-05 Lịch nhiệm vụ (ô nhiệm vụ bí mật) |
 | Thiết kế | Bản mô phỏng theo bộ nhận diện GoTogether để làm prototype; team design hoàn thiện sau |
 
 ## 2. Mô tả nghiệp vụ
@@ -185,4 +185,4 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 - APP-07 – Trang chủ (Tuần này) (file `APP-07.md`)
 - APP-34 – Giới thiệu Premium (file `APP-34.md`)
 - APP-09 – Chi tiết nhiệm vụ (file `APP-09.md`)
-- ADM-05 – Lịch phát hành tuần (file `ADM-05.md`)
+- ADM-05 – Lịch nhiệm vụ (file `ADM-05.md`)

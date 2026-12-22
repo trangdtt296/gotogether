@@ -1,0 +1,82 @@
+package vn.gotogether.auth;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.util.concurrent.ThreadLocalRandom;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.jdbc.core.JdbcTemplate;
+import vn.gotogether.support.CommittedTestData;
+
+/**
+ * Chạy sau reverse proxy: IP dùng cho giới hạn theo IP (APP-03 BR-13) là IP client trong {@code
+ * X-Forwarded-For}, không phải IP của proxy ({@code server.forward-headers-strategy=native}). Chạy
+ * Tomcat thật vì MockMvc không đi qua RemoteIpValve; request từ 127.0.0.1 nên được coi là proxy tin
+ * cậy.
+ */
+@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
+class ForwardedClientIpIntegrationTest {
+
+  @Value("${local.server.port}")
+  int port;
+
+  @Value("${server.servlet.context-path}")
+  String contextPath;
+
+  @Autowired JdbcTemplate jdbc;
+
+  String clientIp;
+
+  @BeforeEach
+  void setUp() {
+    ThreadLocalRandom r = ThreadLocalRandom.current();
+    // Dải TEST-NET-3 (RFC 5737), không trùng IP thật
+    clientIp = "203.0.113." + r.nextInt(1, 255);
+    new CommittedTestData(jdbc).deleteSecurityEventsByIp(clientIp);
+  }
+
+  @AfterEach
+  void cleanUp() {
+    new CommittedTestData(jdbc).deleteSecurityEventsByIp(clientIp);
+  }
+
+  @Test
+  void H1_quaProxyThiGhiIpClientTrongXForwardedFor() throws Exception {
+    String body =
+        """
+        {"identifier":"zth1khongtontai","password":"sai",
+         "device":{"deviceId":"zth1-device","platform":"ANDROID"},"attestationToken":"valid"}
+        """;
+    HttpRequest request =
+        HttpRequest.newBuilder(URI.create("http://localhost:" + port + contextPath + "/auth/login"))
+            .header("Content-Type", "application/json")
+            .header("X-Forwarded-For", clientIp)
+            .POST(HttpRequest.BodyPublishers.ofString(body))
+            .build();
+
+    HttpResponse<String> response;
+    try (HttpClient client = HttpClient.newHttpClient()) {
+      response = client.send(request, HttpResponse.BodyHandlers.ofString());
+    }
+
+    assertThat(response.statusCode()).isEqualTo(401);
+    assertThat(
+            jdbc.queryForObject(
+                """
+                SELECT count(*) FROM security_event_log
+                 WHERE ip_address = ? AND event_type = 'LOGIN_FAILED'
+                """,
+                Integer.class,
+                clientIp))
+        .isEqualTo(1);
+  }
+}

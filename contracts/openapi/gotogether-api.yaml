@@ -20,8 +20,4893 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthResponse"
+  /public/app-config:
+    get:
+      tags: [Public]
+      operationId: getAppConfig
+      summary: Cấu hình hệ thống cho app – bảo trì, phiên bản, màn hình chờ, lịch gọi lại (APP-01 BR-11, APP-47)
+      description: Không cần đăng nhập (APP-47 BR-11). Trả `Cache-Control no-store`. Giá trị do admin chỉnh ở ADM-22.
+      parameters:
+        - name: platform
+          in: query
+          required: true
+          schema: { type: string, enum: [IOS, ANDROID] }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppConfigResponse"
+        "400":
+          description: Thiếu hoặc sai `platform`
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /public/legal-documents/{type}:
+    get:
+      tags: [App – Điều khoản]
+      operationId: getCurrentLegalDocument
+      summary: Điều khoản / Chính sách đang hiệu lực (ADM-26), đọc trong app (APP-49 A5, APP-03 AC-08, QĐ-73)
+      parameters:
+        - name: type
+          in: path
+          required: true
+          schema: { type: string, enum: [TERMS_PRIVACY, SENSITIVE_DATA] }
+      responses:
+        "200":
+          description: Phiên bản đang hiệu lực
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LegalDocumentResponse"
+        "404":
+          description: Chưa đăng phiên bản nào
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /auth/refresh:
+    post:
+      tags: [App – Phiên đăng nhập]
+      operationId: refreshSession
+      summary: Đổi refresh token lấy cặp token mới (APP-03 BR-09). Refresh token dùng 1 lần.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefreshTokenRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionTokensResponse"
+        "401":
+          description: Phiên hết hạn / đã hủy / token không đúng (code MSG-01-04)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /auth/login:
+    post:
+      tags: [App – Đăng nhập]
+      operationId: loginWithPassword
+      summary: Đăng nhập bằng tên đăng nhập / email và mật khẩu (APP-03 AC-04, AC-13)
+      description: |
+        Có @ thì xử lý như email, không có thì như tên đăng nhập (BR-02). Kèm mã xác thực ứng dụng
+        App Attest / Play Integrity (BR-13). Tài khoản chờ xóa trả `result = PENDING_DELETION`;
+        gọi lại với `restoreAccount = true` để khôi phục (A8).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PasswordLoginRequest"
+      responses:
+        "200":
+          description: SUCCESS hoặc PENDING_DELETION
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+        "400":
+          description: Ô trống (MSG-03-01, MSG-03-02)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: Sai thông tin (MSG-03-03; MSG-03-05 kèm params `n`, `số phút khóa`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "403":
+          description: Tài khoản bị khóa do vi phạm (MSG-01-05) hoặc thiết bị không đạt xác thực ứng dụng (MSG-03-11)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "423":
+          description: Tạm khóa do sai mật khẩu (MSG-03-04, params `số lần tối đa`, `số phút`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "429":
+          description: IP / thiết bị thất bại quá ngưỡng (MSG-03-10, params `số phút`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /auth/login/social:
+    post:
+      tags: [App – Đăng nhập]
+      operationId: loginWithSocial
+      summary: Đăng nhập / đăng ký nhanh bằng Google hoặc Apple (APP-03 A1, A9, A10)
+      description: |
+        Chưa có tài khoản: trả `result = CONSENT_REQUIRED` kèm `consentDocuments`; app hiện bảng đồng ý
+        (MSG-03-13) rồi gọi lại với `consentDocumentIds`. Email trùng tài khoản đã có thì tự liên kết (BR-06).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SocialLoginRequest"
+      responses:
+        "200":
+          description: SUCCESS, PENDING_DELETION hoặc CONSENT_REQUIRED
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+        "401":
+          description: Google / Apple không xác thực được (MSG-03-07)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "403":
+          description: Tài khoản bị khóa (MSG-01-05) hoặc thiết bị không đạt xác thực ứng dụng (MSG-03-11)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /auth/register/email:
+    post:
+      tags: [App – Đăng ký]
+      operationId: registerSendEmailCode
+      summary: "Đăng ký bước 1: gửi mã xác nhận email (APP-49 AC-06)"
+      description: |
+        Kiểm tra lại V-01, V-04, V-12; chuẩn hóa email (BR-03, QĐ-44), kiểm tra email chưa có tài khoản (V-06),
+        không trong 30 ngày chờ xóa (V-13), chưa vượt giới hạn gửi mã (V-09); tạo mã OTP mục đích "đăng ký"
+        kèm phiên bản điều khoản đang hiệu lực và gửi email. Chưa tạo tài khoản (QĐ-42, BR-10).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterEmailRequest"
+      responses:
+        "200":
+          description: Đã gửi mã; app chuyển APP-04 luồng 1
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RegisterEmailResponse"
+        "400":
+          description: Ô trống (MSG-49-01), sai định dạng (MSG-49-04), chưa tích đồng ý (MSG-49-12)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "409":
+          description: Email đã có tài khoản (MSG-49-06) hoặc đang chờ xóa (MSG-49-13, params `ngày xóa vĩnh viễn` dạng dd/MM/yyyy)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "429":
+          description: Vượt giới hạn gửi mã theo email, IP hoặc thiết bị (MSG-49-09, params `số phút`; QĐ-73)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: Dịch vụ email lỗi, không tính vào giới hạn (MSG-49-11)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /auth/register/complete:
+    post:
+      tags: [App – Đăng ký]
+      operationId: completeRegister
+      summary: "Đăng ký bước 2: hoàn tất, tạo tài khoản và đăng nhập (APP-52 AC-05)"
+      description: |
+        Kiểm tra phiên đăng ký còn hiệu lực, chưa dùng (V-06), email chưa thuộc tài khoản nào (V-07), tên đăng
+        nhập (V-02, V-03), mật khẩu (V-04, QĐ-70). Hợp lệ thì tạo tài khoản "Đang hoạt động" (BR-07), băm mật khẩu
+        (BR-08), lưu đồng ý điều khoản đã tích ở APP-49, hủy phiên đăng ký và trả phiên đăng nhập. Tài khoản mới
+        chưa có hồ sơ (`profileCompleted = false`): app chuyển APP-05.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CompleteRegisterRequest"
+      responses:
+        "200":
+          description: Đã tạo tài khoản; `result = SUCCESS`, `newAccount = true`
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+        "400":
+          description: Ô trống (MSG-52-01), tên sai định dạng (MSG-52-02), mật khẩu chưa đạt (MSG-52-05)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "409":
+          description: Tên đã có người dùng (MSG-52-03, params `gợi ý 1`, `gợi ý 2`), dành riêng (MSG-52-04) hoặc email vừa được dùng cho tài khoản khác (MSG-49-06)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "410":
+          description: Phiên đăng ký hết hạn hoặc đã dùng (MSG-52-09)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /auth/register/cancel:
+    post:
+      tags: [App – Đăng ký]
+      operationId: cancelRegister
+      summary: "Đăng ký bước 2: thoát, hủy phiên đăng ký (APP-52 A2)"
+      description: |
+        Người dùng chọn "Thoát" ở MSG-52-10: hủy phiên đăng ký, không có tài khoản nào được tạo. Phiên không có,
+        hết hạn hoặc đã dùng thì bỏ qua, vẫn trả 204.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CancelRegisterRequest"
+      responses:
+        "204":
+          description: Đã hủy (hoặc phiên không còn)
+  /auth/password/forgot:
+    post:
+      tags: [App – Quên mật khẩu]
+      operationId: forgotPassword
+      summary: Gửi mã đặt lại mật khẩu (APP-48 AC-02)
+      description: |
+        Kiểm tra lại V-01, V-02; chuẩn hóa email (BR-01, QĐ-44), kiểm tra email thuộc một tài khoản (V-03), tài
+        khoản không bị khóa do vi phạm (V-04; khóa tạm do sai mật khẩu vẫn dùng được, BR-06), chưa vượt giới hạn
+        gửi mã chung của APP-04 (V-05, BR-03); tạo mã OTP mục đích "đặt lại mật khẩu" và gửi email. Chưa đổi gì ở
+        tài khoản (BR-05). Tài khoản Google / Apple chưa có mật khẩu vẫn dùng được (BR-04).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ForgotPasswordRequest"
+      responses:
+        "200":
+          description: Đã gửi mã; app chuyển APP-04 luồng 2
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForgotPasswordResponse"
+        "400":
+          description: Ô trống (MSG-48-01), sai định dạng (MSG-48-02), email chưa đăng ký (MSG-48-03)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "403":
+          description: Tài khoản bị khóa do vi phạm (MSG-01-05)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "429":
+          description: Vượt giới hạn gửi mã theo email, IP hoặc thiết bị (MSG-48-04, params `số phút`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: Dịch vụ email lỗi, không tính vào giới hạn (MSG-48-07)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /auth/password/reset:
+    post:
+      tags: [App – Quên mật khẩu]
+      operationId: resetPassword
+      summary: Đặt mật khẩu mới bằng phiên đặt lại (APP-50 AC-03)
+      description: |
+        Kiểm tra lại V-01, V-02 (QĐ-70); phiên đặt lại còn hiệu lực, chưa dùng (V-04, BR-04); mật khẩu mới khác
+        mật khẩu hiện tại (V-05, BR-03; bỏ qua khi tài khoản chưa có mật khẩu). Lưu mật khẩu đã băm, hủy phiên đặt
+        lại, đưa bộ đếm sai mật khẩu về 0 và gỡ khóa tạm (BR-05), đăng xuất mọi thiết bị (BR-06; trừ khi tạo mật
+        khẩu lần đầu, A2), gửi email thông báo (BR-07).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResetPasswordRequest"
+      responses:
+        "200":
+          description: Đã lưu mật khẩu mới
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResetPasswordResponse"
+        "400":
+          description: Ô trống (MSG-50-01), mật khẩu chưa đạt (MSG-50-02)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "403":
+          description: Tài khoản bị khóa do vi phạm (MSG-01-05)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "409":
+          description: Mật khẩu mới giống mật khẩu hiện tại (MSG-50-04)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "410":
+          description: Phiên đặt lại hết hạn hoặc đã dùng (MSG-50-05)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /auth/password/reset/cancel:
+    post:
+      tags: [App – Quên mật khẩu]
+      operationId: cancelResetPassword
+      summary: Hủy phiên đặt lại mật khẩu (APP-50 A1)
+      description: |
+        Người dùng chọn "Hủy" ở MSG-50-06: hủy phiên đặt lại, mật khẩu cũ giữ nguyên. Phiên không có, hết hạn
+        hoặc đã dùng thì bỏ qua, vẫn trả 204.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CancelResetPasswordRequest"
+      responses:
+        "204":
+          description: Đã hủy (hoặc phiên không còn)
+  /auth/otp/verify:
+    post:
+      tags: [App – Mã OTP]
+      operationId: verifyOtp
+      summary: "Kiểm tra mã OTP, cấp phiên đăng ký / đặt lại mật khẩu (APP-04 AC-01, AC-03)"
+      description: |
+        Kiểm tra mã gửi gần nhất của email theo luồng (BR-01, V-02), số lần sai (BR-04, V-03), thời hạn (V-04).
+        Luồng 1: cấp phiên đăng ký dùng 1 lần cho APP-52 (BR-12). Luồng 2: kiểm tra tài khoản không bị khóa (V-07),
+        cấp phiên đặt lại mật khẩu dùng 1 lần cho APP-50 (BR-07).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VerifyOtpRequest"
+      responses:
+        "200":
+          description: Mã đúng; app chuyển APP-52 (luồng 1) hoặc APP-50 (luồng 2)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VerifyOtpResponse"
+        "400":
+          description: Mã sai (MSG-04-01, params `n` = số lần thử còn lại); luồng 2 email không còn tài khoản (MSG-48-03)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "403":
+          description: Luồng 2, tài khoản bị khóa do vi phạm (MSG-01-05)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "410":
+          description: Sai quá số lần, mã bị hủy (MSG-04-02, params `số lần tối đa`) hoặc mã hết hạn / đã dùng / đã bị thay (MSG-04-03)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /auth/otp/resend:
+    post:
+      tags: [App – Mã OTP]
+      operationId: resendOtp
+      summary: "Gửi lại mã OTP tới cùng email, cùng mục đích (APP-04 AC-04)"
+      description: |
+        Mã mới làm mã cũ cùng mục đích hết hiệu lực (BR-02); tính vào giới hạn gửi mã chung (BR-03, V-05).
+        Luồng 1 giữ đồng ý điều khoản đã tích ở APP-49. Dịch vụ email lỗi không tính vào giới hạn (E7).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResendOtpRequest"
+      responses:
+        "200":
+          description: Đã gửi mã mới; app hiện MSG-04-04 và đếm ngược lại
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResendOtpResponse"
+        "400":
+          description: Luồng 2, email không còn tài khoản (MSG-48-03)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "403":
+          description: Luồng 2, tài khoản bị khóa do vi phạm (MSG-01-05)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "409":
+          description: Luồng 1, email chưa qua APP-49 (không có mã đăng ký trước đó)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "429":
+          description: Vượt giới hạn gửi mã theo email, IP hoặc thiết bị (MSG-04-05, params `số phút`; QĐ-73)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: Dịch vụ email lỗi, không tính vào giới hạn (MSG-04-09)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /app/auth/logout:
+    post:
+      tags: [App – Phiên đăng nhập]
+      operationId: logout
+      summary: Đăng xuất thiết bị hiện tại (APP-42)
+      security:
+        - bearerAuth: []
+      responses:
+        "204":
+          description: Đã đăng xuất
+        "401":
+          description: Chưa đăng nhập hoặc phiên đã kết thúc (code MSG-01-04)
+  /app/auth/session:
+    get:
+      tags: [App – Phiên đăng nhập]
+      operationId: getSessionStatus
+      summary: Kiểm tra phiên khi mở app (APP-07 BR-14)
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionStatusResponse"
+        "401":
+          description: Phiên hết hạn hoặc đã bị hủy (code MSG-01-04)
+  /app/auth/consents:
+    post:
+      tags: [App – Phiên đăng nhập]
+      operationId: reconsent
+      summary: Đồng ý điều khoản mới (APP-07 A8)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReconsentRequest"
+      responses:
+        "204":
+          description: Đã lưu
+        "409":
+          description: Điều khoản vừa đổi phiên bản (code MSG-03-13)
+  /app/missions/{missionId}:
+    get:
+      tags: [App – Nhiệm vụ]
+      operationId: getAppMission
+      summary: Chi tiết nhiệm vụ (APP-09)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: missionId
+          in: path
+          required: true
+          schema: { type: integer, format: int64 }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AppMissionResponse" }
+  /app/missions/{missionId}/checkin:
+    post:
+      tags: [App – Check-in]
+      operationId: checkinMission
+      summary: Check-in nhiệm vụ (APP-17 AC-01)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: missionId
+          in: path
+          required: true
+          schema: { type: integer, format: int64 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CheckinRequest"
+      responses:
+        "200":
+          description: Check-in hợp lệ, bắt đầu đồng hồ gửi ảnh
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CheckinResponse" }
+        "400":
+          description: MSG-17-03 (thiếu dữ liệu)
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "409":
+          description: MSG-21-05, MSG-21-06, MSG-21-10 hoặc MSG-21-12
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "422":
+          description: MSG-17-02, MSG-21-01 hoặc MSG-21-03
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+  /app/attempts/{attemptId}/submit:
+    post:
+      tags: [App – Check-in]
+      operationId: submitAttempt
+      summary: Gửi ảnh kép để hoàn thành nhiệm vụ (APP-19 AC-01)
+      description: Máy chủ tính hạn theo giờ máy chủ lúc bắt đầu nhận ảnh, cộng gia hạn tải ảnh (BR-05).
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: attemptId
+          in: path
+          required: true
+          schema: { type: integer, format: int64 }
+        - name: faceCount
+          in: query
+          required: true
+          description: Số khuôn mặt app đếm được, tối thiểu 2 (BR-09)
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [photo]
+              properties:
+                photo:
+                  type: string
+                  format: binary
+                  description: Ảnh kép đã ghép (camera trước nhỏ ở góc), JPG, PNG hoặc HEIC
+      responses:
+        "200":
+          description: Đã ghi nhận hoàn thành
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SubmitResponse" }
+        "400":
+          description: MSG-19-04 (ảnh thiếu hoặc sai định dạng)
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "403":
+          description: MSG-21-07 (không còn trong nhóm hoặc không phải người check-in)
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "409":
+          description: MSG-21-04, MSG-21-05, MSG-21-06 hoặc MSG-21-10
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "422":
+          description: MSG-18-04 (dưới 2 khuôn mặt)
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+  /app/home/cities:
+    get:
+      tags: [App – Trang chủ]
+      operationId: getHomeCities
+      summary: Danh sách thành phố để đổi (APP-08)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: latitude
+          in: query
+          schema: { type: number, format: double }
+        - name: longitude
+          in: query
+          schema: { type: number, format: double }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HomeCityListResponse" }
+  /app/places/area:
+    get:
+      tags: [App – Đề xuất]
+      summary: Vùng bản đồ của thành phố (APP-30)
+      parameters:
+        - { name: cityId, in: query, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "200":
+          description: Thành công
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AppPlaceArea" }
+        "503":
+          description: MSG-47-08 dịch vụ bản đồ lỗi hoặc quá hạn mức
+  /app/places/search:
+    get:
+      tags: [App – Đề xuất]
+      summary: Tìm địa điểm trong thành phố (APP-30)
+      parameters:
+        - { name: cityId, in: query, required: true, schema: { type: integer, format: int64 } }
+        - { name: q, in: query, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Thành công
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AppPlaceList" }
+        "503":
+          description: MSG-47-08 dịch vụ bản đồ lỗi hoặc quá hạn mức
+  /app/places/detail:
+    get:
+      tags: [App – Đề xuất]
+      summary: Tọa độ của một gợi ý chưa có tọa độ (APP-30)
+      parameters:
+        - { name: id, in: query, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Thành công
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AppPlace" }
+        "503":
+          description: MSG-47-08 dịch vụ bản đồ lỗi hoặc quá hạn mức
+  /app/places/pin:
+    get:
+      tags: [App – Đề xuất]
+      summary: Địa chỉ của điểm dưới ghim (APP-30)
+      parameters:
+        - { name: cityId, in: query, required: true, schema: { type: integer, format: int64 } }
+        - { name: lat, in: query, required: true, schema: { type: number, format: double } }
+        - { name: lng, in: query, required: true, schema: { type: number, format: double } }
+      responses:
+        "200":
+          description: Thành công
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AppPin" }
+        "503":
+          description: MSG-47-08 dịch vụ bản đồ lỗi hoặc quá hạn mức
+  /app/proposals/form:
+    get:
+      tags: [App – Đề xuất]
+      summary: Dữ liệu mở form đề xuất (APP-29)
+      parameters:
+        - { name: proposalId, in: query, schema: { type: integer, format: int64 } }
+      responses:
+        "200":
+          description: Giới hạn tuần và nội dung đang sửa
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProposalFormResponse" }
+        "404":
+          description: Đề xuất không còn chờ bổ sung
+  /app/proposals:
+    get:
+      tags: [App – Đề xuất]
+      summary: Đề xuất của tôi (APP-31)
+      responses:
+        "200":
+          description: Danh sách, mới nhất trên cùng
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MyProposalList" }
+    post:
+      tags: [App – Đề xuất]
+      summary: Gửi đề xuất nhiệm vụ (APP-29)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SaveProposalRequest" }
+      responses:
+        "201":
+          description: Đã gửi
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProposalCreatedResponse" }
+        "400":
+          description: MSG-29-01, 02, 03, 09, 11 hoặc MSG-30-01
+        "409":
+          description: MSG-29-07 đủ giới hạn tuần, MSG-29-10 trùng đề xuất
+  /app/proposals/{proposalId}:
+    get:
+      tags: [App – Đề xuất]
+      summary: Chi tiết đề xuất (APP-44)
+      parameters:
+        - { name: proposalId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "200":
+          description: Nội dung đã gửi và trạng thái
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProposalDetail" }
+        "404":
+          description: Đề xuất đã bị xóa hoặc đã rút
+    delete:
+      tags: [App – Đề xuất]
+      summary: Rút đề xuất Đã gửi (APP-44)
+      parameters:
+        - { name: proposalId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "204":
+          description: Đã rút
+        "404":
+          description: Đề xuất không còn ở trạng thái Đã gửi
+    put:
+      tags: [App – Đề xuất]
+      summary: Sửa và gửi lại đề xuất Cần bổ sung (APP-29)
+      parameters:
+        - { name: proposalId, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SaveProposalRequest" }
+      responses:
+        "204":
+          description: Đã gửi lại
+        "404":
+          description: Đề xuất không còn chờ bổ sung
+        "409":
+          description: MSG-29-10 trùng đề xuất
+  /app/leaderboard:
+    get:
+      tags: [App – Xếp hạng]
+      summary: Bảng xếp hạng (APP-27)
+      parameters:
+        - { name: cityId, in: query, required: false, schema: { type: integer, format: int64 } }
+        - { name: seasonId, in: query, required: false, schema: { type: integer, format: int64 } }
+      responses:
+        "200":
+          description: Bảng xếp hạng một thành phố trong một mùa
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LeaderboardResponse" }
+  /app/leaderboard/groups/{groupId}:
+    get:
+      tags: [App – Xếp hạng]
+      summary: Chi tiết hạng nhóm (APP-28)
+      parameters:
+        - { name: groupId, in: path, required: true, schema: { type: integer, format: int64 } }
+        - name: seasonId
+          in: query
+          description: Mùa đang xem ở bảng; bỏ trống hoặc không thuộc thành phố thì lấy mùa mới nhất đã bắt đầu
+          schema: { type: integer, format: int64 }
+      responses:
+        "200":
+          description: Hạng, điểm mùa, số tem và điểm theo từng tuần
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/GroupRankResponse" }
+        "404":
+          description: Không tìm thấy nhóm, hoặc nhóm đã giải tán và không có trong bảng của mùa
+  /app/passport:
+    get:
+      tags: [App – Hộ chiếu]
+      summary: Hộ chiếu của tôi (APP-22)
+      parameters:
+        - { name: cityId, in: query, required: false, schema: { type: integer, format: int64 } }
+        - { name: seasonId, in: query, required: false, schema: { type: integer, format: int64 } }
+      responses:
+        "200":
+          description: Hộ chiếu của một thành phố trong một mùa
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PassportResponse" }
+  /app/stamps/{missionId}:
+    get:
+      tags: [App – Hộ chiếu]
+      summary: Chi tiết tem (APP-23)
+      parameters:
+        - { name: missionId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "200":
+          description: Chi tiết một con tem trong hộ chiếu của người gọi
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StampDetailResponse" }
+        "404":
+          description: MSG-23-02 tem không thuộc hộ chiếu của người gọi
+  /app/stamps/{missionId}/photo:
+    get:
+      tags: [App – Hộ chiếu]
+      summary: Ảnh kép của tem (APP-23)
+      parameters:
+        - { name: missionId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "200":
+          description: Ảnh (riêng tư, cần đăng nhập)
+          content:
+            image/jpeg:
+              schema: { type: string, format: binary }
+        "404":
+          description: MSG-23-02, hoặc ảnh đã bị ẩn
+  /app/me/collection:
+    get:
+      tags: [App – Hộ chiếu]
+      summary: Bộ sưu tập của tôi (APP-26)
+      responses:
+        "200":
+          description: Số tem, tem theo thành phố và huy hiệu qua mọi nhóm
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CollectionResponse" }
+  /app/me/collection/cities/{cityId}:
+    get:
+      tags: [App – Hộ chiếu]
+      summary: Tem của tôi ở một thành phố (APP-45)
+      parameters:
+        - { name: cityId, in: path, required: true, schema: { type: integer, format: int64 } }
+        - name: seasonId
+          in: query
+          description: Mùa cần xem; bỏ trống hoặc không có trong bộ lọc thì lấy mùa đang diễn ra
+          schema: { type: integer, format: int64 }
+      responses:
+        "200":
+          description: Tổng tem, số mùa và lưới tem theo tuần của mùa đang xem
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CityStampsResponse" }
+        "404":
+          description: Không tìm thấy thành phố
+  /app/groups/{groupId}/album:
+    get:
+      tags: [App – Hộ chiếu]
+      summary: Album ảnh nhóm theo mùa (APP-24)
+      parameters:
+        - { name: groupId, in: path, required: true, schema: { type: integer, format: int64 } }
+        - name: seasonId
+          in: query
+          description: Mùa cần xem; bỏ trống hoặc không thuộc thành phố của nhóm thì lấy mùa đang diễn ra
+          schema: { type: integer, format: int64 }
+      responses:
+        "200":
+          description: Ảnh kép của nhóm, tuần mới nhất trước
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AlbumResponse" }
+        "404":
+          description: MSG-15-01 người gọi không còn là thành viên nhóm (BR-04)
+  /app/groups/{groupId}/album/photos/{completionId}:
+    get:
+      tags: [App – Hộ chiếu]
+      summary: Ảnh kép trong album, thu nhỏ hoặc gốc (APP-24)
+      parameters:
+        - { name: groupId, in: path, required: true, schema: { type: integer, format: int64 } }
+        - { name: completionId, in: path, required: true, schema: { type: integer, format: int64 } }
+        - name: thumb
+          in: query
+          description: true trả ảnh thu nhỏ cho lưới
+          schema: { type: boolean, default: false }
+      responses:
+        "200":
+          description: Ảnh (riêng tư, cần đăng nhập)
+          content:
+            image/jpeg:
+              schema: { type: string, format: binary }
+        "404":
+          description: MSG-15-01 không còn là thành viên nhóm, hoặc ảnh không có / đã bị ẩn
+  /app/poster:
+    get:
+      tags: [App – Hộ chiếu]
+      summary: Poster cuối mùa của tôi ở một thành phố (APP-25)
+      parameters:
+        - { name: cityId, in: query, required: true, schema: { type: integer, format: int64 } }
+        - name: seasonId
+          in: query
+          description: Bỏ trống thì lấy mùa đang diễn ra, không có thì mùa mới nhất người dùng có tem
+          schema: { type: integer, format: int64 }
+      responses:
+        "200":
+          description: Dữ liệu poster của riêng người dùng
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PosterResponse" }
+        "404":
+          description: Không tìm thấy thành phố
+  /app/poster/settings:
+    put:
+      tags: [App – Hộ chiếu]
+      summary: Lưu khổ và ảnh của poster, chỉ của người dùng hiện tại (APP-25)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PosterSettingRequest" }
+      responses:
+        "200":
+          description: Poster sau khi lưu
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PosterResponse" }
+        "400":
+          description: MSG-25-04 số ảnh không đúng khổ, hoặc ảnh không phải của người dùng
+  /app/poster/photos/{stampId}:
+    get:
+      tags: [App – Hộ chiếu]
+      summary: Ảnh kép của một tem dùng cho poster (APP-25)
+      parameters:
+        - { name: stampId, in: path, required: true, schema: { type: integer, format: int64 } }
+        - name: thumb
+          in: query
+          schema: { type: boolean, default: false }
+      responses:
+        "200":
+          description: Ảnh (riêng tư, cần đăng nhập, chỉ chủ tem)
+          content:
+            image/jpeg:
+              schema: { type: string, format: binary }
+        "404":
+          description: Ảnh không phải của người dùng, đã hủy hoặc bị ẩn
+  /app/home:
+    get:
+      tags: [App – Trang chủ]
+      operationId: getHome
+      summary: Dữ liệu Trang chủ (APP-07)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: cityId
+          in: query
+          description: Thành phố người dùng đã tự chọn (BR-01)
+          schema: { type: integer, format: int64 }
+        - name: latitude
+          in: query
+          schema: { type: number, format: double }
+        - name: longitude
+          in: query
+          schema: { type: number, format: double }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HomeResponse"
+  /app/cities:
+    get:
+      tags: [App – Thành phố]
+      operationId: listActiveCities
+      summary: Mọi thành phố, theo thứ tự hiển thị (APP-05 BR-04, ADM-18)
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CityResponse"
+  /app/groups:
+    post:
+      tags: [App – Nhóm]
+      operationId: createGroup
+      summary: Tạo nhóm, người tạo là trưởng nhóm (APP-12 AC-03)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateGroupRequest"
+      responses:
+        "201":
+          description: Đã tạo
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreateGroupResponse"
+        "400":
+          description: MSG-12-01, MSG-12-02, MSG-12-03 hoặc MSG-12-10
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "409":
+          description: Hết lượt đổi nhóm trong tuần, hoặc trưởng nhóm cũ chưa chuyển quyền (ERR_CONFLICT, hiện detail)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /app/groups/avatar:
+    post:
+      tags: [App – Nhóm]
+      operationId: uploadGroupAvatar
+      summary: Tải ảnh nhóm trước khi tạo nhóm (APP-12 BR-02, V-04)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: JPG, PNG hoặc HEIC, tối đa 10 MB
+      responses:
+        "201":
+          description: Đã tải lên
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GroupAvatarUploadResponse"
+        "400":
+          description: Sai định dạng hoặc quá dung lượng (MSG-12-06)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /app/groups/create-options:
+    get:
+      tags: [App – Nhóm]
+      operationId: getCreateGroupOptions
+      summary: Thành phố còn trống và đã có nhóm để tạo nhóm (APP-12 BR-07, A2)
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreateGroupOptionsResponse"
+  /app/groups/{groupId}:
+    delete:
+      tags: [App – Nhóm]
+      operationId: dissolveGroup
+      summary: Giải tán nhóm (APP-16 AC-05)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: groupId
+          in: path
+          required: true
+          schema: { type: integer, format: int64 }
+      responses:
+        "204":
+          description: Đã lưu
+        "4XX":
+          description: Lỗi nghiệp vụ (MSG-15-01, MSG-16-xx)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+    get:
+      tags: [App – Nhóm]
+      operationId: getGroupDetail
+      summary: Trang chung của nhóm, chỉ thành viên xem được (APP-15)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: groupId
+          in: path
+          required: true
+          schema: { type: integer, format: int64 }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GroupDetailResponse"
+        "404":
+          description: Không còn là thành viên hoặc nhóm đã giải tán (MSG-15-01)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /app/groups/{groupId}/manage:
+    get:
+      tags: [App – Nhóm]
+      operationId: getGroupManage
+      summary: Thông tin, thành viên và yêu cầu chờ duyệt (APP-16)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: groupId
+          in: path
+          required: true
+          schema: { type: integer, format: int64 }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GroupManageResponse"
+        "4XX":
+          description: Lỗi nghiệp vụ (MSG-15-01, MSG-16-xx)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /app/groups/{groupId}/name:
+    put:
+      tags: [App – Nhóm]
+      operationId: renameGroup
+      summary: Đổi tên nhóm (APP-16 AC-02)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: groupId
+          in: path
+          required: true
+          schema: { type: integer, format: int64 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RenameGroupRequest"
+      responses:
+        "204":
+          description: Đã lưu
+        "4XX":
+          description: Lỗi nghiệp vụ (MSG-15-01, MSG-16-xx)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /app/groups/{groupId}/avatar:
+    put:
+      tags: [App – Nhóm]
+      operationId: changeGroupAvatar
+      summary: Đổi ảnh nhóm (APP-16 AC-01)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: groupId
+          in: path
+          required: true
+          schema: { type: integer, format: int64 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GroupAvatarRequest"
+      responses:
+        "204":
+          description: Đã lưu
+        "4XX":
+          description: Lỗi nghiệp vụ (MSG-15-01, MSG-16-xx)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /app/groups/{groupId}/leader:
+    put:
+      tags: [App – Nhóm]
+      operationId: transferGroupLeader
+      summary: Chuyển quyền trưởng nhóm (APP-16 A3)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: groupId
+          in: path
+          required: true
+          schema: { type: integer, format: int64 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SuccessorRequest"
+      responses:
+        "204":
+          description: Đã lưu
+        "4XX":
+          description: Lỗi nghiệp vụ (MSG-15-01, MSG-16-xx)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /app/groups/{groupId}/members/{userId}:
+    delete:
+      tags: [App – Nhóm]
+      operationId: removeGroupMember
+      summary: Xóa thành viên (APP-16 A4)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: groupId
+          in: path
+          required: true
+          schema: { type: integer, format: int64 }
+        - name: userId
+          in: path
+          required: true
+          schema: { type: integer, format: int64 }
+      responses:
+        "204":
+          description: Đã lưu
+        "4XX":
+          description: Lỗi nghiệp vụ (MSG-15-01, MSG-16-xx)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /app/groups/{groupId}/leave:
+    post:
+      tags: [App – Nhóm]
+      operationId: leaveGroup
+      summary: Rời nhóm (APP-16 AC-04, AC-09)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: groupId
+          in: path
+          required: true
+          schema: { type: integer, format: int64 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SuccessorRequest"
+      responses:
+        "204":
+          description: Đã lưu
+        "4XX":
+          description: Lỗi nghiệp vụ (MSG-15-01, MSG-16-xx)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /app/groups/{groupId}/join-requests/{requestId}/approve:
+    post:
+      tags: [App – Nhóm]
+      operationId: approveJoinRequest
+      summary: Duyệt yêu cầu (APP-16 AC-07)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: groupId
+          in: path
+          required: true
+          schema: { type: integer, format: int64 }
+        - name: requestId
+          in: path
+          required: true
+          schema: { type: integer, format: int64 }
+      responses:
+        "204":
+          description: Đã lưu
+        "4XX":
+          description: Lỗi nghiệp vụ (MSG-15-01, MSG-16-xx)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /app/groups/{groupId}/join-requests/{requestId}/reject:
+    post:
+      tags: [App – Nhóm]
+      operationId: rejectJoinRequest
+      summary: Từ chối yêu cầu (APP-16 AC-08)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: groupId
+          in: path
+          required: true
+          schema: { type: integer, format: int64 }
+        - name: requestId
+          in: path
+          required: true
+          schema: { type: integer, format: int64 }
+      responses:
+        "204":
+          description: Đã lưu
+        "4XX":
+          description: Lỗi nghiệp vụ (MSG-15-01, MSG-16-xx)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /app/groups/{groupId}/invite:
+    get:
+      tags: [App – Nhóm]
+      operationId: getGroupInvite
+      summary: Mã mời của nhóm, chỉ thành viên xem được (APP-13)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: groupId
+          in: path
+          required: true
+          schema: { type: integer, format: int64 }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GroupInviteResponse"
+        "404":
+          description: Không phải thành viên của nhóm
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /app/groups/join-preview:
+    post:
+      tags: [App – Nhóm]
+      operationId: previewJoinGroup
+      summary: Xem trước nhóm theo mã mời (APP-14 AC-02)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JoinGroupRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GroupPreviewResponse"
+        "400":
+          description: MSG-14-02, 05, 11
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "429":
+          description: Thử sai quá nhiều lần (MSG-14-06)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /app/groups/join-requests:
+    post:
+      tags: [App – Nhóm]
+      operationId: requestJoinGroup
+      summary: Gửi yêu cầu tham gia nhóm (APP-14 AC-01)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JoinGroupRequest"
+      responses:
+        "201":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GroupPreviewResponse"
+        "400":
+          description: MSG-14-02, 05, 07, 11
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "429":
+          description: Thử sai quá nhiều lần (MSG-14-06)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /app/me/groups:
+    get:
+      tags: [App – Nhóm]
+      operationId: getMyGroups
+      summary: Nhóm đang tham gia, kèm tiến độ tuần, điểm và hạng mùa (APP-11)
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MyGroupsResponse"
+  /app/me/overview:
+    get:
+      tags: [App – Hồ sơ]
+      operationId: getMyOverview
+      summary: "Nội dung tab Tôi: tên, ảnh, thành phố, ngày tham gia, 3 ô số (APP-40)"
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MeOverviewResponse"
+  /app/me/profile:
+    get:
+      tags: [App – Hồ sơ]
+      operationId: getMyProfile
+      summary: Hồ sơ hiện tại, kèm tên và ảnh điền sẵn từ Google (APP-05 BR-06, A2)
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProfileResponse"
+    patch:
+      tags: [App – Hồ sơ]
+      operationId: updateMyProfile
+      summary: Sửa hồ sơ - tên, giới tính, thành phố chính, ảnh; không sửa ngày sinh (APP-41)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProfileRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProfileResponse"
+        "400":
+          description: Ô không hợp lệ (code MSG-05-xx) hoặc khóa ảnh sai (ERR_VALIDATION)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "409":
+          description: Hồ sơ chưa được tạo (ERR_CONFLICT)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+    put:
+      tags: [App – Hồ sơ]
+      operationId: completeMyProfile
+      summary: Lưu hồ sơ ở lần đăng nhập đầu (APP-05 AC-08, BR-01, BR-07)
+      description: >-
+        Máy chủ kiểm tra lại mọi ô và trả mã MSG của lỗi đầu tiên: MSG-05-01, MSG-05-02, MSG-05-03 (tên),
+        MSG-05-05, MSG-05-06 (ngày sinh), MSG-05-13 (chưa đủ 16 tuổi, BR-11), MSG-05-12 (giới tính),
+        MSG-05-07 (thành phố). Hồ sơ đã hoàn tất thì trả 409 ERR_CONFLICT (ngày sinh khóa sau khi lưu).
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CompleteProfileRequest"
+      responses:
+        "200":
+          description: Đã lưu, hồ sơ hoàn tất
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProfileResponse"
+        "400":
+          description: Ô không hợp lệ (code MSG-05-xx) hoặc khóa ảnh sai (ERR_VALIDATION)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "409":
+          description: Hồ sơ đã hoàn tất (ERR_CONFLICT)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /app/me/account:
+    get:
+      tags: [App – Cài đặt]
+      operationId: getMyAccount
+      summary: Thông tin tài khoản ở mục Tài khoản (APP-42 STT 2, BR-09)
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccountSummaryResponse"
+  /app/me/device:
+    put:
+      tags: [App – Cài đặt]
+      operationId: registerMyDevice
+      summary: Đăng ký mã nhận thông báo đẩy của máy này (APP-06, APP-42); gọi lại thì cập nhật
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterDeviceRequest"
+      responses:
+        "204":
+          description: Đã lưu
+  /app/me/device/{deviceId}:
+    delete:
+      tags: [App – Cài đặt]
+      operationId: unregisterMyDevice
+      summary: Gỡ mã nhận thông báo đẩy của máy này, vd khi đăng xuất (APP-42 A2); không có máy thì bỏ qua
+      security:
+        - bearerAuth: []
+      parameters:
+        - { name: deviceId, in: path, required: true, schema: { type: string } }
+      responses:
+        "204":
+          description: Đã gỡ
+  /app/me/notification-settings:
+    get:
+      tags: [App – Cài đặt]
+      operationId: getMyNotificationSettings
+      summary: 4 công tắc thông báo (APP-42 BR-01); chưa từng lưu thì bật hết
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationSettingsResponse"
+    put:
+      tags: [App – Cài đặt]
+      operationId: updateMyNotificationSettings
+      summary: Lưu ngay khi gạt công tắc (APP-42 AC-01), gửi đủ 4 công tắc
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NotificationSettingsRequest"
+      responses:
+        "200":
+          description: Đã lưu
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationSettingsResponse"
+  /app/me/password:
+    post:
+      tags: [App – Đổi mật khẩu]
+      operationId: changeMyPassword
+      summary: Đổi mật khẩu khi đang đăng nhập (APP-51 AC-02)
+      description: |
+        Kiểm tra đủ 3 ô (V-01), quy tắc mật khẩu (V-02), khóa tạm (BR-04), mật khẩu hiện tại (V-03, sai tính vào bộ
+        đếm chung với đăng nhập), mật khẩu mới khác mật khẩu hiện tại (V-05). Thành công: lưu mật khẩu mới, đăng xuất
+        các thiết bị khác (BR-05), cấp lại phiên cho thiết bị đang dùng, gửi email thông báo (BR-06).
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangePasswordRequest"
+      responses:
+        "200":
+          description: Đã đổi; app lưu phiên mới thay phiên cũ
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionTokensResponse"
+        "400":
+          description: Thiếu ô (MSG-51-01), không đạt quy tắc (MSG-51-02), mật khẩu hiện tại sai (MSG-51-03, params `n` = số lần thử còn lại)
+        "409":
+          description: Mật khẩu mới trùng mật khẩu hiện tại (MSG-51-05); tài khoản chưa có mật khẩu
+        "423":
+          description: Tài khoản đang bị khóa tạm (MSG-51-04)
+  /app/me/identities/google:
+    post:
+      tags: [App – Cài đặt]
+      operationId: linkMyGoogle
+      summary: Liên kết Google (APP-42 AC-02, A1)
+      description: Tài khoản Google phải có email (chuẩn hóa) trùng email tài khoản và chưa gắn với tài khoản khác (BR-02).
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LinkGoogleRequest"
+      responses:
+        "204":
+          description: Đã liên kết (MSG-42-01)
+        "401":
+          description: Token Google không hợp lệ (MSG-03-07)
+        "409":
+          description: Tài khoản Google đã thuộc tài khoản khác hoặc email khác email tài khoản (MSG-42-02)
+    delete:
+      tags: [App – Cài đặt]
+      operationId: unlinkMyGoogle
+      summary: Hủy liên kết Google (APP-42 AC-05, A4)
+      security:
+        - bearerAuth: []
+      responses:
+        "204":
+          description: Đã hủy liên kết (hoặc chưa liên kết)
+        "409":
+          description: Tài khoản chưa có mật khẩu, không hủy được liên kết cuối cùng (MSG-42-07)
+  /app/me/deletion/otp:
+    post:
+      tags: [App – Cài đặt]
+      operationId: sendMyDeletionOtp
+      summary: Gửi mã xác thực lại để xóa tài khoản chưa có mật khẩu (APP-42 BR-10)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeviceOnlyRequest"
+      responses:
+        "200":
+          description: Đã gửi mã tới email tài khoản
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResendOtpResponse"
+        "409":
+          description: Tài khoản có mật khẩu (xác thực bằng mật khẩu)
+        "429":
+          description: Vượt giới hạn gửi mã (MSG-04-05)
+        "503":
+          description: Dịch vụ email lỗi (MSG-04-09)
+  /app/me/deletion:
+    post:
+      tags: [App – Cài đặt]
+      operationId: deleteMyAccount
+      summary: Xác nhận xóa tài khoản, chờ xóa 30 ngày (APP-42 AC-12, A3)
+      description: |
+        Xác thực lại bằng mật khẩu (tài khoản có mật khẩu) hoặc mã OTP (tài khoản chưa có mật khẩu) (BR-10). Đúng thì
+        tài khoản chờ xóa 30 ngày (BR-11), mọi phiên bị hủy, gửi email xác nhận kèm ngày xóa vĩnh viễn.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeleteAccountRequest"
+      responses:
+        "204":
+          description: Đã chuyển sang chờ xóa (MSG-42-05)
+        "400":
+          description: Mật khẩu hoặc mã sai (MSG-42-12, params `n`); mã sai quá số lần (MSG-04-02); mã hết hạn (MSG-04-03)
+        "423":
+          description: Sai mật khẩu quá số lần, khóa tạm (MSG-51-04)
+  /app/me/avatar:
+    post:
+      tags: [App – Hồ sơ]
+      operationId: uploadMyAvatar
+      summary: Tải ảnh đại diện lên ngay khi chọn (APP-05 A1, BR-05, V-08)
+      description: App cắt vuông ở giữa và nén trước khi gửi. Ảnh chỉ gắn vào hồ sơ khi lưu hồ sơ với avatarAction SET.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: JPG, PNG hoặc HEIC, tối đa 10 MB
+      responses:
+        "201":
+          description: Đã tải lên
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AvatarUploadResponse"
+        "400":
+          description: Sai định dạng hoặc quá dung lượng (code MSG-05-08)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "413":
+          description: Quá giới hạn dung lượng của máy chủ (app hiện MSG-05-08)
+  /auth/admin/login:
+    post:
+      tags: [Admin – Đăng nhập]
+      operationId: adminLogin
+      summary: Đăng nhập Web admin bằng Email và Mật khẩu (ADM-01 AC-01)
+      description: |
+        Web admin gọi qua BFF (server Next), access token giữ trong cookie HttpOnly. MVP tắt xác
+        thực 2 bước nên luôn trả `step = AUTHENTICATED`; khi bật (`app.admin-auth.two-factor-enabled`)
+        vai trò bắt buộc 2 bước (BR-04) trả `TOTP_REQUIRED`, hoặc `TOTP_SETUP_REQUIRED` khi chưa cài (A2).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminLoginRequest"
+      responses:
+        "200":
+          description: Bước tiếp theo của luồng đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminLoginResponse"
+        "400":
+          description: Ô trống (MSG-A01-08, MSG-A01-09)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: Sai email hoặc mật khẩu (MSG-A01-01)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "403":
+          description: Tài khoản bị khóa ở ADM-23 (MSG-A01-03)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "423":
+          description: Tạm khóa do sai 5 lần (MSG-A01-02, params `số phút`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /auth/admin/refresh:
+    post:
+      tags: [Admin – Đăng nhập]
+      operationId: adminRefresh
+      summary: Đổi refresh token lấy access token mới (ADM-01 BR-05)
+      description: |
+        BFF gọi khi access token sắp hết hạn. Refresh token giữ nguyên suốt phiên; phiên quá 8 giờ,
+        quá 30 phút không thao tác, đã đăng xuất hoặc tài khoản bị khóa thì trả 401.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefreshTokenRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminRefreshResponse"
+        "401":
+          description: Phiên hết hạn / đã hủy (MSG-01-04)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /auth/admin/login/totp:
+    post:
+      tags: [Admin – Đăng nhập]
+      operationId: adminLoginTotp
+      summary: Nhập mã xác thực 2 bước (ADM-01 BR-04, V-04, A2) – phát triển sau, MVP trả 404
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminTotpRequest"
+      responses:
+        "200":
+          description: Đăng nhập xong (`step = AUTHENTICATED`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminLoginResponse"
+        "400":
+          description: Vé đăng nhập hết hạn, đăng nhập lại (ERR_BAD_REQUEST)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: Sai mã (MSG-A01-07)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "403":
+          description: Tài khoản bị khóa ở ADM-23 (MSG-A01-03)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "423":
+          description: Sai 5 lần, tạm khóa (MSG-A01-02, params `số phút`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /auth/admin/password/forgot:
+    post:
+      tags: [Admin – Đăng nhập]
+      operationId: adminForgotPassword
+      summary: Quên mật khẩu, gửi link đặt lại nếu email là tài khoản quản trị (ADM-01 A1)
+      description: Luôn trả 204 để không lộ email có tồn tại hay không; web hiện MSG-A01-04.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminForgotPasswordRequest"
+      responses:
+        "204":
+          description: Đã nhận yêu cầu
+        "400":
+          description: Email trống / sai định dạng (MSG-A01-08, MSG-A01-10)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /auth/admin/password/check:
+    post:
+      tags: [Admin – Đăng nhập]
+      operationId: adminCheckPasswordLink
+      summary: Kiểm tra link đặt mật khẩu còn dùng được khi mở trang (ADM-01 A1, A2)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminCheckLinkRequest"
+      responses:
+        "200":
+          description: Kết quả kiểm tra (không tiêu thụ link)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminLinkCheckResponse"
+  /auth/admin/password/reset:
+    post:
+      tags: [Admin – Đăng nhập]
+      operationId: adminResetPassword
+      summary: Đặt mật khẩu qua link quên mật khẩu / link mời (ADM-01 A1, A2)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminResetPasswordRequest"
+      responses:
+        "204":
+          description: Đã đặt mật khẩu, mọi phiên cũ bị đăng xuất
+        "400":
+          description: Mật khẩu sai quy tắc BR-02 (MSG-A01-14)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "409":
+          description: Link hết hạn hoặc đã dùng (MSG-A01-11)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /admin/me:
+    get:
+      tags: [Admin – Tài khoản của tôi]
+      operationId: getAdminMe
+      summary: Tài khoản đang đăng nhập (ADM-01 BR-06)
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminMeResponse"
+        "401":
+          description: Phiên đã hết hạn (BR-05)
+  /admin/me/password:
+    put:
+      tags: [Admin – Tài khoản của tôi]
+      operationId: changeAdminPassword
+      summary: Đổi mật khẩu của tôi, các phiên khác bị đăng xuất (ADM-01 A3)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminChangePasswordRequest"
+      responses:
+        "204":
+          description: Đã đổi mật khẩu
+        "400":
+          description: Mật khẩu hiện tại sai (MSG-A01-12), trùng mật khẩu cũ (MSG-A01-13), sai quy tắc (MSG-A01-14)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /admin/accounts:
+    get:
+      tags: [Admin – Tài khoản quản trị]
+      operationId: listAdminAccounts
+      summary: Danh sách tài khoản quản trị (ADM-23 luồng chính bước 1). Chỉ vai trò Quản trị.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AdminAccountResponse"
+    post:
+      tags: [Admin – Tài khoản quản trị]
+      operationId: inviteAdminAccount
+      summary: Thêm tài khoản và gửi lời mời đặt mật khẩu, link hạn 24 giờ (ADM-23 AC-01)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InviteAdminRequest"
+      responses:
+        "201":
+          description: Đã tạo, trạng thái INVITED
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminAccountResponse"
+        "400":
+          description: Email trống / sai định dạng (MSG-A01-08, MSG-A01-10), vai trò chưa hỗ trợ ở MVP
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "409":
+          description: Email đã có tài khoản quản trị (MSG-A23-01)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /admin/accounts/{id}/lock:
+    post:
+      tags: [Admin – Tài khoản quản trị]
+      operationId: lockAdminAccount
+      summary: Khóa tài khoản, hủy mọi phiên đang đăng nhập (ADM-23 A1)
+      security:
+        - bearerAuth: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminAccountResponse"
+        "409":
+          description: Là Quản trị đang hoạt động cuối cùng (MSG-A23-03)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /admin/accounts/{id}/unlock:
+    post:
+      tags: [Admin – Tài khoản quản trị]
+      operationId: unlockAdminAccount
+      summary: Mở khóa tài khoản (ADM-23 A1)
+      security:
+        - bearerAuth: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminAccountResponse"
+  /admin/accounts/{id}/role:
+    put:
+      tags: [Admin – Tài khoản quản trị]
+      operationId: changeAdminAccountRole
+      summary: Đổi vai trò; mọi phiên của tài khoản đó bị hủy để nhận quyền mới (ADM-23 A2)
+      security:
+        - bearerAuth: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangeAdminRoleRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminAccountResponse"
+        "409":
+          description: Hạ vai trò Quản trị đang hoạt động cuối cùng (MSG-A23-03)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /admin/accounts/{id}/resend-invite:
+    post:
+      tags: [Admin – Tài khoản quản trị]
+      operationId: resendAdminInvite
+      summary: Gửi lại lời mời cho tài khoản chưa đặt mật khẩu (link cũ hết hiệu lực)
+      security:
+        - bearerAuth: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "204":
+          description: Đã gửi
+        "409":
+          description: Tài khoản đã đặt mật khẩu
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /admin/accounts/{id}:
+    delete:
+      tags: [Admin – Tài khoản quản trị]
+      operationId: deleteAdminAccount
+      summary: Xóa tài khoản đã mời nhưng chưa kích hoạt
+      security:
+        - bearerAuth: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "204":
+          description: Đã xóa
+        "409":
+          description: Tài khoản đã kích hoạt, chỉ khóa được
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /admin/session/logout:
+    post:
+      tags: [Admin – Tài khoản của tôi]
+      operationId: adminLogout
+      summary: Đăng xuất phiên hiện tại
+      security:
+        - bearerAuth: []
+      responses:
+        "204":
+          description: Đã đăng xuất
+  /admin/legal-documents/{type}:
+    get:
+      tags: [Admin – Điều khoản và chính sách]
+      operationId: getLegalDocumentAdmin
+      summary: Bản nháp, phiên bản và số người đã đồng ý của một văn bản (ADM-26)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LegalDocumentTypeParam"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LegalDocumentAdminResponse"
+        "403":
+          description: Vai trò không có quyền ADM-26
+  /admin/legal-documents/{type}/drafts:
+    post:
+      tags: [Admin – Điều khoản và chính sách]
+      operationId: createLegalDocumentDraft
+      summary: Tạo bản nháp phiên bản mới (ADM-26). Chưa kiểm tra V-01, V-02; nội dung HTML được lọc.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LegalDocumentTypeParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveLegalDocumentDraftRequest"
+      responses:
+        "201":
+          description: Đã lưu bản nháp (MSG-A26-09)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LegalDocumentDraftAdminResponse"
+        "400":
+          description: Tóm tắt quá 300 ký tự (MSG-A26-02)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /admin/legal-documents/{type}/drafts/{draftId}:
+    put:
+      tags: [Admin – Điều khoản và chính sách]
+      operationId: updateLegalDocumentDraft
+      summary: Lưu bản nháp (ADM-26)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LegalDocumentTypeParam"
+        - $ref: "#/components/parameters/LegalDocumentDraftIdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveLegalDocumentDraftRequest"
+      responses:
+        "200":
+          description: Đã lưu bản nháp (MSG-A26-09)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LegalDocumentDraftAdminResponse"
+        "400":
+          description: Tóm tắt quá 300 ký tự (MSG-A26-02)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "404":
+          description: Không có bản nháp này
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+    delete:
+      tags: [Admin – Điều khoản và chính sách]
+      operationId: deleteLegalDocumentDraft
+      summary: Xóa bản nháp (ADM-26, MSG-A26-10)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LegalDocumentTypeParam"
+        - $ref: "#/components/parameters/LegalDocumentDraftIdParam"
+      responses:
+        "204":
+          description: Đã xóa (MSG-A26-11)
+        "404":
+          description: Không có bản nháp này
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /admin/legal-documents/{type}/versions:
+    post:
+      tags: [Admin – Điều khoản và chính sách]
+      operationId: publishLegalDocumentVersion
+      summary: Đăng phiên bản mới (ADM-26 AC-01, V-01, V-02, BR-04). Số phiên bản do máy chủ cấp; đăng từ bản nháp thì xóa bản nháp.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LegalDocumentTypeParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PublishLegalDocumentRequest"
+      responses:
+        "201":
+          description: Đã đăng, chờ tới giờ hiệu lực
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LegalDocumentVersionAdminResponse"
+        "400":
+          description: Thiếu nội dung / tóm tắt (MSG-A26-02), hiệu lực ở quá khứ (MSG-A26-03), hiệu lực không sau phiên bản mới nhất (MSG-A26-04)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /admin/legal-documents/{type}/versions/{versionId}:
+    delete:
+      tags: [Admin – Điều khoản và chính sách]
+      operationId: cancelLegalDocumentVersion
+      summary: Hủy lịch phiên bản mới nhất chưa tới giờ hiệu lực (ADM-26, BR-04). Phiên bản bị xóa, số phiên bản được dùng lại, nội dung chuyển về bản nháp.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LegalDocumentTypeParam"
+        - name: versionId
+          in: path
+          required: true
+          schema: { type: integer, format: int64 }
+      responses:
+        "200":
+          description: Đã hủy lịch (MSG-A26-08)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CancelLegalDocumentResponse"
+        "404":
+          description: Không có phiên bản này
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "409":
+          description: Không phải bản mới nhất hoặc đã tới giờ hiệu lực (MSG-A26-07)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /admin/provinces:
+    get:
+      tags: [Admin – Danh mục thành phố]
+      security:
+        - bearerAuth: []
+      operationId: listProvinces
+      summary: 34 tỉnh / thành sau sáp nhập để gán cho thành phố (ADM-18). Quyền ADM-18 hoặc ADM-18:VIEW.
+      responses:
+        "200":
+          description: OK, theo mã tỉnh
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProvinceResponse"
+        "403":
+          description: Vai trò không có quyền ADM-18 / ADM-18:VIEW
+  /admin/cities:
+    get:
+      tags: [Admin – Danh mục thành phố]
+      security:
+        - bearerAuth: []
+      operationId: listCitiesAdmin
+      summary: Bảng thành phố kèm số nhiệm vụ, số nhóm (ADM-18 luồng chính, BR-02). Danh mục nhỏ nên không phân trang. Quyền ADM-18 hoặc ADM-18:VIEW.
+      responses:
+        "200":
+          description: OK, theo thứ tự hiển thị
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AdminCityResponse"
+        "403":
+          description: Vai trò không có quyền ADM-18 / ADM-18:VIEW
+    post:
+      tags: [Admin – Danh mục thành phố]
+      security:
+        - bearerAuth: []
+      operationId: createCity
+      summary: Thêm thành phố (ADM-18 A1, V-02). Quyền ADM-18.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCityRequest"
+      responses:
+        "201":
+          description: Đã thêm (MSG-A18-09)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminCityDetailResponse"
+        "422":
+          description: Tên sai / trùng (MSG-A18-04), mã sai / trùng (MSG-A18-05), tỉnh sai hoặc đã thuộc thành phố khác (MSG-A18-02)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /admin/cities/{id}:
+    get:
+      tags: [Admin – Danh mục thành phố]
+      security:
+        - bearerAuth: []
+      operationId: getCityAdmin
+      summary: Chi tiết thành phố kèm vùng địa lý (ADM-18). Quyền ADM-18 hoặc ADM-18:VIEW.
+      parameters:
+        - $ref: "#/components/parameters/CityIdParam"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminCityDetailResponse"
+        "404":
+          description: Không có thành phố này
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+    put:
+      tags: [Admin – Danh mục thành phố]
+      security:
+        - bearerAuth: []
+      operationId: updateCity
+      summary: Sửa tên, tên ngắn, thứ tự, trạng thái, tỉnh (ADM-18 V-01, V-02, BR-03). Đổi tỉnh áp dụng cho lượt check-in sau thời điểm lưu. Quyền ADM-18.
+      parameters:
+        - $ref: "#/components/parameters/CityIdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateCityRequest"
+      responses:
+        "200":
+          description: Đã lưu (MSG-A18-09)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminCityDetailResponse"
+        "422":
+          description: Tên sai / trùng (MSG-A18-04), tỉnh sai hoặc đã thuộc thành phố khác (MSG-A18-02)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+    delete:
+      tags: [Admin – Danh mục thành phố]
+      security:
+        - bearerAuth: []
+      operationId: deleteCity
+      summary: Xóa thành phố chưa có nhóm, nhiệm vụ, người chơi (ADM-18 BR-02, MSG-A18-07). Quyền ADM-18.
+      parameters:
+        - $ref: "#/components/parameters/CityIdParam"
+      responses:
+        "204":
+          description: Đã xóa (MSG-A18-10)
+        "409":
+          description: Đã có nhóm, nhiệm vụ hoặc người chơi (MSG-A18-08)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /admin/system-parameters:
+    get:
+      tags: [Admin – Tham số hệ thống]
+      security:
+        - bearerAuth: []
+      operationId: getSystemParameters
+      summary: Bảng tham số và danh sách từ (ADM-22 luồng chính bước 1). Quyền ADM-22.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SystemParametersResponse"
+        "403":
+          description: Vai trò không có quyền ADM-22
+    put:
+      tags: [Admin – Tham số hệ thống]
+      security:
+        - bearerAuth: []
+      operationId: updateSystemParameters
+      summary: Lưu thay đổi, ghi nhật ký cũ → mới (ADM-22 AC-01, V-01, BR-01, BR-04). Quyền ADM-22.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateSystemParametersRequest"
+      responses:
+        "200":
+          description: Đã lưu
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SystemParametersResponse"
+        "400":
+          description: Sai định dạng, hoặc bản tối thiểu lớn hơn bản mới nhất (BR-04)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "422":
+          description: Giá trị ngoài khoảng cho phép (MSG-A22-02)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /admin/audit-logs:
+    get:
+      tags: [Admin – Nhật ký quản trị]
+      security:
+        - bearerAuth: []
+      operationId: searchAuditLogs
+      summary: Bảng nhật ký, mới nhất trên cùng (ADM-25 luồng chính, V-01). Quyền ADM-25.
+      parameters:
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+        - { name: actorId, in: query, schema: { type: string } }
+        - { name: role, in: query, schema: { type: string } }
+        - { name: action, in: query, schema: { type: string } }
+        - { name: targetType, in: query, schema: { type: string } }
+        - { name: targetId, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: size, in: query, schema: { type: integer, maximum: 100 } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuditLogPage"
+        "422":
+          description: Lọc quá 1 năm (MSG-A25-03)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /admin/audit-logs/filters:
+    get:
+      tags: [Admin – Nhật ký quản trị]
+      security:
+        - bearerAuth: []
+      operationId: getAuditLogFilters
+      summary: Giá trị cho các ô lọc (ADM-25). Quyền ADM-25.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuditLogFiltersResponse"
+  /admin/audit-logs/export:
+    get:
+      tags: [Admin – Nhật ký quản trị]
+      security:
+        - bearerAuth: []
+      operationId: exportAuditLogs
+      summary: Xuất CSV tối đa 50.000 dòng đang lọc (ADM-25 A2). Quyền ADM-25.
+      parameters:
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+        - { name: actorId, in: query, schema: { type: string } }
+        - { name: role, in: query, schema: { type: string } }
+        - { name: action, in: query, schema: { type: string } }
+        - { name: targetType, in: query, schema: { type: string } }
+        - { name: targetId, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: File CSV
+          content:
+            text/csv:
+              schema:
+                type: string
+  /admin/seasons:
+    get:
+      tags: [Admin – Mùa chơi]
+      security:
+        - bearerAuth: []
+      operationId: listSeasons
+      summary: Danh sách mùa, mới nhất trước (ADM-19). Quyền ADM-19.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AdminSeasonResponse"
+    post:
+      tags: [Admin – Mùa chơi]
+      security:
+        - bearerAuth: []
+      operationId: createSeason
+      summary: Tạo mùa (ADM-19 AC-01, BR-01).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveSeasonRequest"
+      responses:
+        "201":
+          description: Đã tạo
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminSeasonResponse"
+        "422":
+          description: Ngày bắt đầu sai (MSG-A19-01)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /admin/seasons/defaults:
+    get:
+      tags: [Admin – Mùa chơi]
+      security:
+        - bearerAuth: []
+      operationId: getSeasonDefaults
+      summary: Số tuần mặc định (ADM-22) và giới hạn cho biểu mẫu tạo mùa.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SeasonDefaultsResponse"
+  /admin/seasons/{id}:
+    put:
+      tags: [Admin – Mùa chơi]
+      security:
+        - bearerAuth: []
+      operationId: updateSeason
+      summary: Sửa mùa Nháp hoặc Sắp diễn ra, hoặc rút ngắn mùa Đang chạy (ADM-19 AC-04, QĐ-74).
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveSeasonRequest"
+      responses:
+        "200":
+          description: Đã lưu
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminSeasonResponse"
+        "409":
+          description: Mùa đã kết thúc; mùa đang chạy đổi ngày bắt đầu hoặc rút quá mức; đổi ngày khi đã xếp lịch
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "422":
+          description: Ngày bắt đầu sai (MSG-A19-01)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /admin/seasons/{id}/publish:
+    post:
+      tags: [Admin – Mùa chơi]
+      security:
+        - bearerAuth: []
+      operationId: publishSeason
+      summary: Công bố mùa Nháp để app nhìn thấy (ADM-19). Không đưa về Nháp được.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "200":
+          description: Đã công bố
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminSeasonResponse"
+        "409":
+          description: Mùa không phải Nháp, hoặc đã qua ngày kết thúc
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /admin/seasons/{id}/cancel:
+    post:
+      tags: [Admin – Mùa chơi]
+      security:
+        - bearerAuth: []
+      operationId: cancelSeason
+      summary: Hủy mùa Nháp hoặc Sắp diễn ra, không khôi phục được; mùa còn trong danh sách (ADM-19).
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "200":
+          description: Đã hủy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminSeasonResponse"
+        "409":
+          description: Mùa không phải Nháp hoặc Sắp diễn ra
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /admin/seasons/{id}/finalize:
+    post:
+      tags: [Admin – Mùa chơi]
+      security:
+        - bearerAuth: []
+      operationId: finalizeSeason
+      summary: Chốt mùa - chốt bảng xếp hạng và mở poster cuối mùa (ADM-19 AC-02, AC-03, BR-07, QĐ-82).
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "200":
+          description: Đã chốt (MSG-A19-16)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminSeasonResponse"
+        "409":
+          description: Mùa chưa kết thúc đủ 1 ngày hoặc đã chốt (MSG-A19-17, V-03)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /admin/due-data:
+    get:
+      tags: [Admin – Vận hành]
+      security:
+        - bearerAuth: []
+      operationId: getDueData
+      summary: Số dữ liệu đến hạn dọn và lần dọn gần nhất (ADM-22 luồng chính bước 4, QĐ-82).
+      responses:
+        "200":
+          description: Số lượng từng loại
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DueDataResponse"
+  /admin/due-data/clean:
+    post:
+      tags: [Admin – Vận hành]
+      security:
+        - bearerAuth: []
+      operationId: cleanDueData
+      summary: Dọn dữ liệu đến hạn (ADM-22 AC-02, BR-06); bấm cùng lúc thì chỉ một lần chạy.
+      responses:
+        "200":
+          description: Số đã dọn từng loại (MSG-A22-10)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DueDataResponse"
+  /admin/dashboard/todo:
+    get:
+      tags: [Admin – Vận hành]
+      security:
+        - bearerAuth: []
+      operationId: getAdminTodo
+      summary: Ô “Việc cần làm” của Dashboard, chỉ vai trò Quản trị (ADM-02 BR-06, QĐ-82).
+      responses:
+        "200":
+          description: Việc đến hạn
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminTodoResponse"
+  /admin/proposals:
+    get:
+      tags: [Admin – Đề xuất]
+      summary: Hàng chờ đề xuất, cũ nhất trên cùng (ADM-06)
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: cityId, in: query, schema: { type: integer, format: int64 } }
+        - { name: status, in: query, schema: { type: string, enum: [ALL, SUBMITTED, NEEDS_INFO, APPROVED, SCHEDULED, REJECTED] } }
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: size, in: query, schema: { type: integer, default: 10 } }
+      responses:
+        "200":
+          description: Một trang đề xuất
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminProposalPage" }
+  /admin/proposals/{proposalId}/review:
+    post:
+      tags: [Admin – Đề xuất]
+      summary: Mở đề xuất và đánh dấu đang xem (ADM-07)
+      parameters:
+        - { name: proposalId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "200":
+          description: Nội dung đề xuất
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProposalReview" }
+        "404":
+          description: Đề xuất đã rút hoặc không còn
+    delete:
+      tags: [Admin – Đề xuất]
+      summary: Rời màn duyệt, gỡ đánh dấu (ADM-07)
+      parameters:
+        - { name: proposalId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "204":
+          description: Đã gỡ
+  /admin/proposals/{proposalId}/decision:
+    post:
+      tags: [Admin – Đề xuất]
+      summary: Duyệt, yêu cầu bổ sung hoặc từ chối (ADM-07)
+      parameters:
+        - { name: proposalId, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProposalDecisionRequest" }
+      responses:
+        "200":
+          description: Đã lưu quyết định
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProposalDecisionResponse" }
+        "400":
+          description: MSG-A07-01 thiếu ghi chú, MSG-A07-04 chưa tích đủ
+        "409":
+          description: MSG-A07-02 đã được xử lý, hoặc người khác đang xử lý
+  /app/me/notifications:
+    get:
+      tags: [App – Thông báo]
+      summary: Hộp thông báo, mới nhất trước (APP-39)
+      parameters:
+        - { name: before, in: query, schema: { type: integer, format: int64 }, description: id cũ nhất đã tải }
+      responses:
+        "200":
+          description: Tối đa 30 thông báo trong 90 ngày
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AppNotificationList" }
+  /app/me/notifications/{id}/read:
+    post:
+      tags: [App – Thông báo]
+      summary: Đánh dấu đã đọc một thông báo (APP-39 AC-01)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "204":
+          description: Đã đọc
+  /app/me/notifications/read-all:
+    post:
+      tags: [App – Thông báo]
+      summary: Đọc hết (APP-39 AC-02)
+      responses:
+        "204":
+          description: Đã đọc hết
+  /admin/leaderboard:
+    get:
+      tags: [Admin – Xếp hạng]
+      summary: Bảng xếp hạng theo thành phố và mùa, kèm thành viên (ADM-27)
+      parameters:
+        - { name: cityId, in: query, schema: { type: integer, format: int64 } }
+        - { name: seasonId, in: query, schema: { type: integer, format: int64 } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: size, in: query, schema: { type: integer, default: 10 } }
+      responses:
+        "200":
+          description: Thành phố, mùa đang xem và một trang bảng xếp hạng
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminLeaderboard" }
+        "403":
+          description: Vai trò không được xem
+  /admin/missions:
+    get:
+      tags: [Admin – Kho nhiệm vụ]
+      security:
+        - bearerAuth: []
+      operationId: searchAdminMissions
+      summary: Bảng nhiệm vụ có lọc, tìm theo tên hoặc mã (ADM-03 luồng chính, BR-05). Quyền ADM-03.
+      parameters:
+        - { name: q, in: query, schema: { type: string }, description: Tên hoặc mã }
+        - { name: cityId, in: query, schema: { type: integer, format: int64 } }
+        - { name: type, in: query, schema: { type: string, enum: [SINGLE_POINT, CITY_FREE] } }
+        - { name: difficulty, in: query, schema: { type: string, enum: [EASY, MEDIUM, HARD] } }
+        - { name: source, in: query, schema: { type: string, enum: [INTERNAL, PROPOSAL] } }
+        - { name: status, in: query, schema: { type: string, enum: [DRAFT, READY, SCHEDULED, PUBLISHED] } }
+        - { name: sort, in: query, schema: { type: string }, description: "cột,asc|desc với cột là code, title, city, type, difficulty, source, status; bỏ trống thì mới tạo trên cùng" }
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: size, in: query, schema: { type: integer, maximum: 100 } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminMissionPage"
+    post:
+      tags: [Admin – Tạo / sửa nhiệm vụ]
+      security:
+        - bearerAuth: []
+      operationId: createAdminMission
+      summary: Tạo nhiệm vụ, Lưu nháp hoặc Sẵn sàng (ADM-04 AC-01, AC-02). Quyền ADM-04.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveMissionRequest"
+      responses:
+        "201":
+          description: Nhiệm vụ đã tạo
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MissionDetailResponse"
+        "400":
+          description: Dữ liệu chưa hợp lệ. MSG-A04-01 (params.errors là danh sách field + message theo từng ô), MSG-A04-02 (địa điểm ngoài vùng thành phố)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /admin/missions/options:
+    get:
+      tags: [Admin – Tạo / sửa nhiệm vụ]
+      security:
+        - bearerAuth: []
+      operationId: getMissionEditorOptions
+      summary: Bán kính mặc định và giới hạn (ADM-04 BR-01). Quyền ADM-04.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MissionEditorOptionsResponse"
+  /admin/missions/places:
+    get:
+      tags: [Admin – Tạo / sửa nhiệm vụ]
+      security:
+        - bearerAuth: []
+      operationId: searchMissionPlaces
+      summary: Tìm địa điểm theo tên, ưu tiên vùng thành phố (ADM-04). Quyền ADM-04. Dịch vụ tắt / lỗi / hết hạn mức thì available=false, không trả lỗi.
+      parameters:
+        - { name: q, in: query, required: true, schema: { type: string }, description: "3–100 ký tự" }
+        - { name: cityId, in: query, schema: { type: integer, format: int64 } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlaceSearchResponse"
+  /admin/missions/places/{placeId}:
+    get:
+      tags: [Admin – Tạo / sửa nhiệm vụ]
+      security:
+        - bearerAuth: []
+      operationId: getMissionPlace
+      summary: Tọa độ của một gợi ý chưa có tọa độ (ADM-04). Quyền ADM-04.
+      parameters:
+        - { name: placeId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlaceResponse"
+        "404":
+          description: Không có địa điểm
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /admin/missions/{id}:
+    get:
+      tags: [Admin – Tạo / sửa nhiệm vụ]
+      security:
+        - bearerAuth: []
+      operationId: getAdminMission
+      summary: Mở một nhiệm vụ (ADM-04). Quyền ADM-04.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MissionDetailResponse"
+        "404":
+          description: Không có nhiệm vụ
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+    put:
+      tags: [Admin – Tạo / sửa nhiệm vụ]
+      security:
+        - bearerAuth: []
+      operationId: updateAdminMission
+      summary: Sửa nhiệm vụ (ADM-04 A2, BR-03, BR-05). Quyền ADM-04.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveMissionRequest"
+      responses:
+        "200":
+          description: Nhiệm vụ sau khi sửa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MissionDetailResponse"
+        "400":
+          description: Dữ liệu chưa hợp lệ. MSG-A04-01 (params.errors là danh sách field + message theo từng ô), MSG-A04-02 (địa điểm ngoài vùng thành phố)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "409":
+          description: Đã lên lịch / phát hành mà đổi trường bị khóa (MSG-A04-07, BR-03)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+    delete:
+      tags: [Admin – Kho nhiệm vụ]
+      security:
+        - bearerAuth: []
+      operationId: deleteAdminMission
+      summary: Xóa nhiệm vụ chưa từng xếp lịch (ADM-03 A2, V-01, BR-03). Quyền ADM-03.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "204":
+          description: Đã xóa
+        "409":
+          description: Đã xếp vào lịch (MSG-A03-02)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /admin/missions/{id}/clone:
+    post:
+      tags: [Admin – Kho nhiệm vụ]
+      security:
+        - bearerAuth: []
+      operationId: cloneAdminMission
+      summary: Nhân bản sang một thành phố bất kỳ, kể cả thành phố hiện tại, thành bản Nháp mới (ADM-03 A1, BR-01). Quyền ADM-03.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CloneMissionRequest"
+      responses:
+        "201":
+          description: Bản mới
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminMissionResponse"
+        "400":
+          description: Thành phố đích không tồn tại
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /admin/schedule/seasons:
+    get:
+      tags: [Admin – Lịch nhiệm vụ]
+      security:
+        - bearerAuth: []
+      operationId: listScheduleSeasons
+      summary: Các mùa để chọn, mùa mới nhất trước (ADM-05 ô 1). Quyền ADM-05.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/ScheduleSeasonResponse" }
+  /admin/schedule:
+    get:
+      tags: [Admin – Lịch nhiệm vụ]
+      security:
+        - bearerAuth: []
+      operationId: getScheduleGrid
+      summary: Lưới tuần của một mùa cho một thành phố (ADM-05 luồng chính bước 1, BR-03). Quyền ADM-05.
+      parameters:
+        - { name: seasonId, in: query, required: true, schema: { type: integer, format: int64 } }
+        - { name: cityId, in: query, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScheduleGridResponse"
+    put:
+      tags: [Admin – Lịch nhiệm vụ]
+      security:
+        - bearerAuth: []
+      operationId: saveScheduleGrid
+      summary: Lưu lịch, các ô đã đổi của một mùa và một thành phố (ADM-05 AC-03, V-01, V-02, V-04, V-05, BR-06). Quyền ADM-05.
+      description: Kiểm tra mọi ô rồi lưu cùng lúc, một ô sai thì không lưu ô nào. Trả lưới sau khi lưu.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveScheduleRequest"
+      responses:
+        "200":
+          description: Lưới sau khi lưu
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScheduleGridResponse"
+        "409":
+          description: "MSG-A05-01 (sai độ khó / thành phố / chưa Sẵn sàng), MSG-A05-02 (đã xếp ở mùa khác), MSG-A05-03 (đã xếp ở tuần params.x), MSG-A05-04 (tuần đã phát hành), MSG-A05-07 (chỗ Bí mật)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /admin/schedule/missions:
+    get:
+      tags: [Admin – Lịch nhiệm vụ]
+      security:
+        - bearerAuth: []
+      operationId: listScheduleMissions
+      summary: Nhiệm vụ Sẵn sàng của thành phố, có lọc (ADM-05 luồng chính bước 2). Quyền ADM-05.
+      parameters:
+        - { name: seasonId, in: query, required: true, schema: { type: integer, format: int64 } }
+        - { name: cityId, in: query, required: true, schema: { type: integer, format: int64 } }
+        - { name: q, in: query, schema: { type: string }, description: Tên hoặc mã }
+        - { name: difficulty, in: query, schema: { type: string, enum: [EASY, MEDIUM, HARD] } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/ScheduleCandidateResponse" }
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  # Phân trang dùng chung cho mọi API danh sách: trang bắt đầu từ 1 ở request và response
+  # (docs/conventions/backend.md). Thao tác danh sách tham chiếu 3 tham số này và trả schema
+  # <Xxx>Page có cùng trường như PageResponse, với items là mảng phần tử của màn đó.
+  parameters:
+    CityIdParam:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer, format: int64 }
+    LegalDocumentTypeParam:
+      name: type
+      in: path
+      required: true
+      schema: { type: string, enum: [TERMS_PRIVACY, SENSITIVE_DATA] }
+    LegalDocumentDraftIdParam:
+      name: draftId
+      in: path
+      required: true
+      schema: { type: integer, format: int64 }
+    PageParam:
+      name: page
+      in: query
+      required: false
+      description: Trang, bắt đầu từ 1
+      schema: { type: integer, minimum: 1, default: 1 }
+    SizeParam:
+      name: size
+      in: query
+      required: false
+      description: Số dòng mỗi trang, tối đa 100
+      schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+    SortParam:
+      name: sort
+      in: query
+      required: false
+      description: "Sắp xếp dạng field,asc hoặc field,desc; lặp lại để sắp theo nhiều cột"
+      schema: { type: string }
   schemas:
+    SessionStatusResponse:
+      type: object
+      required: [accountStatus, profileCompleted, consentRequired]
+      properties:
+        accountStatus: { type: string, enum: [ACTIVE, LOCKED, PENDING_DELETION, DELETED] }
+        profileCompleted: { type: boolean }
+        consentRequired: { type: boolean }
+        consentUpdate:
+          type: object
+          description: Chỉ có khi consentRequired (MSG-03-13)
+          required: [documents, updatedAt]
+          properties:
+            documents:
+              type: array
+              items:
+                type: object
+                required: [id, type, versionNo, effectiveAt]
+                properties:
+                  id: { type: integer, format: int64 }
+                  type: { type: string, enum: [TERMS_PRIVACY, SENSITIVE_DATA] }
+                  versionNo: { type: integer }
+                  effectiveAt: { type: string, format: date-time }
+            updatedAt: { type: string, format: date-time }
+            changeSummary: { type: string }
+    ReconsentRequest:
+      type: object
+      required: [documentIds]
+      properties:
+        documentIds:
+          type: array
+          maxItems: 10
+          items: { type: integer, format: int64 }
+    HomeCity:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+    AppMissionResponse:
+      type: object
+      required: [id, cityId, cityName, title, description, difficulty, points, singlePoint, deadline, groupStatus]
+      properties:
+        id: { type: integer, format: int64 }
+        cityId: { type: integer, format: int64 }
+        cityName: { type: string }
+        title: { type: string }
+        description: { type: string }
+        difficulty: { type: string, enum: [EASY, MEDIUM, HARD] }
+        points: { type: integer }
+        singlePoint: { type: boolean, description: "BR-01: false là nhiệm vụ tự do trong thành phố" }
+        address: { type: string }
+        latitude: { type: number, format: double }
+        longitude: { type: number, format: double }
+        radiusM: { type: integer }
+        area: { $ref: "#/components/schemas/AppMissionArea" }
+        deadline: { type: string, format: date-time }
+        proposerName: { type: string }
+        groupStatus: { type: string, enum: [COMPLETED, EXPIRED, PENDING_APPROVAL, OTHER_CITY, NO_GROUP, NEED_MEMBERS, READY] }
+        group: { $ref: "#/components/schemas/AppMissionGroup" }
+        otherGroupName: { type: string }
+        otherGroupCityName: { type: string }
+        completedAt: { type: string, format: date-time }
+    AppMissionGroup:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+    AppMissionArea:
+      type: object
+      required: [minLat, minLng, maxLat, maxLng]
+      properties:
+        minLat: { type: number, format: double }
+        minLng: { type: number, format: double }
+        maxLat: { type: number, format: double }
+        maxLng: { type: number, format: double }
+    HomeCityListResponse:
+      type: object
+      required: [cities]
+      properties:
+        cities: { type: array, items: { $ref: "#/components/schemas/HomeCityOption" } }
+        nearbyCityId: { type: integer, format: int64, description: "Thành phố chứa vị trí hiện tại (BR-03); vắng khi không gửi vị trí hoặc ở ngoài" }
+    HomeCityOption:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+        missionCount: { type: integer, description: "Số nhiệm vụ tuần này (BR-04); vắng khi thành phố chưa mở mùa (QĐ-77)" }
+    HomeResponse:
+      type: object
+      required: [displayName, city, groups, pendingApproval, maxMembers, missions, missionAreaStatus, weekPoints, serverTime, unreadNotifications, missionPoints]
+      properties:
+        displayName: { type: string }
+        city:
+          $ref: "#/components/schemas/HomeCity"
+        nearbyCity:
+          $ref: "#/components/schemas/HomeCity"
+        groups:
+          type: array
+          items:
+            type: object
+            required: [id, name, city, memberCount]
+            properties:
+              id: { type: integer, format: int64 }
+              name: { type: string }
+              avatarUrl: { type: string }
+              city:
+                $ref: "#/components/schemas/HomeCity"
+              memberCount: { type: integer }
+        selectedGroupId: { type: integer, format: int64 }
+        pendingApproval: { type: boolean }
+        maxMembers: { type: integer }
+        missions:
+          type: array
+          items:
+            type: object
+            required: [id, difficulty, points, title, cityFree, place, completed]
+            properties:
+              id: { type: integer, format: int64 }
+              difficulty: { type: string, enum: [EASY, MEDIUM, HARD] }
+              points: { type: integer }
+              title: { type: string }
+              cityFree: { type: boolean }
+              place: { type: string }
+              completed: { type: boolean }
+        missionAreaStatus: { type: string, enum: [READY, WEEK_ROLLOVER, INCOMPLETE, NO_SEASON] }
+        weekPoints: { type: integer }
+        weekEndsAt: { type: string, format: date-time, description: Không có khi đang ngoài mùa }
+        nextWeekStartsAt:
+          type: string
+          format: date-time
+          description: Giờ bắt đầu tuần chơi kế tiếp để app tự đặt nhắc (APP-39 BR-03, QĐ-82); không có khi không còn tuần sau
+        serverTime: { type: string, format: date-time }
+        unreadNotifications: { type: integer }
+        missionPoints:
+          $ref: "#/components/schemas/HomeMissionPoints"
+    HomeMissionPoints:
+      type: object
+      required: [easy, medium, hard]
+      properties:
+        easy: { type: integer }
+        medium: { type: integer }
+        hard: { type: integer }
+    AdminSeasonResponse:
+      type: object
+      required: [id, cityId, cityName, name, startDate, endDate, weeks, shortestWeeks, status, startDateEditable, finalizable]
+      properties:
+        id: { type: integer, format: int64 }
+        cityId: { type: integer, format: int64 }
+        cityName: { type: string }
+        name: { type: string }
+        startDate: { type: string, format: date }
+        endDate: { type: string, format: date }
+        weeks: { type: integer }
+        shortestWeeks: { type: integer, description: "Mùa đang chạy rút ngắn được tới số tuần này" }
+        status: { type: string, enum: [DRAFT, UPCOMING, RUNNING, ENDED, CANCELLED] }
+        finalizedAt: { type: string, format: date-time }
+        posterOpenedAt: { type: string, format: date-time }
+        startDateEditable: { type: boolean, description: "Mùa Nháp, hoặc Sắp diễn ra chưa xếp lịch nhiệm vụ" }
+        finalizable: { type: boolean, description: "Chờ chốt - đã kết thúc đủ 1 ngày, chưa chốt (BR-07, QĐ-82)" }
+    DueDataResponse:
+      type: object
+      description: Số đến hạn (khi xem) hoặc đã dọn (sau khi bấm), ADM-22 BR-06; ứng với {a}, {b}, {c}, {d} của MSG-A22-09, MSG-A22-10.
+      required: [accounts, logs, checkinLocations, notifications]
+      properties:
+        accounts: { type: integer, format: int64, description: Tài khoản quá hạn xóa }
+        logs: { type: integer, format: int64, description: Nhật ký đăng nhập, mã OTP, phiên xác thực }
+        checkinLocations: { type: integer, format: int64, description: Tọa độ check-in }
+        notifications: { type: integer, format: int64, description: Thông báo }
+        lastRunAt: { type: string, format: date-time, description: Lần dọn gần nhất }
+    AdminTodoResponse:
+      type: object
+      required: [seasonsToFinalize, accountsDue, dataDue]
+      properties:
+        seasonsToFinalize: { type: integer, format: int64, description: Mùa chờ chốt (ADM-19) }
+        accountsDue: { type: integer, format: int64, description: Tài khoản quá hạn xóa }
+        dataDue: { type: boolean, description: Có dữ liệu quá thời hạn lưu }
+    SaveSeasonRequest:
+      type: object
+      required: [cityId, name, startDate, weeks]
+      properties:
+        cityId: { type: integer, format: int64, description: "QĐ-77: mùa của thành phố nào; không đổi được khi sửa" }
+        name: { type: string, maxLength: 40 }
+        startDate: { type: string, format: date }
+        weeks: { type: integer, minimum: 4, maximum: 52 }
+        publish: { type: boolean, description: "Dùng khi tạo mùa hoặc sửa mùa Nháp: true thì công bố ngay, bỏ trống hoặc false là Nháp" }
+    SeasonDefaultsResponse:
+      type: object
+      required: [defaultWeeks, minWeeks, maxWeeks]
+      properties:
+        defaultWeeks: { type: integer }
+        minWeeks: { type: integer }
+        maxWeeks: { type: integer }
+    MultiPolygonCoordinates:
+      type: array
+      description: "Tọa độ GeoJSON MultiPolygon: đa giác → vòng (vòng đầu là biên ngoài, sau là lỗ) → điểm [kinh độ, vĩ độ]"
+      items:
+        type: array
+        items:
+          type: array
+          items:
+            type: array
+            minItems: 2
+            items: { type: number, format: double }
+    AdminCityResponse:
+      type: object
+      required: [id, code, name, shortName, missionCount, groupCount, deletable]
+      properties:
+        id: { type: integer, format: int64 }
+        code: { type: string }
+        name: { type: string }
+        shortName: { type: string }
+        provinceCode: { type: [string, "null"] }
+        provinceName: { type: [string, "null"] }
+        missionCount: { type: integer, format: int64, description: "Nhiệm vụ trong kho, chưa xóa" }
+        groupCount: { type: integer, format: int64, description: "Nhóm đang hoạt động" }
+        deletable: { type: boolean, description: "BR-02: false khi đã có nhóm, nhiệm vụ hoặc người chơi" }
+    AdminCityDetailResponse:
+      type: object
+      required: [id, code, name, shortName, updatedAt]
+      properties:
+        id: { type: integer, format: int64 }
+        code: { type: string }
+        name: { type: string }
+        shortName: { type: string }
+        provinceCode: { type: [string, "null"] }
+        provinceName: { type: [string, "null"] }
+        boundary:
+          description: Ranh giới tỉnh; null khi chưa gán tỉnh
+          oneOf:
+            - $ref: "#/components/schemas/MultiPolygonCoordinates"
+            - type: "null"
+        updatedAt: { type: string, format: date-time }
+    CreateCityRequest:
+      type: object
+      required: [code, name, shortName, provinceCode]
+      properties:
+        code: { type: string, maxLength: 100, description: "2–10 chữ in hoa không dấu / số (MSG-A18-05); không đổi được sau khi tạo" }
+        name: { type: string, maxLength: 100, description: "2–40 ký tự, không trùng (V-02, MSG-A18-04)" }
+        shortName: { type: string, minLength: 1, maxLength: 20 }
+        provinceCode: { type: string, maxLength: 2, description: "Mã tỉnh / thành; mỗi tỉnh thuộc tối đa 1 thành phố (MSG-A18-02)" }
+    UpdateCityRequest:
+      type: object
+      required: [name, shortName, provinceCode]
+      properties:
+        name: { type: string, maxLength: 100, description: "2–40 ký tự, không trùng (V-02, MSG-A18-04)" }
+        shortName: { type: string, minLength: 1, maxLength: 20 }
+        provinceCode: { type: string, maxLength: 2, description: "Mã tỉnh / thành; mỗi tỉnh thuộc tối đa 1 thành phố (MSG-A18-02)" }
+    ProvinceResponse:
+      type: object
+      required: [code, name, shortName]
+      properties:
+        code: { type: string }
+        name: { type: string, description: "Tên đầy đủ, vd Thành phố Hà Nội" }
+        shortName: { type: string }
+        cityId: { type: [integer, "null"], format: int64, description: "Thành phố đang giữ tỉnh này" }
+    SystemParametersResponse:
+      type: object
+      required: [parameters, reservedUsernames, bannedWords]
+      properties:
+        parameters: { type: array, items: { $ref: "#/components/schemas/SystemParameterItem" } }
+        reservedUsernames: { type: array, items: { type: string } }
+        bannedWords: { type: array, items: { type: string } }
+    SystemParameterItem:
+      type: object
+      required: [key, group, description, type, value, defaultValue]
+      properties:
+        key: { type: string }
+        group: { type: string }
+        description: { type: string }
+        type: { type: string, enum: [INT, BOOLEAN, STRING, TIMESTAMP] }
+        value: { type: string }
+        defaultValue: { type: string }
+        min: { type: [integer, "null"] }
+        max: { type: [integer, "null"] }
+    UpdateSystemParametersRequest:
+      type: object
+      required: [changes]
+      properties:
+        changes:
+          type: array
+          items:
+            type: object
+            required: [key, value]
+            properties:
+              key: { type: string }
+              value: { type: string }
+        reservedUsernames: { type: [array, "null"], items: { type: string }, description: "null = không đổi" }
+        bannedWords: { type: [array, "null"], items: { type: string }, description: "null = không đổi" }
+    AuditLogPage:
+      type: object
+      required: [items, page, size, totalItems, totalPages]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/AuditLogResponse" } }
+        page: { type: integer }
+        size: { type: integer }
+        totalItems: { type: integer, format: int64 }
+        totalPages: { type: integer }
+    AuditLogResponse:
+      type: object
+      required: [id, occurredAt, actor, action]
+      properties:
+        id: { type: integer, format: int64 }
+        occurredAt: { type: string, format: date-time }
+        actor: { type: string }
+        actorRole: { type: [string, "null"] }
+        ipAddress: { type: [string, "null"] }
+        action: { type: string }
+        targetType: { type: [string, "null"] }
+        targetId: { type: [string, "null"] }
+        targetName: { type: [string, "null"] }
+        oldValue: { type: [string, "null"] }
+        newValue: { type: [string, "null"] }
+        reason: { type: [string, "null"] }
+    AuditLogFiltersResponse:
+      type: object
+      required: [accounts, actions, targetTypes]
+      properties:
+        accounts: { type: array, items: { $ref: "#/components/schemas/AuditLogAccount" } }
+        actions: { type: array, items: { type: string } }
+        targetTypes: { type: array, items: { type: string } }
+    AuditLogAccount:
+      type: object
+      required: [id, email]
+      properties:
+        id: { type: string }
+        email: { type: string }
+    PageResponse:
+      type: object
+      description: Khuôn kết quả danh sách có phân trang (PageResponse ở backend)
+      required: [items, page, size, totalItems, totalPages]
+      properties:
+        items: { type: array, items: {} }
+        page: { type: integer, minimum: 1, description: Trang hiện tại, bắt đầu từ 1 }
+        size: { type: integer }
+        totalItems: { type: integer, format: int64 }
+        totalPages: { type: integer }
+    AdminMissionResponse:
+      type: object
+      required: [id, code, title, cityId, cityName, type, difficulty, source, status, points]
+      properties:
+        id: { type: integer, format: int64 }
+        code: { type: string }
+        title: { type: string }
+        cityId: { type: integer, format: int64 }
+        cityName: { type: string }
+        address: { type: [string, "null"], description: Tên địa điểm (ADM-04 ô 10); null với nhiệm vụ Tự do }
+        type: { type: string, enum: [SINGLE_POINT, CITY_FREE, SECRET] }
+        difficulty: { type: string, enum: [EASY, MEDIUM, HARD] }
+        source: { type: string, enum: [INTERNAL, PROPOSAL] }
+        proposerName: { type: [string, "null"], description: Chỉ có khi người đề xuất bật Hiện tên tôi (BR-04) }
+        status: { type: string, enum: [DRAFT, READY, SCHEDULED, PUBLISHED] }
+        points: { type: integer, description: Điểm theo độ khó (tham số ADM-22) }
+    ScheduleSeasonResponse:
+      type: object
+      required: [id, cityId, name, startDate, endDate, weeks, status]
+      properties:
+        id: { type: integer, format: int64 }
+        cityId: { type: integer, format: int64 }
+        name: { type: string }
+        startDate: { type: string, format: date }
+        endDate: { type: string, format: date }
+        weeks: { type: integer }
+        status: { type: string, enum: [DRAFT, UPCOMING, RUNNING, ENDED, FINALIZED] }
+    ScheduleGridResponse:
+      type: object
+      required: [seasonId, cityId, weeks]
+      properties:
+        seasonId: { type: integer, format: int64 }
+        cityId: { type: integer, format: int64 }
+        weeks: { type: array, items: { $ref: "#/components/schemas/ScheduleWeek" } }
+    ScheduleWeek:
+      type: object
+      required: [id, weekNo, startAt, endAt, locked, addOnly, slots]
+      properties:
+        id: { type: integer, format: int64 }
+        weekNo: { type: integer }
+        startAt: { type: string, format: date-time }
+        endAt: { type: string, format: date-time }
+        locked: { type: boolean, description: "BR-03: tuần đã kết thúc, chỉ xem" }
+        addOnly: { type: boolean, description: "BR-03: tuần đang chạy, chỉ thêm được vào chỗ còn trống" }
+        slots: { type: array, items: { $ref: "#/components/schemas/ScheduleSlot" }, description: "3 chỗ thường Dễ, Vừa, Khó; chỗ Bí mật khóa ở MVP nên không trả (BR-07)" }
+    ScheduleSlot:
+      type: object
+      required: [slot, warning]
+      properties:
+        slot: { type: string, enum: [EASY, MEDIUM, HARD] }
+        mission: { oneOf: [{ $ref: "#/components/schemas/ScheduleMission" }, { type: "null" }] }
+        warning: { type: boolean, description: "MSG-A05-05: chỗ còn trống từ 60 giờ trước khi tuần bắt đầu" }
+    ScheduleMission:
+      type: object
+      required: [id, code, title, difficulty, points]
+      properties:
+        id: { type: integer, format: int64 }
+        code: { type: string }
+        title: { type: string }
+        difficulty: { type: string, enum: [EASY, MEDIUM, HARD] }
+        points: { type: integer }
+    ScheduleCandidateResponse:
+      type: object
+      required: [id, code, title, difficulty, points]
+      properties:
+        id: { type: integer, format: int64 }
+        code: { type: string }
+        title: { type: string }
+        address: { type: [string, "null"], description: Nhiệm vụ Tự do không có }
+        difficulty: { type: string, enum: [EASY, MEDIUM, HARD] }
+        points: { type: integer }
+        scheduledWeekNo: { type: [integer, "null"], description: "Tuần đã xếp nhiệm vụ này trong mùa đang chọn (BR-04)" }
+    SaveScheduleRequest:
+      type: object
+      required: [seasonId, cityId, changes]
+      properties:
+        seasonId: { type: integer, format: int64 }
+        cityId: { type: integer, format: int64 }
+        changes:
+          type: array
+          minItems: 1
+          maxItems: 1000
+          items: { $ref: "#/components/schemas/ScheduleChange" }
+    ScheduleChange:
+      type: object
+      required: [weekId, slot]
+      properties:
+        weekId: { type: integer, format: int64 }
+        slot: { type: string, enum: [EASY, MEDIUM, HARD, SECRET] }
+        missionId: { type: [integer, "null"], format: int64, description: "Bỏ trống = gỡ nhiệm vụ khỏi ô (AC-02)" }
+    AdminMissionPage:
+      allOf:
+        - $ref: "#/components/schemas/PageResponse"
+        - type: object
+          properties:
+            items: { type: array, items: { $ref: "#/components/schemas/AdminMissionResponse" } }
+    PlaceSearchResponse:
+      type: object
+      required: [available, items]
+      properties:
+        available: { type: boolean, description: "false khi dịch vụ tìm kiếm tắt, lỗi hoặc hết hạn mức" }
+        items: { type: array, items: { $ref: "#/components/schemas/PlaceResponse" } }
+    PlaceResponse:
+      type: object
+      required: [id, name, address, approximate]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        address: { type: string }
+        approximate: { type: boolean, description: "true: kết quả là đường / khu vực, tọa độ chỉ gần đúng" }
+        latitude: { type: [number, "null"], format: double, description: "null: gọi API chi tiết khi người dùng chọn" }
+        longitude: { type: [number, "null"], format: double }
+    SaveMissionRequest:
+      type: object
+      required: [status]
+      properties:
+        title: { type: string, description: "5–60 ký tự khi Sẵn sàng; Nháp chỉ cần có tên (V-01)" }
+        description: { type: string, description: "20–500 ký tự khi Sẵn sàng (V-01)" }
+        cityId: { type: integer, format: int64 }
+        type: { type: string, enum: [SINGLE_POINT, CITY_FREE], description: Không có SECRET (BR-06) }
+        latitude: { type: [number, "null"], format: double }
+        longitude: { type: [number, "null"], format: double }
+        radiusM: { type: [integer, "null"], format: int32, description: "30–500 m; bỏ trống thì dùng bán kính mặc định (V-03)" }
+        address: { type: [string, "null"], maxLength: 255 }
+        difficulty: { type: string, enum: [EASY, MEDIUM, HARD] }
+        status: { type: string, enum: [DRAFT, READY], description: Nhiệm vụ đã lên lịch / phát hành bỏ qua trường này }
+    MissionDetailResponse:
+      type: object
+      required: [id, code, title, description, cityId, cityName, type, difficulty, source, status, releaseCount, rulesLocked]
+      properties:
+        id: { type: integer, format: int64 }
+        code: { type: string }
+        title: { type: string }
+        description: { type: string }
+        cityId: { type: integer, format: int64 }
+        cityName: { type: string }
+        type: { type: string, enum: [SINGLE_POINT, CITY_FREE, SECRET] }
+        latitude: { type: [number, "null"], format: double }
+        longitude: { type: [number, "null"], format: double }
+        radiusM: { type: [integer, "null"], format: int32 }
+        address: { type: [string, "null"] }
+        difficulty: { type: string, enum: [EASY, MEDIUM, HARD] }
+        source: { type: string, enum: [INTERNAL, PROPOSAL] }
+        proposerName: { type: [string, "null"] }
+        status: { type: string, enum: [DRAFT, READY, SCHEDULED, PUBLISHED] }
+        releaseCount: { type: integer, format: int64 }
+        rulesLocked: { type: boolean, description: Đã lên lịch / phát hành, chỉ sửa được tên, mô tả (BR-03) }
+        updatedAt: { type: [string, "null"], format: date-time }
+    MissionEditorOptionsResponse:
+      type: object
+      required: [defaultRadiusM, minRadiusM, maxRadiusM, pointsEasy, pointsMedium, pointsHard]
+      properties:
+        defaultRadiusM: { type: integer, format: int32 }
+        minRadiusM: { type: integer, format: int32 }
+        maxRadiusM: { type: integer, format: int32 }
+        pointsEasy: { type: integer, format: int32 }
+        pointsMedium: { type: integer, format: int32 }
+        pointsHard: { type: integer, format: int32 }
+    CloneMissionRequest:
+      type: object
+      required: [cityId]
+      properties:
+        cityId: { type: integer, format: int64 }
+    RefreshTokenRequest:
+      type: object
+      required: [refreshToken]
+      properties:
+        refreshToken: { type: string, maxLength: 200 }
+    SessionTokensResponse:
+      type: object
+      required: [accessToken, accessTokenExpiresAt, refreshToken, refreshTokenExpiresAt]
+      properties:
+        accessToken: { type: string }
+        accessTokenExpiresAt: { type: string, format: date-time }
+        refreshToken: { type: string }
+        refreshTokenExpiresAt: { type: string, format: date-time }
+    LoginDevice:
+      type: object
+      required: [deviceId]
+      properties:
+        deviceId: { type: string, minLength: 1, maxLength: 100, description: "Mã thiết bị app tự tạo; bắt buộc để tính ngưỡng thất bại theo thiết bị (APP-03 BR-13)" }
+        deviceName: { type: string, maxLength: 100 }
+        platform: { type: string, enum: [IOS, ANDROID] }
+    PasswordLoginRequest:
+      type: object
+      required: [device]
+      properties:
+        identifier: { type: string, maxLength: 100, description: "Tên đăng nhập hoặc email (QĐ-73)" }
+        password: { type: string, maxLength: 128 }
+        restoreAccount: { type: boolean, description: "Bấm Khôi phục tài khoản ở MSG-03-12 (AC-13)" }
+        device: { $ref: "#/components/schemas/LoginDevice" }
+        attestationToken: { type: [string, "null"], maxLength: 8192, description: "App Attest / Play Integrity; trống khi thiết bị không hỗ trợ (BR-13)" }
+    SocialLoginRequest:
+      type: object
+      required: [provider, idToken, device]
+      properties:
+        provider: { type: string, enum: [GOOGLE, APPLE] }
+        idToken: { type: string, maxLength: 8192 }
+        consentDocumentIds:
+          type: [array, "null"]
+          maxItems: 10
+          items: { type: integer, format: int64 }
+          description: Phiên bản văn bản đã tích ở bảng đồng ý (A10, AC-12)
+        restoreAccount: { type: boolean }
+        device: { $ref: "#/components/schemas/LoginDevice" }
+        attestationToken: { type: [string, "null"], maxLength: 8192 }
+    ConsentDocument:
+      type: object
+      required: [id, type, versionNo, effectiveAt]
+      properties:
+        id: { type: integer, format: int64 }
+        type: { type: string, enum: [TERMS_PRIVACY, SENSITIVE_DATA] }
+        versionNo: { type: integer }
+        effectiveAt: { type: string, format: date-time }
+    LoginResponse:
+      type: object
+      required: [result, profileCompleted, newAccount, restored, consentDocuments]
+      properties:
+        result: { type: string, enum: [SUCCESS, PENDING_DELETION, CONSENT_REQUIRED] }
+        tokens:
+          oneOf:
+            - $ref: "#/components/schemas/SessionTokensResponse"
+            - type: "null"
+        profileCompleted: { type: boolean, description: "false thì app mở APP-05 (BR-08)" }
+        newAccount: { type: boolean }
+        restored: { type: boolean, description: "Vừa khôi phục tài khoản: app hiện MSG-03-14" }
+        purgeAfter: { type: [string, "null"], format: date-time, description: "Ngày xóa vĩnh viễn (MSG-03-12)" }
+        consentDocuments:
+          type: array
+          items: { $ref: "#/components/schemas/ConsentDocument" }
+    RegisterEmailRequest:
+      type: object
+      required: [device]
+      properties:
+        email: { type: string, maxLength: 150, description: "Email người dùng nhập (tối đa 100 ký tự sau khi bỏ khoảng trắng, BR-03, QĐ-73)" }
+        acceptTerms: { type: boolean, description: "Đã tích Điều khoản sử dụng và Chính sách quyền riêng tư (BR-09)" }
+        acceptSensitiveData: { type: boolean, description: "Đã tích Chính sách dữ liệu nhạy cảm (BR-09)" }
+        device: { $ref: "#/components/schemas/LoginDevice" }
+    RegisterEmailResponse:
+      type: object
+      required: [email, codeSentAt, codeExpiresAt, resendAvailableAt]
+      properties:
+        email: { type: string, description: "Email nhận mã" }
+        codeSentAt: { type: string, format: date-time, description: "Mã được gửi lúc này (giờ máy chủ), để app tính thời hạn và đếm ngược không lệch đồng hồ máy" }
+        codeExpiresAt: { type: string, format: date-time, description: "Mã hết hạn (BR-01 của APP-04)" }
+        resendAvailableAt: { type: string, format: date-time, description: "Được gửi lại mã từ lúc này (BR-02 của APP-04)" }
+    CompleteRegisterRequest:
+      type: object
+      required: [verificationToken, device]
+      properties:
+        verificationToken: { type: string, maxLength: 200, description: "Mã phiên đăng ký nhận ở APP-04 (BR-12), dùng 1 lần" }
+        username: { type: string, maxLength: 40, description: "Tên đăng nhập (BR-02)" }
+        password: { type: string, maxLength: 100, description: "Mật khẩu gốc, chỉ gửi qua HTTPS, máy chủ băm ngay (BR-04, BR-08)" }
+        device: { $ref: "#/components/schemas/LoginDevice" }
+    CancelRegisterRequest:
+      type: object
+      required: [verificationToken]
+      properties:
+        verificationToken: { type: string, maxLength: 200, description: "Mã phiên đăng ký nhận ở APP-04" }
+    ForgotPasswordRequest:
+      type: object
+      required: [device]
+      properties:
+        email: { type: string, maxLength: 150, description: "Email đã đăng ký (tối đa 100 ký tự sau khi bỏ khoảng trắng, QĐ-73)" }
+        device: { $ref: "#/components/schemas/LoginDevice" }
+    ForgotPasswordResponse:
+      type: object
+      required: [email, codeSentAt, codeExpiresAt, resendAvailableAt]
+      properties:
+        email: { type: string, description: "Email nhận mã" }
+        codeSentAt: { type: string, format: date-time, description: "Mã được gửi lúc này (giờ máy chủ)" }
+        codeExpiresAt: { type: string, format: date-time, description: "Mã hết hạn (BR-01 của APP-04)" }
+        resendAvailableAt: { type: string, format: date-time, description: "Được gửi lại mã từ lúc này (BR-02 của APP-04)" }
+    ChangePasswordRequest:
+      type: object
+      required: [device]
+      properties:
+        currentPassword: { type: string, maxLength: 100, description: "Mật khẩu hiện tại (V-03)" }
+        newPassword: { type: string, maxLength: 100, description: "Mật khẩu mới, máy chủ băm ngay" }
+        device: { $ref: "#/components/schemas/LoginDevice" }
+    LinkGoogleRequest:
+      type: object
+      required: [idToken, device]
+      properties:
+        idToken: { type: string, maxLength: 4096, description: "ID token Google (không ghi log)" }
+        device: { $ref: "#/components/schemas/LoginDevice" }
+    DeviceOnlyRequest:
+      type: object
+      required: [device]
+      properties:
+        device: { $ref: "#/components/schemas/LoginDevice" }
+    DeleteAccountRequest:
+      type: object
+      required: [device]
+      properties:
+        password: { type: [string, "null"], maxLength: 100, description: "Mật khẩu hiện tại, với tài khoản có mật khẩu" }
+        code: { type: [string, "null"], maxLength: 10, description: "Mã 6 số gửi tới email, với tài khoản chưa có mật khẩu" }
+        device: { $ref: "#/components/schemas/LoginDevice" }
+    RegisterDeviceRequest:
+      type: object
+      required: [deviceId, platform, pushToken]
+      properties:
+        deviceId: { type: string, minLength: 1, maxLength: 100, description: "Mã thiết bị app tự tạo, cùng giá trị gửi lúc đăng nhập" }
+        platform: { type: string, enum: [IOS, ANDROID] }
+        pushToken: { type: string, minLength: 1, maxLength: 500, description: "Firebase Installation ID (FID)" }
+        appVersion: { type: string, maxLength: 20 }
+    NotificationSettingsRequest:
+      type: object
+      required: [newMission, groupActivity, proposalBadgeVoucher, eventTicket]
+      properties:
+        newMission: { type: boolean, description: "Nhiệm vụ mới và nhắc hạn" }
+        groupActivity: { type: boolean, description: "Hoạt động của nhóm" }
+        proposalBadgeVoucher: { type: boolean, description: "Đề xuất, huy hiệu, voucher" }
+        eventTicket: { type: boolean, description: "Sự kiện và vé" }
+    NotificationSettingsResponse:
+      type: object
+      required: [newMission, groupActivity, proposalBadgeVoucher, eventTicket]
+      properties:
+        newMission: { type: boolean }
+        groupActivity: { type: boolean }
+        proposalBadgeVoucher: { type: boolean }
+        eventTicket: { type: boolean }
+    AccountSummaryResponse:
+      type: object
+      required: [hasPassword, googleLinked, identityCount]
+      properties:
+        username: { type: [string, "null"] }
+        email: { type: [string, "null"] }
+        hasPassword: { type: boolean, description: "BR-09 (APP-42): true thì hiện \"Đổi mật khẩu\", false thì ẩn mục này" }
+        googleLinked: { type: boolean, description: "Đã liên kết Google (STT 10)" }
+        googleEmail: { type: [string, "null"], description: "Email Google đã liên kết" }
+        identityCount: { type: integer, description: "Số liên kết Google / Apple; tài khoản chưa có mật khẩu còn 1 liên kết thì không hủy được (BR-02)" }
+    ResetPasswordRequest:
+      type: object
+      required: [resetToken, device]
+      properties:
+        resetToken: { type: string, maxLength: 200, description: "Mã phiên đặt lại nhận ở APP-04 luồng 2 (BR-07 của APP-04), dùng 1 lần" }
+        password: { type: string, maxLength: 100, description: "Mật khẩu mới, chỉ gửi qua HTTPS, máy chủ băm ngay (BR-01)" }
+        device: { $ref: "#/components/schemas/LoginDevice" }
+    ResetPasswordResponse:
+      type: object
+      required: [passwordCreated]
+      properties:
+        passwordCreated: { type: boolean, description: "true: tài khoản Google / Apple chưa có mật khẩu vừa đặt mật khẩu lần đầu, không đăng xuất thiết bị nào; false: mọi phiên đăng nhập đã bị hủy (BR-06)" }
+    CancelResetPasswordRequest:
+      type: object
+      required: [resetToken]
+      properties:
+        resetToken: { type: string, maxLength: 200, description: "Mã phiên đặt lại nhận ở APP-04 luồng 2" }
+    OtpFlow:
+      type: string
+      enum: [REGISTER, RESET_PASSWORD]
+      description: "Luồng APP-04: 1 xác thực email đăng ký, 2 đặt lại mật khẩu (BR-01)"
+    VerifyOtpRequest:
+      type: object
+      required: [email, flow, code]
+      properties:
+        email: { type: string, maxLength: 150, description: "Email đã nhận mã" }
+        flow: { $ref: "#/components/schemas/OtpFlow" }
+        code: { type: string, maxLength: 10, description: "6 chữ số người dùng nhập" }
+    VerifyOtpResponse:
+      type: object
+      required: [flow, verificationToken, expiresAt]
+      properties:
+        flow: { $ref: "#/components/schemas/OtpFlow" }
+        verificationToken: { type: string, description: "Mã phiên dùng 1 lần cho APP-52 / APP-50; app chỉ giữ trong bộ nhớ" }
+        expiresAt: { type: string, format: date-time, description: "Phiên hết hạn (BR-12: 30 phút, BR-07: 10 phút)" }
+    ResendOtpRequest:
+      type: object
+      required: [email, flow, device]
+      properties:
+        email: { type: string, maxLength: 150 }
+        flow: { $ref: "#/components/schemas/OtpFlow" }
+        device: { $ref: "#/components/schemas/LoginDevice" }
+    ResendOtpResponse:
+      type: object
+      required: [email, codeSentAt, codeExpiresAt, resendAvailableAt]
+      properties:
+        email: { type: string, description: "Email nhận mã (MSG-04-04)" }
+        codeSentAt: { type: string, format: date-time, description: "Mã mới được gửi lúc này (giờ máy chủ)" }
+        codeExpiresAt: { type: string, format: date-time, description: "Mã mới hết hạn (BR-01)" }
+        resendAvailableAt: { type: string, format: date-time, description: "Được gửi lại tiếp từ lúc này (BR-02)" }
+    AdminLoginRequest:
+      type: object
+      properties:
+        email: { type: string, maxLength: 100, description: "Email quản trị, không phân biệt hoa thường (BR-02, QĐ-73)" }
+        password: { type: string, maxLength: 20, description: "Mật khẩu, tối đa 20 ký tự (BR-02, QĐ-70)" }
+    AdminTotpRequest:
+      type: object
+      required: [challengeToken]
+      properties:
+        challengeToken: { type: string, maxLength: 2048, description: "Vé nhận ở bước nhập mật khẩu, hạn 5 phút" }
+        code: { type: string, maxLength: 10, description: "Mã 6 số từ ứng dụng xác thực" }
+    AdminLoginResponse:
+      type: object
+      required: [step]
+      properties:
+        step: { type: string, enum: [AUTHENTICATED, TOTP_REQUIRED, TOTP_SETUP_REQUIRED] }
+        challengeToken: { type: [string, "null"], description: "Vé để gửi mã 2 bước" }
+        totpSecret: { type: [string, "null"], description: "Khóa 2 bước để nhập tay (chỉ khi cài lần đầu, A2)" }
+        totpUri: { type: [string, "null"], description: "Địa chỉ otpauth:// để hiện mã QR (chỉ khi cài lần đầu, A2)" }
+        accessToken: { type: [string, "null"], description: "Access token ngắn hạn (app.jwt.access-ttl), chỉ khi AUTHENTICATED; BFF giữ trong cookie HttpOnly" }
+        expiresAt: { type: [string, "null"], format: date-time, description: "Hết hạn của access token" }
+        refreshToken: { type: [string, "null"], description: "Chỉ khi AUTHENTICATED; BFF giữ trong cookie HttpOnly, đổi access token mới ở /auth/admin/refresh" }
+        sessionExpiresAt: { type: [string, "null"], format: date-time, description: "Hết hạn tuyệt đối của phiên, 8 giờ (BR-05)" }
+        role:
+          type: [string, "null"]
+          enum: [ADMIN, CONTENT, MODERATOR, SPONSOR, SHOP_STAFF, TICKET_STAFF, null]
+          description: "Vai trò, để chuyển màn hình mặc định (BR-06)"
+    AdminRefreshResponse:
+      type: object
+      required: [accessToken, expiresAt, sessionExpiresAt]
+      properties:
+        accessToken: { type: string }
+        expiresAt: { type: string, format: date-time, description: "Hết hạn của access token" }
+        sessionExpiresAt: { type: string, format: date-time, description: "Hết hạn tuyệt đối của phiên, 8 giờ (BR-05)" }
+    AdminAccountResponse:
+      type: object
+      required: [id, email, fullName, role, status]
+      properties:
+        id: { type: integer, format: int64 }
+        email: { type: string }
+        fullName: { type: string }
+        role: { type: string, enum: [ADMIN, CONTENT, MODERATOR, SPONSOR, SHOP_STAFF, TICKET_STAFF] }
+        status: { type: string, enum: [INVITED, ACTIVE, LOCKED, DISABLED], description: "INVITED = chưa đặt mật khẩu từ email mời" }
+        lastLoginAt: { type: [string, "null"], format: date-time }
+    InviteAdminRequest:
+      type: object
+      required: [email, fullName, role]
+      properties:
+        email: { type: string, maxLength: 100 }
+        fullName: { type: string, maxLength: 100 }
+        role: { type: string, enum: [ADMIN, CONTENT, MODERATOR], description: "MVP chỉ 3 vai trò này (quyết định 10/12/2026)" }
+    ChangeAdminRoleRequest:
+      type: object
+      required: [role]
+      properties:
+        role: { type: string, enum: [ADMIN, CONTENT, MODERATOR] }
+    AdminForgotPasswordRequest:
+      type: object
+      required: [email]
+      properties:
+        email: { type: string, maxLength: 100 }
+    AdminLinkCheckResponse:
+      type: object
+      required: [valid, invite]
+      properties:
+        valid: { type: boolean, description: "Link còn dùng được" }
+        invite: { type: boolean, description: "Là link mời của ADM-23 (hỏng thì nhờ Quản trị gửi lại lời mời)" }
+    AdminCheckLinkRequest:
+      type: object
+      required: [token]
+      properties:
+        token: { type: string, maxLength: 200, description: "Mã trong link email" }
+    AdminResetPasswordRequest:
+      type: object
+      required: [token, newPassword]
+      properties:
+        token: { type: string, maxLength: 200, description: "Mã trong link email, dùng 1 lần" }
+        newPassword: { type: string, maxLength: 20, description: "Mật khẩu mới theo BR-02" }
+    AdminChangePasswordRequest:
+      type: object
+      required: [currentPassword, newPassword]
+      properties:
+        currentPassword: { type: string, maxLength: 20 }
+        newPassword: { type: string, maxLength: 20, description: "Theo BR-02, khác mật khẩu hiện tại" }
+    AdminMeResponse:
+      type: object
+      required: [id, email, fullName, role]
+      properties:
+        id: { type: integer, format: int64 }
+        email: { type: string }
+        fullName: { type: string }
+        role: { type: string, enum: [ADMIN, CONTENT, MODERATOR, SPONSOR, SHOP_STAFF, TICKET_STAFF] }
+        sponsorId: { type: [integer, "null"], format: int64, description: "Nhà tài trợ gắn với Nhân viên quán (QĐ-63)" }
+    LegalDocumentAdminResponse:
+      type: object
+      required: [type, drafts, versions, nextVersionReconsent, nextVersionMinor, reconsentUserCount]
+      properties:
+        type: { type: string, enum: [TERMS_PRIVACY, SENSITIVE_DATA] }
+        drafts:
+          type: array
+          description: Bản nháp, sửa gần nhất trước
+          items:
+            $ref: "#/components/schemas/LegalDocumentDraftAdminResponse"
+        versions:
+          type: array
+          description: Mới nhất trước
+          items:
+            $ref: "#/components/schemas/LegalDocumentVersionAdminResponse"
+        nextVersionReconsent: { type: string, description: "Số phiên bản nếu đăng có bắt đồng ý lại (tăng số chính)" }
+        nextVersionMinor: { type: string, description: "Số phiên bản nếu đăng không bắt đồng ý lại (tăng số phụ, A1)" }
+        earliestEffectiveAt: { type: [string, "null"], format: date-time, description: "Phiên bản mới phải hiệu lực sau thời điểm này (MSG-A26-04)" }
+        reconsentUserCount: { type: integer, format: int64, description: "Số tài khoản đang hoạt động, {n} của MSG-A26-01" }
+    LegalDocumentVersionAdminResponse:
+      type: object
+      required: [id, type, versionLabel, effectiveAt, requireReconsent, content, contentFormat, status, consentCount, publishedAt]
+      properties:
+        id: { type: integer, format: int64 }
+        type: { type: string, enum: [TERMS_PRIVACY, SENSITIVE_DATA] }
+        versionLabel: { type: string, description: "vd 2.1" }
+        effectiveAt: { type: string, format: date-time }
+        requireReconsent: { type: boolean }
+        changeSummary: { type: [string, "null"] }
+        content: { type: string, description: "Theo contentFormat: HTML đã lọc, hoặc văn bản thường xuống dòng bằng \\n" }
+        contentFormat: { type: string, enum: [TEXT, HTML], description: "HTML (trình soạn thảo) hoặc TEXT (phiên bản cũ)" }
+        status: { type: string, enum: [SCHEDULED, ACTIVE, EXPIRED], description: "Đã lên lịch / Đang hiệu lực / Hết hiệu lực" }
+        consentCount: { type: integer, format: int64, description: "Số lượt người dùng đã đồng ý" }
+        publishedAt: { type: string, format: date-time }
+    PublishLegalDocumentRequest:
+      type: object
+      required: [requireReconsent]
+      properties:
+        content: { type: string, maxLength: 500000, description: "HTML từ trình soạn thảo, máy chủ lọc lại. Bắt buộc có chữ (V-01, MSG-A26-02)" }
+        changeSummary: { type: [string, "null"], maxLength: 1000, description: "≤ 300 ký tự; 10–300 khi bắt đồng ý lại (V-01, MSG-A26-02)" }
+        effectiveAt: { type: string, format: date-time, description: "Ở tương lai (V-02, MSG-A26-03) và sau hiệu lực của phiên bản mới nhất (MSG-A26-04)" }
+        requireReconsent: { type: boolean }
+        draftId: { type: [integer, "null"], format: int64, description: "Bản nháp được đăng (xóa sau khi đăng); null khi đăng thẳng" }
+    SaveLegalDocumentDraftRequest:
+      type: object
+      required: [requireReconsent]
+      properties:
+        content: { type: string, maxLength: 500000, description: "HTML từ trình soạn thảo, máy chủ lọc lại; được để trống" }
+        changeSummary: { type: [string, "null"], maxLength: 1000, description: "≤ 300 ký tự (MSG-A26-02)" }
+        effectiveAt: { type: [string, "null"], format: date-time, description: "Thời điểm hiệu lực dự kiến, được để trống" }
+        requireReconsent: { type: boolean }
+    LegalDocumentDraftAdminResponse:
+      type: object
+      required: [id, type, content, requireReconsent, updatedAt]
+      properties:
+        id: { type: integer, format: int64 }
+        type: { type: string, enum: [TERMS_PRIVACY, SENSITIVE_DATA] }
+        content: { type: string, description: "HTML đã lọc" }
+        changeSummary: { type: [string, "null"] }
+        effectiveAt: { type: [string, "null"], format: date-time, description: "Thời điểm hiệu lực dự kiến" }
+        requireReconsent: { type: boolean }
+        updatedAt: { type: string, format: date-time, description: "Lần lưu gần nhất" }
+    CancelLegalDocumentResponse:
+      type: object
+      required: [versionLabel, draftId]
+      properties:
+        versionLabel: { type: string, description: "Số phiên bản đã hủy, {x} của MSG-A26-08" }
+        draftId: { type: integer, format: int64, description: "Bản nháp giữ nội dung phiên bản đã hủy" }
+    LegalDocumentResponse:
+      type: object
+      required: [id, type, versionNo, versionLabel, effectiveAt, content, contentFormat]
+      properties:
+        id: { type: integer, format: int64 }
+        type: { type: string, enum: [TERMS_PRIVACY, SENSITIVE_DATA] }
+        versionNo: { type: integer, description: "Số chính của phiên bản" }
+        versionLabel: { type: string, description: "Số phiên bản hiển thị, vd 3.1 (ADM-26 A1)" }
+        effectiveAt: { type: string, format: date-time }
+        content: { type: string, description: "Theo contentFormat: HTML đã lọc, hoặc văn bản thường xuống dòng bằng \\n" }
+        contentFormat: { type: string, enum: [TEXT, HTML], description: "HTML (trình soạn thảo) hoặc TEXT (phiên bản cũ)" }
+    AppConfigResponse:
+      type: object
+      required: [maintenance, version, configSchedule]
+      properties:
+        maintenance:
+          type: object
+          required: [enabled]
+          properties:
+            enabled: { type: boolean, description: "Bật thì app hiện MSG-47-02" }
+            endAt: { type: [string, "null"], format: date-time, description: "Giờ kết thúc dự kiến; null thì bỏ câu giờ (APP-47 BR-03)" }
+        version:
+          type: object
+          required: [minVersion, latestVersion]
+          description: Phiên bản của đúng nền tảng trong tham số `platform` (APP-47 BR-07)
+          properties:
+            minVersion: { type: string, example: 1.0.0, description: "Thấp hơn thì bắt buộc cập nhật (MSG-47-03)" }
+            latestVersion: { type: string, example: 1.2.0, description: "Thấp hơn thì gợi ý cập nhật (MSG-47-04)" }
+            storeUrl: { type: [string, "null"], description: "Đường dẫn App Store / Google Play" }
+        configSchedule:
+          type: object
+          required: [refreshMinutes, resumeMinutes]
+          description: Lịch app gọi lại cấu hình (APP-47 BR-08)
+          properties:
+            refreshMinutes: { type: integer, example: 30, description: "Định kỳ khi app đang mở" }
+            resumeMinutes: { type: integer, example: 5, description: "App quay lại màn hình trước mặt sau quá số phút này" }
+    CityResponse:
+      type: object
+      required: [id, code, name, shortName]
+      properties:
+        id: { type: integer, format: int64 }
+        code: { type: string }
+        name: { type: string }
+        shortName: { type: string }
+    Gender:
+      type: string
+      enum: [MALE, FEMALE, OTHER, UNDISCLOSED]
+      description: Nam, Nữ, Khác, Không nói (APP-05 BR-10)
+    ProfileResponse:
+      type: object
+      required: [hasAvatar, signupMethod, profileCompleted]
+      properties:
+        displayName: { type: [string, "null"] }
+        avatarUrl:
+          type: [string, "null"]
+          description: Địa chỉ xem được của ảnh (ảnh Google, hoặc ảnh đã tải lên khi kho ảnh có CDN)
+        hasAvatar: { type: boolean }
+        birthDate: { type: [string, "null"], format: date }
+        gender:
+          oneOf:
+            - $ref: "#/components/schemas/Gender"
+            - type: "null"
+        mainCityId: { type: [integer, "null"], format: int64 }
+        signupMethod: { type: string, enum: [EMAIL_PASSWORD, GOOGLE, APPLE] }
+        profileCompleted: { type: boolean }
+    CheckinRequest:
+      type: object
+      properties:
+        groupId: { type: integer, format: int64 }
+        latitude: { type: number, format: double }
+        longitude: { type: number, format: double }
+        accuracyM: { type: number, format: double, description: Sai số vị trí (m), V-02 }
+        mocked: { type: [boolean, "null"], description: App phát hiện vị trí giả lập (Android), V-04 }
+    CheckinResponse:
+      type: object
+      required: [attemptId, checkinAt, submitDeadlineAt]
+      properties:
+        attemptId: { type: integer, format: int64 }
+        checkinAt: { type: string, format: date-time }
+        submitDeadlineAt: { type: string, format: date-time, description: "min(2 phút, hạn chót tuần) (BR-06)" }
+        distanceM: { type: [integer, "null"], description: Khoảng cách tới điểm nhiệm vụ; null với nhiệm vụ tự do }
+    StampDetailResponse:
+      type: object
+      required: [missionId, difficulty, points, weekNo, missionTitle, place, cityName, completedAt, groupName, leftGroup, photoHidden]
+      properties:
+        missionId: { type: integer, format: int64 }
+        difficulty: { type: string, enum: [EASY, MEDIUM, HARD] }
+        points: { type: integer }
+        weekNo: { type: integer }
+        missionTitle: { type: string }
+        place: { type: [string, "null"] }
+        cityName: { type: string }
+        completedAt: { type: string, format: date-time }
+        groupName: { type: string }
+        leftGroup: { type: boolean }
+        photoHidden: { type: boolean }
+        prevMissionId: { type: integer, format: int64, nullable: true }
+        nextMissionId: { type: integer, format: int64, nullable: true }
+    AlbumOption:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+    AlbumPhoto:
+      type: object
+      required: [completionId, missionId, difficulty, completedAt, hasStamp]
+      properties:
+        completionId: { type: integer, format: int64 }
+        missionId: { type: integer, format: int64 }
+        difficulty: { type: string, enum: [EASY, MEDIUM, HARD] }
+        completedAt: { type: string, format: date-time }
+        hasStamp: { type: boolean, description: Người xem có tem của nhiệm vụ này nên mở được APP-23 }
+    AlbumWeek:
+      type: object
+      required: [weekNo, photos]
+      properties:
+        weekNo: { type: integer }
+        photos: { type: array, items: { $ref: "#/components/schemas/AlbumPhoto" } }
+    AlbumResponse:
+      type: object
+      required: [groupId, groupName, seasons, photoCount, weeks]
+      properties:
+        groupId: { type: integer, format: int64 }
+        groupName: { type: string }
+        seasonId: { type: integer, format: int64, nullable: true }
+        seasons: { type: array, items: { $ref: "#/components/schemas/AlbumOption" } }
+        photoCount: { type: integer }
+        weeks: { type: array, items: { $ref: "#/components/schemas/AlbumWeek" } }
+    PosterGroup:
+      type: object
+      required: [name, rank]
+      properties:
+        name: { type: string }
+        rank: { type: integer }
+    PosterPhoto:
+      type: object
+      required: [stampId, missionId, difficulty, weekNo]
+      properties:
+        stampId: { type: integer, format: int64 }
+        missionId: { type: integer, format: int64 }
+        difficulty: { type: string }
+        weekNo: { type: integer }
+    PosterTemplate:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+    PosterResponse:
+      type: object
+      required: [cityId, cityName, finalized, displayName, stampCount, rareStampCount, minStamps, unlocked, aspect, autoStampIds, photos, templates]
+      properties:
+        cityId: { type: integer, format: int64 }
+        cityName: { type: string }
+        seasonId: { type: integer, format: int64, nullable: true }
+        seasonName: { type: string, nullable: true }
+        finalized: { type: boolean, description: "Mùa đã chốt: Tổng kết mùa x, số liệu cố định (BR-02)" }
+        displayName: { type: string }
+        stampCount: { type: integer }
+        rareStampCount: { type: integer }
+        minStamps: { type: integer, description: "Số tem tối thiểu để mở poster (ADM-22)" }
+        unlocked: { type: boolean }
+        group: { $ref: "#/components/schemas/PosterGroup", nullable: true }
+        aspect: { type: string, enum: ["9x16", "1x1"] }
+        autoStampIds: { type: array, items: { type: integer, format: int64 }, description: "Ảnh app tự chọn theo thứ tự trên poster, tối đa 4 (BR-03)" }
+        selectedStampIds: { type: array, nullable: true, items: { type: integer, format: int64 }, description: "Ảnh người dùng tự chọn; null là dùng ảnh tự chọn" }
+        photos: { type: array, items: { $ref: "#/components/schemas/PosterPhoto" } }
+        templates: { type: array, items: { $ref: "#/components/schemas/PosterTemplate" } }
+    PosterSettingRequest:
+      type: object
+      required: [cityId, seasonId, aspect]
+      properties:
+        cityId: { type: integer, format: int64 }
+        seasonId: { type: integer, format: int64 }
+        aspect: { type: string, enum: ["9x16", "1x1"] }
+        selectedStampIds: { type: array, nullable: true, items: { type: integer, format: int64 }, description: "Theo thứ tự trên poster; null là Tự chọn lại" }
+    CollectionCity:
+      type: object
+      required: [cityId, name, stampCount, percent]
+      properties:
+        cityId: { type: integer, format: int64 }
+        name: { type: string }
+        stampCount: { type: integer }
+        percent: { type: integer, description: "Thành phố nhiều tem nhất là 100 (BR-04)" }
+    CollectionBadge:
+      type: object
+      required: [code, name, description, earned, progress, target]
+      properties:
+        code: { type: string }
+        name: { type: string }
+        description: { type: string }
+        earned: { type: boolean }
+        awardedAt: { type: string, format: date-time, nullable: true }
+        progress: { type: integer }
+        target: { type: integer }
+    CollectionResponse:
+      type: object
+      required: [stampCount, rareStampCount, cityCount, approvedProposalCount, cities, badges, posterCities]
+      properties:
+        stampCount: { type: integer }
+        rareStampCount: { type: integer }
+        cityCount: { type: integer }
+        approvedProposalCount: { type: integer }
+        cities: { type: array, items: { $ref: "#/components/schemas/CollectionCity" } }
+        badges: { type: array, items: { $ref: "#/components/schemas/CollectionBadge" } }
+        posterCities:
+          type: array
+          description: Thành phố đủ số tem tối thiểu để mở Poster mùa của tôi (APP-26 STT 5)
+          items: { $ref: "#/components/schemas/CollectionPosterCity" }
+    CollectionPosterCity:
+      type: object
+      required: [cityId, name, seasonId]
+      properties:
+        cityId: { type: integer, format: int64 }
+        name: { type: string }
+        seasonId: { type: integer, format: int64 }
+    CityStampSeason:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+    CityStampSlot:
+      type: object
+      required: [difficulty]
+      properties:
+        difficulty: { type: string, enum: [EASY, MEDIUM, HARD] }
+        missionId: { type: integer, format: int64, nullable: true }
+    CityStampWeek:
+      type: object
+      required: [weekNo, slots]
+      properties:
+        weekNo: { type: integer }
+        slots: { type: array, items: { $ref: "#/components/schemas/CityStampSlot" } }
+    CityStampsResponse:
+      type: object
+      required: [cityId, cityName, stampCount, seasonCount, seasons, weeks]
+      properties:
+        cityId: { type: integer, format: int64 }
+        cityName: { type: string }
+        stampCount: { type: integer }
+        seasonCount: { type: integer }
+        seasonId: { type: integer, format: int64, nullable: true }
+        seasons: { type: array, items: { $ref: "#/components/schemas/CityStampSeason" } }
+        weeks: { type: array, items: { $ref: "#/components/schemas/CityStampWeek" } }
+    GroupRankWeek:
+      type: object
+      required: [weekNo]
+      properties:
+        weekNo: { type: integer }
+        points: { type: integer, nullable: true }
+    ScoringRule:
+      type: object
+      required: [easy, medium, hard]
+      properties:
+        easy: { type: integer }
+        medium: { type: integer }
+        hard: { type: integer }
+    GroupRankResponse:
+      type: object
+      required: [groupId, name, memberCount, cityName, points, stampCount, mine, weeks, scoring]
+      properties:
+        groupId: { type: integer, format: int64 }
+        name: { type: string }
+        avatarUrl: { type: string, nullable: true }
+        memberCount: { type: integer }
+        cityName: { type: string }
+        seasonId: { type: integer, format: int64, nullable: true }
+        seasonName: { type: string, nullable: true }
+        rank: { type: integer, nullable: true }
+        points: { type: integer }
+        stampCount: { type: integer }
+        mine: { type: boolean }
+        currentWeekNo: { type: integer, nullable: true }
+        weeks: { type: array, items: { $ref: "#/components/schemas/GroupRankWeek" } }
+        scoring: { $ref: "#/components/schemas/ScoringRule" }
+    AppPlaceArea:
+      type: object
+      required: [cityId, cityName]
+      properties:
+        cityId: { type: integer, format: int64 }
+        cityName: { type: string }
+        minLat: { type: number, format: double, nullable: true }
+        minLng: { type: number, format: double, nullable: true }
+        maxLat: { type: number, format: double, nullable: true }
+        maxLng: { type: number, format: double, nullable: true }
+        centerLat: { type: number, format: double, nullable: true }
+        centerLng: { type: number, format: double, nullable: true }
+    AppPlace:
+      type: object
+      required: [id, name, address]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        address: { type: string }
+        latitude: { type: number, format: double, nullable: true }
+        longitude: { type: number, format: double, nullable: true }
+    AppPlaceList:
+      type: object
+      required: [places]
+      properties:
+        places: { type: array, items: { $ref: "#/components/schemas/AppPlace" } }
+    AppPin:
+      type: object
+      required: [insideCity]
+      properties:
+        insideCity: { type: boolean }
+        name: { type: string, nullable: true }
+        address: { type: string, nullable: true }
+    SaveProposalRequest:
+      type: object
+      required: [title, description, cityId, free]
+      properties:
+        title: { type: string }
+        description: { type: string }
+        cityId: { type: integer, format: int64 }
+        free: { type: boolean }
+        latitude: { type: number, format: double, nullable: true }
+        longitude: { type: number, format: double, nullable: true }
+        address: { type: string, nullable: true }
+        difficulty: { type: string, enum: [EASY, MEDIUM, HARD], nullable: true }
+    MyProposalList:
+      type: object
+      required: [approvedCount, items]
+      properties:
+        approvedCount: { type: integer }
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/MyProposalItem" }
+    MyProposalItem:
+      type: object
+      required: [id, title, status, submittedAt]
+      properties:
+        id: { type: integer, format: int64 }
+        title: { type: string }
+        status: { type: string, enum: [SUBMITTED, NEEDS_INFO, APPROVED, SCHEDULED, REJECTED] }
+        submittedAt: { type: string, format: date-time }
+        reviewerNote: { type: string, nullable: true }
+        cityName: { type: string, nullable: true }
+        weekNo: { type: integer, nullable: true }
+    ProposalDetail:
+      type: object
+      required: [id, title, description, status, submittedAt, cityName, free]
+      properties:
+        id: { type: integer, format: int64 }
+        title: { type: string }
+        description: { type: string }
+        status: { type: string, enum: [SUBMITTED, NEEDS_INFO, APPROVED, SCHEDULED, REJECTED] }
+        submittedAt: { type: string, format: date-time }
+        cityName: { type: string }
+        free: { type: boolean }
+        address: { type: string, nullable: true }
+        latitude: { type: number, format: double, nullable: true }
+        longitude: { type: number, format: double, nullable: true }
+        reviewerNote: { type: string, nullable: true }
+        weekNo: { type: integer, nullable: true }
+        missionId: { type: integer, format: int64, nullable: true }
+    ProposalReview:
+      type: object
+      required: [id, title, description, status, sentAt, cityId, cityName, free, senderName, approvedCount, resubmitCount]
+      properties:
+        id: { type: integer, format: int64 }
+        title: { type: string }
+        description: { type: string }
+        status: { type: string, enum: [SUBMITTED, NEEDS_INFO, APPROVED, SCHEDULED, REJECTED] }
+        sentAt: { type: string, format: date-time }
+        cityId: { type: integer, format: int64 }
+        cityName: { type: string }
+        free: { type: boolean }
+        address: { type: string, nullable: true }
+        latitude: { type: number, format: double, nullable: true }
+        longitude: { type: number, format: double, nullable: true }
+        difficulty: { type: string, enum: [EASY, MEDIUM, HARD], nullable: true }
+        senderName: { type: string }
+        approvedCount: { type: integer }
+        resubmitCount: { type: integer }
+        reviewerNote: { type: string, nullable: true }
+        viewerName: { type: string, nullable: true }
+        missionId: { type: integer, format: int64, nullable: true }
+    ProposalDecisionRequest:
+      type: object
+      required: [decision]
+      properties:
+        decision: { type: string, enum: [APPROVE, NEEDS_INFO, REJECT] }
+        note: { type: string, nullable: true }
+        checklist:
+          type: array
+          uniqueItems: true
+          items: { type: string, enum: [SAFE, LEGAL, AGE_16, NO_HIDDEN_ADS, VERIFIABLE] }
+    ProposalDecisionResponse:
+      type: object
+      properties:
+        missionId: { type: integer, format: int64, nullable: true }
+    AdminProposalPage:
+      type: object
+      required: [items, page, size, totalItems, totalPages]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/AdminProposal" }
+        page: { type: integer }
+        size: { type: integer }
+        totalItems: { type: integer, format: int64 }
+        totalPages: { type: integer }
+    AdminProposal:
+      type: object
+      required: [id, title, cityName, senderName, sentAt, status, resubmitCount]
+      properties:
+        id: { type: integer, format: int64 }
+        title: { type: string }
+        cityName: { type: string }
+        senderName: { type: string }
+        sentAt: { type: string, format: date-time }
+        status: { type: string, enum: [SUBMITTED, NEEDS_INFO, APPROVED, SCHEDULED, REJECTED] }
+        resubmitCount: { type: integer }
+        viewerName: { type: string, nullable: true }
+    AdminLeaderboard:
+      type: object
+      required: [cities, seasons, settling, items, page, size, totalItems]
+      properties:
+        cityId: { type: integer, format: int64, nullable: true, description: null khi chưa có thành phố }
+        cities:
+          type: array
+          items: { $ref: "#/components/schemas/AdminLeaderboardCity" }
+        seasonId: { type: integer, format: int64, nullable: true, description: null khi thành phố chưa có mùa để xem }
+        seasons:
+          type: array
+          items: { $ref: "#/components/schemas/AdminLeaderboardSeason" }
+        settling: { type: boolean, description: Đang chốt kết quả (BR-07) }
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/AdminLeaderboardEntry" }
+        page: { type: integer }
+        size: { type: integer }
+        totalItems: { type: integer, format: int64, description: Số nhóm đã chơi (BR-04) }
+    AdminLeaderboardCity:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+    AdminLeaderboardSeason:
+      type: object
+      required: [id, name, running]
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+        running: { type: boolean }
+    AdminLeaderboardEntry:
+      type: object
+      required: [rank, groupId, name, points, members]
+      properties:
+        rank: { type: integer }
+        groupId: { type: integer, format: int64 }
+        name: { type: string }
+        points: { type: integer }
+        members:
+          type: array
+          items: { $ref: "#/components/schemas/AdminLeaderboardMember" }
+    AdminLeaderboardMember:
+      type: object
+      required: [leader]
+      properties:
+        name: { type: string, nullable: true }
+        leader: { type: boolean }
+    AppNotificationList:
+      type: object
+      required: [items, hasMore, unreadCount]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/AppNotification" }
+        hasMore: { type: boolean }
+        unreadCount: { type: integer }
+    AppNotification:
+      type: object
+      required: [id, type, category, body, createdAt, read]
+      properties:
+        id: { type: integer, format: int64 }
+        type: { type: string, description: Mã MSG }
+        category: { type: string, enum: [NEW_MISSION, GROUP_ACTIVITY, PROPOSAL_BADGE_VOUCHER, EVENT_TICKET, ALWAYS] }
+        body: { type: string }
+        createdAt: { type: string, format: date-time }
+        read: { type: boolean }
+        route: { type: string, nullable: true }
+    ProposalCreatedResponse:
+      type: object
+      required: [id]
+      properties:
+        id: { type: integer, format: int64 }
+    ProposalDraft:
+      type: object
+      required: [id, title, description, cityId, free]
+      properties:
+        id: { type: integer, format: int64 }
+        title: { type: string }
+        description: { type: string }
+        cityId: { type: integer, format: int64 }
+        free: { type: boolean }
+        latitude: { type: number, format: double, nullable: true }
+        longitude: { type: number, format: double, nullable: true }
+        address: { type: string, nullable: true }
+        difficulty: { type: string, enum: [EASY, MEDIUM, HARD], nullable: true }
+        reviewerNote: { type: string, nullable: true }
+    ProposalFormResponse:
+      type: object
+      required: [weeklyLimit, limitReached]
+      properties:
+        weeklyLimit: { type: integer }
+        limitReached: { type: boolean }
+        draft: { $ref: "#/components/schemas/ProposalDraft" }
+    LeaderboardOption:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+    LeaderboardEntry:
+      type: object
+      required: [groupId, name, points]
+      properties:
+        rank: { type: [integer, "null"] }
+        groupId: { type: integer, format: int64 }
+        name: { type: string }
+        avatarUrl: { type: [string, "null"] }
+        points: { type: integer }
+    LeaderboardResponse:
+      type: object
+      required: [cityId, cities, seasons, settling, entries]
+      properties:
+        cityId: { type: integer, format: int64 }
+        cities: { type: array, items: { $ref: "#/components/schemas/LeaderboardOption" } }
+        seasonId: { type: integer, format: int64, nullable: true }
+        seasons: { type: array, items: { $ref: "#/components/schemas/LeaderboardOption" } }
+        settling: { type: boolean }
+        entries: { type: array, items: { $ref: "#/components/schemas/LeaderboardEntry" } }
+        mine: { $ref: "#/components/schemas/LeaderboardEntry" }
+    PassportOption:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+    PassportStamp:
+      type: object
+      required: [missionId, awardedAt]
+      properties:
+        missionId: { type: integer, format: int64 }
+        awardedAt: { type: string, format: date-time }
+    PassportSlot:
+      type: object
+      required: [difficulty]
+      properties:
+        difficulty: { type: string, enum: [EASY, MEDIUM, HARD] }
+        missionId: { type: integer, format: int64, nullable: true }
+        stamp: { $ref: "#/components/schemas/PassportStamp" }
+    PassportWeek:
+      type: object
+      required: [weekNo, status, slots]
+      properties:
+        weekNo: { type: integer }
+        status: { type: string, enum: [PAST, CURRENT, FUTURE] }
+        slots:
+          type: array
+          items: { $ref: "#/components/schemas/PassportSlot" }
+    PassportResponse:
+      type: object
+      required: [displayName, cityId, cities, seasons, weekCount, stampCount, posterMinStamps, hasGroup, weeks]
+      properties:
+        displayName: { type: string }
+        cityId: { type: integer, format: int64 }
+        cities:
+          type: array
+          items: { $ref: "#/components/schemas/PassportOption" }
+        seasonId: { type: integer, format: int64, nullable: true }
+        seasons:
+          type: array
+          items: { $ref: "#/components/schemas/PassportOption" }
+        weekCount: { type: integer }
+        currentWeekNo: { type: integer, nullable: true }
+        stampCount: { type: integer }
+        posterMinStamps: { type: integer, description: "Số tem tối thiểu để mở Poster mùa của tôi (APP-22 BR-09, APP-25 BR-01)" }
+        hasGroup: { type: boolean }
+        weeks:
+          type: array
+          items: { $ref: "#/components/schemas/PassportWeek" }
+    SubmitResponse:
+      type: object
+      required: [completionId, completedAt, points, memberCount]
+      properties:
+        completionId: { type: integer, format: int64 }
+        completedAt: { type: string, format: date-time, description: Giờ máy chủ lúc bắt đầu nhận ảnh (BR-05) }
+        points: { type: integer, description: Điểm nhóm nhận theo độ khó (BR-03) }
+        memberCount: { type: integer, description: Số thành viên nhận tem, chụp lại lúc ghi nhận (BR-02) }
+    CreateGroupRequest:
+      type: object
+      properties:
+        name: { type: string, description: "2–30 ký tự sau khi bỏ khoảng trắng đầu, cuối (BR-01)" }
+        cityId: { type: integer, format: int64 }
+        avatarKey: { type: [string, "null"], description: Khóa do /app/groups/avatar cấp }
+        leaveGroupId: { type: [integer, "null"], format: int64, description: Nhóm cũ cùng thành phố đã đồng ý rời (A2) }
+    CreateGroupResponse:
+      type: object
+      required: [id, name, cityId, inviteCode]
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+        cityId: { type: integer, format: int64 }
+        inviteCode: { type: string, description: Mã mời 6 ký tự (BR-04) }
+    GroupAvatarUploadResponse:
+      type: object
+      required: [avatarKey]
+      properties:
+        avatarKey: { type: string }
+    CreateGroupOptionsResponse:
+      type: object
+      required: [minMembers, maxMembers, freeCities, occupiedCities]
+      properties:
+        minMembers: { type: integer, format: int32 }
+        maxMembers: { type: integer, format: int32 }
+        freeCities:
+          type: array
+          items:
+            $ref: "#/components/schemas/FreeCity"
+        occupiedCities:
+          type: array
+          items:
+            $ref: "#/components/schemas/OccupiedCity"
+    FreeCity:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+    OccupiedCity:
+      type: object
+      required: [id, name, groupId, groupName]
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+        groupId: { type: integer, format: int64 }
+        groupName: { type: string }
+    GroupDetailResponse:
+      type: object
+      required: [id, name, cityId, cityName, minMembers, maxMembers, leader, weekCompletedCount, seasonPoints, members, justJoined]
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+        avatarUrl: { type: [string, "null"] }
+        cityId: { type: integer, format: int64 }
+        cityName: { type: string }
+        minMembers: { type: integer, format: int32 }
+        maxMembers: { type: integer, format: int32 }
+        leader: { type: boolean }
+        weekCompletedCount: { type: integer, format: int32 }
+        seasonPoints: { type: integer, format: int32 }
+        rank: { type: [integer, "null"], format: int32 }
+        members:
+          type: array
+          items:
+            $ref: "#/components/schemas/GroupMember"
+        justJoined: { type: boolean, description: Lần đầu mở nhóm sau khi được duyệt (MSG-14-01) }
+    GroupMember:
+      type: object
+      required: [name, leader, me]
+      properties:
+        name: { type: string }
+        avatarUrl: { type: [string, "null"] }
+        leader: { type: boolean }
+        me: { type: boolean }
+    GroupManageResponse:
+      type: object
+      required: [id, name, maxMembers, leader, members, requests]
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+        avatarUrl: { type: [string, "null"] }
+        maxMembers: { type: integer, format: int32 }
+        leader: { type: boolean }
+        members:
+          type: array
+          items:
+            $ref: "#/components/schemas/ManagedMember"
+        requests:
+          type: array
+          items:
+            $ref: "#/components/schemas/PendingJoinRequest"
+    ManagedMember:
+      type: object
+      required: [userId, name, leader, me]
+      properties:
+        userId: { type: integer, format: int64 }
+        name: { type: string }
+        avatarUrl: { type: [string, "null"] }
+        leader: { type: boolean }
+        me: { type: boolean }
+    PendingJoinRequest:
+      type: object
+      required: [id, name, requestedAt, wasRemovedBefore]
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+        avatarUrl: { type: [string, "null"] }
+        requestedAt: { type: string, format: date-time }
+        wasRemovedBefore: { type: boolean }
+    RenameGroupRequest:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
+    GroupAvatarRequest:
+      type: object
+      required: [avatarKey]
+      properties:
+        avatarKey: { type: string }
+    SuccessorRequest:
+      type: object
+      properties:
+        userId: { type: [integer, "null"], format: int64 }
+    GroupInviteResponse:
+      type: object
+      required: [id, name, memberCount, maxMembers, leader, inviteCode]
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+        avatarUrl: { type: [string, "null"] }
+        memberCount: { type: integer, format: int32 }
+        maxMembers: { type: integer, format: int32 }
+        leader: { type: boolean }
+        inviteCode: { type: string, description: Mã mời 6 ký tự (BR-01) }
+    JoinGroupRequest:
+      type: object
+      required: [code]
+      properties:
+        code: { type: string, description: "Mã nhóm, không phân biệt hoa thường" }
+        deviceId: { type: [string, "null"], description: Mã thiết bị của app (BR-07) }
+        leaveGroupId: { type: [integer, "null"], format: int64, description: Nhóm cũ đồng ý rời (MSG-14-07) }
+    GroupPreviewResponse:
+      type: object
+      required: [id, name, memberCount, cityId, cityName, leaderName, alreadyMember]
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+        avatarUrl: { type: [string, "null"] }
+        memberCount: { type: integer, format: int32 }
+        cityId: { type: integer, format: int64 }
+        cityName: { type: string }
+        leaderName: { type: string }
+        alreadyMember: { type: boolean }
+        currentGroup:
+          oneOf:
+            - $ref: "#/components/schemas/CurrentGroup"
+            - type: "null"
+    CurrentGroup:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+    PendingRequest:
+      type: object
+      required: [groupId, groupName, cityName, memberCount]
+      properties:
+        groupId: { type: integer, format: int64 }
+        groupName: { type: string }
+        avatarUrl: { type: string, nullable: true }
+        cityName: { type: string }
+        memberCount: { type: integer }
+    MyGroupsResponse:
+      type: object
+      required: [minMembers, maxMembers, groups, pendingRequests, dissolvedGroupIds]
+      properties:
+        minMembers: { type: integer, format: int32 }
+        maxMembers: { type: integer, format: int32 }
+        groups:
+          type: array
+          items:
+            $ref: "#/components/schemas/MyGroup"
+        pendingRequests:
+          type: array
+          items:
+            $ref: "#/components/schemas/PendingRequest"
+        dissolvedGroupIds:
+          type: array
+          description: Nhóm đã bị trưởng nhóm giải tán khi người này còn ở trong (APP-46 E2)
+          items: { type: integer, format: int64 }
+    MyGroup:
+      type: object
+      required: [id, name, cityId, cityName, memberCount, leader, weekCompletedCount, seasonPoints]
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+        avatarUrl: { type: [string, "null"] }
+        cityId: { type: integer, format: int64 }
+        cityName: { type: string }
+        memberCount: { type: integer, format: int32 }
+        leader: { type: boolean }
+        weekCompletedCount: { type: integer, format: int32 }
+        seasonPoints: { type: integer, format: int32 }
+        rank: { type: [integer, "null"], format: int32 }
+    MeOverviewResponse:
+      type: object
+      required: [joinedAt, stampCount, groupCount, badgeCount]
+      properties:
+        displayName: { type: [string, "null"] }
+        avatarUrl: { type: [string, "null"], description: Địa chỉ xem được của ảnh đại diện }
+        cityName: { type: [string, "null"], description: Tên thành phố chính }
+        joinedAt: { type: string, format: date-time, description: Thời điểm tạo tài khoản (UTC) }
+        stampCount: { type: integer, format: int32, description: Số tem (0 khi chưa có) }
+        groupCount: { type: integer, format: int32, description: Số nhóm đang tham gia (0 khi chưa có) }
+        badgeCount: { type: integer, format: int32, description: Số huy hiệu (0 khi chưa có) }
+    CompleteProfileRequest:
+      type: object
+      properties:
+        displayName: { type: string, description: "2–30 ký tự: chữ, số, khoảng trắng, . _ - (BR-02)" }
+        birthDate: { type: string, format: date }
+        gender:
+          $ref: "#/components/schemas/Gender"
+        mainCityId: { type: integer, format: int64 }
+        avatarAction:
+          type: string
+          enum: [KEEP, REMOVE, SET]
+          description: KEEP giữ ảnh hiện có (ảnh Google điền sẵn), REMOVE xóa ảnh, SET dùng avatarKey
+        avatarKey: { type: string, description: "Khóa trả về từ POST /app/me/avatar, bắt buộc khi SET" }
+    UpdateProfileRequest:
+      type: object
+      properties:
+        displayName: { type: string, description: "2–30 ký tự: chữ, số, khoảng trắng, . _ - (APP-05 BR-02)" }
+        gender:
+          $ref: "#/components/schemas/Gender"
+        mainCityId: { type: integer, format: int64 }
+        avatarAction:
+          type: string
+          enum: [KEEP, REMOVE, SET]
+        avatarKey: { type: string, description: "Khóa trả về từ POST /app/me/avatar, bắt buộc khi SET" }
+    AvatarUploadResponse:
+      type: object
+      required: [avatarKey]
+      properties:
+        avatarKey: { type: string }
     HealthResponse:
       type: object
       required: [status, env, version, serverTime, gameTimeZone]
@@ -33,15 +4918,29 @@ components:
         gameTimeZone: { type: string, example: Asia/Ho_Chi_Minh }
     Problem:
       type: object
-      description: Lỗi theo RFC 9457, thêm `code` là mã thông báo MSG của SRS.
+      description: Lỗi theo RFC 9457, luôn có `code`.
+      required: [status, code]
       properties:
         type: { type: string }
         title: { type: string }
         status: { type: integer }
         detail: { type: string }
         instance: { type: string }
-        code: { type: string, example: MSG-17-03 }
+        code:
+          type: string
+          example: MSG-17-03
+          description: |
+            Mã MSG của SRS (lỗi nghiệp vụ, hiện theo msg-catalog) hoặc mã kỹ thuật khi không có MSG
+            (hiện `detail` hoặc thông báo lỗi chung):
+            `ERR_BAD_REQUEST` (400, yêu cầu sai cú pháp), `ERR_VALIDATION` (400, xem `errors`),
+            `ERR_FORBIDDEN` (403), `ERR_NOT_FOUND` (404), `ERR_CONFLICT` (409, sai trạng thái / thứ tự
+            bước), `ERR_INTERNAL` (500).
         requestId: { type: string }
+        params:
+          type: object
+          description: Giá trị cho chỗ trống `{tên}` trong nội dung MSG, theo tham số đang áp dụng (QĐ-47).
+          additionalProperties: true
+          example: { "số phút": 15 }
         errors:
           type: array
           items:

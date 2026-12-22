@@ -39,17 +39,18 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-liquibase")
     runtimeOnly("org.postgresql:postgresql")
 
-    // Chia module, job định kỳ, tài liệu API, mapping
+    // Chia module, job định kỳ, tài liệu API
     implementation("org.springframework.modulith:spring-modulith-starter-core")
-    implementation(libs.shedlock.spring)
-    implementation(libs.shedlock.jdbc)
     implementation(libs.springdoc.webmvc.ui)
-    implementation(libs.mapstruct)
+
+    // Dịch vụ ngoài (KAN-16): kho ảnh S3-compatible (prod), push FCM (APNs đi qua FCM)
+    implementation(platform(libs.aws.sdk.bom))
+    implementation(libs.aws.sdk.s3)
+    implementation(libs.firebase.admin)
+    implementation(libs.jsoup)
 
     compileOnly("org.projectlombok:lombok")
     annotationProcessor("org.projectlombok:lombok")
-    annotationProcessor(libs.mapstruct.processor)
-    annotationProcessor(libs.lombok.mapstruct.binding)
     annotationProcessor("org.springframework.boot:spring-boot-configuration-processor")
 
     developmentOnly("org.springframework.boot:spring-boot-devtools")
@@ -66,12 +67,15 @@ dependencies {
 
 tasks.withType<JavaCompile> {
     options.encoding = "UTF-8"
-    options.compilerArgs.addAll(listOf("-parameters", "-Amapstruct.defaultComponentModel=spring"))
+    options.compilerArgs.addAll(listOf("-parameters"))
 }
 
 tasks.test {
     useJUnitPlatform()
     systemProperty("spring.profiles.active", "test")
+    // OpenApiContractTest đọc contracts/openapi; đổi contracts thì test chạy lại
+    systemProperty("contracts.dir", rootDir.resolve("../contracts").absolutePath)
+    inputs.dir("../contracts").withPropertyName("contracts")
     finalizedBy(tasks.jacocoTestReport)
 }
 
@@ -90,12 +94,13 @@ tasks.named<org.springframework.boot.gradle.tasks.bundling.BootJar>("bootJar") {
 tasks.named<Jar>("jar") { enabled = false }
 
 spotless {
-    // Chạy `./gradlew spotlessApply` để tự format. Bật enforceCheck = true sau lần format đầu tiên.
-    isEnforceCheck = false
+    // `./gradlew check` báo lỗi khi code chưa format; chạy `./gradlew spotlessApply` để tự format.
+    isEnforceCheck = true
     java {
         target("src/**/*.java")
-        targetExclude("**/shared/error/MsgCode.java") // file sinh tự động
-        googleJavaFormat()
+        // File sinh tự động từ contracts/ (scripts/gen-messages.mjs, scripts/gen-permissions.mjs)
+        targetExclude("**/shared/error/MsgCode.java", "**/shared/security/AdminRole.java")
+        googleJavaFormat(libs.versions.google.java.format.get())
         removeUnusedImports()
         trimTrailingWhitespace()
         endWithNewline()

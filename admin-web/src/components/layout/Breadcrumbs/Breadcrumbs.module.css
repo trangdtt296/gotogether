@@ -1,0 +1,24 @@
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: var(--type-admin-table);
+  color: var(--text-muted);
+}
+.list li + li::before {
+  content: "/";
+  margin: 0 var(--space-2);
+  color: var(--text-muted);
+}
+.list a {
+  color: inherit;
+}
+.list a:hover {
+  color: var(--action-text);
+}
+.list li[aria-current="page"] {
+  color: var(--text-primary);
+  font-weight: 700;
+}
