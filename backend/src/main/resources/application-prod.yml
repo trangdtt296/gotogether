@@ -10,7 +10,7 @@ spring:
 app:
   env: prod
   mail:
-    mode: smtp
+    mode: ${MAIL_MODE:smtp} # Render Free chặn cổng SMTP: đặt MAIL_MODE=brevo
   storage:
     mode: ${STORAGE_MODE:s3}
   push:

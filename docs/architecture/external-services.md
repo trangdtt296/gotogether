@@ -14,7 +14,7 @@ Tài liệu này hướng dẫn đăng ký từng dịch vụ ngoài cho 2 môi 
 
 | Dịch vụ | Dev (mặc định) | Prod | Biến backend | Khóa mobile (`env/<flavor>.json`) | Khóa bí mật? |
 |---|---|---|---|---|---|
-| Email OTP, cảnh báo | Ghi log (`MAIL_MODE=log`) | SMTP | `MAIL_MODE`, `MAIL_FROM`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | – | `SMTP_PASS` |
+| Email OTP, cảnh báo | Ghi log (`MAIL_MODE=log`) | SMTP, hoặc API Brevo (`MAIL_MODE=brevo`) khi máy chủ chặn cổng SMTP | `MAIL_MODE`, `MAIL_FROM`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `BREVO_API_KEY` | – | `SMTP_PASS`, `BREVO_API_KEY` |
 | Đăng nhập Google | Token giả, hoặc Client ID dev | Client ID prod | `GOOGLE_CLIENT_IDS` | `GOOGLE_SERVER_CLIENT_ID` | Không |
 | Đăng nhập Apple (iOS) | Token giả | Sign in with Apple | `APPLE_CLIENT_IDS` | `APPLE_SIGN_IN_ENABLED` | Không |
 | Lưu ảnh | Thư mục `./storage-dev` | Kho S3-compatible + CDN | `STORAGE_MODE`, `STORAGE_PUBLIC_BASE_URL`, `STORAGE_MAX_OBJECT_SIZE`, `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_PATH_STYLE` | – | `S3_SECRET_KEY` |
@@ -32,6 +32,7 @@ Code: `shared.mail.SmtpMailSender` (`app.mail.mode=smtp`), `LogMailSender` (dev)
 3. Tạo thông tin đăng nhập SMTP rồi đặt `SMTP_HOST`, `SMTP_PORT` (587, STARTTLS), `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM=no-reply@gotogether.vn`.
 4. **Email ẩn của Apple (BR-14 của APP-03):** vào Apple Developer → Certificates, Identifiers & Profiles → Services → *Sign in with Apple for Email Communication*. Đăng ký tên miền `gotogether.vn` và địa chỉ `no-reply@gotogether.vn`. Thiếu bước này thì Apple không chuyển email OTP tới địa chỉ `…@privaterelay.appleid.com`.
 5. Dev muốn thử gửi thật: đặt `MAIL_MODE=smtp` và các biến `SMTP_*` của tài khoản dev.
+6. Máy chủ chặn cổng SMTP (vd Render Free): đặt `MAIL_MODE=brevo`, `BREVO_API_KEY`, `MAIL_FROM` là email người gửi đã xác minh ở Brevo; email gửi qua API HTTPS (cổng 443). Xem [deploy-render.md](../conventions/deploy-render.md).
 
 ## 2. Đăng nhập Google và Apple (QĐ-46)
 

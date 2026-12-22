@@ -20,6 +20,7 @@ class AppEnv {
     required this.appleSignInEnabled,
     this.firebase,
     this.mapTileUrl = defaultMapTileUrl,
+    this.apiTimeout = defaultApiTimeout,
   });
 
   factory AppEnv.fromDefines() {
@@ -48,6 +49,7 @@ class AppEnv {
     const googleServerClientId = String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID');
     const googleIosClientId = String.fromEnvironment('GOOGLE_IOS_CLIENT_ID');
     const appleSignInEnabled = bool.fromEnvironment('APPLE_SIGN_IN_ENABLED');
+    const apiTimeoutSeconds = int.fromEnvironment('API_TIMEOUT_SECONDS', defaultValue: 20);
     return AppEnv(
       flavor: flavor,
       apiBaseUrl: flavor == AppFlavor.dev ? devHostUrl(apiBaseUrl) : apiBaseUrl,
@@ -59,6 +61,9 @@ class AppEnv {
       // Giá trị lúc phân tích là mặc định, lúc build lấy từ file env
       // ignore: avoid_redundant_argument_values
       mapTileUrl: const String.fromEnvironment('MAP_TILE_URL', defaultValue: defaultMapTileUrl),
+      // Giá trị lúc phân tích là mặc định, lúc build lấy từ file env
+      // ignore: avoid_redundant_argument_values
+      apiTimeout: const Duration(seconds: apiTimeoutSeconds),
     );
   }
 
@@ -94,6 +99,13 @@ class AppEnv {
 
   /// Mẫu địa chỉ ô bản đồ `{z}/{x}/{y}`, đổi bằng `MAP_TILE_URL` trong file env.
   final String mapTileUrl;
+
+  /// Thời gian chờ máy chủ trả lời một lệnh gọi API.
+  static const defaultApiTimeout = Duration(seconds: 20);
+
+  /// Đổi bằng `API_TIMEOUT_SECONDS` trong file env: máy chủ tự tắt khi không có người dùng (Render
+  /// Free, QĐ-82) mất 1–3 phút để khởi động lại, nên bản chạy trên Render đặt dài hơn.
+  final Duration apiTimeout;
 
   bool get isDev => flavor == AppFlavor.dev;
 }

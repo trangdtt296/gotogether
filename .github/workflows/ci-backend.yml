@@ -3,9 +3,9 @@ name: CI Backend
 on:
   push:
     branches: [main, develop]
-    paths: ["backend/**", "contracts/**", ".github/workflows/ci-backend.yml"]
+    paths: ["backend/**", "contracts/**", "render.yaml", ".github/workflows/ci-backend.yml"]
   pull_request:
-    paths: ["backend/**", "contracts/**", ".github/workflows/ci-backend.yml"]
+    paths: ["backend/**", "contracts/**", "render.yaml", ".github/workflows/ci-backend.yml"]
 
 jobs:
   check:
@@ -45,3 +45,11 @@ jobs:
         with:
           name: backend-jar
           path: backend/build/libs/*.jar
+
+  docker:
+    # Kiểm tra image deploy (Render) build được; không đẩy image đi đâu
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image backend
+        run: docker build --tag gotogether-api:ci backend

@@ -77,8 +77,11 @@ app:
     goong-base-url: ${GOONG_BASE_URL:https://rsapi.goong.io}
     nominatim-base-url: ${NOMINATIM_BASE_URL:https://nominatim.openstreetmap.org}
   mail:
-    mode: ${MAIL_MODE:log} # log | smtp
+    mode: ${MAIL_MODE:log} # log | smtp | brevo (API HTTPS, khi máy chủ chặn cổng SMTP)
     from: ${MAIL_FROM:no-reply@gotogether.vn}
+    brevo:
+      api-key: ${BREVO_API_KEY:}
+      base-url: ${BREVO_BASE_URL:https://api.brevo.com}
   push:
     mode: ${PUSH_MODE:log} # log | fcm (APNs đi qua FCM)
     credentials-json: ${FIREBASE_CREDENTIALS_JSON:} # nội dung khóa (JSON hoặc base64); ưu tiên hơn path

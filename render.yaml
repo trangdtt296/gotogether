@@ -1,0 +1,69 @@
+# Render Blueprint (https://render.com/docs/blueprint-spec): backend GoTogether trên gói Free.
+# Tạo trên Render: New → Blueprint → chọn repo. Bí mật (sync: false) nhập ở Render Dashboard,
+# không ghi vào file này. Hướng dẫn: docs/conventions/deploy-render.md
+services:
+  - type: web
+    name: gotogether-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerContext: ./backend
+    dockerfilePath: ./backend/Dockerfile
+    branch: develop
+    autoDeploy: true
+    buildFilter:
+      paths: ["backend/**"]
+    healthCheckPath: /api/v1/public/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      # Render Free chặn cổng SMTP: gửi email OTP qua API HTTPS của Brevo
+      - key: MAIL_MODE
+        value: brevo
+      - key: BREVO_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      # Neon: địa chỉ kết nối trực tiếp (không có "-pooler"), dạng jdbc:postgresql://<host>/<db>?sslmode=require
+      - key: DB_URL
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASS
+        sync: false
+      # Neon Free giới hạn số kết nối: giữ pool nhỏ
+      - key: SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE
+        value: "5"
+      # Khóa ngẫu nhiên base64 256 bit do Render sinh một lần; đổi BIRTH_DATE_KEY thì mất ngày sinh đã lưu
+      - key: JWT_SECRET
+        generateValue: true
+      - key: BIRTH_DATE_KEY
+        generateValue: true
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: ADMIN_WEB_BASE_URL
+        sync: false
+      # Backblaze B2 (S3-compatible)
+      - key: STORAGE_MODE
+        value: s3
+      - key: S3_ENDPOINT
+        sync: false
+      - key: S3_REGION
+        sync: false
+      - key: S3_BUCKET
+        sync: false
+      - key: S3_ACCESS_KEY
+        sync: false
+      - key: S3_SECRET_KEY
+        sync: false
+      - key: STORAGE_PUBLIC_BASE_URL
+        sync: false
+      # Backblaze B2: false; Supabase Storage: true
+      - key: S3_PATH_STYLE
+        value: "false"
+      - key: PUSH_MODE
+        value: fcm
+      - key: FIREBASE_CREDENTIALS_JSON
+        sync: false
+      - key: GOOGLE_CLIENT_IDS
+        sync: false
