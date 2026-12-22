@@ -8,7 +8,7 @@ spring:
     contexts: prod
 
 app:
-  env: prod
+  env: ${APP_ENV:prod} # nhãn môi trường ở /public/health; bản dev trên Render đặt APP_ENV=dev
   mail:
     mode: ${MAIL_MODE:smtp} # Render Free chặn cổng SMTP: đặt MAIL_MODE=brevo
   storage:

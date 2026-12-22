@@ -1,4 +1,5 @@
-# Render Blueprint (https://render.com/docs/blueprint-spec): backend GoTogether trên gói Free.
+# Render Blueprint (https://render.com/docs/blueprint-spec): backend GoTogether môi trường dev trên
+# gói Free. Chỉ dùng cho dev; prod chưa chốt, sẽ dùng công nghệ khác.
 # Tạo trên Render: New → Blueprint → chọn repo. Bí mật (sync: false) nhập ở Render Dashboard,
 # không ghi vào file này. Hướng dẫn: docs/conventions/deploy-render.md
 services:
@@ -15,8 +16,11 @@ services:
       paths: ["backend/**"]
     healthCheckPath: /api/v1/public/health
     envVars:
+      # Profile prod vì máy chủ mở ra internet (tắt Swagger, token giả); vẫn là môi trường dev
       - key: SPRING_PROFILES_ACTIVE
         value: prod
+      - key: APP_ENV
+        value: dev
       # Render Free chặn cổng SMTP: gửi email OTP qua API HTTPS của Brevo
       - key: MAIL_MODE
         value: brevo

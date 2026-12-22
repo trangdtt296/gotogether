@@ -1,7 +1,8 @@
-# Deploy bản chạy thử miễn phí (không cần thẻ thanh toán)
+# Deploy môi trường dev trên internet (miễn phí, không cần thẻ thanh toán)
 
-Bản chạy thử trên internet cho nhóm test, dựng bằng các gói miễn phí không đòi thẻ. Máy chủ được
-phép tắt khi không có người dùng vì backend không còn tác vụ chạy theo giờ (QĐ-82).
+**Chỉ dùng cho dev**: cho nhóm dev / test dùng thử qua internet. Prod chưa chốt và sẽ dùng công nghệ
+khác; không đưa người dùng thật vào môi trường này. Dựng bằng các gói miễn phí không đòi thẻ. Máy
+chủ được phép tắt khi không có người dùng vì backend không còn tác vụ chạy theo giờ (QĐ-82).
 
 | Phần | Dịch vụ | Ghi chú |
 |---|---|---|
@@ -12,11 +13,10 @@ phép tắt khi không có người dùng vì backend không còn tác vụ ch�
 | Email OTP | Brevo, gửi qua API HTTPS (`MAIL_MODE=brevo`) | Render Free chặn cổng SMTP 25, 465, 587 |
 | Push | Firebase project dev (`gotogether-dev`) | Như máy dev |
 
-Backend chạy profile `prod` (log JSON, tắt Swagger, không có dữ liệu mẫu `dev-seed`, không có token
-giả Google / Apple). Nhánh `develop` tự deploy lên Render (backend) và Vercel (web admin).
-
-Khi có người dùng thật: đổi backend sang gói trả tiền (Render Starter hoặc Cloud Run) để không phải
-chờ khởi động; khi đó gửi email được bằng SMTP trở lại (`MAIL_MODE=smtp`).
+Backend chạy profile `prod` vì máy chủ mở ra internet (log JSON, tắt Swagger, không có dữ liệu mẫu
+`dev-seed`, không có token giả Google / Apple), nhưng là môi trường dev: `APP_ENV=dev` nên
+`/public/health` báo `"env":"dev"`. Nhánh `develop` tự deploy lên Render (backend) và Vercel (web
+admin).
 
 ## 1. Neon (database)
 
