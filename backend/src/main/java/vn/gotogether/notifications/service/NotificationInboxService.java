@@ -21,6 +21,11 @@ class NotificationInboxService implements NotificationApi {
   private final ApplicationEventPublisher events;
 
   @Override
+  public void deleteAll(long userId) {
+    jdbc.update("DELETE FROM notification WHERE user_id = ?", userId);
+  }
+
+  @Override
   public int countUnread(long userId) {
     Integer count =
         jdbc.queryForObject(

@@ -140,6 +140,28 @@ public class GroupManageRepository {
         userId);
   }
 
+  /**
+   * APP-16 BR-08: người nhận quyền trưởng nhóm tự động là thành viên vào nhóm sớm nhất (theo lúc
+   * được duyệt vào); ưu tiên người không đang chờ xóa tài khoản.
+   */
+  public Optional<Long> earliestOtherMember(long groupId, long exceptUserId) {
+    return jdbc
+        .queryForList(
+            """
+            SELECT m.user_id
+            FROM group_member m
+            JOIN app_user u ON u.id = m.user_id
+            WHERE m.group_id = ? AND m.left_at IS NULL AND m.user_id <> ?
+            ORDER BY (u.status = 'PENDING_DELETION'), m.joined_at, m.id
+            LIMIT 1
+            """,
+            Long.class,
+            groupId,
+            exceptUserId)
+        .stream()
+        .findFirst();
+  }
+
   /** BR-02: hạ trưởng nhóm cũ trước để chỉ mục "1 trưởng nhóm" không bị vi phạm. */
   public void transferLeader(long groupId, long fromUserId, long toUserId, Instant at) {
     jdbc.update(
