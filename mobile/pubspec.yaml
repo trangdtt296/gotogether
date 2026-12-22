@@ -49,6 +49,11 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  # Chụp màn hình thật cho SRS (integration_test/screenshots_test.dart)
+  integration_test:
+    sdk: flutter
+  flutter_driver:
+    sdk: flutter
   # Sinh code: dart run build_runner build -d   (hoặc watch -d khi đang code)
   build_runner: ^2.17.1
   riverpod_generator: ^4.0.10

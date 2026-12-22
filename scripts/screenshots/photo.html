@@ -1,0 +1,34 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;width:900px;height:1200px;overflow:hidden;font-family:sans-serif}
+.s{position:absolute;inset:0}
+.in{position:absolute;left:40px;top:40px;width:260px;height:340px;border-radius:36px;overflow:hidden;border:8px solid #fff;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+</style></head><body>
+<div class="s" id="scene"></div><div class="in" id="selfie"></div>
+<script>
+// Ảnh kép giả để chụp màn hình SRS: cảnh camera sau + khung camera trước nhỏ (không có người thật).
+const p = new URLSearchParams(location.search), seed = +(p.get('seed') || 1);
+const rnd = (() => { let s = seed * 9301 + 49297; return () => (s = (s * 9301 + 49297) % 233280) / 233280; })();
+const pal = [["#8FD3FF","#FFE29A","#2ED3A0","#FF5A47"],["#FFB38A","#FFE6C7","#4CB8FF","#1E2A4A"],["#B8E6FF","#DFF7EC","#FFC83A","#E0402F"],["#FFD1DC","#FFF4E6","#6A7390","#2ED3A0"],["#C9B8FF","#FFE29A","#FF8A5B","#1E2A4A"]][seed % 5];
+const kind = seed % 4;
+let svg = `<svg width="900" height="1200" viewBox="0 0 900 1200"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${pal[0]}"/><stop offset="1" stop-color="${pal[1]}"/></linearGradient></defs><rect width="900" height="1200" fill="url(#sky)"/>`;
+svg += `<circle cx="${650 + rnd()*150}" cy="${200 + rnd()*120}" r="70" fill="#FFF6C8" opacity=".9"/>`;
+if (kind === 0) { // phố
+  for (let x = -20; x < 920; x += 90 + rnd()*40) { const h = 300 + rnd()*380; svg += `<rect x="${x}" y="${900-h}" width="${80+rnd()*40}" height="${h}" fill="${pal[3]}" opacity="${.55+rnd()*.4}"/>`; for (let y = 930-h; y < 860; y += 60) svg += `<rect x="${x+18}" y="${y}" width="22" height="30" fill="#FFF8EE" opacity=".8"/>`; }
+  svg += `<rect y="900" width="900" height="300" fill="#6A7390"/><rect y="1030" width="900" height="14" fill="#FFF8EE" stroke-dasharray="60 40" opacity=".7"/>`;
+} else if (kind === 1) { // hồ
+  svg += `<path d="M0 640 Q220 520 450 610 T900 580 V1200 H0Z" fill="${pal[2]}"/><ellipse cx="450" cy="900" rx="520" ry="170" fill="#4CB8FF" opacity=".85"/><rect x="380" y="820" width="140" height="60" rx="8" fill="${pal[3]}"/><path d="M370 820 L450 770 L530 820Z" fill="#1E2A4A"/>`;
+  for (let i = 0; i < 9; i++) svg += `<circle cx="${rnd()*900}" cy="${600+rnd()*60}" r="${40+rnd()*40}" fill="#109A70" opacity=".8"/>`;
+} else if (kind === 2) { // cầu
+  svg += `<rect y="760" width="900" height="440" fill="#4CB8FF"/><path d="M0 700 Q450 380 900 700" fill="none" stroke="${pal[3]}" stroke-width="26"/><rect y="690" width="900" height="30" fill="#1E2A4A"/>`;
+  for (let x = 60; x < 900; x += 90) svg += `<line x1="${x}" y1="${700 - Math.sin(x/900*Math.PI)*300*0.95}" x2="${x}" y2="700" stroke="${pal[3]}" stroke-width="6"/>`;
+} else { // quán
+  svg += `<rect y="560" width="900" height="640" fill="#FFF8EE"/><rect x="80" y="380" width="740" height="200" fill="${pal[3]}"/><path d="M80 580 h740 l-40 60 h-660z" fill="${pal[2]}"/>`;
+  for (let i = 0; i < 3; i++) svg += `<g transform="translate(${180+i*240} 860)"><ellipse rx="90" ry="26" fill="#E3D8C6"/><rect x="-36" y="-110" width="72" height="100" rx="14" fill="${pal[i]}"/><rect x="-36" y="-110" width="72" height="20" fill="#fff" opacity=".6"/></g>`;
+}
+svg += `</svg>`;
+document.getElementById('scene').innerHTML = svg;
+const f = ["#FFD3B5","#F2C29B","#E8B08A"], c = [pal[3], "#2ED3A0", "#4CB8FF", "#FFC83A"];
+let s2 = `<svg width="260" height="340" viewBox="0 0 260 340"><rect width="260" height="340" fill="${pal[1]}"/>`;
+[[70,0],[190,1],[130,2]].forEach(([x,i]) => { s2 += `<path d="M${x-55} 340 Q${x-55} 250 ${x} 250 Q${x+55} 250 ${x+55} 340Z" fill="${c[(i+seed)%4]}"/><circle cx="${x}" cy="205" r="42" fill="${f[i]}"/><path d="M${x-42} 200 a42 42 0 0 1 84 0 q-14 -26 -42 -24 t-42 24z" fill="#3A2A20"/><circle cx="${x-14}" cy="210" r="4" fill="#1E2A4A"/><circle cx="${x+14}" cy="210" r="4" fill="#1E2A4A"/><path d="M${x-14} 226 q14 12 28 0" stroke="#1E2A4A" stroke-width="4" fill="none" stroke-linecap="round"/>`; });
+document.getElementById('selfie').innerHTML = s2 + `</svg>`;
+</script></body></html>

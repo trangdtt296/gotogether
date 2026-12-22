@@ -78,6 +78,14 @@ ADM-19 tạo mùa chơi; hết mùa hệ thống tự chốt bảng xếp hạng
 
 UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang quét trên điện thoại 390×760 px); CSS các class `aw…` nằm trong file Quy tắc chung mục 4. Để xem trước: dán HTML vào `<div style="width:1280px;height:800px">…</div>` cùng CSS đó. Dữ liệu trong mockup chỉ là ví dụ.
 
+### 5.0 Ảnh chụp bản dựng thật
+
+Chụp từ Web admin (Chrome, 1440×900) ngày 22/12/2026, dữ liệu mẫu do `scripts/screenshots/seed.mjs` tạo (người chơi, nhóm, ảnh đều giả). Khi ảnh và wireframe khác nhau, ảnh là bản đang chạy; wireframe bên dưới giữ để tham khảo.
+
+![ADM-19 – Danh sách mùa](images/ADM-19.jpg)
+
+_Danh sách mùa_
+
 ### 5.1 Trạng thái: Mùa chơi (`a19-season`)
 
 ```html

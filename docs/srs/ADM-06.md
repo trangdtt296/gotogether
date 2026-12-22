@@ -78,6 +78,14 @@ ADM-06 liệt kê đề xuất nhiệm vụ của người chơi theo bảng tr�
 
 UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang quét trên điện thoại 390×760 px); CSS các class `aw…` nằm trong file Quy tắc chung mục 4. Để xem trước: dán HTML vào `<div style="width:1280px;height:800px">…</div>` cùng CSS đó. Dữ liệu trong mockup chỉ là ví dụ.
 
+### 5.0 Ảnh chụp bản dựng thật
+
+Chụp từ Web admin (Chrome, 1440×900) ngày 22/12/2026, dữ liệu mẫu do `scripts/screenshots/seed.mjs` tạo (người chơi, nhóm, ảnh đều giả). Khi ảnh và wireframe khác nhau, ảnh là bản đang chạy; wireframe bên dưới giữ để tham khảo.
+
+![ADM-06 – Hàng chờ đề xuất](images/ADM-06.jpg)
+
+_Hàng chờ đề xuất_
+
 ### 5.1 Trạng thái: Hàng chờ đề xuất (`a06-list`)
 
 ```html

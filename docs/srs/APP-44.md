@@ -103,6 +103,14 @@ APP-44 cho người gửi xem lại đúng những gì mình đã gửi và tìn
 
 UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8 px), vùng màn hình bo góc 48 px; CSS các class (`screen`, `sb`, `hi`, `btn-p`, `btn-s`, `dlg`…) nằm trong file Quy tắc chung. Để xem trước: dán HTML vào trong `<div class="device">…</div>` cùng CSS đó.
 
+### 5.0 Ảnh chụp bản dựng thật
+
+Chụp từ app (iOS Simulator, bản dev) ngày 22/12/2026, dữ liệu mẫu do `scripts/screenshots/seed.mjs` tạo (người chơi, nhóm, ảnh đều giả). Khi ảnh và wireframe khác nhau, ảnh là bản đang chạy; wireframe bên dưới giữ để tham khảo.
+
+<img src="images/APP-44.jpg" width="250" alt="APP-44 – Cần bổ sung (có ghi chú admin)"> <img src="images/APP-44-approved.jpg" width="250" alt="APP-44 – Đã duyệt">
+
+_1. Cần bổ sung (có ghi chú admin) · 2. Đã duyệt_
+
 ### 5.1 Trạng thái: Chi tiết đề xuất (Cần bổ sung) (`proposal-detail`)
 
 ```html

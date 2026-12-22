@@ -90,6 +90,14 @@ ADM-26 quản lý phiên bản của 2 văn bản người dùng phải đồng 
 
 UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang quét trên điện thoại 390×760 px); CSS các class `aw…` nằm trong file Quy tắc chung mục 4. Để xem trước: dán HTML vào `<div style="width:1280px;height:800px">…</div>` cùng CSS đó. Dữ liệu trong mockup chỉ là ví dụ.
 
+### 5.0 Ảnh chụp bản dựng thật
+
+Chụp từ Web admin (Chrome, 1440×900) ngày 22/12/2026, dữ liệu mẫu do `scripts/screenshots/seed.mjs` tạo (người chơi, nhóm, ảnh đều giả). Khi ảnh và wireframe khác nhau, ảnh là bản đang chạy; wireframe bên dưới giữ để tham khảo.
+
+![ADM-26 – Điều khoản và chính sách](images/ADM-26.jpg)
+
+_Điều khoản và chính sách_
+
 ### 5.1 Trạng thái: Điều khoản và chính sách (`a26-terms`)
 
 ```html

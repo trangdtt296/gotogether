@@ -88,6 +88,16 @@ Bảng xếp hạng là chức năng chính người chơi quan tâm, nên admin
 
 ## 5. Thiết kế màn hình
 
+### 5.0 Ảnh chụp bản dựng thật
+
+Chụp từ Web admin (Chrome, 1440×900) ngày 22/12/2026, dữ liệu mẫu do `scripts/screenshots/seed.mjs` tạo (người chơi, nhóm, ảnh đều giả). Khi ảnh và phác thảo khác nhau, ảnh là bản đang chạy; phác thảo bên dưới giữ để tham khảo.
+
+![ADM-27 – Bảng xếp hạng mùa](images/ADM-27.jpg)
+
+_Bảng xếp hạng mùa_
+
+### Phác thảo
+
 ```
 Bảng xếp hạng
 [ Thành phố: Hà Nội ▾ ]  [ Mùa: Mùa 1 (đang chạy) ▾ ]

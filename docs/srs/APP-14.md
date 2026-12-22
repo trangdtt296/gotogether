@@ -125,6 +125,14 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 
 > **QĐ-76:** chỉ còn mã nhóm, bỏ chế độ mở từ link / QR, nút “Để sau” và dòng “Có mã QR?”. Wireframe bên dưới còn vẽ các phần đã bỏ, không làm theo phần đó.
 
+### 5.0 Ảnh chụp bản dựng thật
+
+Chụp từ app (iOS Simulator, bản dev) ngày 22/12/2026, dữ liệu mẫu do `scripts/screenshots/seed.mjs` tạo (người chơi, nhóm, ảnh đều giả). Khi ảnh và wireframe khác nhau, ảnh là bản đang chạy; wireframe bên dưới giữ để tham khảo.
+
+<img src="images/APP-14.jpg" width="250" alt="APP-14 – Nhập mã nhóm">
+
+_Nhập mã nhóm_
+
 ### 5.1 Trạng thái: Mở từ link mời hoặc QR (`gjoin`)
 
 ```html
