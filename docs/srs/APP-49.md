@@ -160,9 +160,9 @@ Nhận mọi địa chỉ email hợp lệ, không chỉ Gmail (QĐ-43). Ngườ
 | BR-07 | (đã bỏ) Trạng thái “Chưa kích hoạt” đã bỏ theo QĐ-42: tài khoản chỉ được tạo khi người dùng hoàn tất APP-52, sau khi email đã được xác thực. |
 | BR-08 | (đã bỏ) Không còn bản đăng ký chưa kích hoạt giữ 24 giờ (QĐ-42). Phiên xác thực email chỉ có hiệu lực theo thời hạn mã (BR-01 của APP-04) và phiên đăng ký 30 phút (BR-12 của APP-04). |
 | BR-09 | Đồng ý chủ động (QĐ-45): 2 ô tích riêng, mặc định chưa chọn, không gộp với nút bấm. Ô 1: “Tôi đồng ý với Điều khoản sử dụng và Chính sách quyền riêng tư”. Ô 2: “Tôi đồng ý cho GoTogether xử lý dữ liệu nhạy cảm: vị trí GPS khi check-in và ảnh có khuôn mặt khi làm nhiệm vụ”. App gửi kèm yêu cầu trạng thái 2 ô tích; máy chủ ghi phiên bản đang hiệu lực của từng văn bản và thời điểm nhận yêu cầu (giờ máy chủ) vào phiên xác thực email (QĐ-73), rồi lưu vào tài khoản khi tài khoản được tạo ở APP-52 (BR-10 của APP-03). |
-| BR-10 | Máy chủ không lưu bất kỳ dữ liệu nào của người đăng ký ngoài phiên xác thực email (email, mã đã mã hóa, phiên bản điều khoản) cho tới khi tài khoản được tạo ở APP-52. Phiên xác thực tự xóa khi hết hạn. |
+| BR-10 | Máy chủ không lưu bất kỳ dữ liệu nào của người đăng ký ngoài phiên xác thực email (email, mã đã mã hóa, phiên bản điều khoản) cho tới khi tài khoản được tạo ở APP-52. Phiên xác thực hết hạn thì không dùng được nữa và bị xóa khi admin chạy “Dọn dữ liệu đến hạn” (BR-06 của ADM-22, QĐ-82). |
 | BR-11 | Nút “Gửi mã xác nhận” khóa tạm trong lúc đang xử lý, tránh gửi trùng. |
-| BR-12 | Email của tài khoản đã yêu cầu xóa bị khóa đăng ký mới trong 30 ngày kể từ lúc yêu cầu xóa (thời gian chờ xóa, BR-11 của APP-42). Trong thời gian này chủ tài khoản đăng nhập lại để khôi phục (A8 của APP-03). Hết 30 ngày, tài khoản bị xóa vĩnh viễn và email được đăng ký lại bình thường. |
+| BR-12 | Email của tài khoản đã yêu cầu xóa bị khóa đăng ký mới trong 30 ngày kể từ lúc yêu cầu xóa (thời gian chờ xóa, BR-11 của APP-42). Trong thời gian này chủ tài khoản đăng nhập lại để khôi phục (A8 của APP-03). Hết 30 ngày, email được đăng ký lại bình thường: nếu admin chưa chạy “Dọn dữ liệu đến hạn” (ADM-22), máy chủ xóa vĩnh viễn tài khoản cũ ngay trong lần đăng ký này (BR-03 của APP-42) rồi mới tạo tài khoản mới (QĐ-82). |
 
 ## 5. Thiết kế màn hình (wireframe)
 

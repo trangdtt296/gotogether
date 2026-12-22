@@ -61,7 +61,7 @@ Từ CR-01 (QĐ-71), APP-01 không gọi API. Vì vậy khi vào từ APP-01, AP
 - Mở app khi đã đăng nhập (APP-01).
 - Bấm “Bắt đầu chơi” ở APP-06.
 - Bấm tab “Trang chủ” trên thanh điều hướng.
-- Bấm thông báo “Nhiệm vụ mới” (07:00 Thứ Hai).
+- Bấm thông báo “Nhiệm vụ mới” (07:00 ngày đầu tuần chơi, app tự nhắc trên máy, BR-03 của APP-39).
 
 **Kết quả sau khi hoàn thành**
 

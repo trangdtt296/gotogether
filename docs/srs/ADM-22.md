@@ -17,7 +17,7 @@
 - Dựng giao diện Web admin giống mockup ở mục Thiết kế màn hình: bố cục menu trái + thanh trên, bảng, biểu mẫu, màu và chữ theo token ở file Quy tắc chung (CSS các class `aw` ở mục 4). Dữ liệu trong mockup chỉ là ví dụ.
 - Mọi mục trong Mô tả hành động (AC-xx) phải có xử lý.
 - Mọi thông báo dùng đúng mã MSG, đúng tiêu đề, nội dung, nút.
-- Hiển thị và chặn thao tác theo các quy tắc / kiểm tra: BR-01, BR-02, BR-03, BR-04, V-01.
+- Hiển thị và chặn thao tác theo các quy tắc / kiểm tra: BR-01, BR-02, BR-03, BR-04, BR-06, BR-07, V-01.
 
 **Back-end (API, dữ liệu)**
 
@@ -43,7 +43,7 @@
 
 ## 2. Mô tả nghiệp vụ
 
-ADM-22 chỉnh các con số nghiệp vụ và bảo mật mà không cần sửa code. App và thông báo hiển thị con số theo tham số đang áp dụng (QĐ-47, GT-068).
+ADM-22 chỉnh các con số nghiệp vụ và bảo mật mà không cần sửa code, và là nơi admin chạy “Dọn dữ liệu đến hạn” (QĐ-82). App và thông báo hiển thị con số theo tham số đang áp dụng (QĐ-47, GT-068).
 
 **Sự kiện kích hoạt**
 
@@ -60,6 +60,8 @@ ADM-22 chỉnh các con số nghiệp vụ và bảo mật mà không cần sử
 1. Bảng tham số theo nhóm (bảng ngay dưới): giá trị hiện tại, mặc định, khoảng cho phép.
 2. Sửa giá trị, bấm “Lưu”: kiểm tra khoảng, xác nhận MSG-A22-01, lưu, ghi nhật ký cũ → mới.
 3. Khối riêng “Bảo trì và phiên bản app” (APP-47): công tắc Bảo trì kèm giờ kết thúc dự kiến; theo từng nền tảng iOS / Android: phiên bản tối thiểu bắt buộc (MSG-47-03) và phiên bản mới nhất (MSG-47-04), đường dẫn cửa hàng. Bật bảo trì phải xác nhận MSG-A22-03.
+
+4. Khối riêng “Dọn dữ liệu đến hạn” (QĐ-82, NFR-06): hiện số lượng đến hạn của từng loại theo BR-06 (tính lúc mở khối) và thời điểm dọn gần nhất. Bấm “Dọn dữ liệu”, xác nhận MSG-A22-09: máy chủ dọn, hiện MSG-A22-10 với số đã dọn của từng loại, ghi nhật ký quản trị. Không có gì đến hạn thì nút bị mờ, hiện “Không có dữ liệu đến hạn”.
 
 ### Luồng thay thế – A1. Về mặc định
 
@@ -78,6 +80,8 @@ ADM-22 chỉnh các con số nghiệp vụ và bảo mật mà không cần sử
 | BR-03 | Email: mọi nơi nhận email chấp nhận mọi định dạng hợp lệ (QĐ-43); không có tham số giới hạn tên miền email. |
 | BR-04 | Phiên bản tối thiểu không được lớn hơn phiên bản mới nhất của cùng nền tảng; so sánh theo BR-07 của APP-47. |
 | BR-05 | Số thành viên tối thiểu để làm nhiệm vụ và số khuôn mặt tối thiểu trong ảnh không lớn hơn số thành viên tối đa. |
+| BR-06 | “Dọn dữ liệu đến hạn” làm cùng lúc (QĐ-82): (1) xóa vĩnh viễn và ẩn danh hóa tài khoản đã chờ xóa đủ 30 ngày (BR-03 của APP-42); (2) xóa tọa độ check-in, nhật ký đăng nhập có IP / thiết bị, nhật ký gửi mã OTP cũ hơn {thời hạn lưu} ngày (NFR-06); (3) xóa phiên xác thực email đã hết hạn (BR-10 của APP-49); (4) xóa thông báo cũ hơn 90 ngày (BR-02 của APP-39). Bấm lại nhiều lần vẫn an toàn: không còn gì đến hạn thì không làm gì. Hai admin bấm cùng lúc thì chỉ một lần chạy. |
+| BR-07 | Quy trình vận hành: Quản trị chạy “Dọn dữ liệu đến hạn” ít nhất 1 lần mỗi tuần; ô “Việc cần làm” ở ADM-02 nhắc khi có dữ liệu đến hạn. Nhật ký chỉ ghi số lượng từng loại, không ghi thông tin cá nhân. |
 
 ### Bảng tham số và giá trị mặc định (QĐ-47)
 
@@ -101,6 +105,7 @@ ADM-22 chỉnh các con số nghiệp vụ và bảo mật mà không cần sử
 | Nhóm | Số lần đổi nhóm mỗi tuần mỗi thành phố | 1 |
 | Cộng đồng | Đề xuất mỗi tuần / báo cáo APP-43 mỗi 24 giờ | 3 / 5 |
 | Hệ thống | Số tuần mặc định của mùa, điền sẵn ở ADM-19 (QĐ-74) | 12 tuần (4–52) |
+| Hệ thống | Thời hạn lưu tọa độ check-in, nhật ký đăng nhập, nhật ký gửi OTP ({thời hạn lưu}, NFR-06, BR-06) | 90 ngày (30–365) |
 | Hệ thống | Lịch gọi cấu hình (APP-47 BR-08): luôn gọi khi khởi động; gọi lại khi app quay lại màn hình trước mặt sau quá số phút / định kỳ khi app đang mở (bảo trì và phiên bản ở khối riêng) | 5 phút (1–60) / 30 phút (5–120) |
 
 > Bản dựng thực tế: chia tab theo nhóm tham số, có tab “Danh sách từ” (mỗi dòng một từ, lưu chữ thường) và “Bảo trì và phiên bản app”; một nút “Lưu” cho mọi tab, popup MSG-A22-01 liệt kê từng thay đổi (bật bảo trì thì xác nhận thêm MSG-A22-03).
@@ -129,12 +134,14 @@ _Tham số hệ thống_
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Bảng tham số | Bảng sửa trực tiếp | Có | Có | Giá trị hiện tại |  |
 | 2 | Nút “Lưu” | Nút chính | Có | Không |  |  |
+| 3 | Khối “Dọn dữ liệu đến hạn” | Thẻ: 4 dòng số lượng, thời điểm dọn gần nhất, nút “Dọn dữ liệu” | Có | Không |  | Số lượng theo BR-06; nút mờ khi không có gì đến hạn. |
 
 ## 7. Mô tả hành động
 
 | Mã | Hành động | Điều kiện | Kết quả |
 | --- | --- | --- | --- |
 | AC-01 | Bấm “Lưu” | Thay đổi hợp lệ | MSG-A22-01, lưu, ghi nhật ký. |
+| AC-02 | Bấm “Dọn dữ liệu” | Có dữ liệu đến hạn | MSG-A22-09; bấm “Dọn dữ liệu” trong popup: dọn theo BR-06, hiện MSG-A22-10, tải lại số lượng, ghi nhật ký quản trị (BR-07). |
 
 ## 8. Kiểm tra dữ liệu
 
@@ -157,6 +164,8 @@ _Tham số hệ thống_
 | MSG-A22-05 | Lỗi | Toast |  | Phiên bản phải có dạng chính.phụ.vá, ví dụ 1.2.0. |  |
 | MSG-A22-06 | Lỗi | Toast |  | Đường dẫn cửa hàng phải bắt đầu bằng http:// hoặc https://. |  |
 | MSG-A22-07 | Lỗi | Toast |  | {nền tảng}: phiên bản tối thiểu không được lớn hơn phiên bản mới nhất. |  |
+| MSG-A22-09 | Xác nhận | Popup | Dọn dữ liệu đến hạn? | Xóa vĩnh viễn {a} tài khoản đã quá 30 ngày chờ xóa và dữ liệu quá thời hạn lưu: {b} nhật ký đăng nhập, mã OTP, phiên xác thực; {c} tọa độ check-in; {d} thông báo. Không hoàn tác được. | Hủy, Dọn dữ liệu |
+| MSG-A22-10 | Thông báo | Toast |  | Đã dọn: {a} tài khoản, {b} nhật ký, {c} tọa độ, {d} thông báo. |  |
 | MSG-A22-08 | Lỗi | Toast |  | Số thành viên tối thiểu để làm nhiệm vụ và số khuôn mặt tối thiểu không được lớn hơn số thành viên tối đa ({max}). |  |
 
 ## 10. Tiêu chí nghiệm thu (Given / When / Then)
@@ -165,6 +174,8 @@ _Tham số hệ thống_
 | --- | --- | --- | --- |
 | AT-01 | Số lần sai tối đa đang là 5 | Đổi thành 3 và lưu | APP-03 khóa tạm sau 3 lần sai; MSG-03-04 hiện “3 lần”; nhật ký ghi 5 → 3 |
 | AT-02 | Bán kính mặc định 100 m | Nhập 600 | Hiện MSG-A22-02 (30–500) |
+| AT-03 | Tài khoản A yêu cầu xóa 31 ngày trước, B yêu cầu xóa 10 ngày trước, B đã đăng nhập lại khôi phục; thời hạn lưu 90 ngày, có lượt check-in 91 ngày và 89 ngày trước | Bấm “Dọn dữ liệu”, xác nhận | A bị xóa vĩnh viễn, ẩn danh hóa (BR-03 của APP-42); B giữ nguyên; tọa độ lượt 91 ngày bị xóa, lượt 89 ngày giữ; hiện MSG-A22-10; nhật ký chỉ ghi số lượng (BR-06, BR-07) |
+| AT-04 | Không có dữ liệu đến hạn | Mở khối “Dọn dữ liệu đến hạn” | Nút “Dọn dữ liệu” mờ, hiện “Không có dữ liệu đến hạn”; gọi thẳng API dọn thì máy chủ không xóa gì (BR-06) |
 
 ## 11. Dữ liệu sử dụng
 

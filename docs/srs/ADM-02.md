@@ -6,7 +6,7 @@
 - **Nền tảng:** Web admin
 - **Phân hệ:** Tổng quan
 - **Màn hình làm gì:** Theo dõi MVP có đạt ngưỡng tiếp tục không.
-- **Thành phần chính:** % nhóm hoàn thành ít nhất 2 nhiệm vụ/tháng (ngưỡng 40%), số nhóm hoạt động mỗi tuần theo thành phố, số poster đã tạo, tỷ lệ hoàn thành nhiệm vụ tài trợ, số voucher đã dùng, đơn Premium và vé (demo), tỷ lệ người chơi theo giới tính và độ tuổi.
+- **Thành phần chính:** % nhóm hoàn thành ít nhất 2 nhiệm vụ/tháng (ngưỡng 40%), số nhóm hoạt động mỗi tuần theo thành phố, số poster đã tạo, tỷ lệ hoàn thành nhiệm vụ tài trợ, số voucher đã dùng, đơn Premium và vé (demo), tỷ lệ người chơi theo giới tính và độ tuổi; ô “Việc cần làm” cho Quản trị (QĐ-82).
 - **Ghi chú từ danh sách màn hình:** Lọc theo thành phố và theo mùa.
 - **Phiên bản SRS:** 1.2 · Hoàn thiện theo SRS v1.2 · cập nhật 30/11/2026
 
@@ -17,7 +17,7 @@
 - Dựng giao diện Web admin giống mockup ở mục Thiết kế màn hình: bố cục menu trái + thanh trên, bảng, biểu mẫu, màu và chữ theo token ở file Quy tắc chung (CSS các class `aw` ở mục 4). Dữ liệu trong mockup chỉ là ví dụ.
 - Mọi mục trong Mô tả hành động (AC-xx) phải có xử lý.
 - Mọi thông báo dùng đúng mã MSG, đúng tiêu đề, nội dung, nút.
-- Hiển thị và chặn thao tác theo các quy tắc / kiểm tra: BR-01, BR-02, BR-03, BR-04, BR-05.
+- Hiển thị và chặn thao tác theo các quy tắc / kiểm tra: BR-01, BR-02, BR-03, BR-04, BR-05, BR-06.
 
 **Back-end (API, dữ liệu)**
 
@@ -61,6 +61,7 @@ ADM-02 cho thấy MVP có đạt ngưỡng tiếp tục (go) hay không. Chỉ s
 2. Thẻ chính “Tỷ lệ go/kill”: % nhóm hoạt động có ≥ 2 lượt hoàn thành trong tháng; xanh khi ≥ 40%, đỏ khi < 40%, kèm xu hướng theo tháng.
 3. Các thẻ phụ: số nhóm hoạt động theo tuần (nhóm có ≥ 1 lượt hoàn thành trong tuần); tỷ lệ hoàn thành nhiệm vụ tài trợ (số nhóm hoàn thành / số nhóm bấm “Làm nhiệm vụ”); số voucher đã phát / đã dùng; người dùng mới; phân bổ độ tuổi (16–18, 19–22, 23–27, 28–35, trên 35) và giới tính.
 4. Bấm một thẻ: mở bảng chi tiết hoặc màn hình liên quan.
+5. Ô “Việc cần làm” ở đầu trang (chỉ vai trò Quản trị, chỉ hiện khi có việc, BR-06): “{n} mùa chờ chốt” mở ADM-19; “{n} tài khoản quá hạn xóa”, “Có dữ liệu quá thời hạn lưu” mở khối “Dọn dữ liệu đến hạn” ở ADM-22.
 
 ### Luồng thay thế – A1. Xuất dữ liệu
 
@@ -81,8 +82,9 @@ ADM-02 cho thấy MVP có đạt ngưỡng tiếp tục (go) hay không. Chỉ s
 | BR-01 | Nhóm hoạt động trong tháng = nhóm có ≥ 2 thành viên và ≥ 1 lượt hoàn thành trong tháng đó. Tỷ lệ go/kill = số nhóm hoạt động có ≥ 2 lượt hoàn thành / tổng số nhóm hoạt động. Ngưỡng go: ≥ 40%. |
 | BR-02 | Tháng tính theo tháng dương lịch, giờ Việt Nam; lượt bị hủy ở ADM-15 không tính. |
 | BR-03 | Độ tuổi tính từ năm sinh (NFR-06: thống kê chỉ dùng năm sinh); mọi người dùng đều từ đủ 16 tuổi (QĐ-48). Nhóm dưới 5 người trong một ô thống kê thì gộp để không lộ danh tính. |
-| BR-04 | Dashboard chỉ đọc; số liệu cập nhật mỗi giờ, hiện thời điểm cập nhật gần nhất. |
+| BR-04 | Dashboard chỉ đọc; số liệu tính khi mở dashboard hoặc đổi bộ lọc (không tổng hợp theo giờ, QĐ-82), được dùng lại kết quả đã tính trong tối đa 5 phút; hiện thời điểm tính. |
 | BR-05 | Phạm vi MVP (QĐ-65): không có thẻ doanh thu Premium và vé. |
+| BR-06 | Ô “Việc cần làm” (QĐ-82): đếm lúc mở dashboard, gồm mùa chờ chốt (BR-07 của ADM-19), tài khoản đã chờ xóa đủ 30 ngày và dữ liệu quá thời hạn lưu (BR-06 của ADM-22). Không có việc thì ẩn ô. Chỉ vai trò Quản trị thấy, vì chỉ Quản trị vào được ADM-19, ADM-22. |
 
 ## 5. Thiết kế màn hình (wireframe)
 
@@ -103,6 +105,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | 3 | Thẻ phụ | Thẻ số | Có | Không |  | Nhóm hoạt động tuần, hoàn thành nhiệm vụ tài trợ, voucher, người dùng mới. |
 | 4 | Biểu đồ độ tuổi, giới tính | Biểu đồ cột | Có | Không |  |  |
 | 5 | Nút “Xuất Excel” | Nút phụ | Có | Không |  |  |
+| 6 | Ô “Việc cần làm” | Thẻ cảnh báo, mỗi việc một dòng bấm được | Khi có việc, chỉ Quản trị | Không |  | BR-06. |
 
 ## 7. Mô tả hành động
 
@@ -111,6 +114,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | AC-01 | Đổi bộ lọc | Bất kỳ | Tải lại số liệu. |
 | AC-02 | Bấm thẻ | Bất kỳ | Mở chi tiết. |
 | AC-03 | Bấm “Xuất Excel” | Bất kỳ | A1. |
+| AC-04 | Bấm một dòng ở ô “Việc cần làm” | Vai trò Quản trị | Mở ADM-19 (mùa chờ chốt) hoặc khối “Dọn dữ liệu đến hạn” ở ADM-22. |
 
 ## 8. Thông báo
 
@@ -125,13 +129,15 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
 | --- | --- | --- | --- |
 | AT-01 | Tháng 12, Hà Nội có 50 nhóm hoạt động, 21 nhóm có ≥ 2 lượt hoàn thành | Mở dashboard lọc Hà Nội, tháng 12 | Thẻ chính hiện 42,0%, màu xanh (go) |
-| AT-02 | Một lượt hoàn thành bị hủy ở ADM-15 | Số liệu cập nhật lần kế tiếp | Lượt đó không còn được tính |
+| AT-02 | Một lượt hoàn thành bị hủy ở ADM-15 | Mở lại dashboard sau 5 phút | Lượt đó không còn được tính (BR-04) |
+| AT-03 | Có 1 mùa chờ chốt và 2 tài khoản đã chờ xóa đủ 30 ngày | Quản trị mở dashboard | Ô “Việc cần làm” hiện “1 mùa chờ chốt”, “2 tài khoản quá hạn xóa”; vai trò Nội dung mở dashboard không thấy ô này (BR-06) |
 
 ## 10. Dữ liệu sử dụng
 
 | Nguồn | Dữ liệu |
 | --- | --- |
-| Máy chủ (kho thống kê) | Lượt hoàn thành, nhóm, người dùng (năm sinh, giới tính), voucher; tổng hợp mỗi giờ. |
+| Máy chủ (kho thống kê) | Lượt hoàn thành, nhóm, người dùng (năm sinh, giới tính), voucher; tính khi mở dashboard (BR-04). |
+| Máy chủ | Số mùa chờ chốt, số tài khoản quá hạn xóa, dữ liệu quá thời hạn lưu (BR-06). |
 
 ## 11. Yêu cầu phi chức năng riêng
 
