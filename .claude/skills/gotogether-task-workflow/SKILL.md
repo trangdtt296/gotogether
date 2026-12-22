@@ -34,16 +34,14 @@ git checkout -b feature/KAN-xx-mo-ta-ngan
 | App (máy ảo Android) | `cd mobile; flutter run --flavor dev --dart-define-from-file=env/dev.json` | `cd mobile && flutter run --flavor dev --dart-define-from-file=env/dev.json` | Gọi `10.0.2.2:8088` |
 | App (iOS Simulator) | không chạy được | `cd mobile && flutter run --flavor dev --dart-define-from-file=env/dev.json` | Gọi `localhost:8088` |
 
-- Kiểm tra trước khi push:
-  - **[Tạm áp dụng] Bỏ qua bước viết và chạy script test tự động** khi làm task để tiết kiệm token (chỉ giữ kiểm tra compile/lint cơ bản khi cần; test tự động sẽ bổ sung lại khi chốt giai đoạn).
+- **Viết test cùng task (từ 22/12/2026):** mỗi tiêu chí AT-xx của màn hình có ít nhất 1 test tự động, tên bắt đầu bằng mã AT (app: `testWidgets` / `test`; web: Vitest; backend: JUnit, phần máy chủ). Viết trong cùng PR với code. Tiêu chí app chưa đáp ứng được thì không sửa test cho qua: để `skip` / `@Disabled` kèm lý do và ghi `docs/ba-notes.md`.
+- Kiểm tra trước khi push (chạy đủ, gồm cả test):
 
 | Phần | Windows (PowerShell) | macOS (Terminal) |
 |---|---|---|
-| backend | `.\gradlew.bat spotlessApply compileJava` | `./gradlew spotlessApply compileJava` |
-| mobile | `dart run build_runner build -d ; dart format lib ; flutter analyze` | `dart run build_runner build -d && dart format lib && flutter analyze` |
-| admin-web | `npm run lint ; npm run typecheck ; npm run build` | `npm run lint && npm run typecheck && npm run build` |
-
-Tạm bỏ `check`, `flutter test`, `npm test`.
+| backend | `.\gradlew.bat spotlessApply check` | `./gradlew spotlessApply check` |
+| mobile | `dart run build_runner build -d ; dart format lib test ; flutter analyze ; flutter test` | `dart run build_runner build -d && dart format lib test && flutter analyze && flutter test` |
+| admin-web | `npm run lint ; npm run typecheck ; npm test ; npm run build` | `npm run lint && npm run typecheck && npm test && npm run build` |
 
 **macOS:** `spotlessApply` lỗi `NoSuchFieldError … endPositions` khi chạy Gradle bằng JDK mới hơn 25. Đặt JDK 25 (Gradle đã tự tải) trước khi chạy:
 ```bash
