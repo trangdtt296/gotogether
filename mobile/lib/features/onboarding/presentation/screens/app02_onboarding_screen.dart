@@ -102,7 +102,7 @@ class _App02OnboardingScreenState extends ConsumerState<App02OnboardingScreen> {
     } else if (widget.source == OnboardingSource.settings) {
       _backToSettings();
     } else {
-      // BR-07: cách mở 1, trang 1 → thoát app, thoát app (không còn APP-01, QĐ-72).
+      // BR-07: cách mở 1, trang 1 → thoát app (không quay lại APP-01, BR-08 của APP-01).
       unawaited(SystemNavigator.pop());
     }
   }

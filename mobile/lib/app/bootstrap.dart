@@ -18,9 +18,9 @@ import 'package:material_ui/material_ui.dart';
 /// Khởi tạo chung cho mọi flavor. Firebase (push, KAN-16) khởi tạo song song với việc đọc dữ liệu
 /// trên máy, không làm chậm lúc mở app; lỗi hoặc chưa cấu hình thì app chạy không có push.
 ///
-/// QĐ-72 (bỏ APP-01): màn khởi động của hệ thống (logo, tên app, khẩu hiệu) hiện tới khi Flutter vẽ
-/// khung hình đầu tiên. Trong lúc đó app chọn màn hình đầu tiên từ dữ liệu trên máy rồi mở thẳng
-/// màn đó, không có màn chờ riêng, không chờ thêm.
+/// APP-01 Màn hình chờ (QĐ-72): màn khởi động của app (nền kem, logo, tên app, khẩu hiệu) hiện tới
+/// khi Flutter vẽ khung hình đầu tiên. Trong lúc đó app chọn màn hình đầu tiên từ dữ liệu trên máy
+/// rồi mở thẳng màn đó, không chờ thêm (BR-05, BR-15).
 ///
 /// [overrides] chỉ dùng cho bài chụp màn hình SRS (integration_test/screenshots_test.dart), vd vị trí
 /// cố định cho APP-17; app chạy thật không truyền.

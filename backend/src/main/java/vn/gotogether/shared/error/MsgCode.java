@@ -3,14 +3,8 @@ package vn.gotogether.shared.error;
 
 /** Mã thông báo của SRS. Dùng trong BusinessException để FE hiện đúng thông báo. */
 public enum MsgCode {
-  MSG_01_01("MSG-01-01"),
-  MSG_01_02("MSG-01-02"),
-  MSG_01_03("MSG-01-03"),
   MSG_01_04("MSG-01-04"),
   MSG_01_05("MSG-01-05"),
-  MSG_01_06("MSG-01-06"),
-  MSG_01_07("MSG-01-07"),
-  MSG_01_08("MSG-01-08"),
   MSG_03_01("MSG-03-01"),
   MSG_03_02("MSG-03-02"),
   MSG_03_03("MSG-03-03"),

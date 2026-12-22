@@ -69,13 +69,13 @@ class _BrokenPrefs extends LocalPrefsStorage {
 }
 
 void main() {
-  group('QĐ-72: chọn màn hình đầu tiên khi mở app (không còn APP-01)', () {
-    test('chưa có phiên, chưa xem giới thiệu → APP-02', () async {
+  group('APP-01 Màn hình chờ: chọn màn hình đầu tiên (BR-05)', () {
+    test('AT-01 (APP-01): chưa có phiên, chưa xem giới thiệu → APP-02', () async {
       final path = await resolveLaunchPath(tokens: _MemoryTokens(), prefs: _MemoryPrefs());
       expect(path, Routes.app02Onboarding);
     });
 
-    test('chưa có phiên, đã xem giới thiệu → APP-03', () async {
+    test('AT-05 (APP-01): chưa có phiên, đã xem giới thiệu → APP-03', () async {
       final path = await resolveLaunchPath(
         tokens: _MemoryTokens(),
         prefs: _MemoryPrefs(seen: true),
@@ -83,7 +83,7 @@ void main() {
       expect(path, Routes.app03Login);
     });
 
-    test('có phiên → APP-07', () async {
+    test('AT-02 (APP-01): có phiên → APP-07', () async {
       final path = await resolveLaunchPath(
         tokens: _MemoryTokens(access: 'a', refresh: 'r'),
         prefs: _MemoryPrefs(seen: true),
@@ -91,7 +91,7 @@ void main() {
       expect(path, Routes.app07Home);
     });
 
-    test('chỉ còn refresh token vẫn coi là có phiên → APP-07', () async {
+    test('AT-08 (APP-01): chỉ còn refresh token vẫn coi là có phiên → APP-07', () async {
       final path = await resolveLaunchPath(
         tokens: _MemoryTokens(refresh: 'r'),
         prefs: _MemoryPrefs(),
@@ -99,7 +99,7 @@ void main() {
       expect(path, Routes.app07Home);
     });
 
-    test('có phiên và có link đang chờ → mở link, link chỉ dùng một lần', () async {
+    test('AT-06 (APP-01): có phiên và có link đang chờ → mở link, link chỉ dùng một lần', () async {
       final prefs = _MemoryPrefs(seen: true, pendingLink: '/missions/42');
       final tokens = _MemoryTokens(access: 'a', refresh: 'r');
 
@@ -107,12 +107,12 @@ void main() {
       expect(await resolveLaunchPath(tokens: tokens, prefs: prefs), Routes.app07Home);
     });
 
-    test('đọc kho bảo mật lỗi thì vẫn chọn được màn hình, không ném lỗi', () async {
+    test('AT-09 (APP-01): đọc kho bảo mật lỗi thì vẫn chọn được màn hình, không ném lỗi', () async {
       final path = await resolveLaunchPath(tokens: _BrokenTokens(), prefs: _BrokenPrefs());
       expect(path, Routes.app02Onboarding);
     });
 
-    test('chưa có phiên thì giữ link đang chờ cho sau khi đăng nhập', () async {
+    test('AT-07 (APP-01): chưa có phiên thì giữ link đang chờ cho sau khi đăng nhập', () async {
       final prefs = _MemoryPrefs(seen: true, pendingLink: '/missions/42');
 
       expect(await resolveLaunchPath(tokens: _MemoryTokens(), prefs: prefs), Routes.app03Login);

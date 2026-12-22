@@ -89,7 +89,7 @@ MainTab _tabOf(String path) => switch (path) {
 
 @Riverpod(keepAlive: true)
 GoRouter appRouter(Ref ref) {
-  // QĐ-72: không còn APP-01; mở thẳng màn hình đã chọn trong lúc màn khởi động hệ thống còn hiện
+  // QĐ-72: APP-01 là màn khởi động của app; mở thẳng màn hình đã chọn trong lúc APP-01 còn hiện
   final launchPath = ref.read(launchPathProvider);
   return GoRouter(
     initialLocation: launchPath,
