@@ -71,7 +71,7 @@ erDiagram
 | notifications | `notification`, `notification_campaign` | APP-39, 42, ADM-21 |
 | moderation | `moderation_item`, `moderation_attachment`, `moderation_action` | APP-43, ADM-15, ADM-24 |
 | payments (**chừa sẵn, chưa dùng – QĐ-65**) | `premium_subscription`, `final_event`, `ticket_order`, `ticket`, `admin_event_assignment` | APP-34 tới 38, ADM-11 tới 14 |
-| hạ tầng | `shedlock` (có từ trước) | Không còn dùng (QĐ-82: máy chủ không có tác vụ theo giờ; dọn dữ liệu khóa bằng `pg_try_advisory_lock`). Giữ bảng vì không sửa changeset đã chạy |
+| hạ tầng | (`shedlock` đã xóa) | QĐ-82: máy chủ không có tác vụ theo giờ; dọn dữ liệu khóa bằng `pg_try_advisory_lock`. Bảng `shedlock` xóa ở changeset `202612222130-drop-shedlock` |
 
 ## 4. Ràng buộc nghiệp vụ đặt ở database
 
