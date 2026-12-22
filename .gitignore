@@ -6,6 +6,8 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 *.log
+# Cache Vite / Vitest khi chạy công cụ JS từ thư mục gốc
+node_modules/
 
 # Biến môi trường thật – chỉ commit file *.example
 .env
