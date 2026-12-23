@@ -126,8 +126,8 @@ _Lịch tuần của mùa đang chạy_
 
 | STT | Thành phần | Loại | Luôn hiển thị | Người dùng sửa được | Nội dung / giá trị mặc định | Mô tả |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Chọn mùa | Danh sách chọn | Có | Có | Mùa đang chạy | Không liệt kê mùa đã kết thúc. |
-| 2 | Lưới tuần × thành phố | Lưới kéo thả | Có | Có |  |  |
+| 1 | Chọn mùa | Danh sách chọn | Có | Có | Mùa đang chạy | Không liệt kê mùa đã kết thúc. Chưa chọn thì ô ghi “Chọn thành phố”, “Chọn mùa”; danh sách rỗng thì mở ra ghi rõ lý do (vd “Chưa có thành phố nào”). |
+| 2 | Lưới tuần × thành phố | Lưới kéo thả | Khi có thành phố và mùa | Có |  | Chưa có thành phố, hoặc thành phố chưa có mùa để xếp: thay lưới và danh sách Sẵn sàng bằng thông báo, kèm nút mở Danh mục thành phố (ADM-18) / Mùa chơi (ADM-19) nếu vai trò có quyền; không có quyền thì nhắc nhờ Quản trị viên. |
 | 3 | Danh sách nhiệm vụ Sẵn sàng | Bảng có lọc | Có | Không |  | Tiêu đề "Nhiệm vụ Sẵn sàng" kèm số lượng, không lặp tên thành phố (đã có ở ô Thành phố đầu trang). |
 | 4 | Nút “Lưu lịch” | Nút chính | Có | Không |  | Khóa khi không có thay đổi. |
 

@@ -8,6 +8,7 @@ import { z } from "zod";
 import { FormRootError } from "@/components/form";
 import { useConfirmClose } from "@/components/feedback/UnsavedChanges/UnsavedChanges";
 import { Button, Drawer, Input, ConfirmDialog, Select, toast } from "@/components/ui";
+import { listEmptyText, listPlaceholder } from "@/components/ui/Dropdown/listText";
 import { api, unwrap } from "@/lib/api/client";
 import { applyApiErrorToForm } from "@/lib/form/api-error-to-form";
 import { CITY_MSG, cityConfirm, cityMsg } from "@/features/cities/messages";
@@ -182,7 +183,8 @@ export function CityFormDrawer({
             <Select
               label="Tỉnh / thành"
               required
-              placeholder={provinces.isPending ? "Đang tải…" : "Chọn tỉnh / thành"}
+              placeholder={listPlaceholder(provinces, "Chọn tỉnh / thành")}
+              emptyText={listEmptyText(provinces, "Chưa có tỉnh / thành nào")}
               hint="Ranh giới tỉnh (sau sáp nhập) là vùng check-in của thành phố."
               error={errors.provinceCode?.message}
               options={provinceOptions}

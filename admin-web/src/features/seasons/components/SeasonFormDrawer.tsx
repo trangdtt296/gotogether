@@ -183,6 +183,7 @@ export function SeasonFormDrawer({
               label="Thành phố"
               required
               placeholder="Chọn thành phố"
+              emptyText="Chưa có thành phố nào"
               options={cities.map((c) => ({ value: String(c.id), label: c.name }))}
               value={field.value === undefined ? "" : String(field.value)}
               onValueChange={(v) => {

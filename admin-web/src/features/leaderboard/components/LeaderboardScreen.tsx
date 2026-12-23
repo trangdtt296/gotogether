@@ -5,6 +5,7 @@ import { useState } from "react";
 import { DataTable, Pagination, type Column } from "@/components/data";
 import { PageHeader } from "@/components/layout";
 import { Badge, Dropdown, Icon } from "@/components/ui";
+import { listEmptyText, listPlaceholder } from "@/components/ui/Dropdown/listText";
 import { api, unwrap, type Schema } from "@/lib/api/client";
 import { errorMessageOf } from "@/lib/http";
 import { useListParams } from "@/lib/list/use-list-params";
@@ -105,13 +106,15 @@ export function LeaderboardScreen() {
     { key: "points", header: "Điểm", numeric: true, width: 110, cell: (e) => e.points },
   ];
 
-  // E1, E2
+  // E1, E2; chưa có thành phố nào thì nói đúng lý do đó
   const emptyText =
     data &&
-    requireMsg(season ? "MSG-A27-01" : "MSG-A27-02").body.replace(
-      "{thành phố}",
-      city?.name ?? "Thành phố",
-    );
+    (data.cities.length === 0
+      ? "Chưa có thành phố nào."
+      : requireMsg(season ? "MSG-A27-01" : "MSG-A27-02").body.replace(
+          "{thành phố}",
+          city?.name ?? "Thành phố",
+        ));
 
   return (
     <>
@@ -123,11 +126,12 @@ export function LeaderboardScreen() {
             <Dropdown
               aria-label="Thành phố"
               className={styles.select}
+              placeholder={listPlaceholder(board, "Chọn thành phố")}
+              emptyText={listEmptyText(board, "Chưa có thành phố nào")}
               value={data?.cityId ? String(data.cityId) : ""}
               // AC-01: bỏ mùa đang chọn để máy chủ chọn lại theo BR-02
               onValueChange={(cityId) => list.setFilters({ cityId })}
               options={(data?.cities ?? []).map((c) => ({ value: String(c.id), label: c.name }))}
-              disabled={!data}
             />
           </label>
           <label className={styles.filter}>
@@ -135,6 +139,11 @@ export function LeaderboardScreen() {
             <Dropdown
               aria-label="Mùa"
               className={styles.select}
+              placeholder={listPlaceholder(board, "Chọn mùa")}
+              emptyText={listEmptyText(
+                board,
+                city ? "Thành phố này chưa có mùa để xem" : "Chọn thành phố trước",
+              )}
               value={season ? String(season.id) : ""}
               // AC-02
               onValueChange={(seasonId) =>
@@ -144,7 +153,6 @@ export function LeaderboardScreen() {
                 value: String(s.id),
                 label: s.running ? `${s.name} (đang chạy)` : s.name,
               }))}
-              disabled={!data || data.seasons.length === 0}
             />
           </label>
         </div>

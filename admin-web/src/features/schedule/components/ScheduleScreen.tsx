@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { UnsavedChangesGuard } from "@/components/feedback/UnsavedChanges/UnsavedChanges";
 import { PageHeader } from "@/components/layout";
@@ -17,6 +18,7 @@ import {
   DifficultyBadge,
   type Difficulty,
 } from "@/components/ui";
+import { listEmptyText, listPlaceholder } from "@/components/ui/Dropdown/listText";
 import { cityQueryKeys } from "@/features/cities/types";
 import {
   changesOf,
@@ -48,6 +50,7 @@ import {
   type SlotName,
 } from "@/features/schedule/types";
 import { api, unwrap } from "@/lib/api/client";
+import { useCan } from "@/lib/auth/session-context";
 import { ApiError, errorMessageOf, NetworkError } from "@/lib/http";
 import { formatDayMonth } from "@/lib/format";
 import { msgButtons, requireMsg } from "@/lib/messages";
@@ -71,6 +74,9 @@ const diff = (d: SlotName) => d.toLowerCase() as Difficulty;
 /** ADM-05 Lịch nhiệm vụ: lưới tuần × 3 chỗ, kéo nhiệm vụ từ kho vào rồi Lưu lịch. */
 export function ScheduleScreen() {
   const queryClient = useQueryClient();
+  const router = useRouter();
+  const canEditCities = useCan("ADM-18");
+  const canEditSeasons = useCan("ADM-19");
   const [chosenSeason, setSeasonId] = useState<number | null>(null);
   const [chosenCity, setCityId] = useState<number | null>(null);
   const [draft, setDraft] = useState<Draft>({});
@@ -269,7 +275,10 @@ export function ScheduleScreen() {
       : `Tuần ${past[0]?.weekNo}–${past[past.length - 1]?.weekNo}`;
 
   const loading = seasons.isLoading || cities.isLoading || (ready && grid.isLoading);
+  const noCity = cities.isSuccess && cities.data.length === 0;
   const noSeason = seasons.isSuccess && cityId !== null && list.length === 0;
+  // Không tải được một trong ba thì lưới không có gì để hiện: báo lỗi và cho tải lại
+  const failed = [cities, seasons, grid].find((q) => q.isError && !q.data);
 
   return (
     <>
@@ -293,6 +302,8 @@ export function ScheduleScreen() {
           <div className={styles.toolbarField}>
             <Select
               label="Thành phố"
+              placeholder={listPlaceholder(cities, "Chọn thành phố")}
+              emptyText={listEmptyText(cities, "Chưa có thành phố nào")}
               options={cityOptions}
               value={cityId === null ? "" : String(cityId)}
               onValueChange={(v) =>
@@ -307,6 +318,11 @@ export function ScheduleScreen() {
           <div className={styles.toolbarField}>
             <Select
               label="Mùa"
+              placeholder={listPlaceholder(seasons, "Chọn mùa")}
+              emptyText={listEmptyText(
+                seasons,
+                cityId === null ? "Chọn thành phố trước" : "Thành phố này chưa có mùa để xếp lịch",
+              )}
               options={seasonOptions}
               value={seasonId === null ? "" : String(seasonId)}
               onValueChange={(v) =>
@@ -343,12 +359,42 @@ export function ScheduleScreen() {
           </Banner>
         )}
 
-        {noSeason ? (
-          <EmptyState
-            icon="calendar"
-            title={`${city?.name ?? "Thành phố"} chưa có mùa để xếp lịch`}
-            description="Tạo mùa cho thành phố này ở màn Mùa chơi, rồi quay lại xếp nhiệm vụ."
-          />
+        {noCity ? (
+          <div className={styles.emptyPanel}>
+            <EmptyState
+              icon="pin"
+              title="Chưa có thành phố nào"
+              description={
+                canEditCities
+                  ? "Thêm thành phố ở Danh mục, tạo mùa cho thành phố đó, rồi quay lại xếp nhiệm vụ."
+                  : "Nhờ Quản trị viên thêm thành phố và tạo mùa, rồi quay lại xếp nhiệm vụ."
+              }
+              action={
+                canEditCities && (
+                  <Button onClick={() => router.push("/catalog/cities")}>
+                    Mở Danh mục thành phố
+                  </Button>
+                )
+              }
+            />
+          </div>
+        ) : noSeason ? (
+          <div className={styles.emptyPanel}>
+            <EmptyState
+              icon="calendar"
+              title={`${city?.name ?? "Thành phố"} chưa có mùa để xếp lịch`}
+              description={
+                canEditSeasons
+                  ? "Tạo mùa cho thành phố này ở màn Mùa chơi, rồi quay lại xếp nhiệm vụ."
+                  : "Nhờ Quản trị viên tạo mùa cho thành phố này, rồi quay lại xếp nhiệm vụ."
+              }
+              action={
+                canEditSeasons && (
+                  <Button onClick={() => router.push("/seasons")}>Mở Mùa chơi</Button>
+                )
+              }
+            />
+          </div>
         ) : (
           <div className={styles.layout}>
             <section
@@ -383,16 +429,16 @@ export function ScheduleScreen() {
                 </div>
               )}
               {/* Mất kết nối chỉ báo bằng toast; còn dữ liệu cũ thì cứ hiện */}
-              {grid.isError && !grid.data && !(grid.error instanceof NetworkError) && (
+              {failed && !(failed.error instanceof NetworkError) && (
                 <Banner
                   tone="danger"
                   action={
-                    <Button variant="secondary" size="sm" onClick={() => grid.refetch()}>
+                    <Button variant="secondary" size="sm" onClick={() => void failed.refetch()}>
                       {msgButtons(requireMsg(SCHEDULE_MSG.offline))[0]}
                     </Button>
                   }
                 >
-                  {errorMessageOf(grid.error)}
+                  {errorMessageOf(failed.error)}
                 </Banner>
               )}
               {past.length > 0 && (

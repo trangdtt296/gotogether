@@ -101,6 +101,7 @@ export function AddAdminDialog({ onClose, onSaved }: { onClose: () => void; onSa
           render={({ field }) => (
             <Select
               label="Vai trò"
+              placeholder="Chọn vai trò"
               required
               value={field.value}
               onValueChange={field.onChange}
