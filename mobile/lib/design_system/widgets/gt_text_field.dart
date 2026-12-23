@@ -36,6 +36,7 @@ class GtTextField extends StatefulWidget {
     this.showCounter = false,
     this.required = false,
     this.maxLines = 1,
+    this.enforceMaxLength = true,
   });
 
   final String label;
@@ -76,6 +77,9 @@ class GtTextField extends StatefulWidget {
 
   /// Lớn hơn 1: ô nhiều dòng, cao tối thiểu [maxLines] dòng.
   final int maxLines;
+
+  /// `false`: vẫn nhập được quá [maxLength], màn hình tự báo lỗi (vd MSG-43-08).
+  final bool enforceMaxLength;
 
   @override
   State<GtTextField> createState() => _GtTextFieldState();
@@ -186,6 +190,7 @@ class _GtTextFieldState extends State<GtTextField> {
             autofillHints: widget.autofillHints,
             inputFormatters: widget.inputFormatters,
             maxLength: widget.maxLength,
+            maxLengthEnforcement: widget.enforceMaxLength ? null : MaxLengthEnforcement.none,
             minLines: widget.maxLines,
             maxLines: widget.maxLines,
             onChanged: widget.onChanged,

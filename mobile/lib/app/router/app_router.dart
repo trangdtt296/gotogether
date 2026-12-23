@@ -47,6 +47,9 @@ import 'package:gotogether/features/proposals/presentation/screens/app31_proposa
 import 'package:gotogether/features/proposals/presentation/screens/app44_proposal_screen.dart';
 import 'package:gotogether/features/settings/presentation/screens/app42_settings_screen.dart';
 import 'package:gotogether/features/settings/presentation/screens/app51_change_password_screen.dart';
+import 'package:gotogether/features/support/domain/support_models.dart';
+import 'package:gotogether/features/support/presentation/screens/app43_my_reports_screen.dart';
+import 'package:gotogether/features/support/presentation/screens/app43_support_screen.dart';
 import 'package:gotogether/features/system_status/presentation/widgets/system_overlay_host.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -374,6 +377,17 @@ GoRouter appRouter(Ref ref) {
           GoRoute(
             path: Routes.app42Settings,
             builder: (context, state) => const App42SettingsScreen(),
+          ),
+          GoRoute(
+            path: Routes.app43Support,
+            builder: (context, state) => App43SupportScreen(
+              initialCategory: SupportCategory.fromApi(state.uri.queryParameters['category']),
+            ),
+          ),
+          GoRoute(
+            path: Routes.app43MyReports,
+            builder: (context, state) =>
+                App43MyReportsScreen(reportId: int.tryParse(state.uri.queryParameters['id'] ?? '')),
           ),
           GoRoute(
             path: Routes.app51ChangePassword,

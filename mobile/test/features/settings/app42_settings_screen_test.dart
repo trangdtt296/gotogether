@@ -171,7 +171,15 @@ void main() {
     expect(find.text('Xóa tài khoản'), findsOneWidget);
   });
 
-  testWidgets('AT-01 (APP-42) phần nhóm Hỗ trợ (chờ APP-43)', (tester) async {}, skip: true);
+  testWidgets('AT-01, AT-14 (APP-42): nhóm Hỗ trợ có dòng mở APP-43', (tester) async {
+    final app = await open(tester);
+
+    await scrollTo(tester, find.text('Báo cáo sự cố và Hỗ trợ'));
+    expect(find.text('Hỗ trợ'), findsOneWidget);
+    await tapAndAdvance(tester, find.text('Báo cáo sự cố và Hỗ trợ'));
+
+    expect(app.path, Routes.app43Support);
+  });
 
   testWidgets(
     'AT-02 (APP-42): chỉ đăng nhập bằng Google thì không có Tên đăng nhập, Đổi mật khẩu, Hủy liên kết',
@@ -330,12 +338,6 @@ void main() {
     expect(find.text('Phiên bản'), findsOneWidget);
     expect(find.text('1.2.3'), findsOneWidget);
   });
-
-  testWidgets(
-    'AT-14 (APP-42): "Báo cáo sự cố và Hỗ trợ" mở APP-43 (chờ APP-43)',
-    (tester) async {},
-    skip: true,
-  );
 
   testWidgets('AT-15 (APP-42): MVP không có Gói Premium của tôi, Khôi phục giao dịch, nút Apple', (
     tester,

@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart' show MultipartFile;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gotogether/app/router/routes.dart';
 import 'package:gotogether/core/error/error_banner.dart';
 import 'package:gotogether/core/messages/msg.dart';
 import 'package:gotogether/core/messages/msg_catalog.g.dart';
@@ -94,6 +95,21 @@ void main() {
     );
     expect(find.text('Nữ'), findsOneWidget);
     expect(find.text('Hà Nội'), findsOneWidget);
+  });
+
+  testWidgets('BR-04 (APP-41): bấm "Báo cáo sự cố và Hỗ trợ" mở APP-43 với danh mục Khác', (
+    tester,
+  ) async {
+    final app = await open(tester);
+
+    await tester.tapOnText(find.textRange.ofSubstring('Báo cáo sự cố và Hỗ trợ'));
+    await advance(tester);
+
+    expect(app.path, '/settings/support');
+    expect(
+      app.router.routerDelegate.currentConfiguration.last.matchedLocation,
+      Uri.parse(Routes.app43SupportOther).path,
+    );
   });
 
   testWidgets('AT-02 (APP-41): chưa sửa gì thì "Lưu thay đổi" bị khóa', (tester) async {

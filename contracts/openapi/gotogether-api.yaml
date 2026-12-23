@@ -3141,6 +3141,66 @@ paths:
               schema:
                 type: array
                 items: { $ref: "#/components/schemas/ScheduleCandidateResponse" }
+  /app/support-reports:
+    get:
+      tags: [App – Hỗ trợ]
+      operationId: mySupportReports
+      summary: Báo cáo của tôi (APP-43 A3)
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Báo cáo của người đang đăng nhập, mới nhất trên cùng (BR-07)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MySupportReports" }
+    post:
+      tags: [App – Hỗ trợ]
+      operationId: submitSupportReport
+      summary: Gửi báo cáo sự cố và hỗ trợ (APP-43 AC-04)
+      description: Gửi lại cùng `requestId` trả về báo cáo đã tạo, không tạo thêm và không tính thêm vào giới hạn (E2).
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [requestId, category, description]
+              properties:
+                requestId:
+                  type: string
+                  format: uuid
+                  description: Mã lần gửi do app sinh
+                category:
+                  type: string
+                  enum: [SAFETY, MISSION_INFO, APP_BUG, OTHER]
+                description: { type: string, minLength: 10, maxLength: 500 }
+                appVersion: { type: string }
+                osVersion: { type: string }
+                deviceModel: { type: string }
+                photos:
+                  type: array
+                  maxItems: 3
+                  description: JPG hoặc PNG, mỗi ảnh tối đa 10 MB
+                  items: { type: string, format: binary }
+      responses:
+        "201":
+          description: Đã gửi (MSG-43-01)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SupportReportCreated" }
+        "400":
+          description: MSG-43-05 (ảnh), MSG-43-06 (danh mục), MSG-43-07, MSG-43-08 (mô tả)
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "409":
+          description: MSG-43-09 (đủ số báo cáo trong 24 giờ, params `số`)
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
 components:
   securitySchemes:
     bearerAuth:
@@ -4388,6 +4448,29 @@ components:
         longitude: { type: number, format: double, nullable: true }
         address: { type: string, nullable: true }
         difficulty: { type: string, enum: [EASY, MEDIUM, HARD], nullable: true }
+    MySupportReports:
+      type: object
+      required: [accountCode, items]
+      properties:
+        accountCode: { type: string, description: "Mã tài khoản, vd GT-000123 (BR-05)" }
+        items:
+          type: array
+          items:
+            type: object
+            required: [id, category, description, status, submittedAt]
+            properties:
+              id: { type: integer, format: int64 }
+              category: { type: string, enum: [SAFETY, MISSION_INFO, PAYMENT_TICKET, APP_BUG, OTHER] }
+              description: { type: string }
+              status: { type: string, enum: [NEW, IN_PROGRESS, RESPONDED, CLOSED] }
+              submittedAt: { type: string, format: date-time }
+              responseText: { type: string, nullable: true }
+              respondedAt: { type: string, format: date-time, nullable: true }
+    SupportReportCreated:
+      type: object
+      required: [id]
+      properties:
+        id: { type: integer, format: int64 }
     MyProposalList:
       type: object
       required: [approvedCount, items]
