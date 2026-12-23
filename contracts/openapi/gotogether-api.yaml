@@ -2816,6 +2816,171 @@ paths:
           description: MSG-A07-01 thiếu ghi chú, MSG-A07-04 chưa tích đủ
         "409":
           description: MSG-A07-02 đã được xử lý, hoặc người khác đang xử lý
+  /admin/moderation/pending-counts:
+    get:
+      tags: [Admin – Báo cáo vi phạm]
+      summary: Số mục chờ của mỗi tab (ADM-15)
+      responses:
+        "200":
+          description: Số mục Mới và Đang xử lý
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ModerationPendingCounts" }
+  /admin/moderation/items:
+    get:
+      tags: [Admin – Báo cáo vi phạm]
+      summary: Hàng chờ báo cáo, Sự cố an toàn ở đầu (ADM-15)
+      parameters:
+        - { name: queue, in: query, schema: { type: string, enum: [USER_REPORT, PHOTO_REMOVAL], default: USER_REPORT } }
+        - { name: status, in: query, schema: { type: string, enum: [PENDING, NEW, IN_PROGRESS, RESPONDED, CLOSED, ALL], default: PENDING } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: size, in: query, schema: { type: integer, default: 10 } }
+      responses:
+        "200":
+          description: Một trang hàng chờ
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ModerationItemPage" }
+  /admin/moderation/items/{itemId}/review:
+    post:
+      tags: [Admin – Báo cáo vi phạm]
+      summary: Mở một mục và giữ để xử lý; gọi lại định kỳ (ADM-15 E1)
+      parameters:
+        - { name: itemId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "200":
+          description: Chi tiết mục
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ModerationItemDetail" }
+        "404":
+          description: Mục không còn
+    delete:
+      tags: [Admin – Báo cáo vi phạm]
+      summary: Rời mục, cho người khác xử lý (ADM-15 E1)
+      parameters:
+        - { name: itemId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "204":
+          description: Đã gỡ
+  /admin/moderation/items/{itemId}/note:
+    put:
+      tags: [Admin – Báo cáo vi phạm]
+      summary: Lưu ghi chú nội bộ (ADM-15 STT 4)
+      parameters:
+        - { name: itemId, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                note: { type: string, maxLength: 500, nullable: true }
+      responses:
+        "200":
+          description: Đã lưu
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ModerationItemDetail" }
+        "409":
+          description: MSG-A15-02 người khác đang xử lý, hoặc mục đã được xử lý
+  /admin/moderation/completions:
+    get:
+      tags: [Admin – Báo cáo vi phạm]
+      summary: Tìm lượt hoàn thành theo tên nhóm hoặc mã nhóm (ADM-15 A5)
+      parameters:
+        - { name: q, in: query, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Tối đa 20 lượt, mới nhất trước
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/ReportedCompletion" }
+  /admin/moderation/items/{itemId}/completion:
+    put:
+      tags: [Admin – Báo cáo vi phạm]
+      summary: Gắn hoặc bỏ gắn lượt hoàn thành bị báo cáo (ADM-15 A5)
+      parameters:
+        - { name: itemId, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                completionId: { type: integer, format: int64, nullable: true }
+      responses:
+        "200":
+          description: Đã gắn
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ModerationItemDetail" }
+        "409":
+          description: MSG-A15-02 người khác đang xử lý, hoặc mục đã được xử lý
+  /admin/moderation/items/{itemId}/photo-removal:
+    post:
+      tags: [Admin – Báo cáo vi phạm]
+      summary: Chuyển báo cáo sang tab Yêu cầu gỡ ảnh (ADM-15 A6)
+      parameters:
+        - { name: itemId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "200":
+          description: Đã chuyển
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ModerationItemDetail" }
+        "409":
+          description: MSG-A15-02 người khác đang xử lý, hoặc mục đã được xử lý
+  /admin/moderation/items/{itemId}/decision:
+    post:
+      tags: [Admin – Báo cáo vi phạm]
+      summary: Xác nhận xử lý (ADM-15 AC-01)
+      parameters:
+        - { name: itemId, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ModerationDecisionRequest" }
+      responses:
+        "200":
+          description: Đã xử lý
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ModerationItemDetail" }
+        "400":
+          description: MSG-A15-04 nội dung trả lời sai độ dài
+        "409":
+          description: MSG-A15-02 người khác đang xử lý, MSG-A15-05 mùa đã chốt, hoặc mục / lượt đã được xử lý
+  /admin/moderation/items/{itemId}/attachments/{attachmentId}:
+    get:
+      tags: [Admin – Báo cáo vi phạm]
+      summary: Ảnh đính kèm của báo cáo (ADM-15)
+      parameters:
+        - { name: itemId, in: path, required: true, schema: { type: integer, format: int64 } }
+        - { name: attachmentId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "200":
+          description: Ảnh (riêng tư, cần quyền ADM-15)
+          content:
+            image/jpeg:
+              schema: { type: string, format: binary }
+  /admin/moderation/items/{itemId}/completion-photo:
+    get:
+      tags: [Admin – Báo cáo vi phạm]
+      summary: Ảnh kép của lượt đang gắn với báo cáo (ADM-15)
+      parameters:
+        - { name: itemId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "200":
+          description: Ảnh (riêng tư, cần quyền ADM-15)
+          content:
+            image/jpeg:
+              schema: { type: string, format: binary }
   /app/me/notifications:
     get:
       tags: [App – Thông báo]
@@ -4543,6 +4708,103 @@ components:
       type: object
       properties:
         missionId: { type: integer, format: int64, nullable: true }
+    ModerationPendingCounts:
+      type: object
+      required: [userReports, photoRemovals]
+      properties:
+        userReports: { type: integer, format: int64 }
+        photoRemovals: { type: integer, format: int64 }
+    ModerationItemPage:
+      type: object
+      required: [items, page, size, totalItems, totalPages]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/ModerationItemRow" }
+        page: { type: integer }
+        size: { type: integer }
+        totalItems: { type: integer, format: int64 }
+        totalPages: { type: integer }
+    ModerationItemRow:
+      type: object
+      required: [id, sentAt, overdue, status]
+      properties:
+        id: { type: integer, format: int64 }
+        category: { type: string, enum: [SAFETY, MISSION_INFO, PAYMENT_TICKET, APP_BUG, OTHER], nullable: true }
+        reporterName: { type: string, nullable: true, description: null khi người gửi đã xóa tài khoản }
+        sentAt: { type: string, format: date-time }
+        dueAt: { type: string, format: date-time, nullable: true }
+        overdue: { type: boolean }
+        status: { type: string, enum: [NEW, IN_PROGRESS, RESPONDED, CLOSED] }
+        handlerName: { type: string, nullable: true, description: Người khác đang mở mục này (E1) }
+    ModerationItemDetail:
+      type: object
+      required: [id, queue, description, canReply, sentAt, overdue, status, attachmentIds, history]
+      properties:
+        id: { type: integer, format: int64 }
+        queue: { type: string, enum: [USER_REPORT, PHOTO_REMOVAL, SUSPICIOUS_PHOTO] }
+        category: { type: string, enum: [SAFETY, MISSION_INFO, PAYMENT_TICKET, APP_BUG, OTHER], nullable: true }
+        description: { type: string }
+        reporterName: { type: string, nullable: true }
+        reporterCode: { type: string, nullable: true, example: GT-000123 }
+        canReply: { type: boolean }
+        sentAt: { type: string, format: date-time }
+        dueAt: { type: string, format: date-time, nullable: true }
+        overdue: { type: boolean }
+        status: { type: string, enum: [NEW, IN_PROGRESS, RESPONDED, CLOSED] }
+        appVersion: { type: string, nullable: true }
+        osVersion: { type: string, nullable: true }
+        deviceModel: { type: string, nullable: true }
+        attachmentIds:
+          type: array
+          items: { type: integer, format: int64 }
+        completion:
+          nullable: true
+          allOf:
+            - $ref: "#/components/schemas/ReportedCompletion"
+        history:
+          type: array
+          items: { $ref: "#/components/schemas/PastViolation" }
+        handlerName: { type: string, nullable: true, description: Người khác đang mở, khi đó chỉ được xem (E1) }
+        internalNote: { type: string, nullable: true }
+        responseText: { type: string, nullable: true }
+        action: { type: string, enum: [HIDE_PHOTO, CANCEL_COMPLETION, DISMISS], nullable: true }
+        handledByName: { type: string, nullable: true }
+    PastViolation:
+      type: object
+      required: [action, missionTitle, groupName, occurredAt]
+      properties:
+        action: { type: string, enum: [HIDE_PHOTO, CANCEL_COMPLETION] }
+        missionTitle: { type: string }
+        groupName: { type: string }
+        occurredAt: { type: string, format: date-time }
+    ReportedCompletion:
+      type: object
+      required: [id, missionCode, missionTitle, difficulty, points, groupName, cityName, seasonName, seasonFinalized, memberCount, stampCount, submittedByName, completedAt, faceCount, photoHidden, status]
+      properties:
+        id: { type: integer, format: int64 }
+        missionCode: { type: string }
+        missionTitle: { type: string }
+        difficulty: { type: string, enum: [EASY, MEDIUM, HARD] }
+        points: { type: integer }
+        groupName: { type: string }
+        cityName: { type: string }
+        seasonName: { type: string }
+        seasonFinalized: { type: boolean, description: Mùa đã chốt thì không hủy được lượt (BR-06) }
+        memberCount: { type: integer }
+        stampCount: { type: integer }
+        submittedByName: { type: string }
+        completedAt: { type: string, format: date-time }
+        faceCount: { type: integer }
+        photoHidden: { type: boolean }
+        status: { type: string, enum: [VALID, CANCELLED] }
+    ModerationDecisionRequest:
+      type: object
+      required: [action]
+      properties:
+        action: { type: string, enum: [HIDE_PHOTO, CANCEL_COMPLETION, DISMISS] }
+        note: { type: string, maxLength: 500, nullable: true }
+        reply: { type: string, nullable: true, description: 10–1.000 ký tự; trống thì mục chuyển Đã đóng }
     AdminProposalPage:
       type: object
       required: [items, page, size, totalItems, totalPages]

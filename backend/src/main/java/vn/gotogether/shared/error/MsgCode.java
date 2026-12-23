@@ -372,6 +372,7 @@ public enum MsgCode {
   MSG_A15_02("MSG-A15-02"),
   MSG_A15_03("MSG-A15-03"),
   MSG_A15_04("MSG-A15-04"),
+  MSG_A15_05("MSG-A15-05"),
   MSG_A16_01("MSG-A16-01"),
   MSG_A16_02("MSG-A16-02"),
   MSG_A16_03("MSG-A16-03"),

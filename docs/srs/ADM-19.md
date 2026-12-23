@@ -162,7 +162,7 @@ _Danh sách mùa_
 | AT-05 | Mùa A chờ chốt | Bấm “Chốt mùa”, xác nhận MSG-A19-15 | Bảng xếp hạng cố định, poster mở, người chơi đủ điều kiện nhận MSG-25-02; nhật ký ghi tên admin; hiện MSG-A19-16 (AC-02, AC-03, BR-03) |
 | AT-06 | Mùa B vừa kết thúc hôm nay, hoặc mùa A đã chốt | Gọi thẳng API chốt mùa | Máy chủ từ chối, trả MSG-A19-17; bảng không đổi (V-03) |
 | AT-07 | Mùa A đã kết thúc 3 ngày, admin chưa chốt | Mở APP-27 mùa A | Vẫn hiện nhãn MSG-27-02, poster chưa mở (BR-07) |
-| AT-03 | Mùa 1 đã chốt | Admin hủy một lượt cũ của mùa 1 ở ADM-15 | Bảng mùa 1 không đổi |
+| AT-03 | Mùa 1 đã chốt | Admin hủy một lượt cũ của mùa 1 ở ADM-15 | Không hủy được, báo MSG-A15-05; tem, điểm và bảng mùa 1 không đổi (BR-06 của ADM-15) |
 
 ## 11. Dữ liệu sử dụng
 

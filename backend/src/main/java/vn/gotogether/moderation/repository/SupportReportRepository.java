@@ -10,7 +10,10 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 import vn.gotogether.moderation.dto.response.MySupportReports.MySupportReport;
 
-/** Báo cáo người dùng gửi từ APP-43, nằm trong hàng chờ {@code moderation_item} của ADM-15. */
+/**
+ * Báo cáo người dùng gửi từ APP-43, nằm trong hàng chờ {@code moderation_item} của ADM-15. Báo cáo
+ * APP-43 luôn có danh mục, kể cả khi admin đã chuyển sang hàng chờ gỡ ảnh.
+ */
 @Repository
 @RequiredArgsConstructor
 public class SupportReportRepository {
@@ -54,7 +57,7 @@ public class SupportReportRepository {
     Integer n =
         jdbc.queryForObject(
             "SELECT count(*) FROM moderation_item"
-                + " WHERE reporter_user_id = ? AND queue = 'USER_REPORT' AND created_at > ?",
+                + " WHERE reporter_user_id = ? AND category IS NOT NULL AND created_at > ?",
             Integer.class,
             userId,
             Timestamp.from(since));
@@ -96,7 +99,7 @@ public class SupportReportRepository {
         """
         SELECT id, category, description, status, created_at, response_text, responded_at
         FROM moderation_item
-        WHERE reporter_user_id = ? AND queue = 'USER_REPORT'
+        WHERE reporter_user_id = ? AND category IS NOT NULL
         ORDER BY created_at DESC, id DESC
         """,
         (rs, i) -> {
@@ -120,8 +123,8 @@ public class SupportReportRepository {
             """
             UPDATE moderation_item
             SET status = 'RESPONDED', response_text = ?, responded_at = ?, responded_by = ?,
-                updated_at = ?, updated_by = ?
-            WHERE id = ? AND queue = 'USER_REPORT' AND status IN ('NEW', 'IN_PROGRESS')
+                handling_since = NULL, updated_at = ?, updated_by = ?
+            WHERE id = ? AND category IS NOT NULL AND status IN ('NEW', 'IN_PROGRESS')
             RETURNING reporter_user_id, category
             """,
             (rs, i) ->

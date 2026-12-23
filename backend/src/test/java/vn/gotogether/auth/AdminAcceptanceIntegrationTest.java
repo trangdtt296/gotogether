@@ -188,11 +188,7 @@ class AdminAcceptanceIntegrationTest {
         "SELECT finalized_at FROM season WHERE id = ?", Timestamp.class, season);
   }
 
-  @Disabled(
-      "ADM-19 AT-03: cần ADM-15 (hủy một lượt cũ) để tạo tình huống; ADM-15 chưa làm. Bảng mùa đã"
-          + " chốt đọc từ leaderboard_snapshot nên không đổi theo lượt, đã kiểm ở ADM-27 AT-03.")
-  @Test
-  void AT03_ADM19_muaDaChotThiHuyLuotCuKhongDoiBang() {}
+  // ADM-19 AT-03 (hủy lượt của mùa đã chốt): ModerationReviewAcceptanceIntegrationTest
 
   // ---------- ADM-22 Tham số ----------
 
