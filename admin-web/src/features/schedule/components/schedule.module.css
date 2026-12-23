@@ -60,6 +60,19 @@
   transition: width var(--duration-micro) var(--easing-standard);
 }
 
+/* Chưa có thành phố / mùa: thông báo nằm giữa khung, thay cho lưới trống */
+.emptyPanel {
+  display: flex;
+  flex: 1;
+  min-height: 360px;
+  align-items: center;
+  justify-content: center;
+  border: var(--size-hairline) solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-card);
+}
+
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

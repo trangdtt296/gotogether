@@ -60,7 +60,13 @@ export function ChangeRoleDialog({
       }
     >
       <div className={styles.form}>
-        <Select label="Vai trò" value={role} onValueChange={setRole} options={options} />
+        <Select
+          label="Vai trò"
+          placeholder="Chọn vai trò"
+          value={role}
+          onValueChange={setRole}
+          options={options}
+        />
       </div>
     </Dialog>
   );

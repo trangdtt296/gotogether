@@ -117,8 +117,8 @@ Menu: nhóm “Cộng đồng”, ngay dưới “Nhóm”, dùng icon xếp h�
 
 | STT | Thành phần | Loại | Luôn hiển thị | Người dùng sửa được | Nội dung / giá trị mặc định |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Thành phố | Ô chọn | Có | Có | Theo luồng chính bước 1 |
-| 2 | Mùa | Ô chọn | Có | Có | Theo BR-02 |
+| 1 | Thành phố | Ô chọn | Có | Có | Theo luồng chính bước 1. Chưa có thành phố thì ô ghi “Chọn thành phố”, mở ra và trong bảng đều ghi “Chưa có thành phố nào” |
+| 2 | Mùa | Ô chọn | Có | Có | Theo BR-02. Chưa có mùa thì ô ghi “Chọn mùa”, mở ra ghi rõ lý do |
 | 3 | Trạng thái mùa | Nhãn | Khi có mùa | Không | Đang chạy / Đã kết thúc, kèm “Đang chốt kết quả” (BR-07) |
 | 4 | Số nhóm đã chơi | Text | Khi có mùa | Không | BR-04 |
 | 5 | Bảng xếp hạng | Bảng phân trang | Có | Không | Hạng, tên nhóm, số thành viên (theo BR-08), điểm |

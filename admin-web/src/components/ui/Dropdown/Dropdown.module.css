@@ -84,3 +84,11 @@
   color: var(--text-disabled);
   cursor: default;
 }
+.noOptions {
+  padding: var(--space-2) var(--space-3);
+  color: var(--text-secondary);
+  font: var(--type-admin-body);
+  outline: none;
+  cursor: default;
+  user-select: none;
+}

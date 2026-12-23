@@ -1,9 +1,15 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { SessionProvider } from "@/lib/auth/session-context";
+import type { AdminRole } from "@/lib/auth/permissions";
 import { ScheduleScreen } from "./ScheduleScreen";
 
+const push = vi.hoisted(() => vi.fn());
+/** Dữ liệu trả thay mặc định cho từng test (vd chưa có thành phố); Error thì API báo lỗi. */
+const overrides = vi.hoisted(() => ({ current: {} as Record<string, unknown> }));
+
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+  useRouter: () => ({ push, replace: vi.fn() }),
   usePathname: () => "/schedule",
 }));
 
@@ -39,18 +45,32 @@ vi.mock("@/lib/api/client", () => ({
         },
         "/admin/schedule/missions": [mission],
         "/admin/missions/options": {},
+        ...overrides.current,
       };
-      return Promise.resolve(data[path]);
+      const value = data[path];
+      return value instanceof Error ? Promise.reject(value) : Promise.resolve(value);
     },
   },
 }));
 
-const renderScreen = () =>
+const renderScreen = (role: AdminRole = "ADMIN") =>
   render(
-    <QueryClientProvider client={new QueryClient()}>
-      <ScheduleScreen />
+    <QueryClientProvider
+      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+    >
+      <SessionProvider session={{ email: "admin@gotogether.vn", role }}>
+        <ScheduleScreen />
+      </SessionProvider>
     </QueryClientProvider>,
   );
+
+const openSelect = (name: string) =>
+  fireEvent.keyDown(screen.getByRole("combobox", { name }), { key: "Enter" });
+
+beforeEach(() => {
+  overrides.current = {};
+  push.mockClear();
+});
 
 describe("ScheduleScreen (ADM-05)", () => {
   it("BR-08: ẩn / hiện tuần đã qua và ghi trạng thái từng tuần", async () => {
@@ -91,5 +111,49 @@ describe("ScheduleScreen (ADM-05)", () => {
     const filter = await screen.findByRole("combobox", { name: "Trạng thái" });
     expect(filter).toHaveTextContent("Tất cả");
     await waitFor(() => expect(screen.getByText("Cà phê trứng")).toBeInTheDocument());
+  });
+
+  it("Chưa có thành phố: báo rõ, ô chọn có chữ gợi ý và mở ra không trắng", async () => {
+    overrides.current = { "/admin/cities": [], "/admin/schedule/seasons": [] };
+    renderScreen();
+
+    expect(await screen.findByText("Chưa có thành phố nào")).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Lưới tuần" })).not.toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "Thành phố" })).toHaveTextContent("Chọn thành phố");
+    expect(screen.getByRole("combobox", { name: "Mùa" })).toHaveTextContent("Chọn mùa");
+
+    fireEvent.click(screen.getByRole("button", { name: "Mở Danh mục thành phố" }));
+    expect(push).toHaveBeenCalledWith("/catalog/cities");
+
+    openSelect("Mùa");
+    expect(await screen.findByRole("option", { name: "Chọn thành phố trước" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+  });
+
+  it("Thành phố chưa có mùa: báo rõ và dẫn tới Mùa chơi", async () => {
+    overrides.current = { "/admin/schedule/seasons": [] };
+    renderScreen();
+
+    expect(await screen.findByText("Hà Nội chưa có mùa để xếp lịch")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Mở Mùa chơi" }));
+    expect(push).toHaveBeenCalledWith("/seasons");
+  });
+
+  it("Vai trò Nội dung không tạo được thành phố nên không có nút, chỉ nhắc nhờ Quản trị viên", async () => {
+    overrides.current = { "/admin/cities": [], "/admin/schedule/seasons": [] };
+    renderScreen("CONTENT");
+
+    expect(await screen.findByText(/Nhờ Quản trị viên thêm thành phố/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Mở Danh mục thành phố" })).not.toBeInTheDocument();
+  });
+
+  it("Không tải được thành phố: báo lỗi và cho tải lại, không báo nhầm là chưa có", async () => {
+    overrides.current = { "/admin/cities": new Error("500") };
+    renderScreen();
+
+    expect(await screen.findByRole("button", { name: "Thử lại" })).toBeInTheDocument();
+    expect(screen.queryByText("Chưa có thành phố nào")).not.toBeInTheDocument();
   });
 });

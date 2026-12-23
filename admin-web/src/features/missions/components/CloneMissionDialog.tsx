@@ -68,6 +68,7 @@ export function CloneMissionDialog({
         id="clone-city"
         label="Thành phố đích"
         placeholder="Chọn thành phố"
+        emptyText="Chưa có thành phố nào"
         options={cities.map((c) => ({
           value: String(c.id),
           label: c.id === mission.cityId ? `${c.name} (thành phố hiện tại)` : c.name,

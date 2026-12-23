@@ -20,6 +20,8 @@ export interface DropdownProps extends Omit<
   onValueChange: (value: string) => void;
   /** Chữ khi chưa chọn. */
   placeholder?: string;
+  /** Chữ trong danh sách khi không có mục nào (vd đang tải, chưa có dữ liệu). */
+  emptyText?: string;
   /** Cho chọn lại "chưa chọn" (vd "Tất cả" ở bộ lọc): placeholder thành một mục trong danh sách. */
   clearable?: boolean;
   /** Chọn xong không trả focus về nút (vd trình soạn thảo giữ con trỏ trong văn bản). */
@@ -29,6 +31,8 @@ export interface DropdownProps extends Omit<
 
 /** Radix không cho mục có giá trị rỗng. */
 const EMPTY = "__empty__";
+/** Dòng chữ khi danh sách rỗng: không chọn được, chỉ để không mở ra khung trắng. */
+const NO_OPTIONS = "__no_options__";
 
 /**
  * Ô chọn của Web admin (thay `<select>` của trình duyệt): Radix Select nên vẫn dùng được bàn phím,
@@ -39,6 +43,7 @@ export function Dropdown({
   value,
   onValueChange,
   placeholder,
+  emptyText = "Chưa có lựa chọn nào",
   clearable,
   keepFocusOutside,
   className,
@@ -90,6 +95,11 @@ export function Dropdown({
           }}
         >
           <RadixSelect.Viewport className={styles.viewport}>
+            {items.length === 0 && (
+              <RadixSelect.Item value={NO_OPTIONS} disabled className={styles.noOptions}>
+                <RadixSelect.ItemText>{emptyText}</RadixSelect.ItemText>
+              </RadixSelect.Item>
+            )}
             {items.map((o) => (
               <RadixSelect.Item
                 key={o.value}
