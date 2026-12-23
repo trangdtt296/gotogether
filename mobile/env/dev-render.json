@@ -1,6 +1,6 @@
 {
   "APP_ENV": "dev",
-  "API_BASE_URL": "https://gotogether-api-x1c1.onrender.com/api/v1",
+  "API_BASE_URL": "https://gotogether-api-dev.onrender.com/api/v1",
   "WEB_BASE_URL": "https://gotogether-admin-dev.vercel.app",
   "APP_VERSION": "0.1.0",
   "MAP_TILE_URL": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
