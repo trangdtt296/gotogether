@@ -4,7 +4,7 @@
 # không ghi vào file này. Hướng dẫn: docs/conventions/deploy-render.md
 services:
   - type: web
-    name: gotogether-api
+    name: gotogether-api-dev
     runtime: docker
     plan: free
     region: singapore
