@@ -2338,7 +2338,7 @@
       "type": "Lỗi",
       "display": "Popup",
       "title": "Bạn đã gửi khá nhiều báo cáo",
-      "body": "Mỗi ngày gửi tối đa 5 báo cáo. Bạn quay lại sau nhé.",
+      "body": "Mỗi ngày gửi tối đa {số} báo cáo. Bạn quay lại sau nhé.",
       "buttons": "Đã hiểu",
       "deferred": false
     },

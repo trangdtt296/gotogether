@@ -239,7 +239,7 @@ _Cài đặt_
 | AT-11 | Đang ở APP-42 | Bấm “Hướng dẫn cách chơi” | Mở APP-02 ở chế độ xem lại; bấm “Đã hiểu” về APP-42 (BR-04) |
 | AT-12 | Đang ở APP-42 | Bấm “Điều khoản và quyền riêng tư” | Mở trang web công khai của phiên bản đang hiệu lực trong trình duyệt trong app (ba-notes 04/12/2026) |
 | AT-13 | Đang ở APP-42 | Xem dòng cuối nhóm “Khác” | Hiện số phiên bản app, chỉ để xem (luồng chính) |
-| AT-14 | Đang ở APP-42 | Bấm “Báo cáo sự cố và Hỗ trợ” | Mở APP-43 (A7, AC-08; chờ APP-43) |
+| AT-14 | Đang ở APP-42 | Bấm “Báo cáo sự cố và Hỗ trợ” | Mở APP-43 (A7, AC-08) |
 | AT-15 | Ở MVP | Xem APP-42 | Không có “Gói Premium của tôi”, “Khôi phục giao dịch”, nút Apple (BR-12, QĐ-65, ba-notes 08/12/2026) |
 | AT-16 | Đang ở APP-42 | Bấm “Đăng xuất” | Popup MSG-42-03 “Đăng xuất?” với “Không”, “Có”; “Có” xóa phiên trên máy và về APP-03; “Không” ở lại (A2, AC-03) |
 | AT-17 | Thành viên thường | Bấm “Xóa tài khoản” | Popup MSG-42-04 chỉ có đoạn chung, không nhắc Premium, vé (A3, BR-07, BR-12) |

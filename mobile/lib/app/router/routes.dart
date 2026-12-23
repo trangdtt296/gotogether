@@ -72,5 +72,12 @@ abstract final class Routes {
   static const app40Profile = '/me';
   static const app41EditProfile = '/me/edit';
   static const app42Settings = '/settings';
+  static const app43Support = '/settings/support';
+
+  /// APP-43 mở với danh mục "Khác" chọn sẵn (APP-41 BR-04).
+  static const app43SupportOther = '/settings/support?category=OTHER';
+
+  /// APP-43 A3; máy chủ gửi `?id=` trong thông báo MSG-43-10 để mở sẵn báo cáo đó.
+  static const app43MyReports = '/settings/support/reports';
   static const app51ChangePassword = '/settings/change-password';
 }

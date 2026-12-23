@@ -7,6 +7,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:gotogether/app/router/routes.dart';
 import 'package:gotogether/core/messages/msg.dart';
 import 'package:gotogether/core/messages/msg_catalog.g.dart';
 import 'package:gotogether/core/permissions/app_permissions.dart';
@@ -233,10 +234,23 @@ class _App41EditProfileScreenState extends ConsumerState<App41EditProfileScreen>
                         required: true,
                         value: _birthDateText(state.initial),
                         icon: GtIconName.lock,
-                        hint:
-                            'Ngày sinh và giới tính không hiển thị công khai. '
-                            'Cần sửa ngày sinh? Gửi yêu cầu qua Báo cáo sự cố và Hỗ trợ.',
                         onTap: null,
+                      ),
+                      const SizedBox(height: GtSpace.s2),
+                      // Tách khỏi ô đã khóa để liên kết không bị mờ
+                      GtLinkedText(
+                        style: GtTextStyles.bodySm.copyWith(color: context.gt.textSecondary),
+                        parts: [
+                          const GtTextPart(
+                            'Ngày sinh và giới tính không hiển thị công khai. '
+                            'Cần sửa ngày sinh? Gửi yêu cầu qua ',
+                          ),
+                          GtTextPart.link(
+                            'Báo cáo sự cố và Hỗ trợ',
+                            () => unawaited(context.push(Routes.app43SupportOther)),
+                          ),
+                          const GtTextPart('.'),
+                        ],
                       ),
                       const SizedBox(height: GtSpace.s5),
                       KeyedSubtree(

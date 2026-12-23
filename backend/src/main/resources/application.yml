@@ -23,7 +23,7 @@ spring:
   servlet:
     multipart:
       max-file-size: 10MB
-      max-request-size: 25MB
+      max-request-size: 35MB # APP-43: 3 ảnh x 10 MB
   # SMTP gửi email OTP, cảnh báo (KAN-16); chỉ dùng khi app.mail.mode=smtp
   mail:
     host: ${SMTP_HOST:}

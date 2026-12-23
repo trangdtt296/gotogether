@@ -243,7 +243,7 @@ export const MSG_CATALOG: Record<string, MsgInfo> = {
   "MSG-43-06": {"code":"MSG-43-06","screen":"APP-43","type":"Lỗi","display":"Dòng báo lỗi dưới danh sách","title":"","body":"Bạn chọn một danh mục vấn đề nhé.","buttons":""},
   "MSG-43-07": {"code":"MSG-43-07","screen":"APP-43","type":"Lỗi","display":"Dòng báo lỗi dưới ô mô tả","title":"","body":"Bạn mô tả thêm giúp mình, ít nhất 10 ký tự.","buttons":""},
   "MSG-43-08": {"code":"MSG-43-08","screen":"APP-43","type":"Lỗi","display":"Dòng báo lỗi dưới ô mô tả","title":"","body":"Mô tả tối đa 500 ký tự.","buttons":""},
-  "MSG-43-09": {"code":"MSG-43-09","screen":"APP-43","type":"Lỗi","display":"Popup","title":"Bạn đã gửi khá nhiều báo cáo","body":"Mỗi ngày gửi tối đa 5 báo cáo. Bạn quay lại sau nhé.","buttons":"Đã hiểu"},
+  "MSG-43-09": {"code":"MSG-43-09","screen":"APP-43","type":"Lỗi","display":"Popup","title":"Bạn đã gửi khá nhiều báo cáo","body":"Mỗi ngày gửi tối đa {số} báo cáo. Bạn quay lại sau nhé.","buttons":"Đã hiểu"},
   "MSG-43-10": {"code":"MSG-43-10","screen":"APP-43","type":"Thông báo","display":"Thông báo đẩy (luôn gửi)","title":"","body":"Đội GoTogether đã trả lời báo cáo “{danh mục}” của bạn. Bấm để xem.","buttons":""},
   "MSG-44-01": {"code":"MSG-44-01","screen":"APP-44","type":"(đã bỏ)","display":"","title":"","body":"App không lưu dữ liệu trên máy nên không còn chế độ xem ngoại tuyến. Lỗi mạng dùng banner MSG-47-01 của APP-47, nội dung phía dưới để rỗng.","buttons":""},
   "MSG-44-02": {"code":"MSG-44-02","screen":"APP-44","type":"(đã bỏ)","display":"","title":"","body":"Màn hình không còn khối báo lỗi riêng. Máy chủ lỗi thì hiện banner MSG-47-08, lỗi mạng thì MSG-47-01; danh sách phía dưới để rỗng (QĐ-16).","buttons":""},

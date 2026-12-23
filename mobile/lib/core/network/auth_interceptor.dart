@@ -63,6 +63,9 @@ class AuthInterceptor extends QueuedInterceptor {
       final token = await _tokens.readAccessToken();
       request.headers['Authorization'] = 'Bearer $token';
       request.extra[_retriedKey] = true;
+      // Form đã gửi một lần thì luồng dữ liệu đã đọc hết, phải nhân bản mới gửi lại được
+      final body = request.data;
+      if (body is FormData) request.data = body.clone();
       handler.resolve(await _dio.fetch<dynamic>(request));
     } on DioException catch (e) {
       handler.next(e);

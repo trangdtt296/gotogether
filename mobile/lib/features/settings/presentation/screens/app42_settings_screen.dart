@@ -1,8 +1,8 @@
 /// APP-42 Cài đặt – docs/srs/APP-42.md
 ///
-/// Thông báo (4 công tắc), Tài khoản (thông tin, Đổi mật khẩu, liên kết Google), Khác, Đăng
+/// Thông báo (4 công tắc), Tài khoản (thông tin, Đổi mật khẩu, liên kết Google), Hỗ trợ, Khác, Đăng
 /// xuất, Xóa tài khoản, số phiên bản. Không làm: dòng Apple (tạm bỏ đăng nhập Apple, quyết định
-/// 08/12), Gói Premium (BR-12, QĐ-65), Báo cáo sự cố (chờ APP-43); MSG-42-04 chỉ có đoạn chung vì
+/// 08/12), Gói Premium (BR-12, QĐ-65); MSG-42-04 chỉ có đoạn chung vì
 /// Premium, vé là phát triển sau (BR-12) và chưa có nhóm.
 library;
 
@@ -71,6 +71,16 @@ class App42SettingsScreen extends ConsumerWidget {
               child: const GtSkeleton(height: 3 * 64 + 2, radius: GtRadius.md),
             ),
           },
+          const SizedBox(height: GtSpace.s6),
+          const _SectionTitle('Hỗ trợ'),
+          // STT 8, AC-08, BR-06
+          GtCard(
+            padding: EdgeInsets.zero,
+            child: GtListTile(
+              title: 'Báo cáo sự cố và Hỗ trợ',
+              onTap: () => unawaited(context.push(Routes.app43Support)),
+            ),
+          ),
           const SizedBox(height: GtSpace.s6),
           const _SectionTitle('Khác'),
           const _OtherSection(),
