@@ -11,6 +11,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:gotogether/app/router/routes.dart';
+import 'package:gotogether/core/design/app_design.dart';
 import 'package:gotogether/core/error/error_banner.dart';
 import 'package:gotogether/core/messages/msg.dart';
 import 'package:gotogether/core/messages/msg_catalog.g.dart';
@@ -25,6 +26,7 @@ import 'package:gotogether/features/settings/data/settings_api.dart';
 import 'package:gotogether/features/settings/domain/account_models.dart';
 import 'package:gotogether/features/settings/presentation/controllers/app42_settings_controller.dart';
 import 'package:gotogether/features/settings/presentation/widgets/app42_delete_account_sheet.dart';
+import 'package:gotogether/features/settings/presentation/widgets/app42_design_sheet.dart';
 import 'package:gotogether/features/system_status/presentation/controllers/system_overlay_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -218,7 +220,7 @@ class _NotificationSection extends StatelessWidget {
   }
 }
 
-/// STT 3: Hướng dẫn cách chơi (BR-04), Quyền truy cập, Điều khoản và quyền riêng tư.
+/// STT 13: Giao diện (A11, BR-14). STT 3: Hướng dẫn cách chơi (BR-04), Quyền truy cập, Điều khoản và quyền riêng tư.
 class _OtherSection extends ConsumerWidget {
   const _OtherSection();
 
@@ -228,6 +230,12 @@ class _OtherSection extends ConsumerWidget {
       padding: EdgeInsets.zero,
       child: Column(
         children: [
+          GtListTile(
+            title: 'Giao diện',
+            subtitle: ref.watch(appDesignProvider).label,
+            onTap: () => unawaited(showDesignSheet(context)),
+          ),
+          const GtListDivider(indent: 0),
           GtListTile(
             title: 'Hướng dẫn cách chơi',
             onTap: () => unawaited(context.push('${Routes.app02Onboarding}?source=settings')),

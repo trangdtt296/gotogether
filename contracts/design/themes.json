@@ -1,0 +1,184 @@
+{
+  "$comment": "Các bộ giao diện người dùng chọn được. Bộ đầu tiên là mặc định: app lấy tokens.json, Web admin lấy admin-theme.json. Bộ khác chỉ ghi phần ghi đè; màu trạng thái, độ khó và logo giữ chung.",
+  "themes": [
+    {
+      "id": "sunset",
+      "name": "Cam nắng",
+      "description": "Ấm áp, năng động. Bộ gốc của GoTogether."
+    },
+    {
+      "id": "violet",
+      "name": "Tím neon",
+      "description": "Tím điện và xanh chanh: hiện đại, nổi bật.",
+      "app": {
+        "color": {
+          "surface-scrim": "#221543cc",
+          "surface-inverse": "#221543",
+          "border-focus": "#221543",
+          "text-primary": "#221543",
+          "text-secondary": "#5d5478",
+          "text-muted": "#6c6388",
+          "text-disabled": "#a39bb8",
+          "text-on-inverse": "#f4efff",
+          "border-strong": "#7d6ba6",
+          "action": "#7c3aed",
+          "action-hover": "#6d28d9",
+          "action-pressed": "#5b21b6",
+          "action-strong": "#6d28d9",
+          "action-text": "#6d28d9",
+          "action-tint": "#ece3ff",
+          "accent": "#c6f432",
+          "accent-tint": "#f0fbc8",
+          "surface-page": "#f8f5ff",
+          "surface-app": "#f7f6fb",
+          "surface-sunken": "#efe9fb",
+          "border-hairline": "#e7def8",
+          "border-default": "#d8cbf0"
+        },
+        "shadow": {
+          "shadow-card": "0 1px 2px rgba(34, 21, 67, 0.06), 0 2px 8px rgba(34, 21, 67, 0.05)",
+          "shadow-raised": "0 4px 16px rgba(34, 21, 67, 0.10)",
+          "shadow-sheet": "0 -8px 32px rgba(34, 21, 67, 0.16)",
+          "shadow-stamp": "0 2px 0 rgba(34, 21, 67, 0.12)"
+        }
+      },
+      "admin": {
+        "fonts": {
+          "display": "var(--font-jakarta), system-ui, sans-serif",
+          "body": "var(--font-jakarta), system-ui, sans-serif"
+        },
+        "color": {
+          "surface-page": "#ffffff",
+          "surface-app": "#ffffff",
+          "surface-card": "#ffffff",
+          "surface-scrim": "#22154399",
+          "surface-inverse": "#221543",
+          "border-focus": "#221543",
+          "text-primary": "#221543",
+          "text-secondary": "#5d5478",
+          "text-muted": "#6c6388",
+          "text-disabled": "#a39bb8",
+          "text-on-inverse": "#f4efff",
+          "border-strong": "#7d6ba6",
+          "action": "#7c3aed",
+          "action-hover": "#6d28d9",
+          "action-pressed": "#5b21b6",
+          "action-strong": "#6d28d9",
+          "action-text": "#6d28d9",
+          "action-tint": "#ece3ff",
+          "accent": "#c6f432",
+          "accent-tint": "#f0fbc8",
+          "surface-nav": "#f8f5ff",
+          "surface-sunken": "#f5f3fa",
+          "border-hairline": "#e8e4f1",
+          "border-nav": "#e7def8",
+          "border-default": "#dfd9ec",
+          "action-soft": "#f6f1ff",
+          "table-header": "#f4f1fb",
+          "table-row-hover": "#fbfaff",
+          "table-row-selected": "#f1eaff",
+          "data-1": "#7c3aed",
+          "data-2": "#b99af7",
+          "data-3": "#c6f432"
+        },
+        "radius": {
+          "radius-xs": "8px",
+          "radius-sm": "12px",
+          "radius-md": "16px",
+          "radius-lg": "20px"
+        },
+        "shadow": {
+          "shadow-card": "0 1px 2px rgba(34, 21, 67, 0.05)",
+          "shadow-raised": "0 8px 24px rgba(34, 21, 67, 0.12)"
+        }
+      }
+    },
+    {
+      "id": "matcha",
+      "name": "Matcha dâu",
+      "description": "Xanh matcha và hồng dâu: dịu mắt, gần thiên nhiên.",
+      "app": {
+        "color": {
+          "surface-scrim": "#23301acc",
+          "surface-inverse": "#23301a",
+          "border-focus": "#23301a",
+          "text-primary": "#23301a",
+          "text-secondary": "#566049",
+          "text-muted": "#667057",
+          "text-disabled": "#a0a893",
+          "text-on-inverse": "#f5f8ea",
+          "border-strong": "#75834f",
+          "action": "#5f8f2f",
+          "action-hover": "#527d27",
+          "action-pressed": "#456a20",
+          "action-strong": "#456a20",
+          "action-text": "#456a20",
+          "action-tint": "#e4f0cf",
+          "accent": "#ff8fab",
+          "accent-tint": "#ffe6ec",
+          "surface-page": "#f7f9ee",
+          "surface-app": "#f7f8f3",
+          "surface-sunken": "#ecf0dc",
+          "border-hairline": "#e2e8cf",
+          "border-default": "#d0d9b6"
+        },
+        "shadow": {
+          "shadow-card": "0 1px 2px rgba(35, 48, 26, 0.06), 0 2px 8px rgba(35, 48, 26, 0.05)",
+          "shadow-raised": "0 4px 16px rgba(35, 48, 26, 0.10)",
+          "shadow-sheet": "0 -8px 32px rgba(35, 48, 26, 0.16)",
+          "shadow-stamp": "0 2px 0 rgba(35, 48, 26, 0.12)"
+        }
+      },
+      "admin": {
+        "fonts": {
+          "display": "var(--font-nunito), system-ui, sans-serif",
+          "body": "var(--font-nunito), system-ui, sans-serif"
+        },
+        "color": {
+          "surface-page": "#ffffff",
+          "surface-app": "#ffffff",
+          "surface-card": "#ffffff",
+          "surface-scrim": "#23301a99",
+          "surface-inverse": "#23301a",
+          "border-focus": "#23301a",
+          "text-primary": "#23301a",
+          "text-secondary": "#566049",
+          "text-muted": "#667057",
+          "text-disabled": "#a0a893",
+          "text-on-inverse": "#f5f8ea",
+          "border-strong": "#75834f",
+          "action": "#5f8f2f",
+          "action-hover": "#527d27",
+          "action-pressed": "#456a20",
+          "action-strong": "#456a20",
+          "action-text": "#456a20",
+          "action-tint": "#e4f0cf",
+          "accent": "#ff8fab",
+          "accent-tint": "#ffe6ec",
+          "surface-nav": "#f7f9ee",
+          "surface-sunken": "#f4f6ee",
+          "border-hairline": "#e5e9da",
+          "border-nav": "#e2e8cf",
+          "border-default": "#dbe1cb",
+          "action-soft": "#f3f8e9",
+          "table-header": "#f3f5ea",
+          "table-row-hover": "#fafbf6",
+          "table-row-selected": "#ecf4dd",
+          "data-1": "#5f8f2f",
+          "data-2": "#a9c97f",
+          "data-3": "#ff8fab"
+        },
+        "radius": {
+          "radius-xs": "8px",
+          "radius-sm": "10px",
+          "radius-md": "14px",
+          "radius-lg": "20px"
+        },
+        "shadow": {
+          "shadow-card": "0 1px 2px rgba(35, 48, 26, 0.05)",
+          "shadow-raised": "0 8px 24px rgba(35, 48, 26, 0.12)"
+        }
+      }
+    }
+  ]
+}

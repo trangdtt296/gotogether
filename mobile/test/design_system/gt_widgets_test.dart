@@ -18,6 +18,28 @@ void main() {
       expect(GtDurations.base, const Duration(milliseconds: 220));
     });
 
+    testWidgets('Bộ giao diện đổi màu chính, giữ màu logo và trạng thái', (tester) async {
+      for (final design in GtDesign.values) {
+        late GtColors c;
+        await tester.pumpWidget(
+          Theme(
+            data: GtTheme.light(design),
+            child: Builder(
+              builder: (context) {
+                c = context.gt;
+                return const SizedBox();
+              },
+            ),
+          ),
+        );
+        expect(c.action, design.colors.action);
+        expect(c.brandCoral, GtColors.light.brandCoral);
+        expect(c.dangerText, GtColors.light.dangerText);
+        expect(c.diffHardTint, GtColors.light.diffHardTint);
+      }
+      expect(GtDesign.values.map((d) => d.colors.action).toSet(), hasLength(3));
+    });
+
     testWidgets('context.gt đọc theo theme; ngoài GtTheme dùng bản sáng', (tester) async {
       final seen = <GtColors>[];
       Widget probe() => Builder(

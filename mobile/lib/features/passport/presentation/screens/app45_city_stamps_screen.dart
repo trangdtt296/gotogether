@@ -158,7 +158,7 @@ class _SeasonFilter extends ConsumerWidget {
                 button: true,
                 selected: season.id == selected,
                 child: Material(
-                  color: season.id == selected ? c.brandInk : c.surfaceCard,
+                  color: season.id == selected ? c.surfaceInverse : c.surfaceCard,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(GtRadius.sm),
                     side: season.id == selected

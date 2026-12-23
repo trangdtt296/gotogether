@@ -66,7 +66,7 @@ class _Wordmark extends StatelessWidget {
         children: [
           TextSpan(
             text: 'Go',
-            style: TextStyle(color: c.action),
+            style: TextStyle(color: c.brandCoral),
           ),
           TextSpan(
             text: 'Together',

@@ -14,7 +14,8 @@ extension GtThemeContext on BuildContext {
 
 /// ThemeData sáng (giấy kem) và tối, dựng hoàn toàn từ token sinh tự động (gt_tokens.g.dart).
 abstract final class GtTheme {
-  static ThemeData light() => _build(GtColors.light, GtShadows.light, Brightness.light);
+  static ThemeData light([GtDesign design = GtDesign.sunset]) =>
+      _build(design.colors, design.shadows, Brightness.light);
 
   static ThemeData dark() => _build(GtColors.dark, GtShadows.dark, Brightness.dark);
 

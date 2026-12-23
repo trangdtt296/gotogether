@@ -1,9 +1,11 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:gotogether/app/env/app_env.dart';
 import 'package:gotogether/app/router/routes.dart';
 import 'package:gotogether/core/auth/session_repository.dart';
+import 'package:gotogether/core/design/app_design.dart';
 import 'package:gotogether/core/error/error_banner.dart';
 import 'package:gotogether/core/messages/msg.dart';
 import 'package:gotogether/core/messages/msg_catalog.g.dart';
@@ -536,5 +538,31 @@ void main() {
     expect(app.banner, ErrorBanner.network);
     verifyNever(() => session.clear());
     expect(app.path, Routes.app42Settings);
+  });
+
+  testWidgets('AT-26 (APP-42): bấm "Giao diện" có 3 bộ, bấm một bộ thì đổi và lưu ngay', (
+    tester,
+  ) async {
+    FlutterSecureStorage.setMockInitialValues({});
+    final semantics = tester.ensureSemantics();
+    final app = await open(tester);
+    await scrollTo(tester, find.text('Giao diện'));
+    expect(find.text('Cam nắng'), findsOneWidget);
+
+    await tapAndAdvance(tester, find.text('Giao diện'));
+    for (final d in GtDesign.values) {
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('${d.label}. ${d.description}')),
+        isSemantics(isChecked: d == GtDesign.sunset, isInMutuallyExclusiveGroup: true),
+      );
+    }
+    await tapAndAdvance(tester, find.text('Tím neon'));
+
+    expect(app.container.read(appDesignProvider), GtDesign.violet);
+    expect(await const FlutterSecureStorage().read(key: 'design'), 'violet');
+    // Bảng vẫn mở để thử bộ khác; dòng "Giao diện" phía sau ghi tên bộ mới
+    expect(find.text('Matcha dâu'), findsOneWidget);
+    expect(find.text('Tím neon'), findsNWidgets(2));
+    semantics.dispose();
   });
 }

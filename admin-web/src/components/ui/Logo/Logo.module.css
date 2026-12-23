@@ -17,10 +17,8 @@
 .dark .wordmark {
   color: var(--brand-cream);
 }
+/* Màu logo không đổi theo bộ giao diện */
 .go {
-  color: var(--action);
-}
-.dark .go {
   color: var(--brand-coral);
 }
 .suffix {

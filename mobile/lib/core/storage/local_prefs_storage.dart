@@ -68,6 +68,13 @@ class LocalPrefsStorage {
 
   Future<void> clearHomeCity() => _storage.delete(key: _homeCityKey);
 
+  static const _designKey = 'design';
+
+  /// NFR-02 mục (8), APP-42 BR-14: mã bộ giao diện đã chọn (tên trong `GtDesign`).
+  Future<String?> readDesign() => _storage.read(key: _designKey);
+
+  Future<void> saveDesign(String id) => _storage.write(key: _designKey, value: id);
+
   /// APP-47 BR-06: mốc hoãn gợi ý cập nhật theo số phiên bản (7 ngày).
   Future<({String version, DateTime dismissedAt})?> readDismissedUpdate() async {
     final version = await _storage.read(key: _dismissedVersionKey);

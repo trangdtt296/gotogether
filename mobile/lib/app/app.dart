@@ -5,6 +5,7 @@ import 'package:gotogether/app/env/app_env.dart';
 import 'package:gotogether/app/router/app_router.dart';
 import 'package:gotogether/app/router/routes.dart';
 import 'package:gotogether/core/auth/session_repository.dart';
+import 'package:gotogether/core/design/app_design.dart';
 import 'package:gotogether/design_system/theme/gt_theme.dart';
 import 'package:gotogether/design_system/tokens/gt_tokens.g.dart';
 import 'package:gotogether/features/auth/domain/login_notice.dart';
@@ -39,7 +40,8 @@ class GoTogetherApp extends ConsumerWidget {
       ..watch(pushOpenerProvider);
     return MaterialApp.router(
       title: env.isDev ? 'GoTogether Dev' : 'GoTogether',
-      theme: GtTheme.light(),
+      // APP-42 BR-14: bộ giao diện người dùng chọn trong Cài đặt
+      theme: GtTheme.light(ref.watch(appDesignProvider)),
       darkTheme: GtTheme.dark(),
       // Bản tối đã có token; bật ThemeMode.system khi các màn hình đã nghiệm thu ở theme tối
       themeMode: ThemeMode.light,
