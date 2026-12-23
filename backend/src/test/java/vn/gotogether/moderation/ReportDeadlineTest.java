@@ -29,4 +29,11 @@ class ReportDeadlineTest {
     assertThat(ReportDeadline.of(ReportCategory.APP_BUG, Instant.parse("2026-12-27T18:00:00Z")))
         .isEqualTo("2026-12-30T18:00:00Z");
   }
+
+  @Test
+  void BR04_ADM15_yeuCauGoAnh_hanLa7NgayLamViec() {
+    // Thứ Sáu 25/12/2026 → Thứ Ba 05/01/2027
+    assertThat(ReportDeadline.ofPhotoRemoval(Instant.parse("2026-12-25T03:00:00Z")))
+        .isEqualTo("2027-01-05T03:00:00Z");
+  }
 }

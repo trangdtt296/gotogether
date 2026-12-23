@@ -202,7 +202,7 @@ _Danh sách thông báo_
 | AT-19 | Có nhóm “Đi Đâu Đó” ở Hà Nội, nhóm chưa hoàn thành nhiệm vụ nào trong tuần | Mở app | App đặt lịch MSG-39-04 “Sắp hết tuần ở Hà Nội, đừng quên nhiệm vụ của nhóm Đi Đâu Đó.” lúc 18:00 ngày cuối tuần; nhóm đã có nhiệm vụ hoàn thành khi mở app thì không đặt (BR-03) |
 | AT-20 | Đã đặt lịch nhắc | Tắt công tắc “Nhiệm vụ mới và nhắc hạn” hoặc đăng xuất | Lịch nhắc đã đặt bị hủy, không hiện thông báo (BR-03) |
 | AT-21 | Tuần cuối của mùa, chưa có mùa tiếp theo được công bố | Mở app | Không đặt MSG-39-03 cho tuần sau (BR-03) |
-| AT-20 | Admin hủy một lượt hoàn thành | Máy chủ gửi thông báo | Người nhận tem của lượt đó nhận MSG-39-12, luôn gửi dù đã tắt công tắc, bấm mở APP-22 (BR-05; chờ chức năng admin hủy lượt) |
+| AT-20 | Admin hủy một lượt hoàn thành | Máy chủ gửi thông báo | Người nhận tem của lượt đó nhận MSG-39-12, luôn gửi dù đã tắt công tắc, bấm mở APP-22 (BR-05) |
 
 ## 9. Dữ liệu sử dụng
 

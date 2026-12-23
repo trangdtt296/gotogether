@@ -94,7 +94,7 @@ APP-27 xếp hạng các nhóm theo thành phố, chỉ tính điểm nhiệm v�
 | BR-10 | Nhóm giải tán giữa mùa (QĐ-59): bị ẩn khỏi bảng đang chạy ngay khi giải tán, các nhóm phía dưới lên hạng. Bảng đã chốt của mùa trước giữ nguyên tên và hạng của nhóm đó để đối chiếu giải thưởng. |
 | BR-07 | Cập nhật gần thời gian thực (chậm tối đa 1 phút). |
 | BR-08 | Người dùng chưa có nhóm vẫn xem được bảng xếp hạng đầy đủ, chỉ không có dòng “nhóm của bạn” ghim ở cuối màn hình. Màn này không mời tạo nhóm (MSG-27-01 đã bỏ). |
-| BR-09 | Mùa kết thúc lúc 23:59:59 ngày cuối của mùa (QĐ-75); từ đó tới khi admin bấm “Chốt mùa” ở ADM-19 (sớm nhất sau 1 ngày, QĐ-82) là thời gian chờ chốt: admin xử lý xong báo cáo, lượt check-in sai; đầu bảng hiện nhãn MSG-27-02 “Đang chốt kết quả”, kể cả khi đã quá 1 ngày mà admin chưa chốt. Sau khi chốt, thứ hạng và điểm của mùa đó cố định, không đổi nữa; mọi điều chỉnh phát sinh sau đó (ví dụ hủy một lượt hoàn thành) chỉ ảnh hưởng mùa đang chạy. Vì đã bỏ chế độ nộp ngoại tuyến (QĐ-04) nên không còn lượt nộp đến muộn sau hạn chót. |
+| BR-09 | Mùa kết thúc lúc 23:59:59 ngày cuối của mùa (QĐ-75); từ đó tới khi admin bấm “Chốt mùa” ở ADM-19 (sớm nhất sau 1 ngày, QĐ-82) là thời gian chờ chốt: admin xử lý xong báo cáo, lượt check-in sai; đầu bảng hiện nhãn MSG-27-02 “Đang chốt kết quả”, kể cả khi đã quá 1 ngày mà admin chưa chốt. Sau khi chốt, thứ hạng và điểm của mùa đó cố định, không đổi nữa; lượt hoàn thành của mùa đã chốt không hủy được nữa (BR-06 của ADM-15). Vì đã bỏ chế độ nộp ngoại tuyến (QĐ-04) nên không còn lượt nộp đến muộn sau hạn chót. |
 
 ## 5. Thiết kế màn hình (wireframe)
 

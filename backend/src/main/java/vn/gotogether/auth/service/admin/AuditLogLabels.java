@@ -39,6 +39,10 @@ final class AuditLogLabels {
           Map.entry("PROPOSAL_APPROVED", "Duyệt đề xuất"),
           Map.entry("PROPOSAL_NEEDS_INFO", "Yêu cầu bổ sung đề xuất"),
           Map.entry("PROPOSAL_REJECTED", "Từ chối đề xuất"),
+          Map.entry("REPORT_HIDE_PHOTO", "Ẩn ảnh bị báo cáo"),
+          Map.entry("REPORT_CANCEL_COMPLETION", "Hủy lượt hoàn thành"),
+          Map.entry("REPORT_DISMISS", "Đóng báo cáo, không xử lý vi phạm"),
+          Map.entry("REPORT_MOVE_PHOTO_REMOVAL", "Chuyển sang yêu cầu gỡ ảnh"),
           Map.entry("SEASON_CREATE", "Tạo mùa"),
           Map.entry("SEASON_UPDATE", "Sửa mùa"),
           Map.entry("SEASON_PUBLISH", "Công bố mùa"),
@@ -51,17 +55,19 @@ final class AuditLogLabels {
           Map.entry("AUDIT_LOG_EXPORT", "Xuất nhật ký"));
 
   private static final Map<String, String> TARGETS =
-      Map.of(
-          "ADMIN_ACCOUNT", "Tài khoản quản trị",
-          "CITY", "Thành phố",
-          "LEGAL_DOCUMENT_VERSION", "Điều khoản",
-          "MISSION", "Nhiệm vụ",
-          "PROPOSAL", "Đề xuất",
-          "MISSION_SCHEDULE", "Lịch nhiệm vụ",
-          "SEASON", "Mùa chơi",
-          "SYSTEM_PARAMETER", "Tham số",
-          "WORD_LIST", "Danh sách từ",
-          "AUDIT_LOG", "Nhật ký");
+      Map.ofEntries(
+          Map.entry("ADMIN_ACCOUNT", "Tài khoản quản trị"),
+          Map.entry("CITY", "Thành phố"),
+          Map.entry("LEGAL_DOCUMENT_VERSION", "Điều khoản"),
+          Map.entry("MISSION", "Nhiệm vụ"),
+          Map.entry("PROPOSAL", "Đề xuất"),
+          Map.entry("REPORT", "Báo cáo"),
+          Map.entry("MISSION_COMPLETION", "Lượt hoàn thành"),
+          Map.entry("MISSION_SCHEDULE", "Lịch nhiệm vụ"),
+          Map.entry("SEASON", "Mùa chơi"),
+          Map.entry("SYSTEM_PARAMETER", "Tham số"),
+          Map.entry("WORD_LIST", "Danh sách từ"),
+          Map.entry("AUDIT_LOG", "Nhật ký"));
 
   private AuditLogLabels() {}
 

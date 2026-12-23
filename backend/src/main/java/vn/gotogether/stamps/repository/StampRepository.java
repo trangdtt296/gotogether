@@ -44,6 +44,15 @@ public class StampRepository {
         });
   }
 
+  /** Trả về người có tem vừa bị gỡ. */
+  public List<Long> revoke(long completionId) {
+    return jdbc.queryForList(
+        "UPDATE stamp SET status = 'REVOKED' WHERE completion_id = ? AND status = 'ACTIVE'"
+            + " RETURNING user_id",
+        Long.class,
+        completionId);
+  }
+
   /**
    * Bộ lọc mùa (A2): mùa người dùng có tem ở thành phố, cộng mùa đang diễn ra; mới nhất đứng đầu.
    */

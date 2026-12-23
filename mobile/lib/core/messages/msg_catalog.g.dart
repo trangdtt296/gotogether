@@ -382,6 +382,7 @@ abstract final class MsgCode {
   static const MSG_A15_02 = "MSG-A15-02";
   static const MSG_A15_03 = "MSG-A15-03";
   static const MSG_A15_04 = "MSG-A15-04";
+  static const MSG_A15_05 = "MSG-A15-05";
   static const MSG_A16_01 = "MSG-A16-01";
   static const MSG_A16_02 = "MSG-A16-02";
   static const MSG_A16_03 = "MSG-A16-03";
@@ -819,10 +820,11 @@ const Map<String, MsgInfo> msgCatalog = {
   "MSG-A14-02": MsgInfo(code: "MSG-A14-02", screen: "ADM-14", type: "Lỗi", display: "Thẻ đỏ", title: "Sai sự kiện", body: "Vé không thuộc sự kiện này hoặc sự kiện đã hủy.", buttons: ""),
   "MSG-A14-03": MsgInfo(code: "MSG-A14-03", screen: "ADM-14", type: "Lỗi", display: "Thẻ đỏ", title: "Không hợp lệ", body: "Mã vé không tồn tại.", buttons: ""),
   "MSG-A14-04": MsgInfo(code: "MSG-A14-04", screen: "ADM-14", type: "Lỗi", display: "Banner", title: "Mạng chậm", body: "Chưa kiểm tra được vé. Bấm Thử lại.", buttons: "Thử lại"),
-  "MSG-A15-01": MsgInfo(code: "MSG-A15-01", screen: "ADM-15", type: "Xác nhận", display: "Popup", title: "Hủy lượt hoàn thành?", body: "Nhóm {tên nhóm} bị trừ {x} điểm, {n} thành viên mất tem nhiệm vụ này, voucher chưa dùng bị thu hồi.", buttons: "Không, Hủy lượt"),
+  "MSG-A15-01": MsgInfo(code: "MSG-A15-01", screen: "ADM-15", type: "Xác nhận", display: "Popup", title: "Hủy lượt hoàn thành?", body: "Nhóm {tên nhóm} bị trừ {x} điểm, {n} thành viên mất tem nhiệm vụ này.", buttons: "Không, Hủy lượt"),
   "MSG-A15-02": MsgInfo(code: "MSG-A15-02", screen: "ADM-15", type: "Lỗi", display: "Popup", title: "Đang được xử lý", body: "{Tên} đang xử lý mục này.", buttons: "Đã hiểu"),
   "MSG-A15-03": MsgInfo(code: "MSG-A15-03", screen: "ADM-15", type: "Lỗi", display: "Banner đầu trang", title: "Mất kết nối", body: "Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại.", buttons: "Thử lại"),
   "MSG-A15-04": MsgInfo(code: "MSG-A15-04", screen: "ADM-15", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Nội dung trả lời 10–1.000 ký tự.", buttons: ""),
+  "MSG-A15-05": MsgInfo(code: "MSG-A15-05", screen: "ADM-15", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Mùa đã chốt, không hủy được lượt này.", buttons: ""),
   "MSG-A16-01": MsgInfo(code: "MSG-A16-01", screen: "ADM-16", type: "Xác nhận", display: "Popup", title: "Khóa tài khoản {tên đăng nhập}?", body: "Người dùng bị đăng xuất ngay và không đăng nhập được tới khi mở khóa.", buttons: "Hủy, Khóa"),
   "MSG-A16-02": MsgInfo(code: "MSG-A16-02", screen: "ADM-16", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Ngày sinh này dưới 16 tuổi. Không lưu được; xử lý theo QĐ-48.", buttons: ""),
   "MSG-A16-03": MsgInfo(code: "MSG-A16-03", screen: "ADM-16", type: "Thông báo", display: "Khung", title: "", body: "Không tìm thấy người dùng phù hợp.", buttons: ""),

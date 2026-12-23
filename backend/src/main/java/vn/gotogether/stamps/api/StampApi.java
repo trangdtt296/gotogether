@@ -12,6 +12,14 @@ public interface StampApi {
    */
   void award(Award award);
 
+  /**
+   * Gỡ tem của một lượt bị admin hủy (BR-08 của APP-22). Huy hiệu đã trao giữ nguyên (BR-02 của
+   * APP-26).
+   *
+   * @return người vừa bị gỡ tem
+   */
+  List<Long> revoke(long completionId);
+
   record Award(
       long completionId,
       long missionId,

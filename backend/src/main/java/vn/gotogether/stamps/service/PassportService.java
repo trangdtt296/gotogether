@@ -51,6 +51,12 @@ public class PassportService implements StampApi {
     award.userIds().forEach(badges::evaluate);
   }
 
+  @Override
+  @Transactional
+  public List<Long> revoke(long completionId) {
+    return repository.revoke(completionId);
+  }
+
   /**
    * @param cityId thành phố đang xem; {@code null} lấy thành phố chính trong hồ sơ
    * @param seasonId mùa đang chọn; {@code null} hoặc không thuộc thành phố thì lấy mùa đang diễn ra

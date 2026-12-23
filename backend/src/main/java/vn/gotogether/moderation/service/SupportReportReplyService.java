@@ -17,8 +17,8 @@ import vn.gotogether.shared.error.MsgCode;
 import vn.gotogether.shared.error.NotFoundException;
 
 /**
- * Trả lời người báo cáo (ADM-15 A4, APP-43 BR-08). ADM-15 (KAN-85) thêm API, phân quyền và nhật ký
- * quản trị rồi gọi vào đây.
+ * Trả lời người báo cáo (ADM-15 A4, APP-43 BR-08). Gọi từ {@link ModerationReviewService}, nơi khóa
+ * mục và ghi nhật ký quản trị.
  */
 @Service
 @RequiredArgsConstructor
@@ -32,7 +32,7 @@ public class SupportReportReplyService {
   private final Clock clock;
 
   /**
-   * @param admin tên đăng nhập của người trả lời
+   * @param admin id tài khoản của người trả lời
    */
   @Transactional
   public void reply(long reportId, String rawText, String admin) {

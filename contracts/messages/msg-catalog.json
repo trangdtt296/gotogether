@@ -3658,7 +3658,7 @@
       "type": "Xác nhận",
       "display": "Popup",
       "title": "Hủy lượt hoàn thành?",
-      "body": "Nhóm {tên nhóm} bị trừ {x} điểm, {n} thành viên mất tem nhiệm vụ này, voucher chưa dùng bị thu hồi.",
+      "body": "Nhóm {tên nhóm} bị trừ {x} điểm, {n} thành viên mất tem nhiệm vụ này.",
       "buttons": "Không, Hủy lượt",
       "deferred": false
     },
@@ -3689,6 +3689,16 @@
       "display": "Dòng lỗi",
       "title": "",
       "body": "Nội dung trả lời 10–1.000 ký tự.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A15-05",
+      "screen": "ADM-15",
+      "type": "Lỗi",
+      "display": "Dòng lỗi",
+      "title": "",
+      "body": "Mùa đã chốt, không hủy được lượt này.",
       "buttons": "",
       "deferred": false
     },
