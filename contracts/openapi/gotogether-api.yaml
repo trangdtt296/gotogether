@@ -2885,6 +2885,197 @@ paths:
               schema: { $ref: "#/components/schemas/ModerationItemDetail" }
         "409":
           description: MSG-A15-02 người khác đang xử lý, hoặc mục đã được xử lý
+  /admin/users:
+    get:
+      tags: [Admin – Người dùng]
+      summary: Tìm người dùng (ADM-16 AT-01)
+      parameters:
+        - { name: q, in: query, required: true, schema: { type: string }, description: Tên đăng nhập, tên hiển thị, email hoặc mã tài khoản }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: size, in: query, schema: { type: integer, default: 10 } }
+      responses:
+        "200":
+          description: Kết quả
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminUserPage" }
+  /admin/users/{userId}:
+    get:
+      tags: [Admin – Người dùng]
+      summary: Hồ sơ người dùng (ADM-16)
+      parameters:
+        - { name: userId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "200":
+          description: Hồ sơ
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminUserDetail" }
+        "404":
+          description: Không còn hoặc đã xóa vĩnh viễn
+  /admin/users/{userId}/lock:
+    post:
+      tags: [Admin – Người dùng]
+      summary: Khóa tài khoản (ADM-16 AC-01)
+      parameters:
+        - { name: userId, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LockUserRequest" }
+      responses:
+        "200":
+          description: Đã khóa
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminUserDetail" }
+        "400":
+          description: MSG-A16-05
+        "409":
+          description: Tài khoản không ở trạng thái đang hoạt động
+  /admin/users/{userId}/unlock:
+    post:
+      tags: [Admin – Người dùng]
+      summary: Mở khóa tài khoản (ADM-16 AC-02)
+      parameters:
+        - { name: userId, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LockUserRequest" }
+      responses:
+        "200":
+          description: Đã mở khóa
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminUserDetail" }
+        "400":
+          description: MSG-A16-05
+        "409":
+          description: Tài khoản không bị khóa
+  /admin/users/{userId}/birth-date:
+    put:
+      tags: [Admin – Người dùng]
+      summary: Sửa ngày sinh, chỉ Quản trị (ADM-16 AC-03)
+      parameters:
+        - { name: userId, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ChangeBirthDateRequest" }
+      responses:
+        "200":
+          description: Đã sửa
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminUserDetail" }
+        "400":
+          description: MSG-A16-02 dưới 16 tuổi, MSG-05-05, MSG-05-06
+        "403":
+          description: Không phải Quản trị
+        "409":
+          description: Báo cáo không phải của người này, hoặc tài khoản đang chờ xóa
+  /admin/users/{userId}/groups:
+    get:
+      tags: [Admin – Người dùng]
+      summary: Tab Nhóm (ADM-16)
+      parameters:
+        - { name: userId, in: path, required: true, schema: { type: integer, format: int64 } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: size, in: query, schema: { type: integer, default: 10 } }
+      responses:
+        "200":
+          description: Danh sách, mới nhất trước
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UserGroupPage" }
+  /admin/users/{userId}/completions:
+    get:
+      tags: [Admin – Người dùng]
+      summary: Tab Lịch sử nhiệm vụ (ADM-16)
+      parameters:
+        - { name: userId, in: path, required: true, schema: { type: integer, format: int64 } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: size, in: query, schema: { type: integer, default: 10 } }
+      responses:
+        "200":
+          description: Danh sách, mới nhất trước
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UserCompletionPage" }
+  /admin/users/{userId}/stamps:
+    get:
+      tags: [Admin – Người dùng]
+      summary: Tab Tem (ADM-16)
+      parameters:
+        - { name: userId, in: path, required: true, schema: { type: integer, format: int64 } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: size, in: query, schema: { type: integer, default: 10 } }
+      responses:
+        "200":
+          description: Danh sách, mới nhất trước
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UserStampPage" }
+  /admin/users/{userId}/proposals:
+    get:
+      tags: [Admin – Người dùng]
+      summary: Tab Đề xuất (ADM-16)
+      parameters:
+        - { name: userId, in: path, required: true, schema: { type: integer, format: int64 } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: size, in: query, schema: { type: integer, default: 10 } }
+      responses:
+        "200":
+          description: Danh sách, mới nhất trước
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UserProposalPage" }
+  /admin/users/{userId}/reports:
+    get:
+      tags: [Admin – Người dùng]
+      summary: Tab Báo cáo đã gửi (ADM-16)
+      parameters:
+        - { name: userId, in: path, required: true, schema: { type: integer, format: int64 } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: size, in: query, schema: { type: integer, default: 10 } }
+      responses:
+        "200":
+          description: Danh sách, mới nhất trước
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UserReportPage" }
+  /admin/users/{userId}/violations:
+    get:
+      tags: [Admin – Người dùng]
+      summary: Tab Vi phạm (ADM-16)
+      parameters:
+        - { name: userId, in: path, required: true, schema: { type: integer, format: int64 } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: size, in: query, schema: { type: integer, default: 10 } }
+      responses:
+        "200":
+          description: Danh sách, mới nhất trước
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UserViolationPage" }
+  /admin/users/{userId}/consents:
+    get:
+      tags: [Admin – Người dùng]
+      summary: Tab Đồng ý điều khoản (ADM-16)
+      parameters:
+        - { name: userId, in: path, required: true, schema: { type: integer, format: int64 } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: size, in: query, schema: { type: integer, default: 10 } }
+      responses:
+        "200":
+          description: Danh sách, mới nhất trước
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UserConsentPage" }
   /admin/moderation/completions:
     get:
       tags: [Admin – Báo cáo vi phạm]
@@ -2953,7 +3144,7 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/ModerationItemDetail" }
         "400":
-          description: MSG-A15-04 nội dung trả lời sai độ dài
+          description: MSG-A15-04 nội dung trả lời sai độ dài, MSG-A16-05 lý do khóa sai độ dài
         "409":
           description: MSG-A15-02 người khác đang xử lý, MSG-A15-05 mùa đã chốt, hoặc mục / lượt đã được xử lý
   /admin/moderation/items/{itemId}/attachments/{attachmentId}:
@@ -4768,7 +4959,7 @@ components:
         handlerName: { type: string, nullable: true, description: Người khác đang mở, khi đó chỉ được xem (E1) }
         internalNote: { type: string, nullable: true }
         responseText: { type: string, nullable: true }
-        action: { type: string, enum: [HIDE_PHOTO, CANCEL_COMPLETION, DISMISS], nullable: true }
+        action: { type: string, enum: [HIDE_PHOTO, CANCEL_COMPLETION, LOCK_ACCOUNT, DISMISS], nullable: true }
         handledByName: { type: string, nullable: true }
     PastViolation:
       type: object
@@ -4780,7 +4971,7 @@ components:
         occurredAt: { type: string, format: date-time }
     ReportedCompletion:
       type: object
-      required: [id, missionCode, missionTitle, difficulty, points, groupName, cityName, seasonName, seasonFinalized, memberCount, stampCount, submittedByName, completedAt, faceCount, photoHidden, status]
+      required: [id, missionCode, missionTitle, difficulty, points, groupName, cityName, seasonName, seasonFinalized, memberCount, stampCount, submittedById, submittedByName, submittedByStatus, completedAt, faceCount, photoHidden, status]
       properties:
         id: { type: integer, format: int64 }
         missionCode: { type: string }
@@ -4793,17 +4984,221 @@ components:
         seasonFinalized: { type: boolean, description: Mùa đã chốt thì không hủy được lượt (BR-06) }
         memberCount: { type: integer }
         stampCount: { type: integer }
+        submittedById: { type: integer, format: int64 }
         submittedByName: { type: string }
+        submittedByUsername: { type: string, nullable: true }
+        submittedByStatus: { type: string, enum: [ACTIVE, LOCKED, PENDING_DELETION, DELETED] }
         completedAt: { type: string, format: date-time }
         faceCount: { type: integer }
         photoHidden: { type: boolean }
         status: { type: string, enum: [VALID, CANCELLED] }
+    AdminUserPage:
+      type: object
+      required: [items, page, size, totalItems, totalPages]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/AdminUser" }
+        page: { type: integer }
+        size: { type: integer }
+        totalItems: { type: integer, format: int64 }
+        totalPages: { type: integer }
+    AdminUser:
+      type: object
+      required: [id, code, joinedAt, status]
+      properties:
+        id: { type: integer, format: int64 }
+        code: { type: string }
+        username: { type: string, nullable: true }
+        displayName: { type: string, nullable: true }
+        email: { type: string, nullable: true }
+        mainCityName: { type: string, nullable: true }
+        joinedAt: { type: string, format: date-time }
+        status: { type: string, enum: [ACTIVE, LOCKED, PENDING_DELETION] }
+    UserGroupPage:
+      type: object
+      required: [items, page, size, totalItems, totalPages]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/UserGroupRow" }
+        page: { type: integer }
+        size: { type: integer }
+        totalItems: { type: integer, format: int64 }
+        totalPages: { type: integer }
+    UserGroupRow:
+      type: object
+      required: [groupId, groupName, cityName, role, joinedAt]
+      properties:
+        groupId: { type: integer, format: int64 }
+        groupName: { type: string }
+        cityName: { type: string }
+        role: { type: string, enum: [LEADER, MEMBER] }
+        joinedAt: { type: string, format: date-time }
+        leftAt: { type: string, format: date-time, nullable: true }
+    UserCompletionPage:
+      type: object
+      required: [items, page, size, totalItems, totalPages]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/UserCompletionRow" }
+        page: { type: integer }
+        size: { type: integer }
+        totalItems: { type: integer, format: int64 }
+        totalPages: { type: integer }
+    UserCompletionRow:
+      type: object
+      required: [completionId, missionCode, missionTitle, groupName, points, completedAt, status]
+      properties:
+        completionId: { type: integer, format: int64 }
+        missionCode: { type: string }
+        missionTitle: { type: string }
+        groupName: { type: string }
+        points: { type: integer }
+        completedAt: { type: string, format: date-time }
+        status: { type: string, enum: [VALID, CANCELLED] }
+    UserStampPage:
+      type: object
+      required: [items, page, size, totalItems, totalPages]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/UserStampRow" }
+        page: { type: integer }
+        size: { type: integer }
+        totalItems: { type: integer, format: int64 }
+        totalPages: { type: integer }
+    UserStampRow:
+      type: object
+      required: [stampId, missionTitle, cityName, seasonName, groupName, awardedAt, status]
+      properties:
+        stampId: { type: integer, format: int64 }
+        missionTitle: { type: string }
+        cityName: { type: string }
+        seasonName: { type: string }
+        groupName: { type: string }
+        awardedAt: { type: string, format: date-time }
+        status: { type: string, enum: [ACTIVE, REVOKED] }
+    UserProposalPage:
+      type: object
+      required: [items, page, size, totalItems, totalPages]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/UserProposalRow" }
+        page: { type: integer }
+        size: { type: integer }
+        totalItems: { type: integer, format: int64 }
+        totalPages: { type: integer }
+    UserProposalRow:
+      type: object
+      required: [proposalId, title, cityName, submittedAt, status]
+      properties:
+        proposalId: { type: integer, format: int64 }
+        title: { type: string }
+        cityName: { type: string }
+        submittedAt: { type: string, format: date-time }
+        status: { type: string, enum: [SUBMITTED, NEEDS_INFO, APPROVED, SCHEDULED, REJECTED, WITHDRAWN] }
+    UserReportPage:
+      type: object
+      required: [items, page, size, totalItems, totalPages]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/UserReportRow" }
+        page: { type: integer }
+        size: { type: integer }
+        totalItems: { type: integer, format: int64 }
+        totalPages: { type: integer }
+    UserReportRow:
+      type: object
+      required: [reportId, queue, category, description, sentAt, status]
+      properties:
+        reportId: { type: integer, format: int64 }
+        queue: { type: string, enum: [USER_REPORT, PHOTO_REMOVAL] }
+        category: { type: string, enum: [SAFETY, MISSION_INFO, PAYMENT_TICKET, APP_BUG, OTHER] }
+        description: { type: string }
+        sentAt: { type: string, format: date-time }
+        status: { type: string, enum: [NEW, IN_PROGRESS, RESPONDED, CLOSED] }
+    UserViolationPage:
+      type: object
+      required: [items, page, size, totalItems, totalPages]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/UserViolationRow" }
+        page: { type: integer }
+        size: { type: integer }
+        totalItems: { type: integer, format: int64 }
+        totalPages: { type: integer }
+    UserViolationRow:
+      type: object
+      required: [actionId, action, adminName, occurredAt]
+      properties:
+        actionId: { type: integer, format: int64 }
+        action: { type: string, enum: [HIDE_PHOTO, CANCEL_COMPLETION, LOCK_ACCOUNT, UNLOCK_ACCOUNT] }
+        missionTitle: { type: string, nullable: true }
+        note: { type: string, nullable: true }
+        adminName: { type: string }
+        occurredAt: { type: string, format: date-time }
+    UserConsentPage:
+      type: object
+      required: [items, page, size, totalItems, totalPages]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/UserConsentRow" }
+        page: { type: integer }
+        size: { type: integer }
+        totalItems: { type: integer, format: int64 }
+        totalPages: { type: integer }
+    UserConsentRow:
+      type: object
+      required: [consentId, documentType, versionNo, source, consentedAt]
+      properties:
+        consentId: { type: integer, format: int64 }
+        documentType: { type: string, enum: [TERMS_PRIVACY, SENSITIVE_DATA] }
+        versionNo: { type: string }
+        source: { type: string, enum: [REGISTER, SOCIAL_SIGNUP, RECONSENT] }
+        consentedAt: { type: string, format: date-time }
+    AdminUserDetail:
+      type: object
+      required: [id, code, loginMethods, joinedAt, status]
+      properties:
+        id: { type: integer, format: int64 }
+        code: { type: string }
+        username: { type: string, nullable: true }
+        displayName: { type: string, nullable: true }
+        email: { type: string, nullable: true }
+        avatarUrl: { type: string, nullable: true }
+        loginMethods: { type: array, items: { type: string, enum: [PASSWORD, GOOGLE, APPLE] } }
+        mainCityName: { type: string, nullable: true }
+        birthYear: { type: integer, nullable: true }
+        birthDate: { type: string, format: date, nullable: true, description: Chỉ trả cho vai trò Quản trị (BR-03) }
+        gender: { type: string, enum: [MALE, FEMALE, OTHER, UNDISCLOSED], nullable: true }
+        joinedAt: { type: string, format: date-time }
+        status: { type: string, enum: [ACTIVE, LOCKED, PENDING_DELETION] }
+        purgeAfter: { type: string, format: date-time, nullable: true }
+        lockReason: { type: string, nullable: true }
+        lockedAt: { type: string, format: date-time, nullable: true }
+    LockUserRequest:
+      type: object
+      required: [reason]
+      properties:
+        reason: { type: string, minLength: 10, maxLength: 300 }
+    ChangeBirthDateRequest:
+      type: object
+      required: [birthDate, reportId]
+      properties:
+        birthDate: { type: string, format: date }
+        reportId: { type: integer, format: int64 }
     ModerationDecisionRequest:
       type: object
       required: [action]
       properties:
-        action: { type: string, enum: [HIDE_PHOTO, CANCEL_COMPLETION, DISMISS] }
-        note: { type: string, maxLength: 500, nullable: true }
+        action: { type: string, enum: [HIDE_PHOTO, CANCEL_COMPLETION, LOCK_ACCOUNT, DISMISS] }
+        note: { type: string, maxLength: 500, nullable: true, description: Khi khóa tài khoản là lý do khóa 10–300 ký tự }
         reply: { type: string, nullable: true, description: 10–1.000 ký tự; trống thì mục chuyển Đã đóng }
     AdminProposalPage:
       type: object

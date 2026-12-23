@@ -2,6 +2,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
   Badge,
@@ -25,6 +26,7 @@ import {
   type Action,
   type ModerationItem,
 } from "@/features/moderation/labels";
+import { isReasonValid } from "@/features/users/labels";
 import { api, unwrap } from "@/lib/api/client";
 import { API_PROXY_PATH } from "@/lib/env";
 import { ApiError, errorMessageOf, NetworkError } from "@/lib/http";
@@ -48,6 +50,7 @@ export function ModerationDetail({ id, onMoved }: { id: number; onMoved: () => v
   const [noteDraft, setNoteDraft] = useState<string | null>(null);
   const [reply, setReply] = useState("");
   const [replyError, setReplyError] = useState<string>();
+  const [noteError, setNoteError] = useState<string>();
   const [picking, setPicking] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [holderSeen, setHolderSeen] = useState(false);
@@ -88,6 +91,7 @@ export function ModerationDetail({ id, onMoved }: { id: number; onMoved: () => v
       setConfirming(false);
       if (!(error instanceof ApiError)) return;
       if (error.code === "MSG-A15-04") setReplyError(error.displayMessage);
+      if (error.code === "MSG-A16-05") setNoteError(error.displayMessage);
       if (error.code === "MSG-A15-02") setHolderSeen(false);
       // Mục hoặc lượt đã đổi ở nơi khác
       if (error.status === 409) void query.refetch();
@@ -142,8 +146,12 @@ export function ModerationDetail({ id, onMoved }: { id: number; onMoved: () => v
       label: ACTION_LABEL.CANCEL_COMPLETION,
       disabled: locked || !c || !!cancelBlocked,
     },
-    // A3: mở ADM-16, nối khi làm KAN-86
-    { value: "LOCK_ACCOUNT", label: "Khóa tài khoản (chưa dùng được)", disabled: true },
+    // A3: khóa người gửi ảnh của lượt đang gắn
+    {
+      value: "LOCK_ACCOUNT",
+      label: c ? `Khóa tài khoản người gửi ảnh (${c.submittedByName})` : ACTION_LABEL.LOCK_ACCOUNT,
+      disabled: locked || c?.submittedByStatus !== "ACTIVE",
+    },
     { value: "DISMISS", label: ACTION_LABEL.DISMISS, disabled: locked },
   ];
 
@@ -169,7 +177,12 @@ export function ModerationDetail({ id, onMoved }: { id: number; onMoved: () => v
       setReplyError(requireMsg("MSG-A15-04").body);
       return;
     }
-    if (action === "CANCEL_COMPLETION") setConfirming(true);
+    // ADM-16 V-01: ghi chú là lý do khóa
+    if (action === "LOCK_ACCOUNT" && !isReasonValid(note)) {
+      setNoteError(requireMsg("MSG-A16-05").body);
+      return;
+    }
+    if (action === "CANCEL_COMPLETION" || action === "LOCK_ACCOUNT") setConfirming(true);
     else decide();
   };
 
@@ -209,13 +222,14 @@ export function ModerationDetail({ id, onMoved }: { id: number; onMoved: () => v
   const device = [item.appVersion && `App ${item.appVersion}`, item.osVersion, item.deviceModel]
     .filter(Boolean)
     .join(" · ");
-  const cancelMsg = requireMsg("MSG-A15-01");
-  const [keep, cancelLabel] = msgButtons(cancelMsg);
+  const confirmMsg = requireMsg(action === "LOCK_ACCOUNT" ? "MSG-A16-01" : "MSG-A15-01");
+  const [keep, confirmLabel] = msgButtons(confirmMsg);
   const network = requireMsg("MSG-A15-03");
   const plainError =
     change.error instanceof ApiError &&
     change.error.code !== "MSG-A15-02" &&
-    change.error.code !== "MSG-A15-04"
+    change.error.code !== "MSG-A15-04" &&
+    change.error.code !== "MSG-A16-05"
       ? change.error
       : null;
 
@@ -332,7 +346,9 @@ export function ModerationDetail({ id, onMoved }: { id: number; onMoved: () => v
               </dd>
               <dt>Người gửi ảnh</dt>
               <dd>
-                {c.submittedByName}, {formatVnDateTime(c.completedAt)}
+                <Link href={`/users?id=${c.submittedById}`}>{c.submittedByName}</Link>,{" "}
+                {formatVnDateTime(c.completedAt)}
+                {c.submittedByStatus === "LOCKED" && " (tài khoản đang bị khóa)"}
               </dd>
               <dt>Số khuôn mặt app đếm</dt>
               <dd>{c.faceCount}</dd>
@@ -382,11 +398,16 @@ export function ModerationDetail({ id, onMoved }: { id: number; onMoved: () => v
               <RadioGroup
                 aria-label="Hành động"
                 value={action}
-                onValueChange={(v) => setAction(v as Action)}
+                onValueChange={(v) => {
+                  setAction(v as Action);
+                  setNoteError(undefined);
+                }}
                 options={options}
               />
               {!c && !locked && (
-                <p className={styles.hint}>Chọn lượt hoàn thành để ẩn ảnh hoặc hủy lượt.</p>
+                <p className={styles.hint}>
+                  Chọn lượt hoàn thành để ẩn ảnh, hủy lượt hoặc khóa người gửi ảnh.
+                </p>
               )}
               {cancelBlocked && <p className={styles.hint}>{cancelBlocked}</p>}
             </div>
@@ -396,9 +417,18 @@ export function ModerationDetail({ id, onMoved }: { id: number; onMoved: () => v
               rows={2}
               maxLength={NOTE_MAX}
               disabled={locked}
-              hint={`${lengthOf(note)}/${NOTE_MAX} ký tự. Người báo cáo không thấy.`}
+              required={action === "LOCK_ACCOUNT"}
+              hint={
+                action === "LOCK_ACCOUNT"
+                  ? "Nhập lý do khóa, 10–300 ký tự. Người báo cáo không thấy."
+                  : `${lengthOf(note)}/${NOTE_MAX} ký tự. Người báo cáo không thấy.`
+              }
+              error={noteError}
               value={note}
-              onChange={(e) => setNoteDraft(e.target.value)}
+              onChange={(e) => {
+                setNoteDraft(e.target.value);
+                setNoteError(undefined);
+              }}
             />
             {item.canReply && (
               <Textarea
@@ -450,20 +480,22 @@ export function ModerationDetail({ id, onMoved }: { id: number; onMoved: () => v
 
       {picking && <CompletionPicker onClose={() => setPicking(false)} onPick={(x) => link(x.id)} />}
 
-      {/* A1 */}
+      {/* A1, A3 */}
       {c && (
         <ConfirmDialog
           open={confirming}
           onOpenChange={setConfirming}
           destructive
-          title={cancelMsg.title}
-          description={fillMsgParams(cancelMsg.body, {
+          title={fillMsgParams(confirmMsg.title, {
+            "tên đăng nhập": c.submittedByUsername ?? c.submittedByName,
+          })}
+          description={fillMsgParams(confirmMsg.body, {
             "tên nhóm": c.groupName,
             x: c.points,
             n: c.stampCount,
           })}
           cancelLabel={keep}
-          confirmLabel={cancelLabel ?? cancelMsg.title}
+          confirmLabel={confirmLabel ?? confirmMsg.title}
           loading={change.isPending}
           onConfirm={decide}
         />

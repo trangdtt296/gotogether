@@ -34,5 +34,6 @@ export const STATUS = {
 export const ACTION_LABEL: Record<Action, string> = {
   HIDE_PHOTO: "Ẩn ảnh",
   CANCEL_COMPLETION: "Hủy lượt hoàn thành",
+  LOCK_ACCOUNT: "Khóa tài khoản",
   DISMISS: "Không xử lý vi phạm",
 };

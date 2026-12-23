@@ -68,7 +68,7 @@ ADM-24 cho người dùng yêu cầu xóa tài khoản và dữ liệu mà khôn
 
 ### Luồng thay thế – A2. Yêu cầu bản sao dữ liệu cá nhân
 
-1. Chọn “Yêu cầu bản sao dữ liệu của tôi”, xác thực OTP email như luồng chính: yêu cầu vào tab “Yêu cầu dữ liệu” ở ADM-16; đội vận hành xuất tệp (hồ sơ, nhóm, tem, đề xuất, bản ghi đồng ý; không gồm ảnh của người khác) và gửi link tải có hạn 7 ngày qua email, trong thời hạn theo NĐ 13/2023 (pháp chế xác nhận số ngày).
+1. Chọn “Yêu cầu bản sao dữ liệu của tôi”, xác thực OTP email như luồng chính: yêu cầu vào tab “Yêu cầu dữ liệu” ở ADM-16 (tab này làm cùng ADM-24, KAN-89); đội vận hành xuất tệp (hồ sơ, nhóm, tem, đề xuất, bản ghi đồng ý; không gồm ảnh của người khác) và gửi link tải có hạn 7 ngày qua email, trong thời hạn theo NĐ 13/2023 (pháp chế xác nhận số ngày).
 
 ### Luồng thay thế – A1. Chỉ yêu cầu gỡ ảnh có mặt mình
 

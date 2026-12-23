@@ -34,7 +34,8 @@ public class ModerationItemRepository {
                  AS member_count,
              (SELECT count(*) FROM stamp t WHERE t.completion_id = c.id AND t.status = 'ACTIVE')
                  AS stamp_count,
-             coalesce(u.display_name, u.username) AS submitted_by_name, c.completed_at,
+             coalesce(u.display_name, u.username) AS submitted_by_name, c.submitted_by,
+             u.username AS submitter_username, u.status AS submitter_status, c.completed_at,
              c.face_count, c.photo_hidden, c.status
       FROM mission_completion c
       JOIN mission m ON m.id = c.mission_id
@@ -265,8 +266,11 @@ public class ModerationItemRepository {
     jdbc.update("UPDATE moderation_item SET assigned_admin_id = ? WHERE id = ?", adminId, id);
   }
 
+  /**
+   * @param itemId báo cáo liên quan, {@code null} khi thao tác không từ báo cáo (ADM-16)
+   */
   public void addAction(
-      long itemId,
+      Long itemId,
       String action,
       String targetType,
       long targetId,
@@ -388,7 +392,10 @@ public class ModerationItemRepository {
         rs.getBoolean("season_finalized"),
         rs.getInt("member_count"),
         rs.getInt("stamp_count"),
+        rs.getLong("submitted_by"),
         rs.getString("submitted_by_name"),
+        rs.getString("submitter_username"),
+        rs.getString("submitter_status"),
         rs.getTimestamp("completed_at").toInstant(),
         rs.getInt("face_count"),
         rs.getBoolean("photo_hidden"),

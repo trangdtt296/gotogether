@@ -15,6 +15,8 @@ import vn.gotogether.settings.api.ParamKey;
 import vn.gotogether.settings.api.SystemParameterApi;
 import vn.gotogether.shared.error.BusinessException;
 import vn.gotogether.shared.error.MsgCode;
+import vn.gotogether.users.api.AccountStatus;
+import vn.gotogether.users.api.UserAccountApi;
 
 /**
  * Phiên đăng nhập app: access token ngắn hạn (JWT) + refresh token theo thiết bị.
@@ -31,6 +33,7 @@ import vn.gotogether.shared.error.MsgCode;
 public class AppSessionService {
 
   private final UserSessionRepository repository;
+  private final UserAccountApi users;
   private final SystemParameterApi params;
   private final JwtService jwtService;
   private final Clock clock;
@@ -57,7 +60,8 @@ public class AppSessionService {
 
   /**
    * Đổi refresh token lấy access token mới. Token không đúng, đã dùng, phiên đã hủy hoặc hết hạn
-   * thì trả MSG-01-04 (app về APP-03 với toast phiên hết hạn).
+   * thì trả MSG-01-04 (app về APP-03 với toast phiên hết hạn); phiên bị hủy vì admin khóa tài khoản
+   * thì trả MSG-01-05 (ADM-16 BR-01).
    *
    * <p>Khóa dòng phiên: hai yêu cầu cùng token chạy đồng thời thì chỉ yêu cầu đầu được đổi token,
    * yêu cầu sau nhận MSG-01-04 (token cũ không còn dùng lại được). App gom các lần làm mới thành
@@ -69,7 +73,9 @@ public class AppSessionService {
     UserSession s =
         repository.lockByTokenHash(SecureTokens.hash(refreshToken)).orElseThrow(this::expired);
     if (!s.isActive(now)) {
-      throw expired();
+      throw lockedByAdmin(s)
+          ? new BusinessException(MsgCode.MSG_01_05, HttpStatus.FORBIDDEN)
+          : expired();
     }
     // APP-03 BR-09: mỗi lần dùng app thì tính lại 90 ngày không hoạt động
     String newToken = SecureTokens.newToken();
@@ -128,6 +134,13 @@ public class AppSessionService {
   public boolean isActive(long sessionId) {
     Instant now = Instant.now(clock);
     return repository.findById(sessionId).map(s -> s.isActive(now)).orElse(false);
+  }
+
+  /** ADM-16 AT-02: phiên bị hủy vì admin khóa và tài khoản vẫn đang khóa. */
+  private boolean lockedByAdmin(UserSession s) {
+    return s.getRevokeReason() == SessionRevokeReason.ACCOUNT_LOCKED
+        && users.findProfile(s.getUserId()).stream()
+            .anyMatch(u -> u.status() == AccountStatus.LOCKED);
   }
 
   private IssuedSession issue(UserSession s, String refreshToken) {

@@ -239,6 +239,34 @@ class ModerationReviewAcceptanceIntegrationTest {
   }
 
   @Test
+  void A3_ADM15_khoaTaiKhoanNguoiGuiAnh_canLyDo_vaDongBaoCao() throws Exception {
+    long hard = completion("HARD", 3);
+    long submitter = members.getFirst();
+    long item = report("OTHER");
+    decide(lan, item, "LOCK_ACCOUNT", "Gian lận ảnh nhiều lần", null)
+        .andExpect(status().isConflict());
+    link(item, hard).andExpect(jsonPath("$.completion.submittedById").value(submitter));
+
+    decide(lan, item, "LOCK_ACCOUNT", "Ngắn", null)
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.code").value("MSG-A16-05"));
+    decide(lan, item, "LOCK_ACCOUNT", "Gian lận ảnh nhiều lần", REPLY)
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.status").value("RESPONDED"))
+        .andExpect(jsonPath("$.action").value("LOCK_ACCOUNT"))
+        .andExpect(jsonPath("$.completion.submittedByStatus").value("LOCKED"));
+
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT reason FROM admin_audit_log WHERE action = 'USER_LOCK' AND target_id = ?",
+                String.class,
+                String.valueOf(submitter)))
+        .isEqualTo("Báo cáo #" + item + " – Gian lận ảnh nhiều lần");
+    // Tem, điểm giữ nguyên
+    assertThat(points()).isEqualTo(3);
+  }
+
+  @Test
   void A5_ADM15_chuaGanLuot_khongAnAnhHoacHuyLuot() throws Exception {
     long item = report("OTHER");
     decide(lan, item, "HIDE_PHOTO", null, null).andExpect(status().isConflict());

@@ -20,9 +20,16 @@ class GoTogetherApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final env = ref.watch(appEnvProvider);
     final router = ref.watch(appRouterProvider);
-    // APP-07 BR-14: phiên hết hạn / bị hủy (làm mới token bị từ chối) → APP-03, toast MSG-01-04
+    // APP-07 BR-14: phiên hết hạn / bị hủy (làm mới token bị từ chối) → APP-03, toast MSG-01-04;
+    // bị admin khóa → popup MSG-01-05 (ADM-16 AT-02)
     ref.listen(sessionExpiryProvider, (_, _) {
-      router.go(Routes.app03Login, extra: const App03LoginArgs(notice: LoginNotice.sessionExpired));
+      final locked = ref.read(sessionExpiryProvider.notifier).accountLocked;
+      router.go(
+        Routes.app03Login,
+        extra: App03LoginArgs(
+          notice: locked ? LoginNotice.accountLocked : LoginNotice.sessionExpired,
+        ),
+      );
     });
     // Thông báo đẩy: đăng ký mã của máy khi mở app đã có phiên và mỗi khi bắt đầu phiên mới
     final registrar = ref.watch(pushRegistrarProvider);

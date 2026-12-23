@@ -48,6 +48,7 @@ public class ModerationReviewService {
   private final ModerationItemRepository repository;
   private final SupportReportReplyService replies;
   private final CompletionModerationApi completions;
+  private final AccountLockService locks;
   private final AdminAuditLogger audit;
   private final FileStorage storage;
   private final Clock clock;
@@ -147,7 +148,7 @@ public class ModerationReviewService {
     return detail(id, actor.adminId());
   }
 
-  /** AC-01, A1, A2, A4. */
+  /** AC-01, A1, A2, A3, A4. */
   @Transactional
   public ModerationItemDetail decide(long id, ModerationDecisionRequest request, Actor actor) {
     Item item = lockPending(id, actor);
@@ -165,12 +166,36 @@ public class ModerationReviewService {
     switch (action) {
       case HIDE_PHOTO -> completions.hidePhoto(item.completionId());
       case CANCEL_COMPLETION -> completions.cancel(item.completionId(), actor.id(), note);
+      // Tự ghi hành động và nhật ký với đối tượng là người dùng
+      case LOCK_ACCOUNT ->
+          locks.lock(
+              repository.completion(item.completionId()).orElseThrow().submittedById(),
+              note,
+              id,
+              actor);
       case DISMISS -> {}
     }
 
     Instant now = Instant.now(clock);
     repository.saveNote(id, note, actor.id(), now);
     repository.assign(id, actor.adminId());
+    if (action != Action.LOCK_ACCOUNT) {
+      recordAction(id, item, action, note, actor, now);
+    }
+    if (reply == null) {
+      repository.close(id, actor.id(), now);
+    } else {
+      // V-01, A4
+      replies.reply(id, reply, actor.id());
+    }
+    // Mục 13
+    ServerEvents.record("moderation_action", "queue", item.queue(), "action", action);
+    return detail(id, actor.adminId());
+  }
+
+  private void recordAction(
+      long id, Item item, Action action, String note, Actor actor, Instant now) {
+    boolean onCompletion = action != Action.DISMISS;
     long target = onCompletion ? item.completionId() : id;
     repository.addAction(
         id,
@@ -180,12 +205,6 @@ public class ModerationReviewService {
         actor.adminId(),
         note,
         now);
-    if (reply == null) {
-      repository.close(id, actor.id(), now);
-    } else {
-      // V-01, A4
-      replies.reply(id, reply, actor.id());
-    }
     // BR-03
     audit.log(
         actor.id(),
@@ -195,9 +214,6 @@ public class ModerationReviewService {
         onCompletion ? "MISSION_COMPLETION" : "REPORT",
         String.valueOf(target),
         "Báo cáo #" + id + (note == null ? "" : " – " + note));
-    // Mục 13
-    ServerEvents.record("moderation_action", "queue", item.queue(), "action", action);
-    return detail(id, actor.adminId());
   }
 
   /** Ảnh riêng tư (NFR-06): chỉ phát qua API có quyền ADM-15. */

@@ -52,10 +52,10 @@ ADM-16 tra cứu người dùng app: hồ sơ, cách đăng nhập, nhóm, lịc
 
 ### Luồng chính
 
-1. Ô tìm theo tên đăng nhập, email (mọi định dạng email, so khớp theo email chuẩn hóa, QĐ-43, QĐ-44), tên hiển thị hoặc mã tài khoản.
-2. Hồ sơ: ảnh, tên hiển thị, tên đăng nhập, email, cách đăng nhập (mật khẩu / Google / Apple), thành phố chính, năm sinh, giới tính, ngày tham gia, trạng thái (Đang hoạt động / Bị khóa / Chờ xóa kèm ngày xóa vĩnh viễn).
+1. Ô tìm theo tên đăng nhập, email (mọi định dạng email, so khớp theo email chuẩn hóa, QĐ-43, QĐ-44), tên hiển thị hoặc mã tài khoản (GT-000123). Email phải nhập đủ. Chỉ một người khớp thì mở thẳng hồ sơ.
+2. Hồ sơ: ảnh, tên hiển thị, tên đăng nhập, email, cách đăng nhập (mật khẩu / Google / Apple), thành phố chính, ngày sinh (BR-03), giới tính, ngày tham gia, trạng thái (Đang hoạt động / Bị khóa / Chờ xóa kèm ngày xóa vĩnh viễn).
 3. Các tab: Nhóm (theo thành phố), Lịch sử nhiệm vụ, Tem, Đề xuất, Báo cáo đã gửi, Vi phạm, Đồng ý điều khoản (phiên bản, thời điểm).
-4. Tab chung “Yêu cầu dữ liệu”: các yêu cầu bản sao dữ liệu từ ADM-24 (A2); bấm “Tạo tệp và gửi” để xuất và gửi link tải qua email; ghi nhật ký.
+4. (Làm cùng ADM-24, KAN-89) Tab chung “Yêu cầu dữ liệu”: các yêu cầu bản sao dữ liệu từ ADM-24 (A2); bấm “Tạo tệp và gửi” để xuất và gửi link tải qua email; ghi nhật ký.
 5. Bấm “Khóa tài khoản”: nhập lý do, xác nhận MSG-A16-01.
 
 ### Luồng thay thế – A1. Mở khóa
@@ -64,7 +64,7 @@ ADM-16 tra cứu người dùng app: hồ sơ, cách đăng nhập, nhóm, lịc
 
 ### Luồng thay thế – A2. Sửa ngày sinh
 
-1. Chỉ khi có yêu cầu APP-43 đã xác minh: nhập ngày sinh mới và mã yêu cầu. Máy chủ kiểm tra tuổi (BR-11 của APP-05): dưới 16 thì không lưu, cảnh báo MSG-A16-02.
+1. Chỉ khi có yêu cầu APP-43 đã xác minh: chọn báo cáo trong danh sách báo cáo người đó đã gửi (đây là mã yêu cầu) rồi nhập ngày sinh mới. Người chưa gửi báo cáo nào thì không sửa được. Máy chủ kiểm tra tuổi (BR-11 của APP-05): dưới 16 thì không lưu, cảnh báo MSG-A16-02.
 
 ### Luồng ngoại lệ – E1. Không tìm thấy
 
@@ -78,10 +78,10 @@ ADM-16 tra cứu người dùng app: hồ sơ, cách đăng nhập, nhóm, lịc
 
 | Mã | Quy tắc |
 | --- | --- |
-| BR-01 | Khóa tài khoản: hủy mọi phiên, người dùng thấy MSG-01-05 khi mở app; trưởng nhóm bị khóa thì quyền trưởng nhóm tự chuyển (BR-08 của APP-16). |
+| BR-01 | Khóa tài khoản: hủy mọi phiên, người dùng thấy MSG-01-05 khi mở app; trưởng nhóm bị khóa thì quyền trưởng nhóm tự chuyển cho thành viên đang hoạt động vào nhóm sớm nhất (BR-08 của APP-16). Người bị khóa vẫn ở trong nhóm; tem, điểm, xếp hạng giữ nguyên. Không còn ai đang hoạt động thì giữ quyền. Mở khóa không lấy lại quyền; nếu lúc đó trưởng nhóm vẫn đang bị khóa thì người vừa được mở khóa nhận quyền. |
 | BR-02 | Khóa, mở khóa, sửa ngày sinh bắt buộc ghi nhật ký quản trị (NFR-08). |
-| BR-03 | Không hiện mật khẩu, mã OTP; ngày sinh chỉ hiện năm với vai trò Kiểm duyệt (NFR-06). |
-| BR-04 | Tài khoản chờ xóa chỉ xem; tài khoản đã xóa vĩnh viễn không tra cứu được. |
+| BR-03 | Không hiện mật khẩu, mã OTP; Quản trị thấy đủ ngày sinh, Kiểm duyệt chỉ thấy năm (NFR-06). |
+| BR-04 | Tài khoản chờ xóa chỉ xem, có ghi ngày xóa vĩnh viễn; tài khoản đã xóa vĩnh viễn không tra cứu được. |
 
 ## 5. Thiết kế màn hình (wireframe)
 
@@ -97,9 +97,9 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 
 | STT | Thành phần | Loại | Luôn hiển thị | Người dùng sửa được | Nội dung / giá trị mặc định | Mô tả |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Ô tìm | Ô nhập | Có | Có |  |  |
-| 2 | Hồ sơ | Khối chỉ đọc | Có | Không |  |  |
-| 3 | Các tab lịch sử | Tab + bảng | Có | Không |  |  |
+| 1 | Ô tìm, bảng kết quả | Ô nhập, nút Tìm, bảng | Có (bảng khi có từ 2 kết quả) | Có | Trống: hiện hướng dẫn nhập từ khóa | Bảng: tên, mã, email, thành phố, ngày tham gia, trạng thái. Từ khóa và người đang mở nằm trên địa chỉ trang. |
+| 2 | Hồ sơ | Khối chỉ đọc | Khi mở một người | Không |  | Bị khóa: hiện lý do và thời điểm khóa. Chờ xóa: hiện ngày xóa vĩnh viễn. |
+| 3 | Các tab lịch sử | Tab + bảng | Khi mở một người | Không | Nhóm | Nhóm, Nhiệm vụ, Tem, Đề xuất, Báo cáo, Vi phạm, Điều khoản. Bấm đề xuất mở ADM-07, bấm báo cáo mở ADM-15 (theo quyền). Bấm nhóm: nối khi có ADM-17 (KAN-52). |
 | 4 | Nút Khóa / Mở khóa, Sửa ngày sinh | Nút | Có (Sửa ngày sinh chỉ Quản trị) | Không |  |  |
 
 ## 7. Mô tả hành động
@@ -108,7 +108,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | --- | --- | --- | --- |
 | AC-01 | Bấm “Khóa tài khoản” | Đang hoạt động | MSG-A16-01, khóa. |
 | AC-02 | Bấm “Mở khóa” | Bị khóa | A1. |
-| AC-03 | Bấm “Sửa ngày sinh” | Quản trị, có mã yêu cầu | A2. |
+| AC-03 | Bấm “Sửa ngày sinh” | Quản trị, tài khoản không chờ xóa, có báo cáo APP-43 | A2. |
 
 ## 8. Kiểm tra dữ liệu
 
@@ -122,9 +122,9 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | Mã | Loại | Cách hiển thị | Tiêu đề | Nội dung | Nút |
 | --- | --- | --- | --- | --- | --- |
 | MSG-A16-01 | Xác nhận | Popup | Khóa tài khoản {tên đăng nhập}? | Người dùng bị đăng xuất ngay và không đăng nhập được tới khi mở khóa. | Hủy, Khóa |
-| MSG-A16-02 | Lỗi | Dòng lỗi |  | Ngày sinh này dưới 16 tuổi. Không lưu được; xử lý theo QĐ-48. |  |
+| MSG-A16-02 | Lỗi | Dòng lỗi |  | Ngày sinh này dưới 16 tuổi, không lưu được. |  |
 | MSG-A16-03 | Thông báo | Khung |  | Không tìm thấy người dùng phù hợp. |  |
-| MSG-A16-04 | Lỗi | Banner đầu trang | Mất kết nối | Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại. | Thử lại |
+| MSG-A16-04 | Lỗi | Banner trong hộp thoại | Mất kết nối | Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại. | Thử lại |
 | MSG-A16-05 | Lỗi | Dòng lỗi |  | Bạn nhập lý do (10–300 ký tự). |  |
 
 ## 10. Tiêu chí nghiệm thu (Given / When / Then)

@@ -112,14 +112,19 @@ class _Home implements HomeRepository {
 
 /// Máy chủ giả trả 401 cho mọi lệnh gọi (phiên đã hết hạn).
 class _Unauthorized implements HttpClientAdapter {
+  _Unauthorized({this.status = 401, this.code = 'MSG-01-04'});
+
+  final int status;
+  final String code;
+
   @override
   Future<ResponseBody> fetch(
     RequestOptions options,
     Stream<Uint8List>? requestStream,
     Future<void>? cancelFuture,
   ) async => ResponseBody.fromString(
-    jsonEncode({'code': 'MSG-01-04'}),
-    401,
+    jsonEncode({'code': code}),
+    status,
     headers: {
       Headers.contentTypeHeader: [Headers.jsonContentType],
     },
@@ -226,7 +231,8 @@ void main() {
           tokens,
           dio,
           refreshDio: Dio(BaseOptions(baseUrl: 'http://test'))..httpClientAdapter = _Unauthorized(),
-          onSessionExpired: () => ref.read(sessionExpiryProvider.notifier).expired(),
+          onSessionExpired: ({required accountLocked}) =>
+              ref.read(sessionExpiryProvider.notifier).expired(accountLocked: accountLocked),
         ),
       );
       return SessionApi(dio);
@@ -234,6 +240,30 @@ void main() {
 
     expect(find.text('APP-03'), findsOneWidget);
     expect((loginExtra! as App03LoginArgs).notice, LoginNotice.sessionExpired);
+    expect(tokens.refresh, isNull);
+    expect(router.canPop(), isFalse);
+  });
+
+  testWidgets('AT-02 (ADM-16): admin khóa khi đang đăng nhập, mở app lần sau hiện MSG-01-05', (
+    tester,
+  ) async {
+    await openApp(tester, (ref) {
+      final dio = Dio(BaseOptions(baseUrl: 'http://test'))..httpClientAdapter = _Unauthorized();
+      dio.interceptors.add(
+        AuthInterceptor(
+          tokens,
+          dio,
+          refreshDio: Dio(BaseOptions(baseUrl: 'http://test'))
+            ..httpClientAdapter = _Unauthorized(status: 403, code: 'MSG-01-05'),
+          onSessionExpired: ({required accountLocked}) =>
+              ref.read(sessionExpiryProvider.notifier).expired(accountLocked: accountLocked),
+        ),
+      );
+      return SessionApi(dio);
+    });
+
+    expect(find.text('APP-03'), findsOneWidget);
+    expect((loginExtra! as App03LoginArgs).notice, LoginNotice.accountLocked);
     expect(tokens.refresh, isNull);
     expect(router.canPop(), isFalse);
   });
