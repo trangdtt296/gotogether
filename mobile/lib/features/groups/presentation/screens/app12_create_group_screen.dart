@@ -360,7 +360,7 @@ class _GroupPhoto extends StatelessWidget {
                       height: 34,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: c.brandInk,
+                        color: c.surfaceInverse,
                         border: Border.all(color: c.surfacePage, width: 3),
                       ),
                       child: Center(

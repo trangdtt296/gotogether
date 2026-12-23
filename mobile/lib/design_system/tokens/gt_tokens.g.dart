@@ -370,39 +370,39 @@ class GtColors extends ThemeExtension<GtColors> {
     data5: Color(0xFFB79CE0),
   );
 
-  /// Tím neon
-  static const violet = GtColors(
-    surfacePage: Color(0xFFF8F5FF),
-    surfaceApp: Color(0xFFF7F6FB),
+  /// Soda chanh
+  static const soda = GtColors(
+    surfacePage: Color(0xFFFFFFFF),
+    surfaceApp: Color(0xFFFAFCFF),
     surfaceCard: Color(0xFFFFFFFF),
-    surfaceSunken: Color(0xFFEFE9FB),
-    surfaceInverse: Color(0xFF221543),
-    surfaceScrim: Color(0xCC221543),
-    borderHairline: Color(0xFFE7DEF8),
-    borderDefault: Color(0xFFD8CBF0),
-    borderStrong: Color(0xFF7D6BA6),
-    borderFocus: Color(0xFF221543),
-    textPrimary: Color(0xFF221543),
-    textSecondary: Color(0xFF5D5478),
-    textMuted: Color(0xFF6C6388),
-    textDisabled: Color(0xFFA39BB8),
+    surfaceSunken: Color(0xFFEBF2FF),
+    surfaceInverse: Color(0xFF0A1F5C),
+    surfaceScrim: Color(0xCC0A1F5C),
+    borderHairline: Color(0xFFDFE9FC),
+    borderDefault: Color(0xFFC5D7FA),
+    borderStrong: Color(0xFF5F78B8),
+    borderFocus: Color(0xFF0A1F5C),
+    textPrimary: Color(0xFF0A1F5C),
+    textSecondary: Color(0xFF46557F),
+    textMuted: Color(0xFF56658F),
+    textDisabled: Color(0xFF98A4C4),
     textOnBrand: Color(0xFFFFFFFF),
     textOnAccent: Color(0xFF1E2A4A),
-    textOnInverse: Color(0xFFF4EFFF),
+    textOnInverse: Color(0xFFF2F6FF),
     brandCoral: Color(0xFFFF5A47),
     brandMustard: Color(0xFFFFC83A),
     brandMint: Color(0xFF2ED3A0),
     brandSky: Color(0xFF4CB8FF),
     brandInk: Color(0xFF1E2A4A),
     brandCream: Color(0xFFFFF8EE),
-    action: Color(0xFF7C3AED),
-    actionHover: Color(0xFF6D28D9),
-    actionPressed: Color(0xFF5B21B6),
-    actionStrong: Color(0xFF6D28D9),
-    actionText: Color(0xFF6D28D9),
-    actionTint: Color(0xFFECE3FF),
-    accent: Color(0xFFC6F432),
-    accentTint: Color(0xFFF0FBC8),
+    action: Color(0xFF1466FF),
+    actionHover: Color(0xFF0F57E0),
+    actionPressed: Color(0xFF0B47BD),
+    actionStrong: Color(0xFF0F57E0),
+    actionText: Color(0xFF0F57E0),
+    actionTint: Color(0xFFD6E6FF),
+    accent: Color(0xFFFFE100),
+    accentTint: Color(0xFFFFF6A3),
     success: Color(0xFF2ED3A0),
     successText: Color(0xFF0B6B4D),
     successTint: Color(0xFFD9F7EC),
@@ -492,6 +492,192 @@ class GtColors extends ThemeExtension<GtColors> {
     data3: Color(0xFFFFC83A),
     data4: Color(0xFF2ED3A0),
     data5: Color(0xFF7A5AA8),
+  );
+
+  /// Đêm neon
+  static const night = GtColors(
+    surfacePage: Color(0xFF0E1430),
+    surfaceApp: Color(0xFF0E1430),
+    surfaceCard: Color(0xFF1A2247),
+    surfaceSunken: Color(0xFF232D58),
+    surfaceInverse: Color(0xFF33407F),
+    surfaceScrim: Color(0xD9050818),
+    borderHairline: Color(0xFF2B3563),
+    borderDefault: Color(0xFF3A4678),
+    borderStrong: Color(0xFF7480B3),
+    borderFocus: Color(0xFFFF7AD9),
+    textPrimary: Color(0xFFF1F4FF),
+    textSecondary: Color(0xFFB4BDDE),
+    textMuted: Color(0xFF97A2CA),
+    textDisabled: Color(0xFF626D95),
+    textOnBrand: Color(0xFF0B1130),
+    textOnAccent: Color(0xFF0B1130),
+    textOnInverse: Color(0xFFFFFFFF),
+    brandCoral: Color(0xFFFF7A6B),
+    brandMustard: Color(0xFFFFC83A),
+    brandMint: Color(0xFF2ED3A0),
+    brandSky: Color(0xFF4CB8FF),
+    brandInk: Color(0xFF1E2A4A),
+    brandCream: Color(0xFFFFF8EE),
+    action: Color(0xFF35D6FF),
+    actionHover: Color(0xFF5FDFFF),
+    actionPressed: Color(0xFF1FBCE4),
+    actionStrong: Color(0xFF35D6FF),
+    actionText: Color(0xFF5FDFFF),
+    actionTint: Color(0xFF123A57),
+    accent: Color(0xFFFF7AD9),
+    accentTint: Color(0xFF41204D),
+    success: Color(0xFF2ED3A0),
+    successText: Color(0xFF5CD6A8),
+    successTint: Color(0xFF15372C),
+    warning: Color(0xFFFFC83A),
+    warningText: Color(0xFFF5C86B),
+    warningTint: Color(0xFF3A2C12),
+    danger: Color(0xFFFF7A6B),
+    dangerText: Color(0xFFFF9A8C),
+    dangerTint: Color(0xFF3A1E1A),
+    info: Color(0xFF4CB8FF),
+    infoText: Color(0xFF7FC9FF),
+    infoTint: Color(0xFF13293C),
+    premium: Color(0xFFFFC83A),
+    premiumText: Color(0xFFFFD166),
+    premiumTint: Color(0xFF3A2C12),
+    diffEasy: Color(0xFF2ED3A0),
+    diffEasyText: Color(0xFF5CD6A8),
+    diffMedium: Color(0xFFFFC83A),
+    diffMediumText: Color(0xFFF5C86B),
+    diffHard: Color(0xFFFF7A6B),
+    diffHardText: Color(0xFFFF8A7A),
+    diffHardTint: Color(0xFF3A1E1A),
+    data1: Color(0xFF7FA8FF),
+    data2: Color(0xFFFF8A7A),
+    data3: Color(0xFFFFC83A),
+    data4: Color(0xFF2ED3A0),
+    data5: Color(0xFFB79CE0),
+  );
+
+  /// Tím neon
+  static const violet = GtColors(
+    surfacePage: Color(0xFF150E26),
+    surfaceApp: Color(0xFF150E26),
+    surfaceCard: Color(0xFF231839),
+    surfaceSunken: Color(0xFF30224D),
+    surfaceInverse: Color(0xFF5A3D99),
+    surfaceScrim: Color(0xD9080410),
+    borderHairline: Color(0xFF372A55),
+    borderDefault: Color(0xFF483869),
+    borderStrong: Color(0xFF8674B3),
+    borderFocus: Color(0xFFC6F432),
+    textPrimary: Color(0xFFF5F0FF),
+    textSecondary: Color(0xFFC3B6E0),
+    textMuted: Color(0xFFA596C9),
+    textDisabled: Color(0xFF6D6090),
+    textOnBrand: Color(0xFF1B0F33),
+    textOnAccent: Color(0xFF1B0F33),
+    textOnInverse: Color(0xFFFFFFFF),
+    brandCoral: Color(0xFFFF7A6B),
+    brandMustard: Color(0xFFFFC83A),
+    brandMint: Color(0xFF2ED3A0),
+    brandSky: Color(0xFF4CB8FF),
+    brandInk: Color(0xFF1E2A4A),
+    brandCream: Color(0xFFFFF8EE),
+    action: Color(0xFFB48CFF),
+    actionHover: Color(0xFFC6A6FF),
+    actionPressed: Color(0xFF9D70F0),
+    actionStrong: Color(0xFFB48CFF),
+    actionText: Color(0xFFC6A6FF),
+    actionTint: Color(0xFF38225F),
+    accent: Color(0xFFC6F432),
+    accentTint: Color(0xFF2F3D14),
+    success: Color(0xFF2ED3A0),
+    successText: Color(0xFF5CD6A8),
+    successTint: Color(0xFF15372C),
+    warning: Color(0xFFFFC83A),
+    warningText: Color(0xFFF5C86B),
+    warningTint: Color(0xFF3A2C12),
+    danger: Color(0xFFFF7A6B),
+    dangerText: Color(0xFFFF9A8C),
+    dangerTint: Color(0xFF3A1E1A),
+    info: Color(0xFF4CB8FF),
+    infoText: Color(0xFF7FC9FF),
+    infoTint: Color(0xFF13293C),
+    premium: Color(0xFFFFC83A),
+    premiumText: Color(0xFFFFD166),
+    premiumTint: Color(0xFF3A2C12),
+    diffEasy: Color(0xFF2ED3A0),
+    diffEasyText: Color(0xFF5CD6A8),
+    diffMedium: Color(0xFFFFC83A),
+    diffMediumText: Color(0xFFF5C86B),
+    diffHard: Color(0xFFFF7A6B),
+    diffHardText: Color(0xFFFF8A7A),
+    diffHardTint: Color(0xFF3A1E1A),
+    data1: Color(0xFF7FA8FF),
+    data2: Color(0xFFFF8A7A),
+    data3: Color(0xFFFFC83A),
+    data4: Color(0xFF2ED3A0),
+    data5: Color(0xFFB79CE0),
+  );
+
+  /// Hoàng hôn
+  static const dusk = GtColors(
+    surfacePage: Color(0xFF1A1311),
+    surfaceApp: Color(0xFF1A1311),
+    surfaceCard: Color(0xFF2A1F1B),
+    surfaceSunken: Color(0xFF382A24),
+    surfaceInverse: Color(0xFF7A4226),
+    surfaceScrim: Color(0xD90A0605),
+    borderHairline: Color(0xFF40312A),
+    borderDefault: Color(0xFF524038),
+    borderStrong: Color(0xFF96796A),
+    borderFocus: Color(0xFFFFD166),
+    textPrimary: Color(0xFFFFF3EA),
+    textSecondary: Color(0xFFD6BFB1),
+    textMuted: Color(0xFFB59C8D),
+    textDisabled: Color(0xFF7B675C),
+    textOnBrand: Color(0xFF2A1208),
+    textOnAccent: Color(0xFF2A1208),
+    textOnInverse: Color(0xFFFFFFFF),
+    brandCoral: Color(0xFFFF7A6B),
+    brandMustard: Color(0xFFFFC83A),
+    brandMint: Color(0xFF2ED3A0),
+    brandSky: Color(0xFF4CB8FF),
+    brandInk: Color(0xFF1E2A4A),
+    brandCream: Color(0xFFFFF8EE),
+    action: Color(0xFFFF9248),
+    actionHover: Color(0xFFFFA869),
+    actionPressed: Color(0xFFEB7A2C),
+    actionStrong: Color(0xFFFF9248),
+    actionText: Color(0xFFFFA869),
+    actionTint: Color(0xFF4A2714),
+    accent: Color(0xFFFFD166),
+    accentTint: Color(0xFF40320F),
+    success: Color(0xFF2ED3A0),
+    successText: Color(0xFF5CD6A8),
+    successTint: Color(0xFF15372C),
+    warning: Color(0xFFFFC83A),
+    warningText: Color(0xFFF5C86B),
+    warningTint: Color(0xFF3A2C12),
+    danger: Color(0xFFFF7A6B),
+    dangerText: Color(0xFFFF9A8C),
+    dangerTint: Color(0xFF3A1E1A),
+    info: Color(0xFF4CB8FF),
+    infoText: Color(0xFF7FC9FF),
+    infoTint: Color(0xFF13293C),
+    premium: Color(0xFFFFC83A),
+    premiumText: Color(0xFFFFD166),
+    premiumTint: Color(0xFF3A2C12),
+    diffEasy: Color(0xFF2ED3A0),
+    diffEasyText: Color(0xFF5CD6A8),
+    diffMedium: Color(0xFFFFC83A),
+    diffMediumText: Color(0xFFF5C86B),
+    diffHard: Color(0xFFFF7A6B),
+    diffHardText: Color(0xFFFF8A7A),
+    diffHardTint: Color(0xFF3A1E1A),
+    data1: Color(0xFF7FA8FF),
+    data2: Color(0xFFFF8A7A),
+    data3: Color(0xFFFFC83A),
+    data4: Color(0xFF2ED3A0),
+    data5: Color(0xFFB79CE0),
   );
 
   @override
@@ -723,13 +909,13 @@ class GtShadows extends ThemeExtension<GtShadows> {
     stamp: [BoxShadow(color: Color(0x73000000), offset: Offset(0.0, 2.0), blurRadius: 0.0)],
   );
 
-  /// Tím neon
-  static const violet = GtShadows(
+  /// Soda chanh
+  static const soda = GtShadows(
     none: <BoxShadow>[],
-    card: [BoxShadow(color: Color(0x0F221543), offset: Offset(0.0, 1.0), blurRadius: 2.0), BoxShadow(color: Color(0x0D221543), offset: Offset(0.0, 2.0), blurRadius: 8.0)],
-    raised: [BoxShadow(color: Color(0x1A221543), offset: Offset(0.0, 4.0), blurRadius: 16.0)],
-    sheet: [BoxShadow(color: Color(0x29221543), offset: Offset(0.0, -8.0), blurRadius: 32.0)],
-    stamp: [BoxShadow(color: Color(0x1F221543), offset: Offset(0.0, 2.0), blurRadius: 0.0)],
+    card: [BoxShadow(color: Color(0x0F0A1F5C), offset: Offset(0.0, 1.0), blurRadius: 2.0), BoxShadow(color: Color(0x0D0A1F5C), offset: Offset(0.0, 2.0), blurRadius: 8.0)],
+    raised: [BoxShadow(color: Color(0x1A0A1F5C), offset: Offset(0.0, 4.0), blurRadius: 16.0)],
+    sheet: [BoxShadow(color: Color(0x290A1F5C), offset: Offset(0.0, -8.0), blurRadius: 32.0)],
+    stamp: [BoxShadow(color: Color(0x1F0A1F5C), offset: Offset(0.0, 2.0), blurRadius: 0.0)],
   );
 
   /// Matcha dâu
@@ -741,6 +927,33 @@ class GtShadows extends ThemeExtension<GtShadows> {
     stamp: [BoxShadow(color: Color(0x1F23301A), offset: Offset(0.0, 2.0), blurRadius: 0.0)],
   );
 
+  /// Đêm neon
+  static const night = GtShadows(
+    none: <BoxShadow>[],
+    card: [BoxShadow(color: Color(0x80000000), offset: Offset(0.0, 1.0), blurRadius: 2.0)],
+    raised: [BoxShadow(color: Color(0x8C000000), offset: Offset(0.0, 4.0), blurRadius: 16.0)],
+    sheet: [BoxShadow(color: Color(0x99000000), offset: Offset(0.0, -8.0), blurRadius: 32.0)],
+    stamp: [BoxShadow(color: Color(0x73000000), offset: Offset(0.0, 2.0), blurRadius: 0.0)],
+  );
+
+  /// Tím neon
+  static const violet = GtShadows(
+    none: <BoxShadow>[],
+    card: [BoxShadow(color: Color(0x80000000), offset: Offset(0.0, 1.0), blurRadius: 2.0)],
+    raised: [BoxShadow(color: Color(0x8C000000), offset: Offset(0.0, 4.0), blurRadius: 16.0)],
+    sheet: [BoxShadow(color: Color(0x99000000), offset: Offset(0.0, -8.0), blurRadius: 32.0)],
+    stamp: [BoxShadow(color: Color(0x73000000), offset: Offset(0.0, 2.0), blurRadius: 0.0)],
+  );
+
+  /// Hoàng hôn
+  static const dusk = GtShadows(
+    none: <BoxShadow>[],
+    card: [BoxShadow(color: Color(0x80000000), offset: Offset(0.0, 1.0), blurRadius: 2.0)],
+    raised: [BoxShadow(color: Color(0x8C000000), offset: Offset(0.0, 4.0), blurRadius: 16.0)],
+    sheet: [BoxShadow(color: Color(0x99000000), offset: Offset(0.0, -8.0), blurRadius: 32.0)],
+    stamp: [BoxShadow(color: Color(0x73000000), offset: Offset(0.0, 2.0), blurRadius: 0.0)],
+  );
+
   @override
   GtShadows copyWith() => this;
 
@@ -748,23 +961,33 @@ class GtShadows extends ThemeExtension<GtShadows> {
   GtShadows lerp(GtShadows? other, double t) => t < 0.5 ? this : (other ?? this);
 }
 
-/// Bộ giao diện của app (contracts/design/themes.json). Dùng: `GtTheme.light(GtDesign.violet)`.
+/// Bộ giao diện của app (contracts/design/themes.json). Dùng: `GtTheme.of(GtDesign.violet)`.
 enum GtDesign {
   /// Ấm áp, năng động. Bộ gốc của GoTogether.
-  sunset('Cam nắng', 'Ấm áp, năng động. Bộ gốc của GoTogether.', GtColors.light, GtShadows.light),
+  sunset('Cam nắng', 'Ấm áp, năng động. Bộ gốc của GoTogether.', GtColors.light, GtShadows.light, Brightness.light),
 
-  /// Tím điện và xanh chanh: hiện đại, nổi bật.
-  violet('Tím neon', 'Tím điện và xanh chanh: hiện đại, nổi bật.', GtColors.violet, GtShadows.violet),
+  /// Nền trắng, xanh điện và vàng chanh: tươi mới, đầy năng lượng.
+  soda('Soda chanh', 'Nền trắng, xanh điện và vàng chanh: tươi mới, đầy năng lượng.', GtColors.soda, GtShadows.soda, Brightness.light),
 
-  /// Xanh matcha và hồng dâu: dịu mắt, gần thiên nhiên.
-  matcha('Matcha dâu', 'Xanh matcha và hồng dâu: dịu mắt, gần thiên nhiên.', GtColors.matcha, GtShadows.matcha);
+  /// Nền sáng, xanh matcha và hồng dâu: dịu mắt, gần thiên nhiên.
+  matcha('Matcha dâu', 'Nền sáng, xanh matcha và hồng dâu: dịu mắt, gần thiên nhiên.', GtColors.matcha, GtShadows.matcha, Brightness.light),
 
-  const GtDesign(this.label, this.description, this.colors, this.shadows);
+  /// Nền tối, xanh neon và hồng neon: rực rỡ, dịu mắt ban đêm.
+  night('Đêm neon', 'Nền tối, xanh neon và hồng neon: rực rỡ, dịu mắt ban đêm.', GtColors.night, GtShadows.night, Brightness.dark),
+
+  /// Nền tối, tím điện và xanh chanh: cá tính, kiểu app nhạc.
+  violet('Tím neon', 'Nền tối, tím điện và xanh chanh: cá tính, kiểu app nhạc.', GtColors.violet, GtShadows.violet, Brightness.dark),
+
+  /// Nền than ấm, cam rực và vàng nắng: bản đêm của GoTogether.
+  dusk('Hoàng hôn', 'Nền than ấm, cam rực và vàng nắng: bản đêm của GoTogether.', GtColors.dusk, GtShadows.dusk, Brightness.dark);
+
+  const GtDesign(this.label, this.description, this.colors, this.shadows, this.brightness);
 
   final String label;
   final String description;
   final GtColors colors;
   final GtShadows shadows;
+  final Brightness brightness;
 }
 
 /// Khoảng cách, thang 4pt.

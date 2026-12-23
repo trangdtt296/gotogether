@@ -1,10 +1,20 @@
 /* Popup Giao diện (ADM-01 A5) */
 .options {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: var(--space-3);
+  gap: var(--space-4);
   /* Chừa chỗ cho vòng focus vì thân hộp thoại cắt phần tràn */
   padding: var(--space-1);
+}
+.group {
+  margin-bottom: var(--space-2);
+  font: var(--type-admin-body);
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-3);
 }
 .option {
   display: flex;

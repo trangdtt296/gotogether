@@ -27,13 +27,26 @@ class _DesignOptions extends ConsumerWidget {
             'Chọn bộ màu bạn thích. Lựa chọn được nhớ trên máy này.',
             style: GtTextStyles.bodySm.copyWith(color: context.gt.textSecondary),
           ),
-          for (final design in GtDesign.values) ...[
-            const SizedBox(height: GtSpace.s3),
-            _DesignOption(
-              design: design,
-              selected: design == current,
-              onTap: () => unawaited(ref.read(appDesignProvider.notifier).choose(design)),
+          for (final (label, brightness) in const [
+            ('Nền sáng', Brightness.light),
+            ('Nền tối', Brightness.dark),
+          ]) ...[
+            const SizedBox(height: GtSpace.s4),
+            Semantics(
+              header: true,
+              child: Text(
+                label,
+                style: GtTextStyles.labelMd.copyWith(color: context.gt.textSecondary),
+              ),
             ),
+            for (final design in GtDesign.values.where((d) => d.brightness == brightness)) ...[
+              const SizedBox(height: GtSpace.s2),
+              _DesignOption(
+                design: design,
+                selected: design == current,
+                onTap: () => unawaited(ref.read(appDesignProvider.notifier).choose(design)),
+              ),
+            ],
           ],
         ],
       ),

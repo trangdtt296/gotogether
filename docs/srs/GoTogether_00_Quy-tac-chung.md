@@ -42,14 +42,17 @@ Số thứ tự: mã mới lấy số tiếp theo, không dùng lại mã đã b
 | sub | #6A7390 | Chữ phụ, mô tả |
 | line | #F0E4D2 | Viền ô nhập, đường kẻ |
 
-Bảng trên là bộ mặc định “Cam nắng”. Có thêm 2 bộ giao diện, khai báo ở `contracts/design/themes.json`:
+Bảng trên là bộ mặc định “Cam nắng”. Có thêm 5 bộ giao diện, khai báo ở `contracts/design/themes.json`:
 
 | Bộ | Màu chính | Màu phụ | Chữ / nền tối | Nền màn hình app |
 | --- | --- | --- | --- | --- |
-| Tím neon | #7C3AED | #C6F432 (xanh chanh) | #221543 | #F8F5FF |
-| Matcha dâu | #5F8F2F | #FF8FAB (hồng dâu) | #23301A | #F7F9EE |
+| Soda chanh (nền sáng) | #1466FF | #FFE100 (vàng chanh) | #0A1F5C | #FFFFFF |
+| Matcha dâu (nền sáng) | #5F8F2F | #FF8FAB (hồng dâu) | #23301A | #F7F9EE |
+| Đêm neon (nền tối) | #35D6FF | #FF7AD9 (hồng neon) | Chữ #F1F4FF | #0E1430 |
+| Tím neon (nền tối) | #B48CFF | #C6F432 (xanh chanh) | Chữ #F5F0FF | #150E26 |
+| Hoàng hôn (nền tối) | #FF9248 | #FFD166 (vàng nắng) | Chữ #FFF3EA | #1A1311 |
 
-Màu logo, trạng thái (thành công, cảnh báo, lỗi, thông tin) và độ khó giống nhau ở mọi bộ.
+Màu trạng thái (thành công, cảnh báo, lỗi, thông tin) và độ khó giống nhau ở mọi bộ; các bộ nền tối dùng bản tối của các màu này. Bìa hộ chiếu, poster, ảnh chia sẻ và chữ logo đổi màu theo bộ đang chọn; hình biểu tượng logo giữ nguyên.
 
 ```json
 {

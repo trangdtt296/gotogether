@@ -12,6 +12,8 @@ const CHROME = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/M
 const EMAIL = process.env.SHOTS_ADMIN_EMAIL ?? 'admin@gotogether.local';
 const PASSWORD = process.env.SHOTS_ADMIN_PASSWORD ?? 'Admin@123';
 const WAIT = +(process.env.SHOTS_WAIT_MS ?? 2500);
+// Các bộ giao diện cần chụp, vd "night,soda" (ADM-01 A5); mỗi ảnh thêm hậu tố tên bộ
+const DESIGNS = (process.env.SHOTS_DESIGNS ?? '').split(',');
 const [W, H] = (process.env.SHOTS_SIZE ?? '1440x900').split('x').map(Number);
 if (!WEB || !OUT) throw new Error('Cần SHOTS_WEB, SHOTS_OUT');
 const pages = (process.argv[2] ?? '').split(';').filter(p => p.includes('=')).map(p => {
@@ -77,10 +79,29 @@ async function main() {
     await shot(name.replace('@public', ''));
   }
   await login();
-  for (const [name, path] of pages.filter(([n]) => !n.endsWith('@public'))) {
-    await open(path);
-    await shot(name);
+  for (const design of DESIGNS) {
+    if (design) await evaluate(`localStorage.setItem('gt-admin-design', ${JSON.stringify(design)})`);
+    for (const [name, target] of pages.filter(([n]) => !n.endsWith('@public'))) {
+      // Thao tác sau khi mở: "/dashboard!nhãn nút!nhãn mục" bấm lần lượt theo chữ hoặc aria-label
+      const [path, ...taps] = target.split('!');
+      await open(path);
+      for (const label of taps) await tap(label);
+      await shot(design ? `${name}-${design}` : name);
+    }
   }
+}
+
+async function tap(label) {
+  const at = await evaluate(`(() => {
+    const el = [...document.querySelectorAll('button, a, [role=menuitem]')]
+      .find(e => (e.getAttribute('aria-label') ?? e.textContent).trim().includes(${JSON.stringify(label)}));
+    const b = el?.getBoundingClientRect();
+    return b && {x: b.x + b.width / 2, y: b.y + b.height / 2};
+  })()`);
+  if (!at) throw new Error('Không thấy nút: ' + label);
+  for (const type of ['mousePressed', 'mouseReleased'])
+    await send('Input.dispatchMouseEvent', {type, ...at, button: 'left', clickCount: 1});
+  await sleep(600);
 }
 
 async function shot(name) {

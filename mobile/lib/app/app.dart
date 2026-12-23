@@ -41,7 +41,7 @@ class GoTogetherApp extends ConsumerWidget {
     return MaterialApp.router(
       title: env.isDev ? 'GoTogether Dev' : 'GoTogether',
       // APP-42 BR-14: bộ giao diện người dùng chọn trong Cài đặt
-      theme: GtTheme.light(ref.watch(appDesignProvider)),
+      theme: GtTheme.of(ref.watch(appDesignProvider)),
       darkTheme: GtTheme.dark(),
       // Bản tối đã có token; bật ThemeMode.system khi các màn hình đã nghiệm thu ở theme tối
       themeMode: ThemeMode.light,

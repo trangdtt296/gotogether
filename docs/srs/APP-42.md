@@ -104,7 +104,7 @@ Không còn mục “Tạo mật khẩu” ở APP-42. Tài khoản chỉ đăng
 
 ### Luồng thay thế – A11. Đổi giao diện
 
-1. Bấm “Giao diện” ở nhóm Khác: mở bảng trượt “Giao diện” có 3 bộ (Cam nắng, Tím neon, Matcha dâu), mỗi bộ có hình thu nhỏ, tên và mô tả; bộ đang dùng có dấu ✓.
+1. Bấm “Giao diện” ở nhóm Khác: mở bảng trượt “Giao diện” có 6 bộ chia 2 nhóm: “Nền sáng” (Cam nắng, Soda chanh, Matcha dâu) và “Nền tối” (Đêm neon, Tím neon, Hoàng hôn), mỗi bộ có hình thu nhỏ, tên và mô tả; bộ đang dùng có dấu ✓.
 2. Bấm một bộ: cả app đổi màu ngay và lưu trên máy (BR-14); bảng vẫn mở để thử bộ khác.
 3. Vuốt xuống, bấm ra ngoài hoặc Back: đóng bảng, giữ bộ vừa chọn.
 
@@ -260,7 +260,7 @@ _Cài đặt_
 | AT-23 | Chưa xác thực lại | Gọi yêu cầu xóa trực tiếp lên máy chủ | Máy chủ từ chối (BR-10) |
 | AT-24 | Email xác nhận xóa gửi lỗi | Yêu cầu xóa đã xác thực | Yêu cầu xóa vẫn giữ (BR-13) |
 | AT-25 | Mất mạng | Bấm “Liên kết”, “Hủy liên kết”, “Xóa tài khoản” | Hiện MSG-47-01 và không thực hiện (E1 bước 2) |
-| AT-26 | Đang ở APP-42, chưa đổi giao diện | Bấm “Giao diện”, chọn “Tím neon” | Bảng có 3 bộ, Cam nắng đang chọn; bấm xong cả app đổi màu ngay, bảng vẫn mở, dòng “Giao diện” ghi “Tím neon” (A11, AC-13) |
+| AT-26 | Đang ở APP-42, chưa đổi giao diện | Bấm “Giao diện”, chọn “Soda chanh” | Bảng có 6 bộ, Cam nắng đang chọn; bấm xong cả app đổi màu ngay, bảng vẫn mở, dòng “Giao diện” ghi “Soda chanh” (A11, AC-13) |
 | AT-27 | Đã chọn “Matcha dâu” | Đăng xuất rồi mở lại app | Vẫn là Matcha dâu (BR-14) |
 | AT-28 | Chưa chọn bộ nào, hoặc dữ liệu trên máy không đọc được | Mở app | Dùng bộ Cam nắng, app mở bình thường (BR-14) |
 

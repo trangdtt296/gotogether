@@ -540,7 +540,7 @@ void main() {
     expect(app.path, Routes.app42Settings);
   });
 
-  testWidgets('AT-26 (APP-42): bấm "Giao diện" có 3 bộ, bấm một bộ thì đổi và lưu ngay', (
+  testWidgets('AT-26 (APP-42): bấm "Giao diện" có đủ các bộ, bấm một bộ thì đổi và lưu ngay', (
     tester,
   ) async {
     FlutterSecureStorage.setMockInitialValues({});
@@ -556,13 +556,13 @@ void main() {
         isSemantics(isChecked: d == GtDesign.sunset, isInMutuallyExclusiveGroup: true),
       );
     }
-    await tapAndAdvance(tester, find.text('Tím neon'));
+    await tapAndAdvance(tester, find.text('Soda chanh'));
 
-    expect(app.container.read(appDesignProvider), GtDesign.violet);
-    expect(await const FlutterSecureStorage().read(key: 'design'), 'violet');
+    expect(app.container.read(appDesignProvider), GtDesign.soda);
+    expect(await const FlutterSecureStorage().read(key: 'design'), 'soda');
     // Bảng vẫn mở để thử bộ khác; dòng "Giao diện" phía sau ghi tên bộ mới
     expect(find.text('Matcha dâu'), findsOneWidget);
-    expect(find.text('Tím neon'), findsNWidgets(2));
+    expect(find.text('Soda chanh'), findsNWidgets(2));
     semantics.dispose();
   });
 }

@@ -73,7 +73,7 @@ class _Fallback extends StatelessWidget {
       );
     }
     return ColoredBox(
-      color: c.brandCoral,
+      color: c.action,
       child: Center(
         child: Text(
           initials,

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { DESIGN_INIT_SCRIPT } from "@/lib/design/design-init-script";
 import { DesignDialog } from "./DesignDialog";
 
@@ -24,9 +24,13 @@ describe("DesignDialog (ADM-01 A5)", () => {
     delete html.dataset.design;
   });
 
-  it("có 3 bộ, mặc định Cam nắng", () => {
+  it("có 3 bộ nền sáng, 3 bộ nền tối, mặc định Cam nắng", () => {
     render(<DesignDialog onClose={() => {}} />);
-    expect(screen.getAllByRole("radio")).toHaveLength(3);
+    expect(screen.getAllByRole("radio")).toHaveLength(6);
+    for (const group of ["Nền sáng", "Nền tối"]) {
+      const region = screen.getByRole("region", { name: group });
+      expect(within(region).getAllByRole("radio")).toHaveLength(3);
+    }
     expect(screen.getByRole("radio", { name: "Cam nắng" })).toBeChecked();
   });
 

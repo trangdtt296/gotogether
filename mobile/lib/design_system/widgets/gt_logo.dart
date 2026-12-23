@@ -59,18 +59,17 @@ class _Wordmark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.gt;
-    final dark = Theme.of(context).brightness == Brightness.dark;
     final style = GtTextStyles.displayXl.copyWith(fontSize: fontSize, height: 1.3);
     return Text.rich(
       TextSpan(
         children: [
           TextSpan(
             text: 'Go',
-            style: TextStyle(color: c.brandCoral),
+            style: TextStyle(color: c.actionText),
           ),
           TextSpan(
             text: 'Together',
-            style: TextStyle(color: dark ? c.brandCream : c.textPrimary),
+            style: TextStyle(color: c.textPrimary),
           ),
         ],
       ),

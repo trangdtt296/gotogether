@@ -250,7 +250,7 @@ class _InfoRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: GtSpace.s3),
       child: Row(
         children: [
-          GtIcon(icon, size: GtSize.iconSm, color: c.brandCoral),
+          GtIcon(icon, size: GtSize.iconSm, color: c.actionText),
           const SizedBox(width: GtSpace.s3),
           Expanded(
             child: Column(

@@ -24,7 +24,7 @@ Future<T?> showGtBottomSheet<T>(
     enableDrag: dismissible,
     useRootNavigator: true,
     showDragHandle: false,
-    backgroundColor: c.surfaceCard,
+    // Nền lấy từ bottomSheetTheme để đổi theo khi người dùng đổi bộ giao diện lúc bảng đang mở
     barrierColor: c.surfaceScrim,
     constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.7),
     sheetAnimationStyle: const AnimationStyle(

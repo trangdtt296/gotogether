@@ -85,7 +85,7 @@ ADM-01 cho team vận hành và đối tác đăng nhập Web admin bằng Email
 
 ### Luồng thay thế – A5. Đổi giao diện
 
-1. Đã đăng nhập: menu tài khoản (góc trên phải) → “Giao diện”: chọn 1 trong 3 bộ Cam nắng (mặc định), Tím neon, Matcha dâu. Bấm là đổi ngay, bấm “Xong” để đóng.
+1. Đã đăng nhập: menu tài khoản (góc trên phải) → “Giao diện”: chọn 1 trong 6 bộ, chia 2 nhóm: “Nền sáng” (Cam nắng – mặc định, Soda chanh, Matcha dâu) và “Nền tối” (Đêm neon, Tím neon, Hoàng hôn). Bấm là đổi ngay, bấm “Xong” để đóng.
 2. Lựa chọn lưu trên trình duyệt đang dùng, không lưu theo tài khoản; đăng xuất vẫn giữ. Trang công khai (xóa tài khoản, điều khoản) luôn dùng bộ của app.
 
 ### Luồng ngoại lệ – E1. Sai thông tin

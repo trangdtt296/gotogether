@@ -53,6 +53,7 @@ Future<ScreenTestApp> openScreenApp(
   required Map<String, Widget> screens,
   List<Override> overrides = const [],
   List<GoRoute> routes = const [],
+  GtDesign design = GtDesign.sunset,
 }) async {
   tester.view.physicalSize = const Size(400, 1000);
   tester.view.devicePixelRatio = 1;
@@ -70,7 +71,7 @@ Future<ScreenTestApp> openScreenApp(
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
-      child: MaterialApp.router(theme: GtTheme.light(), routerConfig: router),
+      child: MaterialApp.router(theme: GtTheme.of(design), routerConfig: router),
     ),
   );
   await advance(tester);

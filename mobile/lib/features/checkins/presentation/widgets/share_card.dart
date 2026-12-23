@@ -18,6 +18,7 @@ class ShareCard extends StatelessWidget {
   final String city;
   final String dateLabel;
 
+  // Màu theo bộ giao diện đang chọn (APP-42 BR-14)
   @override
   Widget build(BuildContext context) {
     final c = context.gt;
@@ -25,7 +26,7 @@ class ShareCard extends StatelessWidget {
       width: 360,
       height: 640,
       child: ColoredBox(
-        color: c.brandCream,
+        color: c.surfacePage,
         child: Padding(
           padding: const EdgeInsets.all(GtSpace.s6),
           child: Column(
@@ -57,7 +58,7 @@ class ShareCard extends StatelessWidget {
                 textAlign: TextAlign.center,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: GtTextStyles.displaySm.copyWith(color: c.brandInk),
+                style: GtTextStyles.displaySm.copyWith(color: c.textPrimary),
               ),
               const SizedBox(height: GtSpace.s3),
               const GtLogo(),

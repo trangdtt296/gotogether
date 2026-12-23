@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gotogether/core/error/error_banner.dart';
+import 'package:gotogether/design_system/design_system.dart';
 import 'package:gotogether/features/passport/data/passport_api.dart';
 import 'package:gotogether/features/passport/domain/passport_models.dart';
 import 'package:gotogether/features/passport/presentation/screens/app22_passport_screen.dart';
@@ -71,12 +72,14 @@ void main() {
     ),
   ).thenAnswer((_) async => data);
 
-  Future<ScreenTestApp> open(WidgetTester tester) => openScreenApp(
-    tester,
-    location: '/passport',
-    screens: {'/passport': const App22PassportScreen()},
-    overrides: [passportApiProvider.overrideWithValue(api)],
-  );
+  Future<ScreenTestApp> open(WidgetTester tester, {GtDesign design = GtDesign.sunset}) =>
+      openScreenApp(
+        tester,
+        design: design,
+        location: '/passport',
+        screens: {'/passport': const App22PassportScreen()},
+        overrides: [passportApiProvider.overrideWithValue(api)],
+      );
 
   testWidgets('AT-01 (APP-22): có tên, số tem, tuần hiện tại; tuần mới nhất ở trên, mỗi tuần '
       '3 ô, không có tem hiếm', (tester) async {
@@ -113,6 +116,27 @@ void main() {
       0.4,
     );
   });
+
+  for (final design in GtDesign.values) {
+    testWidgets('BR-09 (APP-22), BR-14 (APP-42): bìa theo bộ ${design.label}, nút Poster đủ tương '
+        'phản', (tester) async {
+      serve(_data(stampCount: 9));
+      await open(tester, design: design);
+
+      final label = find.text('Poster mùa của tôi');
+      final cover = design.colors.surfaceInverse;
+      expect(
+        find.ancestor(
+          of: label,
+          matching: find.byWidgetPredicate((w) => w is ColoredBox && w.color == cover),
+        ),
+        findsOneWidget,
+      );
+      final text = tester.widget<Text>(label).style!.color!;
+      final contrast = (text.computeLuminance() + 0.05) / (cover.computeLuminance() + 0.05);
+      expect(contrast, greaterThan(4.5));
+    });
+  }
 
   testWidgets('AT-03 (APP-22): bấm con tem mở APP-23', (tester) async {
     serve(_data());
