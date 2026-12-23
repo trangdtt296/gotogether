@@ -79,7 +79,7 @@ Lượng tải ra công khai miễn phí khoảng 5 GB / tháng, dùng chung v�
 ## 4. Render (backend)
 
 1. Đăng ký https://render.com bằng GitHub, cho phép đọc repo `gotogether`.
-2. **New** → **Blueprint** → chọn repo; Render đọc `render.yaml` và tạo dịch vụ `gotogether-api`
+2. **New** → **Blueprint** → chọn repo; Render đọc `render.yaml` và tạo dịch vụ `gotogether-api-dev`
    (Docker, gói Free, Singapore, nhánh `main`). Lần đầu: `main` phải có `render.yaml`, tức đã merge
    `develop` vào `main`.
 3. Nhập các biến `sync: false`:
@@ -90,8 +90,8 @@ Lượng tải ra công khai miễn phí khoảng 5 GB / tháng, dùng chung v�
 
    `JWT_SECRET`, `BIRTH_DATE_KEY` do Render tự sinh. **Không đổi `BIRTH_DATE_KEY` sau khi đã có
    người dùng**: đổi khóa thì không đọc lại được ngày sinh đã lưu.
-4. Chờ deploy xong, mở `https://gotogether-api.onrender.com/api/v1/public/health` → `"status":"UP"`.
-   Render có thể thêm hậu tố vào tên nếu `gotogether-api` đã có người dùng: lấy địa chỉ thật ở
+4. Chờ deploy xong, mở `https://gotogether-api-dev.onrender.com/api/v1/public/health` → `"status":"UP"`.
+   Render có thể thêm hậu tố vào tên nếu `gotogether-api-dev` đã có người dùng: lấy địa chỉ thật ở
    Dashboard và sửa các mục dưới cho khớp.
 
 Image build từ `backend/Dockerfile`; CI (`ci-backend.yml`, job `docker`) kiểm tra image build được.
@@ -106,12 +106,12 @@ dùng. Xem log một request: nếu mọi request cùng một IP nội bộ củ
 1. Đăng ký https://vercel.com bằng GitHub → **Add New** → **Project** → chọn repo.
 2. **Root Directory** = `admin-web`; Framework tự nhận Next.js.
 3. **Environment Variables**:
-   - `API_BASE_URL` = `https://gotogether-api.onrender.com/api/v1`
+   - `API_BASE_URL` = `https://gotogether-api-dev.onrender.com/api/v1`
    - `NEXT_PUBLIC_APP_ENV` = `dev` (hiện nhãn DEV, để không nhầm với bản thật)
    - `NEXT_PUBLIC_MAP_TILE_URL`, `NEXT_PUBLIC_MAP_ATTRIBUTION`: như `.env.production.example`
 4. **Settings → Git → Production Branch** = `main`. Vercel vẫn tạo bản xem thử (Preview) cho nhánh
    khác; muốn tắt: **Settings → Git → Ignored Build Step** → chọn *Only build production*.
-5. Deploy xong, lấy địa chỉ (vd `https://gotogether-admin.vercel.app`) điền vào `ADMIN_WEB_BASE_URL`
+5. Deploy xong, lấy địa chỉ (vd `https://gotogether-admin-dev.vercel.app`) điền vào `ADMIN_WEB_BASE_URL`
    và `CORS_ALLOWED_ORIGINS` ở Render.
 
 Hàm của Vercel Hobby chờ được tới 300 giây, đủ cho lúc backend đang khởi động.
