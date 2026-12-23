@@ -30,7 +30,10 @@ const completion = {
   seasonFinalized: false,
   memberCount: 4,
   stampCount: 4,
+  submittedById: 55,
   submittedByName: "Quang",
+  submittedByUsername: "quang.ha",
+  submittedByStatus: "ACTIVE",
   completedAt: "2026-12-20T03:00:00Z",
   faceCount: 3,
   photoHidden: false,
@@ -156,6 +159,31 @@ describe("ModerationScreen (ADM-15)", () => {
 
     expect(await screen.findByText("Nội dung trả lời 10–1.000 ký tự.")).toBeInTheDocument();
     expect(sent).toEqual([]);
+  });
+
+  it("A3 (ADM-15): khóa tài khoản cần lý do 10–300 ký tự, hỏi MSG-A16-01 rồi mới gửi", async () => {
+    const sent = renderScreen();
+    fireEvent.click(await screen.findByRole("radio", { name: /Khóa tài khoản.*Quang/ }));
+    confirm();
+    expect(await screen.findByText("Bạn nhập lý do (10–300 ký tự).")).toBeInTheDocument();
+
+    fireEvent.change(screen.getByRole("textbox", { name: /Ghi chú nội bộ/ }), {
+      target: { value: "Gian lận ảnh nhiều lần" },
+    });
+    confirm();
+    const dialog = await screen.findByRole("dialog", { name: "Khóa tài khoản quang.ha?" });
+    expect(sent).toEqual([]);
+    fireEvent.click(within(dialog).getByRole("button", { name: "Khóa" }));
+    await waitFor(() =>
+      expect(sent).toEqual([
+        { action: "LOCK_ACCOUNT", note: "Gian lận ảnh nhiều lần", reply: null },
+      ]),
+    );
+  });
+
+  it("A3 (ADM-15): người gửi ảnh đã bị khóa thì không khóa lại được", async () => {
+    renderScreen({ completion: { ...completion, submittedByStatus: "LOCKED" } });
+    expect(await screen.findByRole("radio", { name: /Khóa tài khoản/ })).toBeDisabled();
   });
 
   it("A5 (ADM-15): chưa gắn lượt thì không chọn được Ẩn ảnh, Hủy lượt", async () => {

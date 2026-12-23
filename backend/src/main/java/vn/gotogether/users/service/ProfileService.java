@@ -218,7 +218,7 @@ public class ProfileService {
   }
 
   /** V-05, V-06, V-11 (BR-03, BR-11): tuổi tính theo ngày giờ Việt Nam của máy chủ (QĐ-50). */
-  private LocalDate checkBirthDate(LocalDate birthDate) {
+  LocalDate checkBirthDate(LocalDate birthDate) {
     if (birthDate == null) {
       throw new BusinessException(MsgCode.MSG_05_05);
     }
@@ -265,7 +265,7 @@ public class ProfileService {
   }
 
   /** Ảnh Google là địa chỉ đầy đủ; ảnh đã tải lên là khóa file, xem qua CDN nếu có. */
-  private String avatarViewUrl(String avatar) {
+  String avatarViewUrl(String avatar) {
     if (avatar == null || avatar.isBlank()) {
       return null;
     }

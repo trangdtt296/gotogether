@@ -3718,7 +3718,7 @@
       "type": "Lỗi",
       "display": "Dòng lỗi",
       "title": "",
-      "body": "Ngày sinh này dưới 16 tuổi. Không lưu được; xử lý theo QĐ-48.",
+      "body": "Ngày sinh này dưới 16 tuổi, không lưu được.",
       "buttons": "",
       "deferred": false
     },
@@ -3736,7 +3736,7 @@
       "code": "MSG-A16-04",
       "screen": "ADM-16",
       "type": "Lỗi",
-      "display": "Banner đầu trang",
+      "display": "Banner trong hộp thoại",
       "title": "Mất kết nối",
       "body": "Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại.",
       "buttons": "Thử lại",

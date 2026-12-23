@@ -66,17 +66,27 @@ void main() {
   late Dio dio;
   late Dio refreshDio;
   late int expiredCount;
+  late bool lockedNotice;
 
   void setUpDio({
     required ResponseBody Function(RequestOptions) api,
     required ResponseBody Function(RequestOptions) refresh,
   }) {
     expiredCount = 0;
+    lockedNotice = false;
     dio = Dio(BaseOptions(baseUrl: 'http://test'))..httpClientAdapter = _FakeAdapter(api);
     refreshDio = Dio(BaseOptions(baseUrl: 'http://test'))
       ..httpClientAdapter = _FakeAdapter(refresh);
     dio.interceptors.add(
-      AuthInterceptor(tokens, dio, refreshDio: refreshDio, onSessionExpired: () => expiredCount++),
+      AuthInterceptor(
+        tokens,
+        dio,
+        refreshDio: refreshDio,
+        onSessionExpired: ({required accountLocked}) {
+          expiredCount++;
+          lockedNotice = accountLocked;
+        },
+      ),
     );
   }
 
@@ -128,6 +138,20 @@ void main() {
     expect(tokens.access, isNull);
     expect(tokens.refresh, isNull);
     expect(expiredCount, 1);
+    expect(lockedNotice, isFalse);
+  });
+
+  test('ADM-16 BR-01: làm mới bị từ chối vì tài khoản bị khóa thì xóa token, báo khóa', () async {
+    tokens = _MemoryTokens(access: 'old-access', refresh: 'revoked');
+    setUpDio(
+      api: (o) => _json(401, {'code': 'MSG-01-04'}),
+      refresh: (o) => _json(403, {'code': 'MSG-01-05'}),
+    );
+
+    await expectLater(dio.get<dynamic>('/app/me'), throwsA(isA<DioException>()));
+    expect(tokens.refresh, isNull);
+    expect(expiredCount, 1);
+    expect(lockedNotice, isTrue);
   });
 
   test('APP-07 BR-14: nhiều yêu cầu cùng gặp phiên hết hạn chỉ báo hết phiên một lần', () async {

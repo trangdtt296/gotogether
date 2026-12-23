@@ -36,6 +36,22 @@ class AccountGroupService implements GroupAccountApi {
   }
 
   @Override
+  public void takeOverFromLockedLeader(long userId) {
+    Instant now = Instant.now(clock);
+    for (Membership m : groups.activeMemberships(userId)) {
+      groups.lockGroup(m.groupId());
+      manage
+          .lockedLeader(m.groupId())
+          .filter(leader -> leader != userId)
+          .ifPresent(
+              leader -> {
+                manage.transferLeader(m.groupId(), leader, userId, now);
+                notifier.becameLeader(m.groupId(), userId);
+              });
+    }
+  }
+
+  @Override
   public void removeDeletedAccount(long userId) {
     Instant now = Instant.now(clock);
     for (Membership m : groups.activeMemberships(userId)) {

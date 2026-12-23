@@ -26,6 +26,7 @@ import vn.gotogether.settings.api.ParamKey;
 import vn.gotogether.settings.api.SystemParameterApi;
 import vn.gotogether.shared.error.BusinessException;
 import vn.gotogether.shared.error.MsgCode;
+import vn.gotogether.users.api.UserAccountApi;
 
 class AppSessionServiceTest {
 
@@ -35,7 +36,9 @@ class AppSessionServiceTest {
   private final SystemParameterApi params = mock(SystemParameterApi.class);
   private final JwtService jwt = mock(JwtService.class);
   private final Clock clock = Clock.fixed(NOW, ZoneOffset.UTC);
-  private final AppSessionService service = new AppSessionService(repository, params, jwt, clock);
+  private final UserAccountApi users = mock(UserAccountApi.class);
+  private final AppSessionService service =
+      new AppSessionService(repository, users, params, jwt, clock);
 
   private final DeviceInfo device =
       new DeviceInfo("dev-1", "Pixel 8", DevicePlatform.ANDROID, "10.0.0.1");

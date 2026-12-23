@@ -75,7 +75,8 @@ ADM-15 xử lý 3 hàng chờ: (1) báo cáo người dùng gửi ở APP-43; (2
 
 ### Luồng thay thế – A3. Khóa tài khoản
 
-1. Chuyển sang ADM-16 với hành động khóa điền sẵn. Khi chưa có ADM-16, lựa chọn này hiện nhưng bị khóa.
+1. Khóa ngay tại ADM-15: người bị khóa là người gửi ảnh của lượt đang gắn với báo cáo. Ghi chú nội bộ là lý do khóa, 10–300 ký tự (MSG-A16-05). Xác nhận MSG-A16-01, hệ thống khóa tài khoản (BR-01 của ADM-16) và đóng báo cáo cùng lúc.
+2. Chưa gắn lượt, hoặc người gửi ảnh không ở trạng thái Đang hoạt động thì lựa chọn này bị mờ. Muốn khóa người khác thì vào ADM-16.
 
 ### Luồng thay thế – A4. Trả lời người báo cáo
 

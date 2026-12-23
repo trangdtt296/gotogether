@@ -152,12 +152,27 @@ public class GroupManageRepository {
             FROM group_member m
             JOIN app_user u ON u.id = m.user_id
             WHERE m.group_id = ? AND m.left_at IS NULL AND m.user_id <> ?
-            ORDER BY (u.status = 'PENDING_DELETION'), m.joined_at, m.id
+            ORDER BY (u.status = 'LOCKED'), (u.status = 'PENDING_DELETION'), m.joined_at, m.id
             LIMIT 1
             """,
             Long.class,
             groupId,
             exceptUserId)
+        .stream()
+        .findFirst();
+  }
+
+  /** Trưởng nhóm hiện tại nếu đang bị admin khóa (ADM-16). */
+  public Optional<Long> lockedLeader(long groupId) {
+    return jdbc
+        .queryForList(
+            """
+            SELECT m.user_id FROM group_member m
+            JOIN app_user u ON u.id = m.user_id AND u.status = 'LOCKED'
+            WHERE m.group_id = ? AND m.left_at IS NULL AND m.role = 'LEADER'
+            """,
+            Long.class,
+            groupId)
         .stream()
         .findFirst();
   }
