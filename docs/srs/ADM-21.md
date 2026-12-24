@@ -16,7 +16,7 @@
 - Dựng giao diện Web admin giống mockup ở mục Thiết kế màn hình: bố cục menu trái + thanh trên, bảng, biểu mẫu, màu và chữ theo token ở file Quy tắc chung (CSS các class `aw` ở mục 4). Dữ liệu trong mockup chỉ là ví dụ.
 - Mọi mục trong Mô tả hành động (AC-xx) phải có xử lý.
 - Mọi thông báo dùng đúng mã MSG, đúng tiêu đề, nội dung, nút.
-- Hiển thị và chặn thao tác theo các quy tắc / kiểm tra: BR-01, BR-02, BR-03, BR-04, BR-05, BR-06, V-01, V-02.
+- Hiển thị và chặn thao tác theo các quy tắc / kiểm tra: BR-01, BR-02, BR-03, BR-04, BR-05, BR-06, BR-07, BR-08, V-01, V-02, V-03.
 
 **Back-end (API, dữ liệu)**
 
@@ -53,9 +53,9 @@ ADM-21 gửi thông báo đẩy thủ công theo thành phố hoặc nhóm ngư�
 ### Luồng chính
 
 1. (đã bỏ) Tab Lịch tự động: app tự nhắc (QĐ-82).
-2. Biểu mẫu gửi thủ công: chọn đối tượng (tất cả / thành phố / người có nhóm / người chưa có nhóm), loại thông báo (gắn với 1 trong 4 công tắc của APP-42), tiêu đề (≤ 50 ký tự), nội dung (≤ 150 ký tự), màn hình đích. Gửi ngay khi bấm, không hẹn giờ (BR-06).
+2. Biểu mẫu gửi thủ công: chọn đối tượng (tất cả / thành phố / người có nhóm / người chưa có nhóm), loại thông báo (gắn với 1 trong 3 công tắc đang hiện ở APP-42, BR-05), tiêu đề (≤ 50 ký tự), nội dung (≤ 150 ký tự), màn hình đích (APP-07, APP-11, APP-22, APP-26, APP-27 hoặc APP-31). Gửi ngay khi bấm, không hẹn giờ (BR-06).
 3. Bấm “Gửi”: xác nhận MSG-A21-01 kèm số người nhận dự kiến, rồi gửi.
-4. Lịch sử gửi: thời điểm, người gửi, đối tượng, số người nhận, số người mở.
+4. Lịch sử gửi, mới nhất trước, có phân trang: thời điểm, người gửi, tiêu đề và nội dung, đối tượng, loại, số người nhận (kèm số người nhận đẩy), số người mở (kèm tỷ lệ), BR-08.
 
 ### Luồng thay thế – A1. (đã bỏ) Hủy lịch hẹn
 
@@ -71,14 +71,22 @@ ADM-21 gửi thông báo đẩy thủ công theo thành phố hoặc nhóm ngư�
 | --- | --- |
 | BR-01 | Thông báo thủ công tôn trọng công tắc ở APP-42: người tắt loại đó không nhận đẩy, chỉ thấy trong APP-39 (BR-04 của APP-39). |
 | BR-02 | Không gửi thông báo thủ công từ 22:00 tới 07:00. |
-| BR-03 | Tối đa 2 thông báo thủ công mỗi người mỗi tuần, chống làm phiền. |
+| BR-03 | Tối đa 2 thông báo thủ công mỗi người mỗi tuần, chống làm phiền. “Tuần” là 7 ngày gần nhất tính tới lúc gửi, vì mỗi thành phố có tuần chơi riêng (QĐ-75). Người đã đủ thì bị bỏ qua hẳn ở lần gửi đó (không nhận đẩy, không có trong APP-39); popup xác nhận báo số người bị bỏ qua. Giới hạn chỉnh ở ADM-22 (“Số thông báo thủ công tối đa mỗi người nhận trong 7 ngày”). |
 | BR-04 | Không dùng ADM-21 để gửi thông báo thuộc nhóm luôn gửi (BR-05 của APP-39); nhóm đó do hệ thống tự gửi. |
 | BR-05 | Phạm vi MVP (QĐ-65): không có loại thông báo Premium, vé, chung kết. |
 | BR-06 | Không hẹn giờ gửi (QĐ-82): máy chủ không có tác vụ tự chạy theo giờ; admin muốn gửi lúc nào thì bấm “Gửi” lúc đó. |
+| BR-07 | Người nhận là tài khoản đang hoạt động (không bị khóa, không chờ xóa) và đã xong hồ sơ. “Thành phố” gồm người chọn đó là thành phố chính và người đang có nhóm ở đó. “Người có nhóm” là đang ở ít nhất một nhóm ở bất kỳ thành phố nào. |
+| BR-08 | “Người nhận” là số người có thông báo trong APP-39; “nhận đẩy” là số người có ít nhất một máy được gửi thành công. “Người mở” là số người bấm vào thông báo (từ thông báo đẩy hoặc APP-39), mỗi người tính một lần, “Đọc hết” không tính. Máy chủ dừng khi đang gửi đẩy thì lịch sử ghi “Gửi đẩy dở”; thông báo vẫn có đủ trong APP-39 và không tự gửi lại. Mỗi lần gửi ghi nhật ký quản trị (ADM-25). |
 
 ## 5. Thiết kế màn hình (wireframe)
 
 UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang quét trên điện thoại 390×760 px); CSS các class `aw…` nằm trong file Quy tắc chung mục 4. Để xem trước: dán HTML vào `<div style="width:1280px;height:800px">…</div>` cùng CSS đó. Dữ liệu trong mockup chỉ là ví dụ.
+
+### 5.0 Ảnh chụp bản dựng thật
+
+Chụp ngày 24/12/2026, dữ liệu mẫu. Khi ảnh và wireframe khác nhau, ảnh là bản đang chạy.
+
+![ADM-21 Thông báo đẩy](images/ADM-21.jpg)
 
 ### 5.1 Trạng thái: Gửi thông báo thủ công (`a21-push`)
 
@@ -91,14 +99,14 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | STT | Thành phần | Loại | Luôn hiển thị | Người dùng sửa được | Nội dung / giá trị mặc định | Mô tả |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | (đã bỏ) Tab Lịch tự động / Gửi thủ công | | | | | QĐ-82: chỉ còn gửi thủ công, không chia tab. |
-| 2 | Biểu mẫu gửi thủ công | Biểu mẫu | Có | Có |  | Đối tượng, loại, tiêu đề, nội dung, màn hình đích. |
-| 3 | Lịch sử gửi | Bảng | Có | Không |  |  |
+| 2 | Biểu mẫu gửi thủ công | Biểu mẫu | Có | Có | Tất cả người chơi; Nhiệm vụ mới và nhắc hạn; Trang chủ | Đối tượng (chọn thành phố khi gửi theo thành phố), loại, tiêu đề, nội dung, màn hình đích, kèm bản xem trước trên điện thoại. |
+| 3 | Lịch sử gửi | Bảng | Có | Không |  | Luồng chính 4, BR-08. |
 
 ## 7. Mô tả hành động
 
 | Mã | Hành động | Điều kiện | Kết quả |
 | --- | --- | --- | --- |
-| AC-01 | Bấm “Gửi” | Hợp lệ | MSG-A21-01, bấm “Gửi” trong popup thì gửi ngay, ghi lịch sử gửi. |
+| AC-01 | Bấm “Gửi” | Hợp lệ | MSG-A21-01, bấm “Gửi” trong popup thì gửi ngay, ghi lịch sử gửi, hiện MSG-A21-04. Không có ai để gửi thì nút “Gửi” trong popup bị khóa. Bấm lại khi mạng chập chờn không gửi trùng. |
 
 ## 8. Kiểm tra dữ liệu
 
@@ -106,6 +114,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | --- | --- | --- | --- |
 | V-01 | Tiêu đề, nội dung | 1–50 / 1–150 ký tự. | MSG-A21-02 |
 | V-02 | Thời điểm bấm gửi (giờ Việt Nam, máy chủ kiểm tra) | Ngoài 22:00–07:00. | MSG-A21-03 |
+| V-03 | Thành phố | Bắt buộc khi đối tượng là thành phố. | Dòng lỗi “Chọn thành phố.” |
 
 ## 9. Thông báo
 
@@ -114,6 +123,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | MSG-A21-01 | Xác nhận | Popup | Gửi thông báo? | Dự kiến {n} người nhận đẩy (đã trừ người tắt loại này). | Hủy, Gửi |
 | MSG-A21-02 | Lỗi | Dòng lỗi |  | Tiêu đề tối đa 50 ký tự, nội dung tối đa 150 ký tự. |  |
 | MSG-A21-03 | Lỗi | Dòng lỗi |  | Không gửi thông báo từ 22:00 tới 07:00. |  |
+| MSG-A21-04 | Thành công | Toast |  | Đã gửi thông báo tới {n} người. |  |
 
 ## 10. Tiêu chí nghiệm thu (Given / When / Then)
 
@@ -121,6 +131,8 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | --- | --- | --- | --- |
 | AT-01 | Người dùng A tắt công tắc “Hoạt động của nhóm” | Gửi thủ công loại Hoạt động của nhóm | A không nhận đẩy nhưng thấy thông báo trong APP-39 |
 | AT-02 | Lúc 23:00 | Bấm “Gửi” | Hiện MSG-A21-03, không gửi (BR-02, V-02) |
+| AT-03 | Người dùng A đã nhận 2 thông báo thủ công trong 7 ngày | Gửi thông báo thứ ba | A không nhận, popup báo 1 người bị bỏ qua; người khác vẫn nhận (BR-03) |
+| AT-04 | Đã gửi tới A và B | A bấm “Đọc hết”, B bấm mở thông báo | Lịch sử gửi ghi 1 người mở (BR-08) |
 
 ## 11. Dữ liệu sử dụng
 

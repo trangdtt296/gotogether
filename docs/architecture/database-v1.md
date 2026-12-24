@@ -68,7 +68,7 @@ erDiagram
 | leaderboard | `leaderboard_snapshot` (bảng đang chạy tính từ `mission_completion`) | APP-27, ADM-19, QĐ-59 |
 | proposals | `mission_proposal`, `mission_proposal_history` | APP-29, 31, 44, ADM-06, 07, QĐ-58 |
 | sponsors | `sponsor`, `sponsor_city`, `voucher_batch`, `voucher`, `voucher_scan_log` | ADM-08, 09, 10, APP-32, 33, QĐ-55, QĐ-63 |
-| notifications | `notification`, `notification_campaign` | APP-39, 42, ADM-21 |
+| notifications | `notification` (`opened_at`: bấm mở, khác `read_at`), `notification_campaign` (một lần gửi thủ công, giữ số người nhận, nhận đẩy, mở) | APP-39, 42, ADM-21 |
 | moderation | `moderation_item`, `moderation_attachment`, `moderation_action` | APP-43, ADM-15, ADM-24 |
 | payments (**chừa sẵn, chưa dùng – QĐ-65**) | `premium_subscription`, `final_event`, `ticket_order`, `ticket`, `admin_event_assignment` | APP-34 tới 38, ADM-11 tới 14 |
 | hạ tầng | (`shedlock` đã xóa) | QĐ-82: máy chủ không có tác vụ theo giờ; dọn dữ liệu khóa bằng `pg_try_advisory_lock`. Bảng `shedlock` xóa ở changeset `202612222130-drop-shedlock` |

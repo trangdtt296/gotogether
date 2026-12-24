@@ -113,6 +113,28 @@ void main() {
     expect(_dots(tester), 0);
   });
 
+  testWidgets('BR-01 (ADM-21): thông báo đội vận hành gửi hiện cả tiêu đề, mở đúng màn đích, '
+      'đã "Đọc hết" vẫn báo máy chủ là đã mở', (tester) async {
+    when(() => api.list()).thenAnswer(
+      (_) async => _list([
+        _n(
+          7,
+          'MANUAL',
+          'Rủ nhóm đi ngay!',
+          read: true,
+          route: '/groups/3',
+        ).copyWith(title: 'Tuần này đi đâu?'),
+      ]),
+    );
+    final app = await open(tester);
+
+    expect(find.text('Tuần này đi đâu?'), findsOneWidget);
+    await tapAndAdvance(tester, find.text('Rủ nhóm đi ngay!'));
+
+    verify(() => api.markRead(7)).called(1);
+    expect(app.path, '/groups/3');
+  });
+
   testWidgets('AT-04 (APP-39): thông báo huy hiệu mở APP-26', (tester) async {
     await tapRoute(
       tester,

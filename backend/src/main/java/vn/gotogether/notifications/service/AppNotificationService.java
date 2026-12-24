@@ -27,7 +27,8 @@ public class AppNotificationService {
     List<AppNotification> rows =
         jdbc.query(
             """
-            SELECT id, notif_type, category, body, created_at, read_at IS NOT NULL AS read,
+            SELECT id, notif_type, category, body,
+                   CASE WHEN campaign_id IS NOT NULL THEN title END AS title, created_at, read_at IS NOT NULL AS read,
                    target_params ->> 'route' AS route
             FROM notification
             WHERE user_id = ? AND created_at > now() - make_interval(days => ?) AND id < ?
@@ -39,6 +40,7 @@ public class AppNotificationService {
                     rs.getLong("id"),
                     rs.getString("notif_type"),
                     rs.getString("category"),
+                    rs.getString("title"),
                     rs.getString("body"),
                     rs.getTimestamp("created_at").toInstant(),
                     rs.getBoolean("read"),
@@ -60,6 +62,19 @@ public class AppNotificationService {
         "UPDATE notification SET read_at = now() WHERE id = ? AND user_id = ? AND read_at IS NULL",
         id,
         userId);
+    // ADM-21: số người mở, mỗi người tính một lần, không tính "Đọc hết"
+    jdbc.queryForList(
+            "UPDATE notification SET opened_at = now()"
+                + " WHERE id = ? AND user_id = ? AND campaign_id IS NOT NULL AND opened_at IS NULL"
+                + " RETURNING campaign_id",
+            Long.class,
+            id,
+            userId)
+        .forEach(
+            campaignId ->
+                jdbc.update(
+                    "UPDATE notification_campaign SET opened_count = opened_count + 1 WHERE id = ?",
+                    campaignId));
   }
 
   /** AC-02, A1. */

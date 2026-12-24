@@ -13,7 +13,16 @@ import java.util.Map;
  */
 public interface PushSender {
 
-  PushResult send(PushMessage message);
+  /**
+   * Gửi nhiều thông báo một lượt (ADM-21), mỗi phần tử có dữ liệu riêng.
+   *
+   * @return kết quả theo đúng thứ tự {@code messages}
+   */
+  List<PushResult> sendAll(List<PushMessage> messages);
+
+  default PushResult send(PushMessage message) {
+    return sendAll(List.of(message)).getFirst();
+  }
 
   /**
    * @param tokens Firebase Installation ID (FID) của từng máy, lấy từ {@code

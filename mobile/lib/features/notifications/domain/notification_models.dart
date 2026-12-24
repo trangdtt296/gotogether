@@ -22,12 +22,15 @@ abstract class AppNotification with _$AppNotification {
   const factory AppNotification({
     required int id,
 
-    /// Mã MSG
+    /// Mã MSG; `MANUAL` là thông báo đội vận hành gửi từ ADM-21
     required String type,
     required String category,
     required String body,
     required DateTime createdAt,
     required bool read,
+
+    /// Chỉ có ở thông báo gửi từ ADM-21
+    String? title,
     String? route,
   }) = _AppNotification;
 

@@ -426,6 +426,7 @@ export const MSG_CATALOG: Record<string, MsgInfo> = {
   "MSG-A21-01": {"code":"MSG-A21-01","screen":"ADM-21","type":"Xác nhận","display":"Popup","title":"Gửi thông báo?","body":"Dự kiến {n} người nhận đẩy (đã trừ người tắt loại này).","buttons":"Hủy, Gửi"},
   "MSG-A21-02": {"code":"MSG-A21-02","screen":"ADM-21","type":"Lỗi","display":"Dòng lỗi","title":"","body":"Tiêu đề tối đa 50 ký tự, nội dung tối đa 150 ký tự.","buttons":""},
   "MSG-A21-03": {"code":"MSG-A21-03","screen":"ADM-21","type":"Lỗi","display":"Dòng lỗi","title":"","body":"Không gửi thông báo từ 22:00 tới 07:00.","buttons":""},
+  "MSG-A21-04": {"code":"MSG-A21-04","screen":"ADM-21","type":"Thành công","display":"Toast","title":"","body":"Đã gửi thông báo tới {n} người.","buttons":""},
   "MSG-A22-01": {"code":"MSG-A22-01","screen":"ADM-22","type":"Xác nhận","display":"Popup","title":"Lưu tham số?","body":"{tham số}: {cũ} → {mới}. Áp dụng ngay cho mọi người dùng.","buttons":"Hủy, Lưu"},
   "MSG-A22-02": {"code":"MSG-A22-02","screen":"ADM-22","type":"Lỗi","display":"Dòng lỗi","title":"","body":"Giá trị phải trong khoảng {min}–{max}.","buttons":""},
   "MSG-A22-03": {"code":"MSG-A22-03","screen":"ADM-22","type":"Xác nhận","display":"Popup","title":"Bật chế độ bảo trì?","body":"Mọi người dùng app sẽ thấy màn hình bảo trì và không dùng được app tới khi tắt.","buttons":"Hủy, Bật bảo trì"},
