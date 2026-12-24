@@ -81,6 +81,7 @@ ADM-15 xử lý 3 hàng chờ: (1) báo cáo người dùng gửi ở APP-43; (2
 ### Luồng thay thế – A4. Trả lời người báo cáo
 
 1. Nội dung trả lời (10–1.000 ký tự) gửi tới người báo cáo qua thông báo luôn gửi MSG-43-10; báo cáo chuyển “Đã phản hồi” (BR-08 của APP-43).
+2. Yêu cầu gỡ ảnh gửi từ trang công khai (ADM-24): người gửi có thể không có tài khoản, nội dung trả lời gửi qua email liên hệ. Mục hiện “Gửi từ trang web” và email này.
 
 ### Luồng thay thế – A5. Chọn lượt hoàn thành bị báo cáo
 
@@ -130,7 +131,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | 2 | Chi tiết mục | Khối chỉ đọc | Có | Không |  |  |
 | 3 | Hành động | Chọn 1 | Có | Có |  | Ẩn ảnh / Hủy lượt hoàn thành / Khóa tài khoản / Không xử lý vi phạm. |
 | 4 | Ghi chú nội bộ | Ô nhập | Có | Có |  | ≤ 500 ký tự. Có nút “Lưu ghi chú” để lưu khi chưa xử lý xong. |
-| 5 | Trả lời người báo cáo | Ô nhập | Khi người gửi còn tài khoản | Có |  | 10–1.000 ký tự. Bắt buộc với yêu cầu gỡ ảnh. |
+| 5 | Trả lời người báo cáo | Ô nhập | Khi người gửi còn tài khoản, hoặc gửi từ ADM-24 | Có |  | 10–1.000 ký tự. Bắt buộc với yêu cầu gỡ ảnh. |
 | 6 | Chọn lượt / Đổi lượt / Bỏ gắn | Nút | Khi mục còn chờ xử lý | Có |  | A5. |
 | 7 | Chuyển sang Yêu cầu gỡ ảnh | Nút | Ở tab Báo cáo người dùng, trừ Sự cố an toàn | Có |  | A6. |
 | 8 | Lọc trạng thái | Ô chọn | Có | Có | Chờ xử lý | Chờ xử lý / Mới / Đang xử lý / Đã phản hồi / Đã đóng / Tất cả. |
@@ -145,7 +146,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 
 | Mã | Nội dung kiểm tra | Điều kiện hợp lệ | Khi không hợp lệ |
 | --- | --- | --- | --- |
-| V-01 | Trả lời | 10–1.000 ký tự nếu có nhập; yêu cầu gỡ ảnh của người còn tài khoản thì bắt buộc nhập (NFR-06). | MSG-A15-04 |
+| V-01 | Trả lời | 10–1.000 ký tự nếu có nhập; yêu cầu gỡ ảnh của người còn tài khoản hoặc gửi từ ADM-24 thì bắt buộc nhập (NFR-06). | MSG-A15-04 |
 
 ## 9. Thông báo
 

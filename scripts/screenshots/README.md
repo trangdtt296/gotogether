@@ -12,7 +12,8 @@ psql -d postgres -c "create database gotogether_shots owner gotogether"
 
 cd backend
 export JAVA_HOME=$(find ~/.gradle/jdks -type d -name Home -path '*-25-*' | head -1)
-SPRING_PROFILES_ACTIVE=dev SERVER_PORT=8089 \
+# MAIL_MODE, PUSH_MODE=log: không gửi email / push thật dù .env.dev đang bật
+MAIL_MODE=log PUSH_MODE=log SPRING_PROFILES_ACTIVE=dev SERVER_PORT=8089 \
   DB_URL=jdbc:postgresql://localhost:5432/gotogether_shots \
   STORAGE_DIR=/tmp/gotogether-shots/storage ./gradlew bootRun
 ```

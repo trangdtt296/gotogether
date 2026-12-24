@@ -258,7 +258,7 @@ export function ModerationDetail({ id, onMoved }: { id: number; onMoved: () => v
       )}
 
       <Card
-        title={`${categoryLabel(item.category)} · ${item.reporterName ?? "Tài khoản đã xóa"}`}
+        title={`${categoryLabel(item.category)} · ${item.reporterName ?? (item.category ? "Tài khoản đã xóa" : "Gửi từ trang web")}`}
         actions={<Badge tone={STATUS[item.status].tone}>{STATUS[item.status].label}</Badge>}
       >
         <div className={styles.stack}>
@@ -288,6 +288,13 @@ export function ModerationDetail({ id, onMoved }: { id: number; onMoved: () => v
               <>
                 <dt>Mã tài khoản</dt>
                 <dd>{item.reporterCode}</dd>
+              </>
+            )}
+            {/* ADM-24 A1: người gửi có thể không có tài khoản, trả lời qua email này */}
+            {item.reporterEmail && (
+              <>
+                <dt>Email liên hệ</dt>
+                <dd>{item.reporterEmail}</dd>
               </>
             )}
             {device && (

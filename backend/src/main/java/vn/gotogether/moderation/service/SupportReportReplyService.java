@@ -4,11 +4,13 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.gotogether.moderation.domain.ReportCategory;
 import vn.gotogether.moderation.repository.SupportReportRepository;
 import vn.gotogether.moderation.repository.SupportReportRepository.AnsweredReport;
+import vn.gotogether.moderation.service.PhotoRemovalReplyNotifier.PhotoRemovalAnswered;
 import vn.gotogether.notifications.api.NotificationApi;
 import vn.gotogether.notifications.api.NotificationApi.Category;
 import vn.gotogether.notifications.api.NotificationApi.Message;
@@ -29,6 +31,7 @@ public class SupportReportReplyService {
 
   private final SupportReportRepository repository;
   private final NotificationApi notifications;
+  private final ApplicationEventPublisher publisher;
   private final Clock clock;
 
   /**
@@ -47,6 +50,10 @@ public class SupportReportReplyService {
             .orElseThrow(() -> new NotFoundException("Báo cáo không còn chờ trả lời."));
     // Người gửi đã xóa tài khoản: vẫn ghi trả lời, không có ai để báo
     if (report.reporterUserId() == null) {
+      // ADM-24 A1: gửi từ trang công khai thì trả lời qua email
+      if (report.reporterEmail() != null) {
+        publisher.publishEvent(new PhotoRemovalAnswered(reportId, report.reporterEmail(), text));
+      }
       return;
     }
     // APP-39 BR-05: luôn gửi, không theo công tắc nào

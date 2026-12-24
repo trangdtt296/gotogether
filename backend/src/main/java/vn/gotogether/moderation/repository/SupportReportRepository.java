@@ -33,9 +33,10 @@ public class SupportReportRepository {
       Instant dueAt) {}
 
   /**
-   * @param reporterUserId {@code null} khi người gửi đã xóa tài khoản
+   * @param reporterUserId {@code null} khi người gửi đã xóa tài khoản hoặc gửi từ trang công khai
+   * @param reporterEmail chỉ có ở yêu cầu gửi từ trang công khai (ADM-24 A1)
    */
-  public record AnsweredReport(Long reporterUserId, String category) {}
+  public record AnsweredReport(Long reporterUserId, String reporterEmail, String category) {}
 
   /** Khóa dòng người dùng để đếm giới hạn đúng khi gửi song song (BR-06). */
   public void lockUser(long userId) {
@@ -124,12 +125,15 @@ public class SupportReportRepository {
             UPDATE moderation_item
             SET status = 'RESPONDED', response_text = ?, responded_at = ?, responded_by = ?,
                 handling_since = NULL, updated_at = ?, updated_by = ?
-            WHERE id = ? AND category IS NOT NULL AND status IN ('NEW', 'IN_PROGRESS')
-            RETURNING reporter_user_id, category
+            WHERE id = ? AND (category IS NOT NULL OR queue = 'PHOTO_REMOVAL')
+              AND status IN ('NEW', 'IN_PROGRESS')
+            RETURNING reporter_user_id, reporter_email, category
             """,
             (rs, i) ->
                 new AnsweredReport(
-                    rs.getObject("reporter_user_id", Long.class), rs.getString("category")),
+                    rs.getObject("reporter_user_id", Long.class),
+                    rs.getString("reporter_email"),
+                    rs.getString("category")),
             text,
             Timestamp.from(now),
             admin,

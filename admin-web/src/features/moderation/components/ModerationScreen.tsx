@@ -73,7 +73,8 @@ export function ModerationScreen() {
             <strong>{categoryLabel(r.category)}</strong>
           )}
           <span className={styles.sub}>
-            {formatVnDateTime(r.sentAt)} · {r.reporterName ?? "Tài khoản đã xóa"}
+            {formatVnDateTime(r.sentAt)} ·{" "}
+            {r.reporterName ?? (r.category ? "Tài khoản đã xóa" : "Gửi từ trang web")}
           </span>
         </>
       ),

@@ -4263,6 +4263,46 @@
       "deferred": false
     },
     {
+      "code": "MSG-A24-03",
+      "screen": "ADM-24",
+      "type": "Lỗi",
+      "display": "Khung",
+      "title": "Phiên xác nhận đã hết hạn",
+      "body": "Bạn gửi mã mới để làm lại nhé.",
+      "buttons": "Gửi mã mới",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A24-04",
+      "screen": "ADM-24",
+      "type": "Thông báo",
+      "display": "Khung",
+      "title": "Đã nhận yêu cầu gỡ ảnh",
+      "body": "Đội GoTogether xử lý trong 7 ngày làm việc và trả lời qua email bạn đã nhập.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A24-05",
+      "screen": "ADM-24",
+      "type": "Lỗi",
+      "display": "Khung",
+      "title": "",
+      "body": "Bạn đã gửi khá nhiều yêu cầu. Bạn quay lại sau 24 giờ nhé.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A24-06",
+      "screen": "ADM-24",
+      "type": "Thông báo",
+      "display": "Khung",
+      "title": "Tài khoản đang chờ xóa",
+      "body": "Tài khoản sẽ bị xóa vĩnh viễn vào {ngày}. Muốn giữ lại, bạn đăng nhập app trước ngày này và chọn “Khôi phục tài khoản”.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
       "code": "MSG-A25-01",
       "screen": "ADM-25",
       "type": "Thông báo",

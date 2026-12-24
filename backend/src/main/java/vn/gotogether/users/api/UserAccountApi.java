@@ -74,11 +74,19 @@ public interface UserAccountApi {
   void cancelDeletion(long userId, Instant now);
 
   /**
-   * Chuyển tài khoản sang chờ xóa và ghi yêu cầu xóa (A3, BR-11 của APP-42).
+   * Chuyển tài khoản sang chờ xóa và ghi yêu cầu xóa (A3, BR-11 của APP-42; ADM-24).
    *
    * @param purgeAfter thời điểm xóa vĩnh viễn
    */
-  void requestDeletion(long userId, Instant now, Instant purgeAfter);
+  void requestDeletion(long userId, DeletionSource source, Instant now, Instant purgeAfter);
+
+  /** Nơi gửi yêu cầu xóa tài khoản. */
+  enum DeletionSource {
+    /** APP-42. */
+    APP,
+    /** Trang công khai ADM-24. */
+    WEB
+  }
 
   /** Liên kết của tài khoản với nhà cung cấp, rỗng khi chưa liên kết. */
   Optional<LinkedIdentity> findIdentity(long userId, IdentityProvider provider);

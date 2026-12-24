@@ -155,7 +155,7 @@ public class ModerationReviewService {
     String note = blankToNull(request.note());
     String reply = blankToNull(request.reply());
     // NFR-06: yêu cầu gỡ ảnh phải báo kết quả cho người yêu cầu
-    if (reply == null && PHOTO_REMOVAL.equals(item.queue()) && item.reporterUserId() != null) {
+    if (reply == null && PHOTO_REMOVAL.equals(item.queue()) && item.canReply()) {
       throw new BusinessException(MsgCode.MSG_A15_04);
     }
     Action action = request.action();
@@ -270,7 +270,8 @@ public class ModerationReviewService {
         i.description(),
         i.reporterName(),
         i.reporterUserId() == null ? null : "GT-%06d".formatted(i.reporterUserId()),
-        i.reporterUserId() != null,
+        i.reporterEmail(),
+        i.canReply(),
         i.sentAt(),
         i.dueAt(),
         pending && i.dueAt() != null && i.dueAt().isBefore(now),

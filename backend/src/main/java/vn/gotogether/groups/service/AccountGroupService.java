@@ -2,6 +2,7 @@ package vn.gotogether.groups.service;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -23,6 +24,13 @@ class AccountGroupService implements GroupAccountApi {
   private final JoinGroupRepository joins;
   private final GroupNotifier notifier;
   private final Clock clock;
+
+  @Override
+  public List<AccountGroup> groupsOf(long userId) {
+    return groups.activeMemberships(userId).stream()
+        .map(m -> new AccountGroup(m.groupName(), m.leader()))
+        .toList();
+  }
 
   @Override
   public void handOverLeadership(long userId) {

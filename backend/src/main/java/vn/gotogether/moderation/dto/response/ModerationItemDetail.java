@@ -6,7 +6,8 @@ import java.util.List;
 /**
  * Chi tiết một mục (ADM-15 luồng chính 2).
  *
- * @param canReply người gửi còn tài khoản trong app để nhận trả lời (A4)
+ * @param reporterEmail email liên hệ của yêu cầu gửi từ trang công khai (ADM-24 A1)
+ * @param canReply người gửi còn tài khoản, hoặc để lại email, để nhận trả lời (A4)
  * @param handlerName người khác đang mở mục này, khi đó chỉ được xem (E1)
  * @param history vi phạm trước đây của nhóm hoặc người gửi ảnh của lượt đang gắn
  * @param action hành động đã thực hiện, {@code null} khi chưa xử lý
@@ -18,6 +19,7 @@ public record ModerationItemDetail(
     String description,
     String reporterName,
     String reporterCode,
+    String reporterEmail,
     boolean canReply,
     Instant sentAt,
     Instant dueAt,
