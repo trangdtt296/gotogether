@@ -94,6 +94,7 @@ export function FilterPanel({ search, fields, values, onApply }: FilterPanelProp
   return (
     <form
       className={`${grid.grid} ${styles.panel}`}
+      data-few={visible.length <= 3}
       role="search"
       aria-label={DATA_TEXT.filters}
       onSubmit={(e) => {

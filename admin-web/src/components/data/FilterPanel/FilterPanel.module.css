@@ -36,6 +36,11 @@
   .search {
     flex-basis: 460px;
   }
+  /* Ít ô: ô tìm co được tới 400px để mọi ô và nút vừa một hàng; còn chỗ thì vẫn dài 460px */
+  .panel[data-few="true"] .search {
+    flex: 1000 0 400px;
+    max-width: 460px;
+  }
   .last {
     display: flex;
     flex: 1 0 auto;
