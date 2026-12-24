@@ -50,7 +50,7 @@ export function FilterPanel({ search, fields, values, onApply }: FilterPanelProp
 
   const control = (f: FilterField) =>
     f.type === "dateRange" && f.toKey ? (
-      <div key={f.key} className={grid.item}>
+      <div key={f.key} className={`${grid.item} ${styles.field}`}>
         <span className={grid.label}>{f.label}</span>
         <DateRangePicker
           label={f.label}
@@ -60,7 +60,7 @@ export function FilterPanel({ search, fields, values, onApply }: FilterPanelProp
         />
       </div>
     ) : (
-      <div key={f.key} className={grid.item}>
+      <div key={f.key} className={`${grid.item} ${styles.field}`}>
         <Select
           id={`${id}-${f.key}`}
           label={f.label}
@@ -73,6 +73,24 @@ export function FilterPanel({ search, fields, values, onApply }: FilterPanelProp
       </div>
     );
 
+  const items = [
+    <div key="search" className={`${grid.item} ${grid.wide} ${styles.field} ${styles.search}`}>
+      <label htmlFor={`${id}-search`} className={grid.label}>
+        {search.label}
+      </label>
+      <input
+        id={`${id}-search`}
+        type="search"
+        className={fieldStyles.control}
+        placeholder={search.placeholder}
+        autoComplete="off"
+        value={draft[search.key] ?? ""}
+        onChange={(e) => set(search.key, e.target.value)}
+      />
+    </div>,
+    ...visible.map(control),
+  ];
+
   return (
     <form
       className={`${grid.grid} ${styles.panel}`}
@@ -83,38 +101,25 @@ export function FilterPanel({ search, fields, values, onApply }: FilterPanelProp
         onApply(draft);
       }}
     >
-      <div className={styles.fields}>
-        <div className={`${grid.item} ${grid.wide} ${styles.field}`}>
-          <label htmlFor={`${id}-search`} className={grid.label}>
-            {search.label}
-          </label>
-          <input
-            id={`${id}-search`}
-            type="search"
-            className={fieldStyles.control}
-            placeholder={search.placeholder}
-            autoComplete="off"
-            value={draft[search.key] ?? ""}
-            onChange={(e) => set(search.key, e.target.value)}
-          />
-        </div>
-        {visible.map(control)}
-      </div>
-      <div className={styles.buttons}>
-        {Object.values(values).some(Boolean) && (
-          <Button
-            variant="ghost"
-            onClick={() => {
-              setState({ applied, draft: {} });
-              onApply({});
-            }}
-          >
-            {DATA_TEXT.clearFilters}
+      {items.slice(0, -1)}
+      <div className={styles.last}>
+        {items.at(-1)}
+        <div className={styles.buttons}>
+          {Object.values(values).some(Boolean) && (
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setState({ applied, draft: {} });
+                onApply({});
+              }}
+            >
+              {DATA_TEXT.clearFilters}
+            </Button>
+          )}
+          <Button type="submit" icon="search">
+            {DATA_TEXT.search}
           </Button>
-        )}
-        <Button type="submit" icon="search">
-          {DATA_TEXT.search}
-        </Button>
+        </div>
       </div>
     </form>
   );

@@ -3,7 +3,7 @@
   box-shadow: inset 0 0 0 1px var(--border-default);
 }
 /* Màn nhỏ: ô và nút chung một lưới, nút ở cột cuối */
-.fields {
+.last {
   display: contents;
 }
 .buttons {
@@ -23,15 +23,28 @@
   }
 }
 
-/* Máy tính: ô lọc xếp nối tiếp bên trái, nút luôn sát mép phải, ngang hàng ô cuối.
- * Cột nút 212px đủ "Xóa lọc" và "Tìm kiếm" nên "Xóa lọc" hiện ra không làm xê dịch ô. */
+/* Máy tính: ô xếp nối tiếp, dùng hết bề ngang; hết chỗ thì xuống hàng. Ô cuối và nút là một nhóm
+ * nên nút không bao giờ đứng riêng một hàng và luôn sát mép phải. */
 @container (min-width: 718px) {
   .panel.panel {
-    grid-template-columns: minmax(0, 1fr) 212px;
+    display: flex;
+    flex-wrap: wrap;
   }
-  .fields {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, 224px);
+  .field {
+    flex: 0 0 224px;
+  }
+  .search {
+    flex-basis: 460px;
+  }
+  .last {
+    display: flex;
+    flex: 1 0 auto;
+    align-items: flex-end;
+    justify-content: space-between;
     gap: var(--space-3);
+  }
+  /* Đủ "Xóa lọc" và "Tìm kiếm" nên "Xóa lọc" hiện ra không làm ô xuống hàng */
+  .buttons {
+    min-width: 212px;
   }
 }
