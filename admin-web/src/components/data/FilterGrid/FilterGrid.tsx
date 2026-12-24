@@ -1,9 +1,14 @@
 import type { ReactNode } from "react";
 import styles from "./FilterGrid.module.css";
 
-/** Lưới ô lọc dùng chung: mọi ô rộng bằng nhau, tự giảm số cột khi hẹp (docs/conventions/web.md). */
+/** Khung lọc dùng chung: 4 / 2 / 1 cột nên ô rộng như nhau ở mọi màn (docs/conventions/web.md). */
 export function FilterGrid({ children }: { children: ReactNode }) {
   return <div className={styles.grid}>{children}</div>;
+}
+
+/** Phần chiếm hai cột, vd tiến độ xếp lịch. */
+export function FilterWide({ children }: { children: ReactNode }) {
+  return <div className={styles.wide}>{children}</div>;
 }
 
 /** Một ô lọc, nhãn nằm trên. Ô bên trong tự có tên bằng `aria-label`. */

@@ -1,10 +1,15 @@
-/* Cột nhỏ nhất vừa đủ "03/12/2026 – 16/12/2026" và icon lịch. auto-fill giữ cột trống,
- * nên ít ô thì ô vẫn không bị kéo dài. */
+/* Khung lọc của mọi màn: cùng số cột nên ô rộng như nhau ở mọi màn.
+ * 4 cột (máy tính), 2 cột (máy tính bảng), 1 cột (điện thoại), theo bề rộng vùng nội dung. */
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 216px), 1fr));
+  grid-template-columns: minmax(0, 1fr);
+  align-items: end;
   gap: var(--space-3);
-  min-width: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-card);
 }
 .item {
   display: flex;
@@ -16,4 +21,18 @@
   font: var(--type-admin-label);
   letter-spacing: var(--type-admin-label-tracking);
   color: var(--text-secondary);
+}
+@container (min-width: 481px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .wide {
+    grid-column: span 2;
+  }
+}
+/* Từ 930px mỗi cột mới đủ chỗ cho "03/12/2026 – 16/12/2026" */
+@container (min-width: 930px) {
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }

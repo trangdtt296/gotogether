@@ -9,25 +9,7 @@
   gap: var(--space-3);
 }
 
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  align-items: flex-end;
-}
-
-.toolbar > :first-child {
-  flex: 1 1 320px;
-}
-
-/* Tiến độ xếp lịch: cùng hàng với ô chọn mùa / thành phố, đẩy sang phải */
-/* Tiến độ: rộng đúng bằng khung Nhiệm vụ Sẵn sàng bên phải (320px), chữ nằm trên thanh */
-.status {
-  width: 320px;
-  max-width: 100%;
-  margin-left: auto;
-}
-
+/* Tiến độ xếp lịch: hai cột cuối khung lọc, chữ nằm trên thanh */
 .progress {
   display: flex;
   flex-direction: column;

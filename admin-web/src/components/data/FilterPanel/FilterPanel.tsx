@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { FilterGrid } from "@/components/data/FilterGrid/FilterGrid";
+import grid from "@/components/data/FilterGrid/FilterGrid.module.css";
 import { DATA_TEXT } from "@/components/data/texts";
 import { Button, DateRangePicker, fieldStyles, Select } from "@/components/ui";
 import styles from "./FilterPanel.module.css";
@@ -33,7 +33,7 @@ export interface FilterPanelProps {
 
 /**
  * Khung tìm và lọc phía trên bảng, dùng chung cho mọi màn danh sách (docs/conventions/web.md). Mọi
- * ô rộng bằng nhau, luôn hiện, tự xuống hàng khi hẹp; nút "Tìm kiếm" luôn ở góc phải dưới.
+ * ô luôn hiện: ô tìm 2 cột, ô lọc 1 cột, nút "Tìm kiếm" ở cột cuối.
  */
 export function FilterPanel({ search, fields, values, onApply }: FilterPanelProps) {
   const id = useId();
@@ -50,8 +50,8 @@ export function FilterPanel({ search, fields, values, onApply }: FilterPanelProp
 
   const control = (f: FilterField) =>
     f.type === "dateRange" && f.toKey ? (
-      <div key={f.key} className={styles.field}>
-        <span className={styles.label}>{f.label}</span>
+      <div key={f.key} className={grid.item}>
+        <span className={grid.label}>{f.label}</span>
         <DateRangePicker
           label={f.label}
           max={f.max}
@@ -60,7 +60,7 @@ export function FilterPanel({ search, fields, values, onApply }: FilterPanelProp
         />
       </div>
     ) : (
-      <div key={f.key} className={styles.field}>
+      <div key={f.key} className={grid.item}>
         <Select
           id={`${id}-${f.key}`}
           label={f.label}
@@ -75,7 +75,7 @@ export function FilterPanel({ search, fields, values, onApply }: FilterPanelProp
 
   return (
     <form
-      className={styles.panel}
+      className={grid.grid}
       role="search"
       aria-label={DATA_TEXT.filters}
       onSubmit={(e) => {
@@ -83,23 +83,21 @@ export function FilterPanel({ search, fields, values, onApply }: FilterPanelProp
         onApply(draft);
       }}
     >
-      <FilterGrid>
-        <div className={`${styles.field} ${styles.search}`}>
-          <label htmlFor={`${id}-search`} className={styles.label}>
-            {search.label}
-          </label>
-          <input
-            id={`${id}-search`}
-            type="search"
-            className={fieldStyles.control}
-            placeholder={search.placeholder}
-            autoComplete="off"
-            value={draft[search.key] ?? ""}
-            onChange={(e) => set(search.key, e.target.value)}
-          />
-        </div>
-        {visible.map(control)}
-      </FilterGrid>
+      <div className={`${grid.item} ${grid.wide} ${styles.field}`}>
+        <label htmlFor={`${id}-search`} className={grid.label}>
+          {search.label}
+        </label>
+        <input
+          id={`${id}-search`}
+          type="search"
+          className={fieldStyles.control}
+          placeholder={search.placeholder}
+          autoComplete="off"
+          value={draft[search.key] ?? ""}
+          onChange={(e) => set(search.key, e.target.value)}
+        />
+      </div>
+      {visible.map(control)}
       <div className={styles.buttons}>
         {Object.values(values).some(Boolean) && (
           <Button

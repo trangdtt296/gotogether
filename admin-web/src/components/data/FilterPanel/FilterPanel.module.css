@@ -1,33 +1,11 @@
-/* Các ô bên trái, nút bên phải ngang hàng ô cuối. Cột nút rộng cố định (đủ "Xóa lọc" và "Tìm kiếm")
- * để các ô không co giãn khi "Xóa lọc" hiện ra. */
-.panel {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 232px;
-  align-items: end;
-  gap: var(--space-4);
-  padding: var(--space-4);
-  border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-md);
-  background: var(--surface-card);
-  box-shadow: var(--shadow-card);
-}
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  min-width: 0;
-}
 /* Cùng màu viền với ô chọn bên cạnh; rê chuột, focus vẫn theo kiểu chung */
 .field input {
   box-shadow: inset 0 0 0 1px var(--border-default);
 }
-.label {
-  font: var(--type-admin-label);
-  letter-spacing: var(--type-admin-label-tracking);
-  color: var(--text-secondary);
-}
+/* Nút luôn ở cột cuối, cùng hàng với ô cuối nếu còn chỗ */
 .buttons {
   display: flex;
+  grid-column: -2 / -1;
   justify-content: flex-end;
   gap: var(--space-2);
 }
@@ -35,23 +13,9 @@
   flex-shrink: 0;
 }
 
-/* Theo bề rộng vùng chứa (container), không theo màn hình: bảng 2 cột cũng không bị bóp ô lọc */
-@container (max-width: 760px) {
-  .panel {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-/* Màn nhỏ: hai nút chia đều bề ngang, dễ bấm */
+/* Điện thoại: hai nút chia đều bề ngang, dễ bấm */
 @container (max-width: 480px) {
   .buttons > * {
     flex: 1;
-  }
-}
-
-/* Ô tìm dài gấp đôi ô khác; hẹp chỉ còn một cột thì bằng các ô khác */
-@container (min-width: 481px) {
-  .search {
-    grid-column: span 2;
   }
 }

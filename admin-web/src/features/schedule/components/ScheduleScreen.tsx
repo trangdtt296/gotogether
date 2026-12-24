@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { UnsavedChangesGuard } from "@/components/feedback/UnsavedChanges/UnsavedChanges";
-import { FilterGrid } from "@/components/data";
+import { FilterGrid, FilterWide } from "@/components/data";
 import { PageHeader } from "@/components/layout";
 import {
   Banner,
@@ -299,42 +299,40 @@ export function ScheduleScreen() {
         }
       />
       <div className={styles.page}>
-        <div className={styles.toolbar}>
-          <FilterGrid>
-            <Select
-              label="Thành phố"
-              placeholder={listPlaceholder(cities, "Chọn thành phố")}
-              emptyText={listEmptyText(cities, "Chưa có thành phố nào")}
-              options={cityOptions}
-              value={cityId === null ? "" : String(cityId)}
-              onValueChange={(v) =>
-                guarded(() => {
-                  resetEditing();
-                  setSeasonId(null);
-                  setCityId(Number(v));
-                })
-              }
-            />
+        <FilterGrid>
+          <Select
+            label="Thành phố"
+            placeholder={listPlaceholder(cities, "Chọn thành phố")}
+            emptyText={listEmptyText(cities, "Chưa có thành phố nào")}
+            options={cityOptions}
+            value={cityId === null ? "" : String(cityId)}
+            onValueChange={(v) =>
+              guarded(() => {
+                resetEditing();
+                setSeasonId(null);
+                setCityId(Number(v));
+              })
+            }
+          />
 
-            <Select
-              label="Mùa"
-              placeholder={listPlaceholder(seasons, "Chọn mùa")}
-              emptyText={listEmptyText(
-                seasons,
-                cityId === null ? "Chọn thành phố trước" : "Thành phố này chưa có mùa để xếp lịch",
-              )}
-              options={seasonOptions}
-              value={seasonId === null ? "" : String(seasonId)}
-              onValueChange={(v) =>
-                guarded(() => {
-                  resetEditing();
-                  setSeasonId(Number(v));
-                })
-              }
-            />
-          </FilterGrid>
-          {/* Tiến độ xếp lịch: rộng bằng khung bên phải, chữ trên thanh */}
-          <div className={styles.status}>
+          <Select
+            label="Mùa"
+            placeholder={listPlaceholder(seasons, "Chọn mùa")}
+            emptyText={listEmptyText(
+              seasons,
+              cityId === null ? "Chọn thành phố trước" : "Thành phố này chưa có mùa để xếp lịch",
+            )}
+            options={seasonOptions}
+            value={seasonId === null ? "" : String(seasonId)}
+            onValueChange={(v) =>
+              guarded(() => {
+                resetEditing();
+                setSeasonId(Number(v));
+              })
+            }
+          />
+
+          <FilterWide>
             {totalSlots > 0 && (
               <div
                 className={styles.progress}
@@ -349,8 +347,8 @@ export function ScheduleScreen() {
                 </span>
               </div>
             )}
-          </div>
-        </div>
+          </FilterWide>
+        </FilterGrid>
 
         {warnings.length > 0 && (
           <Banner tone="danger">

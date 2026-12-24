@@ -12,7 +12,7 @@ export {
   type PaginationProps,
 } from "./Pagination/Pagination";
 export { KpiTile, type KpiTileProps } from "./KpiTile/KpiTile";
-export { FilterGrid, FilterItem } from "./FilterGrid/FilterGrid";
+export { FilterGrid, FilterItem, FilterWide } from "./FilterGrid/FilterGrid";
 export { FilterPanel, type FilterField, type FilterPanelProps } from "./FilterPanel/FilterPanel";
 export {
   useClientTable,
