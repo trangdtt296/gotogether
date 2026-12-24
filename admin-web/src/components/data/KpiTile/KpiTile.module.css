@@ -55,7 +55,7 @@
 .ok .fill {
   background: var(--success);
 }
-/* Vạch mốc ngưỡng go/kill */
+/* Vạch mốc ngưỡng */
 .mark {
   position: absolute;
   top: -4px;

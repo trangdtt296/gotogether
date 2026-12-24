@@ -41,9 +41,11 @@ const base: Dashboard = {
   ],
   previousWeekGroups: 20,
   completions: 1208,
+  previousCompletions: 1100,
   attemptedMissions: 80,
   completedMissions: 60,
   newUsers: 12,
+  previousNewUsers: null,
   ages: [{ label: "19–22", male: 40, female: null, other: 0 }],
   calculatedAt: "2026-12-24T02:00:00Z",
 };
@@ -64,6 +66,14 @@ function renderScreen(data: Partial<Dashboard> = {}, role: AdminRole = "ADMIN") 
 }
 
 function renderOnly(role: AdminRole = "ADMIN") {
+  const page = { items: [], page: 1, size: 1, totalItems: 0, totalPages: 0 };
+  server.use(
+    http.get("*/admin/moderation/pending-counts", () =>
+      HttpResponse.json({ userReports: 0, photoRemovals: 0 }),
+    ),
+    http.get("*/admin/data-export-requests", () => HttpResponse.json(page)),
+    http.get("*/admin/proposals", () => HttpResponse.json(page)),
+  );
   render(
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
@@ -88,22 +98,59 @@ describe("DashboardScreen (ADM-02)", () => {
 
     expect(await screen.findByText("42,0%", { selector: "p" })).toBeInTheDocument();
     expect(screen.getByText("Đạt ngưỡng")).toBeInTheDocument();
-    expect(screen.getByText(/21 \/ 50 nhóm/)).toHaveTextContent("tăng 7 điểm so với tháng trước");
+    expect(screen.getByText("21 / 50 nhóm")).toBeInTheDocument();
+    expect(screen.getByText(/Tăng 7 điểm so với tháng trước/)).toBeInTheDocument();
+    expect(screen.getByText("Vượt ngưỡng 1 nhóm.")).toBeInTheDocument();
     expect(queries[0]).toBe("?cityId=1&month=2026-12");
   });
 
-  it("BR-01 (ADM-02): dưới ngưỡng thì ghi rõ chưa đạt", async () => {
+  it("BR-01 (ADM-02): dưới ngưỡng thì ghi rõ chưa đạt và còn thiếu mấy nhóm", async () => {
     renderScreen({
       trend: [
-        { month: "2026-12", activeGroups: 5, achievedGroups: 1, ratePercent: 20, reached: false },
+        { month: "2026-12", activeGroups: 50, achievedGroups: 10, ratePercent: 20, reached: false },
       ],
     });
     expect(await screen.findByText("Chưa đạt ngưỡng")).toBeInTheDocument();
+    expect(screen.getByText("Cần thêm 10 nhóm có từ 2 lượt để đạt ngưỡng.")).toBeInTheDocument();
+  });
+
+  it("AT-06 (ADM-02): dưới 10 nhóm hoạt động thì chưa kết luận đạt hay chưa đạt", async () => {
+    renderScreen({
+      trend: [
+        { month: "2026-12", activeGroups: 9, achievedGroups: 1, ratePercent: 11.1, reached: false },
+      ],
+    });
+    expect(await screen.findByText("Chưa đủ nhóm để đánh giá")).toBeInTheDocument();
+    expect(screen.queryByText("Chưa đạt ngưỡng")).not.toBeInTheDocument();
+  });
+
+  it("STT 2 (ADM-02): số theo tháng luôn hiện, bỏ các tháng trống ở đầu", async () => {
+    renderScreen({
+      trend: [
+        { month: "2026-10", activeGroups: 0, achievedGroups: 0, reached: false },
+        ...base.trend,
+      ],
+    });
+    const table = await screen.findByRole("table", { name: "Theo tháng" });
+    expect(within(table).getAllByRole("rowheader")).toHaveLength(2);
+  });
+
+  it("STT 3 (ADM-02): có số kỳ trước thì hiện để đối chiếu, không có thì bỏ", async () => {
+    renderScreen();
+    expect(await screen.findByRole("link", { name: /Lượt hoàn thành/ })).toHaveTextContent(
+      "Tháng trước: 1.100",
+    );
+    expect(screen.getByRole("link", { name: /Nhóm hoạt động/ })).toHaveTextContent(
+      "Tuần trước: 20",
+    );
+    expect(screen.getByRole("link", { name: /Người dùng mới/ })).not.toHaveTextContent(
+      "Tháng trước",
+    );
   });
 
   it("AT-03 (ADM-02): Quản trị thấy Việc cần làm; Nội dung không thấy và không xuất được Excel", async () => {
     renderScreen();
-    expect(await screen.findByText("1 mùa chờ chốt")).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: /1 mùa chờ chốt/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Xuất Excel" })).toBeInTheDocument();
   });
 

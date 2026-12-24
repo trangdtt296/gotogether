@@ -38,7 +38,7 @@ import vn.gotogether.auth.service.JwtService;
 import vn.gotogether.operations.service.DashboardCache;
 import vn.gotogether.shared.security.AdminRole;
 
-/** Dashboard go/kill (ADM-02): mùa thử 05/10/2020 – 27/12/2020 của một thành phố riêng. */
+/** Dashboard (ADM-02): mùa thử 05/10/2020 – 27/12/2020 của một thành phố riêng. */
 @SpringBootTest
 @Transactional
 class DashboardAcceptanceIntegrationTest {
@@ -177,6 +177,20 @@ class DashboardAcceptanceIntegrationTest {
         .andExpect(jsonPath("$.ages[1].female").value(nullValue()))
         .andExpect(jsonPath("$.ages[1].other").value(0))
         .andExpect(jsonPath("$.ages[4].other").value(nullValue()));
+  }
+
+  @Test
+  void STT_3_ADM02_soThangTruoc_thangDauMuaThiKhongCo() throws Exception {
+    long group = group(2);
+    complete(group, 0, "2020-11-10T03:00:00Z");
+    complete(group, 1, DEC);
+    dashboard("2020-12")
+        .andExpect(jsonPath("$.completions").value(1))
+        .andExpect(jsonPath("$.previousCompletions").value(1))
+        .andExpect(jsonPath("$.previousNewUsers").value(0));
+    dashboard("2020-10")
+        .andExpect(jsonPath("$.previousCompletions").value(nullValue()))
+        .andExpect(jsonPath("$.previousNewUsers").value(nullValue()));
   }
 
   @Test

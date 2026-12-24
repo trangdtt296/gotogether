@@ -1,4 +1,4 @@
-// ADM-02 Dashboard go/kill – docs/srs/ADM-02.md
+// ADM-02 Dashboard – docs/srs/ADM-02.md
 import { DashboardScreen } from "@/features/dashboard/components/DashboardScreen";
 import { requireScreen } from "@/lib/auth/session";
 

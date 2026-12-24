@@ -111,7 +111,7 @@ public enum ParamKey {
   SYSTEM_DATA_EXPORT_DUE_DAYS("system.data_export_due_days", ParamValueType.INT, "10"),
   /** Hạn của link tải bản sao dữ liệu cá nhân (ngày, ADM-24 BR-09). */
   SYSTEM_DATA_EXPORT_LINK_DAYS("system.data_export_link_days", ParamValueType.INT, "7"),
-  /** Ngưỡng tiếp tục của tỷ lệ go/kill (%, ADM-02 BR-01). */
+  /** Ngưỡng của tỷ lệ nhóm chơi đều (%, ADM-02 BR-01). */
   SYSTEM_GO_KILL_TARGET_PERCENT("system.go_kill_target_percent", ParamValueType.INT, "40"),
   /** Số thông báo thủ công tối đa mỗi người nhận trong 7 ngày (ADM-21 BR-03). */
   SYSTEM_MANUAL_PUSH_PER_WEEK("system.manual_push_per_week", ParamValueType.INT, "2"),

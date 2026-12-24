@@ -17,7 +17,7 @@ import vn.gotogether.shared.analytics.ServerEvents;
 import vn.gotogether.shared.security.RequiresPermission;
 import vn.gotogether.shared.web.ApiPaths;
 
-/** ADM-02 Dashboard go/kill. Quản trị đầy đủ; Nội dung, Kiểm duyệt chỉ xem (ADM-02:VIEW). */
+/** ADM-02 Dashboard. Quản trị đầy đủ; Nội dung, Kiểm duyệt chỉ xem (ADM-02:VIEW). */
 @Tag(name = "Admin – Dashboard")
 @RestController
 @RequiredArgsConstructor

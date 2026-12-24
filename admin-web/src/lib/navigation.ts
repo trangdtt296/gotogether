@@ -35,7 +35,7 @@ export const ADMIN_MENU: MenuGroup[] = [
   {
     label: "Tổng quan",
     flat: true,
-    items: [{ code: "ADM-02", label: "Dashboard go/kill", href: "/dashboard", icon: "home" }],
+    items: [{ code: "ADM-02", label: "Dashboard", href: "/dashboard", icon: "home" }],
   },
   {
     label: "Nhiệm vụ",

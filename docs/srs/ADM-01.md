@@ -223,5 +223,5 @@ _Đăng nhập_
 ## 14. Màn hình liên quan
 
 - ADM-23 – Tài khoản quản trị (file `ADM-23.md`)
-- ADM-02 – Dashboard go/kill (file `ADM-02.md`)
+- ADM-02 – Dashboard (file `ADM-02.md`)
 - ADM-22 – Tham số hệ thống (file `ADM-22.md`)

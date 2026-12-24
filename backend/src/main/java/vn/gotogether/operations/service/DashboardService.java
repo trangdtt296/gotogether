@@ -32,7 +32,7 @@ import vn.gotogether.operations.repository.DashboardRepository.SeasonRow;
 import vn.gotogether.settings.api.ParamKey;
 import vn.gotogether.settings.api.SystemParameterApi;
 
-/** ADM-02 Dashboard go/kill: chỉ đọc. */
+/** ADM-02 Dashboard: chỉ đọc. */
 @Service
 @RequiredArgsConstructor
 public class DashboardService {
@@ -103,6 +103,9 @@ public class DashboardService {
     boolean hasPrevious =
         previousWeek != null && (season == null || !previousWeek.isBefore(season.startDate()));
     MissionRate missions = repository.missionRate(scope, from, to);
+    // Tháng đầu tiên không có tháng trước để so
+    boolean hasPreviousMonth = months.contains(month.minusMonths(1));
+    Instant previousFrom = startOf(month.minusMonths(1).atDay(1));
 
     return new DashboardResponse(
         city,
@@ -120,9 +123,11 @@ public class DashboardService {
             .toList(),
         hasPrevious ? activeGroups(scope, previousWeek) : null,
         repository.completions(scope, from, to),
+        hasPreviousMonth ? repository.completions(scope, previousFrom, from) : null,
         missions.attempted(),
         missions.completed(),
         repository.newUsers(city, from, to),
+        hasPreviousMonth ? repository.newUsers(city, previousFrom, from) : null,
         ages(city, month, to),
         Instant.now(clock));
   }

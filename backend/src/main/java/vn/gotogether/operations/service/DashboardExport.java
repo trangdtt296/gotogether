@@ -32,7 +32,7 @@ public class DashboardExport {
     ByteArrayOutputStream out = new ByteArrayOutputStream();
     try (Workbook book = new Workbook(out, "GoTogether Admin", "1.0")) {
       overview(book.newWorksheet("Tổng quan"), d, clock.getZone());
-      Worksheet trend = book.newWorksheet("Go-kill theo tháng");
+      Worksheet trend = book.newWorksheet("Nhóm chơi đều theo tháng");
       header(trend, "Tháng", "Nhóm hoạt động", "Nhóm có từ 2 lượt", "Tỷ lệ (%)", "Đạt ngưỡng");
       int r = 1;
       for (GoKillMonth m : d.trend()) {
@@ -86,7 +86,7 @@ public class DashboardExport {
             .findFirst()
             .orElse("Tất cả mùa"));
     row(s, r++, "Tháng", month(d.month()));
-    row(s, r++, "Tỷ lệ go/kill (%)", now.ratePercent());
+    row(s, r++, "Tỷ lệ nhóm chơi đều (%)", now.ratePercent());
     row(s, r++, "Ngưỡng tiếp tục (%)", d.targetPercent());
     row(s, r++, "Lượt hoàn thành", d.completions());
     row(s, r++, "Nhóm check-in nhiệm vụ (cặp nhóm – nhiệm vụ)", d.attemptedMissions());
