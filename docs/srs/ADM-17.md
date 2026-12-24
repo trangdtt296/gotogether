@@ -70,7 +70,7 @@ ADM-17 tra cứu nhóm: thông tin, thành viên, trưởng nhóm, điểm mùa,
 | Mã | Quy tắc |
 | --- | --- |
 | BR-01 | Nhóm có 1–10 thành viên, cần tối thiểu 2 để làm nhiệm vụ (QĐ-20 sửa đổi). |
-| BR-02 | Nhóm đã giải tán chỉ xem; vẫn hiện ở bảng xếp hạng đã chốt (QĐ-59). |
+| BR-02 | Nhóm đã giải tán chỉ xem; vẫn hiện ở bảng xếp hạng đã chốt (QĐ-59). Nhóm giải tán trước lúc mùa kết thúc thì không có hạng ở mùa đó (APP-27 BR-10). |
 | BR-03 | Admin không thêm / xóa thành viên thay trưởng nhóm; chỉ xử lý nội dung vi phạm. |
 | BR-04 | Phạm vi MVP (QĐ-65): không có cột Premium hay nhiệm vụ bí mật. |
 | BR-05 | (Người dùng chốt 24/12/2026) Thông báo cho trưởng nhóm luôn gửi, không tắt được (BR-05 của APP-39). Lý do chỉ đội vận hành thấy. Sau khi bị xử lý, trưởng nhóm được tự đổi tên, đổi ảnh ngay; tái phạm thì admin xử lý tiếp hoặc khóa tài khoản (ADM-16). |
