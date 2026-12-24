@@ -12,7 +12,6 @@ public record AdminCityDetailResponse(
     long id,
     String code,
     String name,
-    String shortName,
     String provinceCode,
     String provinceName,
     List<List<List<List<Double>>>> boundary,

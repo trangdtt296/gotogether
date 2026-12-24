@@ -133,11 +133,11 @@ export function CityCatalogScreen() {
       cell: (c) => c.provinceName ?? "—",
     },
     {
-      key: "shortName",
-      sortValue: (c) => c.shortName,
-      header: "Tên ngắn",
+      key: "code",
+      sortValue: (c) => c.code,
+      header: "Mã",
       width: 130,
-      cell: (c) => c.shortName,
+      cell: (c) => c.code,
     },
     {
       key: "missions",
@@ -163,7 +163,7 @@ export function CityCatalogScreen() {
   ];
   const view = useClientTable(cities, {
     columns,
-    searchText: (c) => `${c.name} ${c.shortName} ${c.provinceName ?? ""}`,
+    searchText: (c) => `${c.name} ${c.code} ${c.provinceName ?? ""}`,
     filters: [
       {
         key: "missions",

@@ -13,5 +13,4 @@ import jakarta.validation.constraints.Size;
 public record CreateCityRequest(
     @NotNull @Size(max = 100) String code,
     @NotNull @Size(max = 100) String name,
-    @NotBlank @Size(max = 20) String shortName,
     @NotBlank @Size(max = 2) String provinceCode) {}

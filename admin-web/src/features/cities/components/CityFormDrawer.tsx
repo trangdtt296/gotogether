@@ -17,7 +17,6 @@ import {
   CITY_CODE_PATTERN,
   CITY_NAME_MAX,
   CITY_NAME_MIN,
-  CITY_SHORT_NAME_MAX,
   cityQueryKeys,
   type City,
   type CityDetail,
@@ -33,7 +32,6 @@ const schema = z
       .trim()
       .min(CITY_NAME_MIN, cityMsg("invalidName"))
       .max(CITY_NAME_MAX, cityMsg("invalidName")),
-    shortName: z.string().trim().min(1, "Nhập tên ngắn.").max(CITY_SHORT_NAME_MAX),
     provinceCode: z.string().min(1, "Chọn tỉnh / thành."),
   })
   .superRefine((v, ctx) => {
@@ -44,13 +42,12 @@ const schema = z
 type FormInput = z.input<typeof schema>;
 type Values = z.output<typeof schema>;
 
-const FIELDS = ["code", "name", "shortName", "provinceCode"] as const;
+const FIELDS = ["code", "name", "provinceCode"] as const;
 
 export type CityFormMode = { kind: "create" } | { kind: "edit"; city: City };
 
 /**
- * Thêm thành phố (A1) / sửa thông tin thành phố: mã (chỉ khi thêm), tên, tên ngắn,
- * tỉnh / thành.
+ * Thêm thành phố (A1) / sửa thông tin thành phố: mã (chỉ khi thêm), tên, tỉnh / thành.
  */
 export function CityFormDrawer({
   mode,
@@ -68,13 +65,11 @@ export function CityFormDrawer({
       ? {
           code: editing.code,
           name: editing.name,
-          shortName: editing.shortName,
           provinceCode: editing.provinceCode ?? "",
         }
       : {
           code: "",
           name: "",
-          shortName: "",
           provinceCode: "",
         },
   });
@@ -93,7 +88,6 @@ export function CityFormDrawer({
               params: { path: { id: editing.id } },
               body: {
                 name: v.name,
-                shortName: v.shortName,
                 provinceCode: v.provinceCode,
               },
             }),
@@ -103,7 +97,6 @@ export function CityFormDrawer({
               body: {
                 code: v.code.trim().toUpperCase(),
                 name: v.name,
-                shortName: v.shortName,
                 provinceCode: v.provinceCode,
               },
             }),
@@ -210,14 +203,6 @@ export function CityFormDrawer({
           hint={`${CITY_NAME_MIN}–${CITY_NAME_MAX} ký tự, không trùng thành phố khác.`}
           error={errors.name?.message}
           {...form.register("name")}
-        />
-        <Input
-          label="Tên ngắn"
-          required
-          maxLength={CITY_SHORT_NAME_MAX}
-          hint="Hiện ở chỗ hẹp, vd HN."
-          error={errors.shortName?.message}
-          {...form.register("shortName")}
         />
       </form>
       {pendingSave && confirm && (

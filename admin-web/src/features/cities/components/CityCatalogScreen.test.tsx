@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { SessionProvider } from "@/lib/auth/session-context";
 import { server } from "@/test/msw/server";
@@ -24,7 +24,6 @@ const city = (id: number, name: string, groupCount: number, deletable: boolean) 
   id,
   code: `C${id}`,
   name,
-  shortName: name.slice(0, 2),
   provinceCode: null,
   provinceName: null,
   missionCount: groupCount,
@@ -56,5 +55,25 @@ describe("CityCatalogScreen (ADM-18)", () => {
     expect(hanoi.querySelector('[aria-label="Sửa"]')).not.toBeNull();
     expect(hanoi.querySelector('[aria-label="Xóa"]')).toBeNull();
     expect(canTho.querySelector('[aria-label="Xóa"]')).not.toBeNull();
+  });
+
+  it("A1 (ADM-18): thêm thành phố chỉ có mã, tỉnh, tên", async () => {
+    server.use(
+      http.get("*/admin/cities", () => HttpResponse.json([])),
+      http.get("*/admin/provinces", () => HttpResponse.json([])),
+    );
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <SessionProvider session={{ email: "a@gotogether.vn", role: "ADMIN" }}>
+          <CityCatalogScreen />
+        </SessionProvider>
+      </QueryClientProvider>,
+    );
+    fireEvent.click((await screen.findAllByRole("button", { name: "Thêm thành phố" }))[0]!);
+
+    const form = (await screen.findByRole("dialog")).querySelector("form")!;
+    const labels = [...form.querySelectorAll("label")].map((l) => l.textContent);
+    expect(labels).toHaveLength(3);
+    expect(labels.join()).not.toContain("Tên ngắn");
   });
 });
