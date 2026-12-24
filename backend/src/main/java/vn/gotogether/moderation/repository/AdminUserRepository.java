@@ -47,7 +47,7 @@ public class AdminUserRepository {
    */
   public Slice<AdminUserRow> search(
       String keyword, Long accountId, String email, Instant now, int page, int size) {
-    String like = "%" + keyword.replaceAll("([\\\\%_])", "\\\\$1") + "%";
+    String like = like(keyword);
     return page(
         "SELECT u.id, u.username, u.display_name, u.email, c.name AS city_name, u.created_at,"
             + " u.status, count(*) OVER() AS total"
@@ -75,6 +75,11 @@ public class AdminUserRepository {
         like,
         like,
         keyword);
+  }
+
+  /** Tìm đúng nghĩa đen cả khi từ khóa có ký tự %, _. */
+  static String like(String keyword) {
+    return "%" + keyword.replaceAll("([\\\\%_])", "\\\\$1") + "%";
   }
 
   /** Mã tài khoản hiện ở APP-43 (BR-05). */
@@ -277,6 +282,11 @@ public class AdminUserRepository {
 
   /** Câu lệnh phải có cột {@code total}; trang vượt quá thì trả rỗng. */
   private <T> Slice<T> page(String sql, RowMapper<T> mapper, int page, int size, Object... args) {
+    return page(jdbc, sql, mapper, page, size, args);
+  }
+
+  static <T> Slice<T> page(
+      JdbcTemplate jdbc, String sql, RowMapper<T> mapper, int page, int size, Object... args) {
     List<Object> all = new ArrayList<>(Arrays.asList(args));
     all.add(size);
     all.add((long) (page - 1) * size);
@@ -292,7 +302,7 @@ public class AdminUserRepository {
     return new Slice<>(items, total[0]);
   }
 
-  private static Instant instant(ResultSet rs, String column) throws SQLException {
+  static Instant instant(ResultSet rs, String column) throws SQLException {
     Timestamp t = rs.getTimestamp(column);
     return t == null ? null : t.toInstant();
   }

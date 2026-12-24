@@ -219,6 +219,8 @@ abstract final class MsgCode {
   static const MSG_39_10 = "MSG-39-10";
   static const MSG_39_11 = "MSG-39-11";
   static const MSG_39_12 = "MSG-39-12";
+  static const MSG_39_13 = "MSG-39-13";
+  static const MSG_39_14 = "MSG-39-14";
   static const MSG_40_01 = "MSG-40-01";
   static const MSG_40_02 = "MSG-40-02";
   static const MSG_41_01 = "MSG-41-01";
@@ -390,6 +392,8 @@ abstract final class MsgCode {
   static const MSG_A16_05 = "MSG-A16-05";
   static const MSG_A17_01 = "MSG-A17-01";
   static const MSG_A17_02 = "MSG-A17-02";
+  static const MSG_A17_03 = "MSG-A17-03";
+  static const MSG_A17_04 = "MSG-A17-04";
   static const MSG_A18_01 = "MSG-A18-01";
   static const MSG_A18_02 = "MSG-A18-02";
   static const MSG_A18_03 = "MSG-A18-03";
@@ -661,6 +665,8 @@ const Map<String, MsgInfo> msgCatalog = {
   "MSG-39-10": MsgInfo(code: "MSG-39-10", screen: "APP-39", type: "Thông báo", display: "Thông báo đẩy và hộp thông báo: Thành viên (trừ trưởng nhóm giải tán)", title: "", body: "Nhóm {tên nhóm} đã giải tán.", buttons: ""),
   "MSG-39-11": MsgInfo(code: "MSG-39-11", screen: "APP-39", type: "Thông báo", display: "Thông báo đẩy và hộp thông báo: Trưởng nhóm mới", title: "", body: "Bạn là trưởng nhóm mới của {tên nhóm}.", buttons: ""),
   "MSG-39-12": MsgInfo(code: "MSG-39-12", screen: "APP-39", type: "Thông báo", display: "Thông báo đẩy và hộp thông báo: Người nhận tem của lượt đó", title: "", body: "Lượt hoàn thành “{tên nhiệm vụ}” đã bị hủy.", buttons: ""),
+  "MSG-39-13": MsgInfo(code: "MSG-39-13", screen: "APP-39", type: "Thông báo", display: "Thông báo đẩy và hộp thông báo: Trưởng nhóm", title: "", body: "Tên nhóm {tên cũ} vi phạm quy định nên đã đổi thành {tên mới}.", buttons: ""),
+  "MSG-39-14": MsgInfo(code: "MSG-39-14", screen: "APP-39", type: "Thông báo", display: "Thông báo đẩy và hộp thông báo: Trưởng nhóm", title: "", body: "Ảnh nhóm {tên nhóm} vi phạm quy định nên đã bị ẩn.", buttons: ""),
   "MSG-40-01": MsgInfo(code: "MSG-40-01", screen: "APP-40", type: "(đã bỏ)", display: "", title: "", body: "App không lưu dữ liệu trên máy nên không còn chế độ xem ngoại tuyến. Lỗi mạng dùng banner MSG-47-01 của APP-47, nội dung phía dưới để rỗng.", buttons: ""),
   "MSG-40-02": MsgInfo(code: "MSG-40-02", screen: "APP-40", type: "Thông báo", display: "Dấu gạch ngang thay cho số", title: "", body: "Chưa có số liệu thì 3 ô hiện dấu gạch ngang, không hiện nút hay thông báo lỗi riêng (QĐ-16).", buttons: ""),
   "MSG-41-01": MsgInfo(code: "MSG-41-01", screen: "APP-41", type: "Thông báo", display: "Toast", title: "", body: "Đã lưu hồ sơ.", buttons: ""),
@@ -832,6 +838,8 @@ const Map<String, MsgInfo> msgCatalog = {
   "MSG-A16-05": MsgInfo(code: "MSG-A16-05", screen: "ADM-16", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Bạn nhập lý do (10–300 ký tự).", buttons: ""),
   "MSG-A17-01": MsgInfo(code: "MSG-A17-01", screen: "ADM-17", type: "Lỗi", display: "Banner đầu trang", title: "Mất kết nối", body: "Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại.", buttons: "Thử lại"),
   "MSG-A17-02": MsgInfo(code: "MSG-A17-02", screen: "ADM-17", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Tên nhóm chưa hợp lệ theo quy tắc APP-12.", buttons: ""),
+  "MSG-A17-03": MsgInfo(code: "MSG-A17-03", screen: "ADM-17", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Bạn nhập lý do (10–300 ký tự).", buttons: ""),
+  "MSG-A17-04": MsgInfo(code: "MSG-A17-04", screen: "ADM-17", type: "Thông báo", display: "Khung", title: "", body: "Không tìm thấy nhóm phù hợp.", buttons: ""),
   "MSG-A18-01": MsgInfo(code: "MSG-A18-01", screen: "ADM-18", type: "Xác nhận", display: "Popup", title: "Lưu vùng {thành phố}?", body: "Vùng mới áp dụng cho các lượt check-in kể từ bây giờ.", buttons: "Hủy, Lưu"),
   "MSG-A18-02": MsgInfo(code: "MSG-A18-02", screen: "ADM-18", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Vùng không hợp lệ hoặc chồng lên {thành phố khác}.", buttons: ""),
   "MSG-A18-03": MsgInfo(code: "MSG-A18-03", screen: "ADM-18", type: "Lỗi", display: "Banner đầu trang", title: "Mất kết nối", body: "Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại.", buttons: "Thử lại"),

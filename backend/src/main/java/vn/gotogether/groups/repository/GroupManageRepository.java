@@ -204,6 +204,36 @@ public class GroupManageRepository {
         groupId);
   }
 
+  /**
+   * @param avatarVisible có ảnh riêng và chưa bị ẩn
+   */
+  public record ModeratedGroup(String name, boolean active, boolean avatarVisible) {}
+
+  /** Gồm cả nhóm đã giải tán (ADM-17). */
+  public Optional<ModeratedGroup> findForModeration(long groupId) {
+    return jdbc
+        .query(
+            """
+            SELECT name, status = 'ACTIVE' AS active,
+                   avatar_url IS NOT NULL AND NOT avatar_hidden AS avatar_visible
+            FROM player_group WHERE id = ? AND NOT deleted
+            """,
+            (rs, i) ->
+                new ModeratedGroup(
+                    rs.getString("name"), rs.getBoolean("active"), rs.getBoolean("avatar_visible")),
+            groupId)
+        .stream()
+        .findFirst();
+  }
+
+  /** Trưởng nhóm đổi ảnh khác thì ảnh mới hiện lại ({@link #changeAvatar}). */
+  public void hideAvatar(long groupId, Instant at) {
+    jdbc.update(
+        "UPDATE player_group SET avatar_hidden = TRUE, updated_at = ? WHERE id = ?",
+        Timestamp.from(at),
+        groupId);
+  }
+
   public void changeAvatar(long groupId, String avatarKey, Instant at) {
     jdbc.update(
         "UPDATE player_group SET avatar_url = ?, avatar_hidden = FALSE, updated_at = ?"

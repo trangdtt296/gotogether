@@ -170,7 +170,9 @@ class _NotificationCard extends StatelessWidget {
     'MSG-39-08' ||
     'MSG-39-09' ||
     'MSG-39-10' ||
-    'MSG-39-11' => GtIconName.group,
+    'MSG-39-11' ||
+    'MSG-39-13' ||
+    'MSG-39-14' => GtIconName.group,
     'MSG-19-01' || 'MSG-39-12' => GtIconName.passport,
     _ => GtIconName.bell,
   };

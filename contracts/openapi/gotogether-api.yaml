@@ -3200,6 +3200,101 @@ paths:
       responses:
         "204":
           description: Đã đọc hết
+  /admin/groups:
+    get:
+      tags: [Admin – Nhóm]
+      summary: Tìm nhóm (ADM-17)
+      parameters:
+        - { name: q, in: query, schema: { type: string, default: "" }, description: Tên nhóm hoặc mã 6 ký tự }
+        - { name: cityId, in: query, schema: { type: integer, format: int64 } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: size, in: query, schema: { type: integer, default: 10 } }
+      responses:
+        "200":
+          description: Kết quả
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminGroupPage" }
+  /admin/groups/cities:
+    get:
+      tags: [Admin – Nhóm]
+      summary: Thành phố cho bộ lọc (ADM-17)
+      responses:
+        "200":
+          description: Mọi thành phố
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/AdminGroupCity" } }
+  /admin/groups/{groupId}:
+    get:
+      tags: [Admin – Nhóm]
+      summary: Chi tiết nhóm, gồm nhóm đã giải tán (ADM-17)
+      parameters:
+        - { name: groupId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "200":
+          description: Chi tiết
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminGroupDetail" }
+        "404":
+          description: Không có nhóm này
+  /admin/groups/{groupId}/completions:
+    get:
+      tags: [Admin – Nhóm]
+      summary: Tab Lượt hoàn thành (ADM-17)
+      parameters:
+        - { name: groupId, in: path, required: true, schema: { type: integer, format: int64 } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: size, in: query, schema: { type: integer, default: 10 } }
+      responses:
+        "200":
+          description: Danh sách, mới nhất trước
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/GroupCompletionPage" }
+  /admin/groups/{groupId}/rename:
+    post:
+      tags: [Admin – Nhóm]
+      summary: Đặt lại tên nhóm vi phạm (ADM-17 AC-01)
+      parameters:
+        - { name: groupId, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RenameGroupByAdminRequest" }
+      responses:
+        "200":
+          description: Đã đổi tên
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminGroupDetail" }
+        "400":
+          description: MSG-A17-02 tên sai quy tắc, MSG-A17-03 lý do sai độ dài
+        "409":
+          description: Nhóm đã giải tán, hoặc tên không đổi
+  /admin/groups/{groupId}/hide-avatar:
+    post:
+      tags: [Admin – Nhóm]
+      summary: Ẩn ảnh nhóm vi phạm (ADM-17 AC-01)
+      parameters:
+        - { name: groupId, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/HideGroupAvatarRequest" }
+      responses:
+        "200":
+          description: Đã ẩn ảnh
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminGroupDetail" }
+        "400":
+          description: MSG-A17-03
+        "409":
+          description: Nhóm đã giải tán, hoặc đang dùng ảnh mặc định
   /admin/leaderboard:
     get:
       tags: [Admin – Xếp hạng]
@@ -4992,6 +5087,111 @@ components:
         faceCount: { type: integer }
         photoHidden: { type: boolean }
         status: { type: string, enum: [VALID, CANCELLED] }
+    AdminGroupPage:
+      type: object
+      required: [items, page, size, totalItems, totalPages]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/AdminGroup" }
+        page: { type: integer }
+        size: { type: integer }
+        totalItems: { type: integer, format: int64 }
+        totalPages: { type: integer }
+    AdminGroup:
+      type: object
+      required: [id, name, inviteCode, cityName, memberCount, createdAt, status]
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+        inviteCode: { type: string }
+        cityName: { type: string }
+        leaderName: { type: string, nullable: true }
+        memberCount: { type: integer }
+        createdAt: { type: string, format: date-time }
+        status: { type: string, enum: [ACTIVE, DISSOLVED] }
+    AdminGroupCity:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+    AdminGroupDetail:
+      type: object
+      required: [id, name, inviteCode, cityName, avatarHidden, createdAt, status, maxMembers, pendingRequestCount, seasonPoints, completionCount, stampCount, members, finalRanks]
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+        inviteCode: { type: string }
+        cityName: { type: string }
+        avatarUrl: { type: string, nullable: true }
+        avatarHidden: { type: boolean }
+        createdAt: { type: string, format: date-time }
+        status: { type: string, enum: [ACTIVE, DISSOLVED] }
+        dissolvedAt: { type: string, format: date-time, nullable: true }
+        maxMembers: { type: integer }
+        pendingRequestCount: { type: integer }
+        seasonPoints: { type: integer }
+        seasonRank: { type: integer, nullable: true }
+        completionCount: { type: integer }
+        stampCount: { type: integer }
+        members: { type: array, items: { $ref: "#/components/schemas/AdminGroupMember" } }
+        finalRanks: { type: array, items: { $ref: "#/components/schemas/AdminGroupFinalRank" } }
+    AdminGroupMember:
+      type: object
+      required: [userId, leader, joinedAt, completionCount, accountDeleted]
+      properties:
+        userId: { type: integer, format: int64 }
+        username: { type: string, nullable: true }
+        displayName: { type: string, nullable: true }
+        leader: { type: boolean }
+        joinedAt: { type: string, format: date-time }
+        completionCount: { type: integer }
+        accountDeleted: { type: boolean }
+    AdminGroupFinalRank:
+      type: object
+      required: [seasonId, seasonName, groupName, rank, points]
+      properties:
+        seasonId: { type: integer, format: int64 }
+        seasonName: { type: string }
+        groupName: { type: string }
+        rank: { type: integer }
+        points: { type: integer }
+    GroupCompletionPage:
+      type: object
+      required: [items, page, size, totalItems, totalPages]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/GroupCompletionRow" }
+        page: { type: integer }
+        size: { type: integer }
+        totalItems: { type: integer, format: int64 }
+        totalPages: { type: integer }
+    GroupCompletionRow:
+      type: object
+      required: [completionId, missionCode, missionTitle, seasonName, difficulty, points, stampCount, completedAt, status]
+      properties:
+        completionId: { type: integer, format: int64 }
+        missionCode: { type: string }
+        missionTitle: { type: string }
+        seasonName: { type: string }
+        difficulty: { type: string, enum: [EASY, MEDIUM, HARD] }
+        points: { type: integer }
+        stampCount: { type: integer }
+        completedAt: { type: string, format: date-time }
+        status: { type: string, enum: [VALID, CANCELLED] }
+    RenameGroupByAdminRequest:
+      type: object
+      required: [name, reason]
+      properties:
+        name: { type: string }
+        reason: { type: string, description: 10–300 ký tự }
+    HideGroupAvatarRequest:
+      type: object
+      required: [reason]
+      properties:
+        reason: { type: string, description: 10–300 ký tự }
     AdminUserPage:
       type: object
       required: [items, page, size, totalItems, totalPages]

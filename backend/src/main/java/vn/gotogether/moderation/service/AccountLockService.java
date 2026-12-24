@@ -10,7 +10,6 @@ import vn.gotogether.auth.api.SessionRevokeReason;
 import vn.gotogether.moderation.repository.ModerationItemRepository;
 import vn.gotogether.moderation.service.ModerationReviewService.Actor;
 import vn.gotogether.shared.audit.AdminAuditLogger;
-import vn.gotogether.shared.error.BusinessException;
 import vn.gotogether.shared.error.MsgCode;
 import vn.gotogether.users.api.UserAdminApi;
 
@@ -18,9 +17,6 @@ import vn.gotogether.users.api.UserAdminApi;
 @Service
 @RequiredArgsConstructor
 public class AccountLockService {
-
-  private static final int REASON_MIN = 10;
-  private static final int REASON_MAX = 300;
 
   private final UserAdminApi users;
   private final AuthSessionApi sessions;
@@ -35,7 +31,7 @@ public class AccountLockService {
    */
   @Transactional
   public void lock(long userId, String reason, Long reportId, Actor actor) {
-    String text = checkReason(reason);
+    String text = ActionReason.check(reason, MsgCode.MSG_A16_05);
     users.lock(userId);
     sessions.revokeAllAppSessions(userId, SessionRevokeReason.ACCOUNT_LOCKED);
     record("LOCK_ACCOUNT", "USER_LOCK", userId, text, reportId, actor);
@@ -44,7 +40,7 @@ public class AccountLockService {
   /** AC-02, A1. */
   @Transactional
   public void unlock(long userId, String reason, Actor actor) {
-    String text = checkReason(reason);
+    String text = ActionReason.check(reason, MsgCode.MSG_A16_05);
     users.unlock(userId);
     record("UNLOCK_ACCOUNT", "USER_UNLOCK", userId, text, null, actor);
   }
@@ -62,15 +58,5 @@ public class AccountLockService {
         "APP_USER",
         String.valueOf(userId),
         reportId == null ? reason : "Báo cáo #" + reportId + " – " + reason);
-  }
-
-  /** V-01. */
-  private static String checkReason(String reason) {
-    String text = reason == null ? "" : reason.strip();
-    int length = text.codePointCount(0, text.length());
-    if (length < REASON_MIN || length > REASON_MAX) {
-      throw new BusinessException(MsgCode.MSG_A16_05);
-    }
-    return text;
   }
 }
