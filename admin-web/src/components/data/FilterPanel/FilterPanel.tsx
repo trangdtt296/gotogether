@@ -49,7 +49,7 @@ export function FilterPanel({ search, fields, values, onApply }: FilterPanelProp
 
   const control = (f: FilterField) =>
     f.type === "dateRange" && f.toKey ? (
-      <div key={f.key} className={`${styles.field} ${styles.wide}`}>
+      <div key={f.key} className={`${styles.field} ${styles.range}`}>
         <span className={styles.label}>{f.label}</span>
         <DateRangePicker
           label={f.label}
@@ -83,7 +83,7 @@ export function FilterPanel({ search, fields, values, onApply }: FilterPanelProp
       }}
     >
       <div className={styles.fields}>
-        <div className={[styles.field, styles.wide].join(" ")}>
+        <div className={[styles.field, styles.search].join(" ")}>
           <label htmlFor={`${id}-search`} className={styles.label}>
             {search.label}
           </label>
