@@ -30,9 +30,9 @@
     grid-column: span 2;
   }
 }
-/* Từ 930px mỗi cột mới đủ chỗ cho "03/12/2026 – 16/12/2026" */
+/* Từ 930px mỗi cột mới đủ chỗ cho "03/12/2026 – 16/12/2026". Cột không quá 232px: màn rộng ô vẫn gọn */
 @container (min-width: 930px) {
   .grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 232px));
   }
 }
