@@ -1,5 +1,5 @@
-/* Khung lọc của mọi màn: cùng số cột nên ô rộng như nhau ở mọi màn.
- * 4 cột (máy tính), 2 cột (máy tính bảng), 1 cột (điện thoại), theo bề rộng vùng nội dung. */
+/* Khung lọc của mọi màn: cùng độ rộng cột nên ô rộng như nhau ở mọi màn.
+ * Máy tính: cột 232px, đủ chỗ bao nhiêu cột thì xếp bấy nhiêu; máy tính bảng 2 cột; điện thoại 1 cột. */
 .grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -30,9 +30,9 @@
     grid-column: span 2;
   }
 }
-/* Từ 930px mỗi cột mới đủ chỗ cho "03/12/2026 – 16/12/2026". Cột không quá 232px: màn rộng ô vẫn gọn */
+/* 232px đủ cho "03/12/2026 – 16/12/2026" và icon lịch */
 @container (min-width: 930px) {
   .grid {
-    grid-template-columns: repeat(4, minmax(0, 232px));
+    grid-template-columns: repeat(auto-fill, 232px);
   }
 }

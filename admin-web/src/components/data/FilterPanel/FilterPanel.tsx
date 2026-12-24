@@ -33,7 +33,7 @@ export interface FilterPanelProps {
 
 /**
  * Khung tìm và lọc phía trên bảng, dùng chung cho mọi màn danh sách (docs/conventions/web.md). Mọi
- * ô luôn hiện: ô tìm 2 cột, ô lọc 1 cột, nút "Tìm kiếm" ở cột cuối; đủ rộng thì chung một hàng.
+ * ô luôn hiện: ô tìm 2 cột, ô lọc 1 cột, hết chỗ thì xuống hàng; nút "Tìm kiếm" luôn sát phải.
  */
 export function FilterPanel({ search, fields, values, onApply }: FilterPanelProps) {
   const id = useId();
@@ -76,7 +76,6 @@ export function FilterPanel({ search, fields, values, onApply }: FilterPanelProp
   return (
     <form
       className={`${grid.grid} ${styles.panel}`}
-      data-cells={visible.length + 2}
       role="search"
       aria-label={DATA_TEXT.filters}
       onSubmit={(e) => {
@@ -84,21 +83,23 @@ export function FilterPanel({ search, fields, values, onApply }: FilterPanelProp
         onApply(draft);
       }}
     >
-      <div className={`${grid.item} ${grid.wide} ${styles.field}`}>
-        <label htmlFor={`${id}-search`} className={grid.label}>
-          {search.label}
-        </label>
-        <input
-          id={`${id}-search`}
-          type="search"
-          className={fieldStyles.control}
-          placeholder={search.placeholder}
-          autoComplete="off"
-          value={draft[search.key] ?? ""}
-          onChange={(e) => set(search.key, e.target.value)}
-        />
+      <div className={styles.fields}>
+        <div className={`${grid.item} ${grid.wide} ${styles.field}`}>
+          <label htmlFor={`${id}-search`} className={grid.label}>
+            {search.label}
+          </label>
+          <input
+            id={`${id}-search`}
+            type="search"
+            className={fieldStyles.control}
+            placeholder={search.placeholder}
+            autoComplete="off"
+            value={draft[search.key] ?? ""}
+            onChange={(e) => set(search.key, e.target.value)}
+          />
+        </div>
+        {visible.map(control)}
       </div>
-      {visible.map(control)}
       <div className={styles.buttons}>
         {Object.values(values).some(Boolean) && (
           <Button

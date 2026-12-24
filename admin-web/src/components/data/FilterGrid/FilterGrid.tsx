@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import styles from "./FilterGrid.module.css";
 
-/** Khung lọc dùng chung: 4 / 2 / 1 cột nên ô rộng như nhau ở mọi màn (docs/conventions/web.md). */
+/** Khung lọc dùng chung: ô rộng như nhau ở mọi màn, hết chỗ thì xuống hàng (docs/conventions/web.md). */
 export function FilterGrid({ children }: { children: ReactNode }) {
   return <div className={styles.grid}>{children}</div>;
 }
