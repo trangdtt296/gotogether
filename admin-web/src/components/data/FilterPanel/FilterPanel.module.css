@@ -25,13 +25,13 @@
 
 /* Máy tính: ô lọc xếp nối tiếp bên trái, nút luôn sát mép phải, ngang hàng ô cuối.
  * Cột nút 212px đủ "Xóa lọc" và "Tìm kiếm" nên "Xóa lọc" hiện ra không làm xê dịch ô. */
-@container (min-width: 930px) {
+@container (min-width: 718px) {
   .panel.panel {
     grid-template-columns: minmax(0, 1fr) 212px;
   }
   .fields {
     display: grid;
-    grid-template-columns: repeat(auto-fill, 232px);
+    grid-template-columns: repeat(auto-fill, 224px);
     gap: var(--space-3);
   }
 }
