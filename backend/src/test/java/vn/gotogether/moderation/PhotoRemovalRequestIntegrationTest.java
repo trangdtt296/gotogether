@@ -131,7 +131,12 @@ class PhotoRemovalRequestIntegrationTest {
   void V_01_ADM15_yeuCauTuTrangCongKhai_batBuocTraLoi() throws Exception {
     send(UUID.randomUUID(), email, DESCRIPTION);
     long id = (long) row().get("id");
-    Long adminId = jdbc.queryForObject("SELECT min(id) FROM admin_account", Long.class);
+    Long adminId =
+        jdbc.queryForObject(
+            "INSERT INTO admin_account (email, full_name, role, status)"
+                + " VALUES (?, 'ZT', 'ADMIN', 'ACTIVE') RETURNING id",
+            Long.class,
+            "admin-" + email);
     Actor actor = new Actor(adminId, "ADMIN", ip);
 
     assertThat(reviews.open(id, adminId).reporterEmail()).isEqualTo(email);

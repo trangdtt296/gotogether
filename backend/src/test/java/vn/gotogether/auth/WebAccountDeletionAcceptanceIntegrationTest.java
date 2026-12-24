@@ -72,8 +72,14 @@ class WebAccountDeletionAcceptanceIntegrationTest {
         "DELETE FROM group_member WHERE user_id IN (SELECT id FROM app_user WHERE username LIKE ?)",
         prefix + "%");
     jdbc.update("DELETE FROM player_group WHERE name LIKE ?", prefix + "%");
+    jdbc.update("DELETE FROM city WHERE code = ?", cityCode());
     data.deleteByPrefix(prefix);
     data.deleteSecurityEventsByIp(ip);
+  }
+
+  /** Mã thành phố tối đa 10 ký tự. */
+  private String cityCode() {
+    return prefix.substring(1);
   }
 
   // ---------- Tiêu chí nghiệm thu ----------
@@ -154,7 +160,13 @@ class WebAccountDeletionAcceptanceIntegrationTest {
   @Test
   void luongChinh4_ADM24_tomTatCoTenDangNhapNhomVaTruongNhom() throws Exception {
     long id = user("ACTIVE");
-    Long city = jdbc.queryForObject("SELECT min(id) FROM city", Long.class);
+    Long city =
+        jdbc.queryForObject(
+            "INSERT INTO city (code, name, short_name, created_at)"
+                + " VALUES (?, ?, 'ZT', now()) RETURNING id",
+            Long.class,
+            cityCode(),
+            prefix);
     Long group =
         jdbc.queryForObject(
             "INSERT INTO player_group (city_id, name, invite_code, leader_user_id)"
