@@ -205,7 +205,12 @@ export function CityCatalogScreen() {
         <div className={styles.tableArea}>
           <FilterPanel
             {...view.filterPanel}
-            search={{ key: "q", label: "Tìm kiếm", placeholder: "Tìm thành phố, tỉnh" }}
+            search={{
+              key: "q",
+              label: "Tìm kiếm",
+              placeholder: "Tìm thành phố, tỉnh",
+              short: true,
+            }}
           />
           <DataTable
             {...view.table}

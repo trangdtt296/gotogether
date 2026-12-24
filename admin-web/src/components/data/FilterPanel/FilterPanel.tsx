@@ -22,8 +22,8 @@ export interface FilterField {
 }
 
 export interface FilterPanelProps {
-  /** Ô tìm, đứng đầu. */
-  search: { key: string; label: string; placeholder: string };
+  /** Ô tìm, đứng đầu, dài gấp đôi ô lọc. `short`: bằng ô lọc, khi chỉ tìm tên ngắn. */
+  search: { key: string; label: string; placeholder: string; short?: boolean };
   fields: FilterField[];
   /** Bộ lọc đang áp dụng. */
   values: Record<string, string>;
@@ -74,7 +74,10 @@ export function FilterPanel({ search, fields, values, onApply }: FilterPanelProp
     );
 
   const items = [
-    <div key="search" className={`${grid.item} ${grid.wide} ${styles.field} ${styles.search}`}>
+    <div
+      key="search"
+      className={`${grid.item} ${styles.field} ${search.short ? "" : `${grid.wide} ${styles.search}`}`}
+    >
       <label htmlFor={`${id}-search`} className={grid.label}>
         {search.label}
       </label>
