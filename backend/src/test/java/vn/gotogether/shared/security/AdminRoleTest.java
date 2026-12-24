@@ -16,6 +16,15 @@ class AdminRoleTest {
   }
 
   @Test
+  void ADM02_noiDungKiemDuyetChiXemDashboard() {
+    for (AdminRole role : new AdminRole[] {AdminRole.CONTENT, AdminRole.MODERATOR}) {
+      assertThat(role.has("ADM-02:VIEW")).isTrue();
+      assertThat(role.has("ADM-02")).as("Không xuất Excel").isFalse();
+    }
+    assertThat(AdminRole.SHOP_STAFF.has("ADM-02:VIEW")).isFalse();
+  }
+
+  @Test
   void ADM23_noiDung() {
     assertThat(AdminRole.CONTENT.has("ADM-03")).isTrue();
     assertThat(AdminRole.CONTENT.has("ADM-07")).isTrue();

@@ -23,8 +23,8 @@ export const LIMITED_ROLES: readonly AdminRole[] = ["SHOP_STAFF", "TICKET_STAFF"
 /** Quyền của từng vai trò (vai trò toàn quyền để rỗng). */
 export const ROLE_PERMISSIONS: Record<AdminRole, readonly string[]> = {
   ADMIN: [],
-  CONTENT: ["ADM-03", "ADM-04", "ADM-05", "ADM-06", "ADM-07", "ADM-18:VIEW", "ADM-20", "ADM-21"],
-  MODERATOR: ["ADM-15", "ADM-16", "ADM-17", "ADM-27"],
+  CONTENT: ["ADM-02:VIEW", "ADM-03", "ADM-04", "ADM-05", "ADM-06", "ADM-07", "ADM-18:VIEW", "ADM-20", "ADM-21"],
+  MODERATOR: ["ADM-02:VIEW", "ADM-15", "ADM-16", "ADM-17", "ADM-27"],
   SPONSOR: ["ADM-08", "ADM-09", "ADM-10"],
   SHOP_STAFF: ["ADM-09:SCAN"],
   TICKET_STAFF: ["ADM-14:SCAN"],

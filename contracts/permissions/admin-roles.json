@@ -15,14 +15,14 @@
       "label": "Nội dung",
       "fullAccess": false,
       "limited": false,
-      "permissions": ["ADM-03", "ADM-04", "ADM-05", "ADM-06", "ADM-07", "ADM-18:VIEW", "ADM-20", "ADM-21"]
+      "permissions": ["ADM-02:VIEW", "ADM-03", "ADM-04", "ADM-05", "ADM-06", "ADM-07", "ADM-18:VIEW", "ADM-20", "ADM-21"]
     },
     {
       "code": "MODERATOR",
       "label": "Kiểm duyệt",
       "fullAccess": false,
       "limited": false,
-      "permissions": ["ADM-15", "ADM-16", "ADM-17", "ADM-27"]
+      "permissions": ["ADM-02:VIEW", "ADM-15", "ADM-16", "ADM-17", "ADM-27"]
     },
     {
       "code": "SPONSOR",

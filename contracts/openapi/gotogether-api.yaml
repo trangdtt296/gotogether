@@ -2931,6 +2931,45 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/DueDataResponse"
+  /admin/dashboard:
+    get:
+      tags: [Admin – Dashboard]
+      security:
+        - bearerAuth: []
+      operationId: getDashboard
+      summary: Số liệu dashboard theo thành phố, mùa, tháng (ADM-02). Quyền ADM-02 hoặc ADM-02:VIEW.
+      description: Giá trị lọc thiếu hoặc không hợp lệ thì dùng mặc định. Kết quả dùng lại tối đa 5 phút (BR-04).
+      parameters:
+        - { name: cityId, in: query, schema: { type: integer, format: int64 } }
+        - { name: seasonId, in: query, schema: { type: integer, format: int64 } }
+        - { name: month, in: query, schema: { type: string }, description: "Tháng, dạng yyyy-MM" }
+      responses:
+        "200":
+          description: Số liệu và các giá trị lọc đang dùng
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DashboardResponse" }
+        "403":
+          description: Vai trò không được xem
+  /admin/dashboard/export:
+    get:
+      tags: [Admin – Dashboard]
+      security:
+        - bearerAuth: []
+      operationId: exportDashboard
+      summary: Xuất Excel các chỉ số đang lọc (ADM-02 A1). Quyền ADM-02.
+      parameters:
+        - { name: cityId, in: query, schema: { type: integer, format: int64 } }
+        - { name: seasonId, in: query, schema: { type: integer, format: int64 } }
+        - { name: month, in: query, schema: { type: string }, description: "Tháng, dạng yyyy-MM" }
+      responses:
+        "200":
+          description: File .xlsx
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema: { type: string, format: binary }
+        "403":
+          description: Vai trò chỉ được xem
   /admin/dashboard/todo:
     get:
       tags: [Admin – Vận hành]
@@ -4084,6 +4123,79 @@ components:
         checkinLocations: { type: integer, format: int64, description: Tọa độ check-in }
         notifications: { type: integer, format: int64, description: Thông báo }
         lastRunAt: { type: string, format: date-time, description: Lần dọn gần nhất }
+    DashboardResponse:
+      type: object
+      required: [cities, seasons, month, months, targetPercent, trend, weeks, completions, attemptedMissions, completedMissions, newUsers, ages, calculatedAt]
+      properties:
+        cityId: { type: integer, format: int64, nullable: true, description: null là tất cả thành phố }
+        cities:
+          type: array
+          items: { $ref: "#/components/schemas/DashboardCity" }
+        seasonId: { type: integer, format: int64, nullable: true, description: null khi xem tất cả thành phố hoặc thành phố chưa có mùa }
+        seasons:
+          type: array
+          items: { $ref: "#/components/schemas/DashboardSeason" }
+        month: { type: string, description: Tháng đang xem (yyyy-MM) }
+        months:
+          type: array
+          description: Các tháng chọn được, mới nhất trước
+          items: { type: string }
+        targetPercent: { type: integer, description: Ngưỡng go (BR-01) }
+        trend:
+          type: array
+          description: Tối đa 4 tháng, tháng đang xem ở cuối
+          items: { $ref: "#/components/schemas/GoKillMonth" }
+        weeks:
+          type: array
+          items: { $ref: "#/components/schemas/ActiveWeek" }
+        previousWeekGroups: { type: integer, format: int64, nullable: true, description: Số nhóm của tuần trước tuần cuối trong weeks }
+        completions: { type: integer, format: int64 }
+        attemptedMissions: { type: integer, format: int64, description: Số cặp nhóm – nhiệm vụ đã check-in trong tháng }
+        completedMissions: { type: integer, format: int64, description: Số cặp đã hoàn thành trong attemptedMissions }
+        newUsers: { type: integer, format: int64 }
+        ages:
+          type: array
+          description: Rỗng khi chưa có người dùng
+          items: { $ref: "#/components/schemas/AgeGroup" }
+        calculatedAt: { type: string, format: date-time }
+    DashboardCity:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+    DashboardSeason:
+      type: object
+      required: [id, name, running]
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+        running: { type: boolean }
+    GoKillMonth:
+      type: object
+      required: [month, activeGroups, achievedGroups, reached]
+      properties:
+        month: { type: string }
+        activeGroups: { type: integer, format: int64 }
+        achievedGroups: { type: integer, format: int64, description: Nhóm có từ 2 lượt hoàn thành }
+        ratePercent: { type: number, format: double, nullable: true, description: null khi chưa có nhóm hoạt động }
+        reached: { type: boolean }
+    ActiveWeek:
+      type: object
+      required: [startDate, endDate, groups]
+      properties:
+        startDate: { type: string, format: date }
+        endDate: { type: string, format: date }
+        groups: { type: integer, format: int64 }
+    AgeGroup:
+      type: object
+      description: Số người theo giới tính; null là từ 1 tới 4 người (BR-03)
+      required: [label]
+      properties:
+        label: { type: string }
+        male: { type: integer, format: int64, nullable: true }
+        female: { type: integer, format: int64, nullable: true }
+        other: { type: integer, format: int64, nullable: true }
     AdminTodoResponse:
       type: object
       required: [seasonsToFinalize, accountsDue, dataDue]

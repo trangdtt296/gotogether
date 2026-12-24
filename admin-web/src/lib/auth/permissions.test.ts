@@ -38,14 +38,21 @@ describe("Phân quyền Web admin (ADM-23, QĐ-63)", () => {
     expect(sponsorItems.map((i) => i.deferred)).toEqual([true, true, true]);
   });
 
+  it("ADM-02: Nội dung, Kiểm duyệt chỉ xem Dashboard, không xuất Excel", () => {
+    for (const role of ["CONTENT", "MODERATOR"] as const) {
+      expect(codes(role)).toContain("ADM-02");
+      expect(hasPermission(role, "ADM-02")).toBe(false);
+    }
+  });
+
   it("Nhân viên soát vé chỉ thấy Soát vé", () => {
     expect(hasPermission("TICKET_STAFF", "ADM-14:SCAN")).toBe(true);
     expect(hasPermission("TICKET_STAFF", "ADM-14")).toBe(false);
     expect(codes("TICKET_STAFF")).toEqual(["ADM-14"]);
   });
 
-  it("Kiểm duyệt chỉ thấy nhóm Cộng đồng", () => {
-    expect(codes("MODERATOR")).toEqual(["ADM-15", "ADM-16", "ADM-17", "ADM-27"]);
+  it("Kiểm duyệt chỉ thấy Dashboard và nhóm Cộng đồng", () => {
+    expect(codes("MODERATOR")).toEqual(["ADM-02", "ADM-15", "ADM-16", "ADM-17", "ADM-27"]);
   });
 
   it("ADM-23 BR-01: nhân viên quán / soát vé là vai trò giới hạn", () => {
