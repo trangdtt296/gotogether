@@ -55,6 +55,10 @@ export function ModerationScreen() {
     meta: { silentError: true },
   });
 
+  const total = items.data?.totalItems ?? 0;
+  // Hàng chờ trống thì không có gì để mở: bảng chiếm hết bề rộng, không hiện khung trống thứ hai
+  const hasPanel = !!selectedId || total > 0;
+
   const select = (id: number) => {
     const next = new URLSearchParams(search);
     next.set("id", String(id));
@@ -125,20 +129,18 @@ export function ModerationScreen() {
         value={queue}
         onValueChange={(v) => list.setFilters(v === "USER_REPORT" ? {} : { queue: v })}
       >
-        <div className={styles.layout}>
-          <div className={styles.stack}>
-            <div className={styles.filter}>
-              <span id="moderation-status">Trạng thái</span>
-              <Dropdown
-                aria-labelledby="moderation-status"
-                className={styles.select}
-                options={STATUS_OPTIONS}
-                value={status}
-                onValueChange={(v) =>
-                  list.setFilter("status", v === DEFAULT_STATUS ? undefined : v)
-                }
-              />
-            </div>
+        <div className={styles.stack}>
+          <div className={styles.filter}>
+            <span id="moderation-status">Trạng thái</span>
+            <Dropdown
+              aria-labelledby="moderation-status"
+              className={styles.select}
+              options={STATUS_OPTIONS}
+              value={status}
+              onValueChange={(v) => list.setFilter("status", v === DEFAULT_STATUS ? undefined : v)}
+            />
+          </div>
+          <div className={hasPanel ? styles.layout : styles.stack}>
             <DataTable
               label="Hàng chờ báo cáo"
               columns={columns}
@@ -166,33 +168,38 @@ export function ModerationScreen() {
               onClearFilters={() => list.setFilter("status", undefined)}
               onRowClick={(r) => select(r.id)}
             />
-            <Pagination
-              page={page}
-              pageSize={pageSize}
-              total={items.data?.totalItems ?? 0}
-              onPageChange={list.setPage}
-              onPageSizeChange={list.setPageSize}
-            />
-          </div>
-          {selectedId ? (
-            <ModerationDetail
-              key={selectedId}
-              id={selectedId}
-              onMoved={() =>
-                router.replace(`${pathname}?queue=PHOTO_REMOVAL&id=${selectedId}`, {
-                  scroll: false,
-                })
-              }
-            />
-          ) : (
-            <Card>
-              <EmptyState
-                icon="warning"
-                title="Chưa mở mục nào"
-                description="Chọn một mục trong danh sách để xem và xử lý."
+            {total > 0 && (
+              <Pagination
+                page={page}
+                pageSize={pageSize}
+                total={total}
+                onPageChange={list.setPage}
+                onPageSizeChange={list.setPageSize}
               />
-            </Card>
-          )}
+            )}
+            {hasPanel &&
+              (selectedId ? (
+                <div className={styles.detail}>
+                  <ModerationDetail
+                    key={selectedId}
+                    id={selectedId}
+                    onMoved={() =>
+                      router.replace(`${pathname}?queue=PHOTO_REMOVAL&id=${selectedId}`, {
+                        scroll: false,
+                      })
+                    }
+                  />
+                </div>
+              ) : (
+                <Card className={styles.placeholder}>
+                  <EmptyState
+                    icon="warning"
+                    title="Chưa mở mục nào"
+                    description="Chọn một mục trong danh sách để xem và xử lý."
+                  />
+                </Card>
+              ))}
+          </div>
         </div>
       </Tabs>
     </>

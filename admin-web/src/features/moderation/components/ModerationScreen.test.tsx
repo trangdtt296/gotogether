@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { server } from "@/test/msw/server";
 import { ModerationScreen } from "./ModerationScreen";
@@ -12,10 +12,11 @@ vi.stubGlobal(
     disconnect() {}
   },
 );
+let search = "id=7";
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
   usePathname: () => "/moderation",
-  useSearchParams: () => new URLSearchParams("id=7"),
+  useSearchParams: () => new URLSearchParams(search),
 }));
 
 const completion = {
@@ -114,6 +115,30 @@ const reply = (text: string) =>
   });
 
 describe("ModerationScreen (ADM-15)", () => {
+  afterEach(() => {
+    search = "id=7";
+  });
+
+  it("STT 1 (ADM-15): hàng chờ có mục mà chưa mở thì nhắc chọn; hàng chờ trống thì chỉ còn bảng", async () => {
+    search = "";
+    renderScreen();
+    expect(await screen.findByText("Chưa mở mục nào")).toBeInTheDocument();
+    cleanup();
+
+    server.use(
+      http.get("*/admin/moderation/items", () =>
+        HttpResponse.json({ items: [], page: 1, size: 10, totalItems: 0, totalPages: 0 }),
+      ),
+    );
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <ModerationScreen />
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByText("Không có mục nào đang chờ")).toBeInTheDocument();
+    expect(screen.queryByText("Chưa mở mục nào")).not.toBeInTheDocument();
+  });
+
   it("AT-01 (ADM-15): chọn Hủy lượt hoàn thành thì hỏi MSG-A15-01, bấm Hủy lượt mới gửi", async () => {
     const sent = renderScreen();
     fireEvent.click(await screen.findByRole("radio", { name: "Hủy lượt hoàn thành" }));
