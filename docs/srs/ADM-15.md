@@ -127,8 +127,8 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 
 | STT | Thành phần | Loại | Luôn hiển thị | Người dùng sửa được | Nội dung / giá trị mặc định | Mô tả |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 3 tab hàng chờ | Thanh tab + bảng | Có | Không | Báo cáo người dùng |  |
-| 2 | Chi tiết mục | Khối chỉ đọc | Có | Không |  |  |
+| 1 | 3 tab hàng chờ | Thanh tab + bảng | Có | Không | Báo cáo người dùng | Bộ lọc trạng thái nằm trên cả hai khung. Hàng chờ trống thì bảng rộng hết trang, ẩn khung chi tiết và phân trang. |
+| 2 | Chi tiết mục | Khối chỉ đọc | Khi hàng chờ có mục | Không |  | Chưa mở mục nào thì hiện khung nhắc chọn, cao bằng danh sách. |
 | 3 | Hành động | Chọn 1 | Có | Có |  | Ẩn ảnh / Hủy lượt hoàn thành / Khóa tài khoản / Không xử lý vi phạm. |
 | 4 | Ghi chú nội bộ | Ô nhập | Có | Có |  | ≤ 500 ký tự. Có nút “Lưu ghi chú” để lưu khi chưa xử lý xong. |
 | 5 | Trả lời người báo cáo | Ô nhập | Khi người gửi còn tài khoản, hoặc gửi từ ADM-24 | Có |  | 10–1.000 ký tự. Bắt buộc với yêu cầu gỡ ảnh. |

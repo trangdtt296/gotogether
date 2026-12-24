@@ -1,14 +1,43 @@
-/* ADM-15 Báo cáo vi phạm: danh sách bên trái, mục đang mở bên phải */
+/* ADM-15 Báo cáo vi phạm: danh sách bên trái, mục đang mở bên phải, đầu hai khung thẳng hàng */
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-  gap: var(--space-4);
+  grid-template-rows: auto 1fr;
+  gap: var(--space-3) var(--space-4);
   align-items: start;
+}
+
+/* Danh sách ít dòng: bảng giãn theo khung "Chưa mở mục nào" để chân hai khung bằng nhau */
+.layout > :first-child {
+  align-self: stretch;
+}
+
+/* Chi tiết dài hơn danh sách: chạy qua cả hàng phân trang */
+.detail {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  min-width: 0;
+}
+
+/* Chưa mở mục nào: cao bằng đúng bảng bên trái */
+.placeholder {
+  display: grid;
+  grid-row: 1;
+  grid-column: 2;
+  align-self: stretch;
+  place-content: center;
 }
 
 @media (max-width: 1100px) {
   .layout {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+
+  .detail,
+  .placeholder {
+    grid-row: auto;
+    grid-column: auto;
   }
 }
 
