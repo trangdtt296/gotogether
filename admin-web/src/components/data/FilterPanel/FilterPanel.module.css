@@ -19,3 +19,21 @@
     flex: 1;
   }
 }
+
+/* Màn rộng: thêm cột riêng cho nút để ô và nút nằm chung hàng. data-cells = 2 (ô tìm) + số ô lọc.
+ * Cột nút 212px đủ "Xóa lọc" và "Tìm kiếm" nên "Xóa lọc" hiện ra không làm xê dịch. */
+@container (min-width: 1222px) {
+  .panel[data-cells="4"],
+  .panel[data-cells="8"] {
+    grid-template-columns: repeat(4, 232px) 212px;
+  }
+  /* 8 ô: hàng hai bắt đầu lại từ cột đầu, cột nút không nhận ô lọc */
+  .panel[data-cells="8"] > :nth-child(4) {
+    grid-column-start: 1;
+  }
+}
+@container (min-width: 1462px) {
+  .panel[data-cells="5"] {
+    grid-template-columns: repeat(5, 232px) 212px;
+  }
+}

@@ -33,7 +33,7 @@ export interface FilterPanelProps {
 
 /**
  * Khung tìm và lọc phía trên bảng, dùng chung cho mọi màn danh sách (docs/conventions/web.md). Mọi
- * ô luôn hiện: ô tìm 2 cột, ô lọc 1 cột, nút "Tìm kiếm" ở cột cuối.
+ * ô luôn hiện: ô tìm 2 cột, ô lọc 1 cột, nút "Tìm kiếm" ở cột cuối; đủ rộng thì chung một hàng.
  */
 export function FilterPanel({ search, fields, values, onApply }: FilterPanelProps) {
   const id = useId();
@@ -75,7 +75,8 @@ export function FilterPanel({ search, fields, values, onApply }: FilterPanelProp
 
   return (
     <form
-      className={grid.grid}
+      className={`${grid.grid} ${styles.panel}`}
+      data-cells={visible.length + 2}
       role="search"
       aria-label={DATA_TEXT.filters}
       onSubmit={(e) => {
