@@ -1,0 +1,284 @@
+/* ADM-02 Dashboard go/kill */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.filter {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.select {
+  min-width: 220px;
+}
+
+.month {
+  min-width: 160px;
+}
+
+.main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+/* 4 thẻ: một hàng khi rộng, 2 × 2 khi hẹp */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+@media (min-width: 1440px) {
+  .cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.muted,
+.empty {
+  margin: 0;
+  font: var(--type-admin-table);
+  color: var(--text-secondary);
+}
+
+.empty {
+  padding: var(--space-5) 0;
+  font: var(--type-admin-body);
+}
+
+.go,
+.kill {
+  margin: var(--space-2) 0 0;
+  font: var(--type-display-xl);
+  letter-spacing: var(--type-display-xl-tracking);
+}
+
+.go {
+  color: var(--success-text);
+}
+
+.kill {
+  color: var(--danger-text);
+}
+
+.number {
+  font: var(--type-admin-table);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+/* Biểu đồ đường theo tháng */
+.trend {
+  margin: var(--space-5) 0 0;
+}
+
+.plot {
+  position: relative;
+  height: 120px;
+}
+
+.plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.plot line {
+  vector-effect: non-scaling-stroke;
+}
+
+.axis {
+  stroke: var(--border-hairline);
+  stroke-width: 1px;
+}
+
+.target {
+  stroke: var(--text-secondary);
+  stroke-width: 1.5px;
+  stroke-dasharray: 6 4;
+}
+
+.line {
+  stroke: var(--data-1);
+  stroke-width: 2px;
+  stroke-linecap: round;
+}
+
+.targetLabel {
+  position: absolute;
+  left: 0;
+  padding-bottom: 2px;
+  font: var(--type-admin-table);
+  color: var(--text-secondary);
+}
+
+/* Vùng bấm 24px quanh chấm 10px */
+.point {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  transform: translate(-50%, 50%);
+  cursor: default;
+}
+
+.point::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border-radius: var(--radius-pill);
+  background: var(--data-1);
+  box-shadow: 0 0 0 2px var(--surface-card);
+}
+
+.months {
+  display: flex;
+  margin-top: var(--space-2);
+  font: var(--type-admin-table);
+  color: var(--text-secondary);
+}
+
+.months span {
+  flex: 1;
+  text-align: center;
+}
+
+.details {
+  margin-top: var(--space-3);
+  font: var(--type-admin-table);
+  color: var(--text-secondary);
+}
+
+.details summary {
+  cursor: pointer;
+}
+
+.table,
+.ages {
+  width: 100%;
+  border-collapse: collapse;
+  font: var(--type-admin-table);
+  color: var(--text-primary);
+}
+
+.table th,
+.table td {
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--border-hairline);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.table th:first-child {
+  text-align: left;
+}
+
+/* Cột theo tuần */
+.weeks {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.weeks li {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.weekPlot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  width: 100%;
+  height: 200px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.column {
+  flex-shrink: 1;
+  width: 24px;
+  border-radius: 4px 4px 0 0;
+  background: var(--data-1);
+}
+
+.weekLabel {
+  font: var(--type-admin-table);
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+/* Độ tuổi và giới tính */
+.ages {
+  margin-bottom: var(--space-3);
+  table-layout: fixed;
+}
+
+.ages th,
+.ages td {
+  padding: var(--space-2) var(--space-2) var(--space-2) 0;
+  text-align: left;
+}
+
+.ages thead th {
+  color: var(--text-secondary);
+}
+
+.ages th:first-child {
+  width: 120px;
+}
+
+.barCell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.bar {
+  flex: none;
+  min-width: 2px;
+  height: 16px;
+  border-radius: 0 4px 4px 0;
+  background: var(--data-1);
+}
+
+.few {
+  color: var(--text-secondary);
+}
+
+.cardLink {
+  display: block;
+  border-radius: var(--radius-md);
+  color: inherit;
+  text-decoration: none;
+}
+
+.cardLink > * {
+  height: 100%;
+}
+
+.cardLink:hover > * {
+  border-color: var(--action);
+}

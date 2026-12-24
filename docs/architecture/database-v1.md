@@ -111,4 +111,4 @@ Các quy tắc có tham số (giới hạn số lần, thời gian, đổi nhóm
 
 - Entity JPA và repository cho từng bảng: tạo khi làm chức năng của module đó.
 - Thông báo theo giờ của phần phát triển sau (voucher, sự kiện, Premium): chốt cách làm khi phát triển, không dùng job theo giờ (QĐ-82).
-- Thống kê ADM-02 (KAN-20): tổng hợp mỗi giờ, có thể thêm bảng tổng hợp riêng.
+- Thống kê ADM-02: tính khi mở dashboard, máy chủ giữ kết quả tối đa 5 phút trong bộ nhớ (QĐ-82), không có bảng tổng hợp.
