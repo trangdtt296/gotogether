@@ -2,11 +2,9 @@
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
-import { DataTable, Pagination, type Column } from "@/components/data";
+import { DataTable, FilterPanel, Pagination, type Column } from "@/components/data";
 import { PageHeader } from "@/components/layout";
-import { Badge, Button, Dropdown, Input } from "@/components/ui";
-import { listEmptyText, listPlaceholder } from "@/components/ui/Dropdown/listText";
+import { Badge, Button } from "@/components/ui";
 import { GROUP_STATUS, groupQueryKeys } from "@/features/groups/labels";
 import { formatVnDate } from "@/features/legal/effective-time";
 import { api, unwrap, type Schema } from "@/lib/api/client";
@@ -19,7 +17,6 @@ import styles from "./groups.module.css";
 type Row = Schema<"AdminGroup">;
 
 const FILTER_KEYS = ["q", "cityId"] as const;
-const ALL_CITIES = "ALL";
 
 const COLUMNS: Column<Row>[] = [
   {
@@ -53,7 +50,6 @@ export function GroupScreen() {
   const { filters, page, pageSize } = list.params;
   const q = filters.q ?? "";
   const cityId = filters.cityId;
-  const [text, setText] = useState(q);
 
   const cities = useQuery({
     queryKey: [...groupQueryKeys.all, "cities"],
@@ -90,41 +86,18 @@ export function GroupScreen() {
     <>
       <PageHeader title="Nhóm" description="Tra cứu nhóm chơi, xử lý tên và ảnh nhóm vi phạm." />
       <div className={styles.stack}>
-        <form
-          className={styles.search}
-          role="search"
-          onSubmit={(e) => {
-            e.preventDefault();
-            list.setFilter("q", text.trim());
-          }}
-        >
-          <Input
-            name="q"
-            label="Tìm nhóm"
-            placeholder="Tên nhóm hoặc mã 6 ký tự"
-            autoComplete="off"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-          />
-          <label className={styles.filter}>
-            <span>Thành phố</span>
-            <Dropdown
-              aria-label="Thành phố"
-              className={styles.select}
-              placeholder={listPlaceholder(cities, "Chọn thành phố")}
-              emptyText={listEmptyText(cities, "Chưa có thành phố nào")}
-              value={cityId || ALL_CITIES}
-              onValueChange={(next) => list.setFilter("cityId", next === ALL_CITIES ? "" : next)}
-              options={[
-                { value: ALL_CITIES, label: "Tất cả" },
-                ...(cities.data ?? []).map((c) => ({ value: String(c.id), label: c.name })),
-              ]}
-            />
-          </label>
-          <Button type="submit" icon="search">
-            Tìm
-          </Button>
-        </form>
+        <FilterPanel
+          search={{ key: "q", label: "Tìm kiếm", placeholder: "Tên nhóm hoặc mã 6 ký tự" }}
+          values={filters as Record<string, string>}
+          onApply={list.setFilters}
+          fields={[
+            {
+              key: "cityId",
+              label: "Thành phố",
+              options: (cities.data ?? []).map((c) => ({ value: String(c.id), label: c.name })),
+            },
+          ]}
+        />
 
         {openId ? (
           <>

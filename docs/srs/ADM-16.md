@@ -101,7 +101,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 
 | STT | Thành phần | Loại | Luôn hiển thị | Người dùng sửa được | Nội dung / giá trị mặc định | Mô tả |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Ô tìm, bảng kết quả | Ô nhập, nút Tìm, bảng | Có (bảng khi có từ 2 kết quả) | Có | Trống: hiện hướng dẫn nhập từ khóa | Bảng: tên, mã, email, thành phố, ngày tham gia, trạng thái. Từ khóa và người đang mở nằm trên địa chỉ trang. |
+| 1 | Ô tìm, bảng kết quả | Ô nhập, nút “Tìm kiếm”, bảng | Có (bảng khi có từ 2 kết quả) | Có | Trống: hiện hướng dẫn nhập từ khóa | Bảng: tên, mã, email, thành phố, ngày tham gia, trạng thái. Từ khóa và người đang mở nằm trên địa chỉ trang. |
 | 2 | Hồ sơ | Khối chỉ đọc | Khi mở một người | Không |  | Bị khóa: hiện lý do và thời điểm khóa. Chờ xóa: hiện ngày xóa vĩnh viễn. |
 | 3 | Các tab lịch sử | Tab + bảng | Khi mở một người | Không | Nhóm | Nhóm, Nhiệm vụ, Tem, Đề xuất, Báo cáo, Vi phạm, Điều khoản. Bấm đề xuất mở ADM-07, bấm báo cáo mở ADM-15 (theo quyền). Bấm nhóm mở ADM-17. |
 | 4 | Nút Khóa / Mở khóa, Sửa ngày sinh | Nút | Có (Sửa ngày sinh chỉ Quản trị) | Không |  |  |

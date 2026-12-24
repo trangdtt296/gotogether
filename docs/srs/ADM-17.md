@@ -89,7 +89,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 
 | STT | Thành phần | Loại | Luôn hiển thị | Người dùng sửa được | Nội dung / giá trị mặc định | Mô tả |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Ô tìm, bộ lọc, danh sách | Ô nhập, ô chọn, bảng | Có | Có | Trống, “Tất cả” thành phố | Bảng: tên và mã nhóm, thành phố, trưởng nhóm, số thành viên, ngày tạo, trạng thái. Từ khóa, thành phố và nhóm đang mở nằm trên địa chỉ trang. |
+| 1 | Ô tìm, bộ lọc, danh sách | Ô nhập, ô chọn, nút “Tìm kiếm”, bảng | Có | Có | Trống, “Tất cả” thành phố | Bảng: tên và mã nhóm, thành phố, trưởng nhóm, số thành viên, ngày tạo, trạng thái. Từ khóa, thành phố và nhóm đang mở nằm trên địa chỉ trang. |
 | 2 | Chi tiết nhóm | Khối chỉ đọc + tab | Khi mở một nhóm | Không | Tab Thành viên | Tab Thành viên (bấm tên mở ADM-16) và Lượt hoàn thành. Nhóm đã giải tán hiện thành viên lúc giải tán. |
 | 3 | Nút Đặt lại tên, Ẩn ảnh nhóm | Nút | Khi nhóm hoạt động; Ẩn ảnh chỉ khi nhóm đang có ảnh | Không |  | Mở hộp thoại nhập tên mới, lý do. |
 

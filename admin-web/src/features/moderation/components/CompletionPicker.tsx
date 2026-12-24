@@ -54,8 +54,8 @@ export function CompletionPicker({
           autoComplete="off"
           onChange={(e) => setText(e.target.value)}
         />
-        <Button type="submit" disabled={!text.trim()}>
-          Tìm
+        <Button type="submit" icon="search" disabled={!text.trim()}>
+          Tìm kiếm
         </Button>
       </form>
       {results.isLoading && <Skeleton height="120px" />}
