@@ -1,0 +1,161 @@
+.trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  min-width: 0;
+  height: var(--size-admin-control);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font: var(--type-admin-body);
+  text-align: left;
+  cursor: pointer;
+}
+.trigger:focus,
+.trigger[data-state="open"] {
+  outline: none;
+  border-color: var(--border-focus);
+}
+.trigger[data-placeholder] {
+  color: var(--text-secondary);
+}
+.value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Nổi trên cả hộp thoại / drawer, như Dropdown */
+.content {
+  z-index: 110;
+  padding: var(--space-4);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-raised);
+  color: var(--text-primary);
+  font: var(--type-admin-body);
+}
+.content:focus {
+  outline: none;
+}
+.months {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-5);
+}
+.nav {
+  position: absolute;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.nav:hover:not(:disabled) {
+  background: var(--surface-sunken);
+}
+.nav:disabled {
+  color: var(--text-disabled);
+  cursor: default;
+}
+.prev {
+  left: 0;
+  transform: rotate(180deg);
+}
+.next {
+  right: 0;
+}
+.title {
+  margin: 0 0 var(--space-2);
+  font-weight: 700;
+  line-height: 32px;
+  text-align: center;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, 36px);
+  row-gap: 2px;
+}
+.weekday {
+  font: var(--type-admin-table);
+  line-height: 28px;
+  text-align: center;
+  color: var(--text-secondary);
+}
+.day {
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.day span {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  border-radius: var(--radius-sm);
+}
+.day:hover:not(:disabled) span {
+  background: var(--surface-sunken);
+}
+.day:focus {
+  outline: none;
+}
+.day:focus-visible span {
+  outline: var(--size-focus-ring) solid var(--border-focus);
+  outline-offset: -2px;
+}
+.day:disabled {
+  color: var(--text-disabled);
+  cursor: default;
+}
+.today span {
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+.inRange,
+.inRange:hover:not(:disabled) span {
+  background: var(--action-tint);
+}
+.start {
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+}
+.end {
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+.start.end {
+  border-radius: var(--radius-sm);
+}
+.start span,
+.end span,
+.start:hover:not(:disabled) span,
+.end:hover:not(:disabled) span {
+  background: var(--action-strong);
+  color: var(--text-on-brand);
+  font-weight: 700;
+}
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 36px;
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-hairline);
+  color: var(--text-secondary);
+}

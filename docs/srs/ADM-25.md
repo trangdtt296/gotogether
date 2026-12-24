@@ -83,7 +83,7 @@ ADM-25 tra cứu nhật ký quản trị (audit log) mà NFR-08 bắt buộc ghi
 | BR-03 | Không ghi mật khẩu, mã OTP, mã voucher đầy đủ; dữ liệu cá nhân trong giá trị cũ / mới được che một phần (ví dụ email m***@gmail.com). |
 | BR-04 | Chỉ vai trò Quản trị xem được. |
 
-> Bản dựng thực tế: chi tiết cũ → mới mở ở ngăn bên phải; khoảng thời gian chọn 7 / 30 / 90 ngày, 1 năm hoặc chọn ngày; IP hiện đầy đủ (chỉ vai trò Quản trị xem được). Nút “Xem nhật ký” gắn theo từng màn khi màn đó được làm.
+> Bản dựng thực tế: chi tiết cũ → mới mở ở ngăn bên phải; khoảng thời gian chọn 7 / 30 / 90 ngày, 1 năm hoặc chọn ngày (một ô “Từ ngày – đến ngày”, chọn ngày đầu và ngày cuối trên cùng lịch đôi); IP hiện đầy đủ (chỉ vai trò Quản trị xem được). Nút “Xem nhật ký” gắn theo từng màn khi màn đó được làm.
 
 ## 5. Thiết kế màn hình (wireframe)
 

@@ -4,7 +4,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { DataTable, FilterPanel, Pagination, type Column } from "@/components/data";
 import { PageHeader } from "@/components/layout";
-import { Badge } from "@/components/ui";
+import { Badge, formatIsoDay, todayVn } from "@/components/ui";
 import { cityQueryKeys } from "@/features/cities/types";
 import { formatVnDateTime } from "@/features/legal/effective-time";
 import { PROPOSAL_STATUS, proposalQueryKeys } from "@/features/proposals/status";
@@ -123,8 +123,7 @@ export function ProposalQueueScreen() {
               defaultValue: DEFAULT_STATUS,
             },
             { key: "cityId", label: FILTER_LABELS.cityId, options: cityOptions },
-            { key: "from", label: FILTER_LABELS.from, type: "date" },
-            { key: "to", label: FILTER_LABELS.to, type: "date" },
+            { key: "from", toKey: "to", label: "Ngày gửi", type: "dateRange", max: todayVn() },
           ]}
         />
         <DataTable
@@ -143,6 +142,7 @@ export function ProposalQueueScreen() {
             description: "Đề xuất người chơi gửi từ app sẽ hiện ở đây.",
           }}
           activeFilters={list.activeFilterLabels(FILTER_LABELS, (name, value) => {
+            if (name === "from" || name === "to") return formatIsoDay(value);
             const options =
               name === "cityId" ? cityOptions : name === "status" ? STATUS_OPTIONS : [];
             return options.find((o) => o.value === value)?.label ?? value;

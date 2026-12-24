@@ -26,7 +26,8 @@
 .field input {
   box-shadow: inset 0 0 0 1px var(--border-default);
 }
-.search {
+/* Ô tìm và ô khoảng ngày cần rộng gấp đôi */
+.wide {
   grid-column: span 2;
 }
 .label {

@@ -2,13 +2,17 @@
 
 import { useId, useState } from "react";
 import { DATA_TEXT } from "@/components/data/texts";
-import { Button, fieldStyles, Select } from "@/components/ui";
+import { Button, DateRangePicker, fieldStyles, Select } from "@/components/ui";
 import styles from "./FilterPanel.module.css";
 
 export interface FilterField {
   key: string;
   label: string;
-  type?: "select" | "date";
+  /** `dateRange`: một ô chọn khoảng ngày, `key` giữ ngày đầu, `toKey` giữ ngày cuối. */
+  type?: "select" | "dateRange";
+  toKey?: string;
+  /** Ngày cuối được chọn của `dateRange`. */
+  max?: string;
   options?: { value: string; label: string }[];
   /** Giá trị khi chưa lọc; có giá trị này thì ô không bỏ chọn được. */
   defaultValue?: string;
@@ -37,23 +41,21 @@ export function FilterPanel({ search, fields, values, onApply }: FilterPanelProp
   // Bộ lọc đổi từ ngoài (URL, "Xóa lọc" ở bảng trống) thì các ô nhận giá trị mới
   if (state.applied !== applied) setState({ applied, draft: values });
   const draft = state.draft;
-  const set = (key: string, value: string) =>
-    setState({ applied, draft: { ...draft, [key]: value } });
+  const merge = (next: Record<string, string>) =>
+    setState({ applied, draft: { ...draft, ...next } });
+  const set = (key: string, value: string) => merge({ [key]: value });
 
   const visible = fields.filter((f) => f.visibleWhen?.(draft) ?? true);
 
   const control = (f: FilterField) =>
-    f.type === "date" ? (
-      <div key={f.key} className={styles.field}>
-        <label htmlFor={`${id}-${f.key}`} className={styles.label}>
-          {f.label}
-        </label>
-        <input
-          id={`${id}-${f.key}`}
-          type="date"
-          className={fieldStyles.control}
-          value={draft[f.key] ?? ""}
-          onChange={(e) => set(f.key, e.target.value)}
+    f.type === "dateRange" && f.toKey ? (
+      <div key={f.key} className={`${styles.field} ${styles.wide}`}>
+        <span className={styles.label}>{f.label}</span>
+        <DateRangePicker
+          label={f.label}
+          max={f.max}
+          value={{ from: draft[f.key] ?? "", to: draft[f.toKey] ?? "" }}
+          onChange={({ from, to }) => merge({ [f.key]: from, [f.toKey!]: to })}
         />
       </div>
     ) : (
@@ -81,7 +83,7 @@ export function FilterPanel({ search, fields, values, onApply }: FilterPanelProp
       }}
     >
       <div className={styles.fields}>
-        <div className={[styles.field, styles.search].join(" ")}>
+        <div className={[styles.field, styles.wide].join(" ")}>
           <label htmlFor={`${id}-search`} className={styles.label}>
             {search.label}
           </label>

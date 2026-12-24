@@ -9,7 +9,13 @@ describe("FilterPanel", () => {
         search={{ key: "q", label: "Tìm kiếm", placeholder: "Từ khóa" }}
         fields={[
           ...fields,
-          { key: "from", label: "Từ ngày", type: "date", visibleWhen: (d) => d.q === "x" },
+          {
+            key: "from",
+            toKey: "to",
+            label: "Gửi trong khoảng",
+            type: "dateRange",
+            visibleWhen: (d) => d.q === "x",
+          },
         ]}
         values={{}}
         onApply={vi.fn()}
@@ -17,9 +23,9 @@ describe("FilterPanel", () => {
     );
     expect(screen.getAllByRole("combobox")).toHaveLength(4);
     expect(screen.getAllByRole("button")).toHaveLength(1);
-    expect(screen.queryByLabelText("Từ ngày")).toBeNull();
+    expect(screen.queryByRole("button", { name: /Gửi trong khoảng/ })).toBeNull();
     fireEvent.change(screen.getByPlaceholderText("Từ khóa"), { target: { value: "x" } });
-    expect(screen.getByLabelText("Từ ngày")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Gửi trong khoảng/ })).toBeInTheDocument();
   });
 
   it("chỉ lọc khi bấm Tìm kiếm; Xóa lọc trả về rỗng", () => {
