@@ -55,6 +55,11 @@ final class AuditLogLabels {
           Map.entry("SEASON_DELETE", "Xóa mùa"),
           Map.entry("SEASON_FINALIZE", "Chốt bảng xếp hạng"),
           Map.entry("SEASON_POSTER_OPEN", "Mở poster cuối mùa"),
+          Map.entry("POSTER_TEMPLATE_CREATE", "Thêm mẫu poster"),
+          Map.entry("POSTER_TEMPLATE_UPDATE", "Sửa mẫu poster"),
+          Map.entry("POSTER_TEMPLATE_ENABLE", "Bật mẫu poster"),
+          Map.entry("POSTER_TEMPLATE_DISABLE", "Tắt mẫu poster"),
+          Map.entry("BADGE_UPDATE", "Sửa huy hiệu"),
           Map.entry("SYSTEM_PARAMETER_UPDATE", "Đổi tham số"),
           Map.entry("WORD_LIST_UPDATE", "Sửa danh sách từ"),
           Map.entry("AUDIT_LOG_EXPORT", "Xuất nhật ký"));
@@ -72,6 +77,8 @@ final class AuditLogLabels {
           Map.entry("MISSION_COMPLETION", "Lượt hoàn thành"),
           Map.entry("MISSION_SCHEDULE", "Lịch nhiệm vụ"),
           Map.entry("SEASON", "Mùa chơi"),
+          Map.entry("POSTER_TEMPLATE", "Mẫu poster"),
+          Map.entry("BADGE", "Huy hiệu"),
           Map.entry("SYSTEM_PARAMETER", "Tham số"),
           Map.entry("WORD_LIST", "Danh sách từ"),
           Map.entry("AUDIT_LOG", "Nhật ký"));

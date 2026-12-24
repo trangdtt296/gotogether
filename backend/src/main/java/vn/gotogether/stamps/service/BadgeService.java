@@ -54,12 +54,13 @@ public class BadgeService {
         repository.bestSeasonCoverage(userId));
   }
 
-  public List<Progress> progress(Metrics m) {
-    List<Progress> out = new ArrayList<>();
-    for (BadgeRow b : repository.enabledBadges()) {
-      out.add(progressOf(b, m));
-    }
-    return out;
+  /** Tiến độ các huy hiệu hiện ở Bộ sưu tập của người dùng. */
+  public List<Progress> visibleProgress(long userId, Metrics m) {
+    return progress(repository.visibleBadges(userId), m);
+  }
+
+  private static List<Progress> progress(List<BadgeRow> badges, Metrics m) {
+    return badges.stream().map(b -> progressOf(b, m)).toList();
   }
 
   private static Progress progressOf(BadgeRow b, Metrics m) {
@@ -90,7 +91,7 @@ public class BadgeService {
     Instant now = Instant.now(clock);
     Map<Long, Instant> had = repository.awarded(userId);
     List<BadgeRow> fresh = new ArrayList<>();
-    for (Progress p : progress(metrics(userId))) {
+    for (Progress p : progress(repository.enabledBadges(), metrics(userId))) {
       if (p.met()
           && !had.containsKey(p.badge().id())
           && repository.award(userId, p.badge().id(), now)) {

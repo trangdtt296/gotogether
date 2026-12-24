@@ -20,9 +20,10 @@ public class PosterRepository {
   public record PhotoRow(
       long stampId, long missionId, String difficulty, int weekNo, Instant awardedAt) {}
 
-  public record SettingRow(String aspect, String selectedStampIdsJson) {}
+  public record SettingRow(String aspect, String selectedStampIdsJson, Long templateId) {}
 
-  public record TemplateRow(long id, String name) {}
+  public record TemplateRow(
+      long id, String name, String textTone, String portraitKey, String squareKey) {}
 
   public Optional<SeasonRow> season(long cityId, long seasonId) {
     return jdbc
@@ -102,10 +103,14 @@ public class PosterRepository {
     return jdbc
         .query(
             """
-            SELECT aspect, selected_stamp_ids::text AS ids FROM user_poster_setting
+            SELECT aspect, selected_stamp_ids::text AS ids, template_id FROM user_poster_setting
             WHERE user_id = ? AND season_id = ? AND city_id = ?
             """,
-            (rs, i) -> new SettingRow(rs.getString("aspect"), rs.getString("ids")),
+            (rs, i) ->
+                new SettingRow(
+                    rs.getString("aspect"),
+                    rs.getString("ids"),
+                    rs.getObject("template_id", Long.class)),
             userId,
             seasonId,
             cityId)
@@ -113,33 +118,48 @@ public class PosterRepository {
         .findFirst();
   }
 
-  /** BR-06: lưu theo User ID, không ảnh hưởng người khác. */
+  /** BR-06: lưu theo User ID. {@code templateId} trống thì giữ mẫu đã chọn trước đó. */
   public void saveSetting(
-      long userId, long seasonId, long cityId, String aspect, String selectedStampIdsJson) {
+      long userId,
+      long seasonId,
+      long cityId,
+      String aspect,
+      String selectedStampIdsJson,
+      Long templateId) {
     jdbc.update(
         """
         INSERT INTO user_poster_setting (user_id, season_id, city_id, aspect, selected_stamp_ids,
-                                         updated_at)
-        VALUES (?, ?, ?, ?, ?::jsonb, now())
+                                         template_id, updated_at)
+        VALUES (?, ?, ?, ?, ?::jsonb, ?, now())
         ON CONFLICT (user_id, season_id, city_id)
         DO UPDATE SET aspect = EXCLUDED.aspect, selected_stamp_ids = EXCLUDED.selected_stamp_ids,
+                      template_id = COALESCE(EXCLUDED.template_id,
+                                             user_poster_setting.template_id),
                       updated_at = now()
         """,
         userId,
         seasonId,
         cityId,
         aspect,
-        selectedStampIdsJson);
+        selectedStampIdsJson,
+        templateId);
   }
 
   /** BR-09: MVP chỉ có mẫu miễn phí. */
   public List<TemplateRow> basicTemplates() {
     return jdbc.query(
         """
-        SELECT id, name FROM poster_template WHERE enabled AND tier = 'BASIC'
+        SELECT id, name, text_tone, file_url_9x16, file_url_1x1
+        FROM poster_template WHERE enabled AND tier = 'BASIC'
         ORDER BY sort_order, id
         """,
-        (rs, i) -> new TemplateRow(rs.getLong("id"), rs.getString("name")));
+        (rs, i) ->
+            new TemplateRow(
+                rs.getLong("id"),
+                rs.getString("name"),
+                rs.getString("text_tone"),
+                rs.getString("file_url_9x16"),
+                rs.getString("file_url_1x1")));
   }
 
   /** Khóa lưu trữ ảnh của tem thuộc người dùng; rỗng nếu không phải của họ hoặc ảnh bị ẩn. */

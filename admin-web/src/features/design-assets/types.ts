@@ -1,0 +1,29 @@
+import type { Schema } from "@/lib/api/client";
+import { fillMsgParams, requireMsg } from "@/lib/messages";
+
+export type PosterTemplate = Schema<"AdminPosterTemplate">;
+export type Badge = Schema<"AdminBadge">;
+export type TextTone = PosterTemplate["textTone"];
+
+export const templatesKey = ["poster-templates"] as const;
+export const badgesKey = ["badges"] as const;
+
+export const TEMPLATE_NAME_MAX = 30;
+
+export const TEXT_TONES: { value: TextTone; label: string }[] = [
+  { value: "DARK", label: "Chữ tối, cho ảnh nền sáng" },
+  { value: "LIGHT", label: "Chữ sáng, cho ảnh nền tối" },
+];
+
+/** Chỉ số xét huy hiệu; loại chỉ số cố định, chỉ sửa được ngưỡng (BR-04). */
+export const BADGE_METRICS: Record<string, string> = {
+  STAMP_COUNT: "Số tem",
+  HARD_STAMP_COUNT: "Số nhiệm vụ Khó",
+  CITY_COUNT: "Số thành phố có tem",
+  APPROVED_PROPOSALS: "Số đề xuất được duyệt",
+  CONSECUTIVE_WEEKS: "Số tuần liên tiếp có tem",
+  FULL_SEASON_WEEKS: "Đủ mọi tuần của một mùa",
+};
+
+export const savedMessage = (name: string) =>
+  fillMsgParams(requireMsg("MSG-A20-03").body, { tên: name });

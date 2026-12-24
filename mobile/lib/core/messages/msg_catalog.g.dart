@@ -424,6 +424,8 @@ abstract final class MsgCode {
   static const MSG_A19_16 = "MSG-A19-16";
   static const MSG_A19_17 = "MSG-A19-17";
   static const MSG_A20_01 = "MSG-A20-01";
+  static const MSG_A20_02 = "MSG-A20-02";
+  static const MSG_A20_03 = "MSG-A20-03";
   static const MSG_A21_01 = "MSG-A21-01";
   static const MSG_A21_02 = "MSG-A21-02";
   static const MSG_A21_03 = "MSG-A21-03";
@@ -879,6 +881,8 @@ const Map<String, MsgInfo> msgCatalog = {
   "MSG-A19-16": MsgInfo(code: "MSG-A19-16", screen: "ADM-19", type: "Thông báo", display: "Toast", title: "", body: "Đã chốt {x} và mở poster cuối mùa.", buttons: ""),
   "MSG-A19-17": MsgInfo(code: "MSG-A19-17", screen: "ADM-19", type: "Lỗi", display: "Toast", title: "", body: "Chưa chốt được {x}: mùa chưa kết thúc đủ 1 ngày hoặc đã được chốt.", buttons: ""),
   "MSG-A20-01": MsgInfo(code: "MSG-A20-01", screen: "ADM-20", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Tệp chưa đúng định dạng hoặc kích thước khung chuẩn.", buttons: ""),
+  "MSG-A20-02": MsgInfo(code: "MSG-A20-02", screen: "ADM-20", type: "Lỗi", display: "Banner", title: "", body: "Không tắt được: phải luôn có ít nhất 1 mẫu poster đang bật.", buttons: ""),
+  "MSG-A20-03": MsgInfo(code: "MSG-A20-03", screen: "ADM-20", type: "Thành công", display: "Toast", title: "", body: "Đã lưu {tên}.", buttons: ""),
   "MSG-A21-01": MsgInfo(code: "MSG-A21-01", screen: "ADM-21", type: "Xác nhận", display: "Popup", title: "Gửi thông báo?", body: "Dự kiến {n} người nhận đẩy (đã trừ người tắt loại này).", buttons: "Hủy, Gửi"),
   "MSG-A21-02": MsgInfo(code: "MSG-A21-02", screen: "ADM-21", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Tiêu đề tối đa 50 ký tự, nội dung tối đa 150 ký tự.", buttons: ""),
   "MSG-A21-03": MsgInfo(code: "MSG-A21-03", screen: "ADM-21", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Không gửi thông báo từ 22:00 tới 07:00.", buttons: ""),

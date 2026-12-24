@@ -21,6 +21,7 @@ import vn.gotogether.settings.api.SystemParameterApi;
 import vn.gotogether.shared.error.BusinessException;
 import vn.gotogether.shared.error.MsgCode;
 import vn.gotogether.shared.error.NotFoundException;
+import vn.gotogether.shared.storage.FileStorage;
 import vn.gotogether.stamps.dto.request.PosterSettingRequest;
 import vn.gotogether.stamps.dto.response.CollectionResponse;
 import vn.gotogether.stamps.dto.response.PosterResponse;
@@ -51,6 +52,7 @@ public class PosterService {
   private final CityApi cities;
   private final SystemParameterApi params;
   private final AlbumService album;
+  private final FileStorage storage;
   private final Clock clock;
 
   /**
@@ -77,6 +79,7 @@ public class PosterService {
             .orElse(null);
     int min = params.getInt(ParamKey.COMMUNITY_POSTER_MIN_STAMPS);
     SeasonRow season = chosen == null ? null : repository.season(cityId, chosen).orElse(null);
+    List<PosterTemplate> templates = templates();
     if (season == null) {
       return new PosterResponse(
           cityId,
@@ -94,7 +97,8 @@ public class PosterService {
           List.of(),
           null,
           List.of(),
-          templates());
+          templates,
+          chosenTemplate(templates, null));
     }
 
     int count = repository.stampCount(userId, season.id(), false);
@@ -136,7 +140,9 @@ public class PosterService {
         photos.stream()
             .map(p -> new PosterPhoto(p.stampId(), p.missionId(), p.difficulty(), p.weekNo()))
             .toList(),
-        templates());
+        templates,
+        chosenTemplate(
+            templates, setting.map(PosterRepository.SettingRow::templateId).orElse(null)));
   }
 
   /**
@@ -209,7 +215,8 @@ public class PosterService {
         request.seasonId(),
         request.cityId(),
         request.aspect(),
-        ids == null ? null : toJson(ids));
+        ids == null ? null : toJson(ids),
+        enabledTemplate(request.templateId()));
     return poster(userId, request.cityId(), request.seasonId());
   }
 
@@ -225,8 +232,38 @@ public class PosterService {
 
   private List<PosterTemplate> templates() {
     return repository.basicTemplates().stream()
-        .map(t -> new PosterTemplate(t.id(), t.name()))
+        // Kho ảnh chưa có địa chỉ công khai thì bỏ mẫu này, không vẽ nhầm thành "Cơ bản"
+        .filter(t -> t.portraitKey() == null || publicUrl(t.portraitKey()) != null)
+        .map(
+            t ->
+                new PosterTemplate(
+                    t.id(),
+                    t.name(),
+                    t.textTone(),
+                    publicUrl(t.portraitKey()),
+                    publicUrl(t.squareKey())))
         .toList();
+  }
+
+  private String publicUrl(String key) {
+    return key == null ? null : storage.publicUrl(key).orElse(null);
+  }
+
+  /** Mẫu đã chọn mà admin vừa tắt thì dùng mẫu đầu tiên đang bật (ADM-20 BR-01 bảo đảm luôn có). */
+  private static Long chosenTemplate(List<PosterTemplate> templates, Long chosen) {
+    return templates.stream()
+        .map(PosterTemplate::id)
+        .filter(id -> id.equals(chosen))
+        .findFirst()
+        .or(() -> templates.stream().map(PosterTemplate::id).findFirst())
+        .orElse(null);
+  }
+
+  /** Mẫu vừa bị tắt trong lúc người dùng đang chọn thì bỏ qua, giữ mẫu đang lưu. */
+  private Long enabledTemplate(Long id) {
+    return id != null && repository.basicTemplates().stream().anyMatch(t -> t.id() == id)
+        ? id
+        : null;
   }
 
   static List<Long> parseIds(String json) {

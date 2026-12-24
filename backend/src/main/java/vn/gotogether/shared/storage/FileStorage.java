@@ -32,8 +32,13 @@ public interface FileStorage {
    */
   Optional<String> publicUrl(String key);
 
-  /** Chỉ ảnh đại diện và ảnh nhóm được xem công khai; ảnh check-in, album là riêng tư (NFR-06). */
+  /**
+   * Chỉ ảnh đại diện, ảnh nhóm và nền mẫu poster được xem công khai; ảnh check-in, album là riêng
+   * tư (NFR-06).
+   */
   static boolean isPublic(String key) {
-    return key.startsWith("avatars/") || key.startsWith("group-avatars/");
+    return key.startsWith("avatars/")
+        || key.startsWith("group-avatars/")
+        || key.startsWith("poster-templates/");
   }
 }
