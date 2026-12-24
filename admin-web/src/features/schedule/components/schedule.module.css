@@ -9,25 +9,7 @@
   gap: var(--space-3);
 }
 
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  align-items: flex-end;
-}
-
-.toolbarField {
-  min-width: 220px;
-}
-
-/* Tiến độ xếp lịch: cùng hàng với ô chọn mùa / thành phố, đẩy sang phải */
-/* Tiến độ: rộng đúng bằng khung Nhiệm vụ Sẵn sàng bên phải (320px), chữ nằm trên thanh */
-.status {
-  width: 320px;
-  max-width: 100%;
-  margin-left: auto;
-}
-
+/* Tiến độ xếp lịch: hai cột cuối khung lọc, chữ nằm trên thanh */
 .progress {
   display: flex;
   flex-direction: column;
@@ -746,5 +728,15 @@ button.cell[data-empty]:focus-visible .dragHint {
   .side .list {
     scrollbar-width: auto;
     scrollbar-color: auto;
+  }
+}
+
+/* Màn nhỏ: lưới giữ bề rộng đọc được và cuộn ngang trong khung */
+@container (max-width: 680px) {
+  .grid {
+    overflow-x: auto;
+  }
+  .grid > * {
+    min-width: 640px;
   }
 }

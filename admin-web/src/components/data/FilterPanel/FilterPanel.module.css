@@ -1,41 +1,14 @@
-/* Các ô bên trái, nút bên phải ngang hàng ô cuối. Cột nút rộng cố định (đủ "Xóa lọc" và "Tìm kiếm")
- * để các ô không co giãn khi "Xóa lọc" hiện ra. */
-.panel {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 232px;
-  align-items: end;
-  gap: var(--space-4);
-  padding: var(--space-4);
-  border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-md);
-  background: var(--surface-card);
-  box-shadow: var(--shadow-card);
-}
-.fields {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: var(--space-3);
-}
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  min-width: 0;
-}
 /* Cùng màu viền với ô chọn bên cạnh; rê chuột, focus vẫn theo kiểu chung */
 .field input {
   box-shadow: inset 0 0 0 1px var(--border-default);
 }
-.search {
-  grid-column: span 2;
-}
-.label {
-  font: var(--type-admin-label);
-  letter-spacing: var(--type-admin-label-tracking);
-  color: var(--text-secondary);
+/* Màn nhỏ: ô và nút chung một lưới, nút ở cột cuối */
+.last {
+  display: contents;
 }
 .buttons {
   display: flex;
+  grid-column: -2 / -1;
   justify-content: flex-end;
   gap: var(--space-2);
 }
@@ -43,9 +16,40 @@
   flex-shrink: 0;
 }
 
-/* Theo bề rộng vùng chứa (container), không theo màn hình: bảng 2 cột cũng không bị bóp ô lọc */
-@container (max-width: 760px) {
-  .panel {
-    grid-template-columns: minmax(0, 1fr);
+/* Điện thoại: hai nút chia đều bề ngang, dễ bấm */
+@container (max-width: 480px) {
+  .buttons > * {
+    flex: 1;
+  }
+}
+
+/* Máy tính: ô xếp nối tiếp, dùng hết bề ngang; hết chỗ thì xuống hàng. Ô cuối và nút là một nhóm
+ * nên nút không bao giờ đứng riêng một hàng và luôn sát mép phải. */
+@container (min-width: 718px) {
+  .panel.panel {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .field {
+    flex: 0 0 224px;
+  }
+  .search {
+    flex-basis: 460px;
+  }
+  /* Ít ô: ô tìm co được tới 400px để mọi ô và nút vừa một hàng; còn chỗ thì vẫn dài 460px */
+  .panel[data-few="true"] .search {
+    flex: 1000 0 400px;
+    max-width: 460px;
+  }
+  .last {
+    display: flex;
+    flex: 1 0 auto;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+  /* Đủ "Xóa lọc" và "Tìm kiếm" nên "Xóa lọc" hiện ra không làm ô xuống hàng */
+  .buttons {
+    min-width: 212px;
   }
 }

@@ -3,7 +3,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
-import { DataTable, Pagination, type Column } from "@/components/data";
+import { DataTable, FilterGrid, FilterItem, Pagination, type Column } from "@/components/data";
 import { PageHeader } from "@/components/layout";
 import { Badge, Dropdown, Icon } from "@/components/ui";
 import { listEmptyText, listPlaceholder } from "@/components/ui/Dropdown/listText";
@@ -127,12 +127,10 @@ export function LeaderboardScreen() {
     <>
       <PageHeader title="Bảng xếp hạng" description="Nhóm chơi và thứ hạng của từng mùa." />
       <div className={styles.stack}>
-        <div className={styles.toolbar}>
-          <label className={styles.filter}>
-            <span>Thành phố</span>
+        <FilterGrid>
+          <FilterItem label="Thành phố">
             <Dropdown
               aria-label="Thành phố"
-              className={styles.select}
               placeholder={listPlaceholder(board, "Chọn thành phố")}
               emptyText={listEmptyText(board, "Chưa có thành phố nào")}
               value={data?.cityId ? String(data.cityId) : ""}
@@ -140,12 +138,10 @@ export function LeaderboardScreen() {
               onValueChange={(cityId) => list.setFilters({ cityId })}
               options={(data?.cities ?? []).map((c) => ({ value: String(c.id), label: c.name }))}
             />
-          </label>
-          <label className={styles.filter}>
-            <span>Mùa</span>
+          </FilterItem>
+          <FilterItem label="Mùa">
             <Dropdown
               aria-label="Mùa"
-              className={styles.select}
               placeholder={listPlaceholder(board, "Chọn mùa")}
               emptyText={listEmptyText(
                 board,
@@ -161,8 +157,8 @@ export function LeaderboardScreen() {
                 label: s.running ? `${s.name} (đang chạy)` : s.name,
               }))}
             />
-          </label>
-        </div>
+          </FilterItem>
+        </FilterGrid>
 
         {data && season && (
           <div className={styles.summary}>

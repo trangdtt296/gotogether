@@ -35,6 +35,7 @@
 
 /* Dùng chung cho input / select / textarea */
 .control {
+  text-overflow: ellipsis;
   width: 100%;
   min-height: var(--size-admin-control);
   padding: 0 var(--space-3);

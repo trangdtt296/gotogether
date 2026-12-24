@@ -44,3 +44,9 @@
   background: var(--border-strong);
   background-clip: content-box;
 }
+
+@media (max-width: 600px) {
+  .content {
+    padding: var(--space-4);
+  }
+}

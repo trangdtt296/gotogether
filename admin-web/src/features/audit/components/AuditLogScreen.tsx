@@ -4,7 +4,7 @@ import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { DataTable, FilterPanel, Pagination, type Column } from "@/components/data";
 import { PageHeader } from "@/components/layout";
-import { Button, Drawer, toast } from "@/components/ui";
+import { Button, Drawer, toast, todayVn } from "@/components/ui";
 import { toVnLocal, formatVnDateTime } from "@/features/legal/effective-time";
 import { actionLabel, targetText, targetTypeLabel } from "@/features/audit/labels";
 import { api, unwrap, type Schema } from "@/lib/api/client";
@@ -166,8 +166,14 @@ export function AuditLogScreen() {
                 label: actionLabel(a),
               })),
             },
-            { key: "from", label: "Từ ngày", type: "date", visibleWhen: isCustom },
-            { key: "to", label: "Đến ngày", type: "date", visibleWhen: isCustom },
+            {
+              key: "from",
+              toKey: "to",
+              label: "Từ ngày – đến ngày",
+              type: "dateRange",
+              max: todayVn(),
+              visibleWhen: isCustom,
+            },
             {
               key: "actorId",
               label: "Tài khoản",

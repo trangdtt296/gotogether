@@ -58,7 +58,7 @@ ADM-06 liệt kê đề xuất nhiệm vụ của người chơi theo bảng tr�
 
 ### Luồng thay thế – A1. Lọc
 
-1. Lọc theo trạng thái, thành phố, khoảng thời gian; tìm theo tên hoặc người gửi.
+1. Lọc theo trạng thái, thành phố, khoảng thời gian (một ô “Ngày gửi”, chọn ngày đầu và ngày cuối trên cùng lịch đôi); tìm theo tên hoặc người gửi.
 
 ### Luồng ngoại lệ – E1. Mất mạng / máy chủ lỗi
 
