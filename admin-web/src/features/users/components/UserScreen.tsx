@@ -2,10 +2,9 @@
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
-import { DataTable, Pagination, type Column } from "@/components/data";
+import { DataTable, FilterPanel, Pagination, type Column } from "@/components/data";
 import { PageHeader } from "@/components/layout";
-import { Badge, Button, Card, EmptyState, Input, TabPanel, Tabs } from "@/components/ui";
+import { Badge, Button, Card, EmptyState, TabPanel, Tabs } from "@/components/ui";
 import { formatVnDate } from "@/features/legal/effective-time";
 import { dataExportQueryKeys, USER_STATUS, userQueryKeys } from "@/features/users/labels";
 import { api, unwrap, type Schema } from "@/lib/api/client";
@@ -53,7 +52,6 @@ export function UserScreen() {
   const list = useListParams(FILTER_KEYS);
   const { filters, page, pageSize } = list.params;
   const q = filters.q ?? "";
-  const [text, setText] = useState(q);
   const tab = search.get("tab") === "data-requests" ? "data-requests" : "search";
 
   const results = useQuery({
@@ -111,26 +109,16 @@ export function UserScreen() {
       >
         <TabPanel value="search">
           <div className={styles.stack}>
-            <form
-              className={styles.search}
-              role="search"
-              onSubmit={(e) => {
-                e.preventDefault();
-                list.setFilter("q", text);
+            <FilterPanel
+              search={{
+                key: "q",
+                label: "Tìm kiếm",
+                placeholder: "Tên đăng nhập, email, tên hiển thị, mã tài khoản",
               }}
-            >
-              <Input
-                name="q"
-                label="Tìm người dùng"
-                placeholder="Tên đăng nhập, email, tên hiển thị, mã tài khoản"
-                autoComplete="off"
-                value={text}
-                onChange={(e) => setText(e.target.value)}
-              />
-              <Button type="submit" icon="search" disabled={!text.trim()}>
-                Tìm
-              </Button>
-            </form>
+              fields={[]}
+              values={filters as Record<string, string>}
+              onApply={list.setFilters}
+            />
 
             {openId ? (
               <>
