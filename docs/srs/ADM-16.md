@@ -55,7 +55,7 @@ ADM-16 tra cứu người dùng app: hồ sơ, cách đăng nhập, nhóm, lịc
 1. Ô tìm theo tên đăng nhập, email (mọi định dạng email, so khớp theo email chuẩn hóa, QĐ-43, QĐ-44), tên hiển thị hoặc mã tài khoản (GT-000123). Email phải nhập đủ. Chỉ một người khớp thì mở thẳng hồ sơ.
 2. Hồ sơ: ảnh, tên hiển thị, tên đăng nhập, email, cách đăng nhập (mật khẩu / Google / Apple), thành phố chính, ngày sinh (BR-03), giới tính, ngày tham gia, trạng thái (Đang hoạt động / Bị khóa / Chờ xóa kèm ngày xóa vĩnh viễn).
 3. Các tab: Nhóm (theo thành phố), Lịch sử nhiệm vụ, Tem, Đề xuất, Báo cáo đã gửi, Vi phạm, Đồng ý điều khoản (phiên bản, thời điểm).
-4. (Làm cùng ADM-24, KAN-89) Tab chung “Yêu cầu dữ liệu”: các yêu cầu bản sao dữ liệu từ ADM-24 (A2); bấm “Tạo tệp và gửi” để xuất và gửi link tải qua email; ghi nhật ký.
+4. Tab chung “Yêu cầu dữ liệu” (cạnh “Tra cứu”, có số yêu cầu đang chờ): các yêu cầu bản sao dữ liệu từ ADM-24 (A2), hạn gần nhất ở đầu, quá hạn thì ghi rõ. Bấm “Tạo tệp và gửi”, xác nhận MSG-A16-06: gửi link tải tới email của tài khoản, hiện MSG-A16-08, ghi nhật ký. Quản trị và Kiểm duyệt đều gửi được, nhưng không xem được nội dung tệp (chốt 24/12/2026).
 5. Bấm “Khóa tài khoản”: nhập lý do, xác nhận MSG-A16-01.
 
 ### Luồng thay thế – A1. Mở khóa
@@ -74,12 +74,16 @@ ADM-16 tra cứu người dùng app: hồ sơ, cách đăng nhập, nhóm, lịc
 
 1. MSG-A16-04.
 
+### Luồng ngoại lệ – E3. Không gửi được email bản sao dữ liệu
+
+1. MSG-A16-07, yêu cầu vẫn chờ. Người khác vừa gửi yêu cầu này thì báo không còn chờ gửi.
+
 ## 4. Quy tắc nghiệp vụ
 
 | Mã | Quy tắc |
 | --- | --- |
 | BR-01 | Khóa tài khoản: hủy mọi phiên, người dùng thấy MSG-01-05 khi mở app; trưởng nhóm bị khóa thì quyền trưởng nhóm tự chuyển cho thành viên đang hoạt động vào nhóm sớm nhất (BR-08 của APP-16). Người bị khóa vẫn ở trong nhóm; tem, điểm, xếp hạng giữ nguyên. Không còn ai đang hoạt động thì giữ quyền. Mở khóa không lấy lại quyền; nếu lúc đó trưởng nhóm vẫn đang bị khóa thì người vừa được mở khóa nhận quyền. |
-| BR-02 | Khóa, mở khóa, sửa ngày sinh bắt buộc ghi nhật ký quản trị (NFR-08). |
+| BR-02 | Khóa, mở khóa, sửa ngày sinh, gửi bản sao dữ liệu bắt buộc ghi nhật ký quản trị (NFR-08). |
 | BR-03 | Không hiện mật khẩu, mã OTP; Quản trị thấy đủ ngày sinh, Kiểm duyệt chỉ thấy năm (NFR-06). |
 | BR-04 | Tài khoản chờ xóa chỉ xem, có ghi ngày xóa vĩnh viễn; tài khoản đã xóa vĩnh viễn không tra cứu được. |
 
@@ -101,6 +105,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | 2 | Hồ sơ | Khối chỉ đọc | Khi mở một người | Không |  | Bị khóa: hiện lý do và thời điểm khóa. Chờ xóa: hiện ngày xóa vĩnh viễn. |
 | 3 | Các tab lịch sử | Tab + bảng | Khi mở một người | Không | Nhóm | Nhóm, Nhiệm vụ, Tem, Đề xuất, Báo cáo, Vi phạm, Điều khoản. Bấm đề xuất mở ADM-07, bấm báo cáo mở ADM-15 (theo quyền). Bấm nhóm mở ADM-17. |
 | 4 | Nút Khóa / Mở khóa, Sửa ngày sinh | Nút | Có (Sửa ngày sinh chỉ Quản trị) | Không |  |  |
+| 5 | Tab “Yêu cầu dữ liệu” | Bảng, lọc Chờ gửi / Tất cả | Có | Không | Chờ gửi | Người yêu cầu, email nhận link, lúc yêu cầu, hạn xử lý, trạng thái (Chờ gửi / Đã gửi link / Link hết hạn), người gửi. Bấm dòng mở hồ sơ. |
 
 ## 7. Mô tả hành động
 
@@ -109,6 +114,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | AC-01 | Bấm “Khóa tài khoản” | Đang hoạt động | MSG-A16-01, khóa. |
 | AC-02 | Bấm “Mở khóa” | Bị khóa | A1. |
 | AC-03 | Bấm “Sửa ngày sinh” | Quản trị, tài khoản không chờ xóa, có báo cáo APP-43 | A2. |
+| AC-04 | Bấm “Tạo tệp và gửi” | Yêu cầu đang chờ | MSG-A16-06, gửi link tải (luồng chính 4). |
 
 ## 8. Kiểm tra dữ liệu
 
@@ -126,6 +132,9 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | MSG-A16-03 | Thông báo | Khung |  | Không tìm thấy người dùng phù hợp. |  |
 | MSG-A16-04 | Lỗi | Banner trong hộp thoại | Mất kết nối | Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại. | Thử lại |
 | MSG-A16-05 | Lỗi | Dòng lỗi |  | Bạn nhập lý do (10–300 ký tự). |  |
+| MSG-A16-06 | Xác nhận | Popup | Gửi bản sao dữ liệu cho {tên đăng nhập}? | Link tải được gửi tới email của tài khoản. Bạn không xem được nội dung tệp. | Hủy, Tạo tệp và gửi |
+| MSG-A16-07 | Lỗi | Banner trong hộp thoại | Chưa gửi được email | Yêu cầu vẫn đang chờ. Bạn thử lại sau ít phút nhé. | Thử lại |
+| MSG-A16-08 | Thông báo | Toast |  | Đã gửi link tải tới email của người dùng. |  |
 
 ## 10. Tiêu chí nghiệm thu (Given / When / Then)
 
@@ -133,6 +142,8 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | --- | --- | --- | --- |
 | AT-01 | Tài khoản đăng ký bằng email minh.anh+go@googlemail.com | Tìm “minhanh@gmail.com” | Tìm thấy tài khoản (so khớp email chuẩn hóa) |
 | AT-02 | Người dùng đang đăng nhập trên 2 máy | Admin khóa tài khoản | Cả 2 máy bị đăng xuất, lần mở app tiếp theo hiện MSG-01-05 |
+| AT-03 | Có yêu cầu bản sao dữ liệu đang chờ | Bấm “Tạo tệp và gửi”, xác nhận | Người dùng nhận email có link tải, yêu cầu rời danh sách chờ, có nhật ký |
+| AT-04 | Dịch vụ email lỗi | Bấm “Tạo tệp và gửi”, xác nhận | Hiện MSG-A16-07, yêu cầu vẫn chờ |
 
 ## 11. Dữ liệu sử dụng
 

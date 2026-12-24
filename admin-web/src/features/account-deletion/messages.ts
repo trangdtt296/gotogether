@@ -10,6 +10,8 @@ export const DELETION_MSG = {
   sessionExpired: "MSG-A24-03",
   removalSent: "MSG-A24-04",
   pending: "MSG-A24-06",
+  exportRequested: "MSG-A24-07",
+  exportLinkExpired: "MSG-A24-08",
   accountLocked: "MSG-01-05",
   photoInvalid: "MSG-43-05",
   descriptionShort: "MSG-43-07",

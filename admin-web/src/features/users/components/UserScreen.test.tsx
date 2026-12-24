@@ -83,6 +83,7 @@ function renderScreen({
         },
       ]),
     ),
+    http.get("*/admin/data-export-requests", () => page([])),
     http.get("*/admin/users/7/:tab", () => page([])),
     http.get("*/admin/users/7", () => HttpResponse.json(detail)),
     http.get("*/admin/users", () => page(found)),
@@ -116,7 +117,8 @@ describe("UserScreen (ADM-16)", () => {
     expect(await screen.findByRole("heading", { name: "Minh Anh" })).toBeInTheDocument();
     expect(screen.getByText("@minh.anh · GT-000007")).toBeInTheDocument();
     expect(screen.getByText("Mật khẩu, Google")).toBeInTheDocument();
-    expect(screen.getAllByRole("tab")).toHaveLength(7);
+    const history = screen.getByRole("tablist", { name: "Lịch sử của người dùng" });
+    expect(within(history).getAllByRole("tab")).toHaveLength(7);
   });
 
   it("AT-02 (ADM-16): khóa tài khoản hỏi MSG-A16-01 kèm lý do, xong thì hiện Bị khóa", async () => {

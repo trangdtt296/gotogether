@@ -107,6 +107,10 @@ public enum ParamKey {
   SYSTEM_CONFIG_REFRESH_MINUTES("system.config.refresh_minutes", ParamValueType.INT, "30"),
   /** Thời hạn lưu tọa độ check-in, nhật ký đăng nhập, nhật ký gửi OTP (ngày). */
   SYSTEM_DATA_RETENTION_DAYS("system.data_retention_days", ParamValueType.INT, "90"),
+  /** Hạn xử lý yêu cầu bản sao dữ liệu cá nhân (ngày, ADM-24 BR-08). */
+  SYSTEM_DATA_EXPORT_DUE_DAYS("system.data_export_due_days", ParamValueType.INT, "10"),
+  /** Hạn của link tải bản sao dữ liệu cá nhân (ngày, ADM-24 BR-09). */
+  SYSTEM_DATA_EXPORT_LINK_DAYS("system.data_export_link_days", ParamValueType.INT, "7"),
 
   // --- Bảo trì và phiên bản app (APP-47)
   /** Bật chế độ bảo trì. */

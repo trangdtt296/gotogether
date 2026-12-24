@@ -19,13 +19,13 @@ import vn.gotogether.auth.dto.response.AdminAccountResponse;
 import vn.gotogether.auth.repository.AdminAccountRepository;
 import vn.gotogether.auth.repository.AdminPasswordTokenRepository;
 import vn.gotogether.auth.repository.AdminSessionRepository;
-import vn.gotogether.auth.service.SecureTokens;
 import vn.gotogether.shared.audit.AdminAuditLogger;
 import vn.gotogether.shared.error.ApiException;
 import vn.gotogether.shared.error.BusinessException;
 import vn.gotogether.shared.error.ErrorCode;
 import vn.gotogether.shared.error.MsgCode;
 import vn.gotogether.shared.security.AdminRole;
+import vn.gotogether.shared.security.SecureTokens;
 
 /**
  * ADM-23 Tài khoản quản trị: danh sách, thêm + gửi lời mời, khóa / mở khóa (A1), đổi vai trò (A2),

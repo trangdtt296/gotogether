@@ -8,5 +8,7 @@ public enum OtpPurpose {
   REGISTER,
   /** Đặt lại mật khẩu (APP-48 → APP-04 luồng 2). */
   RESET_PASSWORD,
-  DELETE_ACCOUNT
+  DELETE_ACCOUNT,
+  /** Yêu cầu bản sao dữ liệu cá nhân (ADM-24 A2). */
+  EXPORT_DATA
 }

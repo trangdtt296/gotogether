@@ -147,4 +147,28 @@ describe("DeleteAccountScreen (ADM-24)", () => {
     expect(await screen.findByText("Đã nhận yêu cầu gỡ ảnh")).toBeInTheDocument();
     expect(sent).toBe(1);
   });
+
+  it("AT-04 (ADM-24): yêu cầu bản sao dữ liệu, mã đúng thì hiện MSG-A24-07 kèm hạn gửi", async () => {
+    server.use(
+      http.post("*/api/public/data-export/code", () =>
+        HttpResponse.json({ ttlMinutes: 5, resendAfterSeconds: 60 }),
+      ),
+      http.post("*/api/public/data-export/verify", async ({ request }) => {
+        expect(await request.json()).toEqual({ email: "ten@congty.vn", code: "270419" });
+        return HttpResponse.json({ dueAt: "2027-01-03T03:00:00Z" });
+      }),
+    );
+    renderScreen();
+    fireEvent.click(screen.getByRole("button", { name: "Yêu cầu bản sao dữ liệu của tôi" }));
+    // Không xóa gì nên không có ô tích
+    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/Email của tài khoản/), {
+      target: { value: "ten@congty.vn" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Gửi mã xác nhận" }));
+    fireEvent.change(await screen.findByLabelText("Mã xác nhận"), { target: { value: "270419" } });
+
+    expect(await screen.findByText("Đã nhận yêu cầu bản sao dữ liệu")).toBeInTheDocument();
+    expect(screen.getByText(/chậm nhất ngày 03\/01\/2027/)).toBeInTheDocument();
+  });
 });

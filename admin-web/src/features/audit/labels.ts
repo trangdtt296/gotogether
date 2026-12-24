@@ -31,6 +31,7 @@ export const ACTION_LABELS: Record<string, string> = {
   USER_LOCK: "Khóa tài khoản người dùng",
   USER_UNLOCK: "Mở khóa tài khoản người dùng",
   USER_BIRTH_DATE_UPDATE: "Sửa ngày sinh người dùng",
+  USER_DATA_EXPORT_SEND: "Gửi bản sao dữ liệu người dùng",
   GROUP_RENAME: "Đặt lại tên nhóm",
   GROUP_AVATAR_HIDE: "Ẩn ảnh nhóm",
   SEASON_CREATE: "Tạo mùa",

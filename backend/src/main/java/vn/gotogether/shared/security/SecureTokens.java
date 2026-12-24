@@ -1,4 +1,4 @@
-package vn.gotogether.auth.service;
+package vn.gotogether.shared.security;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -8,8 +8,8 @@ import java.util.Base64;
 import java.util.HexFormat;
 
 /**
- * Sinh token ngẫu nhiên (refresh token, phiên xác minh, link đặt mật khẩu) và băm SHA-256 để lưu
- * vào cột {@code token_hash}. Database không bao giờ giữ token gốc.
+ * Sinh token ngẫu nhiên (refresh token, phiên xác minh, link đặt mật khẩu, link tải dữ liệu) và băm
+ * SHA-256 để lưu vào cột {@code token_hash}. Database không bao giờ giữ token gốc.
  */
 public final class SecureTokens {
 

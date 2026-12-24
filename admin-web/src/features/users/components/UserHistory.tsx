@@ -140,7 +140,7 @@ const TABS = [
   { id: "consents", label: "Điều khoản" },
 ];
 
-/** ADM-16 luồng chính 3. Tab "Yêu cầu dữ liệu" làm cùng ADM-24 (KAN-89). */
+/** ADM-16 luồng chính 3. */
 export function UserHistory({ id }: { id: number }) {
   const canProposals = useCan("ADM-06");
   const canReports = useCan("ADM-15");

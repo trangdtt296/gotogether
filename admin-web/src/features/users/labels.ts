@@ -7,6 +7,9 @@ export const userQueryKeys = {
   detail: (id: number) => ["admin", "users", id] as const,
 };
 
+/** Tab "Yêu cầu dữ liệu" (ADM-16 luồng chính 4). */
+export const dataExportQueryKeys = { all: ["admin", "data-export-requests"] as const };
+
 export const USER_STATUS = {
   ACTIVE: { label: "Đang hoạt động", tone: "success" },
   LOCKED: { label: "Bị khóa", tone: "danger" },

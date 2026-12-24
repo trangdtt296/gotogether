@@ -66,9 +66,11 @@ ADM-24 cho người dùng yêu cầu xóa tài khoản và dữ liệu mà khôn
 3. Nhập mã OTP 6 số (quy tắc mã như BR-01 tới BR-04 của APP-04).
 4. Mã đúng: hiện tóm tắt (tên đăng nhập, nhóm, trưởng nhóm của nhóm nào), bấm “Xác nhận xóa”: tài khoản chờ xóa, mọi phiên bị đăng xuất, gửi email kèm ngày xóa vĩnh viễn. Là trưởng nhóm thì nhắc quyền trưởng nhóm chuyển ngay và không lấy lại được khi khôi phục (BR-08 của APP-16).
 
-### Luồng thay thế – A2. Yêu cầu bản sao dữ liệu cá nhân (làm ở PR thứ hai của KAN-89)
+### Luồng thay thế – A2. Yêu cầu bản sao dữ liệu cá nhân
 
-1. Chọn “Yêu cầu bản sao dữ liệu của tôi”, xác thực OTP email như luồng chính: yêu cầu vào tab “Yêu cầu dữ liệu” ở ADM-16 (tab này làm cùng ADM-24, KAN-89); đội vận hành xuất tệp (hồ sơ, nhóm, tem, đề xuất, bản ghi đồng ý; không gồm ảnh của người khác) và gửi link tải có hạn 7 ngày qua email, trong thời hạn theo NĐ 13/2023 (pháp chế xác nhận số ngày).
+1. Chọn “Yêu cầu bản sao dữ liệu của tôi”, nhập email, nhập mã OTP như luồng chính (không có ô tích, không có bước xác nhận riêng). Mã đúng: hiện MSG-A24-07 kèm hạn gửi, yêu cầu vào tab “Yêu cầu dữ liệu” ở ADM-16.
+2. Đội vận hành bấm “Tạo tệp và gửi” ở ADM-16: người dùng nhận email có link tải (BR-09).
+3. Mở link, trang “Bản sao dữ liệu của bạn” hiện nút “Tải tệp”. Bấm để tải một tệp HTML (BR-10).
 
 ### Luồng thay thế – A1. Chỉ yêu cầu gỡ ảnh có mặt mình
 
@@ -95,6 +97,10 @@ ADM-24 cho người dùng yêu cầu xóa tài khoản và dữ liệu mà khôn
 
 1. Quá 10 phút từ lúc mã đúng (cùng tham số ADM-22 với phiên đặt lại mật khẩu) mà chưa bấm “Xác nhận xóa”: hiện MSG-A24-03.
 
+### Luồng ngoại lệ – E6. Link tải hết hạn hoặc không đúng
+
+1. Bấm “Tải tệp”: hiện MSG-A24-08. Bấm “Gửi yêu cầu mới” để về A2.
+
 ## 4. Quy tắc nghiệp vụ
 
 | Mã | Quy tắc |
@@ -106,6 +112,9 @@ ADM-24 cho người dùng yêu cầu xóa tài khoản và dữ liệu mà khôn
 | BR-05 | Phạm vi MVP (QĐ-65): tóm tắt trước khi xóa không có mục vé và Premium. |
 | BR-06 | Giới hạn yêu cầu gỡ ảnh trong 24 giờ: theo email bằng giới hạn báo cáo của APP-43 (mặc định 5), theo địa chỉ IP mặc định 20. Cả hai chỉnh ở ADM-22. |
 | BR-07 | Tài khoản bị admin khóa không xóa được trên trang này: nếu cho chờ xóa rồi khôi phục trong app thì sẽ thoát được khóa (BR-01 của ADM-16). Người dùng liên hệ hotro@gotogether.vn. |
+| BR-08 | Bản sao dữ liệu: hạn xử lý mặc định 10 ngày từ lúc yêu cầu, chỉnh ở ADM-22 (chốt 24/12/2026, pháp chế xác nhận theo Điều 5 NĐ 356/2025). Mỗi tài khoản một yêu cầu đang chờ; gửi lại thì giữ yêu cầu cũ và hạn cũ. Tài khoản bị khóa hoặc đang chờ xóa vẫn yêu cầu được. |
+| BR-09 | Link tải dùng được 7 ngày từ lúc gửi (chỉnh ở ADM-22), tải lại được trong thời hạn. Tài khoản đã xóa vĩnh viễn thì link hết dùng ngay. Máy chủ chỉ lưu mã đã băm; mã nằm sau dấu # của link nên không vào nhật ký truy cập. |
+| BR-10 | Tệp HTML tiếng Việt gồm: hồ sơ, cách đăng nhập, nhóm, tem, đề xuất, các lần đồng ý điều khoản. Không có ảnh, không có thông tin thành viên khác. Tệp dựng lúc người dùng bấm tải, không lưu trên máy chủ. |
 
 ## 5. Thiết kế màn hình (wireframe)
 
@@ -133,6 +142,8 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | 4 | 6 ô mã OTP | Ô nhập | Sau khi gửi mã | Có |  |  |
 | 5 | Nút “Xác nhận xóa” | Nút cảnh báo | Sau khi mã đúng | Không |  |  |
 | 6 | Liên kết “Chỉ yêu cầu gỡ ảnh có mặt tôi” | Nút chữ | Có | Không |  | A1. |
+| 7 | Liên kết “Yêu cầu bản sao dữ liệu của tôi” | Nút chữ | Có | Không |  | A2. |
+| 8 | Trang tải bản sao dữ liệu, nút “Tải tệp” | Trang riêng (/data-export) | Khi mở link trong email | Không |  | A2 bước 3. |
 
 ## 7. Mô tả hành động
 
@@ -140,6 +151,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | --- | --- | --- | --- |
 | AC-01 | Bấm “Gửi mã xác nhận” | Đã nhập email, đã tích | Gửi mã (E1 nếu không có tài khoản). |
 | AC-02 | Bấm “Xác nhận xóa” | Mã đúng | Chờ xóa, gửi email. |
+| AC-03 | Bấm “Tải tệp” | Link còn hạn | Tải tệp HTML (E6 nếu link không dùng được). |
 
 ## 8. Kiểm tra dữ liệu
 
@@ -160,6 +172,8 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | MSG-A24-04 | Thông báo | Khung | Đã nhận yêu cầu gỡ ảnh | Đội GoTogether xử lý trong 7 ngày làm việc và trả lời qua email bạn đã nhập. |  |
 | MSG-A24-05 | Lỗi | Khung |  | Bạn đã gửi khá nhiều yêu cầu. Bạn quay lại sau 24 giờ nhé. |  |
 | MSG-A24-06 | Thông báo | Khung | Tài khoản đang chờ xóa | Tài khoản sẽ bị xóa vĩnh viễn vào {ngày}. Muốn giữ lại, bạn đăng nhập app trước ngày này và chọn “Khôi phục tài khoản”. |  |
+| MSG-A24-07 | Thông báo | Khung | Đã nhận yêu cầu bản sao dữ liệu | GoTogether gửi link tải tới email của bạn, chậm nhất ngày {ngày}. |  |
+| MSG-A24-08 | Lỗi | Khung | Link không còn dùng được | Link đã hết hạn hoặc không đúng. Bạn gửi yêu cầu mới để nhận link khác nhé. | Gửi yêu cầu mới |
 
 ## 10. Tiêu chí nghiệm thu (Given / When / Then)
 
@@ -168,12 +182,15 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | AT-01 | Tài khoản đăng ký bằng email công ty ten@congty.vn | Yêu cầu xóa trên ADM-24 | Nhận mã OTP, xác nhận được; tài khoản chờ xóa 30 ngày |
 | AT-02 | Email không có tài khoản | Gửi mã | Hiện MSG-A24-01, không có email nào được gửi |
 | AT-03 | Tài khoản đã yêu cầu xóa qua ADM-24 10 ngày trước | Đăng nhập app | Hiện MSG-03-12 hỏi khôi phục |
+| AT-04 | Tài khoản đang hoạt động | Yêu cầu bản sao dữ liệu, nhập đúng mã | Hiện MSG-A24-07 với hạn 10 ngày; yêu cầu có ở tab “Yêu cầu dữ liệu” của ADM-16 |
+| AT-05 | Admin đã gửi link | Mở link, bấm “Tải tệp” | Tải được tệp HTML có hồ sơ, nhóm, đề xuất của mình; không có tên thành viên khác |
+| AT-06 | Link đã quá 7 ngày hoặc sai | Bấm “Tải tệp” | Hiện MSG-A24-08, không tải được gì |
 
 ## 11. Dữ liệu sử dụng
 
 | Nguồn | Dữ liệu |
 | --- | --- |
-| Máy chủ | Yêu cầu xóa (email chuẩn hóa, thời điểm, IP), yêu cầu gỡ ảnh, trạng thái chờ xóa. |
+| Máy chủ | Yêu cầu xóa (email chuẩn hóa, thời điểm, IP), yêu cầu gỡ ảnh, yêu cầu bản sao dữ liệu, trạng thái chờ xóa. |
 
 ## 12. Yêu cầu phi chức năng riêng
 
@@ -184,6 +201,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | Tên sự kiện | Khi nào ghi nhận | Thông tin kèm theo |
 | --- | --- | --- |
 | web_delete_request | Xác nhận xóa trên web |  |
+| web_data_export_request | Nhận yêu cầu bản sao dữ liệu |  |
 
 ## 14. Màn hình liên quan
 

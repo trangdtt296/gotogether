@@ -41,3 +41,15 @@ export async function sendPhotoRemoval({
     }),
   );
 }
+
+/** A2: gửi mã để yêu cầu bản sao dữ liệu. */
+export const sendExportCode = (email: string) =>
+  unwrap(api.POST("/public/data-export/code", { body: { email } }));
+
+/** A2: mã đúng thì nhận yêu cầu ngay, trả hạn gửi link tải. */
+export const requestExport = (email: string, code: string) =>
+  unwrap(api.POST("/public/data-export/verify", { body: { email, code } }));
+
+/** AC-03: tải tệp bằng mã trong link. */
+export const downloadExport = (token: string) =>
+  unwrap<Blob>(api.POST("/public/data-export/file", { body: { token }, parseAs: "blob" }));
