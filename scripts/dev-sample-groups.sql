@@ -9,6 +9,8 @@ BEGIN;
 -- Dọn dữ liệu mẫu cũ (chạy lại nhiều lần được)
 CREATE TEMP TABLE sample_group ON COMMIT DROP AS
     SELECT id FROM player_group WHERE created_by = 'dev-sample';
+DELETE FROM stamp WHERE completion_id IN
+    (SELECT id FROM mission_completion WHERE group_id IN (SELECT id FROM sample_group));
 DELETE FROM completion_participant WHERE completion_id IN
     (SELECT id FROM mission_completion WHERE group_id IN (SELECT id FROM sample_group));
 DELETE FROM mission_completion WHERE group_id IN (SELECT id FROM sample_group);
@@ -30,6 +32,7 @@ DECLARE
     hn_group BIGINT;
     hcm_group BIGINT;
     attempt BIGINT;
+    completion BIGINT;
     s RECORD;
 BEGIN
     SELECT id INTO me FROM app_user
@@ -71,7 +74,16 @@ BEGIN
         VALUES (attempt, s.schedule_id, s.mission_id, s.season_id, s.season_week_id, hn,
                 hn_group, me, now(), s.slot,
                 CASE s.slot WHEN 'EASY' THEN 1 WHEN 'MEDIUM' THEN 2 ELSE 3 END,
-                'dev-sample/back.jpg', 'dev-sample/front.jpg', 2);
+                'dev-sample/back.jpg', 'dev-sample/front.jpg', 2)
+        RETURNING id INTO completion;
+        -- Như lượt thật (APP-19 BR-02, BR-03): cả nhóm có tên trong lượt và nhận tem
+        INSERT INTO completion_participant (completion_id, user_id)
+        VALUES (completion, me), (completion, friend);
+        INSERT INTO stamp (user_id, mission_id, completion_id, city_id, season_id, season_week_id,
+                           group_name_snapshot, awarded_at)
+        SELECT u, s.mission_id, completion, hn, s.season_id, s.season_week_id, 'Nhóm Đi Đâu Đó', now()
+          FROM unnest(ARRAY[me, friend]) u
+        ON CONFLICT DO NOTHING;
     END IF;
 END $$;
 \endif
