@@ -18,7 +18,7 @@ public interface CityRepository extends JpaRepository<City, Long> {
   /** Mỗi tỉnh chỉ thuộc một thành phố (BR-01): thành phố khác đang giữ tỉnh này. */
   Optional<City> findFirstByProvinceCodeAndDeletedFalse(String provinceCode);
 
-  /** V-02: tên trùng (không phân biệt hoa thường) với thành phố khác chưa xóa. */
+  /** BR-05: tên trùng (không phân biệt hoa thường) với thành phố khác chưa xóa. */
   @Query(
       "SELECT COUNT(c) > 0 FROM City c WHERE c.deleted = false AND LOWER(c.name) = LOWER(:name)"
           + " AND (:excludeId IS NULL OR c.id <> :excludeId)")

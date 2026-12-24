@@ -125,12 +125,11 @@ export function CityCatalogScreen() {
   };
 
   const columns: Column<City>[] = [
-    { key: "name", sortValue: (c) => c.name, header: "Tên", cell: (c) => c.name },
     {
       key: "province",
-      sortValue: (c) => c.provinceName,
+      sortValue: (c) => c.provinceName ?? c.name,
       header: "Tỉnh / thành",
-      cell: (c) => c.provinceName ?? "—",
+      cell: (c) => c.provinceName ?? c.name,
     },
     {
       key: "code",
@@ -208,7 +207,7 @@ export function CityCatalogScreen() {
             search={{
               key: "q",
               label: "Tìm kiếm",
-              placeholder: "Tìm thành phố, tỉnh",
+              placeholder: "Tìm tỉnh / thành, mã",
               short: true,
             }}
           />

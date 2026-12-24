@@ -397,7 +397,6 @@ export const MSG_CATALOG: Record<string, MsgInfo> = {
   "MSG-A18-01": {"code":"MSG-A18-01","screen":"ADM-18","type":"Xác nhận","display":"Popup","title":"Lưu vùng {thành phố}?","body":"Vùng mới áp dụng cho các lượt check-in kể từ bây giờ.","buttons":"Hủy, Lưu"},
   "MSG-A18-02": {"code":"MSG-A18-02","screen":"ADM-18","type":"Lỗi","display":"Dòng lỗi","title":"","body":"Vùng không hợp lệ hoặc chồng lên {thành phố khác}.","buttons":""},
   "MSG-A18-03": {"code":"MSG-A18-03","screen":"ADM-18","type":"Lỗi","display":"Banner đầu trang","title":"Mất kết nối","body":"Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại.","buttons":"Thử lại"},
-  "MSG-A18-04": {"code":"MSG-A18-04","screen":"ADM-18","type":"Lỗi","display":"Dòng lỗi","title":"","body":"Tên thành phố 2–40 ký tự và không trùng.","buttons":""},
   "MSG-A18-05": {"code":"MSG-A18-05","screen":"ADM-18","type":"Lỗi","display":"Dòng lỗi","title":"","body":"Mã thành phố 2–10 ký tự, chỉ gồm chữ in hoa không dấu và số, không trùng.","buttons":""},
   "MSG-A18-07": {"code":"MSG-A18-07","screen":"ADM-18","type":"Xác nhận","display":"Popup","title":"Xóa {thành phố}?","body":"Thành phố chưa có nhóm hay nhiệm vụ nào. Không hoàn tác được.","buttons":"Hủy, Xóa"},
   "MSG-A18-08": {"code":"MSG-A18-08","screen":"ADM-18","type":"Lỗi","display":"Toast","title":"","body":"{thành phố} đã có nhóm, nhiệm vụ hoặc người chơi nên không xóa được.","buttons":""},

@@ -3873,16 +3873,6 @@
       "deferred": false
     },
     {
-      "code": "MSG-A18-04",
-      "screen": "ADM-18",
-      "type": "Lỗi",
-      "display": "Dòng lỗi",
-      "title": "",
-      "body": "Tên thành phố 2–40 ký tự và không trùng.",
-      "buttons": "",
-      "deferred": false
-    },
-    {
       "code": "MSG-A18-05",
       "screen": "ADM-18",
       "type": "Lỗi",

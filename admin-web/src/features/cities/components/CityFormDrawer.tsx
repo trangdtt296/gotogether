@@ -15,8 +15,6 @@ import { CITY_MSG, cityConfirm, cityMsg } from "@/features/cities/messages";
 import {
   CITY_CODE_MAX,
   CITY_CODE_PATTERN,
-  CITY_NAME_MAX,
-  CITY_NAME_MIN,
   cityQueryKeys,
   type City,
   type CityDetail,
@@ -26,12 +24,6 @@ import styles from "./cities.module.css";
 const schema = z
   .object({
     code: z.string(),
-    // V-02: 2–40 ký tự (trùng tên do máy chủ kiểm tra, MSG-A18-04)
-    name: z
-      .string()
-      .trim()
-      .min(CITY_NAME_MIN, cityMsg("invalidName"))
-      .max(CITY_NAME_MAX, cityMsg("invalidName")),
     provinceCode: z.string().min(1, "Chọn tỉnh / thành."),
   })
   .superRefine((v, ctx) => {
@@ -42,12 +34,12 @@ const schema = z
 type FormInput = z.input<typeof schema>;
 type Values = z.output<typeof schema>;
 
-const FIELDS = ["code", "name", "provinceCode"] as const;
+const FIELDS = ["code", "provinceCode"] as const;
 
 export type CityFormMode = { kind: "create" } | { kind: "edit"; city: City };
 
 /**
- * Thêm thành phố (A1) / sửa thông tin thành phố: mã (chỉ khi thêm), tên, tỉnh / thành.
+ * Thêm thành phố (A1) / sửa thông tin thành phố: mã (chỉ khi thêm), tỉnh / thành. Tên lấy theo tỉnh (BR-05).
  */
 export function CityFormDrawer({
   mode,
@@ -64,12 +56,10 @@ export function CityFormDrawer({
     defaultValues: editing
       ? {
           code: editing.code,
-          name: editing.name,
           provinceCode: editing.provinceCode ?? "",
         }
       : {
           code: "",
-          name: "",
           provinceCode: "",
         },
   });
@@ -87,7 +77,6 @@ export function CityFormDrawer({
             api.PUT("/admin/cities/{id}", {
               params: { path: { id: editing.id } },
               body: {
-                name: v.name,
                 provinceCode: v.provinceCode,
               },
             }),
@@ -96,7 +85,6 @@ export function CityFormDrawer({
             api.POST("/admin/cities", {
               body: {
                 code: v.code.trim().toUpperCase(),
-                name: v.name,
                 provinceCode: v.provinceCode,
               },
             }),
@@ -110,7 +98,6 @@ export function CityFormDrawer({
       applyApiErrorToForm(error, form.setError, {
         fields: FIELDS,
         codeToField: {
-          [CITY_MSG.invalidName]: "name",
           [CITY_MSG.invalidCode]: "code",
           [CITY_MSG.invalidProvince]: "provinceCode",
         },
@@ -178,31 +165,15 @@ export function CityFormDrawer({
               required
               placeholder={listPlaceholder(provinces, "Chọn tỉnh / thành")}
               emptyText={listEmptyText(provinces, "Chưa có tỉnh / thành nào")}
-              hint="Ranh giới tỉnh (sau sáp nhập) là vùng check-in của thành phố."
+              hint="Người chơi thấy tên tỉnh này trong app; ranh giới tỉnh là vùng check-in."
               error={errors.provinceCode?.message}
               options={provinceOptions}
               ref={field.ref}
               value={field.value}
               onBlur={field.onBlur}
-              onValueChange={(code) => {
-                field.onChange(code);
-                // Thêm mới: điền sẵn tên theo tỉnh, vẫn sửa được
-                const p = provinces.data?.find((x) => x.code === code);
-                if (!editing && p && !form.getFieldState("name").isDirty) {
-                  form.setValue("name", p.shortName);
-                }
-              }}
+              onValueChange={field.onChange}
             />
           )}
-        />
-        <Input
-          label="Tên"
-          required
-          maxLength={CITY_NAME_MAX}
-          autoFocus={Boolean(editing)}
-          hint={`${CITY_NAME_MIN}–${CITY_NAME_MAX} ký tự, không trùng thành phố khác.`}
-          error={errors.name?.message}
-          {...form.register("name")}
         />
       </form>
       {pendingSave && confirm && (

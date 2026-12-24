@@ -2564,7 +2564,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/AdminCityDetailResponse"
         "422":
-          description: Tên sai / trùng (MSG-A18-04), mã sai / trùng (MSG-A18-05), tỉnh sai hoặc đã thuộc thành phố khác (MSG-A18-02)
+          description: Mã sai / trùng (MSG-A18-05), tỉnh sai hoặc đã thuộc thành phố khác (MSG-A18-02)
           content:
             application/problem+json:
               schema:
@@ -2613,7 +2613,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/AdminCityDetailResponse"
         "422":
-          description: Tên sai / trùng (MSG-A18-04), tỉnh sai hoặc đã thuộc thành phố khác (MSG-A18-02)
+          description: Tỉnh sai hoặc đã thuộc thành phố khác (MSG-A18-02)
           content:
             application/problem+json:
               schema:
@@ -4446,16 +4446,14 @@ components:
         updatedAt: { type: string, format: date-time }
     CreateCityRequest:
       type: object
-      required: [code, name, provinceCode]
+      required: [code, provinceCode]
       properties:
         code: { type: string, maxLength: 100, description: "2–10 chữ in hoa không dấu / số (MSG-A18-05); không đổi được sau khi tạo" }
-        name: { type: string, maxLength: 100, description: "2–40 ký tự, không trùng (V-02, MSG-A18-04)" }
         provinceCode: { type: string, maxLength: 2, description: "Mã tỉnh / thành; mỗi tỉnh thuộc tối đa 1 thành phố (MSG-A18-02)" }
     UpdateCityRequest:
       type: object
-      required: [name, provinceCode]
+      required: [provinceCode]
       properties:
-        name: { type: string, maxLength: 100, description: "2–40 ký tự, không trùng (V-02, MSG-A18-04)" }
         provinceCode: { type: string, maxLength: 2, description: "Mã tỉnh / thành; mỗi tỉnh thuộc tối đa 1 thành phố (MSG-A18-02)" }
     ProvinceResponse:
       type: object

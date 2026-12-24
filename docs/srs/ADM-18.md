@@ -17,7 +17,7 @@
 - Dựng giao diện Web admin giống mockup ở mục Thiết kế màn hình: bố cục menu trái + thanh trên, bảng, biểu mẫu, màu và chữ theo token ở file Quy tắc chung (CSS các class `aw` ở mục 4). Dữ liệu trong mockup chỉ là ví dụ.
 - Mọi mục trong Mô tả hành động (AC-xx) phải có xử lý.
 - Mọi thông báo dùng đúng mã MSG, đúng tiêu đề, nội dung, nút.
-- Hiển thị và chặn thao tác theo các quy tắc / kiểm tra: BR-01, BR-02, BR-03, V-01, V-02.
+- Hiển thị và chặn thao tác theo các quy tắc / kiểm tra: BR-01, BR-02, BR-03, BR-05, V-01.
 
 **Back-end (API, dữ liệu)**
 
@@ -53,13 +53,13 @@ ADM-18 quản lý dữ liệu nền: danh sách thành phố và vùng địa l�
 
 ### Luồng chính
 
-1. Bảng thành phố: tên, mã, tỉnh / thành, số nhiệm vụ (trong kho, chưa xóa), số nhóm (đang hoạt động). MVP: Hà Nội, TP.HCM, Đà Nẵng. Thành phố tạo trước hiện trước, cả ở web và app.
-2. Bấm một thành phố: bản đồ hiện ranh giới tỉnh (chỉ xem). Nút “Sửa” mở ngăn bên phải để đổi tên, tỉnh.
+1. Bảng thành phố: tỉnh / thành, mã, số nhiệm vụ (trong kho, chưa xóa), số nhóm (đang hoạt động). MVP: Hà Nội, TP.HCM, Đà Nẵng. Thành phố tạo trước hiện trước, cả ở web và app.
+2. Bấm một thành phố: bản đồ hiện ranh giới tỉnh (chỉ xem). Nút “Sửa” mở ngăn bên phải để đổi tỉnh.
 3. Đổi tỉnh: xác nhận MSG-A18-01. Lưu xong hiện MSG-A18-09, ghi nhật ký CITY_CREATE / CITY_UPDATE / CITY_BOUNDARY_UPDATE / CITY_DELETE.
 
 ### Luồng thay thế – A1. Thêm thành phố
 
-1. Nhập mã, tên và chọn tỉnh / thành (bắt buộc); chọn tỉnh thì tên được điền sẵn, vẫn sửa được. Thêm xong là thành phố hiện trong app; chưa có nhiệm vụ thì APP-07 báo MSG-07-05.
+1. Nhập mã và chọn tỉnh / thành (bắt buộc). Tên lấy theo tỉnh (BR-05). Thêm xong là thành phố hiện trong app; chưa có nhiệm vụ thì APP-07 báo MSG-07-05.
 
 ### Luồng ngoại lệ – E1. Vùng không hợp lệ
 
@@ -77,6 +77,7 @@ ADM-18 quản lý dữ liệu nền: danh sách thành phố và vùng địa l�
 | BR-02 | Không có trạng thái Tạm ẩn. Chỉ xóa được thành phố chưa có nhiệm vụ, nhóm (kể cả đã xóa / giải tán) và chưa là thành phố chính của người chơi; xóa mềm (MSG-A18-07, A18-08, A18-10). |
 | BR-03 | Đổi vùng áp dụng cho lượt check-in sau thời điểm lưu, không ảnh hưởng lượt đã hoàn thành; ghi nhật ký quản trị. |
 | BR-04 | Mã thành phố: 2–10 chữ in hoa không dấu hoặc số, không trùng (kể cả thành phố đã xóa), không đổi được sau khi thêm. |
+| BR-05 | Tên thành phố lấy theo tỉnh / thành đã chọn (vd “Hải Phòng”), admin không nhập. Đổi tỉnh thì tên đổi theo; thành phố có sẵn giữ tên đang có (vd “TP.HCM”) đến khi đổi tỉnh. |
 
 > Bản dựng thực tế: không có công cụ vẽ vùng và tải GeoJSON; bản đồ chỉ để xem ranh giới tỉnh, bảng có thêm cột “Tỉnh / thành”. Wireframe bên dưới là bản gốc để tham khảo.
 
@@ -117,7 +118,6 @@ _Danh mục thành phố_
 | Mã | Nội dung kiểm tra | Điều kiện hợp lệ | Khi không hợp lệ |
 | --- | --- | --- | --- |
 | V-01 | Tỉnh / thành | Đã chọn, chưa thuộc thành phố khác. | MSG-A18-02 |
-| V-02 | Tên thành phố | 2–40 ký tự, không trùng. | MSG-A18-04 |
 
 ## 9. Thông báo
 
@@ -126,7 +126,6 @@ _Danh mục thành phố_
 | MSG-A18-01 | Xác nhận | Popup | Lưu vùng {thành phố}? | Vùng mới áp dụng cho các lượt check-in kể từ bây giờ. | Hủy, Lưu |
 | MSG-A18-02 | Lỗi | Dòng lỗi |  | Vùng không hợp lệ hoặc chồng lên {thành phố khác}. |  |
 | MSG-A18-03 | Lỗi | Banner đầu trang | Mất kết nối | Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại. | Thử lại |
-| MSG-A18-04 | Lỗi | Dòng lỗi |  | Tên thành phố 2–40 ký tự và không trùng. |  |
 | MSG-A18-05 | Lỗi | Dòng lỗi |  | Mã thành phố 2–10 ký tự, chỉ gồm chữ in hoa không dấu và số, không trùng. |  |
 | MSG-A18-07 | Xác nhận | Popup | Xóa {thành phố}? | Thành phố chưa có nhóm hay nhiệm vụ nào. Không hoàn tác được. | Hủy, Xóa |
 | MSG-A18-08 | Lỗi | Toast |  | {thành phố} đã có nhóm, nhiệm vụ hoặc người chơi nên không xóa được. |  |

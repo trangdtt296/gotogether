@@ -1,24 +1,27 @@
 package vn.gotogether.cities;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import jakarta.persistence.EntityManager;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
 import vn.gotogether.auth.service.JwtService;
+import vn.gotogether.cities.dto.response.ProvinceResponse;
 import vn.gotogether.cities.service.CityAdminService;
 import vn.gotogether.shared.security.AdminRole;
 
@@ -29,44 +32,45 @@ class CityCatalogIntegrationTest {
 
   @Autowired WebApplicationContext context;
   @Autowired JdbcTemplate jdbc;
+  @Autowired EntityManager entityManager;
   @Autowired JwtService jwtService;
   @Autowired CityAdminService service;
 
   @Test
-  void ADM18_A1_themVaSuaThanhPho_khongCanTenNgan() throws Exception {
+  void ADM18_A1_themVaDoiTinh_tenLayTheoTinh() throws Exception {
     MockMvc mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
     String token = "Bearer " + adminToken();
-    String province =
-        service.listProvinces().stream()
-            .filter(p -> p.cityId() == null)
-            .findFirst()
-            .orElseThrow()
-            .code();
+    List<ProvinceResponse> free =
+        service.listProvinces().stream().filter(p -> p.cityId() == null).limit(2).toList();
 
     mvc.perform(
             post("/admin/cities")
                 .header("Authorization", token)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(
-                    "{\"code\":\"ZT18CAT\",\"name\":\"ZT18 moi\",\"provinceCode\":\"%s\"}"
-                        .formatted(province)))
+                    "{\"code\":\"ZT18CAT\",\"provinceCode\":\"%s\"}".formatted(free.get(0).code())))
         .andExpect(status().is2xxSuccessful())
-        .andExpect(jsonPath("$.code").value("ZT18CAT"));
+        .andExpect(jsonPath("$.name").value(free.get(0).shortName()));
     Long id = jdbc.queryForObject("SELECT id FROM city WHERE code = 'ZT18CAT'", Long.class);
-    assertThat(shortName(id)).isEqualTo("ZT18CAT");
 
-    mvc.perform(
+    // BR-05: cùng tỉnh thì giữ tên đang có
+    jdbc.update("UPDATE city SET name = 'ZT18 cu' WHERE id = ?", id);
+    entityManager.clear();
+    update(mvc, token, id, free.get(0).code()).andExpect(jsonPath("$.name").value("ZT18 cu"));
+
+    // BR-05: đổi tỉnh thì đổi tên theo
+    update(mvc, token, id, free.get(1).code())
+        .andExpect(jsonPath("$.name").value(free.get(1).shortName()));
+  }
+
+  private ResultActions update(MockMvc mvc, String token, long id, String province)
+      throws Exception {
+    return mvc.perform(
             put("/admin/cities/" + id)
                 .header("Authorization", token)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"name\":\"ZT18 doi ten\",\"provinceCode\":\"%s\"}".formatted(province)))
-        .andExpect(status().is2xxSuccessful())
-        .andExpect(jsonPath("$.name").value("ZT18 doi ten"));
-    assertThat(shortName(id)).isEqualTo("ZT18CAT");
-  }
-
-  private String shortName(long id) {
-    return jdbc.queryForObject("SELECT short_name FROM city WHERE id = ?", String.class, id);
+                .content("{\"provinceCode\":\"%s\"}".formatted(province)))
+        .andExpect(status().is2xxSuccessful());
   }
 
   private String adminToken() {

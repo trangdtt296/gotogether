@@ -57,7 +57,7 @@ describe("CityCatalogScreen (ADM-18)", () => {
     expect(canTho.querySelector('[aria-label="Xóa"]')).not.toBeNull();
   });
 
-  it("A1 (ADM-18): thêm thành phố chỉ có mã, tỉnh, tên", async () => {
+  it("A1 (ADM-18): thêm thành phố chỉ có mã và tỉnh / thành, bảng không có cột Tên", async () => {
     server.use(
       http.get("*/admin/cities", () => HttpResponse.json([])),
       http.get("*/admin/provinces", () => HttpResponse.json([])),
@@ -73,7 +73,8 @@ describe("CityCatalogScreen (ADM-18)", () => {
 
     const form = (await screen.findByRole("dialog")).querySelector("form")!;
     const labels = [...form.querySelectorAll("label")].map((l) => l.textContent);
-    expect(labels).toHaveLength(3);
-    expect(labels.join()).not.toContain("Tên ngắn");
+    expect(labels).toHaveLength(2);
+    expect(labels.join()).not.toContain("Tên");
+    expect(screen.queryByRole("columnheader", { name: /^Tên/, hidden: true })).toBeNull();
   });
 });
