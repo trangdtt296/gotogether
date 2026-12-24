@@ -298,7 +298,7 @@
 }
 .cell[data-hard]:not([data-empty], [data-locked]) {
   border-color: color-mix(in srgb, var(--diff-hard) 70%, var(--surface-card));
-  background: var(--action-tint);
+  background: var(--diff-hard-tint);
   box-shadow: 0 2px 6px color-mix(in srgb, var(--text-primary) 14%, transparent);
 }
 
@@ -626,7 +626,7 @@ button.cell[data-empty]:focus-visible .dragHint {
 }
 
 .headSlot[data-diff="hard"] {
-  background: var(--action-tint);
+  background: var(--diff-hard-tint);
   color: var(--diff-hard-text);
 }
 

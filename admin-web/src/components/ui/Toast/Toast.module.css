@@ -61,7 +61,7 @@
   align-self: center;
   border: 0;
   background: transparent;
-  color: var(--brand-mustard);
+  color: var(--accent);
   font: 800 14px/20px var(--font-body);
   cursor: pointer;
 }

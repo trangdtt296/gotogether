@@ -210,7 +210,9 @@ class _App19ReviewScreenState extends ConsumerState<App19ReviewScreen> {
                             top: GtSpace.s3,
                             child: DecoratedBox(
                               decoration: BoxDecoration(
-                                color: warn ? c.danger : c.surfaceScrim,
+                                color: warn
+                                    ? context.gtOnPhoto.danger
+                                    : context.gtOnPhoto.surfaceScrim,
                                 borderRadius: BorderRadius.circular(GtRadius.pill),
                               ),
                               child: Padding(
@@ -220,7 +222,9 @@ class _App19ReviewScreenState extends ConsumerState<App19ReviewScreen> {
                                 ),
                                 child: Text(
                                   'Còn ${captureClockLabel(_remaining)}',
-                                  style: GtTextStyles.labelMd.copyWith(color: c.surfaceCard),
+                                  style: GtTextStyles.labelMd.copyWith(
+                                    color: context.gtOnPhoto.surfaceCard,
+                                  ),
                                 ),
                               ),
                             ),

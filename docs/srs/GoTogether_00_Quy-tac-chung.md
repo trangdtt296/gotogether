@@ -42,6 +42,18 @@ Số thứ tự: mã mới lấy số tiếp theo, không dùng lại mã đã b
 | sub | #6A7390 | Chữ phụ, mô tả |
 | line | #F0E4D2 | Viền ô nhập, đường kẻ |
 
+Bảng trên là bộ mặc định “Cam nắng”. Có thêm 5 bộ giao diện, khai báo ở `contracts/design/themes.json`:
+
+| Bộ | Màu chính | Màu phụ | Chữ / nền tối | Nền màn hình app |
+| --- | --- | --- | --- | --- |
+| Soda chanh (nền sáng) | #1466FF | #FFE100 (vàng chanh) | #0A1F5C | #FFFFFF |
+| Matcha dâu (nền sáng) | #5F8F2F | #FF8FAB (hồng dâu) | #23301A | #F7F9EE |
+| Đêm neon (nền tối) | #35D6FF | #FF7AD9 (hồng neon) | Chữ #F1F4FF | #0E1430 |
+| Tím neon (nền tối) | #B48CFF | #C6F432 (xanh chanh) | Chữ #F5F0FF | #150E26 |
+| Hoàng hôn (nền tối) | #FF9248 | #FFD166 (vàng nắng) | Chữ #FFF3EA | #1A1311 |
+
+Màu trạng thái (thành công, cảnh báo, lỗi, thông tin) và độ khó giống nhau ở mọi bộ; các bộ nền tối dùng bản tối của các màu này. Bìa hộ chiếu, poster, ảnh chia sẻ và chữ logo đổi màu theo bộ đang chọn; hình biểu tượng logo giữ nguyên.
+
 ```json
 {
   "red": "#FF5A47",
@@ -492,7 +504,7 @@ Các màn hình quản lý tài khoản và thông báo.
 ### NFR-02 – Mạng và dữ liệu
 
 - App không lưu dữ liệu nghiệp vụ trên máy (QĐ-15): mọi nội dung đều gọi máy chủ mỗi lần mở màn hình, nên app không có chế độ xem ngoại tuyến.
-- Danh sách duy nhất dữ liệu được lưu trên máy (QĐ-15, GT-058; lúc mở app (QĐ-72), APP-47 và mọi màn hình dùng đúng danh sách này): (1) token phiên đăng nhập (mã hóa, NFR-06); (2) cờ “đã xem giới thiệu”; (3) thành phố đang xem; (4) nhóm đang chọn; (5) link đang chờ mở; (6) mốc thời gian ẩn banner (banner Premium, gợi ý cập nhật, nhắc bật thông báo); (7) mã thiết bị ngẫu nhiên do app tạo lần đầu (không phải mã phần cứng), gửi kèm khi đăng nhập để chống dò mật khẩu theo thiết bị (APP-03 BR-13). App không lưu check-in, ảnh kép hay lượt nộp để gửi sau.
+- Danh sách duy nhất dữ liệu được lưu trên máy (QĐ-15, GT-058; lúc mở app (QĐ-72), APP-47 và mọi màn hình dùng đúng danh sách này): (1) token phiên đăng nhập (mã hóa, NFR-06); (2) cờ “đã xem giới thiệu”; (3) thành phố đang xem; (4) nhóm đang chọn; (5) link đang chờ mở; (6) mốc thời gian ẩn banner (banner Premium, gợi ý cập nhật, nhắc bật thông báo); (7) mã thiết bị ngẫu nhiên do app tạo lần đầu (không phải mã phần cứng), gửi kèm khi đăng nhập để chống dò mật khẩu theo thiết bị (APP-03 BR-13); (8) bộ giao diện đã chọn (APP-42 BR-14, bổ sung 23/12/2026). App không lưu check-in, ảnh kép hay lượt nộp để gửi sau.
 - Ngoại lệ duy nhất cho việc dùng khi mất mạng: người dùng bấm “Lưu vé về máy” ở APP-38 để lưu thẻ vé thành ảnh PNG/JPG trong Thư viện ảnh, mở quét QR ở cửa sự kiện (QĐ-22).
 - Màn khởi động và màn giới thiệu chạy được khi không có mạng vì nội dung đóng gói sẵn trong app.
 - Mất mạng giữa chừng thì app hiện banner MSG-47-01 ở đầu màn hình, không khóa app, cho thử lại theo APP-47 và không mất dữ liệu người dùng đang nhập.

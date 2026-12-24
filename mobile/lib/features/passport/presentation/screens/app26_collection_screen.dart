@@ -417,7 +417,7 @@ class _BadgeIcon extends StatelessWidget {
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: earned ? c.premiumTint : c.surfaceSunken,
-          border: Border.all(color: earned ? c.brandMustard : c.borderDefault, width: 2.5),
+          border: Border.all(color: earned ? c.accent : c.borderDefault, width: 2.5),
         ),
         alignment: Alignment.center,
         child: GtIcon(

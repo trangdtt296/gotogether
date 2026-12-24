@@ -336,7 +336,7 @@ class _StaticMap extends ConsumerWidget {
                         width: 40,
                         height: 40,
                         alignment: Alignment.topCenter,
-                        child: GtIcon(GtIconName.pin, size: 40, color: c.action),
+                        child: GtIcon(GtIconName.pin, size: 40, color: context.gtMapPin),
                       ),
                     ],
                   ),

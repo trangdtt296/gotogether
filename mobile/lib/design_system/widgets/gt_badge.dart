@@ -82,7 +82,7 @@ class GtDifficultyBadge extends StatelessWidget {
     final tint = switch (difficulty) {
       GtDifficulty.easy => c.successTint,
       GtDifficulty.medium => c.warningTint,
-      GtDifficulty.hard => c.actionTint,
+      GtDifficulty.hard => c.diffHardTint,
     };
     final label = points == null ? difficulty.label : '${difficulty.label} $points';
     return Semantics(

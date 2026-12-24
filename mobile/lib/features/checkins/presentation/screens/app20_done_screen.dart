@@ -168,10 +168,10 @@ class _App20DoneScreenState extends ConsumerState<App20DoneScreen>
                                           animation: _effect,
                                           builder: (_, _) => CustomPaint(
                                             painter: _ConfettiPainter(_effect.value, [
-                                              c.brandCoral,
-                                              c.brandMustard,
-                                              c.brandMint,
-                                              c.brandSky,
+                                              c.action,
+                                              c.accent,
+                                              c.success,
+                                              c.info,
                                             ]),
                                           ),
                                         ),

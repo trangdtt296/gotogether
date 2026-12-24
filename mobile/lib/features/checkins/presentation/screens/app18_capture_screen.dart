@@ -306,7 +306,7 @@ class _App18CaptureScreenState extends ConsumerState<App18CaptureScreen>
 
   @override
   Widget build(BuildContext context) {
-    final c = context.gt;
+    final c = context.gtOnPhoto;
     final warn = _remaining <= captureWarnBefore;
     final camera = _camera;
     final busy = _phase != _Phase.ready;
@@ -460,7 +460,7 @@ class _RoundIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.gt;
+    final c = context.gtOnPhoto;
     return Semantics(
       button: true,
       label: label,

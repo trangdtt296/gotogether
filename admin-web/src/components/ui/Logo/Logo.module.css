@@ -15,13 +15,14 @@
   color: var(--text-primary);
 }
 .dark .wordmark {
-  color: var(--brand-cream);
+  color: var(--text-on-inverse);
 }
+/* Chữ logo đổi theo bộ giao diện */
 .go {
-  color: var(--action);
+  color: var(--action-text);
 }
 .dark .go {
-  color: var(--brand-coral);
+  color: var(--accent);
 }
 .suffix {
   margin-left: 0.35em;
@@ -30,5 +31,5 @@
 }
 .dark .suffix {
   /* Trên nền tối: text-muted (xám) chỉ đạt khoảng 3:1, dùng chữ kem nhạt hơn */
-  color: color-mix(in srgb, var(--brand-cream) 70%, transparent);
+  color: color-mix(in srgb, var(--text-on-inverse) 70%, transparent);
 }

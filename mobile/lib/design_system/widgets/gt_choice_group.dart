@@ -100,7 +100,7 @@ class _ChoiceButton extends StatelessWidget {
       excludeSemantics: true,
       label: label,
       child: Material(
-        color: selected ? c.brandInk : c.surfaceCard,
+        color: selected ? c.surfaceInverse : c.surfaceCard,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(GtRadius.md),
           side: border,

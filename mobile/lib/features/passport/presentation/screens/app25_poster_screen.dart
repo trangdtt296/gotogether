@@ -308,7 +308,7 @@ class _TemplateChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: GtSpace.s4, vertical: GtSpace.s2),
       decoration: BoxDecoration(
-        color: c.brandInk,
+        color: c.surfaceInverse,
         borderRadius: BorderRadius.circular(GtRadius.md),
       ),
       child: Text(name, style: GtTextStyles.labelMd.copyWith(color: c.textOnInverse)),
@@ -349,8 +349,8 @@ class _Locked extends StatelessWidget {
                         ),
                       ),
                     ),
-                    ColoredBox(color: c.brandCream.withValues(alpha: 0.6)),
-                    Center(child: GtIcon(GtIconName.lock, size: 56, color: c.brandInk)),
+                    ColoredBox(color: c.surfacePage.withValues(alpha: 0.6)),
+                    Center(child: GtIcon(GtIconName.lock, size: 56, color: c.textPrimary)),
                   ],
                 ),
               ),

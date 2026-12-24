@@ -165,6 +165,7 @@ export default async function UsersPage() {
   - Không ghi chữ dự phòng kiểu `?? "Mất kết nối"`.
 - Màu, bo góc, đổ bóng chỉ dùng biến trong `styles/tokens.css`; cần màu mới thì thêm token, không ghi mã màu trong CSS module / TSX.
   Token, icon, logo sửa ở `contracts/design/` rồi chạy `node scripts/gen-design-tokens.mjs`; giao diện tối dùng `data-theme="dark"`.
+  Bộ giao diện người dùng chọn: thêm vào `contracts/design/themes.json` (script sinh tự kiểm tra tương phản), gắn bằng `data-design` trên `<html>` (`lib/design/`). Màu mang nghĩa trạng thái / độ khó không lấy từ `--action*`.
   Web admin có theme riêng (cam `#F6671E`, font Manrope, nền trắng) ghi đè ở `contracts/design/admin-theme.json`; trang công khai đặt `data-brand="app"` trên `<main>` để giữ màu của app.
 - File ≤ 250 dòng; component ≤ ~80 dòng.
 - Đầu file trang ghi `// ADM-04 Tạo / sửa nhiệm vụ – docs/srs/ADM-04.md`. Chỗ xử lý ghi `// ADM-xx BR-yy`. Tên test bắt đầu bằng mã AT.

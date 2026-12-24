@@ -83,6 +83,10 @@ SHOTS_WEB=http://localhost:3001 SHOTS_OUT=/tmp/gotogether-shots/web \
 
 Tên có hậu tố `@public` chụp trước khi đăng nhập; còn lại đăng nhập bằng `admin@gotogether.local` (đổi bằng `SHOTS_ADMIN_EMAIL`, `SHOTS_ADMIN_PASSWORD`).
 
+Thao tác sau khi mở: thêm `!<chữ hoặc aria-label>` để bấm lần lượt, vd `ADM-01-design=/missions!Tài khoản admin!Giao diện`.
+
+Chụp theo bộ giao diện: `SHOTS_DESIGNS=night,soda` (mã trong `contracts/design/themes.json`), dùng được cho cả `web.mjs` và `app.sh`; ảnh thêm hậu tố tên bộ.
+
 ## 5. Đưa vào SRS
 
 ```bash

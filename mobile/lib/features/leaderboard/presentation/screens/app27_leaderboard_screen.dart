@@ -248,9 +248,9 @@ class _Place extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.gt;
     final (height, color, on) = switch (place) {
-      1 => (92.0, c.brandMustard, c.brandInk),
-      2 => (68.0, c.brandSky, c.brandInk),
-      _ => (52.0, c.brandMint, c.brandInk),
+      1 => (92.0, c.accent, c.textOnAccent),
+      2 => (68.0, c.action, c.textOnBrand),
+      _ => (52.0, c.surfaceInverse, c.textOnInverse),
     };
     return Semantics(
       button: true,

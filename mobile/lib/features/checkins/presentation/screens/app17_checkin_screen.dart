@@ -336,7 +336,8 @@ class _CheckinMap extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.gt;
+    final c = context.gtOnPhoto;
+    final pin = context.gtMapPin;
     final point = switch ((mission.latitude, mission.longitude)) {
       (final lat?, final lng?) => LatLng(lat, lng),
       _ => null,
@@ -376,8 +377,8 @@ class _CheckinMap extends ConsumerWidget {
                   point: point,
                   radius: (mission.radiusM ?? 0).toDouble(),
                   useRadiusInMeter: true,
-                  color: c.action.withValues(alpha: 0.14),
-                  borderColor: c.action,
+                  color: pin.withValues(alpha: 0.14),
+                  borderColor: pin,
                   borderStrokeWidth: 2,
                 ),
               ],
@@ -390,7 +391,7 @@ class _CheckinMap extends ConsumerWidget {
                   width: 40,
                   height: 40,
                   alignment: Alignment.topCenter,
-                  child: GtIcon(GtIconName.pin, size: 40, color: c.action),
+                  child: GtIcon(GtIconName.pin, size: 40, color: pin),
                 ),
               if (me != null)
                 Marker(

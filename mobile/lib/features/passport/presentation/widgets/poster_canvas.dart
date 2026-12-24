@@ -31,6 +31,7 @@ class PosterCanvas extends StatelessWidget {
 
   static String _lowerFirst(String s) => s.isEmpty ? s : s[0].toLowerCase() + s.substring(1);
 
+  // Màu theo bộ giao diện đang chọn (APP-42 BR-14)
   @override
   Widget build(BuildContext context) {
     final c = context.gt;
@@ -40,7 +41,7 @@ class PosterCanvas extends StatelessWidget {
       width: posterDesignWidth,
       height: posterDesignHeight(aspect),
       child: ColoredBox(
-        color: c.brandCream,
+        color: c.surfacePage,
         child: Padding(
           padding: EdgeInsets.all(pad),
           child: Column(
@@ -57,14 +58,14 @@ class PosterCanvas extends StatelessWidget {
                         vertical: GtSpace.s1,
                       ),
                       decoration: BoxDecoration(
-                        color: c.brandMustard,
+                        color: c.accent,
                         borderRadius: BorderRadius.circular(GtRadius.pill),
                       ),
                       child: Text(
                         seasonLabel,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: GtTextStyles.caption.copyWith(color: c.brandInk),
+                        style: GtTextStyles.caption.copyWith(color: c.textOnAccent),
                       ),
                     ),
                   ),
@@ -76,7 +77,7 @@ class PosterCanvas extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: (square ? GtTextStyles.displaySm : GtTextStyles.displayMd).copyWith(
-                  color: c.brandInk,
+                  color: c.textPrimary,
                 ),
               ),
               SizedBox(height: square ? GtSpace.s2 : GtSpace.s4),
@@ -155,7 +156,7 @@ class _PhotoCell extends StatelessWidget {
           // E1: thiếu ảnh thì thay bằng con tem
           ? ColoredBox(
               color: c.surfaceSunken,
-              child: Center(child: GtIcon(GtIconName.star, size: 36, color: c.brandMustard)),
+              child: Center(child: GtIcon(GtIconName.star, size: 36, color: c.accent)),
             )
           : Image.memory(bytes!, fit: BoxFit.cover, gaplessPlayback: true),
     );
@@ -176,9 +177,9 @@ class _Stats extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.baseline,
       textBaseline: TextBaseline.alphabetic,
       children: [
-        Text(value, style: GtTextStyles.displaySm.copyWith(color: c.brandCoral)),
+        Text(value, style: GtTextStyles.displaySm.copyWith(color: c.actionText)),
         const SizedBox(width: GtSpace.s1),
-        Text(label, style: GtTextStyles.bodySm.copyWith(color: c.brandInk)),
+        Text(label, style: GtTextStyles.bodySm.copyWith(color: c.textPrimary)),
       ],
     );
     return Column(
@@ -198,7 +199,7 @@ class _Stats extends StatelessWidget {
             'Nhóm ${group.name} · Hạng ${group.rank}',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: GtTextStyles.labelMd.copyWith(color: c.brandInk),
+            style: GtTextStyles.labelMd.copyWith(color: c.textPrimary),
           ),
         ],
       ],
