@@ -16,8 +16,8 @@
   align-items: flex-end;
 }
 
-.toolbarField {
-  min-width: 220px;
+.toolbar > :first-child {
+  flex: 1 1 320px;
 }
 
 /* Tiến độ xếp lịch: cùng hàng với ô chọn mùa / thành phố, đẩy sang phải */
@@ -746,5 +746,15 @@ button.cell[data-empty]:focus-visible .dragHint {
   .side .list {
     scrollbar-width: auto;
     scrollbar-color: auto;
+  }
+}
+
+/* Màn nhỏ: lưới giữ bề rộng đọc được và cuộn ngang trong khung */
+@container (max-width: 680px) {
+  .grid {
+    overflow-x: auto;
+  }
+  .grid > * {
+    min-width: 640px;
   }
 }

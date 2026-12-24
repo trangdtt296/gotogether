@@ -1,0 +1,19 @@
+/* Cột nhỏ nhất vừa đủ "03/12/2026 – 16/12/2026" và icon lịch. auto-fill giữ cột trống,
+ * nên ít ô thì ô vẫn không bị kéo dài. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 216px), 1fr));
+  gap: var(--space-3);
+  min-width: 0;
+}
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.label {
+  font: var(--type-admin-label);
+  letter-spacing: var(--type-admin-label-tracking);
+  color: var(--text-secondary);
+}

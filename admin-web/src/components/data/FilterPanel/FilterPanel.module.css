@@ -11,15 +11,7 @@
   background: var(--surface-card);
   box-shadow: var(--shadow-card);
 }
-.fields {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-}
-/* Ô chọn rộng 150–176px, không giãn theo màn hình */
 .field {
-  flex: 1 1 150px;
-  max-width: 176px;
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
@@ -28,16 +20,6 @@
 /* Cùng màu viền với ô chọn bên cạnh; rê chuột, focus vẫn theo kiểu chung */
 .field input {
   box-shadow: inset 0 0 0 1px var(--border-default);
-}
-/* Chỉ ô tìm co giãn */
-.search {
-  flex: 1 1 280px;
-  max-width: 480px;
-}
-/* Vừa đủ "03/12/2026 – 16/12/2026" và icon lịch */
-.range {
-  flex: 0 0 232px;
-  max-width: 100%;
 }
 .label {
   font: var(--type-admin-label);
@@ -57,5 +39,12 @@
 @container (max-width: 760px) {
   .panel {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Màn nhỏ: hai nút chia đều bề ngang, dễ bấm */
+@container (max-width: 480px) {
+  .buttons > * {
+    flex: 1;
   }
 }

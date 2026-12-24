@@ -33,6 +33,10 @@
 /* Nổi trên cả hộp thoại / drawer, như Dropdown */
 .content {
   z-index: 110;
+  /* Màn nhỏ: hai tháng xếp dọc, cuộn bên trong */
+  max-width: calc(100vw - 32px);
+  max-height: var(--radix-popover-content-available-height);
+  overflow-y: auto;
   padding: var(--space-4);
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-md);
@@ -48,6 +52,7 @@
   position: relative;
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: var(--space-4) var(--space-5);
 }
 .nav {

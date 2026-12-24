@@ -2,7 +2,14 @@
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { DataTable, Pagination, type Column, type PageSize } from "@/components/data";
+import {
+  DataTable,
+  FilterGrid,
+  FilterItem,
+  Pagination,
+  type Column,
+  type PageSize,
+} from "@/components/data";
 import { Badge, Banner, Button, Dialog, Dropdown, toast } from "@/components/ui";
 import { formatVnDate, formatVnDateTime } from "@/features/legal/effective-time";
 import { dataExportQueryKeys } from "@/features/users/labels";
@@ -114,18 +121,19 @@ export function DataExportRequests({ onOpenUser }: { onOpenUser: (id: number) =>
 
   return (
     <div className={styles.stack}>
-      <div className={styles.filter}>
-        <span id="data-export-status">Trạng thái</span>
-        <Dropdown
-          aria-labelledby="data-export-status"
-          options={OPTIONS}
-          value={filter}
-          onValueChange={(v) => {
-            setFilter(v);
-            setPage(1);
-          }}
-        />
-      </div>
+      <FilterGrid>
+        <FilterItem label="Trạng thái">
+          <Dropdown
+            aria-label="Trạng thái"
+            options={OPTIONS}
+            value={filter}
+            onValueChange={(v) => {
+              setFilter(v);
+              setPage(1);
+            }}
+          />
+        </FilterItem>
+      </FilterGrid>
       <DataTable
         label="Yêu cầu bản sao dữ liệu"
         columns={columns}

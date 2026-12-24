@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
+import { FilterGrid } from "@/components/data/FilterGrid/FilterGrid";
 import { DATA_TEXT } from "@/components/data/texts";
 import { Button, DateRangePicker, fieldStyles, Select } from "@/components/ui";
 import styles from "./FilterPanel.module.css";
@@ -32,7 +33,7 @@ export interface FilterPanelProps {
 
 /**
  * Khung tìm và lọc phía trên bảng, dùng chung cho mọi màn danh sách (docs/conventions/web.md). Mọi
- * bộ lọc luôn hiện, tự xuống hàng khi hẹp; nút "Tìm kiếm" luôn ở góc phải dưới.
+ * ô rộng bằng nhau, luôn hiện, tự xuống hàng khi hẹp; nút "Tìm kiếm" luôn ở góc phải dưới.
  */
 export function FilterPanel({ search, fields, values, onApply }: FilterPanelProps) {
   const id = useId();
@@ -49,7 +50,7 @@ export function FilterPanel({ search, fields, values, onApply }: FilterPanelProp
 
   const control = (f: FilterField) =>
     f.type === "dateRange" && f.toKey ? (
-      <div key={f.key} className={`${styles.field} ${styles.range}`}>
+      <div key={f.key} className={styles.field}>
         <span className={styles.label}>{f.label}</span>
         <DateRangePicker
           label={f.label}
@@ -82,8 +83,8 @@ export function FilterPanel({ search, fields, values, onApply }: FilterPanelProp
         onApply(draft);
       }}
     >
-      <div className={styles.fields}>
-        <div className={[styles.field, styles.search].join(" ")}>
+      <FilterGrid>
+        <div className={styles.field}>
           <label htmlFor={`${id}-search`} className={styles.label}>
             {search.label}
           </label>
@@ -98,7 +99,7 @@ export function FilterPanel({ search, fields, values, onApply }: FilterPanelProp
           />
         </div>
         {visible.map(control)}
-      </div>
+      </FilterGrid>
       <div className={styles.buttons}>
         {Object.values(values).some(Boolean) && (
           <Button

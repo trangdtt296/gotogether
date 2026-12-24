@@ -11,7 +11,7 @@ src/
 ├── proxy.ts                   chặn trang khi chưa có cookie phiên (Next 16)
 ├── components/ui/             Button, Input, Select, Badge, Card, Dialog, ConfirmDialog, Drawer, Toast, Icon… (không gọi API)
 │   └── Badge/                 mỗi component 1 thư mục: Badge.tsx, Badge.module.css, Badge.test.tsx
-├── components/data/           DataTable, Pagination, FilterPanel, KpiTile, StatCard; texts.ts (chữ dùng chung của bảng)
+├── components/data/           DataTable, Pagination, FilterPanel, FilterGrid, KpiTile, StatCard; texts.ts (chữ dùng chung của bảng)
 ├── components/form/           FormRootError (lỗi chung của form)
 ├── components/layout/         AdminShell, Sidebar, PageHeader
 ├── components/feedback/       NetworkBanner (banner "Mất kết nối" chung)
@@ -90,7 +90,7 @@ const query = useMissions(list.params);
 <Pagination page={list.params.page} pageSize={list.params.pageSize} total={query.data?.totalItems ?? 0}
   onPageChange={list.setPage} onPageSizeChange={list.setPageSize} />
 ```
-- Màn có bảng dùng `FilterPanel` + `DataTable` + `Pagination`; nút chính (Thêm, Xuất CSV) đặt ở `PageHeader.actions`. `FilterPanel`: ô tìm và mọi bộ lọc luôn hiện, không thu gọn; nút "Tìm kiếm" (có icon và chữ) ở góc phải, không tự dựng ô tìm riêng; khoảng ngày dùng một ô `type: "dateRange"` (`key` = ngày đầu, `toKey` = ngày cuối, lịch đôi `DateRangePicker`), không đặt hai ô ngày riêng; chỉ lọc khi bấm "Tìm kiếm" hoặc Enter. Danh mục nhỏ, API trả đủ một lần: dùng `useClientTable`.
+- Màn có bảng dùng `FilterPanel` + `DataTable` + `Pagination`; nút chính (Thêm, Xuất CSV) đặt ở `PageHeader.actions`. `FilterPanel`: ô tìm và mọi bộ lọc luôn hiện, không thu gọn; nút "Tìm kiếm" (có icon và chữ) ở góc phải, không tự dựng ô tìm riêng; mọi ô rộng bằng nhau, tự giảm số cột khi hẹp; màn không có nút "Tìm kiếm" (Dashboard, Lịch, Bảng xếp hạng…) dùng `FilterGrid` + `FilterItem` để có cùng lưới, không đặt bề rộng riêng; khoảng ngày dùng một ô `type: "dateRange"` (`key` = ngày đầu, `toKey` = ngày cuối, lịch đôi `DateRangePicker`), không đặt hai ô ngày riêng; chỉ lọc khi bấm "Tìm kiếm" hoặc Enter. Danh mục nhỏ, API trả đủ một lần: dùng `useClientTable`.
 - Tóm tắt trạng thái / số liệu đầu màn dùng `StatCardGroup` + `StatCard` (ô icon màu, nhãn, giá trị lớn).
 - Danh sách lớn: bộ lọc, sắp xếp, phân trang làm ở API. Trạng thái nằm trên URL nên F5, chia sẻ link, bấm Back đều giữ nguyên.
 - Đổi bộ lọc, sắp xếp hoặc cỡ trang thì tự về trang 1.

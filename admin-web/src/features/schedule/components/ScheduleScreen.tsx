@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { UnsavedChangesGuard } from "@/components/feedback/UnsavedChanges/UnsavedChanges";
+import { FilterGrid } from "@/components/data";
 import { PageHeader } from "@/components/layout";
 import {
   Banner,
@@ -299,7 +300,7 @@ export function ScheduleScreen() {
       />
       <div className={styles.page}>
         <div className={styles.toolbar}>
-          <div className={styles.toolbarField}>
+          <FilterGrid>
             <Select
               label="Thành phố"
               placeholder={listPlaceholder(cities, "Chọn thành phố")}
@@ -314,8 +315,7 @@ export function ScheduleScreen() {
                 })
               }
             />
-          </div>
-          <div className={styles.toolbarField}>
+
             <Select
               label="Mùa"
               placeholder={listPlaceholder(seasons, "Chọn mùa")}
@@ -332,7 +332,7 @@ export function ScheduleScreen() {
                 })
               }
             />
-          </div>
+          </FilterGrid>
           {/* Tiến độ xếp lịch: rộng bằng khung bên phải, chữ trên thanh */}
           <div className={styles.status}>
             {totalSlots > 0 && (

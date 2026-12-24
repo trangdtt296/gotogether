@@ -2,7 +2,7 @@
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { DataTable, Pagination, type Column } from "@/components/data";
+import { DataTable, FilterGrid, FilterItem, Pagination, type Column } from "@/components/data";
 import { PageHeader } from "@/components/layout";
 import { Badge, Card, Dropdown, EmptyState, Tabs } from "@/components/ui";
 import { formatVnDateTime } from "@/features/legal/effective-time";
@@ -130,16 +130,18 @@ export function ModerationScreen() {
         onValueChange={(v) => list.setFilters(v === "USER_REPORT" ? {} : { queue: v })}
       >
         <div className={styles.stack}>
-          <div className={styles.filter}>
-            <span id="moderation-status">Trạng thái</span>
-            <Dropdown
-              aria-labelledby="moderation-status"
-              className={styles.select}
-              options={STATUS_OPTIONS}
-              value={status}
-              onValueChange={(v) => list.setFilter("status", v === DEFAULT_STATUS ? undefined : v)}
-            />
-          </div>
+          <FilterGrid>
+            <FilterItem label="Trạng thái">
+              <Dropdown
+                aria-label="Trạng thái"
+                options={STATUS_OPTIONS}
+                value={status}
+                onValueChange={(v) =>
+                  list.setFilter("status", v === DEFAULT_STATUS ? undefined : v)
+                }
+              />
+            </FilterItem>
+          </FilterGrid>
           <div className={hasPanel ? styles.layout : styles.stack}>
             <DataTable
               label="Hàng chờ báo cáo"

@@ -58,3 +58,15 @@ button.page.current {
 .flip svg {
   transform: scaleX(-1);
 }
+
+/* Màn nhỏ: số dòng ở hàng trên, nút trang ở hàng dưới */
+@container (max-width: 560px) {
+  .pagination {
+    flex-wrap: wrap;
+  }
+  .summary {
+    justify-content: space-between;
+    width: 100%;
+    white-space: nowrap;
+  }
+}

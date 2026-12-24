@@ -1,7 +1,7 @@
 "use client";
 
 import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
-import type { ReactNode } from "react";
+import { FilterGrid, FilterItem } from "@/components/data";
 import { PageHeader } from "@/components/layout";
 import { Banner, Button, Dropdown, Skeleton } from "@/components/ui";
 import {
@@ -113,11 +113,10 @@ export function DashboardScreen() {
         {/* BR-06: việc không theo bộ lọc nên đứng trước bộ lọc */}
         <AdminTodoPanel />
 
-        <div className={styles.toolbar}>
-          <Filter label="Thành phố">
+        <FilterGrid>
+          <FilterItem label="Thành phố">
             <Dropdown
               aria-label="Thành phố"
-              className={styles.select}
               placeholder="Tất cả thành phố"
               clearable
               value={city}
@@ -125,14 +124,13 @@ export function DashboardScreen() {
               onValueChange={(cityId) => list.setFilters({ cityId })}
               options={(data?.cities ?? []).map((c) => ({ value: String(c.id), label: c.name }))}
             />
-          </Filter>
-          <Filter label="Mùa">
+          </FilterItem>
+          <FilterItem label="Mùa">
             {/* Mỗi thành phố có mùa riêng nên phải chọn thành phố trước */}
             <Dropdown
               aria-label="Mùa"
-              className={styles.select}
               disabled={!city}
-              placeholder={city ? "Chưa có mùa" : "Chọn thành phố để lọc mùa"}
+              placeholder={city ? "Chưa có mùa" : "Chọn thành phố trước"}
               emptyText="Thành phố này chưa có mùa nào bắt đầu"
               value={season}
               onValueChange={(seasonId) => list.setFilters({ cityId: city, seasonId })}
@@ -141,11 +139,10 @@ export function DashboardScreen() {
                 label: s.running ? `${s.name} (đang chạy)` : s.name,
               }))}
             />
-          </Filter>
-          <Filter label="Tháng">
+          </FilterItem>
+          <FilterItem label="Tháng">
             <Dropdown
               aria-label="Tháng"
-              className={styles.month}
               value={data?.month ?? ""}
               onValueChange={(month) => list.setFilters({ cityId: city, seasonId: season, month })}
               options={(data?.months ?? []).map((m) => ({
@@ -153,8 +150,8 @@ export function DashboardScreen() {
                 label: `Tháng ${formatMonth(m)}`,
               }))}
             />
-          </Filter>
-        </div>
+          </FilterItem>
+        </FilterGrid>
 
         {dashboard.isLoading && (
           <div className={styles.stack} aria-busy>
@@ -165,15 +162,6 @@ export function DashboardScreen() {
         {data && <Figures data={data} />}
       </div>
     </>
-  );
-}
-
-function Filter({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <label className={styles.filter}>
-      <span>{label}</span>
-      {children}
-    </label>
   );
 }
 
