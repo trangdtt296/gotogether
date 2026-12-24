@@ -67,6 +67,123 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+  /public/account-deletion/code:
+    post:
+      tags: [Trang công khai – Xóa tài khoản]
+      operationId: sendWebDeletionCode
+      summary: Gửi mã xác nhận xóa tài khoản (ADM-24 AC-01)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/WebDeletionCodeRequest" }
+      responses:
+        "200":
+          description: Như nhau dù email có tài khoản hay không (E1, MSG-A24-01)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WebDeletionCodeResponse" }
+        "400":
+          description: MSG-48-01, MSG-48-02 (email)
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "429":
+          description: MSG-04-05 (gửi mã quá nhiều lần, params `số phút`)
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+  /public/account-deletion/verify:
+    post:
+      tags: [Trang công khai – Xóa tài khoản]
+      operationId: verifyWebDeletionCode
+      summary: Kiểm tra mã, trả tóm tắt tài khoản (ADM-24 luồng chính bước 3, 4)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/WebDeletionVerifyRequest" }
+      responses:
+        "200":
+          description: Mã đúng
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WebDeletionSummary" }
+        "400":
+          description: MSG-04-01 (mã sai, params `n`)
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "403":
+          description: MSG-01-05 (tài khoản bị khóa)
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "410":
+          description: MSG-04-02, MSG-04-03, MSG-A24-03
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+  /public/account-deletion/confirm:
+    post:
+      tags: [Trang công khai – Xóa tài khoản]
+      operationId: confirmWebDeletion
+      summary: Xác nhận xóa tài khoản (ADM-24 AC-02)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/WebDeletionConfirmRequest" }
+      responses:
+        "200":
+          description: Tài khoản chờ xóa 30 ngày (MSG-A24-02)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WebDeletionResult" }
+        "403":
+          description: MSG-01-05 (tài khoản bị khóa)
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "410":
+          description: MSG-A24-03 (phiên xác nhận hết hạn)
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+  /public/photo-removal-requests:
+    post:
+      tags: [Trang công khai – Gỡ ảnh]
+      operationId: submitPhotoRemovalRequest
+      summary: Yêu cầu gỡ ảnh có mặt mình (ADM-24 A1)
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [requestId, email, description]
+              properties:
+                requestId: { type: string, format: uuid, description: Gửi lại cùng mã không tạo thêm yêu cầu }
+                email: { type: string }
+                description: { type: string, minLength: 10, maxLength: 500 }
+                photos:
+                  type: array
+                  maxItems: 3
+                  description: JPG hoặc PNG, mỗi ảnh tối đa 10 MB
+                  items: { type: string, format: binary }
+      responses:
+        "204":
+          description: Đã nhận (MSG-A24-04)
+        "400":
+          description: MSG-48-02 (email), MSG-43-05 (ảnh), MSG-43-07, MSG-43-08 (mô tả)
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "429":
+          description: MSG-A24-05 (gửi quá nhiều yêu cầu)
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
   /auth/refresh:
     post:
       tags: [App – Phiên đăng nhập]
@@ -5011,6 +5128,49 @@ components:
         size: { type: integer }
         totalItems: { type: integer, format: int64 }
         totalPages: { type: integer }
+    WebDeletionCodeRequest:
+      type: object
+      required: [email]
+      properties:
+        email: { type: string, maxLength: 254 }
+    WebDeletionCodeResponse:
+      type: object
+      required: [ttlMinutes, resendAfterSeconds]
+      properties:
+        ttlMinutes: { type: integer, format: int64, description: Mã có hiệu lực trong số phút này }
+        resendAfterSeconds: { type: integer, format: int64 }
+    WebDeletionVerifyRequest:
+      type: object
+      required: [email, code]
+      properties:
+        email: { type: string, maxLength: 254 }
+        code: { type: string, maxLength: 10 }
+    WebDeletionSummary:
+      type: object
+      required: [groups]
+      properties:
+        token: { type: string, nullable: true, description: null khi tài khoản đang chờ xóa (E2) }
+        username: { type: string, nullable: true }
+        groups:
+          type: array
+          items: { $ref: "#/components/schemas/WebDeletionGroup" }
+        purgeAfter: { type: string, format: date-time, nullable: true, description: Chỉ có khi tài khoản đang chờ xóa }
+    WebDeletionGroup:
+      type: object
+      required: [name, leader]
+      properties:
+        name: { type: string }
+        leader: { type: boolean }
+    WebDeletionConfirmRequest:
+      type: object
+      required: [token]
+      properties:
+        token: { type: string, maxLength: 200 }
+    WebDeletionResult:
+      type: object
+      required: [purgeAfter]
+      properties:
+        purgeAfter: { type: string, format: date-time }
     ModerationItemRow:
       type: object
       required: [id, sentAt, overdue, status]
@@ -5033,6 +5193,7 @@ components:
         description: { type: string }
         reporterName: { type: string, nullable: true }
         reporterCode: { type: string, nullable: true, example: GT-000123 }
+        reporterEmail: { type: string, nullable: true, description: Email liên hệ của yêu cầu gửi từ trang công khai (ADM-24 A1) }
         canReply: { type: boolean }
         sentAt: { type: string, format: date-time }
         dueAt: { type: string, format: date-time, nullable: true }

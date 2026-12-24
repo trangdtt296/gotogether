@@ -1,10 +1,20 @@
 package vn.gotogether.groups.api;
 
+import java.util.List;
+
 /**
  * Nhóm của người dùng khi khóa (ADM-16) hoặc xóa tài khoản (APP-42, KAN-21). Chạy trong giao dịch
  * của bên gọi.
  */
 public interface GroupAccountApi {
+
+  /** Các nhóm đang tham gia, để tóm tắt trước khi xóa tài khoản (ADM-24 luồng chính bước 4). */
+  List<AccountGroup> groupsOf(long userId);
+
+  /**
+   * @param leader người này đang là trưởng nhóm
+   */
+  record AccountGroup(String name, boolean leader) {}
 
   /**
    * Lúc bị admin khóa hoặc yêu cầu xóa tài khoản (APP-16 BR-08): ở nhóm còn người khác thì quyền

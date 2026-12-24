@@ -7,12 +7,14 @@ import java.time.Instant;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import vn.gotogether.auth.domain.EmailOtp;
 import vn.gotogether.auth.domain.OtpPurpose;
 import vn.gotogether.auth.repository.EmailOtpRepository;
 import vn.gotogether.auth.service.DeviceInfo;
+import vn.gotogether.auth.service.otp.OtpMailListener.OtpMail;
 import vn.gotogether.settings.api.ParamKey;
 import vn.gotogether.settings.api.SystemParameterApi;
 import vn.gotogether.shared.mail.AppMailSender;
@@ -41,6 +43,7 @@ public class EmailOtpSender {
   private final SystemParameterApi params;
   private final PasswordEncoder passwordEncoder;
   private final AppMailSender mailSender;
+  private final ApplicationEventPublisher publisher;
   private final Clock clock;
 
   /** Đồng ý điều khoản đi kèm mã đăng ký (BR-09, BR-10 của APP-49). */
@@ -100,6 +103,45 @@ public class EmailOtpSender {
       OtpPurpose purpose,
       Consent consent,
       DeviceInfo device) {
+    NewOtp created = create(emailNormalized, purpose, consent, device);
+    try {
+      mailSender.send(
+          email, subject(purpose, created.code()), body(created.code(), created.ttlMinutes()));
+    } catch (RuntimeException e) {
+      // Không ghi mã hay địa chỉ email vào log
+      log.warn("Không gửi được email mã xác nhận ({}): {}", purpose, e.getClass().getSimpleName());
+      throw new OtpDeliveryException(e);
+    }
+    return created.sent();
+  }
+
+  /**
+   * Như {@link #send} nhưng không để lộ email có tài khoản hay không (ADM-24 E1): email được gửi
+   * sau khi giao dịch commit nên thời gian trả lời như nhau, và email không có tài khoản vẫn được
+   * ghi một mã để giới hạn gửi và lượt nhập sai giống hệt. Gửi lỗi thì không báo cho người dùng.
+   *
+   * @param recipient email của tài khoản; {@code null} khi không có tài khoản, không gửi gì
+   * @throws OtpSendLimitException khi email đã vượt giới hạn gửi mã
+   */
+  public SentOtp sendWithoutDisclosure(
+      String recipient, String emailNormalized, OtpPurpose purpose, DeviceInfo device) {
+    NewOtp created = create(emailNormalized, purpose, null, device);
+    if (recipient != null) {
+      publisher.publishEvent(
+          new OtpMail(
+              created.id(),
+              recipient,
+              subject(purpose, created.code()),
+              body(created.code(), created.ttlMinutes())));
+    }
+    return created.sent();
+  }
+
+  private record NewOtp(long id, String code, int ttlMinutes, SentOtp sent) {}
+
+  /** Kiểm tra giới hạn, hủy mã cũ cùng mục đích và lưu mã mới. */
+  private NewOtp create(
+      String emailNormalized, OtpPurpose purpose, Consent consent, DeviceInfo device) {
     checkSendLimit(emailNormalized, device);
     Instant now = Instant.now(clock);
     int ttlMinutes = params.getInt(ParamKey.AUTH_OTP_TTL_MINUTES);
@@ -123,16 +165,14 @@ public class EmailOtpSender {
       otp.setConsentedAt(consent.consentedAt());
     }
     otps.save(otp);
-
-    try {
-      mailSender.send(email, subject(purpose, code), body(code, ttlMinutes));
-    } catch (RuntimeException e) {
-      // Không ghi mã hay địa chỉ email vào log
-      log.warn("Không gửi được email mã xác nhận ({}): {}", purpose, e.getClass().getSimpleName());
-      throw new OtpDeliveryException(e);
-    }
-    return new SentOtp(
-        now, otp.getExpiresAt(), now.plusSeconds(params.getInt(ParamKey.AUTH_OTP_RESEND_SECONDS)));
+    return new NewOtp(
+        otp.getId(),
+        code,
+        ttlMinutes,
+        new SentOtp(
+            now,
+            otp.getExpiresAt(),
+            now.plusSeconds(params.getInt(ParamKey.AUTH_OTP_RESEND_SECONDS))));
   }
 
   /** BR-08 của APP-04: tiêu đề theo mục đích, có mã. */

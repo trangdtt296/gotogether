@@ -96,6 +96,9 @@ public enum ParamKey {
   COMMUNITY_PROPOSALS_PER_WEEK("community.proposals_per_week", ParamValueType.INT, "3"),
   /** Số báo cáo APP-43 tối đa mỗi 24 giờ. */
   COMMUNITY_REPORTS_PER_24H("community.reports_per_24h", ParamValueType.INT, "5"),
+  /** Số yêu cầu gỡ ảnh gửi từ trang web tối đa mỗi 24 giờ theo địa chỉ IP (ADM-24 BR-06). */
+  COMMUNITY_WEB_PHOTO_REMOVAL_IP_PER_24H(
+      "community.web_photo_removal_ip_per_24h", ParamValueType.INT, "20"),
   /** Số tem tối thiểu trong mùa để mở poster. */
   COMMUNITY_POSTER_MIN_STAMPS("community.poster_min_stamps", ParamValueType.INT, "2"),
 

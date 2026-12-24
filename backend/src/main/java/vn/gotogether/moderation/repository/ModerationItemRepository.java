@@ -58,6 +58,7 @@ public class ModerationItemRepository {
       String description,
       Long reporterUserId,
       String reporterName,
+      String reporterEmail,
       Instant sentAt,
       Instant dueAt,
       String status,
@@ -72,6 +73,11 @@ public class ModerationItemRepository {
 
     public boolean pending() {
       return "NEW".equals(status) || "IN_PROGRESS".equals(status);
+    }
+
+    /** Còn tài khoản, hoặc có email (gửi từ trang công khai ADM-24) để nhận trả lời (A4). */
+    public boolean canReply() {
+      return reporterUserId != null || reporterEmail != null;
     }
   }
 
@@ -171,6 +177,7 @@ public class ModerationItemRepository {
                     rs.getString("description"),
                     rs.getObject("reporter_user_id", Long.class),
                     rs.getString("reporter_name"),
+                    rs.getString("reporter_email"),
                     rs.getTimestamp("created_at").toInstant(),
                     instant(rs, "due_at"),
                     rs.getString("status"),

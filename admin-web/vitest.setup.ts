@@ -9,3 +9,10 @@ afterAll(() => server.close());
 
 // jsdom không có scrollIntoView; Radix Select gọi khi mở danh sách
 if (typeof Element !== "undefined") Element.prototype.scrollIntoView ??= () => {};
+
+// jsdom không có ResizeObserver; Radix Checkbox trong form gọi khi hiện
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};

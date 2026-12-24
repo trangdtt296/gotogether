@@ -76,3 +76,5 @@ databaseChangeLog:
   - include: { file: db/changelog/baseline/202612222130-drop-shedlock.sql }
   - include: { file: db/changelog/moderation/202612231100-add-client-request-id.sql }
   - include: { file: db/changelog/moderation/202612231400-add-report-handling.sql }
+  - include: { file: db/changelog/moderation/202612241400-add-reporter-ip.sql }
+  - include: { file: db/changelog/settings/202612241401-add-web-photo-removal-param.sql }

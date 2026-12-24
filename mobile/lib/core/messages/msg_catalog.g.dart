@@ -439,6 +439,10 @@ abstract final class MsgCode {
   static const MSG_A23_03 = "MSG-A23-03";
   static const MSG_A24_01 = "MSG-A24-01";
   static const MSG_A24_02 = "MSG-A24-02";
+  static const MSG_A24_03 = "MSG-A24-03";
+  static const MSG_A24_04 = "MSG-A24-04";
+  static const MSG_A24_05 = "MSG-A24-05";
+  static const MSG_A24_06 = "MSG-A24-06";
   static const MSG_A25_01 = "MSG-A25-01";
   static const MSG_A25_02 = "MSG-A25-02";
   static const MSG_A25_03 = "MSG-A25-03";
@@ -885,6 +889,10 @@ const Map<String, MsgInfo> msgCatalog = {
   "MSG-A23-03": MsgInfo(code: "MSG-A23-03", screen: "ADM-23", type: "Lỗi", display: "Popup", title: "", body: "Phải còn ít nhất 1 tài khoản Quản trị đang hoạt động.", buttons: "Đã hiểu"),
   "MSG-A24-01": MsgInfo(code: "MSG-A24-01", screen: "ADM-24", type: "Thông báo", display: "Khung", title: "", body: "Nếu email có tài khoản GoTogether, mã xác nhận đã được gửi tới hộp thư.", buttons: ""),
   "MSG-A24-02": MsgInfo(code: "MSG-A24-02", screen: "ADM-24", type: "Thông báo", display: "Khung", title: "Đã nhận yêu cầu xóa", body: "Tài khoản sẽ bị xóa vĩnh viễn vào {ngày}. Đăng nhập app trước ngày này nếu bạn đổi ý.", buttons: ""),
+  "MSG-A24-03": MsgInfo(code: "MSG-A24-03", screen: "ADM-24", type: "Lỗi", display: "Khung", title: "Phiên xác nhận đã hết hạn", body: "Bạn gửi mã mới để làm lại nhé.", buttons: "Gửi mã mới"),
+  "MSG-A24-04": MsgInfo(code: "MSG-A24-04", screen: "ADM-24", type: "Thông báo", display: "Khung", title: "Đã nhận yêu cầu gỡ ảnh", body: "Đội GoTogether xử lý trong 7 ngày làm việc và trả lời qua email bạn đã nhập.", buttons: ""),
+  "MSG-A24-05": MsgInfo(code: "MSG-A24-05", screen: "ADM-24", type: "Lỗi", display: "Khung", title: "", body: "Bạn đã gửi khá nhiều yêu cầu. Bạn quay lại sau 24 giờ nhé.", buttons: ""),
+  "MSG-A24-06": MsgInfo(code: "MSG-A24-06", screen: "ADM-24", type: "Thông báo", display: "Khung", title: "Tài khoản đang chờ xóa", body: "Tài khoản sẽ bị xóa vĩnh viễn vào {ngày}. Muốn giữ lại, bạn đăng nhập app trước ngày này và chọn “Khôi phục tài khoản”.", buttons: ""),
   "MSG-A25-01": MsgInfo(code: "MSG-A25-01", screen: "ADM-25", type: "Thông báo", display: "Khung", title: "", body: "Không có nhật ký phù hợp bộ lọc.", buttons: ""),
   "MSG-A25-02": MsgInfo(code: "MSG-A25-02", screen: "ADM-25", type: "Lỗi", display: "Banner đầu trang", title: "Mất kết nối", body: "Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại.", buttons: "Thử lại"),
   "MSG-A25-03": MsgInfo(code: "MSG-A25-03", screen: "ADM-25", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Mỗi lần lọc tối đa 1 năm.", buttons: ""),
