@@ -180,7 +180,7 @@ class _Stats extends StatelessWidget {
         Expanded(
           child: _StatTile(
             icon: GtIconName.passport,
-            iconColor: context.gt.brandCoral,
+            iconColor: context.gt.actionText,
             label: 'Tem',
             value: text(d?.stampCount),
             loading: loading,

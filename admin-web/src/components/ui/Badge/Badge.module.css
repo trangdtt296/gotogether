@@ -77,7 +77,7 @@
   color: var(--diff-medium-text);
 }
 .hard {
-  background: var(--action-tint);
+  background: var(--diff-hard-tint);
   color: var(--diff-hard-text);
 }
 

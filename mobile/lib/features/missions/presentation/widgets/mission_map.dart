@@ -14,7 +14,8 @@ class MissionMap extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.gt;
+    final c = context.gtOnPhoto;
+    final pin = context.gtMapPin;
     final point = switch ((mission.latitude, mission.longitude)) {
       (final lat?, final lng?) => LatLng(lat, lng),
       _ => null,
@@ -55,8 +56,8 @@ class MissionMap extends ConsumerWidget {
                       point: point,
                       radius: radius,
                       useRadiusInMeter: true,
-                      color: c.action.withValues(alpha: 0.14),
-                      borderColor: c.action,
+                      color: pin.withValues(alpha: 0.14),
+                      borderColor: pin,
                       borderStrokeWidth: 2,
                     ),
                   ],
@@ -69,7 +70,7 @@ class MissionMap extends ConsumerWidget {
                       height: 40,
                       // Mũi ghim nằm đúng vị trí
                       alignment: Alignment.topCenter,
-                      child: GtIcon(GtIconName.pin, size: 40, color: c.action),
+                      child: GtIcon(GtIconName.pin, size: 40, color: pin),
                     ),
                   ],
                 ),

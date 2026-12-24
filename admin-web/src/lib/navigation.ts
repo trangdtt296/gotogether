@@ -35,7 +35,7 @@ export const ADMIN_MENU: MenuGroup[] = [
   {
     label: "Tổng quan",
     flat: true,
-    items: [{ code: "ADM-02", label: "Dashboard go/kill", href: "/dashboard", icon: "home" }],
+    items: [{ code: "ADM-02", label: "Dashboard", href: "/dashboard", icon: "home" }],
   },
   {
     label: "Nhiệm vụ",
@@ -84,7 +84,7 @@ export const ADMIN_MENU: MenuGroup[] = [
     items: [
       { code: "ADM-18", label: "Danh mục", href: "/catalog/cities", icon: "list-bullet" },
       { code: "ADM-19", label: "Mùa chơi", href: "/seasons", icon: "flag" },
-      { code: "ADM-20", label: "Poster và tem", href: "/assets", icon: "image" },
+      { code: "ADM-20", label: "Poster và huy hiệu", href: "/assets", icon: "image" },
       { code: "ADM-21", label: "Thông báo", href: "/notifications", icon: "bell" },
       { code: "ADM-23", label: "Tài khoản quản trị", href: "/admins", icon: "lock" },
       { code: "ADM-25", label: "Nhật ký quản trị", href: "/audit-log", icon: "clock" },

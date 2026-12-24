@@ -63,5 +63,11 @@ class SessionExpiry extends _$SessionExpiry {
   @override
   int build() => 0;
 
-  void expired() => state++;
+  /// Lần gần nhất là do admin khóa tài khoản: APP-03 hiện popup MSG-01-05 (ADM-16 AT-02).
+  bool accountLocked = false;
+
+  void expired({bool accountLocked = false}) {
+    this.accountLocked = accountLocked;
+    state++;
+  }
 }

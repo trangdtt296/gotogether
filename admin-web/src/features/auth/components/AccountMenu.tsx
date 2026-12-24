@@ -5,16 +5,19 @@ import { useState } from "react";
 import { Icon } from "@/components/ui";
 import { logout } from "@/features/auth/api";
 import { ChangePasswordDialog } from "./ChangePasswordDialog";
+import { DesignDialog } from "./DesignDialog";
 import { ProfileDialog } from "./ProfileDialog";
 import styles from "./AccountMenu.module.css";
 
 /**
- * Menu tài khoản góc trên phải (ADM-01 A3, A4): "Hồ sơ", "Đổi mật khẩu", "Đăng xuất". `children` là nút mở
+ * Menu tài khoản góc trên phải (ADM-01 A3, A4): "Hồ sơ", "Đổi mật khẩu",
+ * "Giao diện" (A5), "Đăng xuất". `children` là nút mở
  * menu (email + avatar của phiên).
  */
 export function AccountMenu({ children, label }: { children: React.ReactNode; label: string }) {
   const [changing, setChanging] = useState(false);
   const [viewing, setViewing] = useState(false);
+  const [theming, setTheming] = useState(false);
   const [leaving, setLeaving] = useState(false);
 
   const signOut = async () => {
@@ -46,6 +49,10 @@ export function AccountMenu({ children, label }: { children: React.ReactNode; la
               <Icon name="lock" size={20} />
               Đổi mật khẩu
             </DropdownMenu.Item>
+            <DropdownMenu.Item className={styles.item} onSelect={() => setTheming(true)}>
+              <Icon name="image" size={20} />
+              Giao diện
+            </DropdownMenu.Item>
             <DropdownMenu.Separator className={styles.separator} />
             <DropdownMenu.Item className={styles.item} onSelect={() => void signOut()}>
               <Icon name="close" size={20} />
@@ -56,6 +63,7 @@ export function AccountMenu({ children, label }: { children: React.ReactNode; la
       </DropdownMenu.Root>
       {viewing && <ProfileDialog onClose={() => setViewing(false)} />}
       {changing && <ChangePasswordDialog onClose={() => setChanging(false)} />}
+      {theming && <DesignDialog onClose={() => setTheming(false)} />}
     </>
   );
 }

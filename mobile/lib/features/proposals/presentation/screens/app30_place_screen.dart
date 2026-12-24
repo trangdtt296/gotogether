@@ -211,7 +211,7 @@ class _App30PlaceScreenState extends ConsumerState<App30PlaceScreen> {
             child: Center(
               child: Padding(
                 padding: const EdgeInsets.only(bottom: _pinSize),
-                child: GtIcon(GtIconName.pin, size: _pinSize, color: c.action),
+                child: GtIcon(GtIconName.pin, size: _pinSize, color: context.gtMapPin),
               ),
             ),
           ),

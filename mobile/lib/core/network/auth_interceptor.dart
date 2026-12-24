@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:gotogether/core/messages/msg_catalog.g.dart';
 import 'package:gotogether/core/storage/token_storage.dart';
 
 /// Gắn access token vào header; gặp 401 thì đổi refresh token lấy cặp token mới
@@ -6,7 +7,8 @@ import 'package:gotogether/core/storage/token_storage.dart';
 ///
 /// Là [QueuedInterceptor] nên nhiều yêu cầu cùng gặp 401 chỉ làm mới một lần: yêu cầu
 /// đến sau thấy token đã đổi thì gửi lại luôn. Làm mới thất bại thì xóa token và trả
-/// lỗi 401 (mã MSG-01-04) và gọi `onSessionExpired` để app đưa người dùng về APP-03.
+/// lỗi 401 (mã MSG-01-04) và gọi `onSessionExpired` để app đưa người dùng về APP-03. Tài khoản bị
+/// admin khóa thì máy chủ trả 403 mã MSG-01-05 (ADM-16 BR-01).
 class AuthInterceptor extends QueuedInterceptor {
   AuthInterceptor(this._tokens, this._dio, {Dio? refreshDio, this.onSessionExpired})
     : _refreshDio = refreshDio ?? Dio(refreshOptions(_dio.options));
@@ -15,7 +17,7 @@ class AuthInterceptor extends QueuedInterceptor {
 
   /// Gọi một lần khi máy chủ từ chối refresh token (phiên hết hạn / bị hủy). Các yêu cầu xếp hàng
   /// sau đó thấy token đã xóa nên không gọi lại.
-  final void Function()? onSessionExpired;
+  final void Function({required bool accountLocked})? onSessionExpired;
 
   /// Dio chính, dùng để gửi lại yêu cầu sau khi làm mới.
   final Dio _dio;
@@ -63,6 +65,9 @@ class AuthInterceptor extends QueuedInterceptor {
       final token = await _tokens.readAccessToken();
       request.headers['Authorization'] = 'Bearer $token';
       request.extra[_retriedKey] = true;
+      // Form đã gửi một lần thì luồng dữ liệu đã đọc hết, phải nhân bản mới gửi lại được
+      final body = request.data;
+      if (body is FormData) request.data = body.clone();
       handler.resolve(await _dio.fetch<dynamic>(request));
     } on DioException catch (e) {
       handler.next(e);
@@ -85,9 +90,12 @@ class AuthInterceptor extends QueuedInterceptor {
       return true;
     } on DioException catch (e) {
       // Phiên hết hạn / bị hủy: xóa token. Lỗi mạng: giữ token để thử lại sau.
-      if (e.response?.statusCode == 401) {
+      final data = e.response?.data;
+      final locked =
+          e.response?.statusCode == 403 && data is Map && data['code'] == MsgCode.MSG_01_05;
+      if (locked || e.response?.statusCode == 401) {
         await _tokens.clear();
-        onSessionExpired?.call();
+        onSessionExpired?.call(accountLocked: locked);
       }
       return false;
     }

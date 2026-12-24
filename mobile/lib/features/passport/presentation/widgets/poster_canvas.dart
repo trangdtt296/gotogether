@@ -11,16 +11,26 @@ const double posterDesignWidth = 360;
 double posterDesignHeight(PosterAspect aspect) =>
     aspect == PosterAspect.portrait ? 640 : posterDesignWidth;
 
-/// Poster cuối mùa mẫu "Cơ bản" (APP-25 BR-04): tên hiển thị, mùa, thành phố, ảnh kép, số tem, số
+/// Poster cuối mùa (APP-25 BR-04): tên hiển thị, mùa, thành phố, ảnh kép, số tem, số
 /// tem hiếm, nhóm và hạng, logo. Không có tên thật hay thông tin liên hệ của người khác.
 class PosterCanvas extends StatelessWidget {
-  const PosterCanvas({super.key, required this.data, required this.aspect, required this.photos});
+  const PosterCanvas({
+    super.key,
+    required this.data,
+    required this.aspect,
+    required this.photos,
+    this.background,
+  });
 
   final PosterData data;
   final PosterAspect aspect;
 
   /// Ảnh theo thứ tự các ô; null là ô chưa có ảnh (đang tải, hoặc thiếu ảnh: thay bằng con tem, E1).
   final List<Uint8List?> photos;
+
+  /// Ảnh nền của mẫu (ADM-20); null là mẫu "Cơ bản", nền và chữ theo bộ giao diện đang chọn
+  /// (APP-42 BR-14).
+  final ImageProvider? background;
 
   /// BR-02: "Mùa x, đang diễn ra" hoặc "Tổng kết mùa x".
   String get seasonLabel {
@@ -33,14 +43,33 @@ class PosterCanvas extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final image = background;
+    if (image == null) return Builder(builder: _poster);
+    // Chữ trên ảnh nền không theo bộ giao diện của máy: nền sáng dùng màu bộ sáng, nền tối bộ tối
+    final design = data.template?.textTone == PosterTextTone.light
+        ? GtDesign.night
+        : GtDesign.sunset;
+    return Theme(
+      data: Theme.of(context)
+          .copyWith(brightness: design.brightness, extensions: [design.colors, design.shadows]),
+      child: Builder(builder: _poster),
+    );
+  }
+
+  Widget _poster(BuildContext context) {
     final c = context.gt;
     final square = aspect == PosterAspect.square;
     final pad = square ? GtSpace.s4 : GtSpace.s6;
     return SizedBox(
       width: posterDesignWidth,
       height: posterDesignHeight(aspect),
-      child: ColoredBox(
-        color: c.brandCream,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: c.surfacePage,
+          image: background == null
+              ? null
+              : DecorationImage(image: background!, fit: BoxFit.cover, onError: (_, _) {}),
+        ),
         child: Padding(
           padding: EdgeInsets.all(pad),
           child: Column(
@@ -49,22 +78,26 @@ class PosterCanvas extends StatelessWidget {
               Row(
                 children: [
                   GtLogo(size: square ? 24 : 32),
-                  const Spacer(),
-                  Flexible(
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: GtSpace.s3,
-                        vertical: GtSpace.s1,
-                      ),
-                      decoration: BoxDecoration(
-                        color: c.brandMustard,
-                        borderRadius: BorderRadius.circular(GtRadius.pill),
-                      ),
-                      child: Text(
-                        seasonLabel,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: GtTextStyles.caption.copyWith(color: c.brandInk),
+                  const SizedBox(width: GtSpace.s2),
+                  // Chiếm hết phần còn lại để "Mùa x, đang diễn ra" không bị cắt (BR-02)
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: GtSpace.s3,
+                          vertical: GtSpace.s1,
+                        ),
+                        decoration: BoxDecoration(
+                          color: c.accent,
+                          borderRadius: BorderRadius.circular(GtRadius.pill),
+                        ),
+                        child: Text(
+                          seasonLabel,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GtTextStyles.caption.copyWith(color: c.textOnAccent),
+                        ),
                       ),
                     ),
                   ),
@@ -76,7 +109,7 @@ class PosterCanvas extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: (square ? GtTextStyles.displaySm : GtTextStyles.displayMd).copyWith(
-                  color: c.brandInk,
+                  color: c.textPrimary,
                 ),
               ),
               SizedBox(height: square ? GtSpace.s2 : GtSpace.s4),
@@ -155,7 +188,7 @@ class _PhotoCell extends StatelessWidget {
           // E1: thiếu ảnh thì thay bằng con tem
           ? ColoredBox(
               color: c.surfaceSunken,
-              child: Center(child: GtIcon(GtIconName.star, size: 36, color: c.brandMustard)),
+              child: Center(child: GtIcon(GtIconName.star, size: 36, color: c.accent)),
             )
           : Image.memory(bytes!, fit: BoxFit.cover, gaplessPlayback: true),
     );
@@ -176,9 +209,9 @@ class _Stats extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.baseline,
       textBaseline: TextBaseline.alphabetic,
       children: [
-        Text(value, style: GtTextStyles.displaySm.copyWith(color: c.brandCoral)),
+        Text(value, style: GtTextStyles.displaySm.copyWith(color: c.actionText)),
         const SizedBox(width: GtSpace.s1),
-        Text(label, style: GtTextStyles.bodySm.copyWith(color: c.brandInk)),
+        Text(label, style: GtTextStyles.bodySm.copyWith(color: c.textPrimary)),
       ],
     );
     return Column(
@@ -198,7 +231,7 @@ class _Stats extends StatelessWidget {
             'Nhóm ${group.name} · Hạng ${group.rank}',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: GtTextStyles.labelMd.copyWith(color: c.brandInk),
+            style: GtTextStyles.labelMd.copyWith(color: c.textPrimary),
           ),
         ],
       ],

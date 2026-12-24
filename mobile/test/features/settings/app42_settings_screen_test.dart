@@ -1,9 +1,11 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:gotogether/app/env/app_env.dart';
 import 'package:gotogether/app/router/routes.dart';
 import 'package:gotogether/core/auth/session_repository.dart';
+import 'package:gotogether/core/design/app_design.dart';
 import 'package:gotogether/core/error/error_banner.dart';
 import 'package:gotogether/core/messages/msg.dart';
 import 'package:gotogether/core/messages/msg_catalog.g.dart';
@@ -171,7 +173,15 @@ void main() {
     expect(find.text('Xóa tài khoản'), findsOneWidget);
   });
 
-  testWidgets('AT-01 (APP-42) phần nhóm Hỗ trợ (chờ APP-43)', (tester) async {}, skip: true);
+  testWidgets('AT-01, AT-14 (APP-42): nhóm Hỗ trợ có dòng mở APP-43', (tester) async {
+    final app = await open(tester);
+
+    await scrollTo(tester, find.text('Báo cáo sự cố và Hỗ trợ'));
+    expect(find.text('Hỗ trợ'), findsOneWidget);
+    await tapAndAdvance(tester, find.text('Báo cáo sự cố và Hỗ trợ'));
+
+    expect(app.path, Routes.app43Support);
+  });
 
   testWidgets(
     'AT-02 (APP-42): chỉ đăng nhập bằng Google thì không có Tên đăng nhập, Đổi mật khẩu, Hủy liên kết',
@@ -330,12 +340,6 @@ void main() {
     expect(find.text('Phiên bản'), findsOneWidget);
     expect(find.text('1.2.3'), findsOneWidget);
   });
-
-  testWidgets(
-    'AT-14 (APP-42): "Báo cáo sự cố và Hỗ trợ" mở APP-43 (chờ APP-43)',
-    (tester) async {},
-    skip: true,
-  );
 
   testWidgets('AT-15 (APP-42): MVP không có Gói Premium của tôi, Khôi phục giao dịch, nút Apple', (
     tester,
@@ -534,5 +538,31 @@ void main() {
     expect(app.banner, ErrorBanner.network);
     verifyNever(() => session.clear());
     expect(app.path, Routes.app42Settings);
+  });
+
+  testWidgets('AT-26 (APP-42): bấm "Giao diện" có đủ các bộ, bấm một bộ thì đổi và lưu ngay', (
+    tester,
+  ) async {
+    FlutterSecureStorage.setMockInitialValues({});
+    final semantics = tester.ensureSemantics();
+    final app = await open(tester);
+    await scrollTo(tester, find.text('Giao diện'));
+    expect(find.text('Cam nắng'), findsOneWidget);
+
+    await tapAndAdvance(tester, find.text('Giao diện'));
+    for (final d in GtDesign.values) {
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('${d.label}. ${d.description}')),
+        isSemantics(isChecked: d == GtDesign.sunset, isInMutuallyExclusiveGroup: true),
+      );
+    }
+    await tapAndAdvance(tester, find.text('Soda chanh'));
+
+    expect(app.container.read(appDesignProvider), GtDesign.soda);
+    expect(await const FlutterSecureStorage().read(key: 'design'), 'soda');
+    // Bảng vẫn mở để thử bộ khác; dòng "Giao diện" phía sau ghi tên bộ mới
+    expect(find.text('Matcha dâu'), findsOneWidget);
+    expect(find.text('Soda chanh'), findsNWidgets(2));
+    semantics.dispose();
   });
 }

@@ -150,11 +150,7 @@ void showGtSnackbar(
         ),
         action: actionLabel == null
             ? null
-            : SnackBarAction(
-                label: actionLabel,
-                textColor: c.brandMustard,
-                onPressed: onAction ?? () {},
-              ),
+            : SnackBarAction(label: actionLabel, textColor: c.accent, onPressed: onAction ?? () {}),
       ),
     );
 }

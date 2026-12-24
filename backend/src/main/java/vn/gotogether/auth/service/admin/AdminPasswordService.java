@@ -18,13 +18,13 @@ import vn.gotogether.auth.domain.PasswordPolicy;
 import vn.gotogether.auth.repository.AdminAccountRepository;
 import vn.gotogether.auth.repository.AdminPasswordTokenRepository;
 import vn.gotogether.auth.repository.AdminSessionRepository;
-import vn.gotogether.auth.service.SecureTokens;
 import vn.gotogether.shared.audit.AdminAuditLogger;
 import vn.gotogether.shared.config.AppProperties;
 import vn.gotogether.shared.error.ApiException;
 import vn.gotogether.shared.error.BusinessException;
 import vn.gotogether.shared.error.ErrorCode;
 import vn.gotogether.shared.error.MsgCode;
+import vn.gotogether.shared.security.SecureTokens;
 
 /**
  * Mật khẩu quản trị: quên mật khẩu (A1), đặt mật khẩu qua link (A1, A2), đổi mật khẩu của tôi (A3)

@@ -6,7 +6,7 @@
 - **Nền tảng:** App người dùng (mobile)
 - **Phân hệ:** Cá nhân và thông báo
 - **Màn hình làm gì:** Tùy chỉnh app và quản lý tài khoản.
-- **Thành phần chính:** 4 công tắc thông báo, thông tin tài khoản (tên đăng nhập, email), Đổi mật khẩu (chỉ tài khoản có mật khẩu), liên kết / hủy liên kết Google và Apple (iOS), Gói Premium của tôi, Báo cáo sự cố và Hỗ trợ, hướng dẫn, số phiên bản, đăng xuất, xóa tài khoản.
+- **Thành phần chính:** 4 công tắc thông báo, thông tin tài khoản (tên đăng nhập, email), Đổi mật khẩu (chỉ tài khoản có mật khẩu), liên kết / hủy liên kết Google và Apple (iOS), Gói Premium của tôi, Báo cáo sự cố và Hỗ trợ, giao diện, hướng dẫn, số phiên bản, đăng xuất, xóa tài khoản.
 - **Ghi chú từ danh sách màn hình:** Xóa tài khoản phải xác thực lại bằng mật khẩu hoặc OTP; cảnh báo theo vai trò (Premium, trưởng nhóm, vé chưa dùng); chờ xóa 30 ngày, đăng nhập lại để khôi phục. Bảng ánh xạ thông báo dùng chung bảng gốc ở APP-39.
 - **Phiên bản SRS:** 1.2 · Cập nhật theo review SRS v1.1 (QĐ-43, QĐ-46, GT-004, GT-053, GT-084) · cập nhật 30/11/2026
 
@@ -19,7 +19,7 @@
 - Mỗi wireframe (caption) là một trạng thái của màn hình: phải dựng đủ.
 - Mọi mục trong Mô tả hành động (AC-xx) phải có xử lý.
 - Mọi thông báo dùng đúng mã MSG, đúng cách hiển thị, tiêu đề, nội dung, nút.
-- Hiển thị và chặn thao tác theo các quy tắc / kiểm tra: BR-01, BR-02, BR-03, BR-04, BR-05, BR-06, BR-08, BR-07, BR-09, BR-10, BR-11, BR-12.
+- Hiển thị và chặn thao tác theo các quy tắc / kiểm tra: BR-01, BR-02, BR-03, BR-04, BR-05, BR-06, BR-08, BR-07, BR-09, BR-10, BR-11, BR-12, BR-14.
 
 **Back-end (API, dữ liệu)**
 
@@ -56,7 +56,7 @@ APP-42 cho bật tắt từng loại thông báo, quản lý tài khoản (xem t
 
 ### Luồng chính
 
-1. 4 nhóm: Thông báo (4 công tắc, kèm dòng ghi chú về nhóm thông báo luôn gửi), Tài khoản (dòng thông tin tên đăng nhập và email chỉ để xem; “Đổi mật khẩu” chỉ hiện với tài khoản có mật khẩu (BR-09); dòng Google và dòng Apple (chỉ iOS) có Liên kết / Hủy liên kết; Gói Premium của tôi), Hỗ trợ (Báo cáo sự cố và Hỗ trợ), Khác (hướng dẫn, quyền truy cập, điều khoản, số phiên bản ở dòng cuối, chỉ để xem); cuối màn hình là “Đăng xuất” và “Xóa tài khoản” (căn giữa). Không còn dòng số điện thoại (QĐ-40).
+1. 4 nhóm: Thông báo (4 công tắc, kèm dòng ghi chú về nhóm thông báo luôn gửi), Tài khoản (dòng thông tin tên đăng nhập và email chỉ để xem; “Đổi mật khẩu” chỉ hiện với tài khoản có mật khẩu (BR-09); dòng Google và dòng Apple (chỉ iOS) có Liên kết / Hủy liên kết; Gói Premium của tôi), Hỗ trợ (Báo cáo sự cố và Hỗ trợ), Khác (giao diện, hướng dẫn, quyền truy cập, điều khoản, số phiên bản ở dòng cuối, chỉ để xem); cuối màn hình là “Đăng xuất” và “Xóa tài khoản” (căn giữa). Không còn dòng số điện thoại (QĐ-40).
 
 ### Luồng thay thế – A1. Liên kết Google
 
@@ -102,6 +102,12 @@ Không còn mục “Tạo mật khẩu” ở APP-42. Tài khoản chỉ đăng
 
 1. Như A1 và A4 nhưng với Apple ID. Apple ID có email ẩn (…@privaterelay.appleid.com) được liên kết khi người dùng xác nhận trong hộp đăng nhập Apple, không bắt trùng email (BR-02).
 
+### Luồng thay thế – A11. Đổi giao diện
+
+1. Bấm “Giao diện” ở nhóm Khác: mở bảng trượt “Giao diện” có 6 bộ chia 2 nhóm: “Nền sáng” (Cam nắng, Soda chanh, Matcha dâu) và “Nền tối” (Đêm neon, Tím neon, Hoàng hôn), mỗi bộ có hình thu nhỏ, tên và mô tả; bộ đang dùng có dấu ✓.
+2. Bấm một bộ: cả app đổi màu ngay và lưu trên máy (BR-14); bảng vẫn mở để thử bộ khác.
+3. Vuốt xuống, bấm ra ngoài hoặc Back: đóng bảng, giữ bộ vừa chọn.
+
 ### Luồng ngoại lệ – E1. Mất mạng
 
 1. Gạt công tắc thông báo mà lệnh gọi thất bại: công tắc trả về trạng thái trước đó và app hiện banner MSG-47-01 ở đầu màn hình (không khóa app). App không lưu thay đổi trên máy để gửi lại sau (QĐ-15).
@@ -136,6 +142,7 @@ Không còn mục “Tạo mật khẩu” ở APP-42. Tài khoản chỉ đăng
 | BR-11 | Thời gian chờ xóa 30 ngày: tài khoản ở trạng thái “Chờ xóa”, không hiện với người khác như thành viên đang hoạt động (vẫn giữ chỗ trong nhóm như A8 của APP-03 mô tả), không nhận thông báo đẩy. Đăng nhập lại trong 30 ngày thì được hỏi khôi phục (A8, BR-15 của APP-03); dữ liệu khôi phục và không khôi phục theo BR-15 của APP-03. Email không đăng ký tài khoản mới được trong 30 ngày (BR-12 của APP-49). Hết 30 ngày: xóa vĩnh viễn theo BR-03 (thời điểm dọn theo QĐ-82). Trong thời gian chờ xóa, app hủy các lịch nhắc cục bộ (BR-03 của APP-39). Thời gian chờ cố định 30 ngày (ghi trong MSG-42-04, MSG-42-05), không phải tham số ADM-22. |
 | BR-13 | Email xác nhận yêu cầu xóa (A3 bước 3), gửi sau khi đã lưu yêu cầu; gửi lỗi thì yêu cầu xóa vẫn giữ. Tiêu đề: “Yêu cầu xóa tài khoản GoTogether”. Nội dung: “Xin chào, Chúng tôi đã nhận yêu cầu xóa tài khoản GoTogether của bạn. Thông tin cá nhân của bạn sẽ bị xóa vĩnh viễn vào ngày {dd/MM/yyyy}. Trước ngày này, bạn chỉ cần đăng nhập lại và chọn “Khôi phục tài khoản” để hủy yêu cầu xóa. Nếu không phải bạn thực hiện, hãy đăng nhập lại ngay để khôi phục và liên hệ hotro@gotogether.vn. GoTogether”. Ngày theo giờ Việt Nam. |
 | BR-12 | Phạm vi MVP (QĐ-65): ẩn mục “Gói Premium của tôi” và nút “Khôi phục giao dịch” (BR-05); MSG-42-04 bỏ các câu nhắc về Premium và vé. Phát triển sau, đặc tả giữ nguyên. |
+| BR-14 | Bộ giao diện (người dùng chốt 23/12/2026): mặc định Cam nắng. Lựa chọn lưu trên máy (NFR-02 mục 8), không theo tài khoản: đăng xuất vẫn giữ, sang máy khác phải chọn lại, không cần mạng. App đọc lựa chọn trước khi vẽ khung hình đầu tiên; chưa chọn hoặc không đọc được thì dùng Cam nắng. Màu các bộ ở mục bộ nhận diện của Quy tắc chung. |
 
 ## 5. Thiết kế màn hình (wireframe)
 
@@ -182,6 +189,7 @@ _Cài đặt_
 | 7 | Gói Premium của tôi | Dòng có thể bấm | Có | Không | Trạng thái gói theo 6 trạng thái ở BR-07 của APP-34, hoặc “Chưa có” | Theo A6, BR-05. Chưa có gói thì mở APP-34. |
 | 8 | Báo cáo sự cố và Hỗ trợ | Dòng có thể bấm | Có | Không | “Báo cáo sự cố và Hỗ trợ” | Mở APP-43 (màn hình độc lập). |
 | 3 | Mục khác | Danh sách | Có | Không | Hướng dẫn cách chơi, Quyền truy cập, Điều khoản và quyền riêng tư |  |
+| 13 | Giao diện | Dòng có thể bấm + bảng trượt | Có | Có | “Giao diện” + tên bộ đang dùng; mặc định “Cam nắng” | Dòng đầu nhóm Khác. A11, BR-14. |
 | 4 | Nút “Đăng xuất” | Nút phụ | Có | Không |  |  |
 | 5 | Nút “Xóa tài khoản” | Nút chữ (ghost) | Có | Không |  | Nằm dưới “Đăng xuất”; luôn qua MSG-42-04 và bảng xác thực lại. |
 | 6 | Hộp xác nhận | Popup | Không | Không | Ẩn | MSG-42-03, MSG-42-04. |
@@ -202,6 +210,7 @@ _Cài đặt_
 | AC-10 | (đã bỏ) | | |
 | AC-11 | Bấm “Liên kết” / “Hủy liên kết” ở dòng Apple | iOS | A10. |
 | AC-12 | Bấm “Xác nhận xóa” trong bảng xác thực lại | Đã nhập mật khẩu hoặc đủ 6 số mã | Máy chủ kiểm tra (BR-10); đúng thì chờ xóa và đăng xuất (A3); sai thì MSG-42-12. |
+| AC-13 | Bấm “Giao diện”, chọn một bộ | Bất kỳ | A11: đổi ngay và lưu trên máy (BR-14). |
 
 ## 8. Thông báo
 
@@ -239,7 +248,7 @@ _Cài đặt_
 | AT-11 | Đang ở APP-42 | Bấm “Hướng dẫn cách chơi” | Mở APP-02 ở chế độ xem lại; bấm “Đã hiểu” về APP-42 (BR-04) |
 | AT-12 | Đang ở APP-42 | Bấm “Điều khoản và quyền riêng tư” | Mở trang web công khai của phiên bản đang hiệu lực trong trình duyệt trong app (ba-notes 04/12/2026) |
 | AT-13 | Đang ở APP-42 | Xem dòng cuối nhóm “Khác” | Hiện số phiên bản app, chỉ để xem (luồng chính) |
-| AT-14 | Đang ở APP-42 | Bấm “Báo cáo sự cố và Hỗ trợ” | Mở APP-43 (A7, AC-08; chờ APP-43) |
+| AT-14 | Đang ở APP-42 | Bấm “Báo cáo sự cố và Hỗ trợ” | Mở APP-43 (A7, AC-08) |
 | AT-15 | Ở MVP | Xem APP-42 | Không có “Gói Premium của tôi”, “Khôi phục giao dịch”, nút Apple (BR-12, QĐ-65, ba-notes 08/12/2026) |
 | AT-16 | Đang ở APP-42 | Bấm “Đăng xuất” | Popup MSG-42-03 “Đăng xuất?” với “Không”, “Có”; “Có” xóa phiên trên máy và về APP-03; “Không” ở lại (A2, AC-03) |
 | AT-17 | Thành viên thường | Bấm “Xóa tài khoản” | Popup MSG-42-04 chỉ có đoạn chung, không nhắc Premium, vé (A3, BR-07, BR-12) |
@@ -251,12 +260,16 @@ _Cài đặt_
 | AT-23 | Chưa xác thực lại | Gọi yêu cầu xóa trực tiếp lên máy chủ | Máy chủ từ chối (BR-10) |
 | AT-24 | Email xác nhận xóa gửi lỗi | Yêu cầu xóa đã xác thực | Yêu cầu xóa vẫn giữ (BR-13) |
 | AT-25 | Mất mạng | Bấm “Liên kết”, “Hủy liên kết”, “Xóa tài khoản” | Hiện MSG-47-01 và không thực hiện (E1 bước 2) |
+| AT-26 | Đang ở APP-42, chưa đổi giao diện | Bấm “Giao diện”, chọn “Soda chanh” | Bảng có 6 bộ, Cam nắng đang chọn; bấm xong cả app đổi màu ngay, bảng vẫn mở, dòng “Giao diện” ghi “Soda chanh” (A11, AC-13) |
+| AT-27 | Đã chọn “Matcha dâu” | Đăng xuất rồi mở lại app | Vẫn là Matcha dâu (BR-14) |
+| AT-28 | Chưa chọn bộ nào, hoặc dữ liệu trên máy không đọc được | Mở app | Dùng bộ Cam nắng, app mở bình thường (BR-14) |
 
 ## 9. Dữ liệu sử dụng
 
 | Nguồn | Dữ liệu |
 | --- | --- |
 | Máy chủ | Cài đặt thông báo, tên đăng nhập, email, tài khoản có mật khẩu hay không, Google và Apple đã liên kết, trạng thái chờ xóa và ngày xóa vĩnh viễn, vé chưa dùng (để cảnh báo khi xóa). |
+| Trên máy | Bộ giao diện đã chọn (NFR-02 mục 8). |
 
 ## 10. Yêu cầu phi chức năng riêng
 

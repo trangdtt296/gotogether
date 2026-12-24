@@ -216,14 +216,14 @@ class UserAccountService implements UserAccountApi {
   }
 
   @Override
-  public void requestDeletion(long userId, Instant now, Instant purgeAfter) {
+  public void requestDeletion(long userId, DeletionSource source, Instant now, Instant purgeAfter) {
     AppUser u = load(userId);
     u.setStatus(AccountStatus.PENDING_DELETION);
     u.setDeletionRequestedAt(now);
     AccountDeletionRequest r = new AccountDeletionRequest();
     r.setUserId(userId);
     r.setEmailNormalized(u.getEmailNormalized());
-    r.setSource(AccountDeletionRequest.SOURCE_APP);
+    r.setSource(source.name());
     r.setStatus(AccountDeletionRequest.PENDING);
     r.setRequestedAt(now);
     r.setPurgeAfter(purgeAfter);

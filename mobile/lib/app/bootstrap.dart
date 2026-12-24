@@ -8,6 +8,7 @@ import 'package:gotogether/app/app.dart';
 import 'package:gotogether/app/env/app_env.dart';
 import 'package:gotogether/app/launch/app_launch.dart';
 import 'package:gotogether/core/analytics/analytics_tracker.dart';
+import 'package:gotogether/core/design/app_design.dart';
 import 'package:gotogether/core/monitoring/firebase_monitoring.dart';
 import 'package:gotogether/core/push/push_messaging.dart';
 import 'package:gotogether/core/state/provider_retry.dart';
@@ -39,12 +40,18 @@ Future<void> bootstrap(AppEnv env, {List<Override> overrides = const []}) async 
 
   final analytics = container.read(analyticsTrackerProvider)..track('app_open', {'source': 'icon'});
   final sw = Stopwatch()..start();
+  // APP-42 BR-14: đọc bộ giao diện song song để khung hình đầu tiên đã đúng màu
+  final designReady = container
+      .read(appDesignProvider.notifier)
+      .restore()
+      .timeout(_launchReadTimeout, onTimeout: () {});
   // Không để màn hình đen: đọc dữ liệu trên máy quá lâu thì vẫn mở màn hình dự phòng.
   final path = await resolveLaunchPath(
     tokens: container.read(tokenStorageProvider),
     prefs: container.read(localPrefsStorageProvider),
   ).timeout(_launchReadTimeout, onTimeout: () => launchFallbackPath);
   container.read(launchPathProvider.notifier).set(path);
+  await designReady;
   // KAN-20: Firebase xong thì gửi các sự kiện đang chờ (app_open) và bật Crashlytics
   await startMonitoring(firebaseReady: await firebaseReady, tracker: analytics);
   analytics.track('launch_route', {'target': path, 'durationMs': sw.elapsedMilliseconds});

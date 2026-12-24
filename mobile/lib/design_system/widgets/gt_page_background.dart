@@ -32,7 +32,7 @@ class GtPageBackground extends StatelessWidget {
       child: DecoratedBox(
         decoration: _glow(const Alignment(-0.8, -0.95), c.actionTint),
         child: DecoratedBox(
-          decoration: _glow(const Alignment(0.9, 0.9), c.warningTint),
+          decoration: _glow(const Alignment(0.9, 0.9), c.accentTint),
           child: child,
         ),
       ),

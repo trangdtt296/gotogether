@@ -125,19 +125,18 @@ export function CityCatalogScreen() {
   };
 
   const columns: Column<City>[] = [
-    { key: "name", sortValue: (c) => c.name, header: "Tên", cell: (c) => c.name },
     {
       key: "province",
-      sortValue: (c) => c.provinceName,
+      sortValue: (c) => c.provinceName ?? c.name,
       header: "Tỉnh / thành",
-      cell: (c) => c.provinceName ?? "—",
+      cell: (c) => c.provinceName ?? c.name,
     },
     {
-      key: "shortName",
-      sortValue: (c) => c.shortName,
-      header: "Tên ngắn",
+      key: "code",
+      sortValue: (c) => c.code,
+      header: "Mã",
       width: 130,
-      cell: (c) => c.shortName,
+      cell: (c) => c.code,
     },
     {
       key: "missions",
@@ -163,7 +162,7 @@ export function CityCatalogScreen() {
   ];
   const view = useClientTable(cities, {
     columns,
-    searchText: (c) => `${c.name} ${c.shortName} ${c.provinceName ?? ""}`,
+    searchText: (c) => `${c.name} ${c.code} ${c.provinceName ?? ""}`,
     filters: [
       {
         key: "missions",
@@ -205,7 +204,12 @@ export function CityCatalogScreen() {
         <div className={styles.tableArea}>
           <FilterPanel
             {...view.filterPanel}
-            search={{ key: "q", label: "Tìm kiếm", placeholder: "Tìm thành phố, tỉnh" }}
+            search={{
+              key: "q",
+              label: "Tìm kiếm",
+              placeholder: "Tìm tỉnh / thành, mã",
+              short: true,
+            }}
           />
           <DataTable
             {...view.table}

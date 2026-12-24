@@ -185,7 +185,7 @@ class MissionCard extends StatelessWidget {
                   const SizedBox(height: 2),
                   Row(
                     children: [
-                      GtIcon(GtIconName.pin, size: 14, color: c.brandCoral),
+                      GtIcon(GtIconName.pin, size: 14, color: c.actionText),
                       const SizedBox(width: GtSpace.s1),
                       Expanded(
                         child: Text(

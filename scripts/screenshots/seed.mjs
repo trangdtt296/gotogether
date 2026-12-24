@@ -81,6 +81,8 @@ function moveToWeek(scheduleIds, city, seasonName, weekNo) {
     WITH d AS (SELECT (SELECT start_at FROM season_week WHERE id = ${target}) - (SELECT start_at FROM season_week WHERE id = ${cur}) AS shift)
     UPDATE mission_attempt a SET checkin_at = a.checkin_at + d.shift, submit_deadline_at = a.submit_deadline_at + d.shift, finished_at = a.finished_at + d.shift FROM d WHERE a.mission_schedule_id IN (${ids});
     UPDATE mission_schedule SET season_week_id = ${target}, season_id = (SELECT season_id FROM season_week WHERE id = ${target}) WHERE id IN (${ids});
+    -- Vào nhóm trước lượt đầu tiên, nếu không ADM-02 không tính nhóm đó là nhóm hoạt động
+    UPDATE group_member m SET joined_at = least(m.joined_at, (SELECT min(c.completed_at) - interval '1 day' FROM mission_completion c WHERE c.group_id = m.group_id)) WHERE m.city_id = ${city};
   `);
 }
 

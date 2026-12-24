@@ -1,8 +1,8 @@
 /// APP-42 Cài đặt – docs/srs/APP-42.md
 ///
-/// Thông báo (4 công tắc), Tài khoản (thông tin, Đổi mật khẩu, liên kết Google), Khác, Đăng
+/// Thông báo (4 công tắc), Tài khoản (thông tin, Đổi mật khẩu, liên kết Google), Hỗ trợ, Khác, Đăng
 /// xuất, Xóa tài khoản, số phiên bản. Không làm: dòng Apple (tạm bỏ đăng nhập Apple, quyết định
-/// 08/12), Gói Premium (BR-12, QĐ-65), Báo cáo sự cố (chờ APP-43); MSG-42-04 chỉ có đoạn chung vì
+/// 08/12), Gói Premium (BR-12, QĐ-65); MSG-42-04 chỉ có đoạn chung vì
 /// Premium, vé là phát triển sau (BR-12) và chưa có nhóm.
 library;
 
@@ -11,6 +11,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:gotogether/app/router/routes.dart';
+import 'package:gotogether/core/design/app_design.dart';
 import 'package:gotogether/core/error/error_banner.dart';
 import 'package:gotogether/core/messages/msg.dart';
 import 'package:gotogether/core/messages/msg_catalog.g.dart';
@@ -25,6 +26,7 @@ import 'package:gotogether/features/settings/data/settings_api.dart';
 import 'package:gotogether/features/settings/domain/account_models.dart';
 import 'package:gotogether/features/settings/presentation/controllers/app42_settings_controller.dart';
 import 'package:gotogether/features/settings/presentation/widgets/app42_delete_account_sheet.dart';
+import 'package:gotogether/features/settings/presentation/widgets/app42_design_sheet.dart';
 import 'package:gotogether/features/system_status/presentation/controllers/system_overlay_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -71,6 +73,16 @@ class App42SettingsScreen extends ConsumerWidget {
               child: const GtSkeleton(height: 3 * 64 + 2, radius: GtRadius.md),
             ),
           },
+          const SizedBox(height: GtSpace.s6),
+          const _SectionTitle('Hỗ trợ'),
+          // STT 8, AC-08, BR-06
+          GtCard(
+            padding: EdgeInsets.zero,
+            child: GtListTile(
+              title: 'Báo cáo sự cố và Hỗ trợ',
+              onTap: () => unawaited(context.push(Routes.app43Support)),
+            ),
+          ),
           const SizedBox(height: GtSpace.s6),
           const _SectionTitle('Khác'),
           const _OtherSection(),
@@ -208,7 +220,7 @@ class _NotificationSection extends StatelessWidget {
   }
 }
 
-/// STT 3: Hướng dẫn cách chơi (BR-04), Quyền truy cập, Điều khoản và quyền riêng tư.
+/// STT 13: Giao diện (A11, BR-14). STT 3: Hướng dẫn cách chơi (BR-04), Quyền truy cập, Điều khoản và quyền riêng tư.
 class _OtherSection extends ConsumerWidget {
   const _OtherSection();
 
@@ -218,6 +230,12 @@ class _OtherSection extends ConsumerWidget {
       padding: EdgeInsets.zero,
       child: Column(
         children: [
+          GtListTile(
+            title: 'Giao diện',
+            subtitle: ref.watch(appDesignProvider).label,
+            onTap: () => unawaited(showDesignSheet(context)),
+          ),
+          const GtListDivider(indent: 0),
           GtListTile(
             title: 'Hướng dẫn cách chơi',
             onTap: () => unawaited(context.push('${Routes.app02Onboarding}?source=settings')),

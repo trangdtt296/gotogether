@@ -93,11 +93,11 @@ class _Cover extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.gt;
     final d = data;
-    final on = c.brandCream;
+    final on = c.textOnInverse;
     final season = d?.seasons.where((s) => s.id == d.seasonId).firstOrNull;
     final city = d?.cities.where((o) => o.id == d.cityId).firstOrNull;
     return ColoredBox(
-      color: c.brandInk,
+      color: c.surfaceInverse,
       child: SafeArea(
         bottom: false,
         child: Padding(
@@ -183,12 +183,22 @@ class _Cover extends ConsumerWidget {
                 // BR-09, STT 9: đủ số tem tối thiểu thì mở APP-25 với thành phố và mùa đang xem
                 if (season != null && d.stampCount >= d.posterMinStamps) ...[
                   const SizedBox(height: GtSpace.s3),
-                  GtButton.secondary(
-                    label: 'Poster mùa của tôi',
-                    icon: GtIconName.star,
-                    compact: true,
-                    onPressed: () =>
-                        unawaited(context.push(Routes.app25Poster(d.cityId, seasonId: season.id))),
+                  // Bìa nền đậm theo bộ: chữ, viền và nền nhấn của nút dùng màu chữ trên bìa
+                  Theme(
+                    data: Theme.of(context).copyWith(
+                      extensions: [
+                        c.copyWith(textPrimary: on, surfaceSunken: on.withValues(alpha: 0.12)),
+                        context.gtShadows,
+                      ],
+                    ),
+                    child: GtButton.secondary(
+                      label: 'Poster mùa của tôi',
+                      icon: GtIconName.star,
+                      compact: true,
+                      onPressed: () => unawaited(
+                        context.push(Routes.app25Poster(d.cityId, seasonId: season.id)),
+                      ),
+                    ),
                   ),
                 ],
               ],
@@ -221,17 +231,17 @@ class _SeasonPicker extends ConsumerWidget {
         constraints: const BoxConstraints(minHeight: GtSize.touchMin),
         padding: const EdgeInsets.symmetric(horizontal: GtSpace.s3),
         decoration: BoxDecoration(
-          color: c.brandCream.withValues(alpha: 0.12),
+          color: c.textOnInverse.withValues(alpha: 0.12),
           borderRadius: BorderRadius.circular(GtRadius.sm),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(current.name, style: GtTextStyles.labelMd.copyWith(color: c.brandCream)),
+            Text(current.name, style: GtTextStyles.labelMd.copyWith(color: c.textOnInverse)),
             const SizedBox(width: GtSpace.s1),
             RotatedBox(
               quarterTurns: 1,
-              child: GtIcon(GtIconName.chevronRight, size: GtSize.iconSm, color: c.brandCream),
+              child: GtIcon(GtIconName.chevronRight, size: GtSize.iconSm, color: c.textOnInverse),
             ),
           ],
         ),
@@ -254,7 +264,7 @@ class _CityChip extends StatelessWidget {
       button: true,
       selected: selected,
       child: Material(
-        color: selected ? c.brandCream : c.brandCream.withValues(alpha: 0.12),
+        color: selected ? c.textOnInverse : c.textOnInverse.withValues(alpha: 0.12),
         shape: const StadiumBorder(),
         child: InkWell(
           customBorder: const StadiumBorder(),
@@ -263,7 +273,9 @@ class _CityChip extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: GtSpace.s4, vertical: GtSpace.s2),
             child: Text(
               label,
-              style: GtTextStyles.labelMd.copyWith(color: selected ? c.brandInk : c.brandCream),
+              style: GtTextStyles.labelMd.copyWith(
+                color: selected ? c.surfaceInverse : c.textOnInverse,
+              ),
             ),
           ),
         ),
@@ -285,7 +297,7 @@ class _Stat extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: GtSpace.s3, vertical: GtSpace.s2),
         decoration: BoxDecoration(
-          color: c.brandCream.withValues(alpha: 0.1),
+          color: c.textOnInverse.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(GtRadius.sm),
         ),
         child: Column(
@@ -293,9 +305,9 @@ class _Stat extends StatelessWidget {
           children: [
             Text(
               label,
-              style: GtTextStyles.caption.copyWith(color: c.brandCream.withValues(alpha: 0.7)),
+              style: GtTextStyles.caption.copyWith(color: c.textOnInverse.withValues(alpha: 0.7)),
             ),
-            Text(value, style: GtTextStyles.displaySm.copyWith(color: c.brandCream)),
+            Text(value, style: GtTextStyles.displaySm.copyWith(color: c.textOnInverse)),
           ],
         ),
       ),

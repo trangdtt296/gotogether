@@ -74,3 +74,15 @@ databaseChangeLog:
   - include: { file: db/changelog/missions/202612141700-mission-remove-archive.sql }
   - include: { file: db/changelog/stamps/202612161000-backfill-stamps.sql }
   - include: { file: db/changelog/baseline/202612222130-drop-shedlock.sql }
+  - include: { file: db/changelog/moderation/202612231100-add-client-request-id.sql }
+  - include: { file: db/changelog/moderation/202612231400-add-report-handling.sql }
+  - include: { file: db/changelog/moderation/202612241400-add-reporter-ip.sql }
+  - include: { file: db/changelog/settings/202612241401-add-web-photo-removal-param.sql }
+  - include: { file: db/changelog/users/202612241500-extend-data-export-request.sql }
+  - include: { file: db/changelog/auth/202612241501-add-export-otp-purpose.sql }
+  - include: { file: db/changelog/settings/202612241502-add-data-export-params.sql }
+  - include: { file: db/changelog/settings/202612241700-add-go-kill-param.sql }
+  - include: { file: db/changelog/settings/202612242100-rename-go-kill-param.sql }
+  - include: { file: db/changelog/stamps/202612241900-poster-template-background.sql }
+  - include: { file: db/changelog/notifications/202612242000-manual-campaign-stats.sql }
+  - include: { file: db/changelog/settings/202612242001-add-manual-push-param.sql }

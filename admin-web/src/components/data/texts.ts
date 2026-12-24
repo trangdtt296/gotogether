@@ -17,9 +17,6 @@ export const DATA_TEXT = {
   bulkActions: "Thao tác hàng loạt",
   filters: "Bộ lọc",
   search: "Tìm kiếm",
-  moreFilters: "Thêm bộ lọc",
-  moreFiltersActive: (count: number) => `Thêm bộ lọc (${count} đang áp dụng)`,
-  fewerFilters: "Thu gọn bộ lọc",
   all: "Tất cả",
   actions: "Thao tác",
 } as const;

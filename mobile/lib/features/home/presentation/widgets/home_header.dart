@@ -72,7 +72,7 @@ class _CityButton extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                GtIcon(GtIconName.pin, size: GtSize.iconSm, color: c.brandCoral),
+                GtIcon(GtIconName.pin, size: GtSize.iconSm, color: c.actionText),
                 const SizedBox(width: GtSpace.s1),
                 Flexible(
                   child: Text(

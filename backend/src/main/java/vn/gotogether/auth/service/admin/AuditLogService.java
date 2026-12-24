@@ -58,6 +58,13 @@ public class AuditLogService {
                            ELSE 'Điều khoản và quyền riêng tư'
                          END || ' ' || d.version_no || '.' || d.version_minor
                     FROM legal_document_version d WHERE d.id::text = l.target_id)
+               WHEN 'APP_USER' THEN
+                 (SELECT '@' || u.username FROM app_user u WHERE u.id::text = l.target_id)
+               WHEN 'POSTER_TEMPLATE' THEN
+                 (SELECT p.name FROM poster_template p WHERE p.id::text = l.target_id)
+               WHEN 'BADGE' THEN (SELECT b.name FROM badge b WHERE b.id::text = l.target_id)
+               WHEN 'NOTIFICATION_CAMPAIGN' THEN
+                 (SELECT k.title FROM notification_campaign k WHERE k.id::text = l.target_id)
                WHEN 'ADMIN_ACCOUNT' THEN
                  (SELECT t.email FROM admin_account t WHERE t.id::text = l.target_id)
              END AS target_name

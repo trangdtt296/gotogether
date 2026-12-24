@@ -17,7 +17,6 @@ import vn.gotogether.auth.repository.AdminAccountRepository;
 import vn.gotogether.auth.repository.AdminSessionRepository;
 import vn.gotogether.auth.service.AdminSessionService;
 import vn.gotogether.auth.service.JwtService;
-import vn.gotogether.auth.service.SecureTokens;
 import vn.gotogether.settings.api.ParamKey;
 import vn.gotogether.settings.api.SystemParameterApi;
 import vn.gotogether.shared.analytics.ServerEvents;
@@ -27,6 +26,7 @@ import vn.gotogether.shared.error.ApiException;
 import vn.gotogether.shared.error.BusinessException;
 import vn.gotogether.shared.error.ErrorCode;
 import vn.gotogether.shared.error.MsgCode;
+import vn.gotogether.shared.security.SecureTokens;
 
 /**
  * Đăng nhập Web admin bằng Email + Mật khẩu và mã xác thực 2 bước (ADM-01 luồng chính, A2, E1 tới

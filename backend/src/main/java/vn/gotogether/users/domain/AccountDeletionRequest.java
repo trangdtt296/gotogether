@@ -20,9 +20,6 @@ public class AccountDeletionRequest {
   public static final String PENDING = "PENDING";
   public static final String CANCELLED = "CANCELLED";
 
-  /** Nguồn yêu cầu: từ app (APP-42). */
-  public static final String SOURCE_APP = "APP";
-
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;

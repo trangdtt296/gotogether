@@ -48,6 +48,7 @@ dependencies {
     implementation(libs.aws.sdk.s3)
     implementation(libs.firebase.admin)
     implementation(libs.jsoup)
+    implementation(libs.fastexcel)
 
     compileOnly("org.projectlombok:lombok")
     annotationProcessor("org.projectlombok:lombok")

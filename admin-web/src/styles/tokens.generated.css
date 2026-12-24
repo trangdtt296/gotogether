@@ -31,6 +31,8 @@
   --action-strong: #c9301c;
   --action-text: #c9301c;
   --action-tint: #ffe8e3;
+  --accent: #ffc83a;
+  --accent-tint: #fff0cc;
   --success: #2ed3a0;
   --success-text: #0b6b4d;
   --success-tint: #d9f7ec;
@@ -52,6 +54,7 @@
   --diff-medium-text: #7a4e00;
   --diff-hard: #ff5a47;
   --diff-hard-text: #c9301c;
+  --diff-hard-tint: #ffe8e3;
   --data-1: #2f6feb;
   --data-2: #ff5a47;
   --data-3: #ffc83a;
@@ -182,6 +185,8 @@
   --action-strong: #ff8a7a;
   --action-text: #ff8a7a;
   --action-tint: #3a1e1a;
+  --accent: #ffc83a;
+  --accent-tint: #3a2c12;
   --success: #2ed3a0;
   --success-text: #5cd6a8;
   --success-tint: #15372c;
@@ -203,6 +208,7 @@
   --diff-medium-text: #f5c86b;
   --diff-hard: #ff7a6b;
   --diff-hard-text: #ff8a7a;
+  --diff-hard-tint: #3a1e1a;
   --data-1: #7fa8ff;
   --data-2: #ff8a7a;
   --data-3: #ffc83a;

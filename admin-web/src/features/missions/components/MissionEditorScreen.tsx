@@ -21,6 +21,7 @@ import {
   toast,
   fieldStyles,
 } from "@/components/ui";
+import { listEmptyText, listPlaceholder } from "@/components/ui/Dropdown/listText";
 import { api, unwrap } from "@/lib/api/client";
 import { applyApiErrorToForm } from "@/lib/form/api-error-to-form";
 import { ApiError } from "@/lib/http";
@@ -352,7 +353,8 @@ function Editor({
                     <Select
                       label="Thành phố"
                       required
-                      placeholder={cities.isPending ? "Đang tải…" : "Chọn thành phố"}
+                      placeholder={listPlaceholder(cities, "Chọn thành phố")}
+                      emptyText={listEmptyText(cities, "Chưa có thành phố nào")}
                       error={errors.cityId?.message}
                       lockedReason={
                         mission && (rulesDisabled || mission.status !== "DRAFT")

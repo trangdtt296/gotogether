@@ -15,7 +15,7 @@ export interface LogoProps {
 
 /**
  * Logo GoTogether: con tem (public/brand, sinh từ contracts/design/logos) + wordmark Nunito 900
- * ("Go" màu action, "Together" màu text-primary; nền tối "Together" màu brand-cream).
+ * ("Go" màu action, "Together" màu text-primary; nền tối "Together" màu text-on-inverse).
  */
 export function Logo({
   size = 32,

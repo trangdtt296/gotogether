@@ -77,4 +77,50 @@ describe("LeaderboardScreen (ADM-27)", () => {
     expect(within(members).getByText("Trưởng nhóm")).toBeInTheDocument();
     expect(screen.getByText("#2")).toBeInTheDocument();
   });
+
+  const renderEmpty = (cities: { id: number; name: string }[]) => {
+    server.use(
+      http.get("*/admin/leaderboard", () =>
+        HttpResponse.json({
+          cityId: cities[0]?.id ?? null,
+          cities,
+          seasonId: null,
+          seasons: [],
+          settling: false,
+          items: [],
+          page: 1,
+          size: 20,
+          totalItems: 0,
+          totalPages: 0,
+        }),
+      ),
+    );
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <LeaderboardScreen />
+      </QueryClientProvider>,
+    );
+  };
+  const openSelect = (name: string) =>
+    fireEvent.keyDown(screen.getByRole("combobox", { name }), { key: "Enter" });
+
+  it("Chưa có thành phố: ô chọn có chữ gợi ý, mở ra không trắng, bảng nói đúng lý do", async () => {
+    renderEmpty([]);
+
+    expect(await screen.findByText("Chưa có thành phố nào.")).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "Thành phố" })).toHaveTextContent("Chọn thành phố");
+    expect(screen.getByRole("combobox", { name: "Mùa" })).toHaveTextContent("Chọn mùa");
+    openSelect("Mùa");
+    expect(await screen.findByRole("option", { name: "Chọn thành phố trước" })).toBeInTheDocument();
+  });
+
+  it("E2 (ADM-27): thành phố chưa có mùa thì hiện MSG-A27-02, ô Mùa vẫn mở được", async () => {
+    renderEmpty([{ id: 1, name: "Hà Nội" }]);
+
+    expect(await screen.findByText("Hà Nội chưa có mùa nào để xem.")).toBeInTheDocument();
+    openSelect("Mùa");
+    expect(
+      await screen.findByRole("option", { name: "Thành phố này chưa có mùa để xem" }),
+    ).toBeInTheDocument();
+  });
 });

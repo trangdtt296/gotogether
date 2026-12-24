@@ -2,6 +2,7 @@ package vn.gotogether.groups.service;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -25,6 +26,13 @@ class AccountGroupService implements GroupAccountApi {
   private final Clock clock;
 
   @Override
+  public List<AccountGroup> groupsOf(long userId) {
+    return groups.activeMemberships(userId).stream()
+        .map(m -> new AccountGroup(m.groupName(), m.leader()))
+        .toList();
+  }
+
+  @Override
   public void handOverLeadership(long userId) {
     Instant now = Instant.now(clock);
     for (Membership m : groups.activeMemberships(userId)) {
@@ -32,6 +40,22 @@ class AccountGroupService implements GroupAccountApi {
         groups.lockGroup(m.groupId());
         handOver(m.groupId(), userId, now);
       }
+    }
+  }
+
+  @Override
+  public void takeOverFromLockedLeader(long userId) {
+    Instant now = Instant.now(clock);
+    for (Membership m : groups.activeMemberships(userId)) {
+      groups.lockGroup(m.groupId());
+      manage
+          .lockedLeader(m.groupId())
+          .filter(leader -> leader != userId)
+          .ifPresent(
+              leader -> {
+                manage.transferLeader(m.groupId(), leader, userId, now);
+                notifier.becameLeader(m.groupId(), userId);
+              });
     }
   }
 

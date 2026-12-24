@@ -1,6 +1,7 @@
 "use client";
 
 import { Tabs as RadixTabs } from "radix-ui";
+import { CountBadge } from "@/components/ui/Badge/Badge";
 import styles from "./Tabs.module.css";
 
 export interface TabItem {
@@ -8,6 +9,8 @@ export interface TabItem {
   label: string;
   /** Hiện chấm báo tab có thay đổi chưa lưu. */
   changed?: boolean;
+  /** Số việc chờ xử lý cạnh tên tab; 0 thì ẩn. */
+  count?: number;
 }
 
 /**
@@ -40,6 +43,7 @@ export function Tabs({
         {items.map((t) => (
           <RadixTabs.Trigger key={t.id} value={t.id} className={styles.tab}>
             {t.label}
+            {!!t.count && <CountBadge count={t.count} label="việc chờ xử lý" />}
             {t.changed && (
               <span className={styles.dot} role="img" aria-label="có thay đổi chưa lưu" />
             )}

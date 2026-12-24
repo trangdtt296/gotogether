@@ -33,7 +33,8 @@ Dio dio(Ref ref) {
     AuthInterceptor(
       ref.watch(tokenStorageProvider),
       dio,
-      onSessionExpired: () => ref.read(sessionExpiryProvider.notifier).expired(),
+      onSessionExpired: ({required accountLocked}) =>
+          ref.read(sessionExpiryProvider.notifier).expired(accountLocked: accountLocked),
     ),
   );
   if (env.isDev) {

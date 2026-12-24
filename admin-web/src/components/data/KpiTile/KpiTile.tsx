@@ -7,7 +7,7 @@ export interface KpiTileProps {
   value: string | null;
   /** Biến động: mũi tên + chữ, không chỉ màu. */
   delta?: { direction: "up" | "down" | "flat"; text: string };
-  /** Thanh tiến trình có vạch ngưỡng go/kill (ADM-02): giá trị và ngưỡng theo %. */
+  /** Thanh tiến trình có vạch ngưỡng (ADM-02): giá trị và ngưỡng theo %. */
   threshold?: { percent: number; target: number; label: string };
   loading?: boolean;
   /** Chữ khi chưa đủ dữ liệu (lấy từ MSG). */
@@ -15,7 +15,7 @@ export interface KpiTileProps {
 }
 
 /**
- * Thẻ chỉ số Dashboard go/kill (design system · KpiTile): nhãn admin-label, số display-xl tabular,
+ * Thẻ chỉ số Dashboard (design system · KpiTile): nhãn admin-label, số display-xl tabular,
  * ngưỡng vẽ bằng vạch mốc có nhãn + chữ "Đạt / Chưa đạt ngưỡng" + icon.
  */
 export function KpiTile({

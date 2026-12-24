@@ -28,6 +28,7 @@
     "action-strong": "#c2480a",
     "action-text": "#c2480a",
     "action-tint": "#ffdece",
+    "diff-hard-tint": "#ffdece",
     "action-soft": "#fff3ed",
     "table-header": "#f4f4f5",
     "table-row-hover": "#fafafa",

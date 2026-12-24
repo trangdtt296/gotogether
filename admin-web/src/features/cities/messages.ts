@@ -4,7 +4,6 @@ import { fillMsgParams, msgButtons, requireMsg, type MsgParams } from "@/lib/mes
 export const CITY_MSG = {
   confirmSaveBoundary: "MSG-A18-01",
   invalidProvince: "MSG-A18-02",
-  invalidName: "MSG-A18-04",
   invalidCode: "MSG-A18-05",
   confirmDelete: "MSG-A18-07",
   cannotDelete: "MSG-A18-08",

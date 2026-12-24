@@ -1,0 +1,342 @@
+/* ADM-02 Dashboard */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Chỉ số chính bên trái, 4 chỉ số phụ 2 × 2 bên phải */
+.main,
+.halves {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.kpi {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-card);
+  color: inherit;
+  text-decoration: none;
+}
+
+.kpiLink:hover {
+  border-color: var(--action);
+}
+
+.kpiHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  font: var(--type-admin-table);
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.kpiIcon {
+  display: inline-flex;
+  flex: none;
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--info-tint);
+  color: var(--info-text);
+}
+
+.kpiArrow {
+  display: inline-flex;
+  margin-left: auto;
+}
+
+.kpiValue {
+  margin-top: auto;
+  font: var(--type-display-xl);
+  letter-spacing: var(--type-display-xl-tracking);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.muted,
+.empty {
+  margin: 0;
+  font: var(--type-admin-table);
+  color: var(--text-secondary);
+}
+
+.empty {
+  padding: var(--space-5) 0;
+  font: var(--type-admin-body);
+}
+
+.heroFigure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-3);
+}
+
+.heroValue {
+  margin: 0;
+  font: var(--type-display-xl);
+  font-size: 48px;
+  line-height: 56px;
+  letter-spacing: var(--type-display-xl-tracking);
+  font-variant-numeric: tabular-nums;
+}
+
+.heroFact {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  font: var(--type-admin-table);
+  color: var(--text-secondary);
+}
+
+.heroFact strong {
+  color: var(--text-primary);
+}
+
+.heroValue.reached {
+  color: var(--success-text);
+}
+
+.heroValue.missed {
+  color: var(--danger-text);
+}
+
+.heroValue.early {
+  color: var(--text-primary);
+}
+
+/* Thanh tiến độ 0–100% có vạch ngưỡng */
+.progress {
+  position: relative;
+  margin-top: var(--space-3);
+  padding-bottom: 24px;
+}
+
+.track {
+  position: relative;
+  display: block;
+  height: 12px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-sunken);
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-pill);
+}
+
+.fill.reached {
+  background: var(--success-text);
+}
+
+.fill.missed {
+  background: var(--danger-text);
+}
+
+.fill.early {
+  background: var(--data-1);
+}
+
+.tick {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  background: var(--text-primary);
+  transform: translateX(-50%);
+}
+
+.targetLabel {
+  position: absolute;
+  bottom: 0;
+  font: var(--type-admin-table);
+  color: var(--text-secondary);
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.takeaway {
+  margin: var(--space-2) 0 0;
+  font: var(--type-admin-body);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.months {
+  width: 100%;
+  margin-top: var(--space-4);
+  border-collapse: collapse;
+  font: var(--type-admin-table);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.months caption {
+  padding-bottom: var(--space-1);
+  font-weight: 600;
+  text-align: left;
+  color: var(--text-secondary);
+}
+
+.months th,
+.months td {
+  padding: var(--space-1) 0 var(--space-1) var(--space-3);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.months th {
+  padding-left: 0;
+  text-align: left;
+}
+
+.monthTrack {
+  width: 60%;
+}
+
+.monthTrack .track {
+  height: 8px;
+}
+
+.months .monthGroups {
+  color: var(--text-secondary);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.number {
+  font: var(--type-admin-table);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+/* Cột theo tuần */
+.weeks {
+  display: flex;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.weeks li {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.weekPlot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  width: 100%;
+  height: 160px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.column {
+  flex-shrink: 1;
+  width: 32px;
+  border-radius: 4px 4px 0 0;
+  background: var(--data-1);
+  opacity: 0.55;
+}
+
+.currentWeek .column {
+  opacity: 1;
+}
+
+.weekLabel strong {
+  display: block;
+  color: var(--text-primary);
+}
+
+.weekLabel {
+  font: var(--type-admin-table);
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+/* Độ tuổi và giới tính */
+.ages {
+  width: 100%;
+  margin-bottom: var(--space-3);
+  border-collapse: collapse;
+  table-layout: fixed;
+  font: var(--type-admin-table);
+  color: var(--text-primary);
+}
+
+.ages th,
+.ages td {
+  padding: var(--space-2) var(--space-2) var(--space-2) 0;
+  text-align: left;
+}
+
+.ages thead th {
+  color: var(--text-secondary);
+}
+
+.ages th:first-child {
+  width: 80px;
+}
+
+.barCell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.bar {
+  flex: none;
+  min-width: 2px;
+  height: 16px;
+  border-radius: 0 4px 4px 0;
+  background: var(--data-1);
+}
+
+.few {
+  color: var(--text-secondary);
+}
+
+/* Theo bề rộng vùng nội dung: máy tính bảng xếp một cột, điện thoại thẻ số liệu cũng một cột */
+@container (max-width: 760px) {
+  .main,
+  .halves {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container (max-width: 440px) {
+  .kpis {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

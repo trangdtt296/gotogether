@@ -39,6 +39,15 @@ final class AuditLogLabels {
           Map.entry("PROPOSAL_APPROVED", "Duyệt đề xuất"),
           Map.entry("PROPOSAL_NEEDS_INFO", "Yêu cầu bổ sung đề xuất"),
           Map.entry("PROPOSAL_REJECTED", "Từ chối đề xuất"),
+          Map.entry("REPORT_HIDE_PHOTO", "Ẩn ảnh bị báo cáo"),
+          Map.entry("REPORT_CANCEL_COMPLETION", "Hủy lượt hoàn thành"),
+          Map.entry("REPORT_DISMISS", "Đóng báo cáo, không xử lý vi phạm"),
+          Map.entry("REPORT_MOVE_PHOTO_REMOVAL", "Chuyển sang yêu cầu gỡ ảnh"),
+          Map.entry("USER_LOCK", "Khóa tài khoản người dùng"),
+          Map.entry("USER_UNLOCK", "Mở khóa tài khoản người dùng"),
+          Map.entry("USER_BIRTH_DATE_UPDATE", "Sửa ngày sinh người dùng"),
+          Map.entry("GROUP_RENAME", "Đặt lại tên nhóm"),
+          Map.entry("GROUP_AVATAR_HIDE", "Ẩn ảnh nhóm"),
           Map.entry("SEASON_CREATE", "Tạo mùa"),
           Map.entry("SEASON_UPDATE", "Sửa mùa"),
           Map.entry("SEASON_PUBLISH", "Công bố mùa"),
@@ -46,22 +55,35 @@ final class AuditLogLabels {
           Map.entry("SEASON_DELETE", "Xóa mùa"),
           Map.entry("SEASON_FINALIZE", "Chốt bảng xếp hạng"),
           Map.entry("SEASON_POSTER_OPEN", "Mở poster cuối mùa"),
+          Map.entry("POSTER_TEMPLATE_CREATE", "Thêm mẫu poster"),
+          Map.entry("POSTER_TEMPLATE_UPDATE", "Sửa mẫu poster"),
+          Map.entry("POSTER_TEMPLATE_ENABLE", "Bật mẫu poster"),
+          Map.entry("POSTER_TEMPLATE_DISABLE", "Tắt mẫu poster"),
+          Map.entry("BADGE_UPDATE", "Sửa huy hiệu"),
+          Map.entry("NOTIFICATION_SEND", "Gửi thông báo đẩy"),
           Map.entry("SYSTEM_PARAMETER_UPDATE", "Đổi tham số"),
           Map.entry("WORD_LIST_UPDATE", "Sửa danh sách từ"),
           Map.entry("AUDIT_LOG_EXPORT", "Xuất nhật ký"));
 
   private static final Map<String, String> TARGETS =
-      Map.of(
-          "ADMIN_ACCOUNT", "Tài khoản quản trị",
-          "CITY", "Thành phố",
-          "LEGAL_DOCUMENT_VERSION", "Điều khoản",
-          "MISSION", "Nhiệm vụ",
-          "PROPOSAL", "Đề xuất",
-          "MISSION_SCHEDULE", "Lịch nhiệm vụ",
-          "SEASON", "Mùa chơi",
-          "SYSTEM_PARAMETER", "Tham số",
-          "WORD_LIST", "Danh sách từ",
-          "AUDIT_LOG", "Nhật ký");
+      Map.ofEntries(
+          Map.entry("ADMIN_ACCOUNT", "Tài khoản quản trị"),
+          Map.entry("CITY", "Thành phố"),
+          Map.entry("LEGAL_DOCUMENT_VERSION", "Điều khoản"),
+          Map.entry("MISSION", "Nhiệm vụ"),
+          Map.entry("PROPOSAL", "Đề xuất"),
+          Map.entry("REPORT", "Báo cáo"),
+          Map.entry("APP_USER", "Người dùng"),
+          Map.entry("PLAYER_GROUP", "Nhóm"),
+          Map.entry("MISSION_COMPLETION", "Lượt hoàn thành"),
+          Map.entry("MISSION_SCHEDULE", "Lịch nhiệm vụ"),
+          Map.entry("SEASON", "Mùa chơi"),
+          Map.entry("POSTER_TEMPLATE", "Mẫu poster"),
+          Map.entry("BADGE", "Huy hiệu"),
+          Map.entry("NOTIFICATION_CAMPAIGN", "Thông báo đẩy"),
+          Map.entry("SYSTEM_PARAMETER", "Tham số"),
+          Map.entry("WORD_LIST", "Danh sách từ"),
+          Map.entry("AUDIT_LOG", "Nhật ký"));
 
   private AuditLogLabels() {}
 

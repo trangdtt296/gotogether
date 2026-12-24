@@ -2063,6 +2063,26 @@
       "deferred": false
     },
     {
+      "code": "MSG-39-13",
+      "screen": "APP-39",
+      "type": "Thông báo",
+      "display": "Thông báo đẩy và hộp thông báo: Trưởng nhóm",
+      "title": "",
+      "body": "Tên nhóm {tên cũ} vi phạm quy định nên đã đổi thành {tên mới}.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-39-14",
+      "screen": "APP-39",
+      "type": "Thông báo",
+      "display": "Thông báo đẩy và hộp thông báo: Trưởng nhóm",
+      "title": "",
+      "body": "Ảnh nhóm {tên nhóm} vi phạm quy định nên đã bị ẩn.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
       "code": "MSG-40-01",
       "screen": "APP-40",
       "type": "(đã bỏ)",
@@ -2338,7 +2358,7 @@
       "type": "Lỗi",
       "display": "Popup",
       "title": "Bạn đã gửi khá nhiều báo cáo",
-      "body": "Mỗi ngày gửi tối đa 5 báo cáo. Bạn quay lại sau nhé.",
+      "body": "Mỗi ngày gửi tối đa {số} báo cáo. Bạn quay lại sau nhé.",
       "buttons": "Đã hiểu",
       "deferred": false
     },
@@ -3658,7 +3678,7 @@
       "type": "Xác nhận",
       "display": "Popup",
       "title": "Hủy lượt hoàn thành?",
-      "body": "Nhóm {tên nhóm} bị trừ {x} điểm, {n} thành viên mất tem nhiệm vụ này, voucher chưa dùng bị thu hồi.",
+      "body": "Nhóm {tên nhóm} bị trừ {x} điểm, {n} thành viên mất tem nhiệm vụ này.",
       "buttons": "Không, Hủy lượt",
       "deferred": false
     },
@@ -3693,6 +3713,16 @@
       "deferred": false
     },
     {
+      "code": "MSG-A15-05",
+      "screen": "ADM-15",
+      "type": "Lỗi",
+      "display": "Dòng lỗi",
+      "title": "",
+      "body": "Mùa đã chốt, không hủy được lượt này.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
       "code": "MSG-A16-01",
       "screen": "ADM-16",
       "type": "Xác nhận",
@@ -3708,7 +3738,7 @@
       "type": "Lỗi",
       "display": "Dòng lỗi",
       "title": "",
-      "body": "Ngày sinh này dưới 16 tuổi. Không lưu được; xử lý theo QĐ-48.",
+      "body": "Ngày sinh này dưới 16 tuổi, không lưu được.",
       "buttons": "",
       "deferred": false
     },
@@ -3726,7 +3756,7 @@
       "code": "MSG-A16-04",
       "screen": "ADM-16",
       "type": "Lỗi",
-      "display": "Banner đầu trang",
+      "display": "Banner trong hộp thoại",
       "title": "Mất kết nối",
       "body": "Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại.",
       "buttons": "Thử lại",
@@ -3739,6 +3769,36 @@
       "display": "Dòng lỗi",
       "title": "",
       "body": "Bạn nhập lý do (10–300 ký tự).",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A16-06",
+      "screen": "ADM-16",
+      "type": "Xác nhận",
+      "display": "Popup",
+      "title": "Gửi bản sao dữ liệu cho {tên đăng nhập}?",
+      "body": "Link tải được gửi tới email của tài khoản. Bạn không xem được nội dung tệp.",
+      "buttons": "Hủy, Tạo tệp và gửi",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A16-07",
+      "screen": "ADM-16",
+      "type": "Lỗi",
+      "display": "Banner trong hộp thoại",
+      "title": "Chưa gửi được email",
+      "body": "Yêu cầu vẫn đang chờ. Bạn thử lại sau ít phút nhé.",
+      "buttons": "Thử lại",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A16-08",
+      "screen": "ADM-16",
+      "type": "Thông báo",
+      "display": "Toast",
+      "title": "",
+      "body": "Đã gửi link tải tới email của người dùng.",
       "buttons": "",
       "deferred": false
     },
@@ -3759,6 +3819,26 @@
       "display": "Dòng lỗi",
       "title": "",
       "body": "Tên nhóm chưa hợp lệ theo quy tắc APP-12.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A17-03",
+      "screen": "ADM-17",
+      "type": "Lỗi",
+      "display": "Dòng lỗi",
+      "title": "",
+      "body": "Bạn nhập lý do (10–300 ký tự).",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A17-04",
+      "screen": "ADM-17",
+      "type": "Thông báo",
+      "display": "Khung",
+      "title": "",
+      "body": "Không tìm thấy nhóm phù hợp.",
       "buttons": "",
       "deferred": false
     },
@@ -3790,16 +3870,6 @@
       "title": "Mất kết nối",
       "body": "Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại.",
       "buttons": "Thử lại",
-      "deferred": false
-    },
-    {
-      "code": "MSG-A18-04",
-      "screen": "ADM-18",
-      "type": "Lỗi",
-      "display": "Dòng lỗi",
-      "title": "",
-      "body": "Tên thành phố 2–40 ký tự và không trùng.",
-      "buttons": "",
       "deferred": false
     },
     {
@@ -4033,6 +4103,26 @@
       "deferred": false
     },
     {
+      "code": "MSG-A20-02",
+      "screen": "ADM-20",
+      "type": "Lỗi",
+      "display": "Banner",
+      "title": "",
+      "body": "Không tắt được: phải luôn có ít nhất 1 mẫu poster đang bật.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A20-03",
+      "screen": "ADM-20",
+      "type": "Thành công",
+      "display": "Toast",
+      "title": "",
+      "body": "Đã lưu {tên}.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
       "code": "MSG-A21-01",
       "screen": "ADM-21",
       "type": "Xác nhận",
@@ -4059,6 +4149,16 @@
       "display": "Dòng lỗi",
       "title": "",
       "body": "Không gửi thông báo từ 22:00 tới 07:00.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A21-04",
+      "screen": "ADM-21",
+      "type": "Thành công",
+      "display": "Toast",
+      "title": "",
+      "body": "Đã gửi thông báo tới {n} người.",
       "buttons": "",
       "deferred": false
     },
@@ -4210,6 +4310,66 @@
       "title": "Đã nhận yêu cầu xóa",
       "body": "Tài khoản sẽ bị xóa vĩnh viễn vào {ngày}. Đăng nhập app trước ngày này nếu bạn đổi ý.",
       "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A24-03",
+      "screen": "ADM-24",
+      "type": "Lỗi",
+      "display": "Khung",
+      "title": "Phiên xác nhận đã hết hạn",
+      "body": "Bạn gửi mã mới để làm lại nhé.",
+      "buttons": "Gửi mã mới",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A24-04",
+      "screen": "ADM-24",
+      "type": "Thông báo",
+      "display": "Khung",
+      "title": "Đã nhận yêu cầu gỡ ảnh",
+      "body": "Đội GoTogether xử lý trong 7 ngày làm việc và trả lời qua email bạn đã nhập.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A24-05",
+      "screen": "ADM-24",
+      "type": "Lỗi",
+      "display": "Khung",
+      "title": "",
+      "body": "Bạn đã gửi khá nhiều yêu cầu. Bạn quay lại sau 24 giờ nhé.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A24-06",
+      "screen": "ADM-24",
+      "type": "Thông báo",
+      "display": "Khung",
+      "title": "Tài khoản đang chờ xóa",
+      "body": "Tài khoản sẽ bị xóa vĩnh viễn vào {ngày}. Muốn giữ lại, bạn đăng nhập app trước ngày này và chọn “Khôi phục tài khoản”.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A24-07",
+      "screen": "ADM-24",
+      "type": "Thông báo",
+      "display": "Khung",
+      "title": "Đã nhận yêu cầu bản sao dữ liệu",
+      "body": "GoTogether gửi link tải tới email của bạn, chậm nhất ngày {ngày}.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A24-08",
+      "screen": "ADM-24",
+      "type": "Lỗi",
+      "display": "Khung",
+      "title": "Link không còn dùng được",
+      "body": "Link đã hết hạn hoặc không đúng. Bạn gửi yêu cầu mới để nhận link khác nhé.",
+      "buttons": "Gửi yêu cầu mới",
       "deferred": false
     },
     {

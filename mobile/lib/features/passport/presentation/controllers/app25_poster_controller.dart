@@ -7,6 +7,7 @@ import 'package:gotogether/core/network/api_guard.dart';
 import 'package:gotogether/features/passport/data/poster_api.dart';
 import 'package:gotogether/features/passport/domain/poster_models.dart';
 import 'package:gotogether/features/system_status/presentation/controllers/system_overlay_controller.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'app25_poster_controller.g.dart';
@@ -42,6 +43,13 @@ class App25Poster extends _$App25Poster {
     return _save(data.copyWith(selectedStampIds: ids));
   }
 
+  /// A3, AC-02: đổi mẫu poster.
+  Future<void> setTemplate(int id) {
+    final data = state.value;
+    if (data == null || data.template?.id == id) return Future.value();
+    return _save(data.copyWith(templateId: id));
+  }
+
   Future<void> _save(PosterData next) async {
     final seasonId = next.seasonId;
     // Cập nhật ngay trên máy, lưu sau: bản xem trước phải dựng lại trong 1 giây
@@ -58,6 +66,7 @@ class App25Poster extends _$App25Poster {
                 seasonId: seasonId,
                 aspect: next.aspect,
                 selectedStampIds: next.selectedStampIds,
+                templateId: next.templateId,
               ),
             ),
       );
@@ -70,6 +79,10 @@ class App25Poster extends _$App25Poster {
     }
   }
 }
+
+/// Ảnh nền của mẫu poster (ADM-20): ảnh công khai, không gửi kèm phiên đăng nhập. Test override được.
+@Riverpod(keepAlive: true)
+ImageProvider Function(String url) posterBackground(Ref ref) => NetworkImage.new;
 
 /// Ảnh kép của một tem để dựng poster. Giữ trong bộ nhớ ít phút để đổi khổ, mở bảng chọn ảnh không
 /// phải tải lại. [thumb] true: ảnh thu nhỏ cho lưới chọn ảnh.

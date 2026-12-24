@@ -133,11 +133,18 @@ class _NotificationCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // Thông báo gửi từ ADM-21 có tiêu đề riêng
+                  if (item.title case final title?) ...[
+                    Text(title, style: GtTextStyles.labelLg.copyWith(color: c.textPrimary)),
+                    const SizedBox(height: GtSpace.s1),
+                  ],
                   Text(
                     item.body,
-                    style: (item.read ? GtTextStyles.bodySm : GtTextStyles.labelLg).copyWith(
-                      color: c.textPrimary,
-                    ),
+                    style:
+                        (item.read || item.title != null
+                                ? GtTextStyles.bodySm
+                                : GtTextStyles.labelLg)
+                            .copyWith(color: c.textPrimary),
                   ),
                   const SizedBox(height: GtSpace.s1),
                   Text(
@@ -170,7 +177,9 @@ class _NotificationCard extends StatelessWidget {
     'MSG-39-08' ||
     'MSG-39-09' ||
     'MSG-39-10' ||
-    'MSG-39-11' => GtIconName.group,
+    'MSG-39-11' ||
+    'MSG-39-13' ||
+    'MSG-39-14' => GtIconName.group,
     'MSG-19-01' || 'MSG-39-12' => GtIconName.passport,
     _ => GtIconName.bell,
   };

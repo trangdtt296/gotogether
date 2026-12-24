@@ -68,7 +68,7 @@ erDiagram
 | leaderboard | `leaderboard_snapshot` (bảng đang chạy tính từ `mission_completion`) | APP-27, ADM-19, QĐ-59 |
 | proposals | `mission_proposal`, `mission_proposal_history` | APP-29, 31, 44, ADM-06, 07, QĐ-58 |
 | sponsors | `sponsor`, `sponsor_city`, `voucher_batch`, `voucher`, `voucher_scan_log` | ADM-08, 09, 10, APP-32, 33, QĐ-55, QĐ-63 |
-| notifications | `notification`, `notification_campaign` | APP-39, 42, ADM-21 |
+| notifications | `notification` (`opened_at`: bấm mở, khác `read_at`), `notification_campaign` (một lần gửi thủ công, giữ số người nhận, nhận đẩy, mở) | APP-39, 42, ADM-21 |
 | moderation | `moderation_item`, `moderation_attachment`, `moderation_action` | APP-43, ADM-15, ADM-24 |
 | payments (**chừa sẵn, chưa dùng – QĐ-65**) | `premium_subscription`, `final_event`, `ticket_order`, `ticket`, `admin_event_assignment` | APP-34 tới 38, ADM-11 tới 14 |
 | hạ tầng | (`shedlock` đã xóa) | QĐ-82: máy chủ không có tác vụ theo giờ; dọn dữ liệu khóa bằng `pg_try_advisory_lock`. Bảng `shedlock` xóa ở changeset `202612222130-drop-shedlock` |
@@ -97,18 +97,18 @@ Các quy tắc có tham số (giới hạn số lần, thời gian, đổi nhóm
 |---|---|---|
 | `mission_attempt.latitude/longitude/accuracy_m`, `security_event_log`, `email_otp` | 90 ngày (`system.data_retention_days`) | Xóa tọa độ (`CheckinLocationCleaner`) / xóa dòng (`AuthDataCleaner`, kèm `verification_session` hết hạn hoặc trỏ tới mã OTP đã xóa) |
 | `notification` | 90 ngày (APP-39 BR-02) | Xóa dòng (`NotificationCleaner`); hộp thông báo đã ẩn thông báo quá 90 ngày nên chưa dọn vẫn không hiện |
-| Xóa tài khoản | 30 ngày chờ (`account_deletion_request.purge_after`) | `AccountPurgeCleaner` (nút dọn dữ liệu), và xóa ngay khi có người đăng nhập / đăng ký bằng tài khoản đã quá hạn (APP-03, APP-49): xóa trắng PII trên `app_user` (giữ dòng, `status = DELETED`, gán `anon_ref` = `Deleted_User_#…`, `display_name` = "Người dùng đã rời đi"); xóa `user_identity`, `user_device`, `user_session`, `user_notification_setting`, `data_export_request`, `security_event_log`, `verification_session`, `email_otp` (theo email), `notification`, `user_poster_setting`; xóa tọa độ `mission_attempt`; `mission_proposal.show_name = false`; rời mọi nhóm (`leave_reason = ACCOUNT_DELETED`, chuyển trưởng nhóm hoặc giải tán nếu là người cuối), hủy yêu cầu vào nhóm đang chờ; `user_consent` gỡ `user_id`, `ip_address`, giữ `anon_ref` 5 năm; yêu cầu xóa sang `COMPLETED`, xóa email. Ảnh đại diện tải lên xóa khỏi kho sau khi commit |
+| Xóa tài khoản | 30 ngày chờ (`account_deletion_request.purge_after`) | `AccountPurgeCleaner` (nút dọn dữ liệu), và xóa ngay khi có người đăng nhập / đăng ký bằng tài khoản đã quá hạn (APP-03, APP-49): xóa trắng PII trên `app_user` (giữ dòng, `status = DELETED`, gán `anon_ref` = `Deleted_User_#…`, `display_name` = "Người dùng đã rời đi"); xóa `user_identity`, `user_device`, `user_session`, `user_notification_setting`, `data_export_request`, `security_event_log`, `verification_session`, `email_otp` (theo email), `notification`, `user_poster_setting`; xóa tọa độ `mission_attempt`; `mission_proposal.show_name = false`; `moderation_item` do người này gửi gỡ `reporter_user_id`, thông tin máy, xóa `moderation_attachment` và file ảnh, giữ danh mục và nội dung (APP-43 BR-10); rời mọi nhóm (`leave_reason = ACCOUNT_DELETED`, chuyển trưởng nhóm hoặc giải tán nếu là người cuối), hủy yêu cầu vào nhóm đang chờ; `user_consent` gỡ `user_id`, `ip_address`, giữ `anon_ref` 5 năm; yêu cầu xóa sang `COMPLETED`, xóa email. Ảnh đại diện tải lên xóa khỏi kho sau khi commit |
 | Kỷ niệm nhóm | Giữ | `stamp`, `mission_completion` giữ nguyên; app hiện "Người dùng đã rời đi" |
 | `admin_audit_log` | Tối thiểu 2 năm | Chỉ ghi thêm |
 
 ## 6. Dữ liệu khởi tạo
 
 - **Mọi môi trường:** 41 tham số mặc định của ADM-22 (thêm `system.config.resume_minutes` ở KAN-17), tên đăng nhập dành riêng, 8 huy hiệu (APP-26; "Săn tem hiếm" tắt ở MVP).
-- **Chỉ dev (`context:dev`):** 3 thành phố, điều khoản v1, mẫu poster Cơ bản, Mùa 1 (30/11/2026 – 21/02/2027, 12 tuần),
+- **Chỉ dev (`context:dev`):** 3 thành phố, điều khoản v1, Mùa 1 (30/11/2026 – 21/02/2027, 12 tuần),
   9 nhiệm vụ mẫu (3 / thành phố) xếp vào tuần 1.
 
 ## 7. Để làm ở ticket sau
 
 - Entity JPA và repository cho từng bảng: tạo khi làm chức năng của module đó.
 - Thông báo theo giờ của phần phát triển sau (voucher, sự kiện, Premium): chốt cách làm khi phát triển, không dùng job theo giờ (QĐ-82).
-- Thống kê ADM-02 (KAN-20): tổng hợp mỗi giờ, có thể thêm bảng tổng hợp riêng.
+- Thống kê ADM-02: tính khi mở dashboard, máy chủ giữ kết quả tối đa 5 phút trong bộ nhớ (QĐ-82), không có bảng tổng hợp.

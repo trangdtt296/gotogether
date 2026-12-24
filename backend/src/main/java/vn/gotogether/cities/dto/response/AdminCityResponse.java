@@ -9,7 +9,6 @@ public record AdminCityResponse(
     long id,
     String code,
     String name,
-    String shortName,
     String provinceCode,
     String provinceName,
     long missionCount,

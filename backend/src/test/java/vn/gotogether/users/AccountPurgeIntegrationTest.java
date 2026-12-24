@@ -47,7 +47,11 @@ class AccountPurgeIntegrationTest {
     member(g, late, "now() - interval '1 day'");
     member(g, early, "now() - interval '5 days'");
 
-    accounts.requestDeletion(gone, Instant.now(), Instant.now().plus(30, ChronoUnit.DAYS));
+    accounts.requestDeletion(
+        gone,
+        UserAccountApi.DeletionSource.APP,
+        Instant.now(),
+        Instant.now().plus(30, ChronoUnit.DAYS));
 
     assertThat(leaderOf(g)).isEqualTo(early);
     assertThat(isMember(g, gone)).isTrue();

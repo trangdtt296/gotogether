@@ -14,8 +14,8 @@ import java.util.Set;
 public enum AdminRole {
   /** Toàn quyền, gồm cả ADM-24, ADM-25, ADM-26 (chưa có trong bảng ADM-23, tạm cho Quản trị). */
   ADMIN("Quản trị", true, false, Set.of()),
-  CONTENT("Nội dung", false, false, Set.of("ADM-03", "ADM-04", "ADM-05", "ADM-06", "ADM-07", "ADM-18:VIEW", "ADM-20", "ADM-21")),
-  MODERATOR("Kiểm duyệt", false, false, Set.of("ADM-15", "ADM-16", "ADM-17", "ADM-27")),
+  CONTENT("Nội dung", false, false, Set.of("ADM-02:VIEW", "ADM-03", "ADM-04", "ADM-05", "ADM-06", "ADM-07", "ADM-18:VIEW", "ADM-20", "ADM-21")),
+  MODERATOR("Kiểm duyệt", false, false, Set.of("ADM-02:VIEW", "ADM-15", "ADM-16", "ADM-17", "ADM-27")),
   SPONSOR("Tài trợ", false, false, Set.of("ADM-08", "ADM-09", "ADM-10")),
   /** Chỉ quét / nhập mã voucher của đúng nhà tài trợ được gắn (QĐ-63). */
   SHOP_STAFF("Nhân viên quán", false, true, Set.of("ADM-09:SCAN")),

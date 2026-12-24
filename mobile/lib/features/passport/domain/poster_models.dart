@@ -6,6 +6,14 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'poster_models.freezed.dart';
 part 'poster_models.g.dart';
 
+/// Màu chữ trên ảnh nền của mẫu (ADM-20): [dark] cho nền sáng, [light] cho nền tối.
+enum PosterTextTone {
+  @JsonValue('DARK')
+  dark,
+  @JsonValue('LIGHT')
+  light,
+}
+
 /// Khổ poster (A1): 9:16 dùng 4 ảnh, 1:1 dùng 3 ảnh.
 enum PosterAspect {
   @JsonValue('9x16')
@@ -55,6 +63,9 @@ abstract class PosterData with _$PosterData {
 
     /// Ảnh người dùng tự chọn; null là dùng ảnh app tự chọn.
     List<int>? selectedStampIds,
+
+    /// Mẫu đang dùng (A3), chỉ của người dùng này (BR-06).
+    int? templateId,
   }) = _PosterData;
 
   factory PosterData.fromJson(Map<String, dynamic> json) => _$PosterDataFromJson(json);
@@ -81,7 +92,15 @@ abstract class PosterPhoto with _$PosterPhoto {
 
 @freezed
 abstract class PosterTemplate with _$PosterTemplate {
-  const factory PosterTemplate({required int id, required String name}) = _PosterTemplate;
+  const factory PosterTemplate({
+    required int id,
+    required String name,
+    @Default(PosterTextTone.dark) PosterTextTone textTone,
+
+    /// Ảnh nền 2 khổ; cùng null là mẫu "Cơ bản", vẽ theo bộ giao diện.
+    String? backgroundPortraitUrl,
+    String? backgroundSquareUrl,
+  }) = _PosterTemplate;
 
   factory PosterTemplate.fromJson(Map<String, dynamic> json) => _$PosterTemplateFromJson(json);
 }
@@ -95,13 +114,23 @@ abstract class PosterSettingBody with _$PosterSettingBody {
 
     /// null là "Tự chọn lại" (AC-05).
     List<int>? selectedStampIds,
+    int? templateId,
   }) = _PosterSettingBody;
 
   factory PosterSettingBody.fromJson(Map<String, dynamic> json) =>
       _$PosterSettingBodyFromJson(json);
 }
 
+extension PosterTemplateX on PosterTemplate {
+  String? backgroundUrl(PosterAspect aspect) =>
+      aspect == PosterAspect.portrait ? backgroundPortraitUrl : backgroundSquareUrl;
+}
+
 extension PosterDataX on PosterData {
+  /// Mẫu đang dùng; máy chủ luôn trả ít nhất một mẫu (ADM-20 BR-01).
+  PosterTemplate? get template =>
+      templates.where((t) => t.id == templateId).firstOrNull ?? templates.firstOrNull;
+
   /// A2, E1: ảnh chọn trước (đúng thứ tự), rồi ảnh app tự chọn bù cho đủ khổ; thiếu thì thôi và app
   /// thay phần trống bằng con tem.
   List<int> idsFor(PosterAspect forAspect) {

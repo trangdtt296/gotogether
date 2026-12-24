@@ -12,6 +12,7 @@ import 'package:gotogether/app/app.dart';
 import 'package:gotogether/app/bootstrap.dart';
 import 'package:gotogether/app/env/app_env.dart';
 import 'package:gotogether/app/router/app_router.dart';
+import 'package:gotogether/core/design/app_design.dart';
 import 'package:gotogether/core/permissions/app_permissions.dart';
 import 'package:gotogether/core/storage/local_prefs_storage.dart';
 import 'package:gotogether/core/storage/token_storage.dart';
@@ -30,12 +31,15 @@ import 'package:integration_test/integration_test.dart';
 ///     lỗi mạng: app trỏ tới địa chỉ không chạy)
 ///   SHOTS_PAGES: danh sách "tên=đường dẫn[@cảnh][!thao tác]" cách nhau bởi dấu ;
 ///     cảnh: dữ liệu truyền kèm khi mở màn (xem [_extra]); thao tác: `tap:chữ` hoặc `icon:tên icon`
+///   SHOTS_DESIGNS: các bộ giao diện cần chụp, vd "violet,matcha" (APP-42 BR-14); mỗi ảnh thêm hậu tố
+///     tên bộ. Bỏ trống thì chụp bộ đang lưu trên máy
 ///   SHOTS_POSITION: "vĩ độ,kinh độ" cố định cho APP-17 (Simulator không đẩy vị trí khi chạy test)
 ///   SHOTS_PHOTO: đường dẫn ảnh kép mẫu cho APP-19, APP-20
 const _user = String.fromEnvironment('SHOTS_USER');
 const _password = String.fromEnvironment('SHOTS_PASSWORD');
 const _loginApi = String.fromEnvironment('SHOTS_LOGIN_API');
 const _pages = String.fromEnvironment('SHOTS_PAGES');
+const _designs = String.fromEnvironment('SHOTS_DESIGNS');
 const _position = String.fromEnvironment('SHOTS_POSITION');
 const _photo = String.fromEnvironment('SHOTS_PHOTO');
 const _wait = Duration(milliseconds: int.fromEnvironment('SHOTS_WAIT_MS', defaultValue: 2500));
@@ -72,23 +76,28 @@ void main() {
 
     final container = ProviderScope.containerOf(tester.element(find.byType(GoTogetherApp)));
     final router = container.read(appRouterProvider);
-    for (final entry in _pages.split(';').where((e) => e.contains('='))) {
-      final cut = entry.indexOf('=');
-      final name = entry.substring(0, cut);
-      var path = entry.substring(cut + 1);
-      String? action;
-      String? scene;
-      if (path.contains('!')) (path, action) = _split(path, '!');
-      if (path.contains('@')) (path, scene) = _split(path, '@');
-      // Đóng hộp thoại / bảng còn mở của màn trước
-      router.routerDelegate.navigatorKey.currentState?.popUntil((r) => r is! PopupRoute);
-      router.go(path, extra: scene == null ? null : _extra(scene));
-      await _settle(tester);
-      if (action != null) {
-        await tester.tap(_finder(action).first, warnIfMissed: false);
-        await _settle(tester);
+    for (final design in _designs.split(',')) {
+      if (design.isNotEmpty) {
+        await container.read(appDesignProvider.notifier).choose(GtDesign.values.byName(design));
       }
-      await binding.takeScreenshot(name);
+      for (final entry in _pages.split(';').where((e) => e.contains('='))) {
+        final cut = entry.indexOf('=');
+        final name = entry.substring(0, cut);
+        var path = entry.substring(cut + 1);
+        String? action;
+        String? scene;
+        if (path.contains('!')) (path, action) = _split(path, '!');
+        if (path.contains('@')) (path, scene) = _split(path, '@');
+        // Đóng hộp thoại / bảng còn mở của màn trước
+        router.routerDelegate.navigatorKey.currentState?.popUntil((r) => r is! PopupRoute);
+        router.go(path, extra: scene == null ? null : _extra(scene));
+        await _settle(tester);
+        if (action != null) {
+          await tester.tap(_finder(action).first, warnIfMissed: false);
+          await _settle(tester);
+        }
+        await binding.takeScreenshot(design.isEmpty ? name : '$name-$design');
+      }
     }
   });
 }

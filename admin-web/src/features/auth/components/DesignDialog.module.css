@@ -1,0 +1,116 @@
+/* Popup Giao diện (ADM-01 A5) */
+.options {
+  display: grid;
+  gap: var(--space-4);
+  /* Chừa chỗ cho vòng focus vì thân hộp thoại cắt phần tràn */
+  padding: var(--space-1);
+}
+.group {
+  margin-bottom: var(--space-2);
+  font: var(--type-admin-body);
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-3);
+}
+.option {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border: 2px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--duration-micro) var(--easing-standard);
+}
+.option:hover {
+  border-color: var(--border-strong);
+}
+.option[data-state="checked"] {
+  border-color: var(--action-strong);
+}
+.name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: var(--space-1);
+  font: var(--type-admin-body);
+  font-weight: 700;
+}
+.name svg {
+  color: var(--action-text);
+}
+.description {
+  font: var(--type-caption);
+  color: var(--text-secondary);
+}
+
+.preview {
+  display: flex;
+  height: 112px;
+  overflow: hidden;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  background: var(--surface-page);
+}
+.preview i {
+  display: block;
+}
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 30%;
+  padding: var(--space-3) var(--space-2);
+  background: var(--surface-inverse);
+}
+.nav i {
+  height: 8px;
+  border-radius: var(--radius-xs);
+  background: color-mix(in srgb, var(--text-on-inverse) 30%, transparent);
+}
+.nav .navOn {
+  background: var(--action);
+}
+.page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2);
+}
+.banner {
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: linear-gradient(110deg, var(--action-tint), var(--accent-tint));
+  color: var(--text-primary);
+  font: 800 14px/1.4 var(--font-display);
+}
+.line {
+  height: 6px;
+  border-radius: var(--radius-xs);
+  background: var(--border-default);
+}
+.row {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: auto;
+}
+.button {
+  width: 48px;
+  height: 16px;
+  border-radius: var(--radius-pill);
+  background: var(--action-strong);
+}
+.accent {
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+}

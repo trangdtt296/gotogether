@@ -13,14 +13,15 @@ import {
 } from "@/lib/auth/session-config";
 
 /**
- * Không cần cookie phiên: ADM-01 Đăng nhập, Quên / đặt lại mật khẩu (A1, A2), ADM-24 Xóa tài khoản
- * (công khai), ADM-26 Điều khoản / Chính sách (công khai, app mở bằng trình duyệt), và BFF `/api` (backend tự kiểm tra token, trả 401 dạng JSON thay vì chuyển trang).
+ * Không cần cookie phiên: ADM-01 Đăng nhập, Quên / đặt lại mật khẩu (A1, A2), ADM-24 Xóa tài khoản,
+ * tải bản sao dữ liệu (công khai), ADM-26 Điều khoản / Chính sách (công khai, app mở bằng trình duyệt), và BFF `/api` (backend tự kiểm tra token, trả 401 dạng JSON thay vì chuyển trang).
  */
 const PUBLIC_PATHS = [
   "/login",
   "/forgot-password",
   "/reset-password",
   "/delete-account",
+  "/data-export",
   "/terms",
   "/sensitive-data-policy",
   "/api",

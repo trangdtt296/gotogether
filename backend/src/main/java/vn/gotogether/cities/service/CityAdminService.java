@@ -35,11 +35,6 @@ public class CityAdminService {
   static final String ACTION_DELETE = "CITY_DELETE";
   static final String TARGET_TYPE = "CITY";
 
-  /** V-02: tên 2–40 ký tự. */
-  static final int NAME_MIN = 2;
-
-  static final int NAME_MAX = 40;
-
   /** Mã thành phố: 2–10 chữ in hoa không dấu hoặc số (10 = độ dài cột). */
   private static final Pattern CODE = Pattern.compile("[A-Z0-9]{2,10}");
 
@@ -68,7 +63,6 @@ public class CityAdminService {
                     c.getId(),
                     c.getCode(),
                     c.getName(),
-                    c.getShortName(),
                     c.getProvinceCode(),
                     provinceName(c.getProvinceCode()),
                     missions.getOrDefault(c.getId(), 0L),
@@ -101,12 +95,13 @@ public class CityAdminService {
     if (!CODE.matcher(code).matches() || cities.existsByCodeIgnoreCase(code)) {
       throw new BusinessException(MsgCode.MSG_A18_05, HttpStatus.UNPROCESSABLE_CONTENT);
     }
-    String name = checkName(body.name(), null);
     checkProvince(body.provinceCode(), null);
+    String name = nameOf(body.provinceCode(), null);
     City city = new City();
     city.setCode(code);
     city.setName(name);
-    city.setShortName(body.shortName().trim());
+    // Không cho nhập tên ngắn nữa (24/12/2026): cột cũ còn bắt buộc nên lấy theo mã
+    city.setShortName(code);
     city.setProvinceCode(body.provinceCode());
     cities.saveAndFlush(city);
     log(
@@ -118,17 +113,20 @@ public class CityAdminService {
   }
 
   /**
-   * Sửa tên, tên ngắn, thứ tự, tỉnh / thành. BR-03: đổi tỉnh (đổi vùng) áp dụng cho lượt check-in
-   * sau thời điểm lưu, ghi nhật ký riêng.
+   * Sửa tỉnh / thành. BR-03: đổi tỉnh (đổi vùng) áp dụng cho lượt check-in sau thời điểm lưu, ghi
+   * nhật ký riêng.
    */
   public AdminCityDetailResponse update(long id, UpdateCityRequest body, Actor actor) {
     City city = find(id);
-    String name = checkName(body.name(), id);
     checkProvince(body.provinceCode(), id);
-    String changes = describeChanges(city, name, body);
     String previousProvince = city.getProvinceCode();
+    // BR-05: đổi tỉnh thì đổi tên theo; không đổi thì giữ tên đang có (vd TP.HCM)
+    String name =
+        Objects.equals(previousProvince, body.provinceCode())
+            ? city.getName()
+            : nameOf(body.provinceCode(), id);
+    String changes = describeChanges(city, name, body);
     city.setName(name);
-    city.setShortName(body.shortName().trim());
     city.setProvinceCode(body.provinceCode());
     cities.saveAndFlush(city);
     if (!changes.isEmpty()) {
@@ -152,13 +150,11 @@ public class CityAdminService {
     log(actor, ACTION_DELETE, city, city.getCode() + " – " + city.getName());
   }
 
-  /** V-02: tên 2–40 ký tự, không trùng thành phố khác. */
-  private String checkName(String raw, Long excludeId) {
-    String name = raw.trim().replaceAll("\\s+", " ");
-    if (name.length() < NAME_MIN
-        || name.length() > NAME_MAX
-        || cities.existsName(name, excludeId)) {
-      throw new BusinessException(MsgCode.MSG_A18_04, HttpStatus.UNPROCESSABLE_CONTENT);
+  /** BR-05: tên thành phố lấy theo tỉnh, vd "Hải Phòng"; admin không nhập. */
+  private String nameOf(String provinceCode, Long cityId) {
+    String name = provinces.find(provinceCode).orElseThrow().shortName();
+    if (cities.existsName(name, cityId)) {
+      throw invalidProvince(name);
     }
     return name;
   }
@@ -197,7 +193,6 @@ public class CityAdminService {
         c.getId(),
         c.getCode(),
         c.getName(),
-        c.getShortName(),
         c.getProvinceCode(),
         provinceName(c.getProvinceCode()),
         provinces.find(c.getProvinceCode()).map(ProvinceCatalog.Province::coordinates).orElse(null),
@@ -207,7 +202,6 @@ public class CityAdminService {
   private static String describeChanges(City city, String name, UpdateCityRequest body) {
     StringBuilder sb = new StringBuilder();
     appendChange(sb, "tên", city.getName(), name);
-    appendChange(sb, "tên ngắn", city.getShortName(), body.shortName().trim());
     appendChange(sb, "tỉnh", city.getProvinceCode(), body.provinceCode());
     return sb.toString();
   }

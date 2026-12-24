@@ -83,6 +83,11 @@ ADM-01 cho team vận hành và đối tác đăng nhập Web admin bằng Email
 
 1. Đã đăng nhập: menu tài khoản (góc trên phải) → “Hồ sơ”: xem họ tên, email, vai trò (chỉ xem).
 
+### Luồng thay thế – A5. Đổi giao diện
+
+1. Đã đăng nhập: menu tài khoản (góc trên phải) → “Giao diện”: chọn 1 trong 6 bộ, chia 2 nhóm: “Nền sáng” (Cam nắng – mặc định, Soda chanh, Matcha dâu) và “Nền tối” (Đêm neon, Tím neon, Hoàng hôn). Bấm là đổi ngay, bấm “Xong” để đóng.
+2. Lựa chọn lưu trên trình duyệt đang dùng, không lưu theo tài khoản; đăng xuất vẫn giữ. Trang công khai (xóa tài khoản, điều khoản) luôn dùng bộ của app.
+
 ### Luồng ngoại lệ – E1. Sai thông tin
 
 1. Email không tồn tại hoặc sai mật khẩu: MSG-A01-01, không nói rõ sai ô nào.
@@ -218,5 +223,5 @@ _Đăng nhập_
 ## 14. Màn hình liên quan
 
 - ADM-23 – Tài khoản quản trị (file `ADM-23.md`)
-- ADM-02 – Dashboard go/kill (file `ADM-02.md`)
+- ADM-02 – Dashboard (file `ADM-02.md`)
 - ADM-22 – Tham số hệ thống (file `ADM-22.md`)

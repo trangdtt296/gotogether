@@ -8,7 +8,7 @@
 - **Màn hình làm gì:** Kênh duy nhất để người dùng gửi phản hồi cho đội vận hành.
 - **Thành phần chính:** Chọn 1 trong 5 danh mục (có mục “Khác”), mô tả 10–500 ký tự, đính kèm tối đa 3 ảnh, ghi chú tự gửi kèm ID tài khoản và thiết bị, nút Gửi báo cáo cố định dưới đáy.
 - **Ghi chú từ danh sách màn hình:** Màn hình độc lập toàn màn hình, mở từ Cài đặt (không dùng bảng trượt).
-- **Phiên bản SRS:** 1.2 · Cập nhật theo review SRS v1.1 (GT-020, GT-056) · cập nhật 30/11/2026
+- **Phiên bản SRS:** 1.2 · Cập nhật theo review SRS v1.1 (GT-020, GT-056) · cập nhật 23/12/2026 (KAN-83)
 
 ## 0. Checklist cho lập trình
 
@@ -19,7 +19,7 @@
 - Mỗi wireframe (caption) là một trạng thái của màn hình: phải dựng đủ.
 - Mọi mục trong Mô tả hành động (AC-xx) phải có xử lý.
 - Mọi thông báo dùng đúng mã MSG, đúng cách hiển thị, tiêu đề, nội dung, nút.
-- Hiển thị và chặn thao tác theo các quy tắc / kiểm tra: BR-01, BR-02, BR-03, BR-04, BR-05, BR-06, BR-07, BR-08, BR-09, V-01, V-02, V-03, V-04, V-05.
+- Hiển thị và chặn thao tác theo các quy tắc / kiểm tra: BR-01, BR-02, BR-03, BR-04, BR-05, BR-06, BR-07, BR-08, BR-09, BR-10, V-01, V-02, V-03, V-04, V-05.
 
 **Back-end (API, dữ liệu)**
 
@@ -92,7 +92,7 @@ Màn hình này thay cho chức năng báo cáo vi phạm đặt trên thẻ nhi
 
 ### Luồng ngoại lệ – E2. Máy chủ lỗi hoặc quá thời gian chờ
 
-1. Máy chủ trả lỗi hoặc không phản hồi trong 15 giây: hiện banner MSG-47-08 của APP-47 (QĐ-16), giữ nguyên nội dung đã nhập và ảnh đã chọn, cho bấm “Thử lại”. Báo cáo chưa được tạo nên không tính vào giới hạn BR-06.
+1. Máy chủ trả lỗi hoặc không phản hồi trong 15 giây: hiện banner MSG-47-08 của APP-47 (QĐ-16), giữ nguyên nội dung đã nhập và ảnh đã chọn, cho bấm “Thử lại”. Báo cáo chưa được tạo nên không tính vào giới hạn BR-06. Nếu máy chủ thực ra đã lưu, bấm “Thử lại” với cùng nội dung không tạo báo cáo thứ hai (app gửi kèm mã lần gửi).
 
 ### Luồng ngoại lệ – E3. Ảnh quá nặng hoặc sai định dạng
 
@@ -110,11 +110,12 @@ Màn hình này thay cho chức năng báo cáo vi phạm đặt trên thẻ nhi
 | BR-02 | Mô tả chi tiết bắt buộc, từ 10 tới 500 ký tự (MSG-43-07, MSG-43-08). |
 | BR-03 | Đính kèm tối đa 3 ảnh, mỗi ảnh không quá 10 MB, định dạng JPG hoặc PNG (MSG-43-05). |
 | BR-04 | Danh mục “Sự cố an toàn tại địa điểm” được đội vận hành ưu tiên xử lý trước trên Admin Portal. |
-| BR-05 | Hệ thống tự đính kèm định danh tài khoản, phiên bản app, hệ điều hành và model máy để phục vụ kiểm tra. Người dùng được thông báo việc này bằng một dòng chữ nhỏ ngay dưới nút gửi. |
+| BR-05 | Hệ thống tự đính kèm định danh tài khoản, phiên bản app, hệ điều hành và model máy để phục vụ kiểm tra. Người dùng được thông báo việc này bằng một dòng chữ nhỏ ở cuối biểu mẫu, ngay trên nút gửi. Mã tài khoản hiện dạng GT-xxxxxx, ghép từ id tài khoản đủ 6 chữ số (id 123 là GT-000123). |
 | BR-06 | Mỗi tài khoản gửi tối đa 5 báo cáo trong 24 giờ để tránh spam hàng chờ (MSG-43-09). Tham số cấu hình ở ADM-22. |
 | BR-07 | Báo cáo không hiện công khai và không thông báo cho bất kỳ người dùng nào khác. |
 | BR-08 | Phản hồi của đội vận hành (GT-020): mỗi báo cáo có trạng thái Đã gửi → Đang xử lý → Đã phản hồi → Đã đóng (đổi ở ADM-15). Khi đội vận hành gửi phản hồi, người gửi nhận thông báo luôn gửi (BR-05 của APP-39) và đọc phản hồi ở “Báo cáo của tôi” (A3). |
 | BR-09 | Phạm vi MVP (QĐ-65): danh mục “Vấn đề thanh toán hoặc vé” tạm ẩn vì chưa có thanh toán; phát triển sau. |
+| BR-10 | Tài khoản xóa vĩnh viễn (BR-03 của APP-42): xóa ảnh đính kèm, thông tin máy và liên kết tới tài khoản; giữ danh mục và nội dung để đội vận hành xử lý tiếp. |
 
 ## 5. Thiết kế màn hình (wireframe)
 
@@ -151,7 +152,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | Mã | Hành động | Điều kiện | Kết quả |
 | --- | --- | --- | --- |
 | AC-01 | Chọn danh mục | Luôn | Đánh dấu danh mục, mở khóa nút gửi khi mô tả đã đủ dài. |
-| AC-02 | Nhập mô tả | Luôn | Cập nhật bộ đếm ký tự; dưới 10 hoặc trên 500 thì nút gửi vẫn khóa (MSG-43-07, MSG-43-08). |
+| AC-02 | Nhập mô tả | Luôn | Cập nhật bộ đếm ký tự; dưới 10 hoặc trên 500 thì nút gửi vẫn khóa. MSG-43-07 hiện khi rời ô, MSG-43-08 hiện ngay; mô tả đã hợp lệ mà chưa chọn danh mục thì rời ô hiện MSG-43-06. |
 | AC-03 | Thêm ảnh | Chưa đủ 3 ảnh | Mở thư viện ảnh (A1). |
 | AC-04 | Bấm “Gửi báo cáo” | Đã chọn danh mục và mô tả hợp lệ | Gửi báo cáo, về APP-42, hiện MSG-43-01. |
 | AC-05 | Bấm quay lại | Luôn | Về APP-42; đã nhập nội dung thì hỏi MSG-43-04 trước (A2). |
@@ -178,7 +179,7 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 | MSG-43-06 | Lỗi | Dòng báo lỗi dưới danh sách |  | Bạn chọn một danh mục vấn đề nhé. |  |
 | MSG-43-07 | Lỗi | Dòng báo lỗi dưới ô mô tả |  | Bạn mô tả thêm giúp mình, ít nhất 10 ký tự. |  |
 | MSG-43-08 | Lỗi | Dòng báo lỗi dưới ô mô tả |  | Mô tả tối đa 500 ký tự. |  |
-| MSG-43-09 | Lỗi | Popup | Bạn đã gửi khá nhiều báo cáo | Mỗi ngày gửi tối đa 5 báo cáo. Bạn quay lại sau nhé. | Đã hiểu |
+| MSG-43-09 | Lỗi | Popup | Bạn đã gửi khá nhiều báo cáo | Mỗi ngày gửi tối đa {số} báo cáo. Bạn quay lại sau nhé. | Đã hiểu |
 | MSG-43-10 | Thông báo | Thông báo đẩy (luôn gửi) |  | Đội GoTogether đã trả lời báo cáo “{danh mục}” của bạn. Bấm để xem. |  |
 
 ## 10. Tiêu chí nghiệm thu (Given / When / Then)

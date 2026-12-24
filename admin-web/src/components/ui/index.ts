@@ -11,6 +11,12 @@ export { Field } from "./Field/Field";
 export { Icon, type IconName } from "./Icon/Icon";
 export { Input, Select, Textarea } from "./Input/Input";
 export { Dropdown, type SelectOption } from "./Dropdown/Dropdown";
+export {
+  DateRangePicker,
+  type DateRange,
+  type DateRangePickerProps,
+} from "./DateRangePicker/DateRangePicker";
+export { formatIsoDay, todayVn } from "./DateRangePicker/calendar";
 export { Logo } from "./Logo/Logo";
 export { RichText, type RichTextProps } from "./RichText/RichText";
 export { OtpInput, type OtpInputProps } from "./OtpInput/OtpInput";

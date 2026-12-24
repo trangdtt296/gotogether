@@ -8,13 +8,24 @@ extension GtThemeContext on BuildContext {
 
   GtShadows get gtShadows => Theme.of(this).extension<GtShadows>() ?? GtShadows.light;
 
+  /// Màu cho lớp phủ trên ảnh, máy ảnh và nền bản đồ: nền không đổi theo bộ nên bộ tối vẫn dùng màu bản sáng
+  /// (chữ `surfaceCard` là trắng).
+  GtColors get gtOnPhoto => Theme.of(this).brightness == Brightness.dark ? GtColors.light : gt;
+
+  /// Màu ghim và vòng bán kính trên bản đồ: ảnh bản đồ luôn sáng nên bộ tối dùng màu đậm của chính bộ đó.
+  Color get gtMapPin =>
+      Theme.of(this).brightness == Brightness.dark ? gt.surfaceInverse : gt.action;
+
   /// Người dùng bật "giảm chuyển động": bỏ nảy, rung, nhịp đập, hiệu ứng tem (design system · Motion).
   bool get gtReduceMotion => MediaQuery.maybeDisableAnimationsOf(this) ?? false;
 }
 
 /// ThemeData sáng (giấy kem) và tối, dựng hoàn toàn từ token sinh tự động (gt_tokens.g.dart).
 abstract final class GtTheme {
-  static ThemeData light() => _build(GtColors.light, GtShadows.light, Brightness.light);
+  /// Bộ giao diện người dùng chọn (APP-42 BR-14); bộ nền tối thì cả thanh trạng thái, logo theo bản tối.
+  static ThemeData of(GtDesign design) => _build(design.colors, design.shadows, design.brightness);
+
+  static ThemeData light() => of(GtDesign.sunset);
 
   static ThemeData dark() => _build(GtColors.dark, GtShadows.dark, Brightness.dark);
 
@@ -23,9 +34,9 @@ abstract final class GtTheme {
       brightness: brightness,
       primary: c.action,
       onPrimary: c.textOnBrand,
-      secondary: c.brandMustard,
+      secondary: c.accent,
       onSecondary: c.textOnAccent,
-      tertiary: c.brandMint,
+      tertiary: c.info,
       onTertiary: c.textOnAccent,
       error: c.dangerText,
       onError: c.textOnBrand,
@@ -79,6 +90,11 @@ abstract final class GtTheme {
         indicator: UnderlineTabIndicator(borderSide: BorderSide(color: c.action, width: 3)),
         dividerColor: c.borderHairline,
         tabAlignment: TabAlignment.start,
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: c.surfaceCard,
+        modalBackgroundColor: c.surfaceCard,
+        surfaceTintColor: Colors.transparent,
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(
         color: c.action,

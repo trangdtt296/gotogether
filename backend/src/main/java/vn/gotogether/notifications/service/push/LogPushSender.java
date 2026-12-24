@@ -14,13 +14,17 @@ import org.springframework.stereotype.Component;
 public class LogPushSender implements PushSender {
 
   @Override
-  public PushResult send(PushMessage message) {
-    log.info(
-        "[PUSH dev] {} máy | title={} | body={} | data={}",
-        message.tokens().size(),
-        message.title(),
-        message.body(),
-        message.data());
-    return new PushResult(message.tokens().size(), List.of());
+  public List<PushResult> sendAll(List<PushMessage> messages) {
+    if (!messages.isEmpty()) {
+      PushMessage first = messages.getFirst();
+      log.info(
+          "[PUSH dev] {} người, {} máy | title={} | body={} | data={}",
+          messages.size(),
+          messages.stream().mapToInt(m -> m.tokens().size()).sum(),
+          first.title(),
+          first.body(),
+          first.data());
+    }
+    return messages.stream().map(m -> new PushResult(m.tokens().size(), List.of())).toList();
   }
 }

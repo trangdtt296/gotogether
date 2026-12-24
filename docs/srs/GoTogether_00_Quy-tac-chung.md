@@ -42,6 +42,18 @@ Số thứ tự: mã mới lấy số tiếp theo, không dùng lại mã đã b
 | sub | #6A7390 | Chữ phụ, mô tả |
 | line | #F0E4D2 | Viền ô nhập, đường kẻ |
 
+Bảng trên là bộ mặc định “Cam nắng”. Có thêm 5 bộ giao diện, khai báo ở `contracts/design/themes.json`:
+
+| Bộ | Màu chính | Màu phụ | Chữ / nền tối | Nền màn hình app |
+| --- | --- | --- | --- | --- |
+| Soda chanh (nền sáng) | #1466FF | #FFE100 (vàng chanh) | #0A1F5C | #FFFFFF |
+| Matcha dâu (nền sáng) | #5F8F2F | #FF8FAB (hồng dâu) | #23301A | #F7F9EE |
+| Đêm neon (nền tối) | #35D6FF | #FF7AD9 (hồng neon) | Chữ #F1F4FF | #0E1430 |
+| Tím neon (nền tối) | #B48CFF | #C6F432 (xanh chanh) | Chữ #F5F0FF | #150E26 |
+| Hoàng hôn (nền tối) | #FF9248 | #FFD166 (vàng nắng) | Chữ #FFF3EA | #1A1311 |
+
+Màu trạng thái (thành công, cảnh báo, lỗi, thông tin) và độ khó giống nhau ở mọi bộ; các bộ nền tối dùng bản tối của các màu này. Bìa hộ chiếu, poster, ảnh chia sẻ và chữ logo đổi màu theo bộ đang chọn; hình biểu tượng logo giữ nguyên.
+
 ```json
 {
   "red": "#FF5A47",
@@ -334,7 +346,7 @@ HTML wireframe trong file màn hình dùng các class dưới đây. Khi code (R
 | Mã | Tên | Làm gì | Trạng thái |
 | --- | --- | --- | --- |
 | ADM-01 | Đăng nhập | Cho team vận hành vào trang quản trị. | Có SRS |
-| ADM-02 | Dashboard go/kill | Theo dõi MVP có đạt ngưỡng tiếp tục không. | Có SRS |
+| ADM-02 | Dashboard | Theo dõi MVP có đạt ngưỡng tiếp tục không. | Có SRS |
 
 **Nhiệm vụ**
 
@@ -492,7 +504,7 @@ Các màn hình quản lý tài khoản và thông báo.
 ### NFR-02 – Mạng và dữ liệu
 
 - App không lưu dữ liệu nghiệp vụ trên máy (QĐ-15): mọi nội dung đều gọi máy chủ mỗi lần mở màn hình, nên app không có chế độ xem ngoại tuyến.
-- Danh sách duy nhất dữ liệu được lưu trên máy (QĐ-15, GT-058; lúc mở app (QĐ-72), APP-47 và mọi màn hình dùng đúng danh sách này): (1) token phiên đăng nhập (mã hóa, NFR-06); (2) cờ “đã xem giới thiệu”; (3) thành phố đang xem; (4) nhóm đang chọn; (5) link đang chờ mở; (6) mốc thời gian ẩn banner (banner Premium, gợi ý cập nhật, nhắc bật thông báo); (7) mã thiết bị ngẫu nhiên do app tạo lần đầu (không phải mã phần cứng), gửi kèm khi đăng nhập để chống dò mật khẩu theo thiết bị (APP-03 BR-13). App không lưu check-in, ảnh kép hay lượt nộp để gửi sau.
+- Danh sách duy nhất dữ liệu được lưu trên máy (QĐ-15, GT-058; lúc mở app (QĐ-72), APP-47 và mọi màn hình dùng đúng danh sách này): (1) token phiên đăng nhập (mã hóa, NFR-06); (2) cờ “đã xem giới thiệu”; (3) thành phố đang xem; (4) nhóm đang chọn; (5) link đang chờ mở; (6) mốc thời gian ẩn banner (banner Premium, gợi ý cập nhật, nhắc bật thông báo); (7) mã thiết bị ngẫu nhiên do app tạo lần đầu (không phải mã phần cứng), gửi kèm khi đăng nhập để chống dò mật khẩu theo thiết bị (APP-03 BR-13); (8) bộ giao diện đã chọn (APP-42 BR-14, bổ sung 23/12/2026). App không lưu check-in, ảnh kép hay lượt nộp để gửi sau.
 - Ngoại lệ duy nhất cho việc dùng khi mất mạng: người dùng bấm “Lưu vé về máy” ở APP-38 để lưu thẻ vé thành ảnh PNG/JPG trong Thư viện ảnh, mở quét QR ở cửa sự kiện (QĐ-22).
 - Màn khởi động và màn giới thiệu chạy được khi không có mạng vì nội dung đóng gói sẵn trong app.
 - Mất mạng giữa chừng thì app hiện banner MSG-47-01 ở đầu màn hình, không khóa app, cho thử lại theo APP-47 và không mất dữ liệu người dùng đang nhập.
@@ -585,7 +597,7 @@ Các màn hình quản lý tài khoản và thông báo.
 | QĐ-69 | 01/12/2026 | Bổ sung bảng vai trò Web admin và độ dài tối đa mật khẩu quản trị (phát hiện khi code KAN-15; phần mật khẩu đã cập nhật bởi QĐ-70) | (1) Bảng vai trò ở ADM-23 ghi rõ ADM-25, ADM-26 chỉ Quản trị dùng (khớp mục Vai trò được phép truy cập của 2 màn hình); ADM-24 là trang công khai, không thuộc bảng vai trò. (2) Mật khẩu quản trị 12–64 ký tự (trước đây chưa có tối đa), cùng mức tối đa với mật khẩu app (BR-04 của APP-52). Mật khẩu được phép có chữ có dấu và ký tự đặc biệt nên có thể dài hơn 72 byte; máy chủ phải băm được toàn bộ mật khẩu, không cắt bớt. Phần (2) đã được QĐ-70 thay. | ADM-01, ADM-23, APP-52 |
 | QĐ-68 | 30/11/2026 | MVP chỉ đếm khuôn mặt trên app; máy chủ đếm lại để phát triển sau | Thay đổi theo quy trình Change Request (QĐ-64), cập nhật QĐ-49. (1) Ảnh kép chỉ được đếm khuôn mặt trên điện thoại (APP-18, BR-07); không đủ 2 khuôn mặt thì không cho gửi. (2) App gửi kèm số khuôn mặt đếm được; máy chủ lưu để đối chiếu, không đếm lại, không tự gắn cờ nghi ngờ. (3) Ảnh gian lận được xử lý qua báo cáo của người chơi (APP-43, danh mục “Khác”) và admin hủy lượt ở ADM-15; tab “Ảnh nghi ngờ” của ADM-15 ẩn ở MVP. (4) Máy chủ đếm lại khuôn mặt (service đếm khuôn mặt riêng) bổ sung khi cần, không phải sửa app. | APP-18, APP-19, ADM-15, NFR-06, QĐ-49, HOAN X-17 |
 | QĐ-67 | 30/11/2026 | Bổ sung để Web admin hoàn chỉnh trước khi code | Thêm ADM-25 Nhật ký quản trị (tra cứu nhật ký bắt buộc ở NFR-08) và ADM-26 Điều khoản và chính sách (đăng phiên bản, bắt đồng ý lại theo QĐ-45). Bổ sung vào màn hình có sẵn: đổi mật khẩu của tài khoản admin (ADM-01), tab Huy hiệu (ADM-20), khối Bảo trì và phiên bản app (ADM-22), yêu cầu bản sao dữ liệu cá nhân (ADM-24, ADM-16). Web admin còn 26 mã ADM-01 tới ADM-26. | ADM-01, 16, 20, 22, 24, 25, 26 |
-| QĐ-66 | 30/11/2026 | Hoàn thiện SRS Web admin và trang web công khai (ADM-01 tới ADM-24) | Viết SRS đầy đủ cho 24 màn hình Web admin theo cùng cấu trúc với app (thông tin, luồng, quy tắc, thành phần, hành động, kiểm tra dữ liệu, thông báo mã MSG-Axx-yy, tiêu chí nghiệm thu AT, dữ liệu, NFR, sự kiện). Đăng nhập quản trị chỉ bằng tài khoản tạo ở ADM-23, khóa tạm 15 phút sau 5 lần sai, xác thực 2 bước. Dashboard go/kill ngưỡng ≥ 40% nhóm hoạt động hoàn thành ≥ 2 nhiệm vụ / tháng. Mọi ô email ở Web admin và trang công khai chấp nhận mọi định dạng hợp lệ (QĐ-43, GT-005, GT-031). ADM-11 tới ADM-14 giữ nhãn “Phát triển sau” theo QĐ-65. | ADM-01 tới ADM-24 |
+| QĐ-66 | 30/11/2026 | Hoàn thiện SRS Web admin và trang web công khai (ADM-01 tới ADM-24) | Viết SRS đầy đủ cho 24 màn hình Web admin theo cùng cấu trúc với app (thông tin, luồng, quy tắc, thành phần, hành động, kiểm tra dữ liệu, thông báo mã MSG-Axx-yy, tiêu chí nghiệm thu AT, dữ liệu, NFR, sự kiện). Đăng nhập quản trị chỉ bằng tài khoản tạo ở ADM-23, khóa tạm 15 phút sau 5 lần sai, xác thực 2 bước. Dashboard ngưỡng ≥ 40% nhóm hoạt động hoàn thành ≥ 2 nhiệm vụ / tháng. Mọi ô email ở Web admin và trang công khai chấp nhận mọi định dạng hợp lệ (QĐ-43, GT-005, GT-031). ADM-11 tới ADM-14 giữ nhãn “Phát triển sau” theo QĐ-65. | ADM-01 tới ADM-24 |
 | QĐ-65 | 30/11/2026 | Tạm hoãn các chức năng liên quan đến tiền sang giai đoạn sau (chỉ đạo của sếp) | MVP chưa làm các chức năng có thu tiền hoặc hoàn tiền: gói Premium (APP-34, ADM-11) và các quyền lợi chỉ có qua Premium (nhiệm vụ bí mật APP-10, tem hiếm, mẫu poster Premium, avatar viền vàng, ưu đãi vé); bán vé chung kết và hoàn tiền (APP-35, APP-36, APP-38, ADM-12, ADM-13, ADM-14). Đặc tả các màn hình và quy tắc này giữ nguyên, gắn nhãn “Phát triển sau”, không xóa. Các màn hình khác ẩn lối vào và phần hiển thị liên quan (ghi ở quy tắc “Phạm vi MVP (QĐ-65)” của từng màn hình). Voucher của nhà tài trợ (APP-32, APP-33, ADM-08 tới ADM-10) không thu tiền người dùng nên vẫn giữ trong MVP. | APP-07, 09, 10, 16, 17, 19, 21, 22, 25, 34, 35, 36, 38, 39, 40, 42, 43, 45; ADM-05, 11, 12, 13, 14, 23, 24 |
 | QĐ-64 | 30/11/2026 | Đóng băng Baseline v1.2 và quy trình Change Request; SRS Web admin đợt 1 | (1) Sau khi sửa theo file review SRS & Prototype v1.0 (88 lỗi GT-001 tới GT-088), SRS được đóng băng thành Baseline v1.2. (2) Mọi thay đổi sau baseline đi qua Change Request (CR): mỗi CR có mã CR-xx, lý do, người yêu cầu, quyết định QĐ mới đi kèm, danh sách màn hình bị ảnh hưởng và danh sách mã BR / AC / V / MSG / AT bị thêm, sửa, bỏ (theo QĐ-07); được PO duyệt mới sửa SRS và ghi vào Lịch sử phiên bản. (3) SRS Web admin đợt 1 gồm 8 màn hình lõi ADM-05, 09, 12, 13, 14, 19, 22, 23 và trang web công khai ADM-24; các màn hình ADM còn lại viết ở đợt 2 (X-14). (4) Bổ sung mục Tiêu chí nghiệm thu Given / When / Then (mã AT) cho các quy tắc quan trọng (GT-022). | Toàn bộ tài liệu; ADM-05, 09, 12, 13, 14, 19, 22, 23, 24 |
 | QĐ-63 | 30/11/2026 | Thêm 2 vai trò giới hạn quyền ở Web admin (PO chốt) | Nhân viên quán: chỉ quét / nhập mã voucher của đúng nhà tài trợ được gắn (ADM-09). Nhân viên soát vé: chỉ quét QR vé của sự kiện được phân công (ADM-14). Hai vai trò không xem được dữ liệu cá nhân người dùng. | ADM-09, ADM-14, ADM-23 (GT-060) |
