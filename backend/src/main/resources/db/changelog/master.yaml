@@ -82,4 +82,5 @@ databaseChangeLog:
   - include: { file: db/changelog/auth/202612241501-add-export-otp-purpose.sql }
   - include: { file: db/changelog/settings/202612241502-add-data-export-params.sql }
   - include: { file: db/changelog/settings/202612241700-add-go-kill-param.sql }
+  - include: { file: db/changelog/settings/202612242100-rename-go-kill-param.sql }
   - include: { file: db/changelog/stamps/202612241900-poster-template-background.sql }

@@ -1,6 +1,5 @@
 /* QĐ-82: Dọn dữ liệu đến hạn (ADM-22), Việc cần làm (ADM-02) */
-.panel,
-.todo {
+.panel {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -46,24 +45,118 @@
   font-weight: 700;
 }
 
+/* ADM-02 BR-06: khối nổi bật nhất trang khi có việc */
 .todo {
-  border-left: 4px solid var(--warning-text);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--warning-text);
+  border-radius: var(--radius-md);
+  background: var(--warning-tint);
+}
+
+.todoTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font: var(--type-admin-h2);
+  color: var(--warning-text);
 }
 
 .todoList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(440px, 1fr));
+  gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
 }
 
-.todoLink {
-  display: inline-flex;
+.todoItem {
+  display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-3);
+  height: 100%;
+  padding: var(--space-3);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  background: var(--surface-card);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.todoItem:hover {
+  border-color: var(--action);
+}
+
+.todoIcon {
+  display: inline-flex;
+  flex: none;
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--warning-tint);
+  color: var(--warning-text);
+}
+
+.todoText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  font: var(--type-admin-table);
+  color: var(--text-secondary);
+}
+
+.todoText strong {
+  font: var(--type-admin-body);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.todoCount {
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+.todoAction {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  font: var(--type-admin-body);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.todoItem:hover .todoAction {
+  text-decoration: underline;
+}
+
+.todoFailed {
+  margin: 0;
   font: var(--type-admin-body);
   color: var(--text-primary);
+}
+
+.todoFailed button {
+  margin-left: var(--space-2);
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  color: inherit;
   text-decoration: underline;
+  cursor: pointer;
+}
+
+.todoClear {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font: var(--type-admin-body);
+  color: var(--success-text);
 }

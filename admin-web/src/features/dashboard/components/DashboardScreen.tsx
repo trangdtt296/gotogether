@@ -1,20 +1,18 @@
 "use client";
 
 import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
-import Link from "next/link";
 import type { ReactNode } from "react";
-import { StatCard, StatCardGroup, type StatCardProps } from "@/components/data";
 import { PageHeader } from "@/components/layout";
 import { Banner, Button, Dropdown, Skeleton } from "@/components/ui";
 import {
   formatMonth,
   formatNumber,
   formatRate,
-  weekChange,
+  lastPeriod,
   type Dashboard,
 } from "@/features/dashboard/format";
 import { formatVnDateTime, toVnLocal } from "@/features/legal/effective-time";
-import { AdminTodoCard } from "@/features/operations/components/AdminTodoCard";
+import { AdminTodoPanel } from "@/features/operations/components/AdminTodoPanel";
 import { api, unwrap } from "@/lib/api/client";
 import { useCan } from "@/lib/auth/session-context";
 import { API_PROXY_PATH } from "@/lib/env";
@@ -22,13 +20,14 @@ import { NetworkError, toApiError } from "@/lib/http";
 import { useListParams } from "@/lib/list/use-list-params";
 import { msgButtons, requireMsg } from "@/lib/messages";
 import { AgeGenderCard } from "./AgeGenderCard";
-import { GoKillCard } from "./GoKillCard";
+import { KpiCard } from "./KpiCard";
+import { SteadyGroupsCard } from "./SteadyGroupsCard";
 import { WeekChart } from "./WeekChart";
 import styles from "./dashboard.module.css";
 
 const FILTER_KEYS = ["cityId", "seasonId", "month"] as const;
 
-/** ADM-02 Dashboard go/kill: chỉ đọc (BR-04), bộ lọc giữ trên URL. */
+/** ADM-02 Dashboard: chỉ đọc (BR-04), bộ lọc giữ trên URL. */
 export function DashboardScreen() {
   const list = useListParams(FILTER_KEYS);
   const { filters } = list.params;
@@ -82,7 +81,7 @@ export function DashboardScreen() {
   return (
     <>
       <PageHeader
-        title="Dashboard go/kill"
+        title="Dashboard"
         description={data && `Số liệu tính lúc ${formatVnDateTime(data.calculatedAt)}.`}
         actions={
           canExport && (
@@ -111,8 +110,8 @@ export function DashboardScreen() {
             {failure.body}
           </Banner>
         )}
-        {/* BR-06, QĐ-82: chỉ vai trò Quản trị, chỉ hiện khi có việc */}
-        <AdminTodoCard />
+        {/* BR-06: việc không theo bộ lọc nên đứng trước bộ lọc */}
+        <AdminTodoPanel />
 
         <div className={styles.toolbar}>
           <Filter label="Thành phố">
@@ -159,8 +158,8 @@ export function DashboardScreen() {
 
         {dashboard.isLoading && (
           <div className={styles.stack} aria-busy>
-            <Skeleton height={280} />
-            <StatCardGroup loading />
+            <Skeleton height={320} />
+            <Skeleton height={260} />
           </div>
         )}
         {data && <Figures data={data} />}
@@ -179,77 +178,60 @@ function Filter({ label, children }: { label: string; children: ReactNode }) {
 }
 
 function Figures({ data }: { data: Dashboard }) {
-  const empty = requireMsg("MSG-A02-01").body;
   const week = data.weeks.at(-1);
   const today = toVnLocal(data.calculatedAt).slice(0, 10);
   const currentWeek = week && week.startDate <= today && today <= week.endDate;
   return (
     <>
       <div className={styles.main}>
-        <GoKillCard data={data} />
-        <WeekChart weeks={data.weeks} />
+        <SteadyGroupsCard data={data} />
+        <div className={styles.kpis}>
+          <KpiCard
+            screen="ADM-17"
+            href="/groups"
+            icon="group"
+            label={currentWeek ? "Nhóm hoạt động tuần này" : "Nhóm hoạt động tuần cuối"}
+            value={week ? formatNumber(week.groups) : null}
+            meta={lastPeriod("Tuần", data.previousWeekGroups)}
+          />
+          <KpiCard
+            screen="ADM-27"
+            href={
+              data.cityId
+                ? `/leaderboard?cityId=${data.cityId}${data.seasonId ? `&seasonId=${data.seasonId}` : ""}`
+                : "/leaderboard"
+            }
+            icon="check"
+            label="Lượt hoàn thành"
+            value={data.completions > 0 ? formatNumber(data.completions) : null}
+            meta={lastPeriod("Tháng", data.previousCompletions)}
+          />
+          <KpiCard
+            screen="ADM-03"
+            href="/missions"
+            icon="pin"
+            label="Tỷ lệ hoàn thành nhiệm vụ"
+            value={
+              data.attemptedMissions > 0
+                ? formatRate((data.completedMissions * 100) / data.attemptedMissions)
+                : null
+            }
+            meta={`${formatNumber(data.completedMissions)} / ${formatNumber(data.attemptedMissions)} lần check-in`}
+          />
+          <KpiCard
+            screen="ADM-16"
+            href="/users"
+            icon="profile"
+            label="Người dùng mới"
+            value={formatNumber(data.newUsers)}
+            meta={lastPeriod("Tháng", data.previousNewUsers)}
+          />
+        </div>
       </div>
-      <div className={styles.cards}>
-        <LinkedStat
-          screen="ADM-17"
-          href="/groups"
-          icon="group"
-          tone="info"
-          label={currentWeek ? "Nhóm hoạt động tuần này" : "Nhóm hoạt động tuần cuối"}
-          value={week ? formatNumber(week.groups) : null}
-          emptyText={empty}
-          meta={week && weekChange(week.groups, data.previousWeekGroups)}
-        />
-        <LinkedStat
-          screen="ADM-27"
-          href={
-            data.cityId
-              ? `/leaderboard?cityId=${data.cityId}${data.seasonId ? `&seasonId=${data.seasonId}` : ""}`
-              : "/leaderboard"
-          }
-          icon="check"
-          tone="success"
-          label="Lượt hoàn thành"
-          value={data.completions > 0 ? formatNumber(data.completions) : null}
-          emptyText={empty}
-          meta="Trong tháng"
-        />
-        <LinkedStat
-          screen="ADM-03"
-          href="/missions"
-          icon="pin"
-          tone="action"
-          label="Tỷ lệ hoàn thành nhiệm vụ"
-          value={
-            data.attemptedMissions > 0
-              ? formatRate((data.completedMissions * 100) / data.attemptedMissions)
-              : null
-          }
-          emptyText={empty}
-          meta={`${formatNumber(data.completedMissions)} / ${formatNumber(data.attemptedMissions)} lần nhóm check-in`}
-        />
-        <LinkedStat
-          screen="ADM-16"
-          href="/users"
-          icon="profile"
-          tone="info"
-          label="Người dùng mới"
-          value={formatNumber(data.newUsers)}
-          meta="Hoàn tất hồ sơ trong tháng"
-        />
+      <div className={styles.halves}>
+        <WeekChart weeks={data.weeks} today={today} />
+        <AgeGenderCard ages={data.ages} />
       </div>
-      <AgeGenderCard ages={data.ages} />
     </>
-  );
-}
-
-/** AC-02: vai trò vào được màn liên quan thì bấm được thẻ. */
-function LinkedStat({ screen, href, ...card }: StatCardProps & { screen: string; href: string }) {
-  const allowed = useCan(screen);
-  if (!allowed) return <StatCard {...card} />;
-  return (
-    <Link href={href} className={styles.cardLink}>
-      <StatCard {...card} />
-    </Link>
   );
 }

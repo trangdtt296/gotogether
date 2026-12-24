@@ -4273,9 +4273,11 @@ components:
           items: { $ref: "#/components/schemas/ActiveWeek" }
         previousWeekGroups: { type: integer, format: int64, nullable: true, description: Số nhóm của tuần trước tuần cuối trong weeks }
         completions: { type: integer, format: int64 }
+        previousCompletions: { type: integer, format: int64, nullable: true, description: Lượt hoàn thành của tháng trước }
         attemptedMissions: { type: integer, format: int64, description: Số cặp nhóm – nhiệm vụ đã check-in trong tháng }
         completedMissions: { type: integer, format: int64, description: Số cặp đã hoàn thành trong attemptedMissions }
         newUsers: { type: integer, format: int64 }
+        previousNewUsers: { type: integer, format: int64, nullable: true, description: Người dùng mới của tháng trước }
         ages:
           type: array
           description: Rỗng khi chưa có người dùng

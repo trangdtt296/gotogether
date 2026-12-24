@@ -42,9 +42,11 @@ class DashboardCacheTest {
         List.of(),
         null,
         0,
+        null,
         0,
         0,
         0,
+        null,
         List.of(),
         calculatedAt);
   }

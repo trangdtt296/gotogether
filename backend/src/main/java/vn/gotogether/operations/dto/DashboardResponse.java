@@ -5,7 +5,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Số liệu Dashboard go/kill (ADM-02). Tháng có dạng {@code yyyy-MM}, giờ Việt Nam (BR-02).
+ * Số liệu Dashboard (ADM-02). Tháng có dạng {@code yyyy-MM}, giờ Việt Nam (BR-02).
  *
  * @param cityId {@code null} là tất cả thành phố
  * @param seasonId {@code null} khi xem tất cả thành phố (mỗi thành phố có mùa riêng) hoặc thành phố
@@ -14,6 +14,9 @@ import java.util.List;
  * @param targetPercent ngưỡng go (BR-01)
  * @param trend tối đa 4 tháng, tháng đang xem ở cuối
  * @param weeks tuần chơi của mùa; xem tất cả thành phố thì là tuần Thứ Hai – Chủ nhật
+ * @param previousCompletions lượt hoàn thành của tháng trước; {@code null} khi tháng trước nằm
+ *     ngoài các tháng xem được
+ * @param previousNewUsers như trên, với người dùng mới
  * @param calculatedAt thời điểm tính (BR-04)
  */
 public record DashboardResponse(
@@ -28,9 +31,11 @@ public record DashboardResponse(
     List<ActiveWeek> weeks,
     Long previousWeekGroups,
     long completions,
+    Long previousCompletions,
     long attemptedMissions,
     long completedMissions,
     long newUsers,
+    Long previousNewUsers,
     List<AgeGroup> ages,
     Instant calculatedAt) {
 

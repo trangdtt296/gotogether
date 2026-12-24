@@ -1,4 +1,4 @@
-/* ADM-02 Dashboard go/kill */
+/* ADM-02 Dashboard */
 .stack {
   display: flex;
   flex-direction: column;
@@ -26,23 +26,67 @@
   min-width: 160px;
 }
 
-.main {
-  display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-  gap: var(--space-4);
-}
-
-/* 4 thẻ: một hàng khi rộng, 2 × 2 khi hẹp */
-.cards {
+/* Chỉ số chính bên trái, 4 chỉ số phụ 2 × 2 bên phải */
+.main,
+.halves {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-4);
 }
 
-@media (min-width: 1440px) {
-  .cards {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.kpi {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-card);
+  color: inherit;
+  text-decoration: none;
+}
+
+.kpiLink:hover {
+  border-color: var(--action);
+}
+
+.kpiHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  font: var(--type-admin-table);
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.kpiIcon {
+  display: inline-flex;
+  flex: none;
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--info-tint);
+  color: var(--info-text);
+}
+
+.kpiArrow {
+  display: inline-flex;
+  margin-left: auto;
+}
+
+.kpiValue {
+  margin-top: auto;
+  font: var(--type-display-xl);
+  letter-spacing: var(--type-display-xl-tracking);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
 }
 
 .muted,
@@ -57,19 +101,151 @@
   font: var(--type-admin-body);
 }
 
-.go,
-.kill {
-  margin: var(--space-2) 0 0;
-  font: var(--type-display-xl);
-  letter-spacing: var(--type-display-xl-tracking);
+.heroFigure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-3);
 }
 
-.go {
+.heroValue {
+  margin: 0;
+  font: var(--type-display-xl);
+  font-size: 48px;
+  line-height: 56px;
+  letter-spacing: var(--type-display-xl-tracking);
+  font-variant-numeric: tabular-nums;
+}
+
+.heroFact {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  font: var(--type-admin-table);
+  color: var(--text-secondary);
+}
+
+.heroFact strong {
+  color: var(--text-primary);
+}
+
+.heroValue.reached {
   color: var(--success-text);
 }
 
-.kill {
+.heroValue.missed {
   color: var(--danger-text);
+}
+
+.heroValue.early {
+  color: var(--text-primary);
+}
+
+/* Thanh tiến độ 0–100% có vạch ngưỡng */
+.progress {
+  position: relative;
+  margin-top: var(--space-3);
+  padding-bottom: 24px;
+}
+
+.track {
+  position: relative;
+  display: block;
+  height: 12px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-sunken);
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-pill);
+}
+
+.fill.reached {
+  background: var(--success-text);
+}
+
+.fill.missed {
+  background: var(--danger-text);
+}
+
+.fill.early {
+  background: var(--data-1);
+}
+
+.tick {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  background: var(--text-primary);
+  transform: translateX(-50%);
+}
+
+.targetLabel {
+  position: absolute;
+  bottom: 0;
+  font: var(--type-admin-table);
+  color: var(--text-secondary);
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.takeaway {
+  margin: var(--space-2) 0 0;
+  font: var(--type-admin-body);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.months {
+  width: 100%;
+  margin-top: var(--space-4);
+  border-collapse: collapse;
+  font: var(--type-admin-table);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.months caption {
+  padding-bottom: var(--space-1);
+  font-weight: 600;
+  text-align: left;
+  color: var(--text-secondary);
+}
+
+.months th,
+.months td {
+  padding: var(--space-1) 0 var(--space-1) var(--space-3);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.months th {
+  padding-left: 0;
+  text-align: left;
+}
+
+.monthTrack {
+  width: 60%;
+}
+
+.monthTrack .track {
+  height: 8px;
+}
+
+.months .monthGroups {
+  color: var(--text-secondary);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 .number {
@@ -79,121 +255,11 @@
   color: var(--text-primary);
 }
 
-/* Biểu đồ đường theo tháng */
-.trend {
-  margin: var(--space-5) 0 0;
-}
-
-.plot {
-  position: relative;
-  height: 120px;
-}
-
-.plot svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-
-.plot line {
-  vector-effect: non-scaling-stroke;
-}
-
-.axis {
-  stroke: var(--border-hairline);
-  stroke-width: 1px;
-}
-
-.target {
-  stroke: var(--text-secondary);
-  stroke-width: 1.5px;
-  stroke-dasharray: 6 4;
-}
-
-.line {
-  stroke: var(--data-1);
-  stroke-width: 2px;
-  stroke-linecap: round;
-}
-
-.targetLabel {
-  position: absolute;
-  left: 0;
-  padding-bottom: 2px;
-  font: var(--type-admin-table);
-  color: var(--text-secondary);
-}
-
-/* Vùng bấm 24px quanh chấm 10px */
-.point {
-  position: absolute;
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  border: 0;
-  background: none;
-  transform: translate(-50%, 50%);
-  cursor: default;
-}
-
-.point::before {
-  content: "";
-  position: absolute;
-  inset: 7px;
-  border-radius: var(--radius-pill);
-  background: var(--data-1);
-  box-shadow: 0 0 0 2px var(--surface-card);
-}
-
-.months {
-  display: flex;
-  margin-top: var(--space-2);
-  font: var(--type-admin-table);
-  color: var(--text-secondary);
-}
-
-.months span {
-  flex: 1;
-  text-align: center;
-}
-
-.details {
-  margin-top: var(--space-3);
-  font: var(--type-admin-table);
-  color: var(--text-secondary);
-}
-
-.details summary {
-  cursor: pointer;
-}
-
-.table,
-.ages {
-  width: 100%;
-  border-collapse: collapse;
-  font: var(--type-admin-table);
-  color: var(--text-primary);
-}
-
-.table th,
-.table td {
-  padding: var(--space-2);
-  border-bottom: 1px solid var(--border-hairline);
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-}
-
-.table th:first-child {
-  text-align: left;
-}
-
 /* Cột theo tuần */
 .weeks {
   display: flex;
   gap: var(--space-2);
-  margin: 0;
+  margin: var(--space-3) 0 0;
   padding: 0;
   list-style: none;
 }
@@ -213,15 +279,25 @@
   align-items: center;
   justify-content: flex-end;
   width: 100%;
-  height: 200px;
+  height: 160px;
   border-bottom: 1px solid var(--border-hairline);
 }
 
 .column {
   flex-shrink: 1;
-  width: 24px;
+  width: 32px;
   border-radius: 4px 4px 0 0;
   background: var(--data-1);
+  opacity: 0.55;
+}
+
+.currentWeek .column {
+  opacity: 1;
+}
+
+.weekLabel strong {
+  display: block;
+  color: var(--text-primary);
 }
 
 .weekLabel {
@@ -232,8 +308,12 @@
 
 /* Độ tuổi và giới tính */
 .ages {
+  width: 100%;
   margin-bottom: var(--space-3);
+  border-collapse: collapse;
   table-layout: fixed;
+  font: var(--type-admin-table);
+  color: var(--text-primary);
 }
 
 .ages th,
@@ -247,7 +327,7 @@
 }
 
 .ages th:first-child {
-  width: 120px;
+  width: 80px;
 }
 
 .barCell {
@@ -266,19 +346,4 @@
 
 .few {
   color: var(--text-secondary);
-}
-
-.cardLink {
-  display: block;
-  border-radius: var(--radius-md);
-  color: inherit;
-  text-decoration: none;
-}
-
-.cardLink > * {
-  height: 100%;
-}
-
-.cardLink:hover > * {
-  border-color: var(--action);
 }
