@@ -48,3 +48,10 @@
     flex: 1;
   }
 }
+
+/* Ô tìm dài gấp đôi ô khác; hẹp chỉ còn một cột thì bằng các ô khác */
+@container (min-width: 481px) {
+  .search {
+    grid-column: span 2;
+  }
+}

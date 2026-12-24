@@ -84,7 +84,7 @@ export function FilterPanel({ search, fields, values, onApply }: FilterPanelProp
       }}
     >
       <FilterGrid>
-        <div className={styles.field}>
+        <div className={`${styles.field} ${styles.search}`}>
           <label htmlFor={`${id}-search`} className={styles.label}>
             {search.label}
           </label>
