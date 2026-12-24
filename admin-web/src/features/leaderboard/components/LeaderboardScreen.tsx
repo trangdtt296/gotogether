@@ -1,6 +1,7 @@
 "use client";
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import Link from "next/link";
 import { useState } from "react";
 import { DataTable, Pagination, type Column } from "@/components/data";
 import { PageHeader } from "@/components/layout";
@@ -90,6 +91,12 @@ export function LeaderboardScreen() {
                     {m.leader && <Badge tone="ink">Trưởng nhóm</Badge>}
                   </li>
                 ))}
+                <li>
+                  {/* Vai trò vào được ADM-27 đều vào được ADM-17 */}
+                  <Link href={`/groups?id=${e.groupId}`} onClick={(ev) => ev.stopPropagation()}>
+                    Xem chi tiết nhóm
+                  </Link>
+                </li>
               </ul>
             )}
           </>

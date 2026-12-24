@@ -36,7 +36,7 @@
 | Vai trò được phép truy cập | Quản trị, Kiểm duyệt (như ADM-17 vì có tên thành viên) |
 | Đường dẫn | `/leaderboard` |
 | Màn hình trước | Menu Cộng đồng → Bảng xếp hạng (dưới “Nhóm”); ADM-19 (nút “Xem bảng xếp hạng”) |
-| Màn hình tiếp theo | ADM-17 (chi tiết nhóm, khi đã có) |
+| Màn hình tiếp theo | ADM-17 (bấm “Xem chi tiết nhóm” trong danh sách thành viên) |
 | Màn hình liên quan | ADM-17, ADM-19, APP-27 |
 
 ## 2. Mô tả nghiệp vụ

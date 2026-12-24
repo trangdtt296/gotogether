@@ -64,6 +64,25 @@ class GroupNotifier {
     send(userId, ofGroup("MSG-39-11", groupId), group(groupId) + "/manage");
   }
 
+  /** ADM-17 A1: luôn gửi, không tắt được (APP-39 BR-05). */
+  void renamedByAdmin(long groupId, String before, String after) {
+    toLeader(groupId, new Message("MSG-39-13", Map.of("tên cũ", before, "tên mới", after)));
+  }
+
+  /** ADM-17 A1: luôn gửi, không tắt được (APP-39 BR-05). */
+  void avatarHiddenByAdmin(long groupId) {
+    toLeader(groupId, ofGroup("MSG-39-14", groupId));
+  }
+
+  private void toLeader(long groupId, Message message) {
+    myGroups.findMembers(groupId).stream()
+        .filter(m -> m.leader())
+        .forEach(
+            m ->
+                notifications.send(
+                    m.userId(), Category.ALWAYS, message, group(groupId) + "/manage"));
+  }
+
   private void others(long groupId, long exceptA, long exceptB, Message message) {
     myGroups.findMembers(groupId).stream()
         .filter(m -> m.userId() != exceptA && m.userId() != exceptB)

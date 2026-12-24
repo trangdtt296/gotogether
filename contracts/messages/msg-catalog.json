@@ -2063,6 +2063,26 @@
       "deferred": false
     },
     {
+      "code": "MSG-39-13",
+      "screen": "APP-39",
+      "type": "Thông báo",
+      "display": "Thông báo đẩy và hộp thông báo: Trưởng nhóm",
+      "title": "",
+      "body": "Tên nhóm {tên cũ} vi phạm quy định nên đã đổi thành {tên mới}.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-39-14",
+      "screen": "APP-39",
+      "type": "Thông báo",
+      "display": "Thông báo đẩy và hộp thông báo: Trưởng nhóm",
+      "title": "",
+      "body": "Ảnh nhóm {tên nhóm} vi phạm quy định nên đã bị ẩn.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
       "code": "MSG-40-01",
       "screen": "APP-40",
       "type": "(đã bỏ)",
@@ -3769,6 +3789,26 @@
       "display": "Dòng lỗi",
       "title": "",
       "body": "Tên nhóm chưa hợp lệ theo quy tắc APP-12.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A17-03",
+      "screen": "ADM-17",
+      "type": "Lỗi",
+      "display": "Dòng lỗi",
+      "title": "",
+      "body": "Bạn nhập lý do (10–300 ký tự).",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A17-04",
+      "screen": "ADM-17",
+      "type": "Thông báo",
+      "display": "Khung",
+      "title": "",
+      "body": "Không tìm thấy nhóm phù hợp.",
       "buttons": "",
       "deferred": false
     },

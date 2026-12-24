@@ -28,8 +28,12 @@ const revoked = <Badge tone="neutral">Bị hủy</Badge>;
 
 const GROUPS: Column<Schema<"UserGroupRow">>[] = [
   { key: "city", header: "Thành phố", width: 120, cell: (r) => r.cityName },
-  // ADM-17 (KAN-52) chưa có nên chưa mở được nhóm
-  { key: "name", header: "Nhóm", cell: (r) => <strong>{r.groupName}</strong> },
+  {
+    key: "name",
+    header: "Nhóm",
+    // Vai trò vào được ADM-16 đều vào được ADM-17
+    cell: (r) => <Link href={`/groups?id=${r.groupId}`}>{r.groupName}</Link>,
+  },
   {
     key: "role",
     header: "Vai trò",
