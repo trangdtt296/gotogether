@@ -13,6 +13,7 @@ import java.util.List;
  * @param aspect {@code 9x16} hoặc {@code 1x1}
  * @param autoStampIds ảnh app tự chọn theo thứ tự trên poster, tối đa 4 (BR-03)
  * @param selectedStampIds ảnh người dùng tự chọn; {@code null} là dùng ảnh app tự chọn
+ * @param templateId mẫu đang dùng; mẫu đã chọn bị tắt thì về mẫu đầu tiên đang bật
  */
 public record PosterResponse(
     long cityId,
@@ -30,12 +31,24 @@ public record PosterResponse(
     List<Long> autoStampIds,
     List<Long> selectedStampIds,
     List<PosterPhoto> photos,
-    List<PosterTemplate> templates) {
+    List<PosterTemplate> templates,
+    Long templateId) {
 
   public record PosterGroup(String name, int rank) {}
 
   /** Ảnh kép gắn với một tem của người dùng (BR-07); lấy ảnh qua {@code /app/poster/photos/id}. */
   public record PosterPhoto(long stampId, long missionId, String difficulty, int weekNo) {}
 
-  public record PosterTemplate(long id, String name) {}
+  /**
+   * Mẫu poster đang bật (ADM-20). Hai địa chỉ ảnh nền cùng trống là mẫu có sẵn, app vẽ theo bộ giao
+   * diện.
+   *
+   * @param textTone {@code DARK} chữ tối cho nền sáng, {@code LIGHT} chữ sáng cho nền tối
+   */
+  public record PosterTemplate(
+      long id,
+      String name,
+      String textTone,
+      String backgroundPortraitUrl,
+      String backgroundSquareUrl) {}
 }

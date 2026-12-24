@@ -1,0 +1,217 @@
+/* ADM-20 Mẫu poster và huy hiệu */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.toolbar,
+.templateHead,
+.templateActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.note,
+.sub {
+  margin: 0;
+  font: var(--type-admin-table);
+  color: var(--text-secondary);
+}
+
+.sub {
+  display: block;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.template {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--surface-card);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+}
+
+.templateHead strong {
+  overflow-wrap: anywhere;
+}
+
+.templateActions {
+  margin-top: auto;
+  min-height: 32px;
+}
+
+/* Hai khổ cùng tỷ lệ thu nhỏ: 9:16 và 1:1 có cùng bề rộng như ảnh xuất */
+.previews {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  align-items: start;
+}
+
+/* Bản thiết kế rộng 360: --u là 1 đơn vị thiết kế */
+.poster {
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  background: var(--surface-page);
+  color: var(--text-primary);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+}
+
+.poster[data-frame="square"] {
+  aspect-ratio: 1;
+}
+
+.background {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.posterBody {
+  --u: calc(100cqw / 360);
+
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(16 * var(--u));
+  padding: calc(24 * var(--u));
+  font-family: var(--font-body);
+  font-size: calc(14 * var(--u));
+  line-height: 1.4;
+}
+
+.poster[data-frame="square"] .posterBody {
+  gap: calc(8 * var(--u));
+  padding: calc(16 * var(--u));
+}
+
+.posterHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.posterHead img {
+  width: calc(32 * var(--u));
+  height: calc(32 * var(--u));
+}
+
+.season {
+  padding: calc(4 * var(--u)) calc(12 * var(--u));
+  font-size: calc(12 * var(--u));
+  font-weight: 600;
+  color: var(--text-on-accent);
+  background: var(--accent);
+  border-radius: var(--radius-pill);
+}
+
+.city {
+  font-size: calc(26 * var(--u));
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.photos {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(8 * var(--u));
+  min-height: 0;
+}
+
+.poster[data-frame="square"] .photos {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.photo {
+  display: grid;
+  place-items: center;
+  color: var(--text-muted);
+  background: var(--surface-sunken);
+  border-radius: calc(12 * var(--u));
+}
+
+.stat strong {
+  font-size: calc(22 * var(--u));
+  color: var(--action-text);
+}
+
+.line,
+.owner {
+  display: block;
+}
+
+.line {
+  font-weight: 600;
+}
+
+.owner {
+  color: var(--text-secondary);
+}
+
+.dialog {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.tone,
+.file {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.pick {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: 0 var(--space-3);
+  font: var(--type-admin-body);
+  color: var(--text-primary);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.pick:focus-within {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.pick input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.fileName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -24,6 +24,7 @@ import vn.gotogether.settings.api.ParamKey;
 import vn.gotogether.settings.api.SystemParameterApi;
 import vn.gotogether.shared.error.BusinessException;
 import vn.gotogether.shared.error.MsgCode;
+import vn.gotogether.shared.storage.FileStorage;
 import vn.gotogether.stamps.dto.request.PosterSettingRequest;
 import vn.gotogether.stamps.dto.response.PosterResponse;
 import vn.gotogether.stamps.repository.PosterRepository;
@@ -57,6 +58,7 @@ class PosterServiceTest {
             cities,
             params,
             mock(AlbumService.class),
+            mock(FileStorage.class),
             Clock.fixed(NOW, ZoneOffset.UTC));
     when(cities.list()).thenReturn(List.of(new CitySummary(2, "DN", "Đà Nẵng", "ĐN")));
     when(params.getInt(ParamKey.COMMUNITY_POSTER_MIN_STAMPS)).thenReturn(2);
@@ -65,7 +67,8 @@ class PosterServiceTest {
     when(repository.displayName(1L)).thenReturn("Minh Anh");
     when(repository.stampCount(1L, 5L, false)).thenReturn(3);
     when(repository.stampCount(1L, 5L, true)).thenReturn(0);
-    when(repository.basicTemplates()).thenReturn(List.of(new TemplateRow(1, "Cơ bản")));
+    when(repository.basicTemplates())
+        .thenReturn(List.of(new TemplateRow(1, "Cơ bản", "DARK", null, null)));
     when(repository.groupIds(1L, 5L)).thenReturn(List.of(7L, 8L));
     when(repository.photos(1L, 5L))
         .thenReturn(
@@ -195,27 +198,30 @@ class PosterServiceTest {
                 photo(5, "EASY", 5)));
 
     // Tối đa 4 ảnh; ảnh không phải của người dùng và danh sách rỗng bị từ chối
-    assertThat(rejected(new PosterSettingRequest(2L, 5L, "9x16", List.of(1L, 2L, 3L, 4L, 5L))))
+    assertThat(
+            rejected(new PosterSettingRequest(2L, 5L, "9x16", List.of(1L, 2L, 3L, 4L, 5L), null)))
         .isEqualTo(MsgCode.MSG_25_04);
-    assertThat(rejected(new PosterSettingRequest(2L, 5L, "1x1", List.of(1L, 2L, 99L))))
+    assertThat(rejected(new PosterSettingRequest(2L, 5L, "1x1", List.of(1L, 2L, 99L), null)))
         .isEqualTo(MsgCode.MSG_25_04);
-    assertThat(rejected(new PosterSettingRequest(2L, 5L, "1x1", List.of())))
+    assertThat(rejected(new PosterSettingRequest(2L, 5L, "1x1", List.of(), null)))
         .isEqualTo(MsgCode.MSG_25_04);
-    verify(repository, never()).saveSetting(anyLong(), anyLong(), anyLong(), any(), any());
+    verify(repository, never()).saveSetting(anyLong(), anyLong(), anyLong(), any(), any(), any());
 
-    service.saveSetting(1L, new PosterSettingRequest(2L, 5L, "1x1", List.of(3L, 1L, 2L)));
-    verify(repository).saveSetting(1L, 5L, 2L, "1x1", "[3,1,2]");
+    service.saveSetting(1L, new PosterSettingRequest(2L, 5L, "1x1", List.of(3L, 1L, 2L), null));
+    verify(repository).saveSetting(1L, 5L, 2L, "1x1", "[3,1,2]", null);
     // Đổi sang 9:16 vẫn giữ nguyên danh sách đã chọn
-    service.saveSetting(1L, new PosterSettingRequest(2L, 5L, "9x16", List.of(3L, 1L, 2L, 4L)));
-    verify(repository).saveSetting(1L, 5L, 2L, "9x16", "[3,1,2,4]");
+    service.saveSetting(
+        1L, new PosterSettingRequest(2L, 5L, "9x16", List.of(3L, 1L, 2L, 4L), null));
+    verify(repository).saveSetting(1L, 5L, 2L, "9x16", "[3,1,2,4]", null);
   }
 
   @Test
   void AT_11_APP25_autoPickClearsSelectionAndSavedOrderIsReturned() {
-    service.saveSetting(1L, new PosterSettingRequest(2L, 5L, "9x16", null));
-    verify(repository).saveSetting(1L, 5L, 2L, "9x16", null);
+    service.saveSetting(1L, new PosterSettingRequest(2L, 5L, "9x16", null, null));
+    verify(repository).saveSetting(1L, 5L, 2L, "9x16", null, null);
 
-    when(repository.setting(1L, 5L, 2L)).thenReturn(Optional.of(new SettingRow("1x1", "[4,2,1]")));
+    when(repository.setting(1L, 5L, 2L))
+        .thenReturn(Optional.of(new SettingRow("1x1", "[4,2,1]", null)));
     PosterResponse p = service.poster(1L, 2L, null);
     assertThat(p.aspect()).isEqualTo("1x1");
     assertThat(p.selectedStampIds()).containsExactly(4L, 2L, 1L);
@@ -235,8 +241,8 @@ class PosterServiceTest {
 
   @Test
   void AT_16_APP25_settingsAreSavedPerUserAndOtherUsersPosterIsUntouched() {
-    service.saveSetting(1L, new PosterSettingRequest(2L, 5L, "1x1", null));
-    verify(repository).saveSetting(1L, 5L, 2L, "1x1", null);
+    service.saveSetting(1L, new PosterSettingRequest(2L, 5L, "1x1", null, null));
+    verify(repository).saveSetting(1L, 5L, 2L, "1x1", null, null);
 
     // Người dùng 2 vẫn đọc cài đặt của riêng mình (mặc định 9:16)
     when(repository.displayName(2L)).thenReturn("Bình");
@@ -244,7 +250,7 @@ class PosterServiceTest {
     when(repository.photos(2L, 5L)).thenReturn(List.of());
     PosterResponse other = service.poster(2L, 2L, null);
     assertThat(other.aspect()).isEqualTo("9x16");
-    verify(repository, never()).saveSetting(eq(2L), anyLong(), anyLong(), any(), any());
+    verify(repository, never()).saveSetting(eq(2L), anyLong(), anyLong(), any(), any(), any());
   }
 
   @Test
@@ -273,7 +279,8 @@ class PosterServiceTest {
 
   @Test
   void selectedPhotosThatAreNoLongerValidFallBackToAutoSelect() {
-    when(repository.setting(1L, 5L, 2L)).thenReturn(Optional.of(new SettingRow("9x16", "[77,78]")));
+    when(repository.setting(1L, 5L, 2L))
+        .thenReturn(Optional.of(new SettingRow("9x16", "[77,78]", null)));
 
     assertThat(service.poster(1L, 2L, null).selectedStampIds()).isNull();
   }

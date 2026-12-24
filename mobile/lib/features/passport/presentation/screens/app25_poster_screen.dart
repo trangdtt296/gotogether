@@ -1,6 +1,7 @@
 /// APP-25 Poster cuối mùa – docs/srs/APP-25.md
 ///
-/// MVP (BR-09, QĐ-65): chỉ có mẫu "Cơ bản", không hiện mẫu Premium bị khóa. Chưa làm: tem hiếm.
+/// MVP (BR-09, QĐ-65): chỉ có các mẫu mức Cơ bản do admin bật (ADM-20), không hiện mẫu Premium bị khóa.
+/// Chưa làm: tem hiếm.
 library;
 
 import 'dart:async';
@@ -70,11 +71,24 @@ class _App25PosterScreenState extends ConsumerState<App25PosterScreen> {
     ];
   }
 
+  ImageProvider? _background(PosterData data) {
+    final url = data.template?.backgroundUrl(data.aspect);
+    return url == null ? null : ref.read(posterBackgroundProvider)(url);
+  }
+
   /// Dựng ảnh tĩnh đủ nét cho Story (APP-25 NFR): thiết kế 360 px, nhân 3 là 1080 px.
   Future<Uint8List> _render(PosterData data) async {
     // Chờ đủ ảnh trước khi chụp để poster không thiếu ảnh
     for (final id in data.idsFor(data.aspect)) {
       await ref.read(app25PhotoProvider(id).future);
+    }
+    if (!mounted) throw StateError('đã rời màn');
+    if (_background(data) case final background?) {
+      // Ảnh nền tải lỗi thì báo MSG-25-03, không xuất poster thiếu nền
+      Object? failure;
+      await precacheImage(background, context, onError: (e, _) => failure = e);
+      if (failure != null) throw StateError('không tải được ảnh nền');
+      await WidgetsBinding.instance.endOfFrame;
     }
     final boundary = _posterKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
     if (boundary == null) throw StateError('poster chưa dựng');
@@ -104,7 +118,7 @@ class _App25PosterScreenState extends ConsumerState<App25PosterScreen> {
   void _trackExport(PosterData data, String action) {
     ref.read(analyticsTrackerProvider).track('poster_export', {
       'aspect': data.aspect.label,
-      'template': data.templates.isEmpty ? null : data.templates.first.name,
+      'template': data.template?.name,
       'action': action,
     });
   }
@@ -237,6 +251,7 @@ class _App25PosterScreenState extends ConsumerState<App25PosterScreen> {
                         data: data,
                         aspect: aspect,
                         photos: _photos(data, aspect),
+                        background: _background(data),
                       ),
                     ),
                   ),
@@ -262,12 +277,20 @@ class _App25PosterScreenState extends ConsumerState<App25PosterScreen> {
           ),
         ),
         const SizedBox(height: GtSpace.s3),
-        // STT 5: MVP chỉ có mẫu "Cơ bản" (BR-09), không hiện mẫu Premium bị khóa
+        // STT 5, A3: các mẫu admin đang bật; không hiện mẫu Premium bị khóa (BR-09)
         Text('Mẫu poster', style: GtTextStyles.labelMd.copyWith(color: c.textPrimary)),
         const SizedBox(height: GtSpace.s2),
         Wrap(
           spacing: GtSpace.s2,
-          children: [for (final t in data.templates) _TemplateChip(name: t.name)],
+          runSpacing: GtSpace.s2,
+          children: [
+            for (final t in data.templates)
+              _TemplateChip(
+                name: t.name,
+                selected: t.id == data.template?.id,
+                onTap: () => unawaited(ref.read(_provider.notifier).setTemplate(t.id)),
+              ),
+          ],
         ),
         const SizedBox(height: GtSpace.s6),
         // STT 6
@@ -297,21 +320,47 @@ class _App25PosterScreenState extends ConsumerState<App25PosterScreen> {
   }
 }
 
+/// Ô chọn mẫu (AC-02): mẫu đang dùng nền đậm.
 class _TemplateChip extends StatelessWidget {
-  const _TemplateChip({required this.name});
+  const _TemplateChip({required this.name, required this.selected, required this.onTap});
 
   final String name;
+  final bool selected;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final c = context.gt;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: GtSpace.s4, vertical: GtSpace.s2),
-      decoration: BoxDecoration(
-        color: c.surfaceInverse,
-        borderRadius: BorderRadius.circular(GtRadius.md),
+    final radius = BorderRadius.circular(GtRadius.md);
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: selected ? c.surfaceInverse : c.surfaceCard,
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: selected ? BorderSide.none : BorderSide(color: c.borderStrong),
+        ),
+        child: InkWell(
+          borderRadius: radius,
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: GtSpace.s4),
+              child: Center(
+                widthFactor: 1,
+                child: Text(
+                  name,
+                  style: GtTextStyles.labelMd.copyWith(
+                    color: selected ? c.textOnInverse : c.textPrimary,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
-      child: Text(name, style: GtTextStyles.labelMd.copyWith(color: c.textOnInverse)),
     );
   }
 }

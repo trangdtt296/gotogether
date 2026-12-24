@@ -10,6 +10,7 @@ import 'package:gotogether/design_system/design_system.dart';
 import 'package:gotogether/features/passport/data/photo_saver.dart';
 import 'package:gotogether/features/passport/data/poster_api.dart';
 import 'package:gotogether/features/passport/domain/poster_models.dart';
+import 'package:gotogether/features/passport/presentation/controllers/app25_poster_controller.dart';
 import 'package:gotogether/features/passport/presentation/screens/app25_poster_screen.dart';
 import 'package:gotogether/features/passport/presentation/widgets/poster_canvas.dart';
 import 'package:material_ui/material_ui.dart';
@@ -35,6 +36,8 @@ PosterData _poster({
   List<PosterPhoto>? photos,
   List<int>? auto,
   List<int>? selected,
+  List<PosterTemplate> templates = const [PosterTemplate(id: 1, name: 'Cơ bản')],
+  int? templateId,
   PosterGroup? group = const PosterGroup(name: 'Đi Là Chụp', rank: 5),
 }) {
   final list = photos ?? [for (var i = 1; i <= 6; i++) _photo(i)];
@@ -54,7 +57,8 @@ PosterData _poster({
     autoStampIds: auto ?? [for (final p in list.take(4)) p.stampId],
     selectedStampIds: selected,
     photos: list,
-    templates: const [PosterTemplate(id: 1, name: 'Cơ bản')],
+    templates: templates,
+    templateId: templateId,
   );
 }
 
@@ -98,6 +102,9 @@ void main() {
     overrides: [
       posterApiProvider.overrideWithValue(api),
       photoSaverProvider.overrideWithValue(saver),
+      posterBackgroundProvider.overrideWithValue(
+        (url) => url.contains('broken') ? MemoryImage(Uint8List(4)) : MemoryImage(_png),
+      ),
       posterSharerProvider.overrideWithValue((png) async => shared.add(png)),
     ],
   );
@@ -112,6 +119,9 @@ void main() {
   /// Chạy xuất ảnh thật (cần vòng lặp sự kiện thật) rồi dựng lại khung hình.
   Future<void> exportWith(WidgetTester tester, String label) async {
     await tester.tap(find.text(label));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+    // Mẫu có ảnh nền chờ thêm một khung hình trước khi chụp
+    await tester.pump();
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
     await advance(tester);
   }
@@ -371,6 +381,59 @@ void main() {
     expect(find.text('Chưa tạo được poster'), findsNothing);
     expect(toasts(), [msgBody(MsgCode.MSG_25_01)]);
     verify(() => saver.save(any(), logoColor: any(named: 'logoColor'), withLogo: false)).called(2);
+  });
+
+  const night = PosterTemplate(
+    id: 2,
+    name: 'Đêm phố',
+    textTone: PosterTextTone.light,
+    backgroundPortraitUrl: 'https://cdn.test/a.png',
+    backgroundSquareUrl: 'https://cdn.test/b.png',
+  );
+  const basic = PosterTemplate(id: 1, name: 'Cơ bản');
+
+  testWidgets(
+    'AT-17 (APP-25): bấm mẫu khác thì đổi nền, màu chữ và lưu mẫu; về Cơ bản thì bỏ nền',
+    (tester) async {
+      when(() => api.getPoster(2, seasonId: any(named: 'seasonId')))
+          .thenAnswer((_) async => _poster(templates: const [basic, night], templateId: 1));
+      await open(tester);
+      PosterCanvas canvas() => tester.widget<PosterCanvas>(find.byType(PosterCanvas));
+      Color? cityColor() => tester.widget<Text>(inCanvas(find.text('Đà Nẵng'))).style?.color;
+      expect(canvas().background, isNull);
+
+      await tapAndAdvance(tester, find.text('Đêm phố'));
+      expect(canvas().background, isNotNull);
+      expect(cityColor(), GtColors.night.textPrimary);
+      var body = verify(() => api.saveSetting(captureAny())).captured.last as PosterSettingBody;
+      expect(body.templateId, 2);
+
+      await tapAndAdvance(tester, find.text('Cơ bản'));
+      expect(canvas().background, isNull);
+      body = verify(() => api.saveSetting(captureAny())).captured.last as PosterSettingBody;
+      expect(body.templateId, 1);
+    },
+  );
+
+  testWidgets('AT-17 (APP-25): mẫu có ảnh nền xuất được; ảnh nền lỗi thì MSG-25-03, không lưu', (
+    tester,
+  ) async {
+    when(() => api.getPoster(2, seasonId: any(named: 'seasonId')))
+        .thenAnswer((_) async => _poster(templates: const [basic, night], templateId: 2));
+    await open(tester);
+    await exportWith(tester, 'Chia sẻ');
+    expect(shared, hasLength(1));
+
+    when(() => api.getPoster(2, seasonId: any(named: 'seasonId'))).thenAnswer(
+      (_) async => _poster(
+        templates: [night.copyWith(backgroundPortraitUrl: 'https://cdn.test/broken.png')],
+        templateId: 2,
+      ),
+    );
+    await open(tester);
+    await exportWith(tester, 'Chia sẻ');
+    expect(find.text('Chưa tạo được poster'), findsOneWidget);
+    expect(shared, hasLength(1));
   });
 
   testWidgets('AT-16 (APP-25): chỉ gửi khổ và ảnh của chính mình; poster người khác không bị đổi', (

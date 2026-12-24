@@ -84,8 +84,9 @@ APP-25 tạo poster tổng kết mùa của cá nhân để đăng TikTok, Faceb
 
 ### Luồng thay thế – A3. Chọn mẫu
 
-1. Mẫu “Cơ bản” dùng miễn phí. Mẫu khác có ổ khóa với tài khoản chưa có Premium; bấm vào mở APP-34.
-2. Mẫu đã chọn chỉ áp dụng cho poster của người đang đăng nhập (BR-06).
+1. MVP: hiện các mẫu mức Cơ bản admin đang bật (ADM-20), đều miễn phí; bấm một mẫu thì bản xem trước đổi ngay. Mẫu Premium có ổ khóa, bấm vào mở APP-34: phát triển sau (BR-09).
+2. Mẫu đã chọn chỉ áp dụng cho poster của người đang đăng nhập (BR-06). Mẫu đã chọn bị admin tắt thì về mẫu đầu tiên đang bật.
+3. Mẫu “Cơ bản” đổi màu theo bộ giao diện (APP-42 BR-14). Mẫu có ảnh nền thì màu chữ do admin chọn. Ảnh nền tải lỗi khi tải về / chia sẻ thì hiện MSG-25-03.
 
 ### Luồng thay thế – A4. (đã bỏ) Video tổng kết
 
@@ -114,7 +115,7 @@ APP-25 tạo poster tổng kết mùa của cá nhân để đăng TikTok, Faceb
 | BR-05 | Miễn phí cho mọi người: mẫu “Cơ bản”, khổ 9:16 và 1:1. Tài khoản Premium: mở khóa thêm toàn bộ mẫu poster. Poster chỉ xuất ảnh tĩnh; không có video tổng kết (đã gỡ theo QĐ-27). |
 | BR-06 | Poster là của từng cá nhân, lưu theo User ID, không dùng chung cả nhóm (QĐ-10). Mỗi người tự chỉnh khổ, ảnh và mẫu cho poster của mình; poster và lựa chọn đó chỉ mình người đó xem được và không ảnh hưởng tới poster của thành viên khác. Vì vậy không có tình huống hai người cùng sửa một poster. |
 | BR-07 | Ảnh dùng cho poster lấy từ ảnh kép gắn với các tem trong Hộ chiếu của tôi ở thành phố đó, gồm cả tem đạt ở nhóm đã rời (ảnh chụp trước thời điểm rời, BR-01 của APP-23). |
-| BR-09 | Phạm vi MVP (QĐ-65): mọi người dùng chỉ có mẫu “Cơ bản”, không hiện mẫu Premium bị khóa; mở khóa mẫu bằng Premium phát triển sau. |
+| BR-09 | Phạm vi MVP (QĐ-65): mọi người dùng chỉ có các mẫu mức Cơ bản do admin bật, không hiện mẫu Premium bị khóa; mở khóa mẫu bằng Premium phát triển sau. |
 
 ## 5. Thiết kế màn hình (wireframe)
 
@@ -162,7 +163,7 @@ _Poster mùa đã kết thúc (9:16)_
 | 2 | Bản xem trước poster | Ảnh | Có | Không | Mẫu “Cơ bản”, khổ 9:16 | Cập nhật ngay khi đổi. Bên dưới có ghi chú MSG-25-05: poster cá nhân, chỉ mình bạn xem được. |
 | 3 | Chọn khổ | Thanh chọn 2 mục | Có | Có | 9:16 |  |
 | 4 | Nút “Đổi ảnh” | Nút chữ | Có | Không | “Đổi ảnh” | Theo A2. |
-| 5 | Mẫu poster | Lưới 4 mẫu (1 hàng) | Có | Có | Cơ bản | Hiện đủ 4 mẫu cùng lúc, không cuộn; tên mẫu nằm dưới mỗi ô. Mẫu khóa có biểu tượng ổ khóa. |
+| 5 | Mẫu poster | Các ô tên mẫu | Có | Có | Cơ bản | Các mẫu admin đang bật (ADM-20), nhiều thì xuống hàng; mẫu đang dùng nền đậm. |
 | 6 | Nút “Tải về” / “Chia sẻ” | Nút phụ / nút chính | Có | Không |  |  |
 | 8 | Bảng chọn ảnh | Bảng trượt từ dưới lên | Khi bấm “Đổi ảnh” | Có | Ảnh đang dùng trên poster | Tiêu đề, bộ đếm “Đã chọn x/y”, lời nhắc số ảnh cần chọn. |
 | 9 | Lưới ảnh của mùa | Lưới 3 cột, chọn nhiều | Trong bảng chọn ảnh | Có |  | Ảnh được chọn có viền và số thứ tự vị trí; ảnh chưa chọn có vòng tròn trống. |
@@ -216,10 +217,11 @@ _Poster mùa đã kết thúc (9:16)_
 | AT-10 | Khổ 9:16 (4 ảnh), đang chọn đủ 4 ảnh | Bấm “Đổi ảnh”, bấm ảnh thứ 5 | Hiện MSG-25-04 “Đã đủ 4 ảnh…”, không chọn thêm; bỏ chọn 1 ảnh thì chọn ảnh khác được, ảnh mới nhận số thứ tự kế tiếp; chưa đủ 4 ảnh thì nút “Xong” khóa (A2, AC-03, AC-04, STT 8 đến 10) |
 | AT-11 | Bảng chọn ảnh đang mở, đã chọn đủ ảnh theo thứ tự mới | Bấm “Xong”; sau đó mở lại và bấm “Tự chọn lại” | “Xong” đóng bảng, poster cập nhật đúng ảnh và thứ tự đã chọn; “Tự chọn lại” quay về ảnh app tự chọn (AC-05, BR-03) |
 | AT-12 | Người dùng có tem đạt ở nhóm đã rời (ảnh chụp trước lúc rời) | Mở bảng “Chọn ảnh cho poster” | Lưới liệt kê cả ảnh của các tem đó (BR-07, BR-01 của APP-23) |
-| AT-13 | MVP, người dùng chưa có Premium | Xem hàng mẫu poster | Chỉ có mẫu “Cơ bản”, không hiện mẫu Premium bị khóa, không mở APP-34 (BR-09, A3, QĐ-65) |
+| AT-13 | MVP, người dùng chưa có Premium | Xem hàng mẫu poster | Chỉ có các mẫu mức Cơ bản đang bật, không hiện mẫu Premium bị khóa, không mở APP-34 (BR-09, A3, QĐ-65) |
 | AT-14 | Poster đã mở | Bấm “Tải về”; bấm “Chia sẻ” | “Tải về” lưu ảnh vào thư viện, toast MSG-25-01; “Chia sẻ” tạo ảnh và mở bảng chia sẻ; ảnh tĩnh khổ 9:16 hoặc 1:1, không có video (AC-06, AC-07, BR-05, QĐ-27) |
 | AT-15 | Tạo ảnh poster bị lỗi | Bấm “Chia sẻ” hoặc “Tải về” | Popup MSG-25-03 “Chưa tạo được poster”, nút “Thử lại” tạo lại (E2) |
 | AT-16 | Hai thành viên A và B cùng nhóm, cùng thành phố | A đổi khổ, ảnh của poster; B mở poster của mình | Poster của B không đổi; mỗi người chỉ xem được poster của mình (BR-06, QĐ-10) |
+| AT-17 | Admin đã bật thêm mẫu có ảnh nền (ADM-20) | Bấm mẫu đó, rồi tải về hoặc chia sẻ | Nền và màu chữ đổi ngay, mẫu được lưu cho riêng người dùng, ảnh xuất có nền; ảnh nền tải lỗi thì MSG-25-03, không lưu ảnh (A3, AC-02) |
 
 ## 10. Dữ liệu sử dụng
 

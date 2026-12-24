@@ -38,7 +38,7 @@ public class CollectionService {
     var awarded = repository.awarded(userId);
 
     List<CollectionBadge> list = new ArrayList<>();
-    for (Progress p : badges.progress(m)) {
+    for (Progress p : badges.visibleProgress(userId, m)) {
       var at = awarded.get(p.badge().id());
       boolean earned = at != null;
       list.add(

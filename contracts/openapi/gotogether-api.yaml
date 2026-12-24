@@ -2931,6 +2931,129 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/DueDataResponse"
+  /admin/poster-templates:
+    get:
+      tags: [Admin – Mẫu poster và huy hiệu]
+      operationId: listPosterTemplates
+      summary: Danh sách mẫu poster (ADM-20)
+      responses:
+        "200":
+          description: Mẫu theo thứ tự hiện trên app
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/AdminPosterTemplate" } }
+    post:
+      tags: [Admin – Mẫu poster và huy hiệu]
+      operationId: addPosterTemplate
+      summary: Tải lên mẫu poster mới, ở trạng thái Tắt (ADM-20 AC-01)
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [name, textTone, portrait, square]
+              properties:
+                name: { type: string, minLength: 1, maxLength: 30 }
+                textTone: { type: string, enum: [DARK, LIGHT] }
+                portrait: { type: string, format: binary, description: "PNG 1080 × 1920, tối đa 5 MB" }
+                square: { type: string, format: binary, description: "PNG 1080 × 1080, tối đa 5 MB" }
+      responses:
+        "201":
+          description: Mẫu vừa thêm
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminPosterTemplate" }
+        "400":
+          description: MSG-A20-01 tệp sai định dạng, dung lượng hoặc khung
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+  /admin/poster-templates/{id}:
+    put:
+      tags: [Admin – Mẫu poster và huy hiệu]
+      operationId: updatePosterTemplate
+      summary: Sửa tên, màu chữ của mẫu đã tải lên (ADM-20)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SavePosterTemplateRequest" }
+      responses:
+        "200":
+          description: Mẫu sau khi sửa
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminPosterTemplate" }
+        "404":
+          description: Không có mẫu, hoặc là mẫu có sẵn
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+  /admin/poster-templates/{id}/enabled:
+    put:
+      tags: [Admin – Mẫu poster và huy hiệu]
+      operationId: setPosterTemplateEnabled
+      summary: Bật hoặc tắt mẫu poster (ADM-20 BR-01)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EnabledRequest" }
+      responses:
+        "200":
+          description: Mẫu sau khi đổi
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminPosterTemplate" }
+        "404":
+          description: Không có mẫu
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "409":
+          description: MSG-A20-02 mẫu cuối cùng đang bật
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+  /admin/badges:
+    get:
+      tags: [Admin – Mẫu poster và huy hiệu]
+      operationId: listBadges
+      summary: Danh sách huy hiệu, không gồm tem hiếm (ADM-20)
+      responses:
+        "200":
+          description: Huy hiệu theo thứ tự hiện trên app
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/AdminBadge" } }
+  /admin/badges/{id}:
+    put:
+      tags: [Admin – Mẫu poster và huy hiệu]
+      operationId: updateBadge
+      summary: Sửa tên, mô tả, ngưỡng, bật / tắt huy hiệu (ADM-20 BR-04)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SaveBadgeRequest" }
+      responses:
+        "200":
+          description: Huy hiệu sau khi sửa
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminBadge" }
+        "404":
+          description: Không có huy hiệu
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
   /admin/dashboard:
     get:
       tags: [Admin – Dashboard]
@@ -5051,10 +5174,13 @@ components:
         weekNo: { type: integer }
     PosterTemplate:
       type: object
-      required: [id, name]
+      required: [id, name, textTone]
       properties:
         id: { type: integer, format: int64 }
         name: { type: string }
+        textTone: { type: string, enum: [DARK, LIGHT], description: "Màu chữ trên ảnh nền: DARK cho nền sáng, LIGHT cho nền tối" }
+        backgroundPortraitUrl: { type: string, nullable: true, description: "Ảnh nền 1080 × 1920; hai ảnh nền cùng null là mẫu có sẵn, app vẽ theo bộ giao diện" }
+        backgroundSquareUrl: { type: string, nullable: true, description: "Ảnh nền 1080 × 1080" }
     PosterResponse:
       type: object
       required: [cityId, cityName, finalized, displayName, stampCount, rareStampCount, minStamps, unlocked, aspect, autoStampIds, photos, templates]
@@ -5075,6 +5201,7 @@ components:
         selectedStampIds: { type: array, nullable: true, items: { type: integer, format: int64 }, description: "Ảnh người dùng tự chọn; null là dùng ảnh tự chọn" }
         photos: { type: array, items: { $ref: "#/components/schemas/PosterPhoto" } }
         templates: { type: array, items: { $ref: "#/components/schemas/PosterTemplate" } }
+        templateId: { type: integer, format: int64, nullable: true, description: "Mẫu đang dùng; mẫu đã chọn bị tắt thì về mẫu đầu tiên đang bật" }
     PosterSettingRequest:
       type: object
       required: [cityId, seasonId, aspect]
@@ -5083,6 +5210,51 @@ components:
         seasonId: { type: integer, format: int64 }
         aspect: { type: string, enum: ["9x16", "1x1"] }
         selectedStampIds: { type: array, nullable: true, items: { type: integer, format: int64 }, description: "Theo thứ tự trên poster; null là Tự chọn lại" }
+        templateId: { type: integer, format: int64, nullable: true, description: "Mẫu poster đã chọn; bỏ trống thì giữ mẫu đang lưu" }
+    AdminPosterTemplate:
+      type: object
+      required: [id, name, builtIn, textTone, enabled, createdAt]
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+        builtIn: { type: boolean, description: "Mẫu Cơ bản có sẵn, không có ảnh nền, app vẽ theo bộ giao diện" }
+        textTone: { type: string, enum: [DARK, LIGHT] }
+        backgroundPortraitUrl: { type: string, nullable: true }
+        backgroundSquareUrl: { type: string, nullable: true }
+        enabled: { type: boolean }
+        createdAt: { type: string, format: date-time }
+    SavePosterTemplateRequest:
+      type: object
+      required: [name, textTone]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 30 }
+        textTone: { type: string, enum: [DARK, LIGHT] }
+    EnabledRequest:
+      type: object
+      required: [enabled]
+      properties:
+        enabled: { type: boolean }
+    AdminBadge:
+      type: object
+      required: [id, code, name, description, ruleType, threshold, thresholdEditable, enabled, awardedCount]
+      properties:
+        id: { type: integer, format: int64 }
+        code: { type: string }
+        name: { type: string }
+        description: { type: string }
+        ruleType: { type: string }
+        threshold: { type: integer }
+        thresholdEditable: { type: boolean, description: "false với huy hiệu tính theo số tuần thật của mùa (QĐ-74)" }
+        enabled: { type: boolean }
+        awardedCount: { type: integer, description: "Số người đã nhận, không thu hồi (BR-04)" }
+    SaveBadgeRequest:
+      type: object
+      required: [name, description, threshold, enabled]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 60 }
+        description: { type: string, minLength: 1, maxLength: 200 }
+        threshold: { type: integer, minimum: 1, maximum: 999 }
+        enabled: { type: boolean }
     CollectionCity:
       type: object
       required: [cityId, name, stampCount, percent]

@@ -27,9 +27,22 @@ public class BadgeRepository {
   public record StampTotals(int stamps, int rare, int hard) {}
 
   public List<BadgeRow> enabledBadges() {
+    return badges("b.enabled");
+  }
+
+  /** ADM-20 BR-04: huy hiệu đã tắt vẫn hiện với người đã đạt. */
+  public List<BadgeRow> visibleBadges(long userId) {
+    return badges(
+        "b.enabled OR EXISTS (SELECT 1 FROM user_badge u WHERE u.badge_id = b.id AND u.user_id = ?)",
+        userId);
+  }
+
+  private List<BadgeRow> badges(String condition, Object... args) {
     return jdbc.query(
-        "SELECT id, code, name, description, rule_type, rule_threshold FROM badge"
-            + " WHERE enabled ORDER BY sort_order, id",
+        "SELECT b.id, b.code, b.name, b.description, b.rule_type, b.rule_threshold FROM badge b"
+            + " WHERE "
+            + condition
+            + " ORDER BY b.sort_order, b.id",
         (rs, i) ->
             new BadgeRow(
                 rs.getLong("id"),
@@ -37,7 +50,8 @@ public class BadgeRepository {
                 rs.getString("name"),
                 rs.getString("description"),
                 rs.getString("rule_type"),
-                rs.getInt("rule_threshold")));
+                rs.getInt("rule_threshold")),
+        args);
   }
 
   public Map<Long, Instant> awarded(long userId) {

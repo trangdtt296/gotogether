@@ -4113,6 +4113,26 @@
       "deferred": false
     },
     {
+      "code": "MSG-A20-02",
+      "screen": "ADM-20",
+      "type": "Lỗi",
+      "display": "Banner",
+      "title": "",
+      "body": "Không tắt được: phải luôn có ít nhất 1 mẫu poster đang bật.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A20-03",
+      "screen": "ADM-20",
+      "type": "Thành công",
+      "display": "Toast",
+      "title": "",
+      "body": "Đã lưu {tên}.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
       "code": "MSG-A21-01",
       "screen": "ADM-21",
       "type": "Xác nhận",
