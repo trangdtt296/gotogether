@@ -145,7 +145,7 @@ public class AdminUserController {
     return history.consents(userId, page, size);
   }
 
-  private static Actor actor(HttpServletRequest request) {
+  static Actor actor(HttpServletRequest request) {
     return new Actor(
         CurrentPrincipal.accountId(),
         CurrentPrincipal.adminRole().map(Enum::name).orElse(null),

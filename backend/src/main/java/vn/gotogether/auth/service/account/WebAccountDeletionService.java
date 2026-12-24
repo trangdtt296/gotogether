@@ -4,23 +4,17 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
-import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import vn.gotogether.auth.domain.EmailFormat;
 import vn.gotogether.auth.domain.EmailNormalizer;
 import vn.gotogether.auth.domain.OtpPurpose;
 import vn.gotogether.auth.domain.SecurityEventType;
 import vn.gotogether.auth.domain.VerificationSession;
 import vn.gotogether.auth.repository.VerificationSessionRepository;
-import vn.gotogether.auth.service.SecureTokens;
 import vn.gotogether.auth.service.login.LoginContext;
-import vn.gotogether.auth.service.login.SecurityEventLogger;
-import vn.gotogether.auth.service.otp.EmailOtpSender;
 import vn.gotogether.auth.service.otp.EmailOtpSender.SentOtp;
-import vn.gotogether.auth.service.otp.OtpSendLimitException;
 import vn.gotogether.auth.service.otp.OtpVerificationService;
 import vn.gotogether.groups.api.GroupAccountApi;
 import vn.gotogether.groups.api.GroupAccountApi.AccountGroup;
@@ -29,6 +23,7 @@ import vn.gotogether.settings.api.SystemParameterApi;
 import vn.gotogether.shared.analytics.ServerEvents;
 import vn.gotogether.shared.error.BusinessException;
 import vn.gotogether.shared.error.MsgCode;
+import vn.gotogether.shared.security.SecureTokens;
 import vn.gotogether.users.api.AccountStatus;
 import vn.gotogether.users.api.UserAccountApi;
 import vn.gotogether.users.api.UserAccountApi.DeletionSource;
@@ -44,11 +39,10 @@ public class WebAccountDeletionService {
 
   private final UserAccountApi users;
   private final GroupAccountApi groups;
-  private final EmailOtpSender otpSender;
+  private final WebCodeSender codes;
   private final OtpVerificationService otpVerification;
   private final VerificationSessionRepository sessions;
   private final PendingDeletionStarter pendingDeletion;
-  private final SecurityEventLogger securityEvents;
   private final SystemParameterApi params;
   private final Clock clock;
 
@@ -64,36 +58,8 @@ public class WebAccountDeletionService {
   /** AC-01, BR-01. Email không có tài khoản vẫn trả kết quả như thường (E1). */
   @Transactional
   public SentOtp sendCode(String rawEmail, LoginContext ctx) {
-    String email = EmailNormalizer.clean(rawEmail);
-    // V-01
-    if (email.isEmpty()) {
-      throw new BusinessException(MsgCode.MSG_48_01);
-    }
-    if (!EmailFormat.isValid(email)) {
-      throw new BusinessException(MsgCode.MSG_48_02);
-    }
-    String emailNormalized = EmailNormalizer.normalize(email);
-    Optional<LoginAccount> account = users.findByEmailNormalized(emailNormalized);
-    try {
-      SentOtp sent =
-          otpSender.sendWithoutDisclosure(
-              account.map(LoginAccount::email).orElse(null),
-              emailNormalized,
-              OtpPurpose.DELETE_ACCOUNT,
-              ctx.device());
-      // Mục 11: nhật ký yêu cầu, lưu 90 ngày (BR-04)
-      securityEvents.log(
-          SecurityEventType.ACCOUNT_DELETION_OTP_SENT,
-          account.map(LoginAccount::id).orElse(null),
-          email,
-          ctx,
-          null);
-      return sent;
-    } catch (OtpSendLimitException e) {
-      // E3
-      throw new BusinessException(MsgCode.MSG_04_05, HttpStatus.TOO_MANY_REQUESTS)
-          .param("số phút", e.getWaitMinutes());
-    }
+    return codes.send(
+        rawEmail, OtpPurpose.DELETE_ACCOUNT, SecurityEventType.ACCOUNT_DELETION_OTP_SENT, ctx);
   }
 
   /** Luồng chính bước 3, 4 (V-02, E2, E3). Lần nhập sai vẫn được lưu nên không rollback. */

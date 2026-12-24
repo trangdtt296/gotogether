@@ -390,6 +390,9 @@ abstract final class MsgCode {
   static const MSG_A16_03 = "MSG-A16-03";
   static const MSG_A16_04 = "MSG-A16-04";
   static const MSG_A16_05 = "MSG-A16-05";
+  static const MSG_A16_06 = "MSG-A16-06";
+  static const MSG_A16_07 = "MSG-A16-07";
+  static const MSG_A16_08 = "MSG-A16-08";
   static const MSG_A17_01 = "MSG-A17-01";
   static const MSG_A17_02 = "MSG-A17-02";
   static const MSG_A17_03 = "MSG-A17-03";
@@ -443,6 +446,8 @@ abstract final class MsgCode {
   static const MSG_A24_04 = "MSG-A24-04";
   static const MSG_A24_05 = "MSG-A24-05";
   static const MSG_A24_06 = "MSG-A24-06";
+  static const MSG_A24_07 = "MSG-A24-07";
+  static const MSG_A24_08 = "MSG-A24-08";
   static const MSG_A25_01 = "MSG-A25-01";
   static const MSG_A25_02 = "MSG-A25-02";
   static const MSG_A25_03 = "MSG-A25-03";
@@ -840,6 +845,9 @@ const Map<String, MsgInfo> msgCatalog = {
   "MSG-A16-03": MsgInfo(code: "MSG-A16-03", screen: "ADM-16", type: "Thông báo", display: "Khung", title: "", body: "Không tìm thấy người dùng phù hợp.", buttons: ""),
   "MSG-A16-04": MsgInfo(code: "MSG-A16-04", screen: "ADM-16", type: "Lỗi", display: "Banner trong hộp thoại", title: "Mất kết nối", body: "Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại.", buttons: "Thử lại"),
   "MSG-A16-05": MsgInfo(code: "MSG-A16-05", screen: "ADM-16", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Bạn nhập lý do (10–300 ký tự).", buttons: ""),
+  "MSG-A16-06": MsgInfo(code: "MSG-A16-06", screen: "ADM-16", type: "Xác nhận", display: "Popup", title: "Gửi bản sao dữ liệu cho {tên đăng nhập}?", body: "Link tải được gửi tới email của tài khoản. Bạn không xem được nội dung tệp.", buttons: "Hủy, Tạo tệp và gửi"),
+  "MSG-A16-07": MsgInfo(code: "MSG-A16-07", screen: "ADM-16", type: "Lỗi", display: "Banner trong hộp thoại", title: "Chưa gửi được email", body: "Yêu cầu vẫn đang chờ. Bạn thử lại sau ít phút nhé.", buttons: "Thử lại"),
+  "MSG-A16-08": MsgInfo(code: "MSG-A16-08", screen: "ADM-16", type: "Thông báo", display: "Toast", title: "", body: "Đã gửi link tải tới email của người dùng.", buttons: ""),
   "MSG-A17-01": MsgInfo(code: "MSG-A17-01", screen: "ADM-17", type: "Lỗi", display: "Banner đầu trang", title: "Mất kết nối", body: "Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại.", buttons: "Thử lại"),
   "MSG-A17-02": MsgInfo(code: "MSG-A17-02", screen: "ADM-17", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Tên nhóm chưa hợp lệ theo quy tắc APP-12.", buttons: ""),
   "MSG-A17-03": MsgInfo(code: "MSG-A17-03", screen: "ADM-17", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Bạn nhập lý do (10–300 ký tự).", buttons: ""),
@@ -893,6 +901,8 @@ const Map<String, MsgInfo> msgCatalog = {
   "MSG-A24-04": MsgInfo(code: "MSG-A24-04", screen: "ADM-24", type: "Thông báo", display: "Khung", title: "Đã nhận yêu cầu gỡ ảnh", body: "Đội GoTogether xử lý trong 7 ngày làm việc và trả lời qua email bạn đã nhập.", buttons: ""),
   "MSG-A24-05": MsgInfo(code: "MSG-A24-05", screen: "ADM-24", type: "Lỗi", display: "Khung", title: "", body: "Bạn đã gửi khá nhiều yêu cầu. Bạn quay lại sau 24 giờ nhé.", buttons: ""),
   "MSG-A24-06": MsgInfo(code: "MSG-A24-06", screen: "ADM-24", type: "Thông báo", display: "Khung", title: "Tài khoản đang chờ xóa", body: "Tài khoản sẽ bị xóa vĩnh viễn vào {ngày}. Muốn giữ lại, bạn đăng nhập app trước ngày này và chọn “Khôi phục tài khoản”.", buttons: ""),
+  "MSG-A24-07": MsgInfo(code: "MSG-A24-07", screen: "ADM-24", type: "Thông báo", display: "Khung", title: "Đã nhận yêu cầu bản sao dữ liệu", body: "GoTogether gửi link tải tới email của bạn, chậm nhất ngày {ngày}.", buttons: ""),
+  "MSG-A24-08": MsgInfo(code: "MSG-A24-08", screen: "ADM-24", type: "Lỗi", display: "Khung", title: "Link không còn dùng được", body: "Link đã hết hạn hoặc không đúng. Bạn gửi yêu cầu mới để nhận link khác nhé.", buttons: "Gửi yêu cầu mới"),
   "MSG-A25-01": MsgInfo(code: "MSG-A25-01", screen: "ADM-25", type: "Thông báo", display: "Khung", title: "", body: "Không có nhật ký phù hợp bộ lọc.", buttons: ""),
   "MSG-A25-02": MsgInfo(code: "MSG-A25-02", screen: "ADM-25", type: "Lỗi", display: "Banner đầu trang", title: "Mất kết nối", body: "Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại.", buttons: "Thử lại"),
   "MSG-A25-03": MsgInfo(code: "MSG-A25-03", screen: "ADM-25", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Mỗi lần lọc tối đa 1 năm.", buttons: ""),

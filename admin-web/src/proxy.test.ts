@@ -12,6 +12,7 @@ describe("proxy (chặn trang quản trị khi chưa đăng nhập)", () => {
   it("trang công khai và file tĩnh không cần phiên", () => {
     expect(isPublicPath("/login")).toBe(true);
     expect(isPublicPath("/delete-account")).toBe(true);
+    expect(isPublicPath("/data-export")).toBe(true);
     expect(isPublicPath("/terms")).toBe(true);
     expect(isPublicPath("/sensitive-data-policy")).toBe(true);
     expect(isPublicPath("/forgot-password")).toBe(true);

@@ -4,7 +4,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
-import java.time.Duration;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -21,7 +20,6 @@ import vn.gotogether.auth.service.DeviceInfo;
 import vn.gotogether.auth.service.account.WebAccountDeletionService;
 import vn.gotogether.auth.service.account.WebAccountDeletionService.Verified;
 import vn.gotogether.auth.service.login.LoginContext;
-import vn.gotogether.auth.service.otp.EmailOtpSender.SentOtp;
 import vn.gotogether.shared.security.PublicAccess;
 import vn.gotogether.shared.web.ApiPaths;
 
@@ -40,10 +38,7 @@ public class PublicAccountDeletionController {
   @PostMapping(BASE + "/code")
   public WebDeletionCodeResponse sendWebDeletionCode(
       @Valid @RequestBody WebDeletionCodeRequest body, HttpServletRequest request) {
-    SentOtp sent = deletions.sendCode(body.email(), context(request));
-    return new WebDeletionCodeResponse(
-        Duration.between(sent.sentAt(), sent.expiresAt()).toMinutes(),
-        Duration.between(sent.sentAt(), sent.resendAvailableAt()).toSeconds());
+    return WebDeletionCodeResponse.of(deletions.sendCode(body.email(), context(request)));
   }
 
   @PublicAccess
@@ -67,7 +62,7 @@ public class PublicAccountDeletionController {
     return new WebDeletionResult(deletions.confirm(body.token(), context(request)));
   }
 
-  private static LoginContext context(HttpServletRequest request) {
+  static LoginContext context(HttpServletRequest request) {
     return new LoginContext(
         new DeviceInfo(null, null, null, request.getRemoteAddr()),
         request.getHeader(HttpHeaders.USER_AGENT),

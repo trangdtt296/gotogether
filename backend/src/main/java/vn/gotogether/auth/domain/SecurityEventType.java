@@ -48,7 +48,11 @@ public enum SecurityEventType {
   /** Xác thực lại sai khi xóa tài khoản (MSG-42-12). */
   ACCOUNT_DELETION_REAUTH_FAILED,
   /** Yêu cầu xóa tài khoản, bắt đầu chờ xóa (A3 của APP-42). */
-  ACCOUNT_DELETION_REQUESTED;
+  ACCOUNT_DELETION_REQUESTED,
+  /** Gửi mã để yêu cầu bản sao dữ liệu (ADM-24 A2). */
+  DATA_EXPORT_OTP_SENT,
+  /** Đã nhận yêu cầu bản sao dữ liệu (ADM-24 A2). */
+  DATA_EXPORT_REQUESTED;
 
   /** Các lần đăng nhập thất bại tính vào ngưỡng theo IP / thiết bị (BR-13). */
   public static final List<SecurityEventType> COUNTED_FAILURES =

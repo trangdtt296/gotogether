@@ -27,7 +27,7 @@ import vn.gotogether.moderation.dto.response.AdminUserRow;
 public class AdminUserRepository {
 
   // BR-04, QĐ-82: đã xóa hoặc hết hạn chờ xóa thì không tra cứu được
-  private static final String VISIBLE =
+  static final String VISIBLE =
       """
       u.status <> 'DELETED' AND NOT (u.status = 'PENDING_DELETION' AND EXISTS (
           SELECT 1 FROM account_deletion_request d
