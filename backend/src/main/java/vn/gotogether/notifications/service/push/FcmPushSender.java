@@ -25,6 +25,7 @@ import java.util.Base64;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.IntStream;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.DisposableBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -99,51 +100,56 @@ public class FcmPushSender implements PushSender, DisposableBean {
         "Thiếu khóa Firebase: đặt FIREBASE_CREDENTIALS_JSON hoặc FIREBASE_CREDENTIALS_PATH");
   }
 
+  /** Một tin gửi tới một máy, thuộc phần tử thứ {@code index} của danh sách. */
+  private record Outgoing(int index, String token, Message message) {}
+
   @Override
-  public PushResult send(PushMessage message) {
-    List<String> tokens = message.tokens();
-    int success = 0;
-    List<String> invalid = new ArrayList<>();
-    for (int from = 0; from < tokens.size(); from += MAX_TOKENS_PER_CALL) {
-      List<String> batch =
-          tokens.subList(from, Math.min(from + MAX_TOKENS_PER_CALL, tokens.size()));
+  public List<PushResult> sendAll(List<PushMessage> messages) {
+    List<Outgoing> outgoing = new ArrayList<>();
+    List<List<String>> invalid = new ArrayList<>();
+    for (int i = 0; i < messages.size(); i++) {
+      invalid.add(new ArrayList<>());
+      for (String token : messages.get(i).tokens()) {
+        outgoing.add(new Outgoing(i, token, toMessage(messages.get(i), token)));
+      }
+    }
+    int[] success = new int[messages.size()];
+    for (int from = 0; from < outgoing.size(); from += MAX_TOKENS_PER_CALL) {
+      List<Outgoing> batch =
+          outgoing.subList(from, Math.min(from + MAX_TOKENS_PER_CALL, outgoing.size()));
       BatchResponse response;
       try {
-        response = messaging.sendEach(toMessages(message, batch));
+        response = messaging.sendEach(batch.stream().map(Outgoing::message).toList());
       } catch (FirebaseMessagingException e) {
         log.warn("Gửi push thất bại: {}", e.getMessagingErrorCode(), e);
         continue;
       }
-      success += response.getSuccessCount();
       List<SendResponse> results = response.getResponses();
       for (int i = 0; i < results.size(); i++) {
+        Outgoing sent = batch.get(i);
         FirebaseMessagingException error = results.get(i).getException();
-        if (error != null && INVALID_TOKEN_ERRORS.contains(error.getMessagingErrorCode())) {
-          invalid.add(batch.get(i));
+        if (results.get(i).isSuccessful()) {
+          success[sent.index()]++;
+        } else if (error != null && INVALID_TOKEN_ERRORS.contains(error.getMessagingErrorCode())) {
+          invalid.get(sent.index()).add(sent.token());
         }
       }
     }
-    return new PushResult(success, invalid);
+    return IntStream.range(0, messages.size())
+        .mapToObj(i -> new PushResult(success[i], invalid.get(i)))
+        .toList();
   }
 
-  private static List<Message> toMessages(PushMessage message, List<String> tokens) {
-    Notification notification =
-        Notification.builder().setTitle(message.title()).setBody(message.body()).build();
-    AndroidConfig android =
-        AndroidConfig.builder().setPriority(AndroidConfig.Priority.HIGH).build();
-    ApnsConfig apns =
-        ApnsConfig.builder().setAps(Aps.builder().setSound("default").build()).build();
-    return tokens.stream()
-        .map(
-            token ->
-                Message.builder()
-                    .setFid(token)
-                    .setNotification(notification)
-                    .putAllData(message.data())
-                    .setAndroidConfig(android)
-                    .setApnsConfig(apns)
-                    .build())
-        .toList();
+  private static Message toMessage(PushMessage message, String token) {
+    return Message.builder()
+        .setFid(token)
+        .setNotification(
+            Notification.builder().setTitle(message.title()).setBody(message.body()).build())
+        .putAllData(message.data())
+        .setAndroidConfig(AndroidConfig.builder().setPriority(AndroidConfig.Priority.HIGH).build())
+        .setApnsConfig(
+            ApnsConfig.builder().setAps(Aps.builder().setSound("default").build()).build())
+        .build();
   }
 
   @Override

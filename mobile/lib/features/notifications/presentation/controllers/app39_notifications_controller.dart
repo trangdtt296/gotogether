@@ -37,17 +37,20 @@ class App39NotificationsController extends _$App39NotificationsController {
   Future<void> markRead(int id) async {
     final data = state.value;
     if (data == null) return;
-    final unread = data.items.any((n) => n.id == id && !n.read);
-    if (!unread) return;
-    state = AsyncData(
-      data.copyWith(
-        items: [
-          for (final n in data.items)
-            if (n.id == id) n.copyWith(read: true) else n,
-        ],
-        unreadCount: data.unreadCount - 1,
-      ),
-    );
+    final item = data.items.where((n) => n.id == id).firstOrNull;
+    // ADM-21: thông báo đội vận hành gửi vẫn báo máy chủ dù đã "Đọc hết", để đếm số người mở
+    if (item == null || (item.read && item.title == null)) return;
+    if (!item.read) {
+      state = AsyncData(
+        data.copyWith(
+          items: [
+            for (final n in data.items)
+              if (n.id == id) n.copyWith(read: true) else n,
+          ],
+          unreadCount: data.unreadCount - 1,
+        ),
+      );
+    }
     try {
       final api = ref.read(notificationsApiProvider);
       await guardApi(() => api.markRead(id));

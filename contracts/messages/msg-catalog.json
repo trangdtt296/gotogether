@@ -4163,6 +4163,16 @@
       "deferred": false
     },
     {
+      "code": "MSG-A21-04",
+      "screen": "ADM-21",
+      "type": "Thành công",
+      "display": "Toast",
+      "title": "",
+      "body": "Đã gửi thông báo tới {n} người.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
       "code": "MSG-A22-01",
       "screen": "ADM-22",
       "type": "Xác nhận",

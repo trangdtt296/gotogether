@@ -4,6 +4,9 @@
 spring:
   datasource:
     url: ${TEST_DB_URL:jdbc:postgresql://localhost:5432/gotogether_dev}
+    hikari:
+      # Mỗi cấu hình test giữ một nhóm kết nối riêng; giữ sẵn 10 thì vượt 100 kết nối của PostgreSQL
+      minimum-idle: 1
     username: ${DB_USER:gotogether}
     password: ${DB_PASS:gotogether_dev_pw}
   liquibase:

@@ -133,11 +133,18 @@ class _NotificationCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // Thông báo gửi từ ADM-21 có tiêu đề riêng
+                  if (item.title case final title?) ...[
+                    Text(title, style: GtTextStyles.labelLg.copyWith(color: c.textPrimary)),
+                    const SizedBox(height: GtSpace.s1),
+                  ],
                   Text(
                     item.body,
-                    style: (item.read ? GtTextStyles.bodySm : GtTextStyles.labelLg).copyWith(
-                      color: c.textPrimary,
-                    ),
+                    style:
+                        (item.read || item.title != null
+                                ? GtTextStyles.bodySm
+                                : GtTextStyles.labelLg)
+                            .copyWith(color: c.textPrimary),
                   ),
                   const SizedBox(height: GtSpace.s1),
                   Text(

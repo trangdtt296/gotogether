@@ -122,6 +122,8 @@ APP-39 lưu lại mọi thông báo trong app để người dùng xem lại, k�
 | Đã hoàn tiền vé | Luôn gửi, không tắt được, kèm email (BR-05) | APP-38 Vé của tôi |
 | Tài khoản bị khóa | Luôn gửi, không tắt được (BR-05) | APP-03 Đăng nhập (kèm MSG-01-05) |
 
+Thông báo thủ công từ ADM-21 thuộc công tắc và mở màn hình do admin chọn khi gửi (3 công tắc đầu; APP-07, APP-11, APP-22, APP-26, APP-27, APP-31).
+
 Người không còn (hoặc chưa) ở trong nhóm không mở được APP-15, nên thông báo bị từ chối, hết hạn (MSG-14-10) và bị xóa khỏi nhóm (MSG-39-09) mở APP-11. Người vừa thao tác (người duyệt, người rời, trưởng nhóm giải tán) không nhận thông báo về việc đó.
 
 ## 5. Thiết kế màn hình (wireframe)
@@ -150,7 +152,7 @@ _Danh sách thông báo_
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Nút “Đọc hết” | Nút chữ | Khi có thông báo chưa đọc | Không |  |  |
 | 2 | Nhóm thời gian | Text | Có | Không | “Hôm nay”, “Trước đó” |  |
-| 3 | Dòng thông báo | Dòng có thể bấm | Có | Không | Biểu tượng theo loại, nội dung, thời gian, chấm chưa đọc |  |
+| 3 | Dòng thông báo | Dòng có thể bấm | Có | Không | Biểu tượng theo loại, nội dung, thời gian, chấm chưa đọc | Thông báo đội vận hành gửi từ ADM-21 có thêm dòng tiêu đề phía trên nội dung. |
 
 ## 7. Mô tả hành động
 

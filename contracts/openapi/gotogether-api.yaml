@@ -3054,6 +3054,68 @@ paths:
           content:
             application/problem+json:
               schema: { $ref: "#/components/schemas/Problem" }
+  /admin/notifications:
+    get:
+      tags: [Admin – Thông báo đẩy]
+      operationId: listManualPushes
+      summary: Lịch sử gửi thủ công, mới nhất trước (ADM-21)
+      parameters:
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: size, in: query, schema: { type: integer, default: 10 } }
+      responses:
+        "200":
+          description: Một trang lịch sử gửi
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ManualPushPage" }
+    post:
+      tags: [Admin – Thông báo đẩy]
+      operationId: sendManualPush
+      summary: Gửi ngay (ADM-21 AC-01). Gửi lại cùng clientRequestId thì không gửi thêm.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ManualPushRequest" }
+      responses:
+        "204":
+          description: Đã lưu vào hộp thông báo, đang gửi đẩy ở nền
+        "400":
+          description: Tiêu đề, nội dung sai độ dài (MSG-A21-02)
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "409":
+          description: Trong khung 22:00–07:00 (MSG-A21-03)
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+  /admin/notifications/preview:
+    post:
+      tags: [Admin – Thông báo đẩy]
+      operationId: previewManualPush
+      summary: Kiểm tra và đếm người nhận dự kiến, chưa gửi (ADM-21 MSG-A21-01)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ManualPushRequest" }
+      responses:
+        "200":
+          description: Số người nhận dự kiến
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ManualPushPreview" }
+        "400":
+          description: Tiêu đề, nội dung sai độ dài (MSG-A21-02)
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "409":
+          description: Trong khung 22:00–07:00 (MSG-A21-03)
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
   /admin/dashboard:
     get:
       tags: [Admin – Dashboard]
@@ -5247,6 +5309,52 @@ components:
         thresholdEditable: { type: boolean, description: "false với huy hiệu tính theo số tuần thật của mùa (QĐ-74)" }
         enabled: { type: boolean }
         awardedCount: { type: integer, description: "Số người đã nhận, không thu hồi (BR-04)" }
+    ManualPushRequest:
+      type: object
+      required: [clientRequestId, audience, category, title, body, target]
+      properties:
+        clientRequestId: { type: string, format: uuid }
+        audience: { type: string, enum: [ALL, CITY, GROUP_MEMBERS, NO_GROUP] }
+        cityId: { type: integer, format: int64, nullable: true, description: Bắt buộc khi audience là CITY }
+        category: { type: string, enum: [NEW_MISSION, GROUP_ACTIVITY, PROPOSAL_BADGE_VOUCHER] }
+        title: { type: string, description: 1–50 ký tự }
+        body: { type: string, description: 1–150 ký tự }
+        target: { type: string, enum: [HOME, GROUPS, PASSPORT, LEADERBOARD, COLLECTION, PROPOSALS] }
+    ManualPushPreview:
+      type: object
+      required: [recipientCount, pushCount, limitedCount]
+      properties:
+        recipientCount: { type: integer, description: Số người thấy thông báo trong APP-39 }
+        pushCount: { type: integer, description: Số người nhận đẩy }
+        limitedCount: { type: integer, description: Số người bị bỏ qua vì đã đủ số thông báo (BR-03) }
+    ManualPushRow:
+      type: object
+      required: [id, sentAt, senderName, audience, category, title, body, targetScreen, status, recipientCount, pushedCount, openedCount]
+      properties:
+        id: { type: integer, format: int64 }
+        sentAt: { type: string, format: date-time }
+        senderName: { type: string }
+        audience: { type: string, enum: [ALL, CITY, GROUP_MEMBERS, NO_GROUP] }
+        cityName: { type: string, nullable: true }
+        category: { type: string, enum: [NEW_MISSION, GROUP_ACTIVITY, PROPOSAL_BADGE_VOUCHER] }
+        title: { type: string }
+        body: { type: string }
+        targetScreen: { type: string }
+        status: { type: string, enum: [SENDING, SENT, FAILED] }
+        recipientCount: { type: integer }
+        pushedCount: { type: integer }
+        openedCount: { type: integer, description: Số người bấm mở, không tính Đọc hết }
+    ManualPushPage:
+      type: object
+      required: [items, page, size, totalItems, totalPages]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/ManualPushRow" }
+        page: { type: integer }
+        size: { type: integer }
+        totalItems: { type: integer, format: int64 }
+        totalPages: { type: integer }
     SaveBadgeRequest:
       type: object
       required: [name, description, threshold, enabled]
@@ -6071,6 +6179,7 @@ components:
         id: { type: integer, format: int64 }
         type: { type: string, description: Mã MSG }
         category: { type: string, enum: [NEW_MISSION, GROUP_ACTIVITY, PROPOSAL_BADGE_VOUCHER, EVENT_TICKET, ALWAYS] }
+        title: { type: string, nullable: true, description: Tiêu đề của thông báo gửi từ ADM-21 }
         body: { type: string }
         createdAt: { type: string, format: date-time }
         read: { type: boolean }
