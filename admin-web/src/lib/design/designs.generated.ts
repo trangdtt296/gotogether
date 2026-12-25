@@ -5,7 +5,7 @@ export const DESIGNS = [
   {
     id: "sunset",
     name: "Cam nắng",
-    description: "Ấm áp, năng động. Bộ gốc của GoTogether.",
+    description: "Nền sáng, cam cháy và vàng nắng: ấm áp, năng động.",
     base: "light",
   },
   {
@@ -29,13 +29,13 @@ export const DESIGNS = [
   {
     id: "violet",
     name: "Tím neon",
-    description: "Nền tối, tím điện và xanh chanh: cá tính, kiểu app nhạc.",
+    description: "Nền tối, tím điện và xanh chanh: cá tính, nổi bật.",
     base: "dark",
   },
   {
     id: "dusk",
     name: "Hoàng hôn",
-    description: "Nền than ấm, cam rực và vàng nắng: bản đêm của GoTogether.",
+    description: "Nền than ấm, cam rực và vàng nắng: ấm áp, dễ chịu ban đêm.",
     base: "dark",
   },
 ] as const;
