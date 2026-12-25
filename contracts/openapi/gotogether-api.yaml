@@ -6448,6 +6448,7 @@ components:
         code: { type: string, description: "Mã nhóm, không phân biệt hoa thường" }
         deviceId: { type: [string, "null"], description: Mã thiết bị của app (BR-07) }
         leaveGroupId: { type: [integer, "null"], format: int64, description: Nhóm cũ đồng ý rời (MSG-14-07) }
+        successorId: { type: [integer, "null"], format: int64, description: "Người nhận quyền trưởng nhóm ở nhóm cũ (APP-14 A4)" }
     GroupPreviewResponse:
       type: object
       required: [id, name, memberCount, cityId, cityName, leaderName, alreadyMember]

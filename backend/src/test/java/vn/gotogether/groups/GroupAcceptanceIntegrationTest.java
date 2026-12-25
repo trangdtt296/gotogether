@@ -1,6 +1,7 @@
 package vn.gotogether.groups;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.catchThrowableOfType;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
@@ -28,6 +29,7 @@ import vn.gotogether.groups.service.MyGroupService;
 import vn.gotogether.settings.api.BannedWordApi;
 import vn.gotogether.settings.api.ParamKey;
 import vn.gotogether.settings.api.SystemParameterApi;
+import vn.gotogether.shared.error.ApiException;
 import vn.gotogether.shared.error.BusinessException;
 import vn.gotogether.shared.error.MsgCode;
 
@@ -206,6 +208,43 @@ class GroupAcceptanceIntegrationTest {
   }
 
   @Test
+  void AT_02_APP14_leaderHandsOverOldGroupWhenJoiningAnother() {
+    long old = group(leader, "ZT A", hanoi);
+    member(old, second, hanoi, "now()");
+    request(old, user("zt_four", "ZT Bốn"), hanoi);
+    var target = create.create(third, new CreateGroupRequest("ZT B", hanoi, null, null));
+
+    joining.request(leader, new JoinGroupRequest(target.inviteCode(), "zt-device", old, second));
+
+    var view = manage.view(second, old);
+    assertThat(view.leader()).isTrue();
+    assertThat(view.requests()).hasSize(1);
+    assertThat(view.members()).hasSize(1);
+    assertThat(manage.view(third, target.id()).requests()).hasSize(1);
+  }
+
+  @Test
+  void AT_03_APP14_leaderWithoutValidSuccessorKeepsOldGroup() {
+    long old = group(leader, "ZT A", hanoi);
+    member(old, second, hanoi, "now()");
+    var target = create.create(third, new CreateGroupRequest("ZT B", hanoi, null, null));
+    String code = target.inviteCode();
+
+    assertThatThrownBy(
+            () -> joining.request(leader, new JoinGroupRequest(code, "zt-device", old, null)))
+        .isInstanceOf(ApiException.class)
+        .hasMessageContaining("chọn trưởng nhóm mới");
+    // Người được chọn không còn trong nhóm cũ
+    assertThat(
+            rejected(
+                () -> joining.request(leader, new JoinGroupRequest(code, "zt-device", old, third))))
+        .isEqualTo(MsgCode.MSG_16_08);
+
+    assertThat(manage.view(leader, old).leader()).isTrue();
+    assertThat(manage.view(third, target.id()).requests()).isEmpty();
+  }
+
+  @Test
   void APP14_BR07_BR06_messagesUseLimitsFromParameters() {
     var created = create.create(leader, new CreateGroupRequest("ZT A", hanoi, null, null));
     int max = parameters.getInt(ParamKey.GROUP_MAX_MEMBERS);
@@ -217,7 +256,7 @@ class GroupAcceptanceIntegrationTest {
             BusinessException.class,
             () ->
                 joining.preview(
-                    second, new JoinGroupRequest(created.inviteCode(), "zt-device", null)));
+                    second, new JoinGroupRequest(created.inviteCode(), "zt-device", null, null)));
     assertThat(full.getMsgCode()).isEqualTo(MsgCode.MSG_14_11);
     assertThat(full.getParams()).containsEntry("số thành viên tối đa", max);
 
@@ -226,7 +265,9 @@ class GroupAcceptanceIntegrationTest {
       last =
           catchThrowableOfType(
               BusinessException.class,
-              () -> joining.preview(third, new JoinGroupRequest("ZZZZZZ", "zt-device-3", null)));
+              () ->
+                  joining.preview(
+                      third, new JoinGroupRequest("ZZZZZZ", "zt-device-3", null, null)));
     }
     assertThat(last.getMsgCode()).isEqualTo(MsgCode.MSG_14_06);
     assertThat(last.getParams())
