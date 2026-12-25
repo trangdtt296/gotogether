@@ -2853,28 +2853,6 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
-  /admin/seasons/{id}/publish:
-    post:
-      tags: [Admin – Mùa chơi]
-      security:
-        - bearerAuth: []
-      operationId: publishSeason
-      summary: Công bố mùa Nháp để app nhìn thấy (ADM-19). Không đưa về Nháp được.
-      parameters:
-        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
-      responses:
-        "200":
-          description: Đã công bố
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/AdminSeasonResponse"
-        "409":
-          description: Mùa không phải Nháp, hoặc đã qua ngày kết thúc
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/Problem"
   /admin/seasons/{id}/cancel:
     post:
       tags: [Admin – Mùa chơi]
