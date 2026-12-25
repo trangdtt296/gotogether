@@ -5,7 +5,7 @@ export const DESIGNS = [
   {
     id: "sunset",
     name: "Cam nắng",
-    description: "Nền trắng, cam cháy và vàng nắng: ấm áp, năng động.",
+    description: "Nền sáng, cam cháy và vàng nắng: ấm áp, năng động.",
     base: "light",
   },
   {

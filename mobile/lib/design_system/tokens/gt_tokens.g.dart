@@ -963,8 +963,8 @@ class GtShadows extends ThemeExtension<GtShadows> {
 
 /// Bộ giao diện của app (contracts/design/themes.json). Dùng: `GtTheme.of(GtDesign.violet)`.
 enum GtDesign {
-  /// Nền trắng, cam cháy và vàng nắng: ấm áp, năng động.
-  sunset('Cam nắng', 'Nền trắng, cam cháy và vàng nắng: ấm áp, năng động.', GtColors.light, GtShadows.light, Brightness.light),
+  /// Nền sáng, cam cháy và vàng nắng: ấm áp, năng động.
+  sunset('Cam nắng', 'Nền sáng, cam cháy và vàng nắng: ấm áp, năng động.', GtColors.light, GtShadows.light, Brightness.light),
 
   /// Nền trắng, xanh điện và vàng chanh: tươi mới, đầy năng lượng.
   soda('Soda chanh', 'Nền trắng, xanh điện và vàng chanh: tươi mới, đầy năng lượng.', GtColors.soda, GtShadows.soda, Brightness.light),
