@@ -120,10 +120,10 @@ _Bục 3 nhóm dẫn đầu_
 
 | STT | Thành phần | Loại | Luôn hiển thị | Người dùng sửa được | Nội dung / giá trị mặc định | Mô tả |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Chọn thành phố, mùa | Nút chọn | Có | Có | Thành phố đang xem; mùa hiện tại |  |
-| 2 | Bục top 3 | Ảnh + text | Có | Không | Ảnh, tên, điểm của hạng 1–3 | Bấm mở chi tiết. |
-| 3 | Danh sách hạng | Danh sách | Có | Không | Hạng, tên, điểm | Từ hạng 4 tới 100. |
-| 4 | Thanh ghim của tôi | Thanh nổi | Khi có nhóm ở thành phố đang xem | Không | Hạng, ảnh, tên nhóm của người dùng, điểm | Bấm cuộn tới vị trí đó hoặc mở chi tiết. |
+| 1 | Chọn thành phố, mùa | Nút chọn | Có | Có | Thành phố đang xem; mùa hiện tại | Gồm các mùa đã bắt đầu của thành phố. |
+| 2 | Bục top 3 | Ảnh + text | Có | Không | Ảnh, tên, điểm của hạng 1–3 | Bấm mở chi tiết. Hạng 1 ở giữa và cao nhất, hạng 2 bên trái, hạng 3 bên phải. |
+| 3 | Danh sách hạng | Danh sách | Có | Không | Hạng, tên, điểm | Từ hạng 4 tới 100. Dòng nhóm của mình có nền nổi bật. |
+| 4 | Thanh ghim của tôi | Thanh nổi | Khi có nhóm ở thành phố đang xem | Không | Hạng, ảnh, tên nhóm của người dùng, điểm | Bấm cuộn tới vị trí đó hoặc mở chi tiết. Nhóm chưa có điểm: hạng “–”, 0 điểm. |
 
 ## 7. Mô tả hành động
 

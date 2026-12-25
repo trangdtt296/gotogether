@@ -63,7 +63,7 @@ APP-45 hiện toàn bộ tem cá nhân của người dùng trong một thành p
 
 ### Luồng chính
 
-1. Hiển thị tên thành phố, tổng số tem và số mùa đã tham gia.
+1. Thanh tiêu đề “Tem ở {thành phố}”; bên dưới là tổng số tem và số mùa đã tham gia (số mùa đã có tem ở thành phố này).
 2. Bộ lọc mùa ở đầu màn hình, mặc định là mùa hiện tại.
 3. Lưới tem theo tuần của mùa đang chọn: mỗi tuần 3 ô thường và 1 ô bí mật.
 4. Bấm một con tem: mở APP-23.
@@ -93,7 +93,7 @@ APP-45 hiện toàn bộ tem cá nhân của người dùng trong một thành p
 | Mã | Quy tắc |
 | --- | --- |
 | BR-01 | Tem cá nhân thuộc về tài khoản, không thuộc về nhóm. Rời nhóm hay nhóm giải tán thì tem vẫn còn. |
-| BR-02 | Một mùa có 4–52 tuần (QĐ-74), mỗi tuần 3 ô thường và 1 ô bí mật. |
+| BR-02 | Một mùa có 4–52 tuần (QĐ-74), mỗi tuần 3 ô thường và 1 ô bí mật. Lưới chỉ hiện các tuần đã bắt đầu, tuần mới nhất ở trên. |
 | BR-03 | Ô chưa có tem hiện trạng thái trống. Ô bí mật theo đúng BR-04 của APP-22: cột tem hiếm riêng bên phải mỗi tuần; tài khoản chưa có Premium (và nhóm không có ai mở nhiệm vụ bí mật tuần đó) thấy ổ khóa kèm nhãn “Premium” thay cho ô nét đứt; tuần không có nhiệm vụ bí mật thì ghi “Không có nhiệm vụ bí mật”. |
 | BR-04 | Phạm vi MVP (QĐ-65): không hiện ô bí mật / tem hiếm (theo BR-10 của APP-22). |
 
@@ -121,9 +121,9 @@ _Tem ở Hà Nội qua các mùa_
 
 | STT | Thành phần | Loại | Luôn hiển thị | Người dùng sửa được | Nội dung / giá trị mặc định | Mô tả |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Đầu trang | Text | Có | Không | Tên thành phố, tổng số tem, số mùa |  |
-| 2 | Bộ lọc mùa | Danh sách chọn 1 | Có | Có | Mùa hiện tại |  |
-| 3 | Lưới tem theo tuần | Lưới | Có | Không |  | Bấm được từng ô có tem. |
+| 1 | Đầu trang | Text | Có | Không | “Tem ở {thành phố}”; “x tem · y mùa đã tham gia” |  |
+| 2 | Bộ lọc mùa | Danh sách chọn 1 | Có | Có | Mùa hiện tại | Gồm các mùa đã có tem và mùa đang diễn ra. |
+| 3 | Lưới tem theo tuần | Lưới | Có | Không |  | Bấm được từng ô có tem. Hình tem theo độ khó như STT 5 của APP-22. Câu hướng dẫn đặt trên lưới. |
 | 4 | Khối trống | Khối | Khi mùa chưa có tem | Không |  | Theo E3. |
 
 ## 7. Mô tả hành động

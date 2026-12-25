@@ -80,6 +80,7 @@ APP-28 là nơi duy nhất xem điểm và thứ hạng của một nhóm trong 
 | --- | --- |
 | BR-01 | Nhóm khác: chỉ thấy tên, ảnh nhóm, số thành viên, số liệu điểm; không thấy thành viên, ảnh kép. |
 | BR-02 | Biểu đồ hiện đủ các tuần của mùa (QĐ-74); tuần chưa tới để trống; tuần hiện tại tô đậm. |
+| BR-03 | Số liệu theo mùa đang chọn ở APP-27. Nhóm đã giải tán chỉ xem được khi còn tên trong bảng của mùa đó. |
 
 ## 5. Thiết kế màn hình (wireframe)
 
@@ -105,10 +106,10 @@ _Hạng của nhóm khác_
 
 | STT | Thành phần | Loại | Luôn hiển thị | Người dùng sửa được | Nội dung / giá trị mặc định | Mô tả |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Thông tin nhóm | Ảnh + text | Có | Không |  |  |
-| 2 | 3 ô số | Ô thông tin | Có | Không | Hạng, Điểm mùa, Tem |  |
-| 3 | Biểu đồ điểm theo tuần | Biểu đồ cột | Có | Không |  |  |
-| 4 | Cách tính điểm | Text | Có | Không | Giải thích điểm và cách xếp khi bằng điểm |  |
+| 1 | Thông tin nhóm | Ảnh + text | Có | Không | Ảnh, tên, số thành viên hiện tại, thành phố |  |
+| 2 | 3 ô số | Ô thông tin | Có | Không | Hạng, Điểm mùa, Tem | “Tem” là số nhiệm vụ hợp lệ của nhóm trong mùa. |
+| 3 | Biểu đồ điểm theo tuần | Biểu đồ cột | Có | Không |  | Mùa dài thì cuộn ngang, mở ra ở tuần hiện tại. |
+| 4 | Cách tính điểm | Text | Có | Không | Giải thích điểm và cách xếp khi bằng điểm | Điểm Dễ / Vừa / Khó lấy từ ADM-22. |
 
 ## 7. Mô tả hành động
 
@@ -153,7 +154,7 @@ _Hạng của nhóm khác_
 
 ## 12. Câu hỏi mở (chưa chốt, không tự đoán khi code)
 
-1. Có cho xem lịch sử các mùa trước không, hay chỉ mùa hiện tại?
+1. (Đã chốt 25/12/2026) Hiện số liệu của mùa đang chọn ở APP-27, không có bộ chọn mùa riêng; chọn mùa cũ ở APP-27 thì xem được mùa cũ (BR-03).
 
 ## 13. Màn hình liên quan
 

@@ -205,7 +205,7 @@ _1. Nhiệm vụ chưa làm · 2. Nhóm đã hoàn thành_
 | Mã | Nội dung kiểm tra | Điều kiện hợp lệ | Khi không hợp lệ |
 | --- | --- | --- | --- |
 | V-01 | Nhiệm vụ tồn tại | Nhiệm vụ chưa bị gỡ. | MSG-09-03 |
-| V-02 | Còn hạn | Chưa quá 23:59:59 Chủ nhật của tuần nhiệm vụ. | Nút “Đã hết hạn” (MSG-09-02) |
+| V-02 | Còn hạn | Chưa quá 23:59:59 ngày cuối tuần chơi của nhiệm vụ. | Nút “Đã hết hạn” (MSG-09-02) |
 | V-03 | Có nhóm | Người dùng có nhóm ở thành phố của nhiệm vụ. | 2 nút “Tạo nhóm”, “Tham gia nhóm” (MSG-09-01) |
 | V-05 | Nhóm đủ người | Nhóm có từ 2 thành viên. | Nút “Mời thêm bạn” (MSG-09-05) |
 | V-04 | Kết nối mạng | Gọi được máy chủ khi tải. | MSG-09-04 (banner MSG-47-01) |

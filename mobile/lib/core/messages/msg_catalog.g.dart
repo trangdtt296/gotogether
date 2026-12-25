@@ -808,7 +808,7 @@ const Map<String, MsgInfo> msgCatalog = {
   "MSG-A05-02": MsgInfo(code: "MSG-A05-02", screen: "ADM-05", type: "Lỗi", display: "Toast", title: "", body: "Nhiệm vụ đã được xếp ở mùa khác, không dùng lại. Muốn lặp lại thì nhân bản nhiệm vụ.", buttons: ""),
   "MSG-A05-03": MsgInfo(code: "MSG-A05-03", screen: "ADM-05", type: "Lỗi", display: "Toast", title: "", body: "Nhiệm vụ đã được xếp ở tuần {x} của mùa này.", buttons: ""),
   "MSG-A05-04": MsgInfo(code: "MSG-A05-04", screen: "ADM-05", type: "Lỗi", display: "Toast", title: "", body: "Tuần đã phát hành, không đổi được lịch.", buttons: ""),
-  "MSG-A05-05": MsgInfo(code: "MSG-A05-05", screen: "ADM-05", type: "Cảnh báo", display: "Viền ô + email", title: "", body: "Tuần {x} ở {thành phố} còn thiếu nhiệm vụ {độ khó}.", buttons: ""),
+  "MSG-A05-05": MsgInfo(code: "MSG-A05-05", screen: "ADM-05", type: "Cảnh báo", display: "Viền ô + banner đầu màn", title: "", body: "Tuần {x} ở {thành phố} còn thiếu nhiệm vụ {độ khó}.", buttons: ""),
   "MSG-A05-06": MsgInfo(code: "MSG-A05-06", screen: "ADM-05", type: "Lỗi", display: "Banner đầu trang", title: "Mất kết nối", body: "Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại.", buttons: "Thử lại"),
   "MSG-A05-07": MsgInfo(code: "MSG-A05-07", screen: "ADM-05", type: "Thông báo", display: "Toast", title: "", body: "Nhiệm vụ bí mật sẽ có ở giai đoạn sau.", buttons: ""),
   "MSG-A05-08": MsgInfo(code: "MSG-A05-08", screen: "ADM-05", type: "Xác nhận", display: "Popup", title: "Thêm vào tuần đang chạy?", body: "Nhiệm vụ sẽ hiện ngay trên app và không đổi được nữa.", buttons: "Hủy, Lưu lịch"),

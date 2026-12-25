@@ -86,7 +86,7 @@ Luồng làm nhiệm vụ: APP-09 (Làm nhiệm vụ) → APP-17 Check-in → AP
 
 | Mã | Quy tắc |
 | --- | --- |
-| BR-01 | Con tem mang biểu tượng của nhiệm vụ, tên thành phố và ngày hoàn thành. |
+| BR-01 | Con tem mang hình theo độ khó (nhiệm vụ chưa có biểu tượng riêng), tên thành phố và ngày hoàn thành. |
 | BR-02 | Ảnh chia sẻ chỉ gồm ảnh kép của lần này, không chứa tên thật của thành viên khác; có logo và tên app. |
 | BR-03 | Màn hình chỉ hiện 1 lần cho người gửi; thành viên khác nhận thông báo hoàn thành và xem lại ở APP-23. |
 | BR-04 | Bấm Back (Android) hoặc vuốt lùi: về APP-07 (không quay lại APP-17 tới APP-19). |
@@ -125,7 +125,7 @@ Khác wireframe: nút “Chia sẻ” và “Xem hộ chiếu” xếp dọc, r�
 
 | STT | Thành phần | Loại | Luôn hiển thị | Người dùng sửa được | Nội dung / giá trị mặc định | Mô tả |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Con tem | Ảnh động | Có | Không | Tem của nhiệm vụ | Hiệu ứng đóng tem. |
+| 1 | Con tem | Ảnh động | Có | Không | Tem của nhiệm vụ | Hiệu ứng đóng tem. Hình tem theo độ khó như STT 5 của APP-22, kèm tên thành phố và ngày hoàn thành. |
 | 2 | Tiêu đề và điểm | Text | Có | Không | “Hoàn thành!”; “+{điểm} điểm cho {tên nhóm}” |  |
 | 3 | Thẻ ảnh kép | Thẻ thông tin | Có | Không | Ảnh kép, tên nhiệm vụ, dòng Nhóm “{tên nhóm}” đã hoàn thành nhiệm vụ | Không hiện hàng avatar thành viên (BR-06). Bấm mở APP-23. |
 | 4 | Thẻ voucher | Thẻ + nút chữ | Nhiệm vụ tài trợ | Không | “Nhóm nhận 1 voucher {ưu đãi} tại {quán}, cả nhóm dùng chung”, “Xem” | “Xem” mở APP-32 Ví voucher. |

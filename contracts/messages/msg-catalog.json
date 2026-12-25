@@ -3366,7 +3366,7 @@
       "code": "MSG-A05-05",
       "screen": "ADM-05",
       "type": "Cảnh báo",
-      "display": "Viền ô + email",
+      "display": "Viền ô + banner đầu màn",
       "title": "",
       "body": "Tuần {x} ở {thành phố} còn thiếu nhiệm vụ {độ khó}.",
       "buttons": "",

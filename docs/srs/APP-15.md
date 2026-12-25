@@ -129,7 +129,7 @@ _Trưởng nhóm xem nhóm_
 | 2 | Đầu trang nhóm | Ảnh + text + nhãn | Có | Không | Ảnh nhóm, tên nhóm, thành phố, số thành viên dạng “x/10 thành viên” |  |
 | 3 | 3 ô số | Ô thông tin | Khi nhóm có từ 2 người | Không | Tuần này “x/3”, Điểm mùa, Hạng “#x” | Chỉ hiển thị, không bấm được. Theo BR-04. 3 ô cao bằng nhau, giá trị nằm trên 1 dòng (không xuống dòng); hạng ghi gọn “#8”, tên thành phố đã có ở đầu trang. |
 | 4 | Lối tắt | 4 nút biểu tượng | Có | Không | Mời bạn, Hộ chiếu, Album, Poster mùa | Mở APP-13, APP-22, APP-24, APP-25. Nhóm 1 người thì ẩn lối tắt “Mời bạn” vì thẻ mời (mục 6) đã có nút. |
-| 5 | Danh sách thành viên | Danh sách | Có | Không | “Thành viên (x)” | Theo BR-01. Mỗi dòng: avatar, tên, nhãn “Trưởng nhóm” nếu có. Thành viên có Premium: avatar viền vàng #FFC83A và huy hiệu vương miện ở góc trên bên phải (BR-05). |
+| 5 | Danh sách thành viên | Danh sách | Có | Không | “Thành viên (x)” | Theo BR-01. Mỗi dòng: avatar, tên, nhãn “Trưởng nhóm” nếu có. Thành viên có Premium: avatar viền vàng #FFC83A và huy hiệu vương miện ở góc trên bên phải (BR-05). Nhãn “Trưởng nhóm” màu vàng, có ngôi sao. |
 | 6 | Thẻ “Mời thêm ít nhất 1 bạn” | Thẻ + nút | Khi nhóm có 1 người | Không | “Mời thêm ít nhất 1 bạn”; “Nhóm cần từ 2 người để làm nhiệm vụ.”; nút “Mời bạn” | Thay mục 3. |
 
 ## 7. Mô tả hành động
