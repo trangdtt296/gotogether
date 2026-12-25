@@ -18,9 +18,13 @@ import { serverEnv } from "@/lib/server-env";
  *   `Sec-Fetch-Site: same-origin`). Cookie phiên còn đặt `SameSite=Strict` (ADM-01 mục 12).
  * - Access token sắp hết hạn (hoặc backend trả 401) thì đổi bằng refresh token rồi gửi lại một lần;
  *   đổi không được (phiên hết hạn ADM-01 BR-05, bị hủy) thì xóa cookie.
+ * - Backend không trả lời kịp: 504, không kết nối được: 502; cả hai giữ nguyên cookie phiên.
  */
 const ALLOWED_ROOTS = new Set(["admin", "public"]);
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
+/** Thời gian chờ backend, tính cả lúc nhận nội dung. Ghi / tải tệp lên cần lâu hơn. */
+const READ_TIMEOUT_MS = 20_000;
+const WRITE_TIMEOUT_MS = 60_000;
 // x-forwarded-for: chuyển tiếp chuỗi IP do reverse proxy phía trước thêm vào, để backend giới hạn theo
 // IP client thật. Proxy đứng trước web admin phải ghi IP client vào cuối chuỗi (mặc định của nginx).
 const REQUEST_HEADERS = ["accept", "accept-language", "content-type", "x-forwarded-for"];
@@ -78,7 +82,8 @@ export async function forward(req: NextRequest, segments: string[]): Promise<Nex
   const state: {
     renewed: { accessToken: string; maxAgeSeconds: number } | null;
     sessionEnded: boolean;
-  } = { renewed: null, sessionEnded: false };
+    refreshUnavailable: boolean;
+  } = { renewed: null, sessionEnded: false, refreshUnavailable: false };
 
   /** Đổi token; trả `true` nếu có token mới để gửi lại. */
   async function renew(): Promise<boolean> {
@@ -86,10 +91,12 @@ export async function forward(req: NextRequest, segments: string[]): Promise<Nex
     const result = await refreshAdminToken(refreshToken);
     if (result.status === "ok") {
       state.renewed = result;
+      state.refreshUnavailable = false;
       token = result.accessToken;
       return true;
     }
     if (result.status === "expired") state.sessionEnded = true;
+    else state.refreshUnavailable = true;
     return false;
   }
 
@@ -106,6 +113,9 @@ export async function forward(req: NextRequest, segments: string[]): Promise<Nex
       body,
       redirect: "manual",
       cache: "no-store",
+      signal: AbortSignal.timeout(
+        SAFE_METHODS.has(req.method) ? READ_TIMEOUT_MS : WRITE_TIMEOUT_MS,
+      ),
     });
   };
 
@@ -124,8 +134,17 @@ export async function forward(req: NextRequest, segments: string[]): Promise<Nex
     ) {
       upstream = await send();
     }
-  } catch {
+  } catch (error) {
+    if (error instanceof Error && error.name === "TimeoutError") {
+      return problem(504, "ERR_INTERNAL", "Máy chủ chưa trả lời.");
+    }
     // Không kết nối được backend: 502, web hiện "Hệ thống đang bận" (MSG-A01-06)
+    return problem(502, "ERR_INTERNAL", "Không kết nối được máy chủ.");
+  }
+
+  // 401 chỉ vì chưa đổi được token (máy chủ chưa trả lời), không phải hết phiên: không xóa cookie
+  if (upstream.status === 401 && state.refreshUnavailable && !state.sessionEnded) {
+    await upstream.body?.cancel().catch(() => {}); // phản hồi có thể đã quá giờ chờ
     return problem(502, "ERR_INTERNAL", "Không kết nối được máy chủ.");
   }
 

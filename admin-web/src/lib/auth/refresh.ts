@@ -6,6 +6,9 @@ import { ADMIN_REFRESH_COOKIE, ADMIN_TOKEN_COOKIE, sessionCookieOptions } from "
 /** Đổi token trước khi hết hạn chừng này, tránh gửi token vừa hết hạn tới backend. */
 const REFRESH_SKEW_MS = 60_000;
 
+/** Máy chủ không trả lời thì thôi chờ, bằng thời gian đọc phiên (`SESSION_TIMEOUT_MS`). */
+const REFRESH_TIMEOUT_MS = 10_000;
+
 /** Giờ hết hạn (ms) trong claim `exp` của JWT; không đọc được thì `null`. Chỉ để lên lịch đổi token. */
 export function tokenExpiryMs(token: string): number | null {
   const payload = token.split(".")[1];
@@ -32,15 +35,20 @@ export type RefreshResult =
 
 /** Đổi refresh token lấy access token mới ở backend (`/auth/admin/refresh`). */
 export async function refreshAdminToken(refreshToken: string): Promise<RefreshResult> {
-  let res: Response;
+  let data: Schema<"AdminRefreshResponse">;
   try {
-    res = await backendFetch("/auth/admin/refresh", { method: "POST", body: { refreshToken } });
+    const res = await backendFetch("/auth/admin/refresh", {
+      method: "POST",
+      body: { refreshToken },
+      timeoutMs: REFRESH_TIMEOUT_MS,
+    });
+    if (res.status === 401 || res.status === 403) return { status: "expired" };
+    if (!res.ok) return { status: "unavailable" };
+    // Trong try: hết giờ chờ cũng có thể rơi vào lúc đọc nội dung
+    data = (await res.json()) as Schema<"AdminRefreshResponse">;
   } catch {
     return { status: "unavailable" };
   }
-  if (res.status === 401 || res.status === 403) return { status: "expired" };
-  if (!res.ok) return { status: "unavailable" };
-  const data = (await res.json()) as Schema<"AdminRefreshResponse">;
   return {
     status: "ok",
     accessToken: data.accessToken,
