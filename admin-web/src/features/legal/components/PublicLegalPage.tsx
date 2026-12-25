@@ -1,6 +1,6 @@
 import { Logo, RichText } from "@/components/ui";
 import { COMMON_MSG, requireMsg } from "@/lib/messages";
-import { formatVnDate } from "@/features/legal/effective-time";
+import { formatVnDate } from "@/lib/effective-time";
 import { PUBLIC_LEGAL_DOCUMENTS } from "@/features/legal/public-documents";
 import { loadPublicLegalDocument } from "@/features/legal/server/public-document";
 import type { LegalDocumentType } from "@/features/legal/types";

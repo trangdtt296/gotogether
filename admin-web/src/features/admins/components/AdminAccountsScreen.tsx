@@ -18,7 +18,7 @@ import { api, unwrap } from "@/lib/api/client";
 import { ROLE_LABEL } from "@/lib/auth/permissions";
 import { useCan } from "@/lib/auth/session-context";
 import { formatDateTime } from "@/lib/format";
-import { ApiError, isBusinessError } from "@/lib/http";
+import { errorMessageOf, isBusinessError } from "@/lib/http";
 import { COMMON_MSG, requireMsg } from "@/lib/messages";
 import { ADMIN_MSG, lastAdminPopup } from "@/features/admins/messages";
 import { ACCOUNT_STATUS, adminAccountKeys, type AdminAccount } from "@/features/admins/types";
@@ -183,11 +183,7 @@ export function AdminAccountsScreen() {
     searchText: (a) => `${a.email} ${a.fullName}`,
   });
 
-  const loadError =
-    list.error &&
-    (list.error instanceof ApiError && list.error.displayMessage
-      ? list.error.displayMessage
-      : requireMsg(COMMON_MSG.serverBusy).body);
+  const loadError = list.error && errorMessageOf(list.error);
 
   const addButton = (
     <Button icon="plus" onClick={() => setAdding(true)}>

@@ -1,5 +1,5 @@
 import type { FieldPath, FieldValues, UseFormSetError } from "react-hook-form";
-import { ApiError } from "@/lib/http";
+import { isBusinessError } from "@/lib/http";
 
 /** Tên lỗi chung của form (không thuộc ô nào), hiện bằng `<FormRootError>`. */
 export const FORM_ROOT_ERROR = "root.server" as const;
@@ -25,9 +25,7 @@ export function applyApiErrorToForm<T extends FieldValues>(
   setError: UseFormSetError<T>,
   { fields, codeToField = {} }: ApiErrorToFormOptions<T>,
 ): boolean {
-  if (!(error instanceof ApiError) || error.status >= 500 || [401, 403].includes(error.status)) {
-    return false;
-  }
+  if (!isBusinessError(error)) return false;
   const known = new Set<string>(fields);
   let focused = false;
   const setField = (name: FieldPath<T>, message: string) => {

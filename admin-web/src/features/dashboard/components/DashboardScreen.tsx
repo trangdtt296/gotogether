@@ -5,18 +5,19 @@ import { FilterGrid, FilterItem, LoadError } from "@/components/data";
 import { PageHeader } from "@/components/layout";
 import { Button, Dropdown, Skeleton } from "@/components/ui";
 import {
+  dashboardQueryKeys,
   formatMonth,
   formatNumber,
   formatRate,
   lastPeriod,
   type Dashboard,
 } from "@/features/dashboard/format";
-import { formatVnDateTime, toVnLocal } from "@/features/legal/effective-time";
+import { formatVnDateTime, toVnLocal } from "@/lib/effective-time";
 import { AdminTodoPanel } from "@/features/operations/components/AdminTodoPanel";
 import { api, unwrap } from "@/lib/api/client";
 import { useCan } from "@/lib/auth/session-context";
-import { API_PROXY_PATH } from "@/lib/env";
-import { errorMessageOf, NetworkError, toApiError } from "@/lib/http";
+import { downloadFile } from "@/lib/download";
+import { errorMessageOf } from "@/lib/http";
 import { useListParams } from "@/lib/list/use-list-params";
 import { AgeGenderCard } from "./AgeGenderCard";
 import { KpiCard } from "./KpiCard";
@@ -38,7 +39,7 @@ export function DashboardScreen() {
   };
 
   const dashboard = useQuery({
-    queryKey: ["dashboard", query],
+    queryKey: [...dashboardQueryKeys.all, query],
     queryFn: () => unwrap(api.GET("/admin/dashboard", { params: { query } })),
     placeholderData: keepPreviousData,
     // BR-04: máy chủ đã dùng lại kết quả trong 5 phút
@@ -52,18 +53,10 @@ export function DashboardScreen() {
       const search = new URLSearchParams(
         Object.entries(query).flatMap(([k, v]) => (v ? [[k, String(v)]] : [])),
       );
-      const response = await fetch(`${API_PROXY_PATH}/admin/dashboard/export?${search}`).catch(
-        () => {
-          throw new NetworkError();
-        },
+      await downloadFile(
+        `/admin/dashboard/export?${search}`,
+        `gotogether-dashboard-${data?.month}.xlsx`,
       );
-      if (!response.ok) throw toApiError(response.status, await response.json().catch(() => null));
-      const url = URL.createObjectURL(await response.blob());
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `gotogether-dashboard-${data?.month}.xlsx`;
-      link.click();
-      URL.revokeObjectURL(url);
     },
   });
 

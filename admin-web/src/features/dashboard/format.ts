@@ -2,6 +2,8 @@ import type { Schema } from "@/lib/api/client";
 
 export type Dashboard = Schema<"DashboardResponse">;
 
+export const dashboardQueryKeys = { all: ["dashboard"] as const };
+
 const number = new Intl.NumberFormat("vi-VN");
 const rate = new Intl.NumberFormat("vi-VN", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 

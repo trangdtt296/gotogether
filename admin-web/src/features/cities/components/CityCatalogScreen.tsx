@@ -18,8 +18,7 @@ import { auditLogHref } from "@/features/audit/link";
 import { api, unwrap } from "@/lib/api/client";
 import { useCan } from "@/lib/auth/session-context";
 import { formatNumber } from "@/lib/format";
-import { ApiError, isBusinessError } from "@/lib/http";
-import { COMMON_MSG, requireMsg } from "@/lib/messages";
+import { errorMessageOf, isBusinessError } from "@/lib/http";
 import { cityConfirm, cityMsg } from "@/features/cities/messages";
 import { cityQueryKeys, type City, type CityDetail } from "@/features/cities/types";
 import { CityFormDrawer, type CityFormMode } from "./CityFormDrawer";
@@ -176,11 +175,7 @@ export function CityCatalogScreen() {
     ],
   });
 
-  const loadError =
-    list.error &&
-    (list.error instanceof ApiError && list.error.displayMessage
-      ? list.error.displayMessage
-      : requireMsg(COMMON_MSG.serverBusy).body);
+  const loadError = list.error && errorMessageOf(list.error);
 
   const addButton = canEdit && (
     <Button icon="plus" onClick={() => setForm({ kind: "create" })}>

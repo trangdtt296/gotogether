@@ -1,3 +1,8 @@
+export const auditQueryKeys = {
+  all: ["admin", "audit-logs"] as const,
+  filters: ["admin", "audit-logs", "filters"] as const,
+};
+
 /** Tên hiển thị của mã thao tác / loại đối tượng; mã chưa có tên thì hiện nguyên mã. */
 export const ACTION_LABELS: Record<string, string> = {
   ADMIN_LOGIN_SUCCESS: "Đăng nhập",

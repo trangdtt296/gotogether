@@ -6,12 +6,11 @@ import { DataTable, FilterPanel, Pagination, type Column } from "@/components/da
 import { PageHeader } from "@/components/layout";
 import { Badge, formatIsoDay, todayVn } from "@/components/ui";
 import { cityQueryKeys } from "@/features/cities/types";
-import { formatVnDateTime } from "@/features/legal/effective-time";
+import { formatVnDateTime } from "@/lib/effective-time";
 import { PROPOSAL_STATUS, proposalQueryKeys } from "@/features/proposals/status";
 import { api, unwrap, type Schema } from "@/lib/api/client";
-import { ApiError, errorMessageOf, NetworkError } from "@/lib/http";
+import { errorMessageOf } from "@/lib/http";
 import { useListParams } from "@/lib/list/use-list-params";
-import { requireMsg } from "@/lib/messages";
 import styles from "./proposals.module.css";
 
 type Proposal = Schema<"AdminProposal">;
@@ -36,13 +35,6 @@ const STATUS_OPTIONS = [
     .filter(([value]) => value !== "SCHEDULED")
     .map(([value, { label }]) => ({ value, label })),
 ];
-
-/** MSG-A06-01 / MSG-A06-02 (E1). */
-const loadMessage = (error: unknown) => {
-  if (error instanceof NetworkError) return requireMsg("MSG-A06-01").body;
-  if (error instanceof ApiError && error.status >= 500) return requireMsg("MSG-A06-02").body;
-  return errorMessageOf(error);
-};
 
 /** ADM-06 Hàng chờ đề xuất: bảng cũ nhất trên cùng, lọc / tìm trên URL. */
 export function ProposalQueueScreen() {
@@ -134,7 +126,8 @@ export function ProposalQueueScreen() {
           loading={proposals.isLoading}
           error={
             proposals.error
-              ? { message: loadMessage(proposals.error), onRetry: () => proposals.refetch() }
+              ? // MSG-A06-01 / MSG-A06-02 (E1): cùng nội dung với MSG chung
+                { message: errorMessageOf(proposals.error), onRetry: () => proposals.refetch() }
               : undefined
           }
           empty={{

@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { LoadError } from "@/components/data";
 import { Button, Card, ConfirmDialog, Skeleton, toast } from "@/components/ui";
-import { formatVnDateTime } from "@/features/legal/effective-time";
+import { formatVnDateTime } from "@/lib/effective-time";
 import { cleanConfirm, cleanedToast } from "@/features/operations/messages";
 import { operationsQueryKeys, totalOf, type DueData } from "@/features/operations/types";
 import { api, unwrap } from "@/lib/api/client";

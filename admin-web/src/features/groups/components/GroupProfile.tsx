@@ -5,7 +5,7 @@ import { useState } from "react";
 import { LoadError } from "@/components/data";
 import { Badge, Button, Card, Icon, Skeleton, toast } from "@/components/ui";
 import { GROUP_STATUS, groupQueryKeys, type GroupDetail } from "@/features/groups/labels";
-import { formatVnDate } from "@/features/legal/effective-time";
+import { formatVnDate } from "@/lib/effective-time";
 import { api, unwrap } from "@/lib/api/client";
 import { errorMessageOf } from "@/lib/http";
 import { GroupActionDialog, type GroupAction } from "./GroupActionDialog";

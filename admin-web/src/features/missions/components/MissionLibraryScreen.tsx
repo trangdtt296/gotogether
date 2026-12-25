@@ -15,7 +15,7 @@ import {
 } from "@/components/ui";
 import { auditLogHref } from "@/features/audit/link";
 import { cityQueryKeys } from "@/features/cities/types";
-import { deleteConfirm, MISSION_MSG } from "@/features/missions/messages";
+import { deleteConfirm } from "@/features/missions/messages";
 import {
   DIFFICULTY_LABEL,
   missionQueryKeys,
@@ -26,9 +26,8 @@ import {
 } from "@/features/missions/types";
 import { api, unwrap } from "@/lib/api/client";
 import { useCan } from "@/lib/auth/session-context";
-import { ApiError, errorMessageOf, NetworkError } from "@/lib/http";
+import { errorMessageOf, isBusinessError } from "@/lib/http";
 import { useListParams } from "@/lib/list/use-list-params";
-import { requireMsg } from "@/lib/messages";
 import { CloneMissionDialog } from "./CloneMissionDialog";
 import styles from "./missions.module.css";
 
@@ -49,15 +48,6 @@ const toOptions = (labels: Record<string, string>) =>
 // BR-05, QĐ-65: không có loại "Bí mật"
 const TYPE_OPTIONS = toOptions(TYPE_LABEL).filter((o) => o.value !== "SECRET");
 const STATUS_OPTIONS = Object.entries(STATUS).map(([value, { label }]) => ({ value, label }));
-
-/** MSG-A03-03 / MSG-A03-04 (E2). */
-const loadMessage = (error: unknown) => {
-  if (error instanceof NetworkError) return requireMsg(MISSION_MSG.offline).body;
-  if (error instanceof ApiError && error.status >= 500) {
-    return requireMsg(MISSION_MSG.serverBusy).body;
-  }
-  return errorMessageOf(error);
-};
 
 /** ADM-03 Kho nhiệm vụ: bảng, lọc / tìm trên URL, nhân bản, xóa. */
 export function MissionLibraryScreen() {
@@ -99,7 +89,7 @@ export function MissionLibraryScreen() {
     onSuccess: (_, m) => toast({ tone: "success", title: `Đã xóa ${m.code}.` }),
     onError: (error) => {
       // MSG-A03-02 (V-01, E1); mất mạng, 5xx, hết phiên đã báo chung
-      if (error instanceof ApiError && error.status < 500 && ![401, 403].includes(error.status)) {
+      if (isBusinessError(error)) {
         toast({ tone: "danger", title: error.displayMessage ?? "Không xóa được." });
       }
     },
@@ -247,7 +237,8 @@ export function MissionLibraryScreen() {
           loading={missions.isLoading}
           error={
             missions.error
-              ? { message: loadMessage(missions.error), onRetry: () => missions.refetch() }
+              ? // MSG-A03-03 / MSG-A03-04 (E2): cùng nội dung với MSG chung
+                { message: errorMessageOf(missions.error), onRetry: () => missions.refetch() }
               : undefined
           }
           empty={{

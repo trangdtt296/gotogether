@@ -18,7 +18,7 @@ import {
   Textarea,
   toast,
 } from "@/components/ui";
-import { formatVnDateTime } from "@/features/legal/effective-time";
+import { formatVnDateTime } from "@/lib/effective-time";
 import { DIFFICULTY_LABEL } from "@/features/missions/types";
 import { PROPOSAL_STATUS, proposalQueryKeys } from "@/features/proposals/status";
 import { api, unwrap, type Schema } from "@/lib/api/client";

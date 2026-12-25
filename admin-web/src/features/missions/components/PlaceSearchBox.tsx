@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useId, useRef, useState } from "react";
 import { Spinner } from "@/components/ui";
 import { fieldStyles } from "@/components/ui";
+import { missionQueryKeys } from "@/features/missions/types";
 import { api, unwrap, type Schema } from "@/lib/api/client";
 import styles from "./missions.module.css";
 
@@ -50,7 +51,7 @@ export function PlaceSearchBox({
 
   const enabled = term.length >= MIN_CHARS && Boolean(cityId) && !disabled;
   const search = useQuery({
-    queryKey: ["admin", "missions", "places", cityId, term],
+    queryKey: [...missionQueryKeys.all, "places", cityId, term],
     queryFn: () =>
       unwrap(api.GET("/admin/missions/places", { params: { query: { q: term, cityId } } })),
     enabled,

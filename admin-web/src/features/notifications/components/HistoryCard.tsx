@@ -3,7 +3,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { DataTable, Pagination, type Column } from "@/components/data";
 import { Badge, Card } from "@/components/ui";
-import { formatVnDateTime } from "@/features/legal/effective-time";
+import { formatVnDateTime } from "@/lib/effective-time";
 import {
   audienceLabel,
   CATEGORIES,

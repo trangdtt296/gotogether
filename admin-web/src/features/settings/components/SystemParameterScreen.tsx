@@ -20,7 +20,7 @@ import {
   Textarea,
   toast,
 } from "@/components/ui";
-import { toVnLocal, vnLocalToIso, formatVnDateTime } from "@/features/legal/effective-time";
+import { toVnLocal, vnLocalToIso, formatVnDateTime } from "@/lib/effective-time";
 import { auditLogHref } from "@/features/audit/link";
 import { DueDataPanel } from "@/features/operations/components/DueDataPanel";
 import { DUE_DATA_TAB } from "@/features/operations/types";
