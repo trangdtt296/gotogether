@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { UnsavedChangesGuard } from "@/components/feedback/UnsavedChanges/UnsavedChanges";
+import { LoadError } from "@/components/data";
 import { PageHeader } from "@/components/layout";
 import {
   Button,
@@ -24,7 +25,7 @@ import { auditLogHref } from "@/features/audit/link";
 import { DueDataPanel } from "@/features/operations/components/DueDataPanel";
 import { DUE_DATA_TAB } from "@/features/operations/types";
 import { api, unwrap } from "@/lib/api/client";
-import { errorMessageOf } from "@/lib/http";
+import { errorMessageOf, isBusinessError } from "@/lib/http";
 import { outOfRangeMsg, SETTINGS_MSG, settingsConfirm } from "@/features/settings/messages";
 import { requireMsg } from "@/lib/messages";
 import {
@@ -59,12 +60,7 @@ export function SystemParameterScreen() {
     <>
       <PageHeader title="Tham số hệ thống" />
       {query.error ? (
-        <Card>
-          <p role="alert">{errorMessageOf(query.error)}</p>
-          <Button variant="secondary" onClick={() => query.refetch()}>
-            Thử lại
-          </Button>
-        </Card>
+        <LoadError message={errorMessageOf(query.error)} onRetry={() => void query.refetch()} />
       ) : (
         <Skeleton width="100%" height={420} />
       )}
@@ -129,7 +125,7 @@ function SettingsForm({ data }: { data: SystemParameters }) {
     },
     onError: (error) => {
       setStep(null);
-      toast({ tone: "danger", title: errorMessageOf(error) });
+      if (isBusinessError(error)) toast({ tone: "danger", title: errorMessageOf(error) });
     },
   });
 

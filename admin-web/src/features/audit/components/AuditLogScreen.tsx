@@ -10,7 +10,7 @@ import { actionLabel, targetText, targetTypeLabel } from "@/features/audit/label
 import { api, unwrap, type Schema } from "@/lib/api/client";
 import { ADMIN_ROLES, ROLE_LABEL, type AdminRole } from "@/lib/auth/permissions";
 import { API_PROXY_PATH } from "@/lib/env";
-import { errorMessageOf, NetworkError, toApiError } from "@/lib/http";
+import { errorMessageOf, isBusinessError, NetworkError, toApiError } from "@/lib/http";
 import { useListParams } from "@/lib/list/use-list-params";
 import { requireMsg } from "@/lib/messages";
 import styles from "./audit.module.css";
@@ -108,7 +108,9 @@ export function AuditLogScreen() {
       URL.revokeObjectURL(url);
     },
     onSuccess: () => void logs.refetch(),
-    onError: (error) => toast({ tone: "danger", title: errorMessageOf(error) }),
+    onError: (error) => {
+      if (isBusinessError(error)) toast({ tone: "danger", title: errorMessageOf(error) });
+    },
   });
 
   const columns: Column<Entry>[] = [

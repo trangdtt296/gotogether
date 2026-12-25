@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { UnsavedChangesGuard } from "@/components/feedback/UnsavedChanges/UnsavedChanges";
-import { FilterGrid, FilterWide } from "@/components/data";
+import { FilterGrid, FilterWide, LoadError } from "@/components/data";
 import { PageHeader } from "@/components/layout";
 import {
   Banner,
@@ -52,7 +52,7 @@ import {
 } from "@/features/schedule/types";
 import { api, unwrap } from "@/lib/api/client";
 import { useCan } from "@/lib/auth/session-context";
-import { ApiError, errorMessageOf, NetworkError } from "@/lib/http";
+import { ApiError, errorMessageOf } from "@/lib/http";
 import { formatDayMonth } from "@/lib/format";
 import { msgButtons, requireMsg } from "@/lib/messages";
 import { MissionPickerDialog } from "./MissionPickerDialog";
@@ -426,18 +426,12 @@ export function ScheduleScreen() {
                   ))}
                 </div>
               )}
-              {/* Mất kết nối chỉ báo bằng toast; còn dữ liệu cũ thì cứ hiện */}
-              {failed && !(failed.error instanceof NetworkError) && (
-                <Banner
-                  tone="danger"
-                  action={
-                    <Button variant="secondary" size="sm" onClick={() => void failed.refetch()}>
-                      {msgButtons(requireMsg(SCHEDULE_MSG.offline))[0]}
-                    </Button>
-                  }
-                >
-                  {errorMessageOf(failed.error)}
-                </Banner>
+              {/* E3: lỗi đã báo bằng toast; còn dữ liệu cũ thì cứ hiện */}
+              {failed && (
+                <LoadError
+                  message={errorMessageOf(failed.error)}
+                  onRetry={() => void failed.refetch()}
+                />
               )}
               {past.length > 0 && (
                 <button

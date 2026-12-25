@@ -117,14 +117,14 @@ Chụp ngày 24/12/2026, dữ liệu và ảnh nền mẫu. Khi ảnh và wirefr
 | Mã | Loại | Cách hiển thị | Tiêu đề | Nội dung | Nút |
 | --- | --- | --- | --- | --- | --- |
 | MSG-A20-01 | Lỗi | Dòng lỗi |  | Tệp chưa đúng định dạng hoặc kích thước khung chuẩn. |  |
-| MSG-A20-02 | Lỗi | Banner |  | Không tắt được: phải luôn có ít nhất 1 mẫu poster đang bật. |  |
+| MSG-A20-02 | Lỗi | Toast |  | Không tắt được: phải luôn có ít nhất 1 mẫu poster đang bật. |  |
 | MSG-A20-03 | Thành công | Toast |  | Đã lưu {tên}. |  |
 
 ## 10. Tiêu chí nghiệm thu (Given / When / Then)
 
 | Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
 | --- | --- | --- | --- |
-| AT-01 | Chỉ còn 1 mẫu Cơ bản đang bật | Bấm Tắt | Không cho tắt, hiện cảnh báo MSG-A20-02 |
+| AT-01 | Chỉ còn 1 mẫu Cơ bản đang bật | Bấm Tắt | Không cho tắt, hiện toast MSG-A20-02 |
 
 ## 11. Dữ liệu sử dụng
 

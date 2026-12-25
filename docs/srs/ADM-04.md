@@ -170,8 +170,8 @@ _Tạo nhiệm vụ_
 | --- | --- | --- | --- | --- | --- |
 | MSG-A04-01 | Lỗi | Dòng lỗi dưới ô |  | {Chi tiết lỗi của ô}. |  |
 | MSG-A04-02 | Lỗi | Dòng lỗi dưới bản đồ |  | Địa điểm nằm ngoài vùng của {thành phố}. |  |
-| MSG-A04-03 | Lỗi | Banner đầu trang | Mất kết nối | Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại. | Thử lại |
-| MSG-A04-04 | Lỗi | Banner đầu trang | Hệ thống đang bận | Máy chủ chưa phản hồi. Bạn thử lại sau ít phút. | Thử lại |
+| MSG-A04-03 | Lỗi | Toast | Mất kết nối | Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại. | Thử lại |
+| MSG-A04-04 | Lỗi | Toast | Hệ thống đang bận | Máy chủ chưa phản hồi. Bạn thử lại sau ít phút. | Thử lại |
 | MSG-A04-05 | Thành công | Toast |  | Đã lưu {mã nhiệm vụ}. |  |
 | MSG-A04-06 | Lỗi | Banner đầu trang |  | (đã bỏ) |  |
 | MSG-A04-07 | Lỗi | Banner đầu trang |  | Nhiệm vụ đã lên lịch hoặc đã phát hành: chỉ sửa được tên, mô tả. Tải lại trang để xem bản mới nhất. |  |

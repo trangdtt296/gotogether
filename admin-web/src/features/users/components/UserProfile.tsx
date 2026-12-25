@@ -2,6 +2,7 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { LoadError } from "@/components/data";
 import { Badge, Banner, Button, Card, Icon, Skeleton, toast } from "@/components/ui";
 import { formatVnDate, formatVnDateTime } from "@/features/legal/effective-time";
 import {
@@ -38,16 +39,7 @@ export function UserProfile({ id }: { id: number }) {
     return (
       <Card>
         {query.error ? (
-          <Banner
-            tone="danger"
-            action={
-              <Button variant="secondary" onClick={() => void query.refetch()}>
-                Thử lại
-              </Button>
-            }
-          >
-            {errorMessageOf(query.error)}
-          </Banner>
+          <LoadError message={errorMessageOf(query.error)} onRetry={() => void query.refetch()} />
         ) : (
           <Skeleton height="320px" />
         )}

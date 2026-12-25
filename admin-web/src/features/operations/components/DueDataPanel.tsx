@@ -2,12 +2,13 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { LoadError } from "@/components/data";
 import { Button, Card, ConfirmDialog, Skeleton, toast } from "@/components/ui";
 import { formatVnDateTime } from "@/features/legal/effective-time";
 import { cleanConfirm, cleanedToast } from "@/features/operations/messages";
 import { operationsQueryKeys, totalOf, type DueData } from "@/features/operations/types";
 import { api, unwrap } from "@/lib/api/client";
-import { errorMessageOf } from "@/lib/http";
+import { errorMessageOf, isBusinessError } from "@/lib/http";
 import styles from "./operations.module.css";
 
 const ROWS: { key: keyof Omit<DueData, "lastRunAt">; label: string }[] = [
@@ -31,7 +32,9 @@ export function DueDataPanel() {
   const clean = useMutation({
     mutationFn: () => unwrap(api.POST("/admin/due-data/clean")),
     onSuccess: (done) => toast({ tone: "success", title: cleanedToast(done) }),
-    onError: (error) => toast({ tone: "danger", title: errorMessageOf(error) }),
+    onError: (error) => {
+      if (isBusinessError(error)) toast({ tone: "danger", title: errorMessageOf(error) });
+    },
     onSettled: () => {
       setConfirming(false);
       void queryClient.invalidateQueries({ queryKey: operationsQueryKeys.dueData });
@@ -39,15 +42,8 @@ export function DueDataPanel() {
     },
   });
 
-  if (due.error) {
-    return (
-      <Card>
-        <p role="alert">{errorMessageOf(due.error)}</p>
-        <Button variant="secondary" onClick={() => due.refetch()}>
-          Thử lại
-        </Button>
-      </Card>
-    );
+  if (due.error && !due.data) {
+    return <LoadError message={errorMessageOf(due.error)} onRetry={() => void due.refetch()} />;
   }
   if (!due.data) return <Skeleton width="100%" height={240} />;
 

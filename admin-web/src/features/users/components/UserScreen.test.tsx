@@ -1,10 +1,13 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import type { AdminRole } from "@/lib/auth/permissions";
 import { SessionProvider } from "@/lib/auth/session-context";
+import { Providers } from "@/app/providers";
+import { clearToasts } from "@/components/ui";
 import { server } from "@/test/msw/server";
 import { UserScreen } from "./UserScreen";
+
+afterEach(clearToasts);
 
 vi.stubGlobal(
   "ResizeObserver",
@@ -97,13 +100,11 @@ function renderScreen({
     }),
   );
   render(
-    <QueryClientProvider
-      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
-    >
+    <Providers>
       <SessionProvider session={{ email: "a@b.c", role }}>
         <UserScreen />
       </SessionProvider>
-    </QueryClientProvider>,
+    </Providers>,
   );
   return sent;
 }
@@ -162,7 +163,7 @@ describe("UserScreen (ADM-16)", () => {
     const dialog = await screen.findByRole("dialog");
     fillReason(dialog, "Gian lận ảnh nhiều lần");
     fireEvent.click(within(dialog).getByRole("button", { name: "Khóa" }));
-    expect(await within(dialog).findByText("Mất kết nối")).toBeInTheDocument();
+    expect(await screen.findByText("Mất kết nối")).toBeInTheDocument();
     expect(within(dialog).getByRole("textbox", { name: /Lý do/ })).toHaveValue(
       "Gian lận ảnh nhiều lần",
     );

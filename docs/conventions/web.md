@@ -14,7 +14,7 @@ src/
 ├── components/data/           DataTable, Pagination, FilterPanel, FilterGrid, KpiTile, StatCard; texts.ts (chữ dùng chung của bảng)
 ├── components/form/           FormRootError (lỗi chung của form)
 ├── components/layout/         AdminShell, Sidebar, PageHeader
-├── components/feedback/       NetworkBanner (banner "Mất kết nối" chung)
+├── components/feedback/       connectionToast (toast "Mất kết nối", "Hệ thống đang bận" chung)
 ├── features/<feature>/        tên trùng module backend: missions, groups, proposals, moderation, users…
 │   ├── api.ts                 query key factory + hook TanStack Query (chỉ ở đây gọi `api`)
 │   ├── schema.ts              Zod – các kiểm tra V-xx của SRS
@@ -127,11 +127,9 @@ export default async function UsersPage() {
 | Lỗi | Xử lý | Màn hình làm gì |
 |---|---|---|
 | 401 | Về `/login?next=...` (ADM-01) | Không |
-| Mất mạng | Banner "Mất kết nối" (MSG-A01-05) có nút "Thử lại" | Không |
+| Mất mạng, 5xx (tải và gửi) | Toast "Mất kết nối" (MSG-A01-05), "Hệ thống đang bận" (MSG-A01-06) hoặc MSG riêng nếu có mã, có nút "Thử lại". 502 / 503 / 504 khi tải thì tự tải lại khi máy chủ chạy | Chưa có dữ liệu nào: `<LoadError>` (`DataTable` đã có sẵn). Không vẽ `Banner` |
 | 403 | Toast nội dung backend trả ("Bạn không có quyền…") | Không |
-| 5xx của mutation | Toast "Hệ thống đang bận" (MSG-A01-06) hoặc MSG riêng nếu có mã | Không |
-| 5xx của query | Không xử lý chung | Hiện tại chỗ bằng `errorMessageOf(error)` (trạng thái lỗi của `DataTable`…) |
-| 4xx khác (MSG của SRS) | Không xử lý chung | Form: `applyApiErrorToForm`; còn lại: `errorMessageOf(error)` |
+| 4xx khác (MSG của SRS) | Không xử lý chung | Form: `applyApiErrorToForm`; còn lại: `if (isBusinessError(error)) toast(...)` |
 
 - Không tự gọi lại lỗi 4xx và mất mạng; lỗi 5xx thử lại 1 lần.
 - Query / mutation tự hiện mọi lỗi của nó thì đặt `meta: { silentError: true }`.

@@ -18,7 +18,7 @@ import { auditLogHref } from "@/features/audit/link";
 import { api, unwrap } from "@/lib/api/client";
 import { useCan } from "@/lib/auth/session-context";
 import { formatNumber } from "@/lib/format";
-import { ApiError } from "@/lib/http";
+import { ApiError, isBusinessError } from "@/lib/http";
 import { COMMON_MSG, requireMsg } from "@/lib/messages";
 import { cityConfirm, cityMsg } from "@/features/cities/messages";
 import { cityQueryKeys, type City, type CityDetail } from "@/features/cities/types";
@@ -32,9 +32,6 @@ const CityBoundaryMap = dynamic(() => import("./CityBoundaryMap"), {
 });
 
 /** Lỗi nghiệp vụ (4xx trừ 401 / 403): mất mạng, 5xx, hết phiên, thiếu quyền đã báo chung. */
-const isBusinessError = (error: unknown): error is ApiError =>
-  error instanceof ApiError && error.status < 500 && ![401, 403].includes(error.status);
-
 /**
  * ADM-18 Danh mục: bảng thành phố và ranh giới tỉnh của thành phố đang chọn. Vai trò Quản trị sửa
  * được; Nội dung chỉ xem (ADM-18:VIEW). Không còn danh mục trường / khu vực (QĐ-01).

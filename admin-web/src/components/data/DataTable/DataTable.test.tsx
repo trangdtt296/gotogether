@@ -62,7 +62,7 @@ describe("DataTable", () => {
     expect(onClear).toHaveBeenCalled();
   });
 
-  it("lỗi tải hiện banner + Thử lại", () => {
+  it("lỗi tải khi chưa có dữ liệu thì hiện khung Thử lại", () => {
     const onRetry = vi.fn();
     render(
       <DataTable
@@ -74,7 +74,7 @@ describe("DataTable", () => {
         error={{ message: "Không tải được dữ liệu", onRetry }}
       />,
     );
-    expect(screen.getByRole("alert")).toHaveTextContent("Không tải được dữ liệu");
+    expect(screen.getByRole("status")).toHaveTextContent("Không tải được dữ liệu");
     fireEvent.click(screen.getByRole("button", { name: "Thử lại" }));
     expect(onRetry).toHaveBeenCalled();
   });

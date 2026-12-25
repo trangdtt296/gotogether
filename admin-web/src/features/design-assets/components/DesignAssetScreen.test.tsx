@@ -1,10 +1,12 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
-import { ToastProvider } from "@/components/ui";
+import { Providers } from "@/app/providers";
+import { clearToasts } from "@/components/ui";
 import { requireMsg } from "@/lib/messages";
 import { server } from "@/test/msw/server";
 import { DesignAssetScreen } from "./DesignAssetScreen";
+
+afterEach(clearToasts);
 
 vi.stubGlobal(
   "ResizeObserver",
@@ -72,13 +74,9 @@ function renderScreen(templates: object[] = [basic, night]) {
     http.get("*/api/admin/badges", () => HttpResponse.json([pathfinder, fullSeason])),
   );
   render(
-    <QueryClientProvider
-      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
-    >
-      <ToastProvider>
-        <DesignAssetScreen />
-      </ToastProvider>
-    </QueryClientProvider>,
+    <Providers>
+      <DesignAssetScreen />
+    </Providers>,
   );
 }
 
@@ -109,7 +107,7 @@ test("AT-01 (ADM-20): tắt mẫu Cơ bản cuối cùng thì không cho, hiện
   const card = await screen.findByRole("listitem", { name: "Cơ bản" });
   fireEvent.click(within(card).getByRole("switch", { name: "Dùng trên app" }));
 
-  expect(await screen.findByRole("alert")).toHaveTextContent(requireMsg("MSG-A20-02").body);
+  expect(await screen.findByText(requireMsg("MSG-A20-02").body)).toBeInTheDocument();
   expect(within(card).getByRole("switch")).toBeChecked();
 });
 

@@ -2,6 +2,7 @@
 
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
+import { isConnectionError } from "@/lib/http";
 import { Badge, Banner, Button, Checkbox } from "@/components/ui";
 import {
   confirmDeletion,
@@ -32,7 +33,7 @@ export function DeletionFlow({ footer }: { footer: React.ReactNode }) {
 
   const confirm = useMutation({
     mutationFn: confirmDeletion,
-    meta: { silentError: true },
+    meta: { connectionErrorOnly: true },
     onSuccess: ({ purgeAfter }) => setStep({ name: "done", purgeAfter }),
   });
 
@@ -83,7 +84,7 @@ export function DeletionFlow({ footer }: { footer: React.ReactNode }) {
             không lấy lại được quyền này.
           </p>
         )}
-        {confirm.error && (
+        {confirm.error && !isConnectionError(confirm.error) && (
           <Banner tone="danger" title={errorTitleOf(confirm.error)}>
             {errorMessageOf(confirm.error)}
           </Banner>

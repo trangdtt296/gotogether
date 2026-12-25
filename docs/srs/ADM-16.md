@@ -130,10 +130,10 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | MSG-A16-01 | Xác nhận | Popup | Khóa tài khoản {tên đăng nhập}? | Người dùng bị đăng xuất ngay và không đăng nhập được tới khi mở khóa. | Hủy, Khóa |
 | MSG-A16-02 | Lỗi | Dòng lỗi |  | Ngày sinh này dưới 16 tuổi, không lưu được. |  |
 | MSG-A16-03 | Thông báo | Khung |  | Không tìm thấy người dùng phù hợp. |  |
-| MSG-A16-04 | Lỗi | Banner trong hộp thoại | Mất kết nối | Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại. | Thử lại |
+| MSG-A16-04 | Lỗi | Toast | Mất kết nối | Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại. | Thử lại |
 | MSG-A16-05 | Lỗi | Dòng lỗi |  | Bạn nhập lý do (10–300 ký tự). |  |
 | MSG-A16-06 | Xác nhận | Popup | Gửi bản sao dữ liệu cho {tên đăng nhập}? | Link tải được gửi tới email của tài khoản. Bạn không xem được nội dung tệp. | Hủy, Tạo tệp và gửi |
-| MSG-A16-07 | Lỗi | Banner trong hộp thoại | Chưa gửi được email | Yêu cầu vẫn đang chờ. Bạn thử lại sau ít phút nhé. | Thử lại |
+| MSG-A16-07 | Lỗi | Toast | Chưa gửi được email | Yêu cầu vẫn đang chờ. Bạn thử lại sau ít phút nhé. | Thử lại |
 | MSG-A16-08 | Thông báo | Toast |  | Đã gửi link tải tới email của người dùng. |  |
 
 ## 10. Tiêu chí nghiệm thu (Given / When / Then)

@@ -1,15 +1,8 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import {
-  Badge,
-  Banner,
-  Button,
-  Dialog,
-  DifficultyBadge,
-  Skeleton,
-  type Difficulty,
-} from "@/components/ui";
+import { LoadError } from "@/components/data";
+import { Badge, Button, Dialog, DifficultyBadge, Skeleton, type Difficulty } from "@/components/ui";
 import {
   missionQueryKeys,
   SOURCE_LABEL,
@@ -56,16 +49,7 @@ export function MissionPreviewDialog({
     >
       {detail.isLoading && <Skeleton height={160} radius="var(--radius-md)" />}
       {detail.isError && (
-        <Banner
-          tone="danger"
-          action={
-            <Button variant="secondary" size="sm" onClick={() => detail.refetch()}>
-              Thử lại
-            </Button>
-          }
-        >
-          {errorMessageOf(detail.error)}
-        </Banner>
+        <LoadError message={errorMessageOf(detail.error)} onRetry={() => void detail.refetch()} />
       )}
       {m && (
         <dl className={styles.detail}>

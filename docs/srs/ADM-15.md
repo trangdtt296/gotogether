@@ -154,7 +154,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | --- | --- | --- | --- | --- | --- |
 | MSG-A15-01 | Xác nhận | Popup | Hủy lượt hoàn thành? | Nhóm {tên nhóm} bị trừ {x} điểm, {n} thành viên mất tem nhiệm vụ này. | Không, Hủy lượt |
 | MSG-A15-02 | Lỗi | Popup | Đang được xử lý | {Tên} đang xử lý mục này. | Đã hiểu |
-| MSG-A15-03 | Lỗi | Banner đầu trang | Mất kết nối | Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại. | Thử lại |
+| MSG-A15-03 | Lỗi | Toast | Mất kết nối | Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại. | Thử lại |
 | MSG-A15-04 | Lỗi | Dòng lỗi |  | Nội dung trả lời 10–1.000 ký tự. |  |
 | MSG-A15-05 | Lỗi | Dòng chữ dưới lựa chọn Hủy lượt hoàn thành |  | Mùa đã chốt, không hủy được lượt này. |  |
 

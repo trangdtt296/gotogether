@@ -1,6 +1,7 @@
 "use client";
 
-import { Banner, Button, Checkbox, EmptyState, Skeleton, type IconName } from "@/components/ui";
+import { Button, Checkbox, EmptyState, Skeleton, type IconName } from "@/components/ui";
+import { LoadError } from "@/components/data/LoadError/LoadError";
 import { DATA_TEXT } from "@/components/data/texts";
 import styles from "./DataTable.module.css";
 
@@ -44,7 +45,7 @@ export interface DataTableProps<T> {
   rows: T[] | undefined;
   getRowId: (row: T) => string;
   loading?: boolean;
-  /** Lỗi tải: banner danger + Thử lại (không dùng EmptyState). */
+  /** Lỗi tải khi chưa có dòng nào: khung LoadError + Thử lại (không dùng EmptyState). */
   error?: { message: React.ReactNode; onRetry: () => void };
   /** Chưa có dữ liệu – nên có nút tạo. */
   empty: { title: string; description: React.ReactNode; action?: React.ReactNode };
@@ -141,18 +142,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
 
   // Tải lại lỗi mà còn dữ liệu cũ thì giữ bảng, lỗi đã báo bằng toast
   if (error && !rows?.length) {
-    return (
-      <Banner
-        tone="danger"
-        action={
-          <Button variant="secondary" onClick={error.onRetry}>
-            {DATA_TEXT.retry}
-          </Button>
-        }
-      >
-        {error.message}
-      </Banner>
-    );
+    return <LoadError message={error.message} onRetry={error.onRetry} />;
   }
   // Rỗng / không có kết quả vẫn giữ khung và header bảng; thông báo nằm trong thân bảng
   const isEmpty = !loading && rows?.length === 0;

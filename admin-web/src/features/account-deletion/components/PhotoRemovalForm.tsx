@@ -5,6 +5,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { isConnectionError } from "@/lib/http";
 import { Banner, Button, fieldStyles, Icon, Input, Textarea } from "@/components/ui";
 import { sendPhotoRemoval } from "@/features/account-deletion/api";
 import { deletionMsg, errorMessageOf } from "@/features/account-deletion/messages";
@@ -40,7 +41,7 @@ export function PhotoRemovalForm({ onBack }: { onBack: () => void }) {
     defaultValues: { email: "", description: "" },
   });
   const { errors } = form.formState;
-  const send = useMutation({ mutationFn: sendPhotoRemoval, meta: { silentError: true } });
+  const send = useMutation({ mutationFn: sendPhotoRemoval, meta: { connectionErrorOnly: true } });
 
   // V-04
   const addPhotos = (files: File[]) => {
@@ -135,7 +136,9 @@ export function PhotoRemovalForm({ onBack }: { onBack: () => void }) {
               : `Tối đa ${MAX_PHOTOS} ảnh JPG hoặc PNG, mỗi ảnh không quá 10 MB.`}
           </span>
         </div>
-        {send.error && <Banner tone="danger">{errorMessageOf(send.error)}</Banner>}
+        {send.error && !isConnectionError(send.error) && (
+          <Banner tone="danger">{errorMessageOf(send.error)}</Banner>
+        )}
         <Button type="submit" block loading={send.isPending}>
           Gửi yêu cầu
         </Button>

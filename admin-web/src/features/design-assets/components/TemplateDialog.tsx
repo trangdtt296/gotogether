@@ -22,7 +22,7 @@ import {
   type TextTone,
 } from "@/features/design-assets/types";
 import { api, unwrap } from "@/lib/api/client";
-import { errorMessageOf } from "@/lib/http";
+import { errorMessageOf, isBusinessError } from "@/lib/http";
 import { requireMsg } from "@/lib/messages";
 import { PosterPreview } from "./PosterPreview";
 import styles from "./assets.module.css";
@@ -69,7 +69,6 @@ export function TemplateDialog({
       client.invalidateQueries({ queryKey: templatesKey });
       onClose();
     },
-    meta: { silentError: true },
   });
 
   // V-01
@@ -123,7 +122,9 @@ export function TemplateDialog({
     >
       <div className={styles.dialog}>
         <div className={styles.stack}>
-          {save.error && <Banner tone="danger">{errorMessageOf(save.error)}</Banner>}
+          {isBusinessError(save.error) && (
+            <Banner tone="danger">{errorMessageOf(save.error)}</Banner>
+          )}
           <Input
             name="name"
             label="Tên mẫu"

@@ -148,7 +148,7 @@ _Duyệt đề xuất_
 | --- | --- | --- | --- | --- | --- |
 | MSG-A07-01 | Lỗi | Dòng lỗi |  | Bạn nhập ghi chú cho người gửi (10–300 ký tự). |  |
 | MSG-A07-02 | Lỗi | Popup | Đề xuất đã được xử lý | {Tên} vừa chuyển đề xuất sang “{trạng thái}”. | Tải lại |
-| MSG-A07-03 | Lỗi | Banner đầu trang | Mất kết nối | Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại. | Thử lại |
+| MSG-A07-03 | Lỗi | Toast | Mất kết nối | Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại. | Thử lại |
 | MSG-A07-04 | Lỗi | Dòng lỗi |  | Tích đủ các mục kiểm tra trước khi duyệt. |  |
 
 ## 10. Tiêu chí nghiệm thu (Given / When / Then)

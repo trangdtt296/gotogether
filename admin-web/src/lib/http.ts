@@ -42,12 +42,22 @@ export class ApiError extends Error {
   }
 }
 
-/** Lỗi không kết nối được máy chủ: hiện banner "Mất kết nối" đầu trang (MSG-A01-05). */
+/** Lỗi không kết nối được máy chủ: toast "Mất kết nối" (MSG-A01-05). */
 export class NetworkError extends Error {
   constructor() {
     super("Mất kết nối tới máy chủ.");
     this.name = "NetworkError";
   }
+}
+
+/** Mất mạng hoặc máy chủ lỗi (5xx): đã báo bằng toast chung, màn hình không hiện lại. */
+export function isConnectionError(error: unknown): boolean {
+  return error instanceof NetworkError || (error instanceof ApiError && error.status >= 500);
+}
+
+/** Lỗi nghiệp vụ màn hình phải tự hiện: 4xx trừ 401, 403 (đã xử lý chung). */
+export function isBusinessError(error: unknown): error is ApiError {
+  return error instanceof ApiError && error.status < 500 && ![401, 403].includes(error.status);
 }
 
 interface ProblemBody {

@@ -69,7 +69,7 @@ export function LockDialog({
       }
     >
       <div className={styles.stack}>
-        <ActionError error={save.error} onRetry={submit} />
+        <ActionError error={save.error} />
         <Textarea
           name="reason"
           label="Lý do"

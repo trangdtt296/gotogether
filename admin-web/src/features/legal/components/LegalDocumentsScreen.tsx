@@ -19,7 +19,7 @@ import { Badge, Button, ConfirmDialog, Icon, TabPanel, Tabs, toast } from "@/com
 import { auditLogHref } from "@/features/audit/link";
 import { api, unwrap } from "@/lib/api/client";
 import { formatNumber } from "@/lib/format";
-import { ApiError } from "@/lib/http";
+import { ApiError, isBusinessError } from "@/lib/http";
 import { COMMON_MSG, requireMsg } from "@/lib/messages";
 import { formatVnDateTime } from "@/features/legal/effective-time";
 import { legalConfirm, legalMsg } from "@/features/legal/messages";
@@ -48,9 +48,6 @@ type PendingAction =
   | { kind: "deleteDraft"; draft: LegalDocumentDraft };
 
 /** Lỗi nghiệp vụ (4xx trừ 401 / 403): mất mạng, 5xx, hết phiên, thiếu quyền đã báo chung. */
-const isBusinessError = (error: unknown): error is ApiError =>
-  error instanceof ApiError && error.status < 500 && ![401, 403].includes(error.status);
-
 /**
  * ADM-26 Điều khoản và chính sách: chọn văn bản (tab), trạng thái hiện tại, 1 bảng gồm bản nháp và
  * phiên bản. Cột "Thao tác" theo trạng thái: Bản nháp (Sửa, Xóa) · Đã lên lịch (Xem, Hủy lịch –

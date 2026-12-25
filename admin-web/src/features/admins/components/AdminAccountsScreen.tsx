@@ -18,7 +18,7 @@ import { api, unwrap } from "@/lib/api/client";
 import { ROLE_LABEL } from "@/lib/auth/permissions";
 import { useCan } from "@/lib/auth/session-context";
 import { formatDateTime } from "@/lib/format";
-import { ApiError } from "@/lib/http";
+import { ApiError, isBusinessError } from "@/lib/http";
 import { COMMON_MSG, requireMsg } from "@/lib/messages";
 import { ADMIN_MSG, lastAdminPopup } from "@/features/admins/messages";
 import { ACCOUNT_STATUS, adminAccountKeys, type AdminAccount } from "@/features/admins/types";
@@ -26,9 +26,6 @@ import { AddAdminDialog } from "./AddAdminDialog";
 import { ChangeRoleDialog } from "./ChangeRoleDialog";
 
 /** Lỗi nghiệp vụ (4xx trừ 401 / 403): mất mạng, 5xx, hết phiên, thiếu quyền đã báo chung. */
-const isBusinessError = (error: unknown): error is ApiError =>
-  error instanceof ApiError && error.status < 500 && ![401, 403].includes(error.status);
-
 /**
  * ADM-23 Tài khoản quản trị: mời, khóa / mở khóa, đổi vai trò, gửi lại lời mời. MVP chỉ có 3 vai
  * trò Quản trị / Nội dung / Kiểm duyệt (V-02 chưa cần). Còn thiếu: phạm vi tài trợ, xác thực 2 bước.
