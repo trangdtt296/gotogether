@@ -14,6 +14,11 @@
     <string>GoTogether dùng thư viện ảnh để bạn chọn ảnh đại diện.</string>
     <key>CFBundleDevelopmentRegion</key>
     <string>$(DEVELOPMENT_LANGUAGE)</string>
+    <!-- App chỉ có tiếng Việt: menu và hộp thoại do iOS vẽ cũng hiện tiếng Việt -->
+    <key>CFBundleLocalizations</key>
+    <array>
+        <string>vi</string>
+    </array>
     <key>CFBundleDisplayName</key>
     <string>$(BUNDLE_DISPLAY_NAME)</string>
     <key>CFBundleExecutable</key>
