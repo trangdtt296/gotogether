@@ -245,6 +245,22 @@ _Đã tới nơi, cách điểm nhiệm vụ 18 m_
 | --- | --- | --- | --- |
 | AT-01 | Ngày cuối tuần chơi, 23:58:30 (giờ máy chủ), nhóm đủ 2 người, đứng trong bán kính | Bấm “Check-in” | Máy chủ từ chối, mở APP-21 MSG-21-12; không bắt đầu đồng hồ |
 | AT-02 | Nhiệm vụ bí mật, tài khoản không có Premium (mở từ link) | Bấm “Check-in” | Máy chủ từ chối, mở APP-21 MSG-21-13 |
+| AT-03 | Nhiệm vụ một điểm, nhóm đủ 2 người, đứng trong bán kính, sai số không quá 50 m | Bấm “Check-in” | Máy chủ lưu 1 lượt với đúng 1 điểm vị trí, hạn gửi ảnh sau 2 phút; app chuyển thẳng sang APP-18 với đồng hồ 2 phút (AC-01, BR-04, BR-06) |
+| AT-04 | Nhiệm vụ một điểm bán kính 100 m, đang đứng cách khoảng 230 m | Mở APP-17, rồi đi vào trong bán kính | Lúc đầu hiện khoảng cách, nút “Check-in” khóa, có “Chỉ đường” mở ứng dụng bản đồ; vào trong thì nút bấm được, “Chỉ đường” ẩn (A1, AC-02) |
+| AT-05 | Vị trí gửi lên nằm ngoài bán kính riêng của nhiệm vụ (admin đặt ở ADM-04, không đặt thì theo mặc định) | Gọi check-in | Máy chủ từ chối MSG-21-01 kèm khoảng cách và bán kính, không lưu lượt; app mở APP-21 (BR-01, V-03) |
+| AT-06 | Nhiệm vụ tự do ở Hà Nội | Check-in ở trong, rồi ở ngoài thành phố | Trong thành phố: check-in được ở bất kỳ đâu. Ngoài: nút khóa, không có “Chỉ đường”; máy chủ trả MSG-21-01 (A2, BR-02) |
+| AT-07 | Chưa cho quyền vị trí, hoặc chỉ cho vị trí gần đúng | Mở APP-17; bấm “Mở Cài đặt”, bật vị trí chính xác rồi quay lại app | Hiện MSG-17-01, app không đọc vị trí; quay lại thì app tự đọc lại quyền và bắt đầu lấy vị trí (E1, V-01, AC-04) |
+| AT-08 | Sai số vị trí 80 m | Chờ quá 20 giây; sau đó sai số còn 12 m | Trước 20 giây hiện “Đang xác định vị trí…”, sau đó hiện MSG-17-02, nút khóa; đủ chính xác thì nút bấm được (A4, E2, V-02) |
+| AT-09 | Sai số không quá 50 m nhưng vượt mức admin đã hạ ở ADM-22 | Bấm “Check-in” | Máy chủ từ chối MSG-17-02, không lưu lượt; app hiện MSG-17-02 kèm “Thử lại” (BR-03, V-02) |
+| AT-10 | Android phát hiện vị trí giả lập | Bấm “Check-in” | Máy chủ từ chối MSG-21-03, không lưu lượt; app mở APP-21 (BR-05, V-04) |
+| AT-11 | Mất mạng | Bấm “Check-in”; có mạng lại rồi bấm “Thử lại” | Hiện MSG-17-04 kèm banner MSG-47-01, không sang APP-18; “Thử lại” gửi check-in mới và sang APP-18 (E4, BR-07, V-09, AC-08) |
+| AT-12 | Máy chủ trả lỗi hệ thống | Bấm “Check-in”; bấm “Thử lại” | Hiện MSG-17-03 kèm “Thử lại”, không có banner mất mạng; “Thử lại” gửi check-in mới (E5, AC-08) |
+| AT-13 | Thành viên khác trong nhóm đã hoàn thành nhiệm vụ này | Bấm “Check-in” | Máy chủ từ chối MSG-21-06 kèm tên người gửi và giờ, không lưu lượt; app mở APP-21 (BR-08, V-06) |
+| AT-14 | Người dùng không còn trong nhóm; hoặc nhóm chỉ còn 1 người | Bấm “Check-in” | Máy chủ từ chối MSG-21-07; hoặc MSG-21-10. Không lưu lượt; app mở APP-21 (V-07, V-08) |
+| AT-15 | Tuần của nhiệm vụ đã đóng | Bấm “Check-in” | Máy chủ từ chối MSG-21-05, không lưu lượt; app mở APP-21 (V-05) |
+| AT-16 | Còn đúng 2 phút, rồi còn 1 phút 59 giây tới hết tuần chơi | Bấm “Check-in” | Đúng 2 phút: check-in được, hạn gửi ảnh là lúc hết tuần. Còn 1 phút 59 giây: MSG-21-12 (BR-13, V-10) |
+| AT-17 | APP-17 đang mở và đang lấy vị trí | Bấm Back | Về màn hình trước, app dừng lấy vị trí ngay (BR-04, AC-05) |
+| AT-18 | Lượt check-in trước đã quá 2 phút, chưa gửi ảnh | Check-in lại nhiều lần | Lần nào hợp lệ cũng được lượt mới với hạn 2 phút mới, không giới hạn số lần (BR-06) |
 
 ## 11. Dữ liệu sử dụng
 
