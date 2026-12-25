@@ -161,7 +161,7 @@ _Lịch tuần của mùa đang chạy_
 | MSG-A05-03 | Lỗi | Toast |  | Nhiệm vụ đã được xếp ở tuần {x} của mùa này. |  |
 | MSG-A05-04 | Lỗi | Toast |  | Tuần đã phát hành, không đổi được lịch. |  |
 | MSG-A05-05 | Cảnh báo | Viền ô + banner đầu màn |  | Tuần {x} ở {thành phố} còn thiếu nhiệm vụ {độ khó}. |  |
-| MSG-A05-06 | Lỗi | Banner đầu trang | Mất kết nối | Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại. | Thử lại |
+| MSG-A05-06 | Lỗi | Toast | Mất kết nối | Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại. | Thử lại |
 | MSG-A05-07 | Thông báo | Toast |  | Nhiệm vụ bí mật sẽ có ở giai đoạn sau. |  |
 
 ## 10. Tiêu chí nghiệm thu (Given / When / Then)

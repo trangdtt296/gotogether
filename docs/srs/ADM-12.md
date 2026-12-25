@@ -147,7 +147,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | MSG-A12-02 | Xác nhận | Popup | Dời lịch sự kiện? | Vé cũ giữ nguyên hiệu lực. {n} người có vé sẽ nhận thông báo và email. | Hủy, Dời lịch |
 | MSG-A12-03 | Xác nhận | Popup | Hủy sự kiện? | {n} vé sẽ chuyển sang chờ hoàn tiền. Gõ tên sự kiện để xác nhận. | Không, Hủy sự kiện |
 | MSG-A12-04 | Lỗi | Popup | Đã có sự kiện | Thành phố này đã có sự kiện hiệu lực trong mùa. | Đã hiểu |
-| MSG-A12-05 | Lỗi | Banner đầu trang | Mất kết nối | Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại. | Thử lại |
+| MSG-A12-05 | Lỗi | Toast | Mất kết nối | Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại. | Thử lại |
 
 ## 10. Tiêu chí nghiệm thu (Given / When / Then)
 

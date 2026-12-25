@@ -73,7 +73,7 @@ ADM-02 trả lời hai câu hỏi: hôm nay cần xử lý việc gì, và MVP c
 
 ### Luồng ngoại lệ – E2. Mất mạng / máy chủ lỗi
 
-1. MSG-A02-02 / MSG-A02-03.
+1. MSG-A02-02 / MSG-A02-03 bằng toast. Đang có số liệu cũ thì giữ nguyên; chưa có thì hiện “Chưa tải được dữ liệu” kèm “Thử lại”. “Việc cần làm” không đếm được thì ghi một dòng “Chưa đếm được việc cần làm” kèm “Đếm lại”, không hiện khối cảnh báo.
 
 ## 4. Quy tắc nghiệp vụ
 
@@ -131,8 +131,8 @@ Khác mockup: “Việc cần làm” là khối nổi bật ở đầu trang; t
 | Mã | Loại | Cách hiển thị | Tiêu đề | Nội dung | Nút |
 | --- | --- | --- | --- | --- | --- |
 | MSG-A02-01 | Thông báo | Trong thẻ |  | Chưa có dữ liệu cho bộ lọc này. |  |
-| MSG-A02-02 | Lỗi | Banner đầu trang | Mất kết nối | Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại. | Thử lại |
-| MSG-A02-03 | Lỗi | Banner đầu trang | Hệ thống đang bận | Máy chủ chưa phản hồi. Bạn thử lại sau ít phút. | Thử lại |
+| MSG-A02-02 | Lỗi | Toast | Mất kết nối | Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại. | Thử lại |
+| MSG-A02-03 | Lỗi | Toast | Hệ thống đang bận | Máy chủ chưa phản hồi. Bạn thử lại sau ít phút. | Thử lại |
 
 ## 9. Tiêu chí nghiệm thu (Given / When / Then)
 

@@ -11,7 +11,11 @@ import {
 } from "@/lib/auth/session-config";
 import type { AdminSession } from "@/lib/auth/session-context";
 import { backendFetch } from "@/lib/bff/backend";
+import { ServerUnavailableError } from "@/lib/server-unavailable";
 import { DEFAULT_SCREEN_HREF } from "@/lib/navigation";
+
+/** Máy chủ đang khởi động có thể giữ yêu cầu hơn 1 phút: không để trang trắng chờ theo. */
+const SESSION_TIMEOUT_MS = 10_000;
 
 /**
  * Đọc phiên quản trị ở server (Server Component / Route Handler). Gọi nhiều lần trong một lần
@@ -20,10 +24,10 @@ import { DEFAULT_SCREEN_HREF } from "@/lib/navigation";
  * - Dev bỏ qua đăng nhập (`AUTH_BYPASS=true`): phiên giả, vai trò lấy từ `AUTH_BYPASS_ROLE`
  *   (mặc định `ADMIN`) để thử menu / quyền của từng vai trò.
  * - Còn lại: đọc cookie phiên HttpOnly, hỏi backend tài khoản đang đăng nhập (`GET /admin/me`).
- *   Phiên hết hạn (8 giờ / 30 phút không thao tác, ADM-01 BR-05) hoặc không gọi được backend thì
- *   trả `null` (về trang đăng nhập).
+ *   Phiên hết hạn (8 giờ / 30 phút không thao tác, ADM-01 BR-05) thì trả `null`; máy chủ lỗi hoặc
+ *   chưa trả lời thì trả `"unavailable"`, không coi là hết phiên.
  */
-export const getAdminSession = cache(async (): Promise<AdminSession | null> => {
+const readSession = cache(async (): Promise<AdminSession | null | "unavailable"> => {
   // Đọc cookie trước tiên: trang dùng phiên luôn render theo từng request, không bị dựng tĩnh lúc build
   const token = (await cookies()).get(ADMIN_TOKEN_COOKIE)?.value;
   if (isAuthBypassed()) {
@@ -36,18 +40,26 @@ export const getAdminSession = cache(async (): Promise<AdminSession | null> => {
   }
   if (!token) return null;
   try {
-    const res = await backendFetch("/admin/me", { token });
+    const res = await backendFetch("/admin/me", { token, timeoutMs: SESSION_TIMEOUT_MS });
+    if (res.status >= 500) return "unavailable";
     if (!res.ok) return null;
     const me = (await res.json()) as Schema<"AdminMeResponse">;
     return { email: me.email, displayName: me.fullName, role: me.role };
   } catch {
-    return null;
+    return "unavailable";
   }
 });
 
+/** Phiên đang đăng nhập; không có hoặc chưa biết được thì `null`. */
+export async function getAdminSession(): Promise<AdminSession | null> {
+  const session = await readSession();
+  return session === "unavailable" ? null : session;
+}
+
 /** Phiên bắt buộc: chưa đăng nhập / hết phiên thì về ADM-01, đăng nhập xong quay lại trang đang mở. */
 export async function requireSession(): Promise<AdminSession> {
-  const session = await getAdminSession();
+  const session = await readSession();
+  if (session === "unavailable") throw new ServerUnavailableError(); // app/error.tsx
   if (!session) {
     const next = safeNextPath((await headers()).get(PATHNAME_HEADER));
     redirect(next ? `/login?next=${encodeURIComponent(next)}` : "/login");

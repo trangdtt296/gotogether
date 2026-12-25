@@ -1,9 +1,9 @@
 "use client";
 
 import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
-import { FilterGrid, FilterItem } from "@/components/data";
+import { FilterGrid, FilterItem, LoadError } from "@/components/data";
 import { PageHeader } from "@/components/layout";
-import { Banner, Button, Dropdown, Skeleton } from "@/components/ui";
+import { Button, Dropdown, Skeleton } from "@/components/ui";
 import {
   formatMonth,
   formatNumber,
@@ -16,9 +16,8 @@ import { AdminTodoPanel } from "@/features/operations/components/AdminTodoPanel"
 import { api, unwrap } from "@/lib/api/client";
 import { useCan } from "@/lib/auth/session-context";
 import { API_PROXY_PATH } from "@/lib/env";
-import { NetworkError, toApiError } from "@/lib/http";
+import { errorMessageOf, NetworkError, toApiError } from "@/lib/http";
 import { useListParams } from "@/lib/list/use-list-params";
-import { msgButtons, requireMsg } from "@/lib/messages";
 import { AgeGenderCard } from "./AgeGenderCard";
 import { KpiCard } from "./KpiCard";
 import { SteadyGroupsCard } from "./SteadyGroupsCard";
@@ -68,13 +67,6 @@ export function DashboardScreen() {
     },
   });
 
-  // E2
-  const failed = dashboard.error
-    ? { error: dashboard.error, retry: () => void dashboard.refetch() }
-    : exportExcel.error && { error: exportExcel.error, retry: () => exportExcel.mutate() };
-  const failure =
-    failed && requireMsg(failed.error instanceof NetworkError ? "MSG-A02-02" : "MSG-A02-03");
-
   const city = data?.cityId ? String(data.cityId) : "";
   const season = data?.seasonId ? String(data.seasonId) : "";
 
@@ -97,19 +89,6 @@ export function DashboardScreen() {
         }
       />
       <div className={styles.stack}>
-        {failed && failure && (
-          <Banner
-            tone="danger"
-            title={failure.title}
-            action={
-              <Button variant="secondary" onClick={failed.retry}>
-                {msgButtons(failure)[0]}
-              </Button>
-            }
-          >
-            {failure.body}
-          </Banner>
-        )}
         {/* BR-06: việc không theo bộ lọc nên đứng trước bộ lọc */}
         <AdminTodoPanel />
 
@@ -158,6 +137,13 @@ export function DashboardScreen() {
             <Skeleton height={320} />
             <Skeleton height={260} />
           </div>
+        )}
+        {/* E2: đã báo bằng toast; có số liệu cũ thì giữ nguyên */}
+        {dashboard.error && !data && (
+          <LoadError
+            message={errorMessageOf(dashboard.error)}
+            onRetry={() => void dashboard.refetch()}
+          />
         )}
         {data && <Figures data={data} />}
       </div>

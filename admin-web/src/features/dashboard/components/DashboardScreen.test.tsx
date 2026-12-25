@@ -1,12 +1,14 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
-import { TooltipProvider } from "@/components/ui/Tooltip/Tooltip";
+import { Providers } from "@/app/providers";
+import { clearToasts } from "@/components/ui";
 import type { Dashboard } from "@/features/dashboard/format";
 import type { AdminRole } from "@/lib/auth/permissions";
 import { SessionProvider } from "@/lib/auth/session-context";
 import { server } from "@/test/msw/server";
 import { DashboardScreen } from "./DashboardScreen";
+
+afterEach(clearToasts);
 
 vi.stubGlobal(
   "ResizeObserver",
@@ -75,15 +77,11 @@ function renderOnly(role: AdminRole = "ADMIN") {
     http.get("*/admin/proposals", () => HttpResponse.json(page)),
   );
   render(
-    <QueryClientProvider
-      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
-    >
-      <TooltipProvider>
-        <SessionProvider session={{ email: "a@gotogether.vn", role }}>
-          <DashboardScreen />
-        </SessionProvider>
-      </TooltipProvider>
-    </QueryClientProvider>,
+    <Providers>
+      <SessionProvider session={{ email: "a@gotogether.vn", role }}>
+        <DashboardScreen />
+      </SessionProvider>
+    </Providers>,
   );
 }
 
@@ -212,19 +210,21 @@ describe("DashboardScreen (ADM-02)", () => {
       "Hệ thống đang bận",
     ],
   ])("E2 (ADM-02): %s, bấm Thử lại thì tải lại", async (_name, respond, title) => {
-    let calls = 0;
+    let down = true;
     server.use(
-      http.get("*/admin/dashboard/todo", () => HttpResponse.json({}, { status: 500 })),
-      http.get("*/admin/dashboard", () => {
-        calls++;
-        return calls === 1 ? respond() : HttpResponse.json(base);
-      }),
+      http.get("*/admin/dashboard/todo", () => HttpResponse.json({})),
+      http.get("*/admin/dashboard", () => (down ? respond() : HttpResponse.json(base))),
     );
     renderOnly();
-    expect(await screen.findByText(title)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Thử lại" }));
+    // Lỗi 5xx tự thử lại 1 lần rồi mới báo
+    const toast = (await screen.findByText(title, {}, { timeout: 3000 })).closest("li")!;
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.getByText("Chưa tải được dữ liệu")).toBeInTheDocument();
+    down = false;
+    fireEvent.click(within(toast).getByRole("button", { name: "Thử lại" }));
     expect(await screen.findByText("Đạt ngưỡng")).toBeInTheDocument();
     expect(screen.queryByText(title)).not.toBeInTheDocument();
+    expect(screen.queryByText("Chưa tải được dữ liệu")).not.toBeInTheDocument();
   });
 
   it("AC-03 (ADM-02): xuất Excel theo bộ lọc đang xem", async () => {

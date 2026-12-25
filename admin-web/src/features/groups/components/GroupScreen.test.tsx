@@ -1,8 +1,11 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
+import { Providers } from "@/app/providers";
+import { clearToasts } from "@/components/ui";
 import { server } from "@/test/msw/server";
 import { GroupScreen } from "./GroupScreen";
+
+afterEach(clearToasts);
 
 vi.stubGlobal(
   "ResizeObserver",
@@ -116,11 +119,9 @@ function renderScreen({
     }),
   );
   render(
-    <QueryClientProvider
-      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
-    >
+    <Providers>
       <GroupScreen />
-    </QueryClientProvider>,
+    </Providers>,
   );
   return sent;
 }
@@ -223,7 +224,7 @@ describe("GroupScreen (ADM-17)", () => {
     const dialog = await screen.findByRole("dialog", { name: "Ẩn ảnh nhóm “Đi Đâu Đó”?" });
     fill(dialog, /Lý do/, "Ảnh nhóm phản cảm");
     press(dialog, "Ẩn ảnh nhóm");
-    expect(await within(dialog).findByText("Mất kết nối")).toBeInTheDocument();
+    expect(await screen.findByText("Mất kết nối")).toBeInTheDocument();
     expect(within(dialog).getByRole("textbox", { name: /Lý do/ })).toHaveValue("Ảnh nhóm phản cảm");
     expect(sent[0]).toEqual({ path: "hide-avatar", body: { reason: "Ảnh nhóm phản cảm" } });
   });

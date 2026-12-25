@@ -2,14 +2,13 @@
 
 import { QueryClientProvider, type QueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { connectionToast } from "@/components/feedback";
+import { connectionErrorToast, dismissConnectionToast } from "@/components/feedback";
 import { toast, ToastProvider, TooltipProvider } from "@/components/ui";
 import { createQueryClient } from "@/lib/query/query-client";
+import { waitForServer } from "@/lib/query/wait-for-server";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [client] = useState(() => {
-    const retry = () =>
-      void queryClient.refetchQueries({ predicate: (q) => q.state.status === "error" });
     const queryClient: QueryClient = createQueryClient({
       onUnauthorized: () => {
         // Phiên hết hạn: về ADM-01, giữ trang đang mở để đăng nhập xong quay lại
@@ -20,7 +19,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
           window.location.assign(`/login?next=${encodeURIComponent(pathname)}`);
         }
       },
-      onNetworkError: () => connectionToast(retry),
+      onConnectionError: connectionErrorToast,
+      onRetryObsolete: dismissConnectionToast,
+      waitForServer,
       onErrorNotice: (notice) => toast({ tone: "danger", ...notice }),
     });
     return queryClient;

@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { LoadError } from "@/components/data";
 import { PageHeader } from "@/components/layout";
 import {
   Badge,
@@ -21,7 +22,7 @@ import { formatVnDateTime } from "@/features/legal/effective-time";
 import { DIFFICULTY_LABEL } from "@/features/missions/types";
 import { PROPOSAL_STATUS, proposalQueryKeys } from "@/features/proposals/status";
 import { api, unwrap, type Schema } from "@/lib/api/client";
-import { ApiError, errorMessageOf, NetworkError } from "@/lib/http";
+import { ApiError, errorMessageOf } from "@/lib/http";
 import { requireMsg } from "@/lib/messages";
 import styles from "./proposals.module.css";
 
@@ -104,6 +105,10 @@ export function ProposalReviewScreen({ id }: { id: number }) {
       if (!(error instanceof ApiError)) return;
       if (error.code === "MSG-A07-01") setErrors({ note: error.displayMessage });
       if (error.code === "MSG-A07-04") setErrors({ checklist: error.displayMessage });
+      // Người khác vừa mở hồ sơ này
+      if (!error.code && error.status === 409) {
+        toast({ tone: "warning", title: errorMessageOf(error) });
+      }
     },
   });
 
@@ -138,18 +143,10 @@ export function ProposalReviewScreen({ id }: { id: number }) {
       <>
         {header}
         {proposal.error ? (
-          <Banner
-            tone="danger"
-            action={
-              <Button variant="secondary" onClick={() => void proposal.refetch()}>
-                Thử lại
-              </Button>
-            }
-          >
-            {proposal.error instanceof NetworkError
-              ? requireMsg("MSG-A07-03").body
-              : errorMessageOf(proposal.error)}
-          </Banner>
+          <LoadError
+            message={errorMessageOf(proposal.error)}
+            onRetry={() => void proposal.refetch()}
+          />
         ) : (
           <Skeleton height="320px" />
         )}
@@ -177,23 +174,6 @@ export function ProposalReviewScreen({ id }: { id: number }) {
     <>
       {header}
       <div className={styles.stack}>
-        {/* E3 */}
-        {decide.error instanceof NetworkError && (
-          <Banner
-            tone="danger"
-            title={requireMsg("MSG-A07-03").title}
-            action={
-              <Button variant="secondary" onClick={submit}>
-                Thử lại
-              </Button>
-            }
-          >
-            {requireMsg("MSG-A07-03").body}
-          </Banner>
-        )}
-        {decide.error instanceof ApiError && !decide.error.code && decide.error.status === 409 && (
-          <Banner tone="warning">{decide.error.detail}</Banner>
-        )}
         {open && p.viewerName && (
           <Banner tone="warning">
             Đang được {p.viewerName} xem. Bạn chỉ xem, chưa ra quyết định được.

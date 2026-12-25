@@ -1,0 +1,23 @@
+.box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-8) var(--space-4);
+  text-align: center;
+}
+
+.art {
+  color: var(--text-muted);
+}
+
+.title {
+  font: var(--type-admin-h2);
+  color: var(--text-primary);
+}
+
+.text {
+  margin-bottom: var(--space-2);
+  font: var(--type-admin-body);
+  color: var(--text-muted);
+}

@@ -149,7 +149,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | MSG-A09-02 | Lỗi | Thẻ cam | Đã dùng | Voucher đã dùng lúc {giờ} {ngày} tại {quán}. |  |
 | MSG-A09-03 | Lỗi | Thẻ đỏ | Không thuộc quán này | Voucher này của nhà tài trợ khác. |  |
 | MSG-A09-04 | Lỗi | Thẻ đỏ | Không hợp lệ | Mã không tồn tại hoặc đã hết hạn. |  |
-| MSG-A09-05 | Lỗi | Banner đầu trang | Mất kết nối | Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại. | Thử lại |
+| MSG-A09-05 | Lỗi | Toast | Mất kết nối | Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại. | Thử lại |
 
 ## 10. Tiêu chí nghiệm thu (Given / When / Then)
 

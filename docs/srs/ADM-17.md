@@ -63,7 +63,7 @@ ADM-17 tra cứu nhóm: thông tin, thành viên, trưởng nhóm, điểm mùa,
 
 ### Luồng ngoại lệ – E1. Mất mạng
 
-1. MSG-A17-01. Đang nhập trong hộp thoại thì hiện ngay trong hộp thoại, giữ nội dung đã nhập.
+1. MSG-A17-01 bằng toast. Đang nhập trong hộp thoại thì hộp thoại vẫn mở, giữ nội dung đã nhập.
 
 ## 4. Quy tắc nghiệp vụ
 
@@ -110,7 +110,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 
 | Mã | Loại | Cách hiển thị | Tiêu đề | Nội dung | Nút |
 | --- | --- | --- | --- | --- | --- |
-| MSG-A17-01 | Lỗi | Banner đầu trang | Mất kết nối | Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại. | Thử lại |
+| MSG-A17-01 | Lỗi | Toast | Mất kết nối | Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại. | Thử lại |
 | MSG-A17-02 | Lỗi | Dòng lỗi |  | Tên nhóm chưa hợp lệ theo quy tắc APP-12. |  |
 | MSG-A17-03 | Lỗi | Dòng lỗi |  | Bạn nhập lý do (10–300 ký tự). |  |
 | MSG-A17-04 | Thông báo | Khung |  | Không tìm thấy nhóm phù hợp. |  |

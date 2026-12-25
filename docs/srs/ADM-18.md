@@ -125,7 +125,7 @@ _Danh mục thành phố_
 | --- | --- | --- | --- | --- | --- |
 | MSG-A18-01 | Xác nhận | Popup | Lưu vùng {thành phố}? | Vùng mới áp dụng cho các lượt check-in kể từ bây giờ. | Hủy, Lưu |
 | MSG-A18-02 | Lỗi | Dòng lỗi |  | Vùng không hợp lệ hoặc chồng lên {thành phố khác}. |  |
-| MSG-A18-03 | Lỗi | Banner đầu trang | Mất kết nối | Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại. | Thử lại |
+| MSG-A18-03 | Lỗi | Toast | Mất kết nối | Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại. | Thử lại |
 | MSG-A18-05 | Lỗi | Dòng lỗi |  | Mã thành phố 2–10 ký tự, chỉ gồm chữ in hoa không dấu và số, không trùng. |  |
 | MSG-A18-07 | Xác nhận | Popup | Xóa {thành phố}? | Thành phố chưa có nhóm hay nhiệm vụ nào. Không hoàn tác được. | Hủy, Xóa |
 | MSG-A18-08 | Lỗi | Toast |  | {thành phố} đã có nhóm, nhiệm vụ hoặc người chơi nên không xóa được. |  |

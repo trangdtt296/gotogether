@@ -227,7 +227,7 @@ HTML wireframe trong file màn hình dùng các class dưới đây. Khi code (R
 - Menu trái chia nhóm, mỗi mục có biểu tượng; “Tham số hệ thống” ở cuối menu. Mục thuộc phần phát triển sau vẫn hiện như mục thường, bấm vào mở trang ghi “Chức năng này chưa làm ở giai đoạn MVP”.
 - Bảng: nút thao tác hiện ở mép phải khi trỏ chuột vào dòng hoặc dùng bàn phím; phân trang 10 / 20 / 50 / 100 dòng, mặc định 10.
 - Ô tìm nhiệm vụ ở ADM-03 và ADM-05 không phân biệt hoa thường và dấu tiếng Việt (“an pho” tìm được “Ăn phở”).
-- Mất kết nối (MSG “Mất kết nối”) và máy chủ bận: chỉ báo bằng toast có nút “Thử lại” (tự đóng sau vài giây), không dùng banner; dữ liệu đang hiện thì giữ nguyên (chốt 14/12/2026).
+- Mất kết nối (MSG “Mất kết nối”) và máy chủ bận (MSG “Hệ thống đang bận”), khi tải lẫn khi lưu: chỉ báo bằng toast có nút “Thử lại” (tự đóng sau vài giây), không dùng banner; dữ liệu đang hiện và nội dung đang nhập thì giữ nguyên (chốt 14/12/2026, áp dụng cho mọi màn 25/12/2026). “Thử lại” tải lại dữ liệu, hoặc gửi lại đúng thao tác vừa lỗi; đóng form thì toast cũng ẩn. Chưa có dữ liệu nào để hiện thì phần nội dung ghi “Chưa tải được dữ liệu” kèm nút “Thử lại”. Máy chủ đang khởi động thì trang tự tải lại khi máy chủ chạy. Lỗi dữ liệu nhập vẫn hiện ở ô hoặc trong form.
 - Phân quyền theo vai trò ghi ở từng màn hình ADM; vai trò giới hạn: Nhân viên quán, Nhân viên soát vé (QĐ-63). Mọi thao tác quản trị ghi nhật ký (ADM-25, NFR-08).
 
 ## 6. Quy ước chung

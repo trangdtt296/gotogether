@@ -7,7 +7,13 @@ import { serverEnv } from "@/lib/server-env";
  */
 export async function backendFetch(
   path: string,
-  init: { method?: string; token?: string; body?: unknown; req?: NextRequest } = {},
+  init: {
+    method?: string;
+    token?: string;
+    body?: unknown;
+    req?: NextRequest;
+    timeoutMs?: number;
+  } = {},
 ): Promise<Response> {
   const headers = new Headers({ accept: "application/json", "accept-language": "vi" });
   if (init.body !== undefined) headers.set("content-type", "application/json");
@@ -23,6 +29,7 @@ export async function backendFetch(
     body: init.body === undefined ? undefined : JSON.stringify(init.body),
     cache: "no-store",
     redirect: "manual",
+    signal: init.timeoutMs ? AbortSignal.timeout(init.timeoutMs) : undefined,
   });
 }
 

@@ -7,6 +7,7 @@ import { COMMON_MSG, msgButtons, requireMsg } from "@/lib/messages";
  */
 export const DATA_TEXT = {
   retry: msgButtons(requireMsg(COMMON_MSG.network))[0] ?? "",
+  loadErrorTitle: "Chưa tải được dữ liệu",
   noResultTitle: "Không có kết quả phù hợp",
   filteringBy: (labels: string[]) => `Đang lọc theo: ${labels.join(", ")}.`,
   clearFilters: "Xóa lọc",

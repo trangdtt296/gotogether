@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { FormRootError, RichTextEditor } from "@/components/form";
+import { LoadError } from "@/components/data";
 import {
-  Banner,
   Button,
   Card,
   Checkbox,
@@ -119,18 +119,7 @@ export function LegalDraftEditor({ type, draftId }: { type: LegalDocumentType; d
       query.error instanceof ApiError && query.error.displayMessage
         ? query.error.displayMessage
         : requireMsg(COMMON_MSG.serverBusy).body;
-    return (
-      <Banner
-        tone="danger"
-        action={
-          <Button variant="secondary" onClick={() => query.refetch()}>
-            Thử lại
-          </Button>
-        }
-      >
-        {message}
-      </Banner>
-    );
+    return <LoadError message={message} onRetry={() => void query.refetch()} />;
   }
   if (draftId !== undefined && !draft) {
     return (

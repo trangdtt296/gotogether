@@ -111,8 +111,9 @@ describe("AdminTodoPanel (ADM-02 BR-06, QĐ-82)", () => {
       ),
     );
 
-    expect(await screen.findByText(/Chưa đếm được hết các việc/)).toBeInTheDocument();
+    expect(await screen.findByText(/Chưa đếm được việc cần làm/)).toBeInTheDocument();
     expect(screen.queryByText("Không có việc nào cần xử lý")).not.toBeInTheDocument();
+    expect(screen.queryByText("Việc cần làm")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Đếm lại" }));
     expect(await screen.findByText("Không có việc nào cần xử lý")).toBeInTheDocument();
   });

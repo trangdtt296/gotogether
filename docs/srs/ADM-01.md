@@ -173,8 +173,8 @@ _Đăng nhập_
 | MSG-A01-02 | Lỗi | Khung cảnh báo | Tạm khóa đăng nhập | Bạn đã nhập sai 5 lần. Thử lại sau {số phút} phút hoặc đặt lại mật khẩu. | Quên mật khẩu? |
 | MSG-A01-03 | Lỗi | Khung cảnh báo | Tài khoản đã bị khóa | Liên hệ Quản trị viên để được mở khóa. |  |
 | MSG-A01-04 | Thông báo | Khung thông tin |  | Nếu email có tài khoản quản trị, link đặt lại mật khẩu đã được gửi. Vui lòng kiểm tra hộp thư, kể cả mục Spam. |  |
-| MSG-A01-05 | Lỗi | Banner đầu trang | Mất kết nối | Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại. | Thử lại |
-| MSG-A01-06 | Lỗi | Banner đầu trang | Hệ thống đang bận | Máy chủ chưa phản hồi. Bạn thử lại sau ít phút. | Thử lại |
+| MSG-A01-05 | Lỗi | Toast | Mất kết nối | Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại. | Thử lại |
+| MSG-A01-06 | Lỗi | Toast | Hệ thống đang bận | Máy chủ chưa phản hồi. Bạn thử lại sau ít phút. | Thử lại |
 | MSG-A01-07 | Lỗi | Dòng lỗi |  | Mã xác thực chưa đúng. (phát triển sau) |  |
 | MSG-A01-08 | Lỗi | Dòng lỗi dưới ô Email |  | Bạn nhập Email. |  |
 | MSG-A01-09 | Lỗi | Dòng lỗi dưới ô mật khẩu |  | Bạn nhập mật khẩu. |  |

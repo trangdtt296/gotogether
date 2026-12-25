@@ -4,6 +4,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { LoadError } from "@/components/data";
 import {
   Badge,
   Banner,
@@ -29,7 +30,7 @@ import {
 import { isReasonValid } from "@/features/users/labels";
 import { api, unwrap } from "@/lib/api/client";
 import { API_PROXY_PATH } from "@/lib/env";
-import { ApiError, errorMessageOf, NetworkError } from "@/lib/http";
+import { ApiError, errorMessageOf, isBusinessError } from "@/lib/http";
 import { fillMsgParams, msgButtons, requireMsg } from "@/lib/messages";
 import { CompletionPicker } from "./CompletionPicker";
 import styles from "./moderation.module.css";
@@ -37,6 +38,8 @@ import styles from "./moderation.module.css";
 /** Báo "còn đang mở" để giữ mục; máy chủ tự bỏ sau 2 phút không báo (E1). */
 const HEARTBEAT_MS = 30_000;
 const NOTE_MAX = 500;
+/** Lỗi có chỗ hiện riêng: người khác đang xử lý, trả lời, ghi chú. */
+const SHOWN_IN_PLACE = new Set(["MSG-A15-02", "MSG-A15-04", "MSG-A16-05"]);
 const REPLY_MIN = 10;
 const REPLY_MAX = 1000;
 
@@ -93,6 +96,9 @@ export function ModerationDetail({ id, onMoved }: { id: number; onMoved: () => v
       if (error.code === "MSG-A15-04") setReplyError(error.displayMessage);
       if (error.code === "MSG-A16-05") setNoteError(error.displayMessage);
       if (error.code === "MSG-A15-02") setHolderSeen(false);
+      if (isBusinessError(error) && !SHOWN_IN_PLACE.has(error.code ?? "")) {
+        toast({ tone: "warning", title: errorMessageOf(error) });
+      }
       // Mục hoặc lượt đã đổi ở nơi khác
       if (error.status === 409) void query.refetch();
     },
@@ -103,16 +109,7 @@ export function ModerationDetail({ id, onMoved }: { id: number; onMoved: () => v
     return (
       <Card>
         {query.error ? (
-          <Banner
-            tone="danger"
-            action={
-              <Button variant="secondary" onClick={() => void query.refetch()}>
-                Thử lại
-              </Button>
-            }
-          >
-            {errorMessageOf(query.error)}
-          </Banner>
+          <LoadError message={errorMessageOf(query.error)} onRetry={() => void query.refetch()} />
         ) : (
           <Skeleton height="320px" />
         )}
@@ -224,35 +221,8 @@ export function ModerationDetail({ id, onMoved }: { id: number; onMoved: () => v
     .join(" · ");
   const confirmMsg = requireMsg(action === "LOCK_ACCOUNT" ? "MSG-A16-01" : "MSG-A15-01");
   const [keep, confirmLabel] = msgButtons(confirmMsg);
-  const network = requireMsg("MSG-A15-03");
-  const plainError =
-    change.error instanceof ApiError &&
-    change.error.code !== "MSG-A15-02" &&
-    change.error.code !== "MSG-A15-04" &&
-    change.error.code !== "MSG-A16-05"
-      ? change.error
-      : null;
-
   return (
     <div className={styles.stack}>
-      {/* E2 */}
-      {change.error instanceof NetworkError && (
-        <Banner
-          tone="danger"
-          title={network.title}
-          action={
-            <Button
-              variant="secondary"
-              onClick={() => change.variables && change.mutate(change.variables)}
-            >
-              {network.buttons}
-            </Button>
-          }
-        >
-          {network.body}
-        </Banner>
-      )}
-      {plainError && <Banner tone="warning">{errorMessageOf(plainError)}</Banner>}
       {item.handlerName && (
         <Banner tone="warning">{item.handlerName} đang xử lý mục này. Bạn chỉ xem được.</Banner>
       )}
