@@ -54,12 +54,6 @@ public class SeasonAdminController {
     return service.create(body, actor(request));
   }
 
-  @Operation(summary = "Công bố mùa Nháp (ADM-19)")
-  @PostMapping(BASE + "/{id}/publish")
-  public AdminSeasonResponse publish(@PathVariable long id, HttpServletRequest request) {
-    return service.publish(id, actor(request));
-  }
-
   @Operation(summary = "Hủy mùa Nháp hoặc Sắp diễn ra (ADM-19 AC-07)")
   @PostMapping(BASE + "/{id}/cancel")
   public AdminSeasonResponse cancel(@PathVariable long id, HttpServletRequest request) {

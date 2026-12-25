@@ -24,6 +24,7 @@ import vn.gotogether.missions.service.HomeService;
 import vn.gotogether.missions.service.MissionLibraryService;
 import vn.gotogether.missions.service.MissionScheduleService;
 import vn.gotogether.seasons.dto.request.SaveSeasonRequest;
+import vn.gotogether.seasons.dto.response.AdminSeasonResponse;
 import vn.gotogether.seasons.service.SeasonAdminService;
 import vn.gotogether.shared.error.BusinessException;
 import vn.gotogether.shared.error.MsgCode;
@@ -61,7 +62,7 @@ class MissionScheduleAcceptanceIntegrationTest {
     long season = draftSeason("ZT mùa", start, 6);
     List<Long> week4 = fillWeek(season, 4);
     List<Long> week5 = fillWeek(season, 5);
-    seasons.publish(season, admin);
+    publish(season);
     long user =
         id(
             "INSERT INTO app_user (username, display_name, status)"
@@ -92,7 +93,7 @@ class MissionScheduleAcceptanceIntegrationTest {
     long season = draftSeason("ZT mùa", LocalDate.now(clock).minusDays(8), 8);
     long x = mission("ZT-X", "EASY");
     put(season, 2, "EASY", x);
-    seasons.publish(season, admin);
+    publish(season);
 
     BusinessException error = rejected(season, 7, "EASY", x);
 
@@ -127,6 +128,13 @@ class MissionScheduleAcceptanceIntegrationTest {
 
   private long draftSeason(String name, LocalDate start, int weeks) {
     return seasons.create(new SaveSeasonRequest(cityId, name, start, weeks, false), admin).id();
+  }
+
+  /** ADM-19 AC-06: công bố bằng cách lưu mùa Nháp kèm publish. */
+  private AdminSeasonResponse publish(long seasonId) {
+    var s = seasons.list().stream().filter(x -> x.id() == seasonId).findFirst().orElseThrow();
+    return seasons.update(
+        seasonId, new SaveSeasonRequest(cityId, s.name(), s.startDate(), s.weeks(), true), admin);
   }
 
   /** Xếp đủ 3 nhiệm vụ Dễ, Vừa, Khó cho một tuần. */
