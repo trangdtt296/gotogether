@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:gotogether/app/router/routes.dart';
 import 'package:gotogether/core/error/error_banner.dart';
+import 'package:gotogether/core/time/vn_time.dart';
 import 'package:gotogether/design_system/design_system.dart';
 import 'package:gotogether/features/support/data/support_api.dart';
 import 'package:gotogether/features/support/domain/support_models.dart';
@@ -177,7 +178,6 @@ class _ReportCardState extends State<_ReportCard> {
 
   static String _time(DateTime utc) {
     final at = utc.toLocal();
-    String two(int n) => n.toString().padLeft(2, '0');
-    return '${two(at.hour)}:${two(at.minute)}, ${two(at.day)}/${two(at.month)}/${at.year}';
+    return '${formatHourMinute(at)}, ${formatDayMonthYear(at)}';
   }
 }

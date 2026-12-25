@@ -1,4 +1,5 @@
 import 'package:gotogether/core/messages/msg_catalog.g.dart';
+import 'package:gotogether/core/time/vn_time.dart';
 
 /// Quy tắc hồ sơ của APP-05 kiểm tra trên máy cho trải nghiệm tốt hơn; máy chủ kiểm tra lại tất cả.
 
@@ -54,11 +55,8 @@ BirthDateCheck checkBirthDate(DateTime? birthDate, DateTime now) {
 }
 
 /// Ngày sinh hiển thị dạng dd/mm/yyyy (STT 7).
-String formatBirthDate(DateTime d) =>
-    '${_two(d.day)}/${_two(d.month)}/${d.year.toString().padLeft(4, '0')}';
+String formatBirthDate(DateTime d) => '${formatDayMonth(d)}/${d.year.toString().padLeft(4, '0')}';
 
 /// Ngày sinh gửi máy chủ dạng yyyy-MM-dd.
 String isoDate(DateTime d) =>
-    '${d.year.toString().padLeft(4, '0')}-${_two(d.month)}-${_two(d.day)}';
-
-String _two(int v) => v.toString().padLeft(2, '0');
+    '${d.year.toString().padLeft(4, '0')}-${twoDigits(d.month)}-${twoDigits(d.day)}';

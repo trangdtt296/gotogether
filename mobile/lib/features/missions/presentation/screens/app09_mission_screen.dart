@@ -370,18 +370,13 @@ class _BottomBar extends ConsumerWidget {
   ];
 }
 
-const _weekdays = ['Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy', 'Chủ nhật'];
-
-String _two(int v) => v.toString().padLeft(2, '0');
-
 /// BR-08: "23:59 Chủ nhật, 23/11" theo giờ Việt Nam.
 String _deadline(DateTime instant) {
   final t = toVietnamTime(instant);
-  return '${_two(t.hour)}:${_two(t.minute)} ${_weekdays[t.weekday - 1]}, '
-      '${_two(t.day)}/${_two(t.month)}';
+  return '${formatHourMinute(t)} ${weekdayLabel(t)}, ${formatDayMonth(t)}';
 }
 
 String _completedAt(DateTime instant) {
   final t = toVietnamTime(instant);
-  return '${_two(t.hour)}:${_two(t.minute)}, ${_two(t.day)}/${_two(t.month)}';
+  return '${formatHourMinute(t)}, ${formatDayMonth(t)}';
 }
