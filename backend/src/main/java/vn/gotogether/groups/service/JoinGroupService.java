@@ -78,7 +78,7 @@ public class JoinGroupService {
     Instant now = Instant.now(clock);
     switching.checkLimit(userId, group.cityId(), now); // BR-10
     if (current != null) {
-      switching.leave(userId, current, now);
+      switching.leave(userId, current, req.successorId(), now);
     }
     expiry.expire(now); // yêu cầu quá hạn không chặn việc gửi lại
     if (!requests.hasPendingRequest(userId, group.id())) {

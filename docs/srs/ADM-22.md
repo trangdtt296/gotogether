@@ -103,6 +103,8 @@ ADM-22 chỉnh các con số nghiệp vụ và bảo mật mà không cần sử
 | Nhiệm vụ | Điểm theo độ khó | Dễ 1, Vừa 2, Khó 3 |
 | Nhóm | Số thành viên tối đa / tối thiểu để làm nhiệm vụ | 10 / 2 |
 | Nhóm | Số lần đổi nhóm mỗi tuần mỗi thành phố | 1 |
+| Nhóm | Nhập sai mã nhóm: số lần / số phút tính và khóa (BR-07 của APP-14) | 10 lần / 10 phút |
+| Nhóm | Số ngày yêu cầu tham gia hết hạn (BR-10 của APP-16) | 14 ngày |
 | Cộng đồng | Đề xuất mỗi tuần / báo cáo APP-43 mỗi 24 giờ | 3 / 5 |
 | Hệ thống | Số tuần mặc định của mùa, điền sẵn ở ADM-19 (QĐ-74) | 12 tuần (4–52) |
 | Hệ thống | Thời hạn lưu tọa độ check-in, nhật ký đăng nhập, nhật ký gửi OTP ({thời hạn lưu}, NFR-06, BR-06) | 90 ngày (30–365) |

@@ -22,6 +22,7 @@ import 'package:gotogether/features/groups/data/groups_api.dart';
 import 'package:gotogether/features/groups/domain/group_models.dart';
 import 'package:gotogether/features/groups/presentation/widgets/group_member_row.dart';
 import 'package:gotogether/features/groups/presentation/widgets/rename_group_sheet.dart';
+import 'package:gotogether/features/groups/presentation/widgets/successor_dialog.dart';
 import 'package:gotogether/features/onboarding/presentation/controllers/app05_profile_setup_controller.dart'
     show showMsgToast;
 import 'package:gotogether/features/profile/data/avatar_picker.dart';
@@ -254,7 +255,7 @@ class _App16ManageScreenState extends ConsumerState<App16ManageScreen> {
     int? successor;
     if (g.leader) {
       // MSG-16-07, V-05
-      successor = await _pickSuccessor(g.others);
+      successor = await showSuccessorDialog(context, g.others);
       if (successor == null || !mounted) return;
     } else if (!await _confirm(
           MsgCode.MSG_16_06,
@@ -277,49 +278,6 @@ class _App16ManageScreenState extends ConsumerState<App16ManageScreen> {
       showGtToast(msgBody(MsgCode.MSG_16_13, {'tên': name, 'tên nhóm': g.name}));
     }
     if (mounted) _goGroups();
-  }
-
-  Future<int?> _pickSuccessor(List<ManagedMember> others) {
-    final info = msgInfo(MsgCode.MSG_16_07);
-    int? selected;
-    return showDialog<int>(
-      context: context,
-      barrierColor: context.gt.surfaceScrim,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setDialogState) => GtDialogCard.centered(
-          icon: GtIconName.group,
-          tone: GtTone.warning,
-          title: info.title,
-          body: Column(
-            children: [
-              Text(info.body),
-              const SizedBox(height: GtSpace.s3),
-              for (final m in others)
-                GtRadio<int>(
-                  value: m.userId,
-                  groupValue: selected,
-                  onChanged: (v) => setDialogState(() => selected = v),
-                  label: Row(
-                    children: [
-                      GtAvatar(size: 32, url: m.avatarUrl, name: m.name),
-                      const SizedBox(width: GtSpace.s2),
-                      Expanded(child: Text(m.name, textAlign: TextAlign.start)),
-                    ],
-                  ),
-                ),
-            ],
-          ),
-          primary: GtButton.destructive(
-            label: info.buttonLabels.last,
-            onPressed: selected == null ? null : () => Navigator.of(context).pop(selected),
-          ),
-          secondary: GtButton.secondary(
-            label: info.buttonLabels.first,
-            onPressed: () => Navigator.of(context).pop(),
-          ),
-        ),
-      ),
-    );
   }
 
   // AC-05, A5

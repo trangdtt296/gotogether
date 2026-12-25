@@ -145,7 +145,7 @@ public class CreateGroupService {
     Instant now = Instant.now(clock);
     switching.checkLimit(userId, cityId, now);
     if (current != null) {
-      switching.leave(userId, current, now);
+      switching.leave(userId, current, null, now);
     }
 
     // APP-14 BR-08: đã có nhóm ở thành phố này thì yêu cầu đang chờ không còn ý nghĩa

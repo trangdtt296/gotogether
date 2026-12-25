@@ -78,7 +78,8 @@ APP-14 cho người được mời xem trước nhóm rồi bấm vào nhóm. Ng
 
 1. Bấm “Gửi yêu cầu tham gia” khi đang ở 1 nhóm cùng thành phố với nhóm mới: hiện MSG-14-07.
 2. MSG-14-07 nêu 4 hệ quả khi rời nhóm cũ (BR-09). Popup ghi rõ: rời nhóm cũ ngay khi gửi yêu cầu, không chờ trưởng nhóm mới duyệt (chốt 13/12/2026).
-3. Chọn “Rời và vào nhóm”: nếu là trưởng nhóm cũ và nhóm còn người khác thì phải chọn người kế nhiệm ở APP-16 trước (BR-07 của APP-16); sau đó rời nhóm cũ rồi gửi yêu cầu sang nhóm mới. Chọn “Hủy”: không vào.
+3. Chọn “Rời và vào nhóm”: nếu là trưởng nhóm cũ và nhóm còn người khác thì hiện hộp chọn người kế nhiệm MSG-16-07 ngay tại đây (BR-07 của APP-16), chưa chọn thì không gửi được. Chuyển quyền, rời nhóm cũ và gửi yêu cầu sang nhóm mới làm cùng lúc: một bước lỗi thì giữ nguyên nhóm cũ. Xong thì hiện MSG-16-13. Chọn “Hủy” ở một trong hai hộp: vẫn ở nhóm cũ, không gửi yêu cầu.
+4. Người được chọn vừa rời nhóm cũ: hiện MSG-16-08, bấm gửi lại để chọn người khác.
 
 ### Luồng ngoại lệ – E1. Mã sai / không tồn tại
 
@@ -214,6 +215,9 @@ _Nhập mã nhóm_
 | Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
 | --- | --- | --- | --- |
 | AT-01 | Người dùng đã rời nhóm A và vào nhóm B ở Hà Nội trong tuần này | Gửi yêu cầu vào nhóm C ở Hà Nội cùng tuần | Hiện MSG-14-12, không tạo yêu cầu; sang tuần chơi sau thì gửi được |
+| AT-02 | Người dùng là trưởng nhóm A, nhóm A còn thành viên khác | Gửi yêu cầu vào nhóm B cùng thành phố, đồng ý MSG-14-07, chọn người kế nhiệm ở MSG-16-07 | Người được chọn thành trưởng nhóm A và thấy các yêu cầu chờ; người dùng rời nhóm A, có yêu cầu chờ duyệt ở nhóm B, hiện MSG-16-13 (A4) |
+| AT-03 | Như AT-02 | Bấm “Hủy” ở MSG-16-07, hoặc người được chọn không còn trong nhóm A | Vẫn là trưởng nhóm A, không tạo yêu cầu ở nhóm B (A4) |
+| AT-04 | Người dùng là thành viên thường, hoặc là người cuối cùng của nhóm A | Đồng ý MSG-14-07 | Không hiện MSG-16-07, gửi yêu cầu ngay (A4) |
 
 ## 11. Dữ liệu sử dụng
 

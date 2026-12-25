@@ -71,11 +71,13 @@ class App14JoinController extends _$App14JoinController {
   void _track(String event, [Map<String, Object?> params = const {}]) =>
       ref.read(analyticsTrackerProvider).track(event, params);
 
-  Future<JoinGroupRequest> _request(String code, {int? leaveGroupId}) async => JoinGroupRequest(
-    code: code,
-    deviceId: await ref.read(localPrefsStorageProvider).readOrCreateDeviceId(), // BR-07
-    leaveGroupId: leaveGroupId,
-  );
+  Future<JoinGroupRequest> _request(String code, {int? leaveGroupId, int? successorId}) async =>
+      JoinGroupRequest(
+        code: code,
+        deviceId: await ref.read(localPrefsStorageProvider).readOrCreateDeviceId(), // BR-07
+        leaveGroupId: leaveGroupId,
+        successorId: successorId,
+      );
 
   /// A1: gõ mã thì ẩn lỗi.
   void onCodeChanged() {
@@ -105,14 +107,37 @@ class App14JoinController extends _$App14JoinController {
     }
   }
 
-  /// AC-01. [leaveGroupId] là nhóm cũ đã đồng ý rời ở MSG-14-07.
-  Future<JoinOutcome> send({int? leaveGroupId}) async {
+  /// A4: những người có thể nhận quyền trưởng nhóm ở nhóm cũ. Rỗng: không cần chuyển quyền;
+  /// `null`: chưa tải được, đã hiện banner lỗi.
+  Future<List<ManagedMember>?> successors(int groupId) async {
+    if (state.busy) return null;
+    state = state.copyWith(busy: true, banner: null);
+    try {
+      final group = await guardApi(() => _api.getManage(groupId));
+      return group.leader ? group.others : const [];
+    } on AppFailure catch (f) {
+      // Vừa không còn ở nhóm cũ: không phải chuyển quyền nữa
+      if (f.msgCode == MsgCode.MSG_15_01) return const [];
+      if (ref.mounted) {
+        state = state.copyWith(
+          banner: f.kind == FailureKind.network ? ErrorBanner.network : ErrorBanner.forUnhandled(f),
+        );
+      }
+      return null;
+    } finally {
+      if (ref.mounted) state = state.copyWith(busy: false);
+    }
+  }
+
+  /// AC-01. [leaveGroupId] là nhóm cũ đã đồng ý rời ở MSG-14-07, [successorId] là người nhận quyền
+  /// trưởng nhóm của nhóm đó (A4).
+  Future<JoinOutcome> send({int? leaveGroupId, int? successorId}) async {
     final code = state.code;
     final preview = state.preview;
     if (state.busy || code == null || preview == null) return const JoinDone();
     state = state.copyWith(busy: true, banner: null);
     try {
-      final body = await _request(code, leaveGroupId: leaveGroupId);
+      final body = await _request(code, leaveGroupId: leaveGroupId, successorId: successorId);
       final result = await guardApi(() => _api.requestJoin(body));
       if (!ref.mounted) return const JoinDone();
       if (result.alreadyMember) return JoinAlreadyMember(result.id);
@@ -146,7 +171,8 @@ class App14JoinController extends _$App14JoinController {
           MsgCode.MSG_14_05 ||
           MsgCode.MSG_14_06 ||
           MsgCode.MSG_14_11 ||
-          MsgCode.MSG_14_12:
+          MsgCode.MSG_14_12 ||
+          MsgCode.MSG_16_08: // A4: người được chọn vừa rời nhóm cũ
         final message = msgBody(f.msgCode!, f.params);
         // Chưa có thẻ nhóm: hiện dòng dưới ô (STT 7)
         if (state.preview == null) {

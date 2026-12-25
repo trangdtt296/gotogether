@@ -14,6 +14,7 @@ import 'package:gotogether/design_system/design_system.dart';
 import 'package:gotogether/features/groups/data/groups_api.dart';
 import 'package:gotogether/features/groups/domain/group_models.dart';
 import 'package:gotogether/features/groups/presentation/controllers/app14_join_controller.dart';
+import 'package:gotogether/features/groups/presentation/widgets/successor_dialog.dart';
 import 'package:gotogether/features/profile/data/profile_api.dart';
 import 'package:gotogether/features/system_status/presentation/controllers/system_overlay_controller.dart';
 import 'package:material_ui/material_ui.dart';
@@ -54,6 +55,7 @@ class _App14JoinScreenState extends ConsumerState<App14JoinScreen> {
   // AC-01, A4: đang ở nhóm khác cùng thành phố thì hỏi MSG-14-07 trước
   Future<void> _send(GroupPreview g) async {
     final current = g.currentGroup;
+    ManagedMember? successor;
     if (current != null) {
       final info = msgInfo(MsgCode.MSG_14_07);
       final params = {'tên nhóm cũ': current.name, 'Tên nhóm mới': g.name, 'thành phố': g.cityName};
@@ -68,8 +70,21 @@ class _App14JoinScreenState extends ConsumerState<App14JoinScreen> {
         confirmLabel: info.buttonLabels.last,
       );
       if (ok != true || !mounted) return;
+      // A4: trưởng nhóm cũ phải chọn người kế nhiệm (APP-16 BR-07)
+      final others = await _controller.successors(current.id);
+      if (others == null || !mounted) return;
+      if (others.isNotEmpty) {
+        final picked = await showSuccessorDialog(context, others);
+        if (picked == null || !mounted) return;
+        successor = others.firstWhere((m) => m.userId == picked);
+      }
     }
-    await _handle(await _controller.send(leaveGroupId: current?.id));
+    await _handle(
+      await _controller.send(leaveGroupId: current?.id, successorId: successor?.userId),
+    );
+    if (successor != null && mounted && ref.read(app14JoinControllerProvider).sent) {
+      showGtToast(msgBody(MsgCode.MSG_16_13, {'tên': successor.name, 'tên nhóm': current!.name}));
+    }
   }
 
   Future<void> _handle(JoinOutcome outcome) async {

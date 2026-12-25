@@ -9,6 +9,7 @@ import static org.mockito.Mockito.when;
 import java.time.Instant;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
+import vn.gotogether.groups.repository.GroupManageRepository;
 import vn.gotogether.groups.repository.GroupWriteRepository;
 import vn.gotogether.settings.api.ParamKey;
 import vn.gotogether.settings.api.SystemParameterApi;
@@ -24,7 +25,11 @@ class GroupSwitchServiceTest {
     SystemParameterApi parameters = mock(SystemParameterApi.class);
     var service =
         new GroupSwitchService(
-            groups, parameters, mock(GameWeekService.class), mock(GroupNotifier.class));
+            groups,
+            mock(GroupManageRepository.class),
+            parameters,
+            mock(GameWeekService.class),
+            mock(GroupNotifier.class));
     Instant week = Instant.parse("2026-12-13T17:00:00Z");
     Instant nextWeek = week.plusSeconds(7 * 86_400);
     when(groups.hasJoinedCity(1L, 10L)).thenReturn(true);
