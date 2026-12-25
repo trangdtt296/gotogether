@@ -72,6 +72,7 @@ final _onePoint = MissionDetail(
   longitude: _lng,
   radiusM: 100,
   address: 'Phở Thìn, Lò Đúc',
+  group: const MissionGroup(id: 3, name: 'Team Bánh Mì'),
 );
 
 final MissionDetail _free = _onePoint.copyWith(
@@ -181,12 +182,14 @@ void main() {
     await move(tester, _at(_lat + 0.00207));
 
     expect(find.textContaining(RegExp(r'Còn cách khoảng 23\d m')), findsOneWidget);
+    expect(find.text('Lại gần trong 100 m để check-in.'), findsOneWidget);
     expect(enabled(tester), isFalse);
     await tapAndAdvance(tester, find.text('Chỉ đường'));
     expect(Uri.decodeFull(links.opened.single), contains('$_lat,$_lng'));
 
     await move(tester, _at(_lat + 0.0004));
     expect(find.textContaining('Đã tới nơi (cách 4'), findsOneWidget);
+    expect(find.textContaining('Lại gần trong'), findsNothing);
     expect(enabled(tester), isTrue);
     expect(find.text('Chỉ đường'), findsNothing);
   });
@@ -201,6 +204,7 @@ void main() {
 
     await move(tester, _at(16));
     expect(find.text('Bạn đang ở ngoài Hà Nội'), findsOneWidget);
+    expect(find.textContaining('Lại gần trong'), findsNothing);
     expect(enabled(tester), isFalse);
     expect(find.text('Chỉ đường'), findsNothing);
   });
@@ -323,6 +327,28 @@ void main() {
       expect(gps.hasListener, isFalse);
     });
   }
+
+  testWidgets('AT-19 (APP-17): luôn hiện nhóm được tính, kể cả khi thiếu quyền hoặc có lỗi', (
+    tester,
+  ) async {
+    final group = find.textContaining('Làm cho nhóm Team Bánh Mì', findRichText: true);
+    permission = AppPermissionState.denied;
+    await open(tester);
+    expect(find.text(body(MsgCode.MSG_17_01)), findsOneWidget);
+    expect(group, findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    permission = AppPermissionState.granted;
+    failOnce(offline());
+    await open(tester);
+    expect(find.text('Đang xác định vị trí…'), findsOneWidget);
+    expect(group, findsOneWidget);
+    await move(tester, _at(_lat));
+    expect(group, findsOneWidget);
+    await tapAndAdvance(tester, checkinButton);
+    expect(find.text(body(MsgCode.MSG_17_04)), findsOneWidget);
+    expect(group, findsOneWidget);
+  });
 
   testWidgets('AT-17 (APP-17): bấm Back thì về APP-09 và dừng lấy vị trí', (tester) async {
     final app = await open(tester);
