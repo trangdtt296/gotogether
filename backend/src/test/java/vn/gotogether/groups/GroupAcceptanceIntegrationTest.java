@@ -33,7 +33,7 @@ import vn.gotogether.shared.error.ApiException;
 import vn.gotogether.shared.error.BusinessException;
 import vn.gotogether.shared.error.MsgCode;
 
-/** AT phía máy chủ của APP-11, 12, 15, 16 trên database thật. Rollback sau test. */
+/** AT phía máy chủ của APP-11, 12, 15, 16, 39 trên database thật. Rollback sau test. */
 @SpringBootTest
 @Transactional
 @ExtendWith(OutputCaptureExtension.class)
@@ -170,6 +170,29 @@ class GroupAcceptanceIntegrationTest {
   }
 
   @Test
+  void AT_10_APP39_approverLeaverAndDissolverGetNoNotificationAboutOwnAction() {
+    long g = group(leader, "ZT A", hanoi);
+    member(g, second, hanoi, "now()");
+
+    // Người duyệt: người mới và thành viên khác nhận, trưởng nhóm vừa duyệt thì không
+    manage.approve(leader, g, request(g, third, hanoi));
+    assertThat(notifications(third)).containsExactly("MSG-39-06");
+    assertThat(notifications(second)).containsExactly("MSG-39-07");
+    assertThat(notifications(leader)).isEmpty();
+
+    // Người rời nhóm: những người còn lại nhận
+    manage.leave(third, g, null);
+    assertThat(notifications(third)).containsExactly("MSG-39-06");
+    assertThat(notifications(second)).containsExactly("MSG-39-07", "MSG-39-08");
+    assertThat(notifications(leader)).containsExactly("MSG-39-08");
+
+    // Trưởng nhóm giải tán: thành viên nhận, trưởng nhóm không
+    manage.dissolve(leader, g);
+    assertThat(notifications(second)).containsExactly("MSG-39-07", "MSG-39-08", "MSG-39-10");
+    assertThat(notifications(leader)).containsExactly("MSG-39-08");
+  }
+
+  @Test
   void AT_06_APP16_successorBecomesLeaderAndSeesPendingRequests() {
     long g = group(leader, "ZT A", hanoi);
     member(g, second, hanoi, "now()");
@@ -291,6 +314,12 @@ class GroupAcceptanceIntegrationTest {
                 second,
                 third))
         .isEqualTo(2);
+  }
+
+  /** Mã các thông báo của người dùng, cũ trước. */
+  private List<String> notifications(long user) {
+    return jdbc.queryForList(
+        "SELECT notif_type FROM notification WHERE user_id = ? ORDER BY id", String.class, user);
   }
 
   private MsgCode rejected(Runnable action) {
