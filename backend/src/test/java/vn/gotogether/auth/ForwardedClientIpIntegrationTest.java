@@ -68,7 +68,10 @@ class ForwardedClientIpIntegrationTest {
       response = client.send(request, HttpResponse.BodyHandlers.ofString());
     }
 
-    assertThat(response.statusCode()).isEqualTo(401);
+    // Test từng rớt một lần không rõ nguyên nhân (25/12/2026): in phản hồi để tra khi rớt lại
+    assertThat(response.statusCode())
+        .as("Phản hồi: %s %s", response.headers().map(), response.body())
+        .isEqualTo(401);
     assertThat(
             jdbc.queryForObject(
                 """
