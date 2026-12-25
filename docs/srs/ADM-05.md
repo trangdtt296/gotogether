@@ -170,7 +170,7 @@ _Lịch tuần của mùa đang chạy_
 | --- | --- | --- | --- |
 | AT-01 | (đã bỏ) |  |  |
 | AT-02 | 23:59:59 ngày cuối tuần 4 | Đồng hồ máy chủ sang 00:00:00 ngày đầu tuần 5 | 3 nhiệm vụ tuần 5 hiện ở APP-07, ô tuần 5 bị khóa ở ADM-05 |
-| AT-03 | Nhiệm vụ X đã phát hành tuần 2 ở Hà Nội | Kéo X vào tuần 7 Hà Nội | Từ chối, hiện MSG-A05-03 |
+| AT-03 | Nhiệm vụ X đã phát hành tuần 2 ở Hà Nội | Xếp X vào tuần 7 Hà Nội | Web: X ghi đã xếp tuần 2, không kéo được từ danh sách. Máy chủ: yêu cầu lưu bị từ chối, trả MSG-A05-03 |
 | AT-04 | Nhiệm vụ Y đã xếp ở mùa trước | Mở danh sách Sẵn sàng của mùa này; hoặc gọi API lưu Y vào mùa này | Y không hiện trong danh sách; API từ chối với MSG-A05-02 |
 
 ## 11. Dữ liệu sử dụng
