@@ -19,7 +19,7 @@ class AuthInterceptor extends QueuedInterceptor {
   /// sau đó thấy token đã xóa nên không gọi lại.
   final void Function({required bool accountLocked})? onSessionExpired;
 
-  /// Dio chính, dùng để gửi lại yêu cầu sau khi làm mới.
+  /// Dio chính; gửi lại yêu cầu qua [_retryDio], không gọi thẳng Dio này trong [onError].
   final Dio _dio;
 
   /// Dio riêng, không gắn interceptor này, để gọi `/auth/refresh`.
@@ -68,10 +68,23 @@ class AuthInterceptor extends QueuedInterceptor {
       // Form đã gửi một lần thì luồng dữ liệu đã đọc hết, phải nhân bản mới gửi lại được
       final body = request.data;
       if (body is FormData) request.data = body.clone();
-      handler.resolve(await _dio.fetch<dynamic>(request));
+      handler.resolve(await _retryDio().fetch<dynamic>(request));
     } on DioException catch (e) {
-      handler.next(e);
+      // Các interceptor còn lại (ghi log…) đã xử lý lỗi này ở lần gửi lại: không chạy lần hai
+      handler.reject(e);
     }
+  }
+
+  /// Dio gửi lại: cùng kết nối, cấu hình và các interceptor khác của Dio chính, chỉ bỏ interceptor
+  /// này. Gửi lại bằng Dio chính mà gặp lỗi thì lỗi mới xếp vào hàng đợi đang bị chính [onError]
+  /// giữ: hai bên chờ nhau mãi và mọi yêu cầu lỗi sau đó cũng treo.
+  Dio _retryDio() {
+    final others = _dio.interceptors.where((i) => !identical(i, this)).toList();
+    return Dio(_dio.options)
+      ..httpClientAdapter = _dio.httpClientAdapter
+      ..transformer = _dio.transformer
+      ..interceptors.clear(keepImplyContentTypeInterceptor: false)
+      ..interceptors.addAll(others);
   }
 
   Future<bool> _refresh() async {
