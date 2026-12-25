@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:gotogether/app/router/routes.dart';
 import 'package:gotogether/core/analytics/analytics_tracker.dart';
 import 'package:gotogether/core/error/error_banner.dart';
+import 'package:gotogether/core/time/vn_time.dart';
 import 'package:gotogether/design_system/design_system.dart';
 import 'package:gotogether/features/proposals/domain/proposal_models.dart';
 import 'package:gotogether/features/proposals/presentation/controllers/app31_proposals_controller.dart';
@@ -167,10 +168,9 @@ class _ProposalCard extends StatelessWidget {
   }
 
   static String _sentAt(DateTime at) {
-    String two(int n) => n.toString().padLeft(2, '0');
-    final time = '${two(at.hour)}:${two(at.minute)}';
+    final time = formatHourMinute(at);
     return DateUtils.isSameDay(at, DateTime.now())
         ? 'lúc $time hôm nay'
-        : 'ngày ${two(at.day)}/${two(at.month)}/${at.year}';
+        : 'ngày ${formatDayMonthYear(at)}';
   }
 }

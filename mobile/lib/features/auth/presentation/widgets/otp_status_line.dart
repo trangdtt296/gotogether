@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:gotogether/core/time/vn_time.dart';
 import 'package:gotogether/design_system/design_system.dart';
 import 'package:gotogether/features/auth/presentation/controllers/app04_otp_controller.dart';
 import 'package:material_ui/material_ui.dart';
@@ -67,7 +68,7 @@ class _OtpStatusLineState extends State<OtpStatusLine> {
     // STT 7: dòng báo lỗi thay chỗ dòng đếm ngược
     if (state.error != null) return const SizedBox.shrink();
     final seconds = (remaining.inMilliseconds / 1000).ceil();
-    final text = 'Gửi lại mã sau ${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
+    final text = 'Gửi lại mã sau ${seconds ~/ 60}:${twoDigits(seconds % 60)}';
     return SizedBox(
       height: GtSize.touchMin,
       child: Center(

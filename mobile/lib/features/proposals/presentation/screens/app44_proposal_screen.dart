@@ -14,6 +14,7 @@ import 'package:gotogether/core/error/error_banner.dart';
 import 'package:gotogether/core/messages/msg.dart';
 import 'package:gotogether/core/messages/msg_catalog.g.dart';
 import 'package:gotogether/core/network/api_guard.dart';
+import 'package:gotogether/core/time/vn_time.dart';
 import 'package:gotogether/design_system/design_system.dart';
 import 'package:gotogether/features/proposals/data/proposals_api.dart';
 import 'package:gotogether/features/proposals/domain/proposal_models.dart';
@@ -265,9 +266,8 @@ class _Body extends StatelessWidget {
   }
 
   static String _sentAt(DateTime at) {
-    String two(int n) => n.toString().padLeft(2, '0');
     final year = at.year == DateTime.now().year ? '' : '/${at.year}';
-    return 'Gửi lúc ${two(at.hour)}:${two(at.minute)}, ${two(at.day)}/${two(at.month)}$year';
+    return 'Gửi lúc ${formatHourMinute(at)}, ${formatDayMonth(at)}$year';
   }
 }
 
