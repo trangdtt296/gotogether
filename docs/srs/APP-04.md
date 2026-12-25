@@ -249,6 +249,22 @@ _Nhập mã xác nhận (đăng ký)_
 | AT-01 | Email đã gửi thành công 5 mã trong 60 phút gần nhất (tính chung APP-49, APP-48, Gửi lại mã) | Bấm “Gửi lại mã” lần thứ 6 | Hiện MSG-04-05 kèm số phút phải chờ tới khi lần gửi cũ nhất ra khỏi cửa sổ 60 phút; lần gửi lỗi do hệ thống không tính |
 | AT-02 | Mã còn hạn, đã nhập sai 4 lần | Nhập sai lần thứ 5 | Mã bị hủy, hiện MSG-04-02, nút “Gửi lại mã” bấm được ngay |
 | AT-03 | Mã gửi lúc 10:00 (thời hạn 5 phút) | Nhập đúng mã lúc 10:05:01 | Hiện MSG-04-03, không chuyển màn hình |
+| AT-04 | Vừa gửi mã đăng ký ở APP-49 | Mở APP-04 | Hiện đủ thành phần mục 6 với nhãn “Xác thực email đăng ký”; con trỏ sẵn ở ô đầu, bàn phím số bật; đang đếm ngược, chưa có nút “Gửi lại mã” |
+| AT-05 | Mở từ APP-48 | Mở APP-04 | Nhãn “Đặt lại mật khẩu”; nếu đang đăng nhập thì ẩn “Đổi email” |
+| AT-06 | Mã còn hạn | Nhập 5 số rồi nhập số thứ 6 | 5 số: chưa gửi máy chủ. Đủ 6 số: tự gửi, hiện “Đang kiểm tra mã…”, các ô bị khóa; mã đúng thì luồng 1 sang APP-52, luồng 2 sang APP-50 |
+| AT-07 | Bộ nhớ tạm có chuỗi chứa mã, kèm chữ hoặc dấu | Giữ tay ở 6 ô, bấm “Dán” | Lấy 6 chữ số đầu, điền 6 ô và tự kiểm tra; đang nhập dở hoặc vừa sai mã thì thay cả mã cũ |
+| AT-08 | Mã còn hạn, chưa nhập sai lần nào | Nhập sai mã, rồi gõ lại | Hiện MSG-04-01 “còn 4 lần thử”, bàn phím vẫn bật; gõ số mới thì xóa mã cũ, nhập từ ô đầu, dòng lỗi ẩn |
+| AT-09 | Đã hết đếm ngược | Bấm “Gửi lại mã” | Các ô trống, hiện MSG-04-04, đếm ngược lại từ đầu; mã cũ không dùng được, mã mới dùng được |
+| AT-10 | Dịch vụ email lỗi | Bấm “Gửi lại mã” | Hiện MSG-04-09; “Đóng” ở lại APP-04, “Thử lại” gửi lại mã |
+| AT-11 | Luồng 2, tài khoản bị khóa do vi phạm | Nhập đúng mã | Hiện MSG-01-05, không cấp phiên đặt lại; “Đã hiểu” về APP-03 |
+| AT-12 | Mất mạng | Nhập đủ 6 số | Hiện banner MSG-47-01, giữ nguyên các số; “Thử lại” kiểm tra lại đúng mã đó |
+| AT-13 | Đang ở APP-04 | Bấm “Đổi email”, nút quay lại hoặc Back của Android | Luồng 1 về APP-49, luồng 2 về APP-48 |
+| AT-14 | Admin đổi thời hạn mã, thời gian chờ, số lần nhập sai ở ADM-22 | Mở APP-04, nhập sai quá số lần | Gợi ý, đếm ngược và MSG-04-02 hiện theo số mới |
+| AT-15 | Có mã đăng ký còn hạn | Dùng mã đó cho luồng đặt lại mật khẩu | Máy chủ từ chối, không cấp phiên; mã vẫn dùng được ở luồng đăng ký |
+| AT-16 | Mã đã được xác nhận đúng 1 lần | Gửi lại mã đó | MSG-04-03, không cấp thêm phiên |
+| AT-17 | Tham số mặc định | Nhập đúng mã | Phiên đăng ký có hạn 30 phút, phiên đặt lại mật khẩu 10 phút |
+| AT-18 | Gửi mã ở luồng 1 hoặc luồng 2 | Mở email | Tiêu đề đúng theo luồng kèm mã; thân có mã, thời hạn, lời nhắc không chia sẻ mã, câu bỏ qua nếu không yêu cầu (BR-08) |
+| AT-19 | Email mới gửi 1 mã, nhưng thiết bị đã gửi 10 mã hoặc IP đã gửi 20 mã trong 60 phút | Bấm “Gửi lại mã” | Máy chủ từ chối với MSG-04-05 |
 
 ## 11. Dữ liệu sử dụng
 

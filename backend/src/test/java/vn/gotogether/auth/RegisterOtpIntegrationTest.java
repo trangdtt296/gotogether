@@ -132,12 +132,25 @@ class RegisterOtpIntegrationTest {
   }
 
   private ResultActions verifyOtp(String code) throws Exception {
+    return verifyOtp("REGISTER", code);
+  }
+
+  private ResultActions verifyOtp(String flow, String code) throws Exception {
     return postJson(
         "/auth/otp/verify",
         """
-        {"email":"%s","flow":"REGISTER","code":"%s"}
+        {"email":"%s","flow":"%s","code":"%s"}
         """
-            .formatted(email, code));
+            .formatted(email, flow, code));
+  }
+
+  private ResultActions forgotPassword() throws Exception {
+    return postJson(
+        "/auth/password/forgot",
+        """
+        {"email":"%s","device":%s}
+        """
+            .formatted(email, device()));
   }
 
   private ResultActions resend() throws Exception {
@@ -184,6 +197,59 @@ class RegisterOtpIntegrationTest {
 
   private int count(String sql, Object... args) {
     return jdbc.queryForObject(sql, Integer.class, args);
+  }
+
+  private int verificationSessions() {
+    return count("SELECT count(*) FROM verification_session WHERE email_normalized = ?", email);
+  }
+
+  /** Thời hạn (phút) của phiên cấp sau khi nhập đúng mã. */
+  private int sessionMinutes(String purpose) {
+    return count(
+        """
+        SELECT round(extract(epoch FROM expires_at - created_at) / 60)::int
+          FROM verification_session WHERE email_normalized = ? AND purpose = ?
+        """,
+        email,
+        purpose);
+  }
+
+  private void insertAccount(String status) {
+    jdbc.update(
+        "INSERT INTO app_user (username, email, email_normalized, status) VALUES (?, ?, ?, ?)",
+        prefix + "_acc",
+        email,
+        email,
+        status);
+  }
+
+  /** Các mã đã gửi cho email khác, cùng thiết bị hoặc cùng IP ({@code column}). */
+  private void insertSentCodes(int times, String column, String value) {
+    for (int i = 0; i < times; i++) {
+      jdbc.update(
+          """
+          INSERT INTO email_otp (email_normalized, purpose, code_hash, sent_at, expires_at, %s)
+          VALUES (?, 'RESET_PASSWORD', 'x', now(), now(), ?)
+          """
+              .formatted(column),
+          prefix + "-other" + i + "@example.com",
+          value);
+    }
+  }
+
+  /** BR-08: tiêu đề kèm mã; thân có mã, thời hạn, lời nhắc không chia sẻ và câu bỏ qua. */
+  private void assertLastMail(String subjectPrefix) {
+    ArgumentCaptor<String> subject = ArgumentCaptor.forClass(String.class);
+    ArgumentCaptor<String> body = ArgumentCaptor.forClass(String.class);
+    verify(mailSender, atLeastOnce()).send(anyString(), subject.capture(), body.capture());
+    String code = lastCode();
+    assertThat(subject.getValue()).isEqualTo(subjectPrefix + code);
+    assertThat(body.getValue())
+        .contains(
+            code,
+            "hiệu lực trong 5 phút",
+            "Không chia sẻ mã này cho bất kỳ ai",
+            "Nếu bạn không yêu cầu, hãy bỏ qua email này.");
   }
 
   private int accountsWithEmail() {
@@ -314,6 +380,97 @@ class RegisterOtpIntegrationTest {
         .andExpect(jsonPath("$.verificationToken").doesNotExist());
     assertThat(count("SELECT count(*) FROM verification_session WHERE email_normalized = ?", email))
         .isZero();
+  }
+
+  @Test
+  void AT_09_APP04_maMoiLamMaCuHetHieuLuc() throws Exception {
+    registerEmail(email).andExpect(status().isOk());
+    String oldCode = lastCode();
+    do {
+      resend().andExpect(status().isOk()).andExpect(jsonPath("$.email").value(email));
+    } while (oldCode.equals(lastCode()));
+
+    verifyOtp(oldCode)
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.code").value("MSG-04-01"));
+    verifyOtp(lastCode()).andExpect(status().isOk());
+  }
+
+  @Test
+  void AT_11_APP04_taiKhoanBiKhoa_maDungVanBaoMsg01_05_khongCapPhien() throws Exception {
+    insertAccount("ACTIVE");
+    forgotPassword().andExpect(status().isOk());
+    jdbc.update("UPDATE app_user SET status = 'LOCKED' WHERE email_normalized = ?", email);
+
+    verifyOtp("RESET_PASSWORD", lastCode())
+        .andExpect(status().isForbidden())
+        .andExpect(jsonPath("$.code").value("MSG-01-05"));
+    assertThat(verificationSessions()).isZero();
+  }
+
+  @Test
+  void AT_15_APP04_maCuaLuongNayKhongDungDuocChoLuongKia() throws Exception {
+    registerEmail(email).andExpect(status().isOk());
+    String registerCode = lastCode();
+
+    // Chưa có mã đặt lại mật khẩu nào: mã đăng ký không được chấp nhận
+    verifyOtp("RESET_PASSWORD", registerCode).andExpect(jsonPath("$.code").value("MSG-04-03"));
+    assertThat(verificationSessions()).isZero();
+
+    // Mã đăng ký vẫn dùng được đúng luồng
+    verifyOtp(registerCode).andExpect(status().isOk());
+  }
+
+  @Test
+  void AT_16_APP04_maDaDungKhongDungLaiDuoc() throws Exception {
+    verifiedRegistration();
+
+    verifyOtp(lastCode())
+        .andExpect(status().isGone())
+        .andExpect(jsonPath("$.code").value("MSG-04-03"));
+    assertThat(verificationSessions()).isEqualTo(1);
+  }
+
+  @Test
+  void AT_17_APP04_phienDangKy30Phut_phienDatLai10Phut() throws Exception {
+    verifiedRegistration();
+    insertAccount("ACTIVE");
+    forgotPassword().andExpect(status().isOk());
+    verifyOtp("RESET_PASSWORD", lastCode()).andExpect(status().isOk());
+
+    assertThat(sessionMinutes("REGISTER")).isEqualTo(30);
+    assertThat(sessionMinutes("RESET_PASSWORD")).isEqualTo(10);
+  }
+
+  @Test
+  void AT_18_APP04_tieuDeVaNoiDungEmailTheoLuong() throws Exception {
+    registerEmail(email).andExpect(status().isOk());
+    assertLastMail("Mã xác nhận đăng ký GoTogether: ");
+
+    insertAccount("ACTIVE");
+    forgotPassword().andExpect(status().isOk());
+    assertLastMail("Mã đặt lại mật khẩu GoTogether: ");
+  }
+
+  @Test
+  void AT_19_APP04_vuotGioiHanTheoIpHoacThietBi_msg04_05() throws Exception {
+    registerEmail(email).andExpect(status().isOk());
+
+    // Email này mới gửi 1 mã, nhưng thiết bị đã gửi 10 mã (cho các email khác)
+    insertSentCodes(9, "device_id", deviceId);
+    resend()
+        .andExpect(status().isTooManyRequests())
+        .andExpect(jsonPath("$.code").value("MSG-04-05"));
+
+    // Địa chỉ IP đã gửi 20 mã
+    jdbc.update("DELETE FROM email_otp WHERE email_normalized LIKE ?", prefix + "-other%");
+    insertSentCodes(19, "ip_address", ip);
+    resend()
+        .andExpect(status().isTooManyRequests())
+        .andExpect(jsonPath("$.code").value("MSG-04-05"));
+
+    jdbc.update("DELETE FROM email_otp WHERE email_normalized LIKE ?", prefix + "-other%");
+    resend().andExpect(status().isOk());
   }
 
   // ---------- APP-52 ----------
