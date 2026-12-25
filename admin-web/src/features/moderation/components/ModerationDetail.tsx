@@ -17,7 +17,7 @@ import {
   Textarea,
   toast,
 } from "@/components/ui";
-import { formatVnDateTime } from "@/features/legal/effective-time";
+import { formatVnDateTime } from "@/lib/effective-time";
 import { DIFFICULTY_LABEL } from "@/features/missions/types";
 import {
   ACTION_LABEL,

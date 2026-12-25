@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { LoadError } from "@/components/data";
 import { Badge, Banner, Button, Card, Icon, Skeleton, toast } from "@/components/ui";
-import { formatVnDate, formatVnDateTime } from "@/features/legal/effective-time";
+import { formatVnDate, formatVnDateTime } from "@/lib/effective-time";
 import {
   GENDER_LABEL,
   LOGIN_METHOD_LABEL,

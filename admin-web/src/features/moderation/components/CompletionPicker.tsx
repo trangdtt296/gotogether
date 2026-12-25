@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { LoadError } from "@/components/data";
 import { Button, Dialog, Input, Skeleton } from "@/components/ui";
-import { formatVnDateTime } from "@/features/legal/effective-time";
+import { formatVnDateTime } from "@/lib/effective-time";
 import { moderationQueryKeys, type Completion } from "@/features/moderation/labels";
 import { api, unwrap } from "@/lib/api/client";
 import { errorMessageOf } from "@/lib/http";

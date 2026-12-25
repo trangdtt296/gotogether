@@ -2,6 +2,7 @@
 
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
+import { saveFile } from "@/lib/download";
 import { isConnectionError } from "@/lib/http";
 import { Banner, Button, Logo } from "@/components/ui";
 import { downloadExport } from "@/features/account-deletion/api";
@@ -16,15 +17,7 @@ export function DataExportDownload() {
   const download = useMutation({
     mutationFn: () => downloadExport(window.location.hash.slice(1)),
     meta: { connectionErrorOnly: true },
-    onSuccess: (file) => {
-      const url = URL.createObjectURL(file);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = FILE_NAME;
-      link.click();
-      // Để trình duyệt kịp bắt đầu tải
-      setTimeout(() => URL.revokeObjectURL(url), 10_000);
-    },
+    onSuccess: (file) => saveFile(file, FILE_NAME),
   });
   const expired = hasCode(download.error, "exportLinkExpired");
   const msg = deletionMsg("exportLinkExpired");

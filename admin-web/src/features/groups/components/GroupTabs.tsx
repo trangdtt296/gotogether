@@ -6,7 +6,7 @@ import { useState } from "react";
 import { DataTable, Pagination, type Column, type PageSize } from "@/components/data";
 import { Badge, TabPanel, Tabs } from "@/components/ui";
 import { groupQueryKeys, type GroupDetail } from "@/features/groups/labels";
-import { formatVnDate, formatVnDateTime } from "@/features/legal/effective-time";
+import { formatVnDate, formatVnDateTime } from "@/lib/effective-time";
 import { DIFFICULTY_LABEL } from "@/features/missions/types";
 import { api, unwrap, type Schema } from "@/lib/api/client";
 import { errorMessageOf } from "@/lib/http";

@@ -11,7 +11,7 @@ import {
   type PageSize,
 } from "@/components/data";
 import { Badge, Button, Dialog, Dropdown, toast } from "@/components/ui";
-import { formatVnDate, formatVnDateTime } from "@/features/legal/effective-time";
+import { formatVnDate, formatVnDateTime } from "@/lib/effective-time";
 import { dataExportQueryKeys } from "@/features/users/labels";
 import { api, unwrap, type Schema } from "@/lib/api/client";
 import { errorMessageOf } from "@/lib/http";

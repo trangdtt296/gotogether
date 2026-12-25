@@ -19,9 +19,8 @@ import { Badge, Button, ConfirmDialog, Icon, TabPanel, Tabs, toast } from "@/com
 import { auditLogHref } from "@/features/audit/link";
 import { api, unwrap } from "@/lib/api/client";
 import { formatNumber } from "@/lib/format";
-import { ApiError, isBusinessError } from "@/lib/http";
-import { COMMON_MSG, requireMsg } from "@/lib/messages";
-import { formatVnDateTime } from "@/features/legal/effective-time";
+import { errorMessageOf, isBusinessError } from "@/lib/http";
+import { formatVnDateTime } from "@/lib/effective-time";
 import { legalConfirm, legalMsg } from "@/features/legal/messages";
 import { PUBLIC_LEGAL_DOCUMENTS } from "@/features/legal/public-documents";
 import {
@@ -298,11 +297,7 @@ export function LegalDocumentsScreen({ initialType }: { initialType: LegalDocume
     ],
   });
 
-  const loadError =
-    query.error &&
-    (query.error instanceof ApiError && query.error.displayMessage
-      ? query.error.displayMessage
-      : requireMsg(COMMON_MSG.serverBusy).body);
+  const loadError = query.error && errorMessageOf(query.error);
 
   const createButton = (
     <Button icon="plus" onClick={() => router.push(legalPaths.newDraft(document.slug))}>

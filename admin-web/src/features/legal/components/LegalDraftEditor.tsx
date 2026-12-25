@@ -21,8 +21,7 @@ import {
 import { api, unwrap } from "@/lib/api/client";
 import { formatNumber } from "@/lib/format";
 import { applyApiErrorToForm } from "@/lib/form/api-error-to-form";
-import { ApiError } from "@/lib/http";
-import { COMMON_MSG, requireMsg } from "@/lib/messages";
+import { errorMessageOf } from "@/lib/http";
 import { UnsavedChangesGuard } from "@/components/feedback/UnsavedChanges/UnsavedChanges";
 import { htmlHasText, toEditorHtml } from "@/features/legal/content";
 import {
@@ -30,7 +29,7 @@ import {
   suggestEffectiveAt,
   toVnLocal,
   vnLocalToIso,
-} from "@/features/legal/effective-time";
+} from "@/lib/effective-time";
 import { confirmPublishMsg, LEGAL_MSG, legalMsg } from "@/features/legal/messages";
 import {
   legalDocumentByType,
@@ -115,11 +114,7 @@ export function LegalDraftEditor({ type, draftId }: { type: LegalDocumentType; d
     );
   }
   if (query.error || !overview) {
-    const message =
-      query.error instanceof ApiError && query.error.displayMessage
-        ? query.error.displayMessage
-        : requireMsg(COMMON_MSG.serverBusy).body;
-    return <LoadError message={message} onRetry={() => void query.refetch()} />;
+    return <LoadError message={errorMessageOf(query.error)} onRetry={() => void query.refetch()} />;
   }
   if (draftId !== undefined && !draft) {
     return (

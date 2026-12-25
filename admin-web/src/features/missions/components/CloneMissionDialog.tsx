@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Button, Dialog, Select, toast } from "@/components/ui";
 import type { Mission } from "@/features/missions/types";
 import { api, unwrap } from "@/lib/api/client";
-import { ApiError } from "@/lib/http";
+import { isBusinessError } from "@/lib/http";
 
 /** ADM-03 A1, AC-02: chọn thành phố đích, tạo bản Nháp mới (BR-01). */
 export function CloneMissionDialog({
@@ -37,7 +37,7 @@ export function CloneMissionDialog({
     },
     onError: (error) => {
       // Mất mạng, 5xx, hết phiên đã báo chung
-      if (error instanceof ApiError && error.status < 500 && ![401, 403].includes(error.status)) {
+      if (isBusinessError(error)) {
         toast({ tone: "danger", title: error.displayMessage ?? "Không nhân bản được." });
       }
     },
