@@ -178,10 +178,11 @@ class App17Checkin extends _$App17Checkin {
   void clearFailure() => state = state.copyWith(clearFailure: true);
 }
 
-/// Lỗi máy chủ không thuộc MSG-21-xx: MSG-17-03.
+/// Lỗi máy chủ không thuộc MSG-21-xx: MSG-17-03. Riêng MSG-17-02 giữ nguyên: mức sai số của máy chủ
+/// (ADM-22) có thể chặt hơn [checkinMaxAccuracyM].
 String failureCode(AppFailure f) {
   if (f.kind == FailureKind.network) return MsgCode.MSG_17_04;
   final code = f.msgCode;
-  if (code != null && code.startsWith('MSG-21')) return code;
+  if (code != null && (code.startsWith('MSG-21') || code == MsgCode.MSG_17_02)) return code;
   return MsgCode.MSG_17_03;
 }

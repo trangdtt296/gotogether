@@ -217,12 +217,16 @@ class _Panel extends StatelessWidget {
   final VoidCallback onRetryLocal;
   final VoidCallback onHome;
 
-  Widget _status(BuildContext context, {required String title, String? body}) {
+  Widget _status(BuildContext context, {required String title, String? hint, String? body}) {
     final c = context.gt;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(title, style: GtTextStyles.displayMd.copyWith(color: c.textPrimary)),
+        if (hint != null) ...[
+          const SizedBox(height: GtSpace.s2),
+          Text(hint, style: GtTextStyles.bodyMd.copyWith(color: c.textPrimary)),
+        ],
         if (body != null && body.isNotEmpty) ...[
           const SizedBox(height: GtSpace.s2),
           Text(body, style: GtTextStyles.bodyMd.copyWith(color: c.textSecondary)),
@@ -293,7 +297,15 @@ class _Panel extends StatelessWidget {
         : (inRange ? 'Đã tới nơi (cách ${d.round()} m)' : 'Còn cách khoảng ${d.round()} m');
     return _column(
       context,
-      _status(context, title: title, body: mission.address ?? mission.title),
+      _status(
+        context,
+        title: title,
+        // A1: ngoài vùng thì báo cần lại gần bao nhiêu, bán kính theo từng nhiệm vụ (BR-01)
+        hint: !inRange && mission.singlePoint
+            ? 'Lại gần trong ${mission.radiusM} m để check-in.'
+            : null,
+        body: mission.address ?? mission.title,
+      ),
       [
         GtButton(
           label: 'Check-in',
@@ -319,11 +331,50 @@ class _Panel extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
+      if (mission.group case final group?) ...[
+        _GroupLine(name: group.name),
+        const SizedBox(height: GtSpace.s3),
+      ],
       status,
       const SizedBox(height: GtSpace.s4),
       for (final (i, b) in buttons.indexed) ...[if (i > 0) const SizedBox(height: GtSpace.s2), b],
     ],
   );
+}
+
+/// STT 4: nhóm được tính, chỉ hiển thị (A3).
+class _GroupLine extends StatelessWidget {
+  const _GroupLine({required this.name});
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.gt;
+    final style = GtTextStyles.bodyMd.copyWith(color: c.textSecondary);
+    return Row(
+      children: [
+        GtIcon(GtIconName.group, size: 20, color: c.textSecondary),
+        const SizedBox(width: GtSpace.s2),
+        Expanded(
+          child: Text.rich(
+            TextSpan(
+              text: 'Làm cho nhóm ',
+              children: [
+                TextSpan(
+                  text: name,
+                  style: TextStyle(color: c.textPrimary, fontWeight: FontWeight.w700),
+                ),
+              ],
+            ),
+            style: style,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 /// STT 2: bản đồ cố định (BR không kéo, không zoom ở MVP), ghim nhiệm vụ, vùng check-in và vị trí
