@@ -1657,6 +1657,22 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/MyGroupsResponse"
+  /app/me/leadership-handovers:
+    get:
+      tags: [App – Nhóm]
+      operationId: getLeadershipHandovers
+      summary: Ai nhận quyền trưởng nhóm nếu xóa tài khoản (APP-42 BR-07)
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Các nhóm người dùng đang làm trưởng; rỗng nếu không làm trưởng nhóm nào
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LeadershipHandoverResponse"
   /app/me/overview:
     get:
       tags: [App – Hồ sơ]
@@ -2833,28 +2849,6 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "422":
           description: Ngày bắt đầu sai (MSG-A19-01)
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/Problem"
-  /admin/seasons/{id}/publish:
-    post:
-      tags: [Admin – Mùa chơi]
-      security:
-        - bearerAuth: []
-      operationId: publishSeason
-      summary: Công bố mùa Nháp để app nhìn thấy (ADM-19). Không đưa về Nháp được.
-      parameters:
-        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
-      responses:
-        "200":
-          description: Đã công bố
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/AdminSeasonResponse"
-        "409":
-          description: Mùa không phải Nháp, hoặc đã qua ngày kết thúc
           content:
             application/problem+json:
               schema:
@@ -6432,6 +6426,7 @@ components:
         code: { type: string, description: "Mã nhóm, không phân biệt hoa thường" }
         deviceId: { type: [string, "null"], description: Mã thiết bị của app (BR-07) }
         leaveGroupId: { type: [integer, "null"], format: int64, description: Nhóm cũ đồng ý rời (MSG-14-07) }
+        successorId: { type: [integer, "null"], format: int64, description: "Người nhận quyền trưởng nhóm ở nhóm cũ (APP-14 A4)" }
     GroupPreviewResponse:
       type: object
       required: [id, name, memberCount, cityId, cityName, leaderName, alreadyMember]
@@ -6463,6 +6458,12 @@ components:
         avatarUrl: { type: string, nullable: true }
         cityName: { type: string }
         memberCount: { type: integer }
+    LeadershipHandoverResponse:
+      type: object
+      required: [groupName]
+      properties:
+        groupName: { type: string }
+        successorName: { type: [string, "null"], description: "Người sẽ nhận quyền; null khi nhóm chỉ còn người này nên sẽ giải tán" }
     MyGroupsResponse:
       type: object
       required: [minMembers, maxMembers, groups, pendingRequests, dissolvedGroupIds]

@@ -5,7 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { DataTable, FilterPanel, Pagination, type Column } from "@/components/data";
 import { PageHeader } from "@/components/layout";
 import { Badge, Button, Card, EmptyState, TabPanel, Tabs } from "@/components/ui";
-import { formatVnDate } from "@/features/legal/effective-time";
+import { formatVnDate } from "@/lib/effective-time";
 import { dataExportQueryKeys, USER_STATUS, userQueryKeys } from "@/features/users/labels";
 import { api, unwrap, type Schema } from "@/lib/api/client";
 import { errorMessageOf } from "@/lib/http";

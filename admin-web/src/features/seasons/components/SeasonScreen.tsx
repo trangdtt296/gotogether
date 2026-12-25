@@ -16,13 +16,12 @@ import { Badge, Button, ConfirmDialog, Drawer, toast } from "@/components/ui";
 import { auditLogHref } from "@/features/audit/link";
 import { cityQueryKeys } from "@/features/cities/types";
 import { formatDate } from "@/features/seasons/dates";
-import { formatVnDate } from "@/features/legal/effective-time";
+import { formatVnDate } from "@/lib/effective-time";
 import { cancelConfirm, finalizeConfirm, seasonToast } from "@/features/seasons/messages";
 import { seasonQueryKeys, STATUS, statusOf, type Season } from "@/features/seasons/types";
 import { api, unwrap } from "@/lib/api/client";
 import { useCan } from "@/lib/auth/session-context";
-import { ApiError } from "@/lib/http";
-import { COMMON_MSG, requireMsg } from "@/lib/messages";
+import { ApiError, errorMessageOf, isBusinessError } from "@/lib/http";
 import { SeasonFormDrawer, type SeasonFormMode } from "./SeasonFormDrawer";
 import styles from "./seasons.module.css";
 
@@ -102,7 +101,7 @@ export function SeasonScreen() {
       toast({ tone: "success", title: seasonToast("cancelled", seasonLabel(season)) }),
     onError: (error) => {
       // Mất mạng, 5xx, hết phiên đã báo chung
-      if (error instanceof ApiError && error.status < 500 && ![401, 403].includes(error.status)) {
+      if (isBusinessError(error)) {
         toast({ tone: "danger", title: error.displayMessage ?? "Không thực hiện được." });
       }
     },
@@ -122,11 +121,7 @@ export function SeasonScreen() {
       // E2, V-03: chưa đủ 1 ngày hoặc admin khác vừa chốt (MSG-A19-17)
       if (error instanceof ApiError && error.status === 409) {
         toast({ tone: "danger", title: seasonToast("cannotFinalize", seasonLabel(season)) });
-      } else if (
-        error instanceof ApiError &&
-        error.status < 500 &&
-        ![401, 403].includes(error.status)
-      ) {
+      } else if (isBusinessError(error)) {
         toast({ tone: "danger", title: error.displayMessage ?? "Không thực hiện được." });
       }
     },
@@ -247,11 +242,7 @@ export function SeasonScreen() {
     ],
   });
 
-  const loadError =
-    list.error &&
-    (list.error instanceof ApiError && list.error.displayMessage
-      ? list.error.displayMessage
-      : requireMsg(COMMON_MSG.serverBusy).body);
+  const loadError = list.error && errorMessageOf(list.error);
 
   const createButton = (
     <Button

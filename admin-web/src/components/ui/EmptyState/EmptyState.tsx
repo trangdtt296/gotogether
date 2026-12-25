@@ -13,7 +13,7 @@ export interface EmptyStateProps {
 
 /**
  * Trạng thái trống (design system · EmptyState). Phân biệt: chưa có dữ liệu (nút tạo) · không có
- * kết quả sau khi lọc (nêu bộ lọc + Xóa lọc). Lỗi tải KHÔNG dùng EmptyState – dùng Banner danger.
+ * kết quả sau khi lọc (nêu bộ lọc + Xóa lọc). Lỗi tải KHÔNG dùng EmptyState – dùng LoadError.
  */
 export function EmptyState({
   title,

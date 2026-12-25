@@ -134,8 +134,8 @@ class _App03LoginScreenState extends ConsumerState<App03LoginScreen> {
     switch (effect) {
       case LoginNoEffect():
         break;
-      case LoginNavigate(:final path):
-        // TODO(KAN-24): MSG-03-14 (toastMsgCode): gọi showGtToast trước context.go
+      case LoginNavigate(:final path, :final toastMsgCode):
+        if (toastMsgCode != null) showGtToast(msgBody(toastMsgCode)); // A8: MSG-03-14
         context.go(path);
       case LoginShowDialog(:final msgCode, :final params, :final provider):
         if (msgCode == MsgCode.MSG_03_04) {

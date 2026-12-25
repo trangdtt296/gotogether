@@ -82,7 +82,12 @@ class _App04OtpScreenState extends ConsumerState<App04OtpScreen> {
       case OtpNoEffect():
         final state = ref.read(_provider);
         // E1: lỗi mã thì đưa con trỏ về ô đầu để nhập lại
-        if (state.restartOnInput) _codeFocus.requestFocus();
+        // (chờ vẽ lại: lúc đang kiểm tra ô mã bị khóa nên chưa nhận được con trỏ)
+        if (state.restartOnInput) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) _codeFocus.requestFocus();
+          });
+        }
       case OtpVerified(:final session):
         // BR-06: luồng 1 → APP-52, luồng 2 → APP-50. Thay APP-04 trong ngăn xếp: thoát APP-52 /
         // APP-50 thì về APP-49 / APP-48 để xác thực lại (BR-07, BR-12)

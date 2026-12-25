@@ -1,5 +1,8 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { checkPlacement } from "@/features/schedule/draft";
+import { rejectMessage } from "@/features/schedule/messages";
+import type { ScheduleGrid, ScheduleMission } from "@/features/schedule/types";
 import { SessionProvider } from "@/lib/auth/session-context";
 import type { AdminRole } from "@/lib/auth/permissions";
 import { ScheduleScreen } from "./ScheduleScreen";
@@ -104,6 +107,32 @@ describe("ScheduleScreen (ADM-05)", () => {
     const labels = screen.getAllByText("Thả vào đây");
     expect(labels).toHaveLength(1);
     expect(labels[0]!.closest("button")).toHaveAccessibleName("Tuần 2, Dễ: trống");
+  });
+
+  it("AT-03 (ADM-05): nhiệm vụ đã phát hành tuần 2 thì không kéo vào tuần 7 được, lý do là MSG-A05-03", async () => {
+    const grid = {
+      seasonId: 1,
+      cityId: 1,
+      weeks: [
+        week(2, { locked: true }, [slot("EASY", mission), slot("MEDIUM"), slot("HARD")]),
+        week(7, {}, empty()),
+      ],
+    } as ScheduleGrid;
+    overrides.current = { "/admin/schedule": grid };
+    renderScreen();
+
+    // Cả ô của tuần 2 lẫn dòng ở danh sách bên phải đều không kéo được
+    await waitFor(() => expect(screen.getAllByText("Cà phê trứng")).toHaveLength(2));
+    for (const el of screen.getAllByText("Cà phê trứng")) {
+      expect(el.closest("[draggable]")).toHaveAttribute("draggable", "false");
+    }
+
+    const target = { week: grid.weeks[1]!, slot: "EASY" as const };
+    const check = checkPlacement(grid, {}, target, mission as ScheduleMission);
+    expect(check).toEqual({ ok: false, reason: "duplicate", weekNo: 2 });
+    expect(rejectMessage(check as Exclude<typeof check, { ok: true }>)).toBe(
+      "Nhiệm vụ đã được xếp ở tuần 2 của mùa này.",
+    );
   });
 
   it("Bộ lọc Trạng thái: mặc định Tất cả, nhiệm vụ chưa xếp vẫn hiện", async () => {

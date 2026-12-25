@@ -10,11 +10,11 @@ import {
   type Column,
   type PageSize,
 } from "@/components/data";
-import { Badge, Banner, Button, Dialog, Dropdown, toast } from "@/components/ui";
-import { formatVnDate, formatVnDateTime } from "@/features/legal/effective-time";
+import { Badge, Button, Dialog, Dropdown, toast } from "@/components/ui";
+import { formatVnDate, formatVnDateTime } from "@/lib/effective-time";
 import { dataExportQueryKeys } from "@/features/users/labels";
 import { api, unwrap, type Schema } from "@/lib/api/client";
-import { ApiError, errorMessageOf } from "@/lib/http";
+import { errorMessageOf } from "@/lib/http";
 import { fillMsgParams, msgButtons, requireMsg } from "@/lib/messages";
 import { ActionError } from "./ActionError";
 import styles from "./users.module.css";
@@ -166,7 +166,7 @@ export function DataExportRequests({ onOpenUser }: { onOpenUser: (id: number) =>
   );
 }
 
-/** AC-04, MSG-A16-06. */
+/** AC-04, MSG-A16-06. Không gửi được email (MSG-A16-07) thì báo bằng toast chung. */
 function SendDialog({ request, onClose }: { request: Row; onClose: () => void }) {
   const queryClient = useQueryClient();
   const msg = requireMsg("MSG-A16-06");
@@ -185,7 +185,6 @@ function SendDialog({ request, onClose }: { request: Row; onClose: () => void })
     // Lỗi 409: người khác vừa gửi, danh sách cũng cần tải lại
     onSettled: () => queryClient.invalidateQueries({ queryKey: dataExportQueryKeys.all }),
   });
-  const mailFailed = requireMsg("MSG-A16-07");
 
   return (
     <Dialog
@@ -210,13 +209,7 @@ function SendDialog({ request, onClose }: { request: Row; onClose: () => void })
         <span>
           Email nhận link: <strong>{request.email}</strong>
         </span>
-        {send.error instanceof ApiError && send.error.code === mailFailed.code ? (
-          <Banner tone="danger" title={mailFailed.title}>
-            {mailFailed.body}
-          </Banner>
-        ) : (
-          <ActionError error={send.error} onRetry={() => send.mutate()} />
-        )}
+        <ActionError error={send.error} />
       </div>
     </Dialog>
   );

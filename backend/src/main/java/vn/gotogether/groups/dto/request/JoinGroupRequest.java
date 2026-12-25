@@ -7,5 +7,7 @@ package vn.gotogether.groups.dto.request;
  * @param deviceId mã thiết bị của app, để đếm số lần thử sai theo thiết bị (BR-07)
  * @param leaveGroupId nhóm cũ cùng thành phố người dùng đồng ý rời ở MSG-14-07; bỏ qua khi xem
  *     trước
+ * @param successorId người nhận quyền trưởng nhóm ở nhóm cũ, bắt buộc khi người gửi là trưởng nhóm
+ *     và nhóm còn người khác (A4)
  */
-public record JoinGroupRequest(String code, String deviceId, Long leaveGroupId) {}
+public record JoinGroupRequest(String code, String deviceId, Long leaveGroupId, Long successorId) {}

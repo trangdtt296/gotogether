@@ -7,13 +7,12 @@ import { DataTable, FilterGrid, FilterItem, Pagination, type Column } from "@/co
 import { PageHeader } from "@/components/layout";
 import { Badge, Dropdown, Icon } from "@/components/ui";
 import { listEmptyText, listPlaceholder } from "@/components/ui/Dropdown/listText";
-import { api, unwrap, type Schema } from "@/lib/api/client";
+import { leaderboardQueryKeys, type LeaderboardEntry as Entry } from "@/features/leaderboard/types";
+import { api, unwrap } from "@/lib/api/client";
 import { errorMessageOf } from "@/lib/http";
 import { useListParams } from "@/lib/list/use-list-params";
 import { requireMsg } from "@/lib/messages";
 import styles from "./leaderboard.module.css";
-
-type Entry = Schema<"AdminLeaderboardEntry">;
 
 const FILTER_KEYS = ["cityId", "seasonId"] as const;
 
@@ -34,7 +33,7 @@ export function LeaderboardScreen() {
     seasonId: filters.seasonId ? Number(filters.seasonId) : undefined,
   };
   const board = useQuery({
-    queryKey: ["leaderboard", query, page, pageSize],
+    queryKey: [...leaderboardQueryKeys.all, query, page, pageSize],
     queryFn: () =>
       unwrap(
         api.GET("/admin/leaderboard", { params: { query: { ...query, page, size: pageSize } } }),

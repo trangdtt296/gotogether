@@ -19,9 +19,8 @@ import { Badge, Button, ConfirmDialog, Icon, TabPanel, Tabs, toast } from "@/com
 import { auditLogHref } from "@/features/audit/link";
 import { api, unwrap } from "@/lib/api/client";
 import { formatNumber } from "@/lib/format";
-import { ApiError } from "@/lib/http";
-import { COMMON_MSG, requireMsg } from "@/lib/messages";
-import { formatVnDateTime } from "@/features/legal/effective-time";
+import { errorMessageOf, isBusinessError } from "@/lib/http";
+import { formatVnDateTime } from "@/lib/effective-time";
 import { legalConfirm, legalMsg } from "@/features/legal/messages";
 import { PUBLIC_LEGAL_DOCUMENTS } from "@/features/legal/public-documents";
 import {
@@ -48,9 +47,6 @@ type PendingAction =
   | { kind: "deleteDraft"; draft: LegalDocumentDraft };
 
 /** Lỗi nghiệp vụ (4xx trừ 401 / 403): mất mạng, 5xx, hết phiên, thiếu quyền đã báo chung. */
-const isBusinessError = (error: unknown): error is ApiError =>
-  error instanceof ApiError && error.status < 500 && ![401, 403].includes(error.status);
-
 /**
  * ADM-26 Điều khoản và chính sách: chọn văn bản (tab), trạng thái hiện tại, 1 bảng gồm bản nháp và
  * phiên bản. Cột "Thao tác" theo trạng thái: Bản nháp (Sửa, Xóa) · Đã lên lịch (Xem, Hủy lịch –
@@ -301,11 +297,7 @@ export function LegalDocumentsScreen({ initialType }: { initialType: LegalDocume
     ],
   });
 
-  const loadError =
-    query.error &&
-    (query.error instanceof ApiError && query.error.displayMessage
-      ? query.error.displayMessage
-      : requireMsg(COMMON_MSG.serverBusy).body);
+  const loadError = query.error && errorMessageOf(query.error);
 
   const createButton = (
     <Button icon="plus" onClick={() => router.push(legalPaths.newDraft(document.slug))}>

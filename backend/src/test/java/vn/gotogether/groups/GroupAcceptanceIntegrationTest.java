@@ -1,6 +1,7 @@
 package vn.gotogether.groups;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.catchThrowableOfType;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
@@ -17,17 +18,22 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.annotation.Transactional;
 import vn.gotogether.groups.dto.request.CreateGroupRequest;
+import vn.gotogether.groups.dto.request.JoinGroupRequest;
+import vn.gotogether.groups.dto.response.LeadershipHandoverResponse;
 import vn.gotogether.groups.service.CreateGroupService;
 import vn.gotogether.groups.service.GroupDetailService;
 import vn.gotogether.groups.service.GroupManageService;
+import vn.gotogether.groups.service.JoinGroupService;
+import vn.gotogether.groups.service.LeadershipHandoverService;
 import vn.gotogether.groups.service.MyGroupService;
 import vn.gotogether.settings.api.BannedWordApi;
 import vn.gotogether.settings.api.ParamKey;
 import vn.gotogether.settings.api.SystemParameterApi;
+import vn.gotogether.shared.error.ApiException;
 import vn.gotogether.shared.error.BusinessException;
 import vn.gotogether.shared.error.MsgCode;
 
-/** AT phía máy chủ của APP-11, 12, 15, 16 trên database thật. Rollback sau test. */
+/** AT phía máy chủ của APP-11, 12, 15, 16, 39 trên database thật. Rollback sau test. */
 @SpringBootTest
 @Transactional
 @ExtendWith(OutputCaptureExtension.class)
@@ -37,6 +43,8 @@ class GroupAcceptanceIntegrationTest {
   @Autowired MyGroupService myGroups;
   @Autowired GroupDetailService detail;
   @Autowired GroupManageService manage;
+  @Autowired LeadershipHandoverService handovers;
+  @Autowired JoinGroupService joining;
   @Autowired SystemParameterApi parameters;
   @Autowired JdbcTemplate jdbc;
   @MockitoBean BannedWordApi bannedWords;
@@ -162,6 +170,29 @@ class GroupAcceptanceIntegrationTest {
   }
 
   @Test
+  void AT_10_APP39_approverLeaverAndDissolverGetNoNotificationAboutOwnAction() {
+    long g = group(leader, "ZT A", hanoi);
+    member(g, second, hanoi, "now()");
+
+    // Người duyệt: người mới và thành viên khác nhận, trưởng nhóm vừa duyệt thì không
+    manage.approve(leader, g, request(g, third, hanoi));
+    assertThat(notifications(third)).containsExactly("MSG-39-06");
+    assertThat(notifications(second)).containsExactly("MSG-39-07");
+    assertThat(notifications(leader)).isEmpty();
+
+    // Người rời nhóm: những người còn lại nhận
+    manage.leave(third, g, null);
+    assertThat(notifications(third)).containsExactly("MSG-39-06");
+    assertThat(notifications(second)).containsExactly("MSG-39-07", "MSG-39-08");
+    assertThat(notifications(leader)).containsExactly("MSG-39-08");
+
+    // Trưởng nhóm giải tán: thành viên nhận, trưởng nhóm không
+    manage.dissolve(leader, g);
+    assertThat(notifications(second)).containsExactly("MSG-39-07", "MSG-39-08", "MSG-39-10");
+    assertThat(notifications(leader)).containsExactly("MSG-39-08");
+  }
+
+  @Test
   void AT_06_APP16_successorBecomesLeaderAndSeesPendingRequests() {
     long g = group(leader, "ZT A", hanoi);
     member(g, second, hanoi, "now()");
@@ -186,6 +217,87 @@ class GroupAcceptanceIntegrationTest {
   }
 
   @Test
+  void AT_18_APP42_handoverPreviewNamesEarliestMemberOrNobody() {
+    long a = group(leader, "ZT A", hanoi);
+    group(leader, "ZT B", saigon);
+    member(a, third, hanoi, "now() + interval '2 hours'");
+    member(a, second, hanoi, "now() + interval '1 hour'");
+
+    assertThat(handovers.preview(leader))
+        .containsExactlyInAnyOrder(
+            new LeadershipHandoverResponse("ZT A", "ZT Hai"),
+            new LeadershipHandoverResponse("ZT B", null));
+    assertThat(handovers.preview(second)).isEmpty();
+  }
+
+  @Test
+  void AT_02_APP14_leaderHandsOverOldGroupWhenJoiningAnother() {
+    long old = group(leader, "ZT A", hanoi);
+    member(old, second, hanoi, "now()");
+    request(old, user("zt_four", "ZT Bốn"), hanoi);
+    var target = create.create(third, new CreateGroupRequest("ZT B", hanoi, null, null));
+
+    joining.request(leader, new JoinGroupRequest(target.inviteCode(), "zt-device", old, second));
+
+    var view = manage.view(second, old);
+    assertThat(view.leader()).isTrue();
+    assertThat(view.requests()).hasSize(1);
+    assertThat(view.members()).hasSize(1);
+    assertThat(manage.view(third, target.id()).requests()).hasSize(1);
+  }
+
+  @Test
+  void AT_03_APP14_leaderWithoutValidSuccessorKeepsOldGroup() {
+    long old = group(leader, "ZT A", hanoi);
+    member(old, second, hanoi, "now()");
+    var target = create.create(third, new CreateGroupRequest("ZT B", hanoi, null, null));
+    String code = target.inviteCode();
+
+    assertThatThrownBy(
+            () -> joining.request(leader, new JoinGroupRequest(code, "zt-device", old, null)))
+        .isInstanceOf(ApiException.class)
+        .hasMessageContaining("chọn trưởng nhóm mới");
+    // Người được chọn không còn trong nhóm cũ
+    assertThat(
+            rejected(
+                () -> joining.request(leader, new JoinGroupRequest(code, "zt-device", old, third))))
+        .isEqualTo(MsgCode.MSG_16_08);
+
+    assertThat(manage.view(leader, old).leader()).isTrue();
+    assertThat(manage.view(third, target.id()).requests()).isEmpty();
+  }
+
+  @Test
+  void APP14_BR07_BR06_messagesUseLimitsFromParameters() {
+    var created = create.create(leader, new CreateGroupRequest("ZT A", hanoi, null, null));
+    int max = parameters.getInt(ParamKey.GROUP_MAX_MEMBERS);
+    for (int i = 1; i < max; i++) {
+      member(created.id(), user("zt_full" + i, "ZT " + i), hanoi, "now()");
+    }
+    var full =
+        catchThrowableOfType(
+            BusinessException.class,
+            () ->
+                joining.preview(
+                    second, new JoinGroupRequest(created.inviteCode(), "zt-device", null, null)));
+    assertThat(full.getMsgCode()).isEqualTo(MsgCode.MSG_14_11);
+    assertThat(full.getParams()).containsEntry("số thành viên tối đa", max);
+
+    BusinessException last = null;
+    for (int i = 0; i <= parameters.getInt(ParamKey.GROUP_CODE_MAX_ATTEMPTS); i++) {
+      last =
+          catchThrowableOfType(
+              BusinessException.class,
+              () ->
+                  joining.preview(
+                      third, new JoinGroupRequest("ZZZZZZ", "zt-device-3", null, null)));
+    }
+    assertThat(last.getMsgCode()).isEqualTo(MsgCode.MSG_14_06);
+    assertThat(last.getParams())
+        .containsEntry("số phút", (long) parameters.getInt(ParamKey.GROUP_CODE_LOCK_MINUTES));
+  }
+
+  @Test
   void AT_09_APP16_stampsStayAfterRemovalAndDissolve() {
     long g = group(leader, "ZT A", hanoi);
     member(g, second, hanoi, "now()");
@@ -202,6 +314,12 @@ class GroupAcceptanceIntegrationTest {
                 second,
                 third))
         .isEqualTo(2);
+  }
+
+  /** Mã các thông báo của người dùng, cũ trước. */
+  private List<String> notifications(long user) {
+    return jdbc.queryForList(
+        "SELECT notif_type FROM notification WHERE user_id = ? ORDER BY id", String.class, user);
   }
 
   private MsgCode rejected(Runnable action) {

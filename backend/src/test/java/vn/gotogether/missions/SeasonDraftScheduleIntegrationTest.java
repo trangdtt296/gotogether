@@ -77,6 +77,13 @@ class SeasonDraftScheduleIntegrationTest {
     return new SaveSeasonRequest(cityId, "ZT mùa", LocalDate.now(clock).minusDays(8), weeks, null);
   }
 
+  /** ADM-19 AC-06: công bố bằng cách lưu mùa Nháp kèm publish. */
+  private AdminSeasonResponse publish(long seasonId) {
+    var s = seasons.list().stream().filter(x -> x.id() == seasonId).findFirst().orElseThrow();
+    return seasons.update(
+        seasonId, new SaveSeasonRequest(cityId, s.name(), s.startDate(), s.weeks(), true), admin);
+  }
+
   private ScheduleGridResponse put(long seasonId, ScheduleGridResponse grid, int weekNo, Long id) {
     long weekId = grid.weeks().get(weekNo - 1).id();
     return schedule.save(
@@ -103,14 +110,13 @@ class SeasonDraftScheduleIntegrationTest {
     assertThat(after.weeks()).hasSize(4);
     assertThat(after.weeks().get(0).slots().get(0).mission().id()).isEqualTo(easy);
 
-    assertThat(seasons.publish(season.id(), admin).status()).isEqualTo(SeasonStatus.RUNNING);
-    assertThatThrownBy(() -> seasons.publish(season.id(), admin)).isInstanceOf(ApiException.class);
+    assertThat(publish(season.id()).status()).isEqualTo(SeasonStatus.RUNNING);
   }
 
   @Test
   void tuanDangChayChiThemVaoOTrong_tuanDaQuaChiXem() {
     var season = seasons.create(body(4), admin);
-    seasons.publish(season.id(), admin);
+    publish(season.id());
     var grid = schedule.grid(season.id(), cityId);
     assertThat(grid.weeks().get(0).locked()).isTrue();
     assertThat(grid.weeks().get(1).addOnly()).isTrue();
@@ -141,7 +147,7 @@ class SeasonDraftScheduleIntegrationTest {
     assertThatThrownBy(() -> seasons.cancel(season.id(), admin)).isInstanceOf(ApiException.class);
     // Cùng khoảng thời gian tạo được mùa khác; mùa Sắp diễn ra cũng hủy được
     var again = seasons.create(future, admin);
-    seasons.publish(again.id(), admin);
+    publish(again.id());
     put(again.id(), schedule.grid(again.id(), cityId), 1, easy);
     assertThat(seasons.cancel(again.id(), admin).status()).isEqualTo(SeasonStatus.CANCELLED);
   }
@@ -149,7 +155,7 @@ class SeasonDraftScheduleIntegrationTest {
   @Test
   void muaDangChayKhongHuyDuoc() {
     var season = seasons.create(body(4), admin);
-    seasons.publish(season.id(), admin);
+    publish(season.id());
     assertThatThrownBy(() -> seasons.cancel(season.id(), admin)).isInstanceOf(ApiException.class);
   }
 

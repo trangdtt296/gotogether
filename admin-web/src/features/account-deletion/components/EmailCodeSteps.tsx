@@ -5,6 +5,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { isConnectionError } from "@/lib/http";
 import { Banner, Button, Input, OtpInput } from "@/components/ui";
 import {
   deletionMsg,
@@ -62,7 +63,7 @@ export function EmailCodeSteps<T>({
 
   const send = useMutation({
     mutationFn: sendCode,
-    meta: { silentError: true },
+    meta: { connectionErrorOnly: true },
     onSuccess: ({ ttlMinutes, resendAfterSeconds }, email) => {
       setCode("");
       verify.reset();
@@ -73,7 +74,7 @@ export function EmailCodeSteps<T>({
 
   const verify = useMutation({
     mutationFn: (v: { email: string; code: string }) => verifyCode(v.email, v.code),
-    meta: { silentError: true },
+    meta: { connectionErrorOnly: true },
     onSuccess: (result, { email }) => onVerified(result, email),
     onError: () => setCode(""),
   });
@@ -102,7 +103,7 @@ export function EmailCodeSteps<T>({
             if (value && verify.error) verify.reset();
           }}
           onComplete={(value) => verify.mutate({ email: sent.email, code: value })}
-          error={error && !blocked ? errorMessageOf(error) : undefined}
+          error={error && !blocked && !isConnectionError(error) ? errorMessageOf(error) : undefined}
           disabled={verify.isPending}
           autoFocus
         />
@@ -149,7 +150,7 @@ export function EmailCodeSteps<T>({
           required
           error={
             form.formState.errors.email?.message ??
-            (send.error ? errorMessageOf(send.error) : undefined)
+            (send.error && !isConnectionError(send.error) ? errorMessageOf(send.error) : undefined)
           }
           {...form.register("email", { onChange: () => send.error && send.reset() })}
         />

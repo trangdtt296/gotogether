@@ -1,24 +1,24 @@
 "use client";
 
 import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
-import { FilterGrid, FilterItem } from "@/components/data";
+import { FilterGrid, FilterItem, LoadError } from "@/components/data";
 import { PageHeader } from "@/components/layout";
-import { Banner, Button, Dropdown, Skeleton } from "@/components/ui";
+import { Button, Dropdown, Skeleton } from "@/components/ui";
 import {
+  dashboardQueryKeys,
   formatMonth,
   formatNumber,
   formatRate,
   lastPeriod,
   type Dashboard,
 } from "@/features/dashboard/format";
-import { formatVnDateTime, toVnLocal } from "@/features/legal/effective-time";
+import { formatVnDateTime, toVnLocal } from "@/lib/effective-time";
 import { AdminTodoPanel } from "@/features/operations/components/AdminTodoPanel";
 import { api, unwrap } from "@/lib/api/client";
 import { useCan } from "@/lib/auth/session-context";
-import { API_PROXY_PATH } from "@/lib/env";
-import { NetworkError, toApiError } from "@/lib/http";
+import { downloadFile } from "@/lib/download";
+import { errorMessageOf } from "@/lib/http";
 import { useListParams } from "@/lib/list/use-list-params";
-import { msgButtons, requireMsg } from "@/lib/messages";
 import { AgeGenderCard } from "./AgeGenderCard";
 import { KpiCard } from "./KpiCard";
 import { SteadyGroupsCard } from "./SteadyGroupsCard";
@@ -39,7 +39,7 @@ export function DashboardScreen() {
   };
 
   const dashboard = useQuery({
-    queryKey: ["dashboard", query],
+    queryKey: [...dashboardQueryKeys.all, query],
     queryFn: () => unwrap(api.GET("/admin/dashboard", { params: { query } })),
     placeholderData: keepPreviousData,
     // BR-04: máy chủ đã dùng lại kết quả trong 5 phút
@@ -53,27 +53,12 @@ export function DashboardScreen() {
       const search = new URLSearchParams(
         Object.entries(query).flatMap(([k, v]) => (v ? [[k, String(v)]] : [])),
       );
-      const response = await fetch(`${API_PROXY_PATH}/admin/dashboard/export?${search}`).catch(
-        () => {
-          throw new NetworkError();
-        },
+      await downloadFile(
+        `/admin/dashboard/export?${search}`,
+        `gotogether-dashboard-${data?.month}.xlsx`,
       );
-      if (!response.ok) throw toApiError(response.status, await response.json().catch(() => null));
-      const url = URL.createObjectURL(await response.blob());
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `gotogether-dashboard-${data?.month}.xlsx`;
-      link.click();
-      URL.revokeObjectURL(url);
     },
   });
-
-  // E2
-  const failed = dashboard.error
-    ? { error: dashboard.error, retry: () => void dashboard.refetch() }
-    : exportExcel.error && { error: exportExcel.error, retry: () => exportExcel.mutate() };
-  const failure =
-    failed && requireMsg(failed.error instanceof NetworkError ? "MSG-A02-02" : "MSG-A02-03");
 
   const city = data?.cityId ? String(data.cityId) : "";
   const season = data?.seasonId ? String(data.seasonId) : "";
@@ -97,19 +82,6 @@ export function DashboardScreen() {
         }
       />
       <div className={styles.stack}>
-        {failed && failure && (
-          <Banner
-            tone="danger"
-            title={failure.title}
-            action={
-              <Button variant="secondary" onClick={failed.retry}>
-                {msgButtons(failure)[0]}
-              </Button>
-            }
-          >
-            {failure.body}
-          </Banner>
-        )}
         {/* BR-06: việc không theo bộ lọc nên đứng trước bộ lọc */}
         <AdminTodoPanel />
 
@@ -158,6 +130,13 @@ export function DashboardScreen() {
             <Skeleton height={320} />
             <Skeleton height={260} />
           </div>
+        )}
+        {/* E2: đã báo bằng toast; có số liệu cũ thì giữ nguyên */}
+        {dashboard.error && !data && (
+          <LoadError
+            message={errorMessageOf(dashboard.error)}
+            onRetry={() => void dashboard.refetch()}
+          />
         )}
         {data && <Figures data={data} />}
       </div>

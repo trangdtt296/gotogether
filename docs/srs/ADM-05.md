@@ -44,7 +44,7 @@
 
 ## 2. Mô tả nghiệp vụ
 
-ADM-05 xếp nhiệm vụ cho từng tuần và từng thành phố: chọn thành phố rồi chọn mùa của thành phố đó (QĐ-77), lưới các tuần của mùa (QĐ-74), mỗi ô tuần có 3 chỗ thường Dễ / Vừa / Khó và 1 chỗ Bí mật. Ở MVP chỗ Bí mật bị khóa (QĐ-65). Nhiệm vụ đã xếp tự phát hành 00:00:00 Thứ Hai và đóng 23:59:59 Chủ nhật, giờ Việt Nam (QĐ-50).
+ADM-05 xếp nhiệm vụ cho từng tuần và từng thành phố: chọn thành phố rồi chọn mùa của thành phố đó (QĐ-77), lưới các tuần của mùa (QĐ-74), mỗi ô tuần có 3 chỗ thường Dễ / Vừa / Khó và 1 chỗ Bí mật. Ở MVP chỗ Bí mật bị khóa (QĐ-65). Nhiệm vụ đã xếp tự phát hành 00:00:00 ngày đầu tuần chơi và đóng 23:59:59 ngày cuối tuần chơi, giờ Việt Nam (QĐ-75).
 
 **Điều kiện trước**
 
@@ -85,7 +85,7 @@ ADM-05 xếp nhiệm vụ cho từng tuần và từng thành phố: chọn thà
 
 ### Luồng ngoại lệ – E2. Thiếu nhiệm vụ
 
-1. 12:00 Thứ Sáu tuần trước còn chỗ thường trống: viền cảnh báo và email cho vai trò Nội dung (MSG-A05-05).
+1. Còn 60 giờ trở xuống là tới giờ bắt đầu tuần (tuần bắt đầu Thứ Hai thì là 12:00 Thứ Sáu trước đó) mà còn chỗ thường trống: ô có viền cảnh báo và đầu màn hiện banner MSG-A05-05. Email cho vai trò Nội dung: phát triển sau, vì máy chủ không có tác vụ tự chạy (QĐ-82).
 
 ### Luồng ngoại lệ – E3. Mất mạng
 
@@ -102,7 +102,7 @@ ADM-05 xếp nhiệm vụ cho từng tuần và từng thành phố: chọn thà
 | BR-05 | Phát hành tự động theo giờ máy chủ: mở 00:00:00 ngày đầu tuần, đóng 23:59:59 ngày cuối tuần (QĐ-75); nhắc nhiệm vụ tuần mới lúc 07:00 ngày đầu tuần do app tự đặt lịch trên máy (BR-03 của APP-39, QĐ-82). |
 | BR-06 | Mọi thay đổi lịch ghi nhật ký quản trị (người sửa, thời gian, ô, cũ → mới). |
 | BR-07 | Phạm vi MVP (QĐ-65): chỗ “Bí mật” ẩn khỏi lưới (khi làm thì hiện lại cột, đang khóa), không xếp được; đặc tả giữ để phát triển sau (tối đa 1 nhiệm vụ bí mật / tuần / thành phố, BR-01 của APP-10). |
-| BR-08 | Lưới có dòng bấm để ẩn / hiện các tuần đã qua (mặc định hiện). Dưới ngày mỗi tuần ghi: “Đã qua · chỉ xem”, hoặc “Đang chạy”, “Đủ 3/3”, “n/3 đã xếp”. Ô đã xếp của tuần đang chạy và tuần sau tô màu theo độ khó. Ô trống của tuần đã qua ghi “Không có nhiệm vụ”. Khi kéo một nhiệm vụ, mọi ô nhận được nổi màu và ghi “Thả vào đây”. |
+| BR-08 | Lưới có dòng bấm để ẩn / hiện các tuần đã qua (mặc định hiện). Dưới ngày mỗi tuần ghi: “Đã qua · chỉ xem”, hoặc “Đang chạy”, “Đủ 3/3”, “n/3 đã xếp”. Ô đã xếp của tuần đang chạy và tuần sau tô màu theo độ khó. Ô trống của tuần đã qua ghi “Không có nhiệm vụ”. Khi kéo một nhiệm vụ, mọi ô nhận được nổi màu và ghi “Thả vào đây”. Đầu màn có tiến độ “x/y chỗ đã xếp” của mùa, tính cả thay đổi chưa lưu. |
 
 ## 5. Thiết kế màn hình (wireframe)
 
@@ -128,7 +128,7 @@ _Lịch tuần của mùa đang chạy_
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Chọn mùa | Danh sách chọn | Có | Có | Mùa đang chạy | Không liệt kê mùa đã kết thúc. Chưa chọn thì ô ghi “Chọn thành phố”, “Chọn mùa”; danh sách rỗng thì mở ra ghi rõ lý do (vd “Chưa có thành phố nào”). |
 | 2 | Lưới tuần × thành phố | Lưới kéo thả | Khi có thành phố và mùa | Có |  | Chưa có thành phố, hoặc thành phố chưa có mùa để xếp: thay lưới và danh sách Sẵn sàng bằng thông báo, kèm nút mở Danh mục thành phố (ADM-18) / Mùa chơi (ADM-19) nếu vai trò có quyền; không có quyền thì nhắc nhờ Quản trị viên. |
-| 3 | Danh sách nhiệm vụ Sẵn sàng | Bảng có lọc | Có | Không |  | Tiêu đề "Nhiệm vụ Sẵn sàng" kèm số lượng, không lặp tên thành phố (đã có ở ô Thành phố đầu trang). |
+| 3 | Danh sách nhiệm vụ Sẵn sàng | Bảng có lọc | Có | Không |  | Tiêu đề "Nhiệm vụ Sẵn sàng" kèm số lượng, không lặp tên thành phố (đã có ở ô Thành phố đầu trang). Lọc theo tên hoặc mã, độ khó, trạng thái Tất cả / Đã xếp / Chưa xếp (mặc định Tất cả, tính theo lịch đang sửa); số lượng theo kết quả đã lọc. Nhiệm vụ đã xếp ghi “Đã xếp ở tuần x”. |
 | 4 | Nút “Lưu lịch” | Nút chính | Có | Không |  | Khóa khi không có thay đổi. |
 
 ## 7. Mô tả hành động
@@ -160,8 +160,8 @@ _Lịch tuần của mùa đang chạy_
 | MSG-A05-02 | Lỗi | Toast |  | Nhiệm vụ đã được xếp ở mùa khác, không dùng lại. Muốn lặp lại thì nhân bản nhiệm vụ. |  |
 | MSG-A05-03 | Lỗi | Toast |  | Nhiệm vụ đã được xếp ở tuần {x} của mùa này. |  |
 | MSG-A05-04 | Lỗi | Toast |  | Tuần đã phát hành, không đổi được lịch. |  |
-| MSG-A05-05 | Cảnh báo | Viền ô + email |  | Tuần {x} ở {thành phố} còn thiếu nhiệm vụ {độ khó}. |  |
-| MSG-A05-06 | Lỗi | Banner đầu trang | Mất kết nối | Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại. | Thử lại |
+| MSG-A05-05 | Cảnh báo | Viền ô + banner đầu màn |  | Tuần {x} ở {thành phố} còn thiếu nhiệm vụ {độ khó}. |  |
+| MSG-A05-06 | Lỗi | Toast | Mất kết nối | Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại. | Thử lại |
 | MSG-A05-07 | Thông báo | Toast |  | Nhiệm vụ bí mật sẽ có ở giai đoạn sau. |  |
 
 ## 10. Tiêu chí nghiệm thu (Given / When / Then)
@@ -169,8 +169,8 @@ _Lịch tuần của mùa đang chạy_
 | Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
 | --- | --- | --- | --- |
 | AT-01 | (đã bỏ) |  |  |
-| AT-02 | Chủ nhật 23:59:59 kết thúc tuần 4 | Đồng hồ máy chủ sang 00:00:00 Thứ Hai | 3 nhiệm vụ tuần 5 hiện ở APP-07, ô tuần 5 bị khóa ở ADM-05 |
-| AT-03 | Nhiệm vụ X đã phát hành tuần 2 ở Hà Nội | Kéo X vào tuần 7 Hà Nội | Từ chối, hiện MSG-A05-03 |
+| AT-02 | 23:59:59 ngày cuối tuần 4 | Đồng hồ máy chủ sang 00:00:00 ngày đầu tuần 5 | 3 nhiệm vụ tuần 5 hiện ở APP-07, ô tuần 5 bị khóa ở ADM-05 |
+| AT-03 | Nhiệm vụ X đã phát hành tuần 2 ở Hà Nội | Xếp X vào tuần 7 Hà Nội | Web: X ghi đã xếp tuần 2, không kéo được từ danh sách. Máy chủ: yêu cầu lưu bị từ chối, trả MSG-A05-03 |
 | AT-04 | Nhiệm vụ Y đã xếp ở mùa trước | Mở danh sách Sẵn sàng của mùa này; hoặc gọi API lưu Y vào mùa này | Y không hiện trong danh sách; API từ chối với MSG-A05-02 |
 
 ## 11. Dữ liệu sử dụng

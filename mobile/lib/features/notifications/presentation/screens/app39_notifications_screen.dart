@@ -9,6 +9,7 @@ import 'package:gotogether/app/router/open_app_route.dart';
 import 'package:gotogether/app/router/routes.dart';
 import 'package:gotogether/core/analytics/analytics_tracker.dart';
 import 'package:gotogether/core/error/error_banner.dart';
+import 'package:gotogether/core/time/vn_time.dart';
 import 'package:gotogether/design_system/design_system.dart';
 import 'package:gotogether/features/notifications/domain/notification_models.dart';
 import 'package:gotogether/features/notifications/presentation/controllers/app39_notifications_controller.dart';
@@ -185,9 +186,6 @@ class _NotificationCard extends StatelessWidget {
   };
 
   static String _time(DateTime at) {
-    String two(int n) => n.toString().padLeft(2, '0');
-    return DateUtils.isSameDay(at, DateTime.now())
-        ? '${two(at.hour)}:${two(at.minute)}'
-        : '${two(at.day)}/${two(at.month)}/${at.year}';
+    return DateUtils.isSameDay(at, DateTime.now()) ? formatHourMinute(at) : formatDayMonthYear(at);
   }
 }

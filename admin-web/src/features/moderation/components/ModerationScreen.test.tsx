@@ -1,8 +1,11 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
+import { Providers } from "@/app/providers";
+import { clearToasts } from "@/components/ui";
 import { server } from "@/test/msw/server";
 import { ModerationScreen } from "./ModerationScreen";
+
+afterEach(clearToasts);
 
 vi.stubGlobal(
   "ResizeObserver",
@@ -101,9 +104,9 @@ function renderScreen(overrides: object = {}, decision?: () => Response) {
     }),
   );
   render(
-    <QueryClientProvider client={new QueryClient()}>
+    <Providers>
       <ModerationScreen />
-    </QueryClientProvider>,
+    </Providers>,
   );
   return sent;
 }
@@ -131,9 +134,9 @@ describe("ModerationScreen (ADM-15)", () => {
       ),
     );
     render(
-      <QueryClientProvider client={new QueryClient()}>
+      <Providers>
         <ModerationScreen />
-      </QueryClientProvider>,
+      </Providers>,
     );
     expect(await screen.findByText("Không có mục nào đang chờ")).toBeInTheDocument();
     expect(screen.queryByText("Chưa mở mục nào")).not.toBeInTheDocument();

@@ -120,7 +120,7 @@ abstract class CreateGroupRequest with _$CreateGroupRequest {
     required int cityId,
     String? avatarKey,
 
-    /// Nhóm cũ đã đồng ý rời ở MSG-12-09.
+    /// Nhóm cũ đã đồng ý rời.
     int? leaveGroupId,
   }) = _CreateGroupRequest;
 
@@ -188,6 +188,9 @@ abstract class JoinGroupRequest with _$JoinGroupRequest {
 
     /// Nhóm cũ đã đồng ý rời ở MSG-14-07.
     int? leaveGroupId,
+
+    /// A4: người nhận quyền trưởng nhóm ở nhóm cũ.
+    int? successorId,
   }) = _JoinGroupRequest;
 
   factory JoinGroupRequest.fromJson(Map<String, dynamic> json) => _$JoinGroupRequestFromJson(json);

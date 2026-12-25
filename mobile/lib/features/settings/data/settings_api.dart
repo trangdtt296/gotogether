@@ -46,6 +46,10 @@ abstract class SettingsApi {
   @DELETE('/app/me/identities/google')
   Future<void> unlinkGoogle();
 
+  /// Ai nhận quyền trưởng nhóm nếu xóa tài khoản (APP-42 BR-07).
+  @GET('/app/me/leadership-handovers')
+  Future<List<LeadershipHandover>> leadershipHandovers();
+
   /// Gửi mã xác thực lại cho tài khoản chưa có mật khẩu (APP-42 BR-10).
   @POST('/app/me/deletion/otp')
   Future<DeletionOtpSent> sendDeletionOtp(@Body() DeviceOnlyRequest body);

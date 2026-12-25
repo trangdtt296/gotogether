@@ -131,7 +131,7 @@ _Nhật ký quản trị_
 | Mã | Loại | Cách hiển thị | Tiêu đề | Nội dung | Nút |
 | --- | --- | --- | --- | --- | --- |
 | MSG-A25-01 | Thông báo | Khung |  | Không có nhật ký phù hợp bộ lọc. |  |
-| MSG-A25-02 | Lỗi | Banner đầu trang | Mất kết nối | Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại. | Thử lại |
+| MSG-A25-02 | Lỗi | Toast | Mất kết nối | Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại. | Thử lại |
 | MSG-A25-03 | Lỗi | Dòng lỗi |  | Mỗi lần lọc tối đa 1 năm. |  |
 
 ## 10. Tiêu chí nghiệm thu (Given / When / Then)

@@ -19,5 +19,6 @@ export {
   type ClientTableOptions,
   type TableFilter,
 } from "./DataTable/use-client-table";
+export { LoadError } from "./LoadError/LoadError";
 export { DATA_TEXT } from "./texts";
 export { StatCard, StatCardGroup, type StatCardProps } from "./StatCard/StatCard";

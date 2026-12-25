@@ -2,7 +2,7 @@
 
 import { Badge, Drawer, RichText } from "@/components/ui";
 import { formatNumber } from "@/lib/format";
-import { formatVnDateTime } from "@/features/legal/effective-time";
+import { formatVnDateTime } from "@/lib/effective-time";
 import { VERSION_STATUS, type LegalDocumentVersion } from "@/features/legal/types";
 import styles from "./legal.module.css";
 

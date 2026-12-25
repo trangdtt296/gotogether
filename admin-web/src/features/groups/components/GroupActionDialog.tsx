@@ -77,11 +77,7 @@ export function GroupActionDialog({
       }
     >
       <div className={styles.stack}>
-        <ActionError
-          error={nameRejected ? undefined : save.error}
-          onRetry={submit}
-          code="MSG-A17-01"
-        />
+        <ActionError error={nameRejected ? undefined : save.error} />
         {renaming && (
           <Input
             name="name"

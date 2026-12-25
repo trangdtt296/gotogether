@@ -100,21 +100,6 @@ public class SeasonAdminService implements SeasonFinalizeApi {
     return toResponse(season);
   }
 
-  /** Nháp → Sắp diễn ra / Đang chạy. Công bố rồi thì không quay lại Nháp. */
-  public AdminSeasonResponse publish(long id, Actor actor) {
-    weeks.lockCalendar();
-    Season season = find(id);
-    Instant now = Instant.now(clock);
-    if (season.statusAt(now, clock.getZone()) != SeasonStatus.DRAFT) {
-      throw new ApiException(ErrorCode.CONFLICT, "Chỉ công bố được mùa đang là Nháp.");
-    }
-    requireNotEnded(season, now);
-    season.setPublishedAt(now);
-    seasons.saveAndFlush(season);
-    log(actor, "SEASON_PUBLISH", season, null, describe(season));
-    return toResponse(season);
-  }
-
   private void requireNotEnded(Season season, Instant now) {
     if (!now.isBefore(season.endsAt(clock.getZone()))) {
       throw new ApiException(

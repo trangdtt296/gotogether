@@ -22,8 +22,13 @@ import vn.gotogether.support.CommittedTestData;
  * X-Forwarded-For}, không phải IP của proxy ({@code server.forward-headers-strategy=native}). Chạy
  * Tomcat thật vì MockMvc không đi qua RemoteIpValve; request từ 127.0.0.1 nên được coi là proxy tin
  * cậy.
+ *
+ * <p>Chỉ mở cổng trên 127.0.0.1: nếu mở trên mọi địa chỉ, macOS cho trùng cổng với chương trình
+ * khác đang nghe 127.0.0.1 và request đi nhầm sang chương trình đó.
  */
-@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
+@SpringBootTest(
+    webEnvironment = WebEnvironment.RANDOM_PORT,
+    properties = "server.address=127.0.0.1")
 class ForwardedClientIpIntegrationTest {
 
   @Value("${local.server.port}")
@@ -57,7 +62,7 @@ class ForwardedClientIpIntegrationTest {
          "device":{"deviceId":"zth1-device","platform":"ANDROID"},"attestationToken":"valid"}
         """;
     HttpRequest request =
-        HttpRequest.newBuilder(URI.create("http://localhost:" + port + contextPath + "/auth/login"))
+        HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + contextPath + "/auth/login"))
             .header("Content-Type", "application/json")
             .header("X-Forwarded-For", clientIp)
             .POST(HttpRequest.BodyPublishers.ofString(body))
@@ -68,7 +73,10 @@ class ForwardedClientIpIntegrationTest {
       response = client.send(request, HttpResponse.BodyHandlers.ofString());
     }
 
-    assertThat(response.statusCode()).isEqualTo(401);
+    // In phản hồi để biết ngay máy chủ nào trả lời khi test rớt
+    assertThat(response.statusCode())
+        .as("Phản hồi: %s %s", response.headers().map(), response.body())
+        .isEqualTo(401);
     assertThat(
             jdbc.queryForObject(
                 """

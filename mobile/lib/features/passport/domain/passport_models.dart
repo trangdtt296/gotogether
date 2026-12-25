@@ -2,6 +2,7 @@
 library;
 
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:gotogether/core/time/vn_time.dart';
 
 part 'passport_models.freezed.dart';
 part 'passport_models.g.dart';
@@ -132,9 +133,6 @@ abstract class StampDetail with _$StampDetail {
 
 /// STT 6: "19:05, Thứ Bảy 21.11.2026" theo giờ trên máy.
 String stampTimeLabel(DateTime date) {
-  const weekdays = ['Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy', 'Chủ nhật'];
   final d = date.toLocal();
-  String two(int n) => n.toString().padLeft(2, '0');
-  return '${two(d.hour)}:${two(d.minute)}, ${weekdays[d.weekday - 1]} '
-      '${two(d.day)}.${two(d.month)}.${d.year}';
+  return '${formatHourMinute(d)}, ${weekdayLabel(d)} ${formatStampDate(d)}';
 }

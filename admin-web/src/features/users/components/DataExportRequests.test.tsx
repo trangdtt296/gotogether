@@ -1,8 +1,11 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
+import { Providers } from "@/app/providers";
+import { clearToasts } from "@/components/ui";
 import { server } from "@/test/msw/server";
 import { DataExportRequests } from "./DataExportRequests";
+
+afterEach(clearToasts);
 
 const row = {
   id: 5,
@@ -41,11 +44,9 @@ function renderTab(send: () => Response) {
     }),
   );
   render(
-    <QueryClientProvider
-      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
-    >
+    <Providers>
       <DataExportRequests onOpenUser={onOpenUser} />
-    </QueryClientProvider>,
+    </Providers>,
   );
   return { sent, onOpenUser };
 }
@@ -71,7 +72,7 @@ describe("DataExportRequests (ADM-16)", () => {
     renderTab(() => HttpResponse.json({ code: "MSG-A16-07" }, { status: 502 }));
     const dialog = await openDialog();
     fireEvent.click(within(dialog).getByRole("button", { name: "Tạo tệp và gửi" }));
-    expect(await within(dialog).findByText("Chưa gửi được email")).toBeInTheDocument();
+    expect(await screen.findByText("Chưa gửi được email")).toBeInTheDocument();
     expect(screen.getByText("Quá hạn")).toBeInTheDocument();
   });
 });

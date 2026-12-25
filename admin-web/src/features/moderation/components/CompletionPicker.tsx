@@ -2,8 +2,9 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Banner, Button, Dialog, Input, Skeleton } from "@/components/ui";
-import { formatVnDateTime } from "@/features/legal/effective-time";
+import { LoadError } from "@/components/data";
+import { Button, Dialog, Input, Skeleton } from "@/components/ui";
+import { formatVnDateTime } from "@/lib/effective-time";
 import { moderationQueryKeys, type Completion } from "@/features/moderation/labels";
 import { api, unwrap } from "@/lib/api/client";
 import { errorMessageOf } from "@/lib/http";
@@ -60,16 +61,7 @@ export function CompletionPicker({
       </form>
       {results.isLoading && <Skeleton height="120px" />}
       {results.error && (
-        <Banner
-          tone="danger"
-          action={
-            <Button variant="secondary" onClick={() => void results.refetch()}>
-              Thử lại
-            </Button>
-          }
-        >
-          {errorMessageOf(results.error)}
-        </Banner>
+        <LoadError message={errorMessageOf(results.error)} onRetry={() => void results.refetch()} />
       )}
       {results.data?.length === 0 && (
         <p className={styles.hint}>Không có lượt hoàn thành nào của nhóm “{keyword}”.</p>

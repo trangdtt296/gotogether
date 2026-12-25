@@ -70,7 +70,7 @@ ADM-06 liệt kê đề xuất nhiệm vụ của người chơi theo bảng tr�
 | --- | --- |
 | BR-01 | Đúng 4 trạng thái của QĐ-58; không có trạng thái “Đang xem xét”. |
 | BR-02 | Đề xuất đã rút (người chơi bấm Rút ở APP-44) không hiện trong hàng chờ nhưng vẫn đếm vào giới hạn tuần của người gửi. |
-| BR-03 | Một đề xuất chỉ do 1 người xử lý tại một thời điểm: đang mở ở ADM-07 thì dòng hiện “Đang được {tên} xem”. |
+| BR-03 | Một đề xuất chỉ do 1 người xử lý tại một thời điểm: đang mở ở ADM-07 thì dòng hiện “Đang được {tên} xem”. Người mở sau chỉ xem, không ra quyết định được. ADM-07 báo còn mở mỗi 30 giây; quá 2 phút không báo thì gỡ đánh dấu. |
 
 **Số chờ duyệt ở menu:** mục “Đề xuất nhiệm vụ” hiện số đề xuất “Đã gửi” (ví dụ (3)), bằng 0 thì ẩn. Cập nhật khi chuyển trang, quay lại tab hoặc sau khi ra quyết định; không tự hỏi máy chủ định kỳ để phiên vẫn hết hạn khi không thao tác (ADM-01 BR-05).
 
@@ -96,7 +96,7 @@ _Hàng chờ đề xuất_
 
 | STT | Thành phần | Loại | Luôn hiển thị | Người dùng sửa được | Nội dung / giá trị mặc định | Mô tả |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Bảng đề xuất | Bảng | Có | Không |  |  |
+| 1 | Bảng đề xuất | Bảng | Có | Không |  | “Gửi lúc” là lần gửi hoặc gửi lại gần nhất (giờ Việt Nam), dùng cho cả lọc theo ngày. Người gửi là tên hiển thị. Luôn xếp cũ nhất trên cùng, không đổi thứ tự được. |
 | 2 | Bộ lọc | Bộ lọc | Có | Có | Đã gửi |  |
 
 ## 7. Mô tả hành động
@@ -109,8 +109,8 @@ _Hàng chờ đề xuất_
 
 | Mã | Loại | Cách hiển thị | Tiêu đề | Nội dung | Nút |
 | --- | --- | --- | --- | --- | --- |
-| MSG-A06-01 | Lỗi | Banner đầu trang | Mất kết nối | Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại. | Thử lại |
-| MSG-A06-02 | Lỗi | Banner đầu trang | Hệ thống đang bận | Máy chủ chưa phản hồi. Bạn thử lại sau ít phút. | Thử lại |
+| MSG-A06-01 | Lỗi | Toast | Mất kết nối | Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại. | Thử lại |
+| MSG-A06-02 | Lỗi | Toast | Hệ thống đang bận | Máy chủ chưa phản hồi. Bạn thử lại sau ít phút. | Thử lại |
 
 ## 9. Tiêu chí nghiệm thu (Given / When / Then)
 

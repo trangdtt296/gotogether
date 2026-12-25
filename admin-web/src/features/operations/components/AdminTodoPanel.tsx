@@ -30,8 +30,7 @@ export function AdminTodoPanel() {
   const canUsers = useCan("ADM-16");
   const canProposals = useCan("ADM-06");
   const canOperate = useCan("ADM-22");
-  // Không đếm được thì báo ngay trong khối này, không bật banner của cả trang
-  const common = { staleTime: 0, meta: { silentError: true } };
+  const common = { staleTime: 0 };
 
   const reports = useQuery({
     ...common,
@@ -132,7 +131,17 @@ export function AdminTodoPanel() {
   ];
   const items = all.filter((i) => i.count !== 0);
 
-  if (items.length === 0 && failed.length === 0) {
+  const recount = failed.length > 0 && (
+    <p className={styles.todoFailed}>
+      {items.length > 0 ? "Chưa đếm được hết các việc." : "Chưa đếm được việc cần làm."}
+      <button type="button" onClick={() => failed.forEach((q) => void q.refetch())}>
+        Đếm lại
+      </button>
+    </p>
+  );
+  // Chưa biết có việc hay không thì không hiện khối cảnh báo
+  if (items.length === 0 && recount) return recount;
+  if (items.length === 0) {
     return (
       <p className={styles.todoClear}>
         <Icon name="check" size={20} />
@@ -177,14 +186,7 @@ export function AdminTodoPanel() {
           ))}
         </ul>
       )}
-      {failed.length > 0 && (
-        <p className={styles.todoFailed}>
-          Chưa đếm được hết các việc.
-          <button type="button" onClick={() => failed.forEach((q) => void q.refetch())}>
-            Đếm lại
-          </button>
-        </p>
-      )}
+      {recount}
     </section>
   );
 }

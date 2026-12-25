@@ -963,8 +963,8 @@ class GtShadows extends ThemeExtension<GtShadows> {
 
 /// Bộ giao diện của app (contracts/design/themes.json). Dùng: `GtTheme.of(GtDesign.violet)`.
 enum GtDesign {
-  /// Ấm áp, năng động. Bộ gốc của GoTogether.
-  sunset('Cam nắng', 'Ấm áp, năng động. Bộ gốc của GoTogether.', GtColors.light, GtShadows.light, Brightness.light),
+  /// Nền sáng, cam cháy và vàng nắng: ấm áp, năng động.
+  sunset('Cam nắng', 'Nền sáng, cam cháy và vàng nắng: ấm áp, năng động.', GtColors.light, GtShadows.light, Brightness.light),
 
   /// Nền trắng, xanh điện và vàng chanh: tươi mới, đầy năng lượng.
   soda('Soda chanh', 'Nền trắng, xanh điện và vàng chanh: tươi mới, đầy năng lượng.', GtColors.soda, GtShadows.soda, Brightness.light),
@@ -975,11 +975,11 @@ enum GtDesign {
   /// Nền tối, xanh neon và hồng neon: rực rỡ, dịu mắt ban đêm.
   night('Đêm neon', 'Nền tối, xanh neon và hồng neon: rực rỡ, dịu mắt ban đêm.', GtColors.night, GtShadows.night, Brightness.dark),
 
-  /// Nền tối, tím điện và xanh chanh: cá tính, kiểu app nhạc.
-  violet('Tím neon', 'Nền tối, tím điện và xanh chanh: cá tính, kiểu app nhạc.', GtColors.violet, GtShadows.violet, Brightness.dark),
+  /// Nền tối, tím điện và xanh chanh: cá tính, nổi bật.
+  violet('Tím neon', 'Nền tối, tím điện và xanh chanh: cá tính, nổi bật.', GtColors.violet, GtShadows.violet, Brightness.dark),
 
-  /// Nền than ấm, cam rực và vàng nắng: bản đêm của GoTogether.
-  dusk('Hoàng hôn', 'Nền than ấm, cam rực và vàng nắng: bản đêm của GoTogether.', GtColors.dusk, GtShadows.dusk, Brightness.dark);
+  /// Nền than ấm, cam rực và vàng nắng: ấm áp, dễ chịu ban đêm.
+  dusk('Hoàng hôn', 'Nền than ấm, cam rực và vàng nắng: ấm áp, dễ chịu ban đêm.', GtColors.dusk, GtShadows.dusk, Brightness.dark);
 
   const GtDesign(this.label, this.description, this.colors, this.shadows, this.brightness);
 

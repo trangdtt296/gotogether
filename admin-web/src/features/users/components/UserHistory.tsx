@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { DataTable, Pagination, type Column, type PageSize } from "@/components/data";
 import { Badge, TabPanel, Tabs } from "@/components/ui";
-import { formatVnDate, formatVnDateTime } from "@/features/legal/effective-time";
+import { formatVnDate, formatVnDateTime } from "@/lib/effective-time";
 import { ACTION_LABEL, categoryLabel, STATUS } from "@/features/moderation/labels";
 import { PROPOSAL_STATUS } from "@/features/proposals/status";
 import { userQueryKeys } from "@/features/users/labels";

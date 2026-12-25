@@ -2,6 +2,7 @@ package vn.gotogether.groups.web.app;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -21,11 +22,13 @@ import vn.gotogether.groups.dto.response.GroupAvatarUploadResponse;
 import vn.gotogether.groups.dto.response.GroupDetailResponse;
 import vn.gotogether.groups.dto.response.GroupInviteResponse;
 import vn.gotogether.groups.dto.response.GroupPreviewResponse;
+import vn.gotogether.groups.dto.response.LeadershipHandoverResponse;
 import vn.gotogether.groups.dto.response.MyGroupsResponse;
 import vn.gotogether.groups.service.CreateGroupService;
 import vn.gotogether.groups.service.GroupDetailService;
 import vn.gotogether.groups.service.GroupInviteService;
 import vn.gotogether.groups.service.JoinGroupService;
+import vn.gotogether.groups.service.LeadershipHandoverService;
 import vn.gotogether.groups.service.MyGroupService;
 import vn.gotogether.shared.security.AuthenticatedAccess;
 import vn.gotogether.shared.security.CurrentPrincipal;
@@ -43,6 +46,7 @@ public class AppGroupController {
   private final GroupInviteService invites;
   private final JoinGroupService joining;
   private final GroupDetailService details;
+  private final LeadershipHandoverService handovers;
 
   @Operation(summary = "Thành phố còn trống và đã có nhóm để tạo nhóm (APP-12 BR-07, A2)")
   @GetMapping(ApiPaths.APP + "/groups/create-options")
@@ -95,5 +99,11 @@ public class AppGroupController {
   @GetMapping(ApiPaths.APP + "/me/groups")
   public MyGroupsResponse myGroups() {
     return groups.list(CurrentPrincipal.accountId());
+  }
+
+  @Operation(summary = "Ai nhận quyền trưởng nhóm nếu xóa tài khoản (APP-42 BR-07)")
+  @GetMapping(ApiPaths.APP + "/me/leadership-handovers")
+  public List<LeadershipHandoverResponse> leadershipHandovers() {
+    return handovers.preview(CurrentPrincipal.accountId());
   }
 }

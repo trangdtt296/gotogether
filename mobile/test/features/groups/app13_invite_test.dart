@@ -71,7 +71,7 @@ void main() {
 
     await open(tester);
 
-    expect(find.text(msgBody(MsgCode.MSG_13_05)), findsOneWidget);
+    expect(find.textContaining('Nhóm đã đủ 10 thành viên'), findsOneWidget);
     expect(find.text('Sao chép mã'), findsNothing);
   });
 

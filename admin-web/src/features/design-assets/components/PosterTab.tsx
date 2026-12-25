@@ -2,10 +2,11 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { Badge, Banner, Button, Skeleton, Switch } from "@/components/ui";
+import { LoadError } from "@/components/data";
+import { Badge, Button, Skeleton, Switch, toast } from "@/components/ui";
 import { templatesKey, type PosterTemplate } from "@/features/design-assets/types";
 import { api, unwrap } from "@/lib/api/client";
-import { errorMessageOf } from "@/lib/http";
+import { errorMessageOf, isBusinessError } from "@/lib/http";
 import { PosterPreview } from "./PosterPreview";
 import { TemplateDialog } from "./TemplateDialog";
 import styles from "./assets.module.css";
@@ -27,8 +28,10 @@ export function PosterTab() {
           body: { enabled },
         }),
       ),
+    onError: (error) => {
+      if (isBusinessError(error)) toast({ tone: "danger", title: errorMessageOf(error) });
+    },
     onSettled: () => client.invalidateQueries({ queryKey: templatesKey }),
-    meta: { silentError: true },
   });
 
   return (
@@ -41,22 +44,11 @@ export function PosterTab() {
           Thêm mẫu
         </Button>
       </div>
-      {toggle.error && (
-        <Banner tone="danger" onDismiss={() => toggle.reset()}>
-          {errorMessageOf(toggle.error)}
-        </Banner>
-      )}
       {templates.error ? (
-        <Banner
-          tone="danger"
-          action={
-            <Button variant="secondary" onClick={() => templates.refetch()}>
-              Thử lại
-            </Button>
-          }
-        >
-          {errorMessageOf(templates.error)}
-        </Banner>
+        <LoadError
+          message={errorMessageOf(templates.error)}
+          onRetry={() => void templates.refetch()}
+        />
       ) : !templates.data ? (
         <Skeleton height={320} />
       ) : (

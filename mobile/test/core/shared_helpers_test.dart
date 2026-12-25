@@ -6,6 +6,8 @@ import 'package:gotogether/core/messages/msg.dart';
 import 'package:gotogether/core/messages/msg_catalog.g.dart';
 import 'package:gotogether/core/platform/client_platform.dart';
 import 'package:gotogether/core/time/vn_time.dart';
+import 'package:gotogether/features/passport/domain/passport_models.dart';
+import 'package:gotogether/features/profile/domain/profile_rules.dart';
 
 void main() {
   group('msg', () {
@@ -50,6 +52,35 @@ void main() {
       final vn = toVietnamTime(DateTime.utc(2026, 12, 6, 17, 30));
       expect((vn.year, vn.month, vn.day, vn.hour, vn.minute), (2026, 12, 7, 0, 30));
       expect(formatDayMonthYear(vn), '07/12/2026');
+    });
+
+    test('Định dạng ngày giờ luôn đủ 2 chữ số', () {
+      final d = DateTime(2026, 1, 5, 7, 3);
+      expect((twoDigits(0), twoDigits(9), twoDigits(10)), ('00', '09', '10'));
+      expect(formatHourMinute(d), '07:03');
+      expect(formatDayMonth(d), '05/01');
+      expect(formatDayMonthYear(d), '05/01/2026');
+      expect(formatStampDate(d), '05.01.2026');
+    });
+
+    test('Hàm định dạng đọc thẳng các trường, không tự đổi múi giờ', () {
+      final utc = DateTime.utc(2026, 12, 6, 17, 30);
+      expect('${formatHourMinute(utc)} ${formatDayMonth(utc)}', '17:30 06/12');
+      final vn = toVietnamTime(utc);
+      expect('${formatHourMinute(vn)} ${formatDayMonth(vn)}', '00:30 07/12');
+    });
+
+    test('Tên thứ từ Thứ Hai (07/12/2026) đến Chủ nhật', () {
+      expect(
+        [for (var i = 0; i < 7; i++) weekdayLabel(DateTime(2026, 12, 7 + i))],
+        ['Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy', 'Chủ nhật'],
+      );
+    });
+
+    test('Nhãn tem, ngày sinh giữ nguyên định dạng sau khi dùng hàm chung', () {
+      expect(stampTimeLabel(DateTime(2026, 11, 21, 19, 5)), '19:05, Thứ Bảy 21.11.2026');
+      expect(formatBirthDate(DateTime(2001, 3, 4)), '04/03/2001');
+      expect(isoDate(DateTime(2001, 3, 4)), '2001-03-04');
     });
   });
 

@@ -5,12 +5,12 @@ import { useState } from "react";
 import { DataTable, FilterPanel, Pagination, type Column } from "@/components/data";
 import { PageHeader } from "@/components/layout";
 import { Button, Drawer, toast, todayVn } from "@/components/ui";
-import { toVnLocal, formatVnDateTime } from "@/features/legal/effective-time";
-import { actionLabel, targetText, targetTypeLabel } from "@/features/audit/labels";
+import { toVnLocal, formatVnDateTime } from "@/lib/effective-time";
+import { actionLabel, auditQueryKeys, targetText, targetTypeLabel } from "@/features/audit/labels";
 import { api, unwrap, type Schema } from "@/lib/api/client";
 import { ADMIN_ROLES, ROLE_LABEL, type AdminRole } from "@/lib/auth/permissions";
-import { API_PROXY_PATH } from "@/lib/env";
-import { errorMessageOf, NetworkError, toApiError } from "@/lib/http";
+import { downloadFile } from "@/lib/download";
+import { errorMessageOf, isBusinessError, NetworkError } from "@/lib/http";
 import { useListParams } from "@/lib/list/use-list-params";
 import { requireMsg } from "@/lib/messages";
 import styles from "./audit.module.css";
@@ -75,7 +75,7 @@ export function AuditLogScreen() {
   };
 
   const logs = useQuery({
-    queryKey: ["admin", "audit-logs", query, page, pageSize],
+    queryKey: [...auditQueryKeys.all, query, page, pageSize],
     queryFn: () =>
       unwrap(
         api.GET("/admin/audit-logs", { params: { query: { ...query, page, size: pageSize } } }),
@@ -84,7 +84,7 @@ export function AuditLogScreen() {
     placeholderData: keepPreviousData,
   });
   const options = useQuery({
-    queryKey: ["admin", "audit-logs", "filters"],
+    queryKey: auditQueryKeys.filters,
     queryFn: () => unwrap(api.GET("/admin/audit-logs/filters")),
   });
 
@@ -94,21 +94,12 @@ export function AuditLogScreen() {
       const search = new URLSearchParams(
         Object.entries(query).filter((e): e is [string, string] => Boolean(e[1])),
       );
-      const response = await fetch(`${API_PROXY_PATH}/admin/audit-logs/export?${search}`).catch(
-        () => {
-          throw new NetworkError();
-        },
-      );
-      if (!response.ok) throw toApiError(response.status, await response.json().catch(() => null));
-      const url = URL.createObjectURL(await response.blob());
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `audit-log-${daysAgo(0)}.csv`;
-      link.click();
-      URL.revokeObjectURL(url);
+      await downloadFile(`/admin/audit-logs/export?${search}`, `audit-log-${daysAgo(0)}.csv`);
     },
     onSuccess: () => void logs.refetch(),
-    onError: (error) => toast({ tone: "danger", title: errorMessageOf(error) }),
+    onError: (error) => {
+      if (isBusinessError(error)) toast({ tone: "danger", title: errorMessageOf(error) });
+    },
   });
 
   const columns: Column<Entry>[] = [

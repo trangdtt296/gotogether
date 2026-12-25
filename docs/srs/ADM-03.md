@@ -132,8 +132,8 @@ _Danh sách nhiệm vụ_
 | --- | --- | --- | --- | --- | --- |
 | MSG-A03-01 | Xác nhận | Popup | Xóa nhiệm vụ? | Nhiệm vụ sẽ bị xóa khỏi kho, không khôi phục được. | Hủy, Xóa |
 | MSG-A03-02 | Lỗi | Toast |  | Nhiệm vụ đã xếp vào lịch (tuần {x}), không xóa được. |  |
-| MSG-A03-03 | Lỗi | Banner đầu trang | Mất kết nối | Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại. | Thử lại |
-| MSG-A03-04 | Lỗi | Banner đầu trang | Hệ thống đang bận | Máy chủ chưa phản hồi. Bạn thử lại sau ít phút. | Thử lại |
+| MSG-A03-03 | Lỗi | Toast | Mất kết nối | Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại. | Thử lại |
+| MSG-A03-04 | Lỗi | Toast | Hệ thống đang bận | Máy chủ chưa phản hồi. Bạn thử lại sau ít phút. | Thử lại |
 
 ## 10. Tiêu chí nghiệm thu (Given / When / Then)
 

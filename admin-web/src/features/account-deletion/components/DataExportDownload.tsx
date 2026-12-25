@@ -2,6 +2,8 @@
 
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
+import { saveFile } from "@/lib/download";
+import { isConnectionError } from "@/lib/http";
 import { Banner, Button, Logo } from "@/components/ui";
 import { downloadExport } from "@/features/account-deletion/api";
 import { deletionMsg, errorMessageOf, hasCode } from "@/features/account-deletion/messages";
@@ -14,16 +16,8 @@ export function DataExportDownload() {
   const router = useRouter();
   const download = useMutation({
     mutationFn: () => downloadExport(window.location.hash.slice(1)),
-    meta: { silentError: true },
-    onSuccess: (file) => {
-      const url = URL.createObjectURL(file);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = FILE_NAME;
-      link.click();
-      // Để trình duyệt kịp bắt đầu tải
-      setTimeout(() => URL.revokeObjectURL(url), 10_000);
-    },
+    meta: { connectionErrorOnly: true },
+    onSuccess: (file) => saveFile(file, FILE_NAME),
   });
   const expired = hasCode(download.error, "exportLinkExpired");
   const msg = deletionMsg("exportLinkExpired");
@@ -40,7 +34,7 @@ export function DataExportDownload() {
             ? msg.body
             : "Tệp có thông tin cá nhân của bạn. Đừng tải trên máy dùng chung và đừng gửi cho người khác."}
         </p>
-        {download.error && !expired && (
+        {download.error && !expired && !isConnectionError(download.error) && (
           <Banner tone="danger">{errorMessageOf(download.error)}</Banner>
         )}
         {download.isSuccess && (

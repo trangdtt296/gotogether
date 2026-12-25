@@ -95,11 +95,11 @@ ADM-07 ra quyết định cho một đề xuất: Duyệt, Cần bổ sung hoặ
 
 | Mã | Quy tắc |
 | --- | --- |
-| BR-01 | Đúng 5 trạng thái của QĐ-58. Chỉ đề xuất Đã gửi mới ra quyết định được. |
+| BR-01 | Đúng 4 trạng thái của QĐ-58. Chỉ đề xuất Đã gửi mới ra quyết định được. |
 | BR-02 | Cần bổ sung và Từ chối bắt buộc ghi chú / lý do. |
 | BR-03 | Duyệt: tạo nhiệm vụ Nháp trong ADM-03 và cộng tiến độ huy hiệu; đề xuất dừng ở “Đã duyệt”, xếp lịch nhiệm vụ không đổi trạng thái đề xuất. |
 | BR-04 | Duyệt không cộng điểm bảng xếp hạng (BR-05 của APP-29). |
-| BR-05 | Mọi quyết định ghi nhật ký quản trị. |
+| BR-05 | Mọi quyết định ghi nhật ký quản trị. Người khác đang mở đề xuất thì chỉ xem, không ra quyết định được (BR-03 của ADM-06). |
 
 ## 5. Thiết kế màn hình (wireframe)
 
@@ -148,7 +148,7 @@ _Duyệt đề xuất_
 | --- | --- | --- | --- | --- | --- |
 | MSG-A07-01 | Lỗi | Dòng lỗi |  | Bạn nhập ghi chú cho người gửi (10–300 ký tự). |  |
 | MSG-A07-02 | Lỗi | Popup | Đề xuất đã được xử lý | {Tên} vừa chuyển đề xuất sang “{trạng thái}”. | Tải lại |
-| MSG-A07-03 | Lỗi | Banner đầu trang | Mất kết nối | Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại. | Thử lại |
+| MSG-A07-03 | Lỗi | Toast | Mất kết nối | Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại. | Thử lại |
 | MSG-A07-04 | Lỗi | Dòng lỗi |  | Tích đủ các mục kiểm tra trước khi duyệt. |  |
 
 ## 10. Tiêu chí nghiệm thu (Given / When / Then)

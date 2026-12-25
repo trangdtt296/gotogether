@@ -80,7 +80,12 @@ class _App13InviteScreenState extends ConsumerState<App13InviteScreen> {
           : GtBottomBar(
               // BR-06: đủ người thì dòng MSG-13-05 thay cho nút sao chép
               child: invite.full
-                  ? GtBanner(message: msgBody(MsgCode.MSG_13_05), tone: GtTone.warning)
+                  ? GtBanner(
+                      message: msgBody(MsgCode.MSG_13_05, {
+                        'số thành viên tối đa': invite.maxMembers,
+                      }),
+                      tone: GtTone.warning,
+                    )
                   : GtButton(label: 'Sao chép mã', onPressed: () => _copy(invite)), // STT 5
             ),
     );

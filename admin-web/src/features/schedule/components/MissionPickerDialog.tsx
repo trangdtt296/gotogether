@@ -2,7 +2,8 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Banner, Button, Dialog, Input, Skeleton } from "@/components/ui";
+import { LoadError } from "@/components/data";
+import { Button, Dialog, Input, Skeleton } from "@/components/ui";
 import {
   scheduleQueryKeys,
   SLOT_LABEL,
@@ -65,7 +66,12 @@ export function MissionPickerDialog({
           onChange={(e) => setKeyword(e.target.value)}
         />
         {candidates.isLoading && <Skeleton height={64} radius="var(--radius-md)" />}
-        {candidates.isError && <Banner tone="danger">{errorMessageOf(candidates.error)}</Banner>}
+        {candidates.isError && !candidates.data && (
+          <LoadError
+            message={errorMessageOf(candidates.error)}
+            onRetry={() => void candidates.refetch()}
+          />
+        )}
         {free?.length === 0 && (
           <p className={styles.pickerEmpty}>
             Không còn nhiệm vụ {SLOT_LABEL[slot]} nào chưa xếp. Tạo thêm ở Kho nhiệm vụ.

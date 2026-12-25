@@ -7,6 +7,7 @@ import { useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { FormRootError } from "@/components/form";
 import { UnsavedChangesGuard } from "@/components/feedback/UnsavedChanges/UnsavedChanges";
+import { LoadError } from "@/components/data";
 import { PageHeader } from "@/components/layout";
 import {
   Badge,
@@ -24,7 +25,7 @@ import {
 import { listEmptyText, listPlaceholder } from "@/components/ui/Dropdown/listText";
 import { api, unwrap } from "@/lib/api/client";
 import { applyApiErrorToForm } from "@/lib/form/api-error-to-form";
-import { ApiError } from "@/lib/http";
+import { ApiError, errorMessageOf } from "@/lib/http";
 import { cityQueryKeys } from "@/features/cities/types";
 import { MISSION_MSG, missionMsg } from "@/features/missions/messages";
 import {
@@ -109,30 +110,17 @@ export function MissionEditorScreen({ missionId }: { missionId?: number }) {
 
   const failed = (missionId !== undefined && mission.error) || options.error;
   if (failed) {
-    const gone = failed instanceof ApiError && failed.status === 404;
+    if (failed instanceof ApiError && failed.status === 404) {
+      return <Banner tone="danger">Không tìm thấy nhiệm vụ.</Banner>;
+    }
     return (
-      <Banner
-        tone="danger"
-        action={
-          gone ? undefined : (
-            <Button
-              variant="secondary"
-              onClick={() => {
-                void options.refetch();
-                void mission.refetch();
-              }}
-            >
-              Thử lại
-            </Button>
-          )
-        }
-      >
-        {gone
-          ? "Không tìm thấy nhiệm vụ."
-          : failed instanceof ApiError
-            ? (failed.displayMessage ?? "Không tải được dữ liệu.")
-            : "Không tải được dữ liệu."}
-      </Banner>
+      <LoadError
+        message={errorMessageOf(failed)}
+        onRetry={() => {
+          void options.refetch();
+          void mission.refetch();
+        }}
+      />
     );
   }
   if (!options.data || (missionId !== undefined && !mission.data)) {

@@ -6,7 +6,7 @@ import { DataTable, FilterPanel, Pagination, type Column } from "@/components/da
 import { PageHeader } from "@/components/layout";
 import { Badge, Button } from "@/components/ui";
 import { GROUP_STATUS, groupQueryKeys } from "@/features/groups/labels";
-import { formatVnDate } from "@/features/legal/effective-time";
+import { formatVnDate } from "@/lib/effective-time";
 import { api, unwrap, type Schema } from "@/lib/api/client";
 import { errorMessageOf } from "@/lib/http";
 import { useListParams } from "@/lib/list/use-list-params";

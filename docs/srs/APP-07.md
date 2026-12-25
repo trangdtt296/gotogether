@@ -6,7 +6,7 @@
 - **Nền tảng:** App người dùng (mobile)
 - **Phân hệ:** Trang chủ và nhiệm vụ
 - **Màn hình làm gì:** Cho thấy ngay tuần này chơi gì và nhóm đang tới đâu.
-- **Thành phần chính:** Thành phố đang xem, 3 nhiệm vụ tuần (Dễ, Vừa, Khó), đếm ngược tới 23:59 Chủ nhật, nhóm đang chọn, thẻ nhiệm vụ bí mật, lối vào Premium và chung kết mùa.
+- **Thành phần chính:** Thành phố đang xem, 3 nhiệm vụ tuần (Dễ, Vừa, Khó), đếm ngược tới cuối tuần chơi, nhóm đang chọn, thẻ nhiệm vụ bí mật, lối vào Premium và chung kết mùa.
 - **Ghi chú từ danh sách màn hình:** Chưa có nhóm: 2 nút tách biệt “Tạo nhóm” (APP-12) và “Nhập mã nhóm” (APP-14). Thiếu nhiệm vụ tuần thì ô của mức đó ghi chữ (E3).
 - **Phiên bản SRS:** 1.2 · Cập nhật theo review SRS v1.1 (GT-034, GT-038, GT-059, GT-070, GT-086); CR-01 (QĐ-71): nhận kiểm tra phiên từ APP-01 · cập nhật 02/12/2026
 
@@ -101,10 +101,10 @@ Từ CR-01 (QĐ-71), APP-01 không gọi API. Vì vậy khi vào từ APP-01, AP
 
 1. Kéo màn hình xuống để tải lại. Quay lại app sau hơn 5 phút ở nền thì app tự tải lại.
 
-### Luồng thay thế – A6. Giao tuần (00:00:00 Thứ Hai)
+### Luồng thay thế – A6. Giao tuần (00:00:00 ngày đầu tuần chơi)
 
-1. Tuần chơi chạy liền từ 00:00:00 Thứ Hai tới 23:59:59 Chủ nhật (giờ máy chủ, múi giờ Việt Nam), không có khoảng hở (QĐ-50).
-2. Đúng 00:00:00 Thứ Hai, app đang mở APP-07 tự tải lại; trong lúc máy chủ chưa trả về nhiệm vụ tuần mới, khu nhiệm vụ hiện MSG-07-02.
+1. Tuần chơi là 7 ngày tính từ ngày bắt đầu mùa, từ 00:00:00 ngày đầu tới 23:59:59 ngày thứ 7 (giờ máy chủ, múi giờ Việt Nam), các tuần nối liền nhau (QĐ-75).
+2. Đúng 00:00:00 ngày đầu tuần chơi, app đang mở APP-07 tự tải lại; trong lúc máy chủ chưa trả về nhiệm vụ tuần mới, khu nhiệm vụ hiện MSG-07-02.
 3. App đang chạy nền quá 5 phút thì tải lại khi mở lên (A5).
 
 ### Luồng thay thế – A7. Vào từ APP-01: kiểm tra phiên, tài khoản, điều khoản, hồ sơ
@@ -162,8 +162,8 @@ Từ CR-01 (QĐ-71), APP-01 không gọi API. Vì vậy khi vào từ APP-01, AP
 
 | Mã | Quy tắc |
 | --- | --- |
-| BR-01 | Thành phố đang xem: nếu người dùng đã tự chọn ở APP-08 thì giữ lựa chọn đó (lưu trên máy). Nếu chưa: lấy thành phố theo vị trí hiện tại khi có quyền vị trí và vị trí nằm trong một thành phố đang hoạt động; nếu không thì dùng thành phố chính trong hồ sơ. |
-| BR-02 | Mỗi tuần mỗi thành phố có 3 nhiệm vụ: Dễ (+1), Vừa (+2), Khó (+3), hiển thị đúng thứ tự này. Phát hành 00:00:00 Thứ Hai, hạn chót 23:59:59 Chủ nhật (giờ Việt Nam). |
+| BR-01 | Thành phố đang xem: nếu người dùng đã tự chọn ở APP-08 thì giữ lựa chọn đó (lưu trên máy). Nếu chưa: lấy thành phố theo vị trí hiện tại khi có quyền vị trí và vị trí nằm trong một thành phố đang hoạt động; nếu không thì dùng thành phố chính trong hồ sơ. Vị trí gửi lên máy chủ được làm tròn khoảng 1 km. |
+| BR-02 | Mỗi tuần mỗi thành phố có 3 nhiệm vụ: Dễ (+1), Vừa (+2), Khó (+3), hiển thị đúng thứ tự này. Phát hành 00:00:00 ngày đầu tuần chơi, hạn chót 23:59:59 ngày cuối tuần chơi (giờ Việt Nam, QĐ-75). |
 | BR-03 | Đồng hồ đếm ngược: còn từ 1 ngày trở lên hiện “Còn x ngày y giờ”; dưới 24 giờ hiện “Còn x giờ y phút”. |
 | BR-04 | Nhóm đang chọn: nhóm của thành phố đang xem (mỗi thành phố người dùng có tối đa 1 nhóm). Đổi thành phố thì app tự chuyển sang nhóm của thành phố đó; chọn nhóm khác ở “Đổi nhóm” thì thành phố đang xem đổi theo nhóm. Nút “Đổi nhóm” hiện khi người dùng có ít nhất 1 nhóm khác nhóm đang chọn, kể cả nhóm ở thành phố khác. Chưa có nhóm ở thành phố đang xem: thẻ nhóm đổi thành “Bạn chưa có nhóm ở {thành phố}” với 2 nút chính “Tạo nhóm”, “Nhập mã nhóm”; thẻ này không có nút “Đổi nhóm” (người dùng chốt 15/12/2026), muốn đổi sang nhóm ở thành phố khác thì đổi thành phố ở chọn thành phố. Trạng thái nhiệm vụ, tiến độ tuần và nhiệm vụ bí mật đều tính theo nhóm đang chọn. |
 | BR-05 | Tiến độ tuần: số nhiệm vụ nhóm đã hoàn thành trên 3 và tổng điểm tuần của nhóm, gồm cả điểm nhiệm vụ bí mật. Nhiệm vụ bí mật không tính vào con số “x/3”. |
@@ -249,7 +249,7 @@ _Có nhóm, đã xong 1 nhiệm vụ tuần này_
 
 | Mã | Nội dung kiểm tra | Điều kiện hợp lệ | Khi không hợp lệ |
 | --- | --- | --- | --- |
-| V-01 | Dữ liệu nhiệm vụ tuần | Có đủ 3 nhiệm vụ đang trong hạn của thành phố. | MSG-07-02 (trong vài giây giao tuần lúc 00:00:00 Thứ Hai khi máy chủ chưa trả nhiệm vụ mới) / ô ghi chữ theo E3 (ngoài khung giao tuần); MSG-07-06 (thành phố chưa mở mùa, E6) |
+| V-01 | Dữ liệu nhiệm vụ tuần | Có đủ 3 nhiệm vụ đang trong hạn của thành phố. | MSG-07-02 (trong vài giây giao tuần lúc 00:00:00 ngày đầu tuần chơi khi máy chủ chưa trả nhiệm vụ mới) / ô ghi chữ theo E3 (ngoài khung giao tuần); MSG-07-06 (thành phố chưa mở mùa, E6) |
 | V-02 | Kết nối mạng | Gọi được máy chủ khi tải. | MSG-47-01 của APP-47, khu nhiệm vụ để rỗng (QĐ-16) |
 | V-03 | Vị trí so với thành phố đang xem | Vị trí hiện tại cùng thành phố đang xem. | MSG-07-03 |
 | V-04 | Phiên đăng nhập (chuyển từ V-05 của APP-01) | Máy chủ xác nhận phiên trên máy còn hiệu lực và tài khoản không ở trạng thái `PENDING_DELETION`. | E4: về APP-03, kèm MSG-01-04 nếu phiên hết hạn |
@@ -288,7 +288,7 @@ _Có nhóm, đã xong 1 nhiệm vụ tuần này_
 | Máy chủ (nhóm) | Danh sách nhóm của người dùng, thành viên, trạng thái Premium, nhiệm vụ đã hoàn thành trong tuần, điểm tuần, hạng mùa. |
 | Máy chủ (khác) | Số thông báo chưa đọc, sự kiện chung kết đang mở bán (ADM-12), thông tin mùa (ADM-19): hạn chót tuần này và giờ bắt đầu tuần chơi kế tiếp (không có khi mùa đã công bố hết tuần), để app tự đặt nhắc tuần (APP-39 BR-03, QĐ-82). |
 | Máy chủ (phiên) | `GET /app/auth/session`: phiên còn hiệu lực, trạng thái tài khoản (`ACTIVE` / `LOCKED` / `PENDING_DELETION`), `consentRequired` kèm tóm tắt thay đổi điều khoản (ADM-26), `profileCompleted`. |
-| Lưu trên điện thoại | Thành phố đang xem, nhóm đang chọn, thời điểm ẩn banner Premium; token phiên (xóa khi E4, E5); lịch nhắc tuần đã hẹn trên hệ điều hành (APP-39 BR-03, hủy khi đăng xuất). Không lưu dữ liệu nhiệm vụ (QĐ-15). |
+| Lưu trên điện thoại | Thành phố người dùng tự chọn (nhóm đang chọn suy ra từ thành phố theo BR-04; đăng xuất thì xóa), thời điểm ẩn banner Premium; token phiên (xóa khi E4, E5); lịch nhắc tuần đã hẹn trên hệ điều hành (APP-39 BR-03, hủy khi đăng xuất). Không lưu dữ liệu nhiệm vụ (QĐ-15). |
 
 ## 12. Yêu cầu phi chức năng riêng
 
@@ -307,7 +307,7 @@ _Có nhóm, đã xong 1 nhiệm vụ tuần này_
 
 ## 14. Câu hỏi mở (chưa chốt, không tự đoán khi code)
 
-1. Thời gian chờ tối đa của `GET /app/auth/session` trước khi xử lý như máy chủ lỗi (E2): SRS chưa có mốc chung cho mọi lệnh gọi (APP-43 dùng 15 giây). Cần chốt một giá trị.
+1. (Đã chốt 25/12/2026) `GET /app/auth/session` dùng thời gian chờ chung của app: kết nối 10 giây, nhận dữ liệu 20 giây; quá thời gian thì xử lý theo E2. APP-43 giữ 15 giây.
 
 ## 15. Màn hình liên quan
 

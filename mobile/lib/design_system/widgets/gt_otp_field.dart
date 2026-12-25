@@ -115,13 +115,14 @@ class _GtOtpFieldState extends State<GtOtpField> with SingleTickerProviderStateM
                 ),
               ),
               Positioned.fill(
-                child: Opacity(
-                  opacity: 0,
-                  child: Semantics(
-                    // NFR mục 12 của APP-04: "Mã xác nhận, ô 1 trên 6…"
-                    label:
-                        'Mã xác nhận, ô ${math.min(code.length + 1, widget.length)} trên '
-                        '${widget.length}',
+                child: Semantics(
+                  // NFR mục 12 của APP-04: "Mã xác nhận, ô 1 trên 6…"
+                  label:
+                      'Mã xác nhận, ô ${math.min(code.length + 1, widget.length)} trên '
+                      '${widget.length}',
+                  // Ẩn bằng chữ trong suốt, không dùng Opacity 0: Opacity 0 làm menu "Dán" không hiện
+                  child: TextSelectionTheme(
+                    data: const TextSelectionThemeData(selectionColor: Colors.transparent),
                     child: TextField(
                       controller: _controller,
                       focusNode: _focus,
@@ -132,8 +133,12 @@ class _GtOtpFieldState extends State<GtOtpField> with SingleTickerProviderStateM
                       inputFormatters: [
                         _OtpInputFormatter(widget.length, () => widget.restartOnInput),
                       ],
+                      style: GtTextStyles.displayMd.copyWith(color: Colors.transparent),
                       showCursor: false,
-                      enableInteractiveSelection: false,
+                      // AC-03, BR-09 của APP-04: giữ tay để dán; không hiện tay nắm chọn chữ
+                      selectionControls: _noHandles,
+                      magnifierConfiguration: TextMagnifierConfiguration.disabled,
+                      contextMenuBuilder: _pasteMenu,
                       decoration: const InputDecoration(border: InputBorder.none, counterText: ''),
                       onChanged: (v) {
                         widget.onChanged?.call(v);
@@ -171,6 +176,30 @@ class _GtOtpFieldState extends State<GtOtpField> with SingleTickerProviderStateM
     );
   }
 }
+
+/// Menu giữ tay chỉ có "Dán": mã đang nhập không cần sao chép hay cắt.
+Widget _pasteMenu(BuildContext context, EditableTextState field) {
+  if (SystemContextMenu.isSupportedByField(field)) {
+    return SystemContextMenu.editableText(
+      editableTextState: field,
+      items: const [IOSSystemContextMenuItemPaste()],
+    );
+  }
+  final paste = [
+    for (final item in field.contextMenuButtonItems)
+      if (item.type == ContextMenuButtonType.paste) item,
+  ];
+  if (paste.isEmpty) return const SizedBox.shrink();
+  return AdaptiveTextSelectionToolbar.buttonItems(
+    anchors: field.contextMenuAnchors,
+    buttonItems: paste,
+  );
+}
+
+final _noHandles = _NoHandles();
+
+/// Không vẽ tay nắm; menu vẫn do `contextMenuBuilder` dựng.
+class _NoHandles extends EmptyTextSelectionControls with TextSelectionHandleControls;
 
 class _Cell extends StatelessWidget {
   const _Cell({required this.digit, required this.active, required this.hasError});
@@ -213,12 +242,13 @@ class _OtpInputFormatter extends TextInputFormatter {
   @override
   TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
     var text = newValue.text;
-    final inserted = newValue.text.length - oldValue.text.length;
-    final appended = oldValue.text.isNotEmpty && newValue.text.startsWith(oldValue.text);
-    if (restart() && oldValue.text.isNotEmpty) {
-      text = appended ? newValue.text.substring(oldValue.text.length) : '';
-    } else if (inserted > 1 && appended) {
-      text = newValue.text.substring(oldValue.text.length);
+    final inserted = _insertedText(oldValue, newValue);
+    if (oldValue.text.isNotEmpty) {
+      if (inserted != null && (restart() || inserted.length > 1)) {
+        text = inserted;
+      } else if (restart() && newValue.text.length < oldValue.text.length) {
+        text = '';
+      }
     }
     var digits = text.replaceAll(RegExp('[^0-9]'), '');
     if (digits.length > length) digits = digits.substring(0, length);
@@ -226,5 +256,18 @@ class _OtpInputFormatter extends TextInputFormatter {
       text: digits,
       selection: TextSelection.collapsed(offset: digits.length),
     );
+  }
+
+  /// Phần vừa gõ / dán tại con trỏ (hoặc đè lên đoạn đang chọn); `null` khi là xóa hoặc cả ô bị thay
+  /// (hệ điều hành tự điền mã).
+  static String? _insertedText(TextEditingValue oldValue, TextEditingValue newValue) {
+    final selection = oldValue.selection;
+    if (!selection.isValid) return null;
+    final before = selection.textBefore(oldValue.text);
+    final after = selection.textAfter(oldValue.text);
+    final text = newValue.text;
+    if (text.length <= before.length + after.length) return null;
+    if (!text.startsWith(before) || !text.endsWith(after)) return null;
+    return text.substring(before.length, text.length - after.length);
   }
 }

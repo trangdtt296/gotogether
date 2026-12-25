@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gotogether/core/network/auth_interceptor.dart';
+import 'package:gotogether/core/network/safe_log_interceptor.dart';
 import 'package:gotogether/core/storage/token_storage.dart';
 
 class _MemoryTokens extends TokenStorage {
@@ -216,5 +217,77 @@ void main() {
     expect(options.baseUrl, 'http://test');
     expect(options.connectTimeout, const Duration(seconds: 10));
     expect(options.receiveTimeout, const Duration(seconds: 20));
+  });
+
+  group('Làm mới xong mà yêu cầu gửi lại vẫn lỗi: trả đúng lỗi, không treo', () {
+    const limit = Duration(seconds: 2);
+
+    /// Token cũ nhận 401; token mới thì [retried] quyết định.
+    void setUpRetry(ResponseBody Function(RequestOptions) retried) {
+      tokens = _MemoryTokens(access: 'old-access', refresh: 'old-refresh');
+      setUpDio(
+        api: (o) => o.headers['Authorization'] == 'Bearer new-access'
+            ? retried(o)
+            : _json(401, {'code': 'MSG-01-04'}),
+        refresh: (o) => _json(200, {'accessToken': 'new-access', 'refreshToken': 'new-refresh'}),
+      );
+    }
+
+    Future<DioException> failure(String path) => dio
+        .get<dynamic>(path)
+        .then<DioException>(
+          (_) => throw StateError('Phải lỗi'),
+          onError: (Object e) => e as DioException,
+        )
+        .timeout(limit);
+
+    for (final status in [409, 500, 401]) {
+      test('gửi lại gặp $status', () async {
+        setUpRetry((o) => o.path == '/app/ok' ? _json(200, {}) : _json(status, {'code': 'X'}));
+
+        final err = await failure('/app/me');
+
+        expect(err.response?.statusCode, status);
+        expect(err.response?.data, {'code': 'X'});
+        // Gửi đúng 2 lần, làm mới đúng 1 lần, không báo hết phiên
+        expect((dio.httpClientAdapter as _FakeAdapter).requests, hasLength(2));
+        expect((refreshDio.httpClientAdapter as _FakeAdapter).requests, hasLength(1));
+        expect(tokens.refresh, 'new-refresh');
+        expect(expiredCount, 0);
+        // Hàng đợi không kẹt: yêu cầu sau, kể cả yêu cầu lỗi, vẫn có kết quả
+        expect((await dio.get<dynamic>('/app/ok').timeout(limit)).statusCode, 200);
+        expect((await failure('/app/me')).response?.statusCode, status);
+      });
+    }
+
+    test('gửi lại gặp mất mạng', () async {
+      setUpRetry((o) => throw DioException.connectionError(requestOptions: o, reason: 'offline'));
+
+      final err = await failure('/app/me');
+
+      expect(err.type, DioExceptionType.connectionError);
+      expect(tokens.refresh, 'new-refresh');
+      expect((await failure('/app/me')).type, DioExceptionType.connectionError);
+    });
+
+    test('nhiều yêu cầu cùng gặp 401 rồi cùng lỗi khi gửi lại', () async {
+      setUpRetry((o) => _json(409, {'code': 'X'}));
+
+      final errors = await Future.wait([failure('/app/a'), failure('/app/b')]);
+
+      expect(errors.map((e) => e.response?.statusCode), [409, 409]);
+      expect((refreshDio.httpClientAdapter as _FakeAdapter).requests, hasLength(1));
+    });
+
+    test('lần gửi lại vẫn qua các interceptor khác, mỗi lỗi chỉ ghi log một lần', () async {
+      setUpRetry((o) => _json(409, {'code': 'X'}));
+      final lines = <String>[];
+      dio.interceptors.add(SafeLogInterceptor(log: lines.add));
+
+      await failure('/app/me');
+
+      expect(lines.where((l) => l.contains('→')), hasLength(2));
+      expect(lines.where((l) => l.contains('✗ 409')), hasLength(1));
+    });
   });
 }

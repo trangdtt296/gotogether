@@ -117,7 +117,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | Mã | Loại | Cách hiển thị | Tiêu đề | Nội dung | Nút |
 | --- | --- | --- | --- | --- | --- |
 | MSG-A13-01 | Xác nhận | Popup | Xác nhận đã hoàn tiền? | {n} đơn, tổng {số tiền}. Người mua sẽ nhận thông báo và email. | Hủy, Xác nhận |
-| MSG-A13-02 | Lỗi | Banner đầu trang | Mất kết nối | Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại. | Thử lại |
+| MSG-A13-02 | Lỗi | Toast | Mất kết nối | Chưa thực hiện được thao tác. Kiểm tra mạng rồi bấm Thử lại. | Thử lại |
 | MSG-A13-03 | Lỗi | Dòng lỗi |  | Nhập mã giao dịch hoàn của cổng thanh toán. |  |
 
 ## 10. Tiêu chí nghiệm thu (Given / When / Then)

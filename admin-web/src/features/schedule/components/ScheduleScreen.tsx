@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { UnsavedChangesGuard } from "@/components/feedback/UnsavedChanges/UnsavedChanges";
-import { FilterGrid, FilterWide } from "@/components/data";
+import { FilterGrid, FilterWide, LoadError } from "@/components/data";
 import { PageHeader } from "@/components/layout";
 import {
   Banner,
@@ -52,7 +52,7 @@ import {
 } from "@/features/schedule/types";
 import { api, unwrap } from "@/lib/api/client";
 import { useCan } from "@/lib/auth/session-context";
-import { ApiError, errorMessageOf, NetworkError } from "@/lib/http";
+import { errorMessageOf, isBusinessError } from "@/lib/http";
 import { formatDayMonth } from "@/lib/format";
 import { msgButtons, requireMsg } from "@/lib/messages";
 import { MissionPickerDialog } from "./MissionPickerDialog";
@@ -196,14 +196,14 @@ export function ScheduleScreen() {
     onSuccess: (data) => {
       queryClient.setQueryData(scheduleQueryKeys.grid(seasonId!, cityId!), data);
       void queryClient.invalidateQueries({ queryKey: scheduleQueryKeys.all });
-      void queryClient.invalidateQueries({ queryKey: ["admin", "missions"] });
+      void queryClient.invalidateQueries({ queryKey: missionQueryKeys.all });
       setDraft({});
       toast({ tone: "success", title: "Đã lưu lịch." });
     },
     onSettled: () => setConfirmingSave(false),
     onError: (error) => {
       // MSG-A05-01, 03, 04, 07 từ máy chủ; mất mạng / 5xx / hết phiên đã báo chung (E3), giữ nguyên bản nháp
-      if (error instanceof ApiError && error.status < 500 && ![401, 403].includes(error.status)) {
+      if (isBusinessError(error)) {
         toast({ tone: "danger", title: error.displayMessage ?? "Không lưu được lịch." });
         // Lưới có thể đã đổi (tuần vừa phát hành): tải lại để thấy trạng thái thật
         void queryClient.invalidateQueries({ queryKey: scheduleQueryKeys.all });
@@ -426,18 +426,12 @@ export function ScheduleScreen() {
                   ))}
                 </div>
               )}
-              {/* Mất kết nối chỉ báo bằng toast; còn dữ liệu cũ thì cứ hiện */}
-              {failed && !(failed.error instanceof NetworkError) && (
-                <Banner
-                  tone="danger"
-                  action={
-                    <Button variant="secondary" size="sm" onClick={() => void failed.refetch()}>
-                      {msgButtons(requireMsg(SCHEDULE_MSG.offline))[0]}
-                    </Button>
-                  }
-                >
-                  {errorMessageOf(failed.error)}
-                </Banner>
+              {/* E3: lỗi đã báo bằng toast; còn dữ liệu cũ thì cứ hiện */}
+              {failed && (
+                <LoadError
+                  message={errorMessageOf(failed.error)}
+                  onRetry={() => void failed.refetch()}
+                />
               )}
               {past.length > 0 && (
                 <button

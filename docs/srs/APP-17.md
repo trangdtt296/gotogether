@@ -7,7 +7,7 @@
 - **Phân hệ:** Làm nhiệm vụ
 - **Màn hình làm gì:** Xác nhận nhóm đang ở đúng nơi làm nhiệm vụ.
 - **Thành phần chính:** Bản đồ, khoảng cách tới địa điểm, khung trạng thái, nút Check-in.
-- **Ghi chú từ danh sách màn hình:** Một điểm: trong bán kính {ban_kinh} m (mặc định 100 m, ADM-04). Tự do: trong thành phố. Bắt buộc có mạng. Chặn check-in khi còn dưới 2 phút tới 23:59:59 Chủ nhật; nhiệm vụ bí mật cần Premium còn hiệu lực lúc check-in. Check-in hợp lệ là chuyển thẳng sang APP-18.
+- **Ghi chú từ danh sách màn hình:** Một điểm: trong bán kính {ban_kinh} m (mặc định 100 m, ADM-04). Tự do: trong thành phố. Bắt buộc có mạng. Chặn check-in khi còn dưới 2 phút tới hạn chót của tuần chơi; nhiệm vụ bí mật cần Premium còn hiệu lực lúc check-in. Check-in hợp lệ là chuyển thẳng sang APP-18.
 - **Phiên bản SRS:** 1.2 · Cập nhật theo review SRS v1.1 (GT-010, GT-012, GT-071) · cập nhật 30/11/2026
 
 ## 0. Checklist cho lập trình
@@ -134,14 +134,14 @@ Luồng làm nhiệm vụ: APP-09 (Làm nhiệm vụ) → APP-17 Check-in → AP
 | BR-03 | Chỉ dùng vị trí chính xác, độ chính xác (sai số) không quá 50 m (MSG-17-02). iOS chỉ cho vị trí gần đúng thì không check-in được (MSG-17-01). |
 | BR-04 | Không theo dõi liên tục: app chỉ đọc vị trí khi APP-17 đang mở trên màn hình; máy chủ chỉ lưu đúng 1 điểm vị trí lúc check-in, gắn với lượt làm nhiệm vụ. |
 | BR-05 | Android: phát hiện ứng dụng giả lập vị trí thì không cho check-in (APP-21, MSG-21-03). |
-| BR-06 | Check-in hợp lệ thì app chuyển thẳng sang APP-18 và bắt đầu đồng hồ 2 phút để chụp xong ảnh kép và gửi (APP-18, APP-19). Quá 2 phút thì lượt làm nhiệm vụ hết hiệu lực (MSG-21-04), phải check-in lại. Không giới hạn số lần thử. |
+| BR-06 | Check-in hợp lệ thì app chuyển thẳng sang APP-18 và bắt đầu đồng hồ 2 phút để chụp xong ảnh kép và gửi (APP-18, APP-19). Quá 2 phút thì lượt làm nhiệm vụ hết hiệu lực (MSG-21-04), phải check-in lại. Không giới hạn số lần thử. Máy chủ chỉ lưu lượt check-in hợp lệ; lượt bị từ chối chỉ trả mã MSG-21-xx, không lưu lại. |
 | BR-07 | Check-in bắt buộc có mạng. Lệnh gọi check-in thất bại vì lỗi mạng thì app hiện MSG-17-04 và người dùng phải kết nối lại rồi check-in từ đầu. Hệ thống không lưu lượt check-in ngoại tuyến. |
 | BR-08 | Bất kỳ thành viên nào của nhóm cũng check-in được. Hai người cùng nhóm bắt đầu cùng lúc: lượt nào gửi thành công trước được tính, lượt sau nhận APP-21 lý do “nhóm đã hoàn thành” (MSG-21-06). |
 | BR-09 | (đã bỏ) Cửa sổ 3 phút chờ các thành viên bấm “Xác nhận có mặt”. Đã gỡ màn hình Xác nhận có mặt (mã cũ APP-48, QĐ-19); chống đi một mình chuyển sang kiểm tra số khuôn mặt ở APP-18. |
 | BR-10 | (đã bỏ) Đọc GPS của người xác nhận có mặt. Đã bỏ cùng màn hình Xác nhận có mặt. |
 | BR-11 | (đã bỏ) Hủy lượt khi hết 3 phút chưa đủ người xác nhận (MSG-21-11). Đã bỏ cùng màn hình Xác nhận có mặt. |
 | BR-12 | (đã bỏ) Điều kiện người xác nhận phải là thành viên lúc check-in. Đã bỏ cùng màn hình Xác nhận có mặt. |
-| BR-13 | Đủ thời gian trước hạn chót (QĐ-50): máy chủ từ chối check-in nếu thời gian từ lúc check-in tới hạn chót của nhiệm vụ (23:59:59 Chủ nhật, giờ máy chủ) còn dưới 2 phút → APP-21 MSG-21-12. Đồng hồ ở APP-18, APP-19 luôn bằng min(2 phút, thời gian còn tới hạn chót). |
+| BR-13 | Đủ thời gian trước hạn chót (QĐ-50): máy chủ từ chối check-in nếu thời gian từ lúc check-in tới hạn chót của nhiệm vụ (23:59:59 ngày cuối tuần chơi, giờ máy chủ, QĐ-75) còn dưới 2 phút → APP-21 MSG-21-12. Đồng hồ ở APP-18, APP-19 luôn bằng min(2 phút, thời gian còn tới hạn chót). |
 | BR-14 | Nhiệm vụ bí mật (APP-10): máy chủ kiểm tra người check-in có Premium còn hiệu lực ngay lúc check-in (QĐ-51); không có thì APP-21 MSG-21-13. Premium hết hạn sau khi check-in hợp lệ vẫn được gửi ảnh và hoàn thành lượt đó (BR-08 của APP-19). |
 | BR-15 | Phạm vi MVP (QĐ-65): các kiểm tra Premium với nhiệm vụ bí mật (MSG-21-13) chưa dùng vì nhiệm vụ bí mật phát triển sau cùng Premium. |
 
@@ -151,11 +151,11 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 
 ### 5.0 Ảnh chụp bản dựng thật
 
-Chụp từ app (iOS Simulator, bản dev) ngày 22/12/2026, dữ liệu mẫu do `scripts/screenshots/seed.mjs` tạo (người chơi, nhóm, ảnh đều giả). Khi ảnh và wireframe khác nhau, ảnh là bản đang chạy; wireframe bên dưới giữ để tham khảo.
+Chụp từ app (iOS Simulator, bản dev) ngày 25/12/2026, dữ liệu mẫu do `scripts/screenshots/seed.mjs` tạo (người chơi, nhóm, ảnh đều giả). Khi ảnh và wireframe khác nhau, ảnh là bản đang chạy; wireframe bên dưới giữ để tham khảo.
 
-<img src="images/APP-17.jpg" width="250" alt="APP-17 – Đã tới nơi">
+<img src="images/APP-17.jpg" width="250" alt="APP-17 – Đã tới nơi"> <img src="images/APP-17-out.jpg" width="250" alt="APP-17 – Còn ở ngoài vùng">
 
-_Đã tới nơi, cách điểm nhiệm vụ 18 m_
+_Trái: đã tới nơi, cách điểm nhiệm vụ 18 m. Phải: còn ở ngoài vùng check-in_
 
 ### 5.1 Trạng thái: Một điểm, đã ở trong vùng (`checkin`)
 
@@ -190,7 +190,7 @@ _Đã tới nơi, cách điểm nhiệm vụ 18 m_
 | 1 | Thẻ nhiệm vụ | Thẻ thông tin | Có | Không | Độ khó, tên nhiệm vụ, địa điểm / khu vực |  |
 | 2 | Bản đồ | Bản đồ | Có | Không | Vùng check-in (vòng tròn bán kính) hoặc vùng thành phố | Không kéo, phóng to được ở MVP; tự căn để thấy cả vùng và vị trí người dùng. |
 | 3 | Vị trí người dùng | Chấm trên bản đồ | Khi đã có vị trí | Không | Chấm xanh kèm vòng sai số |  |
-| 4 | Nhóm được tính | Dòng thông tin | Có | Không | Tên nhóm của người dùng ở thành phố của nhiệm vụ, số thành viên | Chỉ hiển thị, không bấm đổi (A3 đã bỏ). |
+| 4 | Nhóm được tính | Dòng thông tin | Có | Không | “Làm cho nhóm {tên nhóm}”, nhóm của người dùng ở thành phố của nhiệm vụ | Chỉ hiển thị, không bấm đổi (A3 đã bỏ). |
 | 5 | Khung trạng thái | Ô thông tin | Có | Không | Theo trạng thái: đang xác định, đã tới nơi, còn cách x m | Cập nhật theo vị trí. Thay bằng MSG-17-01 / 02 / 03 / 04 khi có lỗi. |
 | 6 | Nút “Check-in” | Nút chính | Có | Không | “Check-in” | Chỉ bấm được khi vị trí hợp lệ và đủ chính xác. Bấm xong (hợp lệ) chuyển thẳng APP-18. |
 | 7 | Nút “Chỉ đường” | Nút chữ | Khi còn ngoài vùng | Không | “Chỉ đường” | Mở ứng dụng bản đồ. |
@@ -225,7 +225,7 @@ _Đã tới nơi, cách điểm nhiệm vụ 18 m_
 | V-07 | Là thành viên nhóm |  | APP-21 MSG-21-07 |
 | V-08 | Nhóm có từ 2 thành viên | Đã chặn sớm ở APP-09 (BR-11); máy chủ kiểm tra lại phòng khi có người rời nhóm. | APP-21 MSG-21-10 |
 | V-09 | Kết nối mạng | Gọi được máy chủ khi check-in. | MSG-17-04 |
-| V-10 | Đủ thời gian trước hạn chót (máy chủ) | Còn ít nhất 2 phút tới 23:59:59 Chủ nhật (BR-13). | APP-21 MSG-21-12 |
+| V-10 | Đủ thời gian trước hạn chót (máy chủ) | Còn ít nhất 2 phút tới 23:59:59 ngày cuối tuần chơi (BR-13). | APP-21 MSG-21-12 |
 | V-11 | Premium với nhiệm vụ bí mật (máy chủ) | Người check-in có Premium còn hiệu lực (BR-14). | APP-21 MSG-21-13 |
 
 ## 9. Thông báo
@@ -243,8 +243,25 @@ _Đã tới nơi, cách điểm nhiệm vụ 18 m_
 
 | Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
 | --- | --- | --- | --- |
-| AT-01 | Chủ nhật 23:58:30 (giờ máy chủ), nhóm đủ 2 người, đứng trong bán kính | Bấm “Check-in” | Máy chủ từ chối, mở APP-21 MSG-21-12; không bắt đầu đồng hồ |
+| AT-01 | Ngày cuối tuần chơi, 23:58:30 (giờ máy chủ), nhóm đủ 2 người, đứng trong bán kính | Bấm “Check-in” | Máy chủ từ chối, mở APP-21 MSG-21-12; không bắt đầu đồng hồ |
 | AT-02 | Nhiệm vụ bí mật, tài khoản không có Premium (mở từ link) | Bấm “Check-in” | Máy chủ từ chối, mở APP-21 MSG-21-13 |
+| AT-03 | Nhiệm vụ một điểm, nhóm đủ 2 người, đứng trong bán kính, sai số không quá 50 m | Bấm “Check-in” | Máy chủ lưu 1 lượt với đúng 1 điểm vị trí, hạn gửi ảnh sau 2 phút; app chuyển thẳng sang APP-18 với đồng hồ 2 phút (AC-01, BR-04, BR-06) |
+| AT-04 | Nhiệm vụ một điểm bán kính 100 m, đang đứng cách khoảng 230 m | Mở APP-17, rồi đi vào trong bán kính | Lúc đầu hiện khoảng cách và “Lại gần trong 100 m để check-in.”, nút “Check-in” khóa, có “Chỉ đường” mở ứng dụng bản đồ; vào trong thì nút bấm được, “Chỉ đường” ẩn (A1, AC-02) |
+| AT-05 | Vị trí gửi lên nằm ngoài bán kính riêng của nhiệm vụ (admin đặt ở ADM-04, không đặt thì theo mặc định) | Gọi check-in | Máy chủ từ chối MSG-21-01 kèm khoảng cách và bán kính, không lưu lượt; app mở APP-21 (BR-01, V-03) |
+| AT-06 | Nhiệm vụ tự do ở Hà Nội | Check-in ở trong, rồi ở ngoài thành phố | Trong thành phố: check-in được ở bất kỳ đâu. Ngoài: nút khóa, không có “Chỉ đường”; máy chủ trả MSG-21-01 (A2, BR-02) |
+| AT-07 | Chưa cho quyền vị trí, hoặc chỉ cho vị trí gần đúng | Mở APP-17; bấm “Mở Cài đặt”, bật vị trí chính xác rồi quay lại app | Hiện MSG-17-01, app không đọc vị trí; quay lại thì app tự đọc lại quyền và bắt đầu lấy vị trí (E1, V-01, AC-04) |
+| AT-08 | Sai số vị trí 80 m | Chờ quá 20 giây; sau đó sai số còn 12 m | Trước 20 giây hiện “Đang xác định vị trí…”, sau đó hiện MSG-17-02, nút khóa; đủ chính xác thì nút bấm được (A4, E2, V-02) |
+| AT-09 | Sai số không quá 50 m nhưng vượt mức admin đã hạ ở ADM-22 | Bấm “Check-in” | Máy chủ từ chối MSG-17-02, không lưu lượt; app hiện MSG-17-02 kèm “Thử lại” (BR-03, V-02) |
+| AT-10 | Android phát hiện vị trí giả lập | Bấm “Check-in” | Máy chủ từ chối MSG-21-03, không lưu lượt; app mở APP-21 (BR-05, V-04) |
+| AT-11 | Mất mạng | Bấm “Check-in”; có mạng lại rồi bấm “Thử lại” | Hiện MSG-17-04 kèm banner MSG-47-01, không sang APP-18; “Thử lại” gửi check-in mới và sang APP-18 (E4, BR-07, V-09, AC-08) |
+| AT-12 | Máy chủ trả lỗi hệ thống | Bấm “Check-in”; bấm “Thử lại” | Hiện MSG-17-03 kèm “Thử lại”, không có banner mất mạng; “Thử lại” gửi check-in mới (E5, AC-08) |
+| AT-13 | Thành viên khác trong nhóm đã hoàn thành nhiệm vụ này | Bấm “Check-in” | Máy chủ từ chối MSG-21-06 kèm tên người gửi và giờ, không lưu lượt; app mở APP-21 (BR-08, V-06) |
+| AT-14 | Người dùng không còn trong nhóm; hoặc nhóm chỉ còn 1 người | Bấm “Check-in” | Máy chủ từ chối MSG-21-07; hoặc MSG-21-10. Không lưu lượt; app mở APP-21 (V-07, V-08) |
+| AT-15 | Tuần của nhiệm vụ đã đóng | Bấm “Check-in” | Máy chủ từ chối MSG-21-05, không lưu lượt; app mở APP-21 (V-05) |
+| AT-16 | Còn đúng 2 phút, rồi còn 1 phút 59 giây tới hết tuần chơi | Bấm “Check-in” | Đúng 2 phút: check-in được, hạn gửi ảnh là lúc hết tuần. Còn 1 phút 59 giây: MSG-21-12 (BR-13, V-10) |
+| AT-17 | APP-17 đang mở và đang lấy vị trí | Bấm Back | Về màn hình trước, app dừng lấy vị trí ngay (BR-04, AC-05) |
+| AT-18 | Lượt check-in trước đã quá 2 phút, chưa gửi ảnh | Check-in lại nhiều lần | Lần nào hợp lệ cũng được lượt mới với hạn 2 phút mới, không giới hạn số lần (BR-06) |
+| AT-19 | Người dùng có nhóm ở thành phố của nhiệm vụ | Mở APP-17, ở mọi trạng thái (thiếu quyền, đang xác định, đã tới nơi, lỗi) | Luôn hiện “Làm cho nhóm {tên nhóm}” (STT 4) |
 
 ## 11. Dữ liệu sử dụng
 

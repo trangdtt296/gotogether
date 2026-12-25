@@ -118,7 +118,7 @@ class _Header extends StatelessWidget {
   /// "Hà Nội, tham gia từ 11/2026" (giờ Việt Nam); thiếu thành phố thì chỉ còn phần tham gia.
   static String subtitleOf(MeOverview d) {
     final vn = toVietnamTime(d.joinedAt);
-    final month = '${vn.month.toString().padLeft(2, '0')}/${vn.year}';
+    final month = '${twoDigits(vn.month)}/${vn.year}';
     final city = d.cityName;
     return city == null || city.isEmpty ? 'Tham gia từ $month' : '$city, tham gia từ $month';
   }
