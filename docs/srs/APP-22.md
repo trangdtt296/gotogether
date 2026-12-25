@@ -69,7 +69,7 @@ Tem xếp theo các tuần của mùa (4–52 tuần, QĐ-74); mỗi tuần có 
 ### Luồng chính
 
 1. App mở hộ chiếu của thành phố đang xem ở APP-07 (mở từ APP-15, APP-20 thì là thành phố của nhóm đó), mùa mặc định là mùa đang diễn ra.
-2. Phần đầu (bìa) hiện tên người dùng, thanh chọn thành phố (Hà Nội / TP.HCM / Đà Nẵng, giống APP-27), bộ lọc mùa và 3 ô số: số tem, số tem hiếm, tuần hiện tại trên tổng số tuần của mùa.
+2. Phần đầu (bìa) hiện tên người dùng, thanh chọn thành phố (Hà Nội / TP.HCM / Đà Nẵng, giống APP-27), bộ lọc mùa và 3 ô số: số tem, số tem hiếm (phát triển sau, BR-10), tuần hiện tại trên tổng số tuần của mùa.
 3. Danh sách các tuần của mùa, mới nhất ở trên: mỗi tuần 3 ô tem và 1 ô bí mật, kèm số tem đạt được trong tuần (BR-03, BR-04).
 4. Người dùng bấm một con tem: mở APP-23.
 
@@ -115,7 +115,7 @@ Tem xếp theo các tuần của mùa (4–52 tuần, QĐ-74); mỗi tuần có 
 | BR-07 | Bộ lọc mùa: 1 mùa = 4–52 tuần, ngày bắt đầu và số tuần đặt ở ADM-19 (QĐ-74). Lưới luôn hiện đủ các tuần của mùa đang chọn. |
 | BR-08 | Lượt hoàn thành bị admin hủy thì tem tương ứng bị gỡ khỏi hộ chiếu của mọi thành viên lúc đó, người dùng nhận thông báo hệ thống (APP-39). |
 | BR-09 | Lối vào “Poster mùa của tôi” (GT-043): nút ở đầu cuốn hộ chiếu khi mùa đang chọn đã mở poster (ADM-19) và người dùng đủ điều kiện ở BR-01 của APP-25; bấm mở APP-25 với thành phố và mùa đang xem. Người chưa có nhóm hoặc đã rời nhóm vẫn vào được. Điều kiện hiển thị chỉ là đủ số tem tối thiểu của APP-25 (BR-01), không cần mùa đã chốt, vì poster mở ngay khi đủ tem kể cả mùa đang diễn ra (APP-25 BR-02) (chốt 21/12/2026). |
-| BR-10 | Phạm vi MVP (QĐ-65): hộ chiếu chỉ hiện 3 ô thường mỗi tuần (3 × số tuần của mùa); cột tem hiếm và ô khóa “Premium” (BR-04) phát triển sau cùng Premium. |
+| BR-10 | Phạm vi MVP (QĐ-65): hộ chiếu chỉ hiện 3 ô thường mỗi tuần (3 × số tuần của mùa); cột tem hiếm và ô khóa “Premium” (BR-04) phát triển sau cùng Premium. MVP cũng bỏ ô số “Tem hiếm”. |
 
 ## 5. Thiết kế màn hình (wireframe)
 
@@ -149,9 +149,9 @@ _Hộ chiếu mùa đang chạy_
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Thanh chọn thành phố | Thanh chọn 3 mục | Có | Có | Thành phố đang xem ở APP-07 | Hà Nội / TP.HCM / Đà Nẵng, giống APP-27. Theo A1. |
 | 2 | Bộ lọc mùa | Nút chọn | Có | Có | Mùa đang diễn ra | Theo A2, BR-07. |
-| 3 | 3 ô số | Ô thông tin | Có | Không | Tem, Tem hiếm, Tuần x/{số tuần của mùa} |  |
-| 4 | Hàng tuần | Thẻ | Có | Không | 3 ô tem + 1 cột tem hiếm bên phải, “x/3” | Theo BR-03 tới BR-05. Đủ 12 hàng cho 1 mùa (tối đa 48 ô). |
-| 5 | Con tem | Ảnh có thể bấm | Khi đã hoàn thành | Không | Biểu tượng nhiệm vụ, màu theo độ khó | Bấm mở APP-23. |
+| 3 | 3 ô số | Ô thông tin | Có | Không | Tem, Tuần x/{số tuần của mùa} | MVP có 2 ô, ô “Tem hiếm” phát triển sau (BR-10). Tuần x là tuần hiện tại; mùa đã xong thì ghi đủ số tuần. |
+| 4 | Hàng tuần | Thẻ | Có | Không | 3 ô tem + 1 cột tem hiếm bên phải, “x/3” | Theo BR-03 tới BR-05. Mỗi tuần của mùa 1 hàng (BR-07). |
+| 5 | Con tem | Ảnh có thể bấm | Khi đã hoàn thành | Không | Mỗi độ khó một hình và màu: Dễ dấu tròn có ghim, Vừa tem răng cưa có máy ảnh, Khó huy hiệu 8 cạnh có ngôi sao | Bấm mở APP-23. Ô chưa có tem là viền nét đứt cùng hình; ô tuần này còn làm được có dấu cộng (AC-04). |
 | 6 | Ô bí mật | Ô | Có | Không | Tem hiếm / ngôi sao nét đứt / ổ khóa “Premium” / “Không có nhiệm vụ bí mật” | Theo BR-04. |
 | 9 | Nút “Poster mùa của tôi” | Nút phụ | Khi mùa đã mở poster và đủ điều kiện | Không | “Poster mùa của tôi” | Mở APP-25 (BR-09). |
 | 7 | Thanh điều hướng dưới | Thanh tab | Có | Không | Tab “Hộ chiếu” đang chọn |  |

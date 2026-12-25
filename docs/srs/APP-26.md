@@ -75,8 +75,8 @@ Hộ chiếu cá nhân gắn với tài khoản và tách theo từng thành ph�
 | Mã | Quy tắc |
 | --- | --- |
 | BR-01 | Tem cá nhân: mỗi lần nhóm của người dùng hoàn thành nhiệm vụ (mọi thành viên của nhóm lúc đó đều được tính). Rời nhóm hay nhóm giải tán vẫn giữ. |
-| BR-02 | Huy hiệu MVP: Chuyến đi đầu tiên (tem đầu tiên); Người dẫn đường (có 5 đề xuất nhiệm vụ được duyệt); Dân phượt (tem ở 2 thành phố); Săn tem hiếm (1 tem hiếm); Chăm chỉ 4 tuần (có tem 4 tuần liên tiếp); Ba thành phố (tem ở 3 thành phố); Khó mà vẫn đi (5 nhiệm vụ Khó); Đủ mùa (có tem tất cả các tuần của 1 mùa). Tên, mô tả, ngưỡng, bật / tắt do admin chỉnh ở ADM-20; huy hiệu đã tắt chỉ còn hiện với người đã đạt. Huy hiệu “Đủ mùa” tính theo số tuần thật của mùa (QĐ-74). Thành phố mở giữa mùa (tuần 1 của mùa chưa có nhiệm vụ) không cấp huy hiệu “Đủ mùa” trong mùa đó. |
-| BR-03 | Huy hiệu đạt được nhận thông báo “Bạn vừa nhận huy hiệu {tên}”. |
+| BR-02 | Huy hiệu MVP: Chuyến đi đầu tiên (tem đầu tiên); Người dẫn đường (có 5 đề xuất nhiệm vụ được duyệt); Dân phượt (tem ở 2 thành phố); Săn tem hiếm (1 tem hiếm); Chăm chỉ 4 tuần (có tem 4 tuần liên tiếp); Ba thành phố (tem ở 3 thành phố); Khó mà vẫn đi (5 nhiệm vụ Khó); Đủ mùa (có tem tất cả các tuần của 1 mùa). Tên, mô tả, ngưỡng, bật / tắt do admin chỉnh ở ADM-20; huy hiệu đã tắt chỉ còn hiện với người đã đạt. Huy hiệu “Đủ mùa” tính theo số tuần thật của mùa (QĐ-74). Thành phố mở giữa mùa (tuần 1 của mùa chưa có nhiệm vụ) không cấp huy hiệu “Đủ mùa” trong mùa đó. “Săn tem hiếm” phát triển sau nên MVP hiện 7 huy hiệu (QĐ-65). “Chăm chỉ 4 tuần” tính 4 tuần liên tiếp trong cùng một mùa. Máy chủ xét huy hiệu khi có tem mới và mỗi lần mở APP-26; đã trao thì không thu hồi. |
+| BR-03 | Huy hiệu đạt được nhận thông báo “Bạn vừa nhận huy hiệu {tên}”. Áp dụng cho mọi huy hiệu; gửi đẩy theo công tắc “Đề xuất, huy hiệu, voucher” ở APP-42, luôn lưu ở APP-39. |
 | BR-04 | Thanh so sánh thành phố tính theo thành phố có nhiều tem nhất là 100%. |
 
 ## 5. Thiết kế màn hình (wireframe)
@@ -105,8 +105,8 @@ _Bộ sưu tập_
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Thông tin người dùng | Ảnh + text | Có | Không | Ảnh, tên, “Thành viên của x nhóm” |  |
 | 2 | 3 ô số | Ô thông tin | Có | Không | Tem, Thành phố, Đề xuất duyệt | Ô “Tem hiếm” phát triển sau (QĐ-65). |
-| 3 | Tem theo thành phố | Danh sách | Có | Không | Tên, thanh so sánh, số tem | Bấm mở APP-45. |
-| 4 | Huy hiệu | Lưới biểu tượng | Có | Không | 8 huy hiệu | Theo BR-02, A1. |
+| 3 | Tem theo thành phố | Danh sách | Có | Không | Tên, thanh so sánh, số tem | Bấm mở APP-45. Thành phố của nhóm đang tham gia hiện cả khi 0 tem, lúc đó không bấm được. |
+| 4 | Huy hiệu | Lưới biểu tượng | Có | Không | Các huy hiệu đang bật (MVP: 7) | Theo BR-02, A1. |
 | 5 | Nút “Poster mùa của tôi” | Nút phụ | Khi có mùa đã mở poster và người dùng đủ điều kiện | Không | “Poster mùa của tôi” | Mở APP-25 (GT-043). Chỉ một thành phố đủ điều kiện thì mở thẳng; nhiều thành phố thì hiện bảng trượt “Chọn thành phố”, bấm thành phố nào mở poster của thành phố đó (chốt 21/12/2026). |
 
 ## 7. Mô tả hành động
@@ -151,7 +151,7 @@ _Bộ sưu tập_
 
 ## 11. Câu hỏi mở (chưa chốt, không tự đoán khi code)
 
-1. Danh sách 8 huy hiệu đã ổn chưa, có muốn thêm huy hiệu theo mùa không?
+1. Có muốn thêm huy hiệu theo mùa không? (MVP dùng 7 huy hiệu ở BR-02, chưa có “Săn tem hiếm”.)
 
 ## 12. Màn hình liên quan
 

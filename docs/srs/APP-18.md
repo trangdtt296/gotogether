@@ -113,7 +113,7 @@ Luồng làm nhiệm vụ: APP-09 (Làm nhiệm vụ) → APP-17 Check-in → AP
 | --- | --- |
 | BR-01 | Chỉ chụp trực tiếp bằng camera trong app; không có nút chọn ảnh từ thư viện; không có bộ lọc, chỉnh sửa. |
 | BR-02 | Thứ tự cố định: camera sau trước, camera trước sau. Camera trước tự chụp sau 3 giây đếm ngược. |
-| BR-03 | Đồng hồ tính từ lúc check-in hợp lệ (BR-06 của APP-17, app chuyển thẳng sang APP-18), dùng chung cho APP-18 và APP-19. Thời lượng = min(2 phút, thời gian còn tới hạn chót 23:59:59 Chủ nhật theo giờ máy chủ) (QĐ-50); app lấy mốc hết giờ từ máy chủ, không tính theo giờ điện thoại. Còn 30 giây thì hiện cảnh báo. |
+| BR-03 | Đồng hồ tính từ lúc check-in hợp lệ (BR-06 của APP-17, app chuyển thẳng sang APP-18), dùng chung cho APP-18 và APP-19. Thời lượng = min(2 phút, thời gian còn tới hạn chót 23:59:59 ngày cuối tuần chơi theo giờ máy chủ) (QĐ-50); app lấy mốc hết giờ từ máy chủ, không tính theo giờ điện thoại. Còn 30 giây thì hiện cảnh báo. |
 | BR-04 | Chụp lại không giới hạn số lần trong 2 phút. |
 | BR-05 | Ảnh được nén trước khi tải lên; mọi thành viên tải về thoải mái ở APP-23 (từng ảnh) và APP-24 (cả mùa). |
 | BR-06 | Ảnh kép gắn với lượt làm nhiệm vụ, thời điểm chụp; ảnh không được lưu vào thư viện ảnh của điện thoại trừ khi người dùng tải về sau. |

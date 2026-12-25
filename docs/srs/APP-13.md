@@ -122,6 +122,7 @@ _Mã mời của nhóm_
 | 3 | (đã bỏ) Mã QR |  |  |  |  | QĐ-76. |
 | 4 | Mã nhóm | Text | Có | Không | Mã 6 ký tự, ví dụ “K7M2QP” | Chữ to, giãn cách để dễ đọc cho nhau. |
 | 5 | Nút “Sao chép mã” | Nút chính | Khi nhóm chưa đủ người | Không | “Sao chép mã” | Theo luồng chính bước 2. Nhóm đủ người thì thay bằng dòng MSG-13-05. |
+| 8 | Dòng ghi chú về duyệt | Text | Có | Không | Trưởng nhóm: “Bạn duyệt từng người trong Quản lý nhóm.”; thành viên: “Trưởng nhóm duyệt từng người.” | Theo BR-03. |
 | 6 | (đã bỏ) Nút “Chia sẻ link mời” |  |  |  |  | QĐ-76. |
 | 7 | Thông báo | Toast | Không | Không | Ẩn | MSG-13-01; lỗi mạng dùng banner MSG-47-01 của APP-47. |
 

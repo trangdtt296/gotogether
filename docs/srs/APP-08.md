@@ -93,7 +93,7 @@ Người dùng làm được nhiệm vụ của thành phố mình đang có m�
 
 ### Luồng ngoại lệ – E2. Mất mạng
 
-1. Hiện banner MSG-47-01 ở đầu bảng, danh sách thành phố để rỗng (không dùng bản lưu, QĐ-15). Ô “Thành phố bạn đang ở” vẫn dùng được nếu có vị trí; người dùng bấm “Thử lại” trên banner để tải lại danh sách.
+1. Hiện banner MSG-47-01 ở đầu bảng, danh sách thành phố để rỗng (không dùng bản lưu, QĐ-15). Ô “Bạn đang ở” chỉ hiện khi Trang chủ đã biết thành phố đang đứng và thành phố đó khác thành phố đang xem, vì ranh giới thành phố nằm ở máy chủ; người dùng bấm “Thử lại” trên banner để tải lại danh sách.
 
 ## 4. Quy tắc nghiệp vụ
 
@@ -179,7 +179,7 @@ _Chọn thành phố_
 | AT-07 | Chưa cấp quyền vị trí | Mở bảng rồi bấm “Bật” | Thay ô vị trí bằng MSG-08-01 kèm nút “Bật”; lần đầu thì xin quyền, đã bị từ chối thì mở Cài đặt; có quyền xong ô cập nhật (A2, V-01, AC-03) |
 | AT-08 | Có quyền vị trí, vị trí nằm ngoài vùng mọi thành phố đang hoạt động | Mở bảng | Ô vị trí hiện MSG-08-02; vẫn chọn được thành phố trong danh sách (A3, V-02) |
 | AT-09 | Có quyền vị trí nhưng quá 5 giây không lấy được vị trí | Mở bảng | Ẩn ô vị trí, danh sách vẫn dùng bình thường (E1) |
-| AT-10 | Mất mạng | Mở bảng | Banner MSG-47-01 ở đầu bảng, danh sách thành phố rỗng, không dùng bản lưu (QĐ-15); ô vị trí vẫn dùng được nếu có vị trí; bấm “Thử lại” thì tải lại danh sách (E2) |
+| AT-10 | Mất mạng | Mở bảng | Banner MSG-47-01 ở đầu bảng, danh sách thành phố rỗng, không dùng bản lưu (QĐ-15); ô vị trí chỉ hiện khi Trang chủ đã biết thành phố đang đứng khác thành phố đang xem; bấm “Thử lại” thì tải lại danh sách (E2) |
 | AT-11 | Bảng đang mở, đang xem Hà Nội | Vuốt bảng xuống, hoặc bấm ra ngoài, hoặc bấm Back (Android) | Bảng đóng, vẫn là Hà Nội, APP-07 không đổi (A4, AC-04) |
 | AT-12 | Admin thêm một thành phố đang hoạt động ở ADM-18 | Mở bảng | Thành phố mới có trong danh sách, không cần cập nhật app (BR-01) |
 

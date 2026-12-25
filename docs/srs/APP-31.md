@@ -117,8 +117,8 @@ _3 đề xuất với 3 trạng thái_
 | STT | Thành phần | Loại | Luôn hiển thị | Người dùng sửa được | Nội dung / giá trị mặc định | Mô tả |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Nút “+” | Nút biểu tượng | Có | Không |  | Mở APP-29. |
-| 2 | Số đề xuất đã gửi | Text | Có | Không | “x đề xuất đã gửi” |  |
-| 3 | Thẻ đề xuất | Thẻ có thể bấm | Có | Không | Tên, nhãn trạng thái, ghi chú | Theo BR-01. Bấm mở Chi tiết đề xuất. |
+| 2 | Số đề xuất đã gửi | Text | Có | Không | “x đề xuất đã gửi” | Không tính đề xuất đã rút; đề xuất đã rút cũng không hiện trong danh sách. |
+| 3 | Thẻ đề xuất | Thẻ có thể bấm | Có | Không | Tên, nhãn trạng thái, ghi chú | Theo BR-01. Bấm mở Chi tiết đề xuất. Nhãn trạng thái có biểu tượng, đặt dưới tên. Thẻ “Đã duyệt” ghi tiến độ huy hiệu “Huy hiệu: x/5 đề xuất được duyệt.” |
 | 4 | Nhãn trạng thái và thời điểm gửi | Nhãn + text | Ở Chi tiết đề xuất | Không |  |  |
 | 5 | Ghi chú của admin | Ô thông tin | Khi admin có ghi chú | Không |  |  |
 | 6 | Nội dung đề xuất | Danh sách dòng chỉ đọc | Ở Chi tiết đề xuất | Không | Tên, Mô tả, Thành phố, Địa điểm, Hiện tên trên nhiệm vụ |  |

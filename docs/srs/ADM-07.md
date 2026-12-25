@@ -95,11 +95,11 @@ ADM-07 ra quyết định cho một đề xuất: Duyệt, Cần bổ sung hoặ
 
 | Mã | Quy tắc |
 | --- | --- |
-| BR-01 | Đúng 5 trạng thái của QĐ-58. Chỉ đề xuất Đã gửi mới ra quyết định được. |
+| BR-01 | Đúng 4 trạng thái của QĐ-58. Chỉ đề xuất Đã gửi mới ra quyết định được. |
 | BR-02 | Cần bổ sung và Từ chối bắt buộc ghi chú / lý do. |
 | BR-03 | Duyệt: tạo nhiệm vụ Nháp trong ADM-03 và cộng tiến độ huy hiệu; đề xuất dừng ở “Đã duyệt”, xếp lịch nhiệm vụ không đổi trạng thái đề xuất. |
 | BR-04 | Duyệt không cộng điểm bảng xếp hạng (BR-05 của APP-29). |
-| BR-05 | Mọi quyết định ghi nhật ký quản trị. |
+| BR-05 | Mọi quyết định ghi nhật ký quản trị. Người khác đang mở đề xuất thì chỉ xem, không ra quyết định được (BR-03 của ADM-06). |
 
 ## 5. Thiết kế màn hình (wireframe)
 

@@ -61,7 +61,7 @@ APP-23 cho xem lại một lần đi chơi: ảnh kép, con tem, nhiệm vụ, t
 
 1. App hiển thị ảnh kép lớn ở phần trên, con tem chồng ở góc dưới bên phải.
 2. Phần dưới: nhãn độ khó, điểm, tuần; tên nhiệm vụ; thời gian và địa điểm; dòng Nhóm “{tên nhóm}” đã hoàn thành nhiệm vụ (BR-04); nút “Tải ảnh” và “Xem nhiệm vụ”.
-3. Vuốt trái, phải trên ảnh để xem tem trước, tem sau trong cùng cuốn hộ chiếu cá nhân.
+3. Vuốt ảnh sang trái để xem tem đạt sau, sang phải để xem tem đạt trước, trong cùng thành phố, tính mọi mùa.
 
 ### Luồng thay thế – A1. Tải ảnh
 
@@ -94,7 +94,7 @@ APP-23 cho xem lại một lần đi chơi: ảnh kép, con tem, nhiệm vụ, t
 | --- | --- |
 | BR-01 | Quyền xem: ảnh kép đi kèm con tem. Ai có tem trong Hộ chiếu của tôi (APP-22) thì xem được chi tiết tem kèm ảnh kép, kể cả khi đã rời nhóm, bị xóa khỏi nhóm hoặc nhóm đã giải tán; ảnh không bị khóa hay che. Người đã rời chỉ xem lại được ảnh của các tem đạt trước thời điểm rời; ảnh nhóm phát sinh sau khi rời và Album nhóm (APP-24) không còn xem, tải được. Nút “Tải ảnh” và “Chia sẻ” vẫn hiện. |
 | BR-02 | Ảnh trong app chỉ người có quyền ở BR-01 xem được; không có trang công khai. |
-| BR-03 | Mọi thành viên tải ảnh thoải mái, không giới hạn số lần, không phân biệt tài khoản thường hay Premium. Ảnh tải về có logo nhỏ GoTogether ở góc. |
+| BR-03 | Mọi thành viên tải ảnh thoải mái, không giới hạn số lần, không phân biệt tài khoản thường hay Premium. Ảnh tải về có logo nhỏ GoTogether ở góc dưới trái. |
 | BR-04 | Phần thông tin không hiện avatar hay tên từng thành viên có mặt; thay bằng dòng Nhóm “{tên nhóm}” đã hoàn thành nhiệm vụ. Tem của nhóm đã rời (A4) dùng tên nhóm cũ: Nhóm “{tên nhóm cũ}” đã hoàn thành nhiệm vụ. Cách ghi cố định: chữ “Nhóm” rồi tên nhóm đặt trong nháy kép, kể cả khi tên nhóm đã có chữ “Nhóm” (ví dụ: Nhóm “Nhóm Đi Đâu Đó” đã hoàn thành nhiệm vụ; Nhóm “Team Bánh Mì” đã hoàn thành nhiệm vụ). |
 | BR-05 | Màn hình không có nút “…” và không có báo cáo ảnh. |
 | BR-06 | Khi một thành viên xóa tài khoản, ảnh kép, tem và dữ liệu liên quan tới nhóm vẫn được giữ nguyên; ở những nơi còn hiện tên thành viên (ví dụ danh sách thành viên APP-15), người đã xóa tài khoản hiện là “Người dùng đã rời đi”. |
@@ -135,7 +135,7 @@ _Tem đã nhận_
 | 4 | Con tem | Ảnh | Có | Không | Tem của lần hoàn thành |  |
 | 5 | Nhãn và tên nhiệm vụ | Nhãn + text | Có | Không | Độ khó, điểm, tuần; tên nhiệm vụ |  |
 | 6 | Thời gian, địa điểm, nhóm | Text | Có | Không | “{giờ}, {thứ} {ngày}, {địa điểm}”; Nhóm “{tên nhóm}” đã hoàn thành nhiệm vụ | Không hiện avatar, tên thành viên (BR-04). |
-| 7 | Nút “Tải ảnh” / “Xem nhiệm vụ” | Nút phụ / nút chính | Có | Không |  | “Xem nhiệm vụ” mở APP-09. |
+| 7 | Nút “Tải ảnh” / “Xem nhiệm vụ” | Nút phụ / nút chính | Có | Không |  | “Xem nhiệm vụ” mở APP-09. Hai nút cố định dưới đáy màn hình. |
 
 ## 7. Mô tả hành động
 

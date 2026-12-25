@@ -10,7 +10,7 @@
 4. Yêu cầu gắn nhãn “(Áp dụng khi vận hành thật)” (QĐ-60): chưa làm ở MVP, chỉ để chỗ nối.
 5. Giá, ưu đãi, bán kính… luôn đọc từ cấu hình (biến trong ngoặc nhọn), không ghi cứng.
 6. Câu hỏi mở trong SRS: dừng lại hỏi BA, không tự đoán.
-7. UI app người dùng phải giống wireframe trong file màn hình (HTML + CSS ở mục 4 dưới đây).
+7. File màn hình có mục “Ảnh chụp bản dựng thật” thì ảnh là chuẩn giao diện; wireframe (HTML + CSS ở mục 4 dưới đây) chỉ để tham khảo. Chưa có ảnh thì theo wireframe và phần “Mô tả thành phần”; hai phần này khác nhau thì theo “Mô tả thành phần”.
 
 ## 2. Quy ước mã và truy vết
 
@@ -75,6 +75,10 @@ Màu trạng thái (thành công, cảnh báo, lỗi, thông tin) và độ khó
 - Nút chính `btn-p`: cao 56, bo 18, nền #FF5A47, chữ trắng 19 px đậm 900. Nút phụ `btn-s`: cao 56, bo 18, viền trong 2 px #1E2A4A.
 - Ô nhập: cao 56, bo 16, nền trắng, viền trong 2 px: bình thường #F0E4D2, đang nhập #1E2A4A, lỗi #FF5A47, hợp lệ #2ED3A0.
 - Hộp thoại `dlg`: cách lề 24 px, bo 28 px, biểu tượng tròn 64 px nền #FFE5E1, tiêu đề 22 px / 900, nội dung 16 px / 600 màu #6A7390.
+- Nền mọi màn hình app: màu nền của bộ giao diện với hai quầng màu nhạt, góc trên trái theo màu chính, góc dưới phải theo màu phụ (chốt 14/12/2026).
+- Thẻ trong app có bóng mềm để nổi trên nền; không lồng thẻ trong thẻ (chốt 14/12/2026).
+- Nút quay lại dùng chung mọi màn hình app: hình tròn 44 px, nền màu thẻ, viền mảnh, mũi tên trái (chốt 15/12/2026).
+- Nhóm chưa có ảnh: biểu tượng nhóm trên nền 1 trong 4 màu của bộ giao diện, chọn theo mã nhóm nên mỗi nhóm một màu cố định (chốt 15/12/2026).
 - Lỗi mạng: banner đầu màn hình, không khóa app (QĐ-22). Premium chỉ nhận diện qua avatar (QĐ-37).
 - Ghi chú thiết kế: Bản mô phỏng theo bộ nhận diện GoTogether để làm prototype; team design hoàn thiện sau.
 
@@ -219,7 +223,10 @@ HTML wireframe trong file màn hình dùng các class dưới đây. Khi code (R
 ## 5. Web admin
 
 - Web Desktop (Chrome, Edge, Safari bản mới, rộng từ 1280 px); một số màn hình: Web Desktop / Responsive (dùng được trên trình duyệt điện thoại, rộng từ 360 px).
-- Web admin cho team vận hành; mockup ở mục Thiết kế màn hình, team design hoàn thiện sau: dựng giống mockup trong file màn hình ADM-xx (menu trái nền #1E2A4A, thanh trên trắng, nút chính #FF5A47), dùng cùng token màu và font ở mục 3.
+- Web admin cho team vận hành; màu, font, bo góc theo bộ giao diện đang chọn (`contracts/design/admin-theme.json`, `themes.json`), xem ảnh chụp bản dựng thật ở từng file ADM-xx; mockup HTML là bản gốc để tham khảo.
+- Menu trái chia nhóm, mỗi mục có biểu tượng; “Tham số hệ thống” ở cuối menu. Mục thuộc phần phát triển sau vẫn hiện như mục thường, bấm vào mở trang ghi “Chức năng này chưa làm ở giai đoạn MVP”.
+- Bảng: nút thao tác hiện ở mép phải khi trỏ chuột vào dòng hoặc dùng bàn phím; phân trang 10 / 20 / 50 / 100 dòng, mặc định 10.
+- Ô tìm nhiệm vụ ở ADM-03 và ADM-05 không phân biệt hoa thường và dấu tiếng Việt (“an pho” tìm được “Ăn phở”).
 - Mất kết nối (MSG “Mất kết nối”) và máy chủ bận: chỉ báo bằng toast có nút “Thử lại” (tự đóng sau vài giây), không dùng banner; dữ liệu đang hiện thì giữ nguyên (chốt 14/12/2026).
 - Phân quyền theo vai trò ghi ở từng màn hình ADM; vai trò giới hạn: Nhân viên quán, Nhân viên soát vé (QĐ-63). Mọi thao tác quản trị ghi nhật ký (ADM-25, NFR-08).
 

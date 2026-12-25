@@ -162,12 +162,12 @@ _Quên mật khẩu_
 | STT | Thành phần | Loại | Luôn hiển thị | Người dùng sửa được | Nội dung / giá trị mặc định | Mô tả |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Nút quay lại | Nút biểu tượng | Có | Không | Mũi tên quay lại | Về APP-03 (hoặc APP-51 nếu mở từ APP-51). |
-| 2 | Tiêu đề | Text | Có | Không | “Quên mật khẩu?” |  |
+| 2 | Tiêu đề | Text | Có | Không | “Quên mật khẩu?” | Có biểu tượng khóa phía trên; biểu tượng, tiêu đề, mô tả căn giữa. |
 | 3 | Mô tả | Text | Có | Không | “Nhập email đã đăng ký. GoTogether sẽ gửi mã xác nhận 6 số để bạn đặt mật khẩu mới.” |  |
 | 4 | Ô “Email đã đăng ký” | Ô nhập (input) | Có | Có | Trống hoặc email mang theo; gợi ý mờ “ten@email.com” | Bàn phím email, tối đa 100 ký tự (QĐ-73), có nút xóa nhanh. Khóa không sửa khi mở từ APP-51 (A4). |
 | 5 | Dòng báo lỗi | Text | Không | Không | Ẩn | MSG-48-01 tới MSG-48-04, hiện dưới ô. |
-| 6 | Nút “Gửi mã xác nhận” | Nút chính | Có | Không | “Gửi mã xác nhận” | Luôn bấm được (trừ lúc đang xử lý). |
-| 7 | Liên kết “Quay lại đăng nhập” | Nút chữ | Có (ẩn khi mở từ APP-51) | Không | “Quay lại đăng nhập” | Về APP-03 (A1). |
+| 6 | Nút “Gửi mã xác nhận” | Nút chính | Có | Không | “Gửi mã xác nhận” | Luôn bấm được (trừ lúc đang xử lý). Cố định dưới đáy màn hình. |
+| 7 | Liên kết “Quay lại đăng nhập” | Nút chữ | Có (ẩn khi mở từ APP-51) | Không | “Quay lại đăng nhập” | Về APP-03 (A1). Nằm dưới nút “Gửi mã xác nhận”. |
 | 8 | Thông báo | Popup | Không | Không | Ẩn | MSG-01-05, MSG-48-07. |
 
 ## 7. Mô tả hành động
