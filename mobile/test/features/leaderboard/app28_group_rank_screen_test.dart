@@ -102,4 +102,72 @@ void main() {
     expect(app.banner, ErrorBanner.network);
     expect(find.text('Nhóm C'), findsNothing);
   });
+
+  group('BR-02 (APP-28): biểu đồ mùa dài', () {
+    GroupRankData season({int? current}) => _rank().copyWith(
+      currentWeekNo: current,
+      weeks: [for (var i = 1; i <= 52; i++) GroupRankWeek(weekNo: i, points: i % 3)],
+    );
+
+    ScrollController chart(WidgetTester tester) => tester
+        .widgetList<SingleChildScrollView>(find.byType(SingleChildScrollView))
+        .singleWhere((s) => s.scrollDirection == Axis.horizontal)
+        .controller!;
+
+    void expectWeekVisible(WidgetTester tester, int week) {
+      final box = tester.getRect(
+        find.byWidgetPredicate(
+          (w) => w is SingleChildScrollView && w.scrollDirection == Axis.horizontal,
+        ),
+      );
+      final x = tester.getCenter(find.text('T$week')).dx;
+      expect(x, inInclusiveRange(box.left, box.right));
+    }
+
+    testWidgets('mở ra ở tuần hiện tại; mùa đã xong thì ở tuần cuối', (tester) async {
+      serve(season(current: 20));
+      await open(tester);
+      expectWeekVisible(tester, 20);
+
+      await tester.pumpWidget(const SizedBox());
+      serve(season());
+      await open(tester);
+      expectWeekVisible(tester, 52);
+      expect(chart(tester).offset, chart(tester).position.maxScrollExtent);
+    });
+
+    testWidgets('dựng lại giữ nguyên bộ điều khiển và chỗ đang cuộn; đóng màn thì giải phóng', (
+      tester,
+    ) async {
+      serve(season(current: 20));
+      await open(tester);
+      final before = chart(tester)..jumpTo(0);
+
+      tester.element(find.byType(LayoutBuilder).last).markNeedsBuild();
+      tester.renderObject(find.byType(LayoutBuilder).last).markNeedsLayout();
+      await tester.pump();
+
+      expect(chart(tester), same(before));
+      expect(before.offset, 0);
+
+      await tester.pumpWidget(const SizedBox());
+      expect(() => before.addListener(() {}), throwsFlutterError);
+    });
+
+    testWidgets('xoay màn hình vẫn thấy tuần hiện tại', (tester) async {
+      serve(season(current: 20));
+      await open(tester);
+      final before = chart(tester);
+      final size = tester.view.physicalSize;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      for (final next in [Size(size.height, size.width), size]) {
+        tester.view.physicalSize = next;
+        await tester.pump();
+        await tester.pump();
+        expect(chart(tester), same(before));
+        expectWeekVisible(tester, 20);
+      }
+    });
+  });
 }

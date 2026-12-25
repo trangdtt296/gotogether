@@ -182,13 +182,41 @@ class _Stat extends StatelessWidget {
 }
 
 /// STT 3, BR-02: đủ các tuần của mùa; mùa dài thì cuộn ngang, mở ra ở tuần hiện tại.
-class _Chart extends StatelessWidget {
+class _Chart extends StatefulWidget {
   const _Chart({required this.data});
 
   final GroupRankData data;
 
   @override
+  State<_Chart> createState() => _ChartState();
+}
+
+class _ChartState extends State<_Chart> {
+  ScrollController? _scroll;
+  double? _width;
+
+  @override
+  void dispose() {
+    _scroll?.dispose();
+    super.dispose();
+  }
+
+  /// Tạo một lần ở tuần cần xem. Đổi bề rộng khung (xoay màn hình) thì đưa lại về tuần đó; dựng lại
+  /// vì lý do khác thì giữ chỗ người dùng đang cuộn.
+  ScrollController _controllerFor(double width, double offset) {
+    final scroll = _scroll ??= ScrollController(initialScrollOffset: offset);
+    if (_width != null && _width != width) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && scroll.hasClients) scroll.jumpTo(offset);
+      });
+    }
+    _width = width;
+    return scroll;
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final data = widget.data;
     final c = context.gt;
     final season = data.seasonName;
     final top = data.weeks.fold(0, (m, w) => math.max(m, w.points ?? 0));
@@ -210,7 +238,7 @@ class _Chart extends StatelessWidget {
               final max = math.max(0, slot * data.weeks.length - box.maxWidth).toDouble();
               return SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
-                controller: ScrollController(initialScrollOffset: target.clamp(0, max).toDouble()),
+                controller: _controllerFor(box.maxWidth, target.clamp(0, max).toDouble()),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
