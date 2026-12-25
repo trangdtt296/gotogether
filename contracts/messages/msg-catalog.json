@@ -138,7 +138,7 @@
       "type": "Xác nhận",
       "display": "Popup",
       "title": "Tài khoản đang chờ xóa",
-      "body": "Tài khoản sẽ bị xóa vĩnh viễn vào {ngày}. Khôi phục để giữ lại hồ sơ, nhóm, tem, vé chưa dùng và Premium còn hạn. Không khôi phục được: vị trí trưởng nhóm đã chuyển, voucher đã thu hồi.",
+      "body": "Tài khoản sẽ bị xóa vĩnh viễn vào {ngày}. Khôi phục để giữ lại hồ sơ, nhóm và tem. Không khôi phục được vị trí trưởng nhóm đã chuyển cho người khác.",
       "buttons": "Để sau, Khôi phục tài khoản",
       "deferred": false
     },
@@ -723,16 +723,6 @@
       "deferred": false
     },
     {
-      "code": "MSG-12-09",
-      "screen": "APP-12",
-      "type": "Xác nhận",
-      "display": "Popup",
-      "title": "Rời {tên nhóm cũ} để tạo nhóm mới?",
-      "body": "Mỗi thành phố bạn chỉ ở 1 nhóm. Muốn tạo nhóm mới ở {thành phố}, bạn phải rời {tên nhóm cũ}. Bạn vẫn giữ 100% tem trong Hộ chiếu của tôi và vẫn xem được ảnh của các tem đã đạt trước khi rời. Bạn sẽ mất quyền dùng các voucher chưa dùng của nhóm và không xem được album nhóm từ lúc rời. Nếu bạn là thành viên cuối cùng, nhóm sẽ giải tán và điểm mùa bị xóa.",
-      "buttons": "Hủy, Rời và tạo mới",
-      "deferred": false
-    },
-    {
       "code": "MSG-12-10",
       "screen": "APP-12",
       "type": "Lỗi",
@@ -798,7 +788,7 @@
       "type": "Thông báo",
       "display": "Dòng thay nút sao chép mã",
       "title": "",
-      "body": "Nhóm đã đủ 10 thành viên nên tạm ngừng nhận người mới.",
+      "body": "Nhóm đã đủ {số thành viên tối đa} thành viên nên tạm ngừng nhận người mới.",
       "buttons": "",
       "deferred": false
     },
@@ -858,7 +848,7 @@
       "type": "Lỗi",
       "display": "Dòng báo lỗi dưới ô",
       "title": "",
-      "body": "Bạn thử sai quá nhiều lần. Thử lại sau 10 phút nhé.",
+      "body": "Bạn thử sai quá nhiều lần. Thử lại sau {số phút} phút nhé.",
       "buttons": "",
       "deferred": false
     },
@@ -908,7 +898,17 @@
       "type": "Lỗi",
       "display": "Dòng báo lỗi dưới ô / Popup",
       "title": "Nhóm đã đủ người",
-      "body": "Nhóm {tên nhóm} đã đủ 10 thành viên nên chưa nhận thêm người. Bạn hỏi trưởng nhóm hoặc tham gia nhóm khác nhé.",
+      "body": "Nhóm {tên nhóm} đã đủ {số thành viên tối đa} thành viên nên chưa nhận thêm người. Bạn hỏi trưởng nhóm hoặc tham gia nhóm khác nhé.",
+      "buttons": "Đã hiểu",
+      "deferred": false
+    },
+    {
+      "code": "MSG-14-12",
+      "screen": "APP-14",
+      "type": "Lỗi",
+      "display": "Popup",
+      "title": "Bạn đã đổi nhóm tuần này",
+      "body": "Mỗi tuần chơi bạn chỉ được đổi nhóm {số lần} lần ở mỗi thành phố. Bạn thử lại từ tuần sau nhé.",
       "buttons": "Đã hiểu",
       "deferred": false
     },
@@ -2188,7 +2188,7 @@
       "type": "Xác nhận",
       "display": "Popup",
       "title": "Xóa tài khoản?",
-      "body": "Thông tin cá nhân của bạn sẽ bị xóa vĩnh viễn sau 30 ngày (dữ liệu giao dịch vé/Premium được ẩn danh hóa để lưu chứng từ theo quy định pháp luật). Ảnh kép và tem đã góp cho nhóm vẫn được giữ lại cho các thành viên khác. Đăng nhập lại trong 30 ngày để hủy xóa. [Nếu đang có Premium] Xóa tài khoản không tự hủy gói: bạn vào App Store / Google Play để hủy gia hạn trước nhé. [Nếu là trưởng nhóm] Quyền trưởng nhóm {tên nhóm} sẽ tự chuyển cho {tên người vào nhóm sớm nhất}. [Nếu còn vé chưa dùng] Bạn còn {n} vé {tên sự kiện} chưa dùng. Vé vẫn dùng được nếu bạn khôi phục tài khoản trong 30 ngày; quá hạn thì vé bị hủy và không hoàn tiền.",
+      "body": "Thông tin cá nhân của bạn sẽ bị xóa vĩnh viễn sau 30 ngày. Ảnh kép và tem đã góp cho nhóm vẫn được giữ lại cho các thành viên khác. Đăng nhập lại trong 30 ngày để hủy xóa.",
       "buttons": "Hủy, Tiếp tục",
       "deferred": false
     },
@@ -2269,6 +2269,26 @@
       "display": "Dòng báo lỗi trong bảng xác thực lại",
       "title": "",
       "body": "Mật khẩu (hoặc mã) chưa đúng. Bạn còn {n} lần thử.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-42-13",
+      "screen": "APP-42",
+      "type": "Thông báo",
+      "display": "Câu thêm trong popup MSG-42-04",
+      "title": "",
+      "body": "Quyền trưởng nhóm {tên nhóm} sẽ tự chuyển cho {tên người nhận}.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-42-14",
+      "screen": "APP-42",
+      "type": "Thông báo",
+      "display": "Câu thêm trong popup MSG-42-04",
+      "title": "",
+      "body": "Nhóm {tên nhóm} chỉ còn bạn nên sẽ giải tán khi tài khoản bị xóa vĩnh viễn.",
       "buttons": "",
       "deferred": false
     },

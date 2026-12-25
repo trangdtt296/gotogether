@@ -31,6 +31,9 @@ abstract class App42State with _$App42State {
 
     /// Đang liên kết / hủy liên kết Google (chặn bấm lặp).
     @Default(false) bool googleBusy,
+
+    /// Đang hỏi máy chủ ai nhận quyền trưởng nhóm trước khi hiện MSG-42-04.
+    @Default(false) bool preparingDeletion,
   }) = _App42State;
 }
 
@@ -147,6 +150,21 @@ class App42SettingsController extends _$App42SettingsController {
       return _googleFailure('unlink', f);
     } finally {
       if (ref.mounted) state = state.copyWith(googleBusy: false);
+    }
+  }
+
+  /// A3 bước 1, BR-07: nhóm đang làm trưởng và người nhận quyền. `null`: lỗi, đã hiện banner; không
+  /// cho xóa tiếp khi chưa báo được hệ quả.
+  Future<List<LeadershipHandover>?> leadershipHandovers() async {
+    if (state.preparingDeletion) return null;
+    state = state.copyWith(preparingDeletion: true, banner: null);
+    try {
+      return await guardApi(_api.leadershipHandovers);
+    } on AppFailure catch (f) {
+      if (ref.mounted) state = state.copyWith(banner: ErrorBanner.fromError(f));
+      return null;
+    } finally {
+      if (ref.mounted) state = state.copyWith(preparingDeletion: false);
     }
   }
 

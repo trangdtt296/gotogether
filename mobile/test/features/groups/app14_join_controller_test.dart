@@ -2,6 +2,8 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gotogether/core/messages/msg.dart';
+import 'package:gotogether/core/messages/msg_catalog.g.dart';
 import 'package:gotogether/core/storage/local_prefs_storage.dart';
 import 'package:gotogether/features/groups/data/groups_api.dart';
 import 'package:gotogether/features/groups/domain/group_models.dart';
@@ -32,7 +34,6 @@ void main() {
 
   test('AT-01 (APP-14): đã đổi nhóm trong tuần thì hiện thông báo giới hạn, không tạo yêu cầu; '
       'sang tuần sau gửi được', () async {
-    const limit = 'Mỗi tuần bạn chỉ được đổi nhóm 1 lần ở mỗi thành phố.';
     final api = _Api();
     when(() => api.previewJoin(any())).thenAnswer((_) async => _preview);
     when(() => api.requestJoin(any())).thenThrow(
@@ -42,7 +43,10 @@ void main() {
         response: Response(
           requestOptions: RequestOptions(),
           statusCode: 409,
-          data: {'code': 'ERR_CONFLICT', 'detail': limit},
+          data: {
+            'code': MsgCode.MSG_14_12,
+            'params': {'số lần': 1},
+          },
         ),
       ),
     );
@@ -57,8 +61,8 @@ void main() {
 
     final blocked = await controller.send();
 
-    // SRS ghi MSG-14-11 nhưng mã này đang trùng "Nhóm đã đủ người" (docs/ba-notes.md)
-    expect((blocked as JoinAlert).body, limit);
+    expect((blocked as JoinAlert).title, msgInfo(MsgCode.MSG_14_12).title);
+    expect(blocked.body, contains('chỉ được đổi nhóm 1 lần ở mỗi thành phố'));
     expect(c.read(app14JoinControllerProvider).sent, isFalse);
 
     // Tuần sau máy chủ nhận yêu cầu

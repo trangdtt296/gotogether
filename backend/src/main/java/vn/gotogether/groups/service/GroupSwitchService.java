@@ -2,13 +2,16 @@ package vn.gotogether.groups.service;
 
 import java.time.Instant;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import vn.gotogether.groups.repository.GroupWriteRepository;
 import vn.gotogether.groups.repository.GroupWriteRepository.Membership;
 import vn.gotogether.settings.api.ParamKey;
 import vn.gotogether.settings.api.SystemParameterApi;
 import vn.gotogether.shared.error.ApiException;
+import vn.gotogether.shared.error.BusinessException;
 import vn.gotogether.shared.error.ErrorCode;
+import vn.gotogether.shared.error.MsgCode;
 import vn.gotogether.shared.time.GameWeekService;
 
 /** Đổi nhóm trong cùng thành phố, dùng chung cho tạo nhóm (APP-12) và xin vào nhóm (APP-14). */
@@ -30,11 +33,9 @@ class GroupSwitchService {
         groups
             .currentSeasonWeekStart(cityId, now)
             .orElseGet(() -> gameWeeks.weekOf(now).start().toInstant());
-    if (groups.countSwitches(userId, cityId, weekStart)
-        >= parameters.getInt(ParamKey.GROUP_SWITCH_PER_WEEK)) {
-      // SRS ghi MSG-14-11 nhưng mã này đang trùng với "Nhóm đã đủ người" (docs/ba-notes.md)
-      throw new ApiException(
-          ErrorCode.CONFLICT, "Mỗi tuần bạn chỉ được đổi nhóm 1 lần ở mỗi thành phố.");
+    int limit = parameters.getInt(ParamKey.GROUP_SWITCH_PER_WEEK);
+    if (groups.countSwitches(userId, cityId, weekStart) >= limit) {
+      throw new BusinessException(MsgCode.MSG_14_12, HttpStatus.CONFLICT).param("số lần", limit);
     }
   }
 

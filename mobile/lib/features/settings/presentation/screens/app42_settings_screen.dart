@@ -2,8 +2,7 @@
 ///
 /// Thông báo (4 công tắc), Tài khoản (thông tin, Đổi mật khẩu, liên kết Google), Hỗ trợ, Khác, Đăng
 /// xuất, Xóa tài khoản, số phiên bản. Không làm: dòng Apple (tạm bỏ đăng nhập Apple, quyết định
-/// 08/12), Gói Premium (BR-12, QĐ-65); MSG-42-04 chỉ có đoạn chung vì
-/// Premium, vé là phát triển sau (BR-12) và chưa có nhóm.
+/// 08/12), Gói Premium (BR-12, QĐ-65); MSG-42-04 chưa nhắc Premium, vé vì là phát triển sau (BR-12).
 library;
 
 import 'dart:async';
@@ -99,8 +98,9 @@ class App42SettingsScreen extends ConsumerWidget {
           Center(
             child: GtButton.ghost(
               label: 'Xóa tài khoản',
+              isLoading: state.preparingDeletion,
               onPressed: account.hasValue
-                  ? () => unawaited(_delete(context, account.value!))
+                  ? () => unawaited(_delete(context, account.value!, controller))
                   : null,
             ),
           ),
@@ -129,16 +129,27 @@ class App42SettingsScreen extends ConsumerWidget {
   }
 }
 
-/// A3: MSG-42-04 (đoạn chung, BR-07, BR-12) → bảng xác thực lại → APP-03 kèm toast MSG-42-05.
-Future<void> _delete(BuildContext context, AccountSummary account) async {
+/// A3: MSG-42-04 (đoạn chung, thêm câu cho trưởng nhóm, BR-07) → bảng xác thực lại → APP-03 kèm toast MSG-42-05.
+Future<void> _delete(
+  BuildContext context,
+  AccountSummary account,
+  App42SettingsController controller,
+) async {
+  final handovers = await controller.leadershipHandovers();
+  if (handovers == null || !context.mounted) return;
   final msg = msgInfo(MsgCode.MSG_42_04);
   final buttons = msg.buttonLabels; // [Hủy, Tiếp tục]
-  // BR-12: bỏ câu nhắc Premium, vé; chưa có nhóm nên chưa có câu nhắc trưởng nhóm
-  final cut = msg.body.indexOf(' [');
   final confirmed = await showGtDialog(
     context,
     title: msg.title,
-    body: cut < 0 ? msg.body : msg.body.substring(0, cut),
+    body: [
+      msg.body,
+      for (final h in handovers)
+        if (h.successorName case final successor?)
+          msgBody(MsgCode.MSG_42_13, {'tên nhóm': h.groupName, 'tên người nhận': successor})
+        else
+          msgBody(MsgCode.MSG_42_14, {'tên nhóm': h.groupName}),
+    ].join('\n\n'),
     confirmLabel: buttons.last,
     cancelLabel: buttons.first,
     icon: GtIconName.trash,

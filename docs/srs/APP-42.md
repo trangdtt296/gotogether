@@ -219,7 +219,7 @@ _Cài đặt_
 | MSG-42-01 | Thông báo | Toast |  | Đã liên kết Google. |  |
 | MSG-42-02 | Lỗi | Popup | Không liên kết được | Tài khoản Google này đã thuộc một tài khoản khác, hoặc có email khác email tài khoản của bạn. | Đã hiểu |
 | MSG-42-03 | Xác nhận | Popup | Đăng xuất? | Bạn có chắc chắn muốn đăng xuất không? | Không, Có |
-| MSG-42-04 | Xác nhận | Popup | Xóa tài khoản? | Thông tin cá nhân của bạn sẽ bị xóa vĩnh viễn sau 30 ngày (dữ liệu giao dịch vé/Premium được ẩn danh hóa để lưu chứng từ theo quy định pháp luật). Ảnh kép và tem đã góp cho nhóm vẫn được giữ lại cho các thành viên khác. Đăng nhập lại trong 30 ngày để hủy xóa. [Nếu đang có Premium] Xóa tài khoản không tự hủy gói: bạn vào App Store / Google Play để hủy gia hạn trước nhé. [Nếu là trưởng nhóm] Quyền trưởng nhóm {tên nhóm} sẽ tự chuyển cho {tên người vào nhóm sớm nhất}. [Nếu còn vé chưa dùng] Bạn còn {n} vé {tên sự kiện} chưa dùng. Vé vẫn dùng được nếu bạn khôi phục tài khoản trong 30 ngày; quá hạn thì vé bị hủy và không hoàn tiền. | Hủy, Tiếp tục |
+| MSG-42-04 | Xác nhận | Popup | Xóa tài khoản? | Thông tin cá nhân của bạn sẽ bị xóa vĩnh viễn sau 30 ngày. Ảnh kép và tem đã góp cho nhóm vẫn được giữ lại cho các thành viên khác. Đăng nhập lại trong 30 ngày để hủy xóa. Trưởng nhóm thì thêm MSG-42-13 hoặc MSG-42-14 cho từng nhóm (BR-07). Câu nhắc Premium và vé: phát triển sau (BR-12). | Hủy, Tiếp tục |
 | MSG-42-05 | Thông báo | Toast |  | Đã gửi yêu cầu xóa tài khoản. Bạn còn 30 ngày để hủy. |  |
 | MSG-42-06 | Xác nhận | Popup | Hủy liên kết Google? | Bạn sẽ không đăng nhập bằng Google được nữa. Bạn vẫn đăng nhập bằng tên đăng nhập hoặc email và mật khẩu. | Hủy, Hủy liên kết |
 | MSG-42-07 | Lỗi | Toast |  | Tài khoản của bạn chưa có mật khẩu nên cần giữ liên kết Google để đăng nhập. |  |
@@ -228,6 +228,8 @@ _Cài đặt_
 | MSG-42-10 | (đã bỏ) |  |  | Máy chủ lỗi dùng banner MSG-47-08 của APP-47 (QĐ-16). |  |
 | MSG-42-11 | Xác nhận | Bảng trượt từ dưới lên | Xác nhận đây là bạn | Nhập mật khẩu hiện tại để xóa tài khoản. (Tài khoản chưa có mật khẩu: “Nhập mã 6 số vừa gửi tới {email}.”) | Hủy, Xác nhận xóa |
 | MSG-42-12 | Lỗi | Dòng báo lỗi trong bảng xác thực lại |  | Mật khẩu (hoặc mã) chưa đúng. Bạn còn {n} lần thử. |  |
+| MSG-42-13 | Thông báo | Câu thêm trong popup MSG-42-04 |  | Quyền trưởng nhóm {tên nhóm} sẽ tự chuyển cho {tên người nhận}. |  |
+| MSG-42-14 | Thông báo | Câu thêm trong popup MSG-42-04 |  | Nhóm {tên nhóm} chỉ còn bạn nên sẽ giải tán khi tài khoản bị xóa vĩnh viễn. |  |
 
 ## 8b. Tiêu chí nghiệm thu (Given / When / Then)
 

@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -113,6 +114,7 @@ void main() {
     when(() => api.updateNotificationSettings(any())).thenAnswer((i) async {
       return settings = i.positionalArguments.first as NotificationSettings;
     });
+    when(() => api.leadershipHandovers()).thenAnswer((_) async => const []);
     when(() => api.logout()).thenAnswer((_) async {});
     when(() => push.sync()).thenAnswer((_) async {});
     when(() => push.unregister()).thenAnswer((_) async {});
@@ -381,11 +383,37 @@ void main() {
     expect(find.textContaining('trưởng nhóm'), findsNothing);
   });
 
-  testWidgets(
-    'AT-18 (APP-42): trưởng nhóm thấy thêm câu quyền trưởng nhóm tự chuyển (chưa làm)',
-    (tester) async {},
-    skip: true,
-  );
+  testWidgets('AT-18 (APP-42): trưởng nhóm thấy ai nhận quyền, nhóm nào sẽ giải tán', (
+    tester,
+  ) async {
+    when(() => api.leadershipHandovers()).thenAnswer(
+      (_) async => const [
+        LeadershipHandover(groupName: 'Đi Đâu Đó', successorName: 'An'),
+        LeadershipHandover(groupName: 'Một Mình'),
+      ],
+    );
+    await open(tester);
+    await scrollTo(tester, find.text('Xóa tài khoản'));
+
+    await tapAndAdvance(tester, find.text('Xóa tài khoản'));
+
+    expect(find.textContaining('Quyền trưởng nhóm Đi Đâu Đó sẽ tự chuyển cho An.'), findsOneWidget);
+    expect(find.textContaining('Nhóm Một Mình chỉ còn bạn nên sẽ giải tán'), findsOneWidget);
+  });
+
+  testWidgets('BR-07 (APP-42): chưa biết ai nhận quyền (mất mạng) thì chưa cho xóa', (
+    tester,
+  ) async {
+    when(() => api.leadershipHandovers()).thenThrow(
+      DioException(requestOptions: RequestOptions(), type: DioExceptionType.connectionError),
+    );
+    await open(tester);
+    await scrollTo(tester, find.text('Xóa tài khoản'));
+
+    await tapAndAdvance(tester, find.text('Xóa tài khoản'));
+
+    expect(find.text(msgInfo(MsgCode.MSG_42_04).title), findsNothing);
+  });
 
   Future<ScreenTestApp> openDelete(WidgetTester tester) async {
     final app = await open(tester);

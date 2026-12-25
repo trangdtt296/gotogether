@@ -333,7 +333,7 @@ _Đăng nhập_
 | MSG-03-09 | (đã bỏ) | Bỏ theo QĐ-42: không còn tài khoản chưa kích hoạt |  |  |  |
 | MSG-03-10 | Lỗi | Dòng báo lỗi dưới ô mật khẩu |  | Thiết bị này đăng nhập sai quá nhiều lần. Bạn thử lại sau {số phút} phút nhé. |  |
 | MSG-03-11 | Lỗi | Popup | Thiết bị chưa đáp ứng yêu cầu bảo mật | GoTogether không hỗ trợ đăng nhập trên thiết bị đã can thiệp hệ thống (root / jailbreak), máy ảo hoặc bản app không chính thức. Bạn cài app từ App Store / Google Play trên thiết bị khác nhé. | Đã hiểu |
-| MSG-03-12 | Xác nhận | Popup | Tài khoản đang chờ xóa | Tài khoản sẽ bị xóa vĩnh viễn vào {ngày}. Khôi phục để giữ lại hồ sơ, nhóm, tem, vé chưa dùng và Premium còn hạn. Không khôi phục được: vị trí trưởng nhóm đã chuyển, voucher đã thu hồi. | Để sau, Khôi phục tài khoản |
+| MSG-03-12 | Xác nhận | Popup | Tài khoản đang chờ xóa | Tài khoản sẽ bị xóa vĩnh viễn vào {ngày}. Khôi phục để giữ lại hồ sơ, nhóm và tem. Không khôi phục được vị trí trưởng nhóm đã chuyển cho người khác. | Để sau, Khôi phục tài khoản |
 | MSG-03-13 | Xác nhận | Bảng trượt từ dưới lên | Trước khi bắt đầu | Bạn đọc và đồng ý các điều khoản dưới đây để dùng GoTogether. (Điều khoản đổi: “Điều khoản đã cập nhật ngày {ngày}. Tóm tắt thay đổi: {tóm tắt}.”) + 2 ô tích như APP-49. | Đồng ý và tiếp tục (+ Đăng xuất khi điều khoản đổi) |
 | MSG-03-14 | Thông báo | Toast ở đầu màn hình, tự ẩn sau 3 giây |  | Đã khôi phục tài khoản. Chào mừng bạn quay lại! |  |
 | MSG-01-04 | Thông báo | Toast ở đầu màn hình, tự ẩn sau 3 giây |  | Phiên đăng nhập đã hết hạn. Bạn đăng nhập lại nhé. |  |

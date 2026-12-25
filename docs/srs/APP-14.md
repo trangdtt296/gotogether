@@ -117,7 +117,7 @@ APP-14 cho người được mời xem trước nhóm rồi bấm vào nhóm. Ng
 | BR-07 | Giới hạn thử sai mã: tối đa 10 lần trong 10 phút, tính theo tài khoản đang đăng nhập và theo thiết bị. Vượt giới hạn thì khóa ô nhập trong 10 phút (MSG-14-06). |
 | BR-09 | Cảnh báo khi rời nhóm (áp dụng mọi trường hợp rời nhóm ở APP-12, APP-14, APP-16): trước khi rời, popup nêu rõ 4 hệ quả — (1) vẫn giữ 100% tem trong Hộ chiếu cá nhân (APP-22) và vẫn mở xem được chi tiết tem kèm ảnh kép đã chụp tới thời điểm rời nhóm (APP-23); (2) mất quyền dùng các voucher chưa dùng của nhóm cũ (APP-32); (3) không còn xem, tải Album nhóm (APP-24) và các ảnh nhóm phát sinh sau khi rời; (4) nếu là thành viên cuối cùng thì nhóm giải tán và điểm mùa bị xóa. Popup không nhắc gói Premium vì gói đi theo tài khoản cá nhân, rời nhóm không ảnh hưởng (QĐ-05). |
 | BR-08 | Mỗi người chỉ có 1 yêu cầu chờ duyệt cho mỗi thành phố. Đang chờ duyệt mà nhập mã nhóm khác cùng thành phố thì yêu cầu cũ bị hủy và thay bằng yêu cầu mới. |
-| BR-10 | Giới hạn đổi nhóm (QĐ-52): trong cùng một thành phố, mỗi người chỉ được chuyển sang nhóm khác (được duyệt vào nhóm mới, hoặc tạo nhóm mới, sau khi rời nhóm cũ) tối đa 1 lần mỗi tuần chơi (00:00:00 Thứ Hai tới 23:59:59 Chủ nhật). Vượt giới hạn thì không gửi được yêu cầu, hiện MSG-14-11. Lần vào nhóm đầu tiên ở một thành phố không tính. |
+| BR-10 | Giới hạn đổi nhóm (QĐ-52): trong cùng một thành phố, mỗi người chỉ được chuyển sang nhóm khác (được duyệt vào nhóm mới, hoặc tạo nhóm mới, sau khi rời nhóm cũ) tối đa 1 lần mỗi tuần chơi (tuần tính từ ngày bắt đầu mùa, QĐ-75; số lần chỉnh ở ADM-22). Vượt giới hạn thì không gửi được yêu cầu, hiện MSG-14-12. Lần vào nhóm đầu tiên ở một thành phố không tính. |
 
 ## 5. Thiết kế màn hình (wireframe)
 
@@ -201,19 +201,19 @@ _Nhập mã nhóm_
 | MSG-14-03 | (đã bỏ) |  |  | Không còn link mời, chỉ nhập mã (QĐ-76). |  |
 | MSG-14-04 | (đã bỏ) |  |  | Mã mời cố định suốt vòng đời nhóm nên không còn trường hợp link hết hiệu lực do đổi mã (QĐ-17). |  |
 | MSG-14-05 | Lỗi | Dòng báo lỗi / Popup | Nhóm không còn hoạt động | Nhóm này đã giải tán. | Đã hiểu |
-| MSG-14-06 | Lỗi | Dòng báo lỗi dưới ô |  | Bạn thử sai quá nhiều lần. Thử lại sau 10 phút nhé. |  |
+| MSG-14-06 | Lỗi | Dòng báo lỗi dưới ô |  | Bạn thử sai quá nhiều lần. Thử lại sau {số phút} phút nhé. |  |
 | MSG-14-07 | Xác nhận | Popup | Bạn đang ở nhóm {tên nhóm cũ} | Bạn sẽ rời {tên nhóm cũ} ngay khi gửi yêu cầu, kể cả khi {Tên nhóm mới} chưa duyệt hoặc từ chối. Mỗi thành phố bạn chỉ ở 1 nhóm. Bạn vẫn giữ 100% tem trong Hộ chiếu của tôi và vẫn xem được ảnh của các tem đã đạt trước khi rời, nhưng không xem được album nhóm từ lúc rời. Nếu bạn là thành viên cuối cùng, nhóm sẽ giải tán và điểm mùa bị xóa. | Hủy, Rời và gửi yêu cầu |
 | MSG-14-08 | Lỗi | Banner đầu màn hình — dùng MSG-47-01 của APP-47 (không khóa app) | Mất kết nối mạng | Bạn kiểm tra Wi-Fi hoặc dữ liệu di động rồi thử lại nhé. | Thử lại, × |
 | MSG-14-09 | Thông báo | Toàn màn hình | Đã gửi yêu cầu tham gia | Trưởng nhóm {tên nhóm} sẽ duyệt yêu cầu của bạn. Mình sẽ báo bạn ngay khi có kết quả. | Về trang chủ |
 | MSG-14-10 | Thông báo | Thông báo đẩy |  | Yêu cầu tham gia {tên nhóm} chưa được duyệt. |  |
-| MSG-14-11 | Lỗi | Dòng báo lỗi dưới ô / Popup | Nhóm đã đủ người | Nhóm {tên nhóm} đã đủ 10 thành viên nên chưa nhận thêm người. Bạn hỏi trưởng nhóm hoặc tham gia nhóm khác nhé. | Đã hiểu |
-| MSG-14-11 | Lỗi | Popup | Bạn đã đổi nhóm tuần này | Mỗi tuần bạn chỉ được đổi nhóm 1 lần ở mỗi thành phố. Bạn quay lại từ Thứ Hai tuần sau nhé. | Đã hiểu |
+| MSG-14-11 | Lỗi | Dòng báo lỗi dưới ô / Popup | Nhóm đã đủ người | Nhóm {tên nhóm} đã đủ {số thành viên tối đa} thành viên nên chưa nhận thêm người. Bạn hỏi trưởng nhóm hoặc tham gia nhóm khác nhé. | Đã hiểu |
+| MSG-14-12 | Lỗi | Popup; ở APP-12 là dòng lỗi dưới ô thành phố | Bạn đã đổi nhóm tuần này | Mỗi tuần chơi bạn chỉ được đổi nhóm {số lần} lần ở mỗi thành phố. Bạn thử lại từ tuần sau nhé. | Đã hiểu |
 
 ## 10. Tiêu chí nghiệm thu (Given / When / Then)
 
 | Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
 | --- | --- | --- | --- |
-| AT-01 | Người dùng đã rời nhóm A và vào nhóm B ở Hà Nội trong tuần này | Gửi yêu cầu vào nhóm C ở Hà Nội cùng tuần | Hiện MSG-14-11, không tạo yêu cầu; từ 00:00:00 Thứ Hai tuần sau thì gửi được |
+| AT-01 | Người dùng đã rời nhóm A và vào nhóm B ở Hà Nội trong tuần này | Gửi yêu cầu vào nhóm C ở Hà Nội cùng tuần | Hiện MSG-14-12, không tạo yêu cầu; sang tuần chơi sau thì gửi được |
 
 ## 11. Dữ liệu sử dụng
 

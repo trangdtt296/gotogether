@@ -17,9 +17,13 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.annotation.Transactional;
 import vn.gotogether.groups.dto.request.CreateGroupRequest;
+import vn.gotogether.groups.dto.request.JoinGroupRequest;
+import vn.gotogether.groups.dto.response.LeadershipHandoverResponse;
 import vn.gotogether.groups.service.CreateGroupService;
 import vn.gotogether.groups.service.GroupDetailService;
 import vn.gotogether.groups.service.GroupManageService;
+import vn.gotogether.groups.service.JoinGroupService;
+import vn.gotogether.groups.service.LeadershipHandoverService;
 import vn.gotogether.groups.service.MyGroupService;
 import vn.gotogether.settings.api.BannedWordApi;
 import vn.gotogether.settings.api.ParamKey;
@@ -37,6 +41,8 @@ class GroupAcceptanceIntegrationTest {
   @Autowired MyGroupService myGroups;
   @Autowired GroupDetailService detail;
   @Autowired GroupManageService manage;
+  @Autowired LeadershipHandoverService handovers;
+  @Autowired JoinGroupService joining;
   @Autowired SystemParameterApi parameters;
   @Autowired JdbcTemplate jdbc;
   @MockitoBean BannedWordApi bannedWords;
@@ -183,6 +189,48 @@ class GroupAcceptanceIntegrationTest {
 
     assertThat(jdbc.queryForObject("SELECT status FROM player_group WHERE id = ?", String.class, g))
         .isEqualTo("DISSOLVED");
+  }
+
+  @Test
+  void AT_18_APP42_handoverPreviewNamesEarliestMemberOrNobody() {
+    long a = group(leader, "ZT A", hanoi);
+    group(leader, "ZT B", saigon);
+    member(a, third, hanoi, "now() + interval '2 hours'");
+    member(a, second, hanoi, "now() + interval '1 hour'");
+
+    assertThat(handovers.preview(leader))
+        .containsExactlyInAnyOrder(
+            new LeadershipHandoverResponse("ZT A", "ZT Hai"),
+            new LeadershipHandoverResponse("ZT B", null));
+    assertThat(handovers.preview(second)).isEmpty();
+  }
+
+  @Test
+  void APP14_BR07_BR06_messagesUseLimitsFromParameters() {
+    var created = create.create(leader, new CreateGroupRequest("ZT A", hanoi, null, null));
+    int max = parameters.getInt(ParamKey.GROUP_MAX_MEMBERS);
+    for (int i = 1; i < max; i++) {
+      member(created.id(), user("zt_full" + i, "ZT " + i), hanoi, "now()");
+    }
+    var full =
+        catchThrowableOfType(
+            BusinessException.class,
+            () ->
+                joining.preview(
+                    second, new JoinGroupRequest(created.inviteCode(), "zt-device", null)));
+    assertThat(full.getMsgCode()).isEqualTo(MsgCode.MSG_14_11);
+    assertThat(full.getParams()).containsEntry("số thành viên tối đa", max);
+
+    BusinessException last = null;
+    for (int i = 0; i <= parameters.getInt(ParamKey.GROUP_CODE_MAX_ATTEMPTS); i++) {
+      last =
+          catchThrowableOfType(
+              BusinessException.class,
+              () -> joining.preview(third, new JoinGroupRequest("ZZZZZZ", "zt-device-3", null)));
+    }
+    assertThat(last.getMsgCode()).isEqualTo(MsgCode.MSG_14_06);
+    assertThat(last.getParams())
+        .containsEntry("số phút", (long) parameters.getInt(ParamKey.GROUP_CODE_LOCK_MINUTES));
   }
 
   @Test
