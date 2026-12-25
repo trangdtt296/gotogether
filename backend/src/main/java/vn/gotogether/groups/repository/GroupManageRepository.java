@@ -162,6 +162,12 @@ public class GroupManageRepository {
         .findFirst();
   }
 
+  /** Tên hiển thị, chưa đặt thì dùng tên đăng nhập. */
+  public String displayName(long userId) {
+    return jdbc.queryForObject(
+        "SELECT coalesce(display_name, username) FROM app_user WHERE id = ?", String.class, userId);
+  }
+
   /** Trưởng nhóm hiện tại nếu đang bị admin khóa (ADM-16). */
   public Optional<Long> lockedLeader(long groupId) {
     return jdbc

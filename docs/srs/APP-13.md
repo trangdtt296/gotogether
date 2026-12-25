@@ -83,7 +83,7 @@ APP-13 giúp kéo bạn bè vào nhóm bằng mã nhóm 6 ký tự: đọc cho n
 | BR-04 | Người đã bị trưởng nhóm xóa khỏi nhóm được ghi vào danh sách chặn của nhóm đó: nhập lại mã vẫn gửi được yêu cầu nhưng trưởng nhóm thấy nhãn “Đã từng bị xóa khỏi nhóm”. Trưởng nhóm bỏ chặn bằng cách duyệt lại. |
 | BR-05 | (đã bỏ) Đường dẫn mời. Người được mời tự nhập mã ở APP-14 (QĐ-76). |
 | BR-07 | Bấm “Xong” hoặc quay lại: nếu APP-13 mở ngay sau APP-12 thì sang APP-15 của nhóm vừa tạo (quay lại từ APP-15 mới về màn hình bắt đầu tạo nhóm); còn lại về đúng màn hình xuất phát (APP-15, APP-09, APP-21). |
-| BR-06 | Nhóm đã đủ 10 thành viên thì mã mời tạm ngừng nhận yêu cầu mới: người nhập mã ở APP-14 thấy MSG-14-11; APP-13 hiện dòng MSG-13-05 thay cho nút “Sao chép mã”. |
+| BR-06 | Nhóm đã đủ số thành viên tối đa (ADM-22, mặc định 10) thì mã mời tạm ngừng nhận yêu cầu mới: người nhập mã ở APP-14 thấy MSG-14-11; APP-13 hiện dòng MSG-13-05 thay cho nút “Sao chép mã”. |
 
 ## 5. Thiết kế màn hình (wireframe)
 
@@ -147,7 +147,7 @@ _Mã mời của nhóm_
 | MSG-13-02 | (đã bỏ) |  |  | Xác nhận đổi mã mời đã bỏ cùng với chức năng đổi mã (QĐ-17). |  |
 | MSG-13-03 | (đã bỏ) |  |  | Thông báo đã đổi mã mời đã bỏ cùng với chức năng đổi mã (QĐ-17). |  |
 | MSG-13-04 | Lỗi | Banner đầu màn hình — dùng MSG-47-01 của APP-47 (không khóa app) | Mất kết nối mạng | Bạn kiểm tra Wi-Fi hoặc dữ liệu di động rồi thử lại nhé. | Thử lại, × |
-| MSG-13-05 | Thông báo | Dòng thay nút sao chép mã |  | Nhóm đã đủ 10 thành viên nên tạm ngừng nhận người mới. |  |
+| MSG-13-05 | Thông báo | Dòng thay nút sao chép mã |  | Nhóm đã đủ {số thành viên tối đa} thành viên nên tạm ngừng nhận người mới. |  |
 
 ## 9b. Tiêu chí nghiệm thu (Given / When / Then)
 

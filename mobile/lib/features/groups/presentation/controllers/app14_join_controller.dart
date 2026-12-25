@@ -142,7 +142,11 @@ class App14JoinController extends _$App14JoinController {
     }
     _track('group_join_fail', {'code': f.msgCode});
     switch (f.msgCode) {
-      case MsgCode.MSG_14_02 || MsgCode.MSG_14_05 || MsgCode.MSG_14_06 || MsgCode.MSG_14_11:
+      case MsgCode.MSG_14_02 ||
+          MsgCode.MSG_14_05 ||
+          MsgCode.MSG_14_06 ||
+          MsgCode.MSG_14_11 ||
+          MsgCode.MSG_14_12:
         final message = msgBody(f.msgCode!, f.params);
         // Chưa có thẻ nhóm: hiện dòng dưới ô (STT 7)
         if (state.preview == null) {
@@ -152,7 +156,7 @@ class App14JoinController extends _$App14JoinController {
         final title = msgInfo(f.msgCode!).title;
         return JoinAlert(title: title.isEmpty ? 'Chưa gửi được yêu cầu' : title, body: message);
     }
-    // Hết lượt đổi nhóm (BR-10), trưởng nhóm cũ chưa chuyển quyền: hiện detail của máy chủ
+    // Trưởng nhóm cũ chưa chuyển quyền: hiện detail của máy chủ
     final detail = f.clientErrorDetail;
     if (detail != null) return JoinAlert(title: 'Chưa gửi được yêu cầu', body: detail);
     state = state.copyWith(banner: ErrorBanner.forUnhandled(f));

@@ -131,14 +131,15 @@ public class JoinGroupService {
     }
     Instant latest = failures.getFirst();
     if (!failures.getLast().isBefore(latest.minus(lock)) && now.isBefore(latest.plus(lock))) {
-      throw new Locked();
+      throw new Locked(lock.toMinutes());
     }
   }
 
   /** Khóa do thử sai (MSG-14-06); cũng phải giữ lại lần sai vừa ghi. */
   private static final class Locked extends BusinessException {
-    private Locked() {
+    private Locked(long minutes) {
       super(MsgCode.MSG_14_06, HttpStatus.TOO_MANY_REQUESTS);
+      param("số phút", minutes);
     }
   }
 
@@ -150,8 +151,11 @@ public class JoinGroupService {
   }
 
   private void checkRoom(CodeRow group) {
-    if (group.memberCount() >= parameters.getInt(ParamKey.GROUP_MAX_MEMBERS)) {
-      throw new BusinessException(MsgCode.MSG_14_11).param("tên nhóm", group.name());
+    int max = parameters.getInt(ParamKey.GROUP_MAX_MEMBERS);
+    if (group.memberCount() >= max) {
+      throw new BusinessException(MsgCode.MSG_14_11)
+          .param("tên nhóm", group.name())
+          .param("số thành viên tối đa", max);
     }
   }
 

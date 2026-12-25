@@ -183,6 +183,9 @@ class App12CreateGroupController extends _$App12CreateGroupController {
       case MsgCode.MSG_12_03:
         state = state.copyWith(nameError: f.message);
         return;
+      case MsgCode.MSG_14_12: // BR-05: hết lượt đổi nhóm ở thành phố này
+        state = state.copyWith(cityError: f.message);
+        return;
       case MsgCode.MSG_12_10:
         state = state.copyWith(cityError: f.message, cityId: null);
         unawaited(load());

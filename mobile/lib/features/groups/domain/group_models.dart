@@ -120,7 +120,7 @@ abstract class CreateGroupRequest with _$CreateGroupRequest {
     required int cityId,
     String? avatarKey,
 
-    /// Nhóm cũ đã đồng ý rời ở MSG-12-09.
+    /// Nhóm cũ đã đồng ý rời.
     int? leaveGroupId,
   }) = _CreateGroupRequest;
 

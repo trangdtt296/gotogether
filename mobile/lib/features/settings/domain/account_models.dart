@@ -30,6 +30,21 @@ abstract class AccountSummary with _$AccountSummary {
   bool get canUnlinkGoogle => hasPassword || identityCount > 1;
 }
 
+/// `GET /app/me/leadership-handovers`: nhóm đang làm trưởng và người sẽ nhận quyền khi xóa tài khoản
+/// (APP-42 BR-07).
+@freezed
+abstract class LeadershipHandover with _$LeadershipHandover {
+  const factory LeadershipHandover({
+    required String groupName,
+
+    /// `null`: nhóm chỉ còn mình nên sẽ giải tán.
+    String? successorName,
+  }) = _LeadershipHandover;
+
+  factory LeadershipHandover.fromJson(Map<String, dynamic> json) =>
+      _$LeadershipHandoverFromJson(json);
+}
+
 /// `POST /app/me/password` (APP-51 AC-04). Xác nhận mật khẩu (V-04) chỉ kiểm tra ở app.
 @freezed
 abstract class ChangePasswordRequest with _$ChangePasswordRequest {
