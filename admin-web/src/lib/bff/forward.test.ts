@@ -1,7 +1,8 @@
 // @vitest-environment node
+import { delay } from "msw";
 import { http, HttpResponse } from "msw/http";
 import { NextRequest } from "next/server";
-import { ADMIN_TOKEN_COOKIE } from "@/lib/auth/session-config";
+import { ADMIN_REFRESH_COOKIE, ADMIN_TOKEN_COOKIE } from "@/lib/auth/session-config";
 import { backendUrl, server } from "@/test/msw/server";
 import { forward } from "./forward";
 
@@ -119,5 +120,77 @@ describe("BFF forward", () => {
     server.use(http.get(backendUrl("/public/health"), () => HttpResponse.error()));
     const res = await forward(request("/public/health"), segments("/public/health"));
     expect(res.status).toBe(502);
+  });
+});
+
+describe("BFF forward: backend không trả lời", () => {
+  const realTimeout = AbortSignal.timeout.bind(AbortSignal);
+  let waits: number[] = [];
+
+  beforeEach(() => {
+    waits = [];
+    // Ghi lại thời gian chờ thật, rút ngắn để test không phải chờ
+    vi.spyOn(AbortSignal, "timeout").mockImplementation((ms) => {
+      waits.push(ms);
+      return realTimeout(30);
+    });
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  const hang = async () => {
+    await delay("infinite");
+    return HttpResponse.json({});
+  };
+  /** JWT đã hết hạn: BFF đổi token trước khi gửi. */
+  const expired = `h.${btoa(JSON.stringify({ exp: 1 }))}.s`;
+  const session = `${ADMIN_TOKEN_COOKIE}=${expired}; ${ADMIN_REFRESH_COOKIE}=refresh-1`;
+
+  it("GET quá 20 giây thì trả 504 dạng ProblemDetail, giữ cookie", async () => {
+    server.use(http.get(backendUrl("/admin/me"), hang));
+    const res = await forward(
+      request("/admin/me", { headers: { cookie: `${ADMIN_TOKEN_COOKIE}=tok-1` } }),
+      segments("/admin/me"),
+    );
+    expect(res.status).toBe(504);
+    expect(res.headers.get("content-type")).toBe("application/problem+json");
+    expect((await res.json()).code).toBe("ERR_INTERNAL");
+    expect(res.headers.get("set-cookie")).toBeNull();
+    expect(waits).toEqual([20_000]);
+  });
+
+  it.each(["POST", "PUT", "PATCH", "DELETE"])("%s chờ tới 60 giây", async (method) => {
+    server.use(http.all(backendUrl("/admin/missions"), hang));
+    const res = await forward(
+      request("/admin/missions", { method, headers: { origin: WEB } }),
+      segments("/admin/missions"),
+    );
+    expect(res.status).toBe(504);
+    expect(waits).toEqual([60_000]);
+  });
+
+  it("đổi token không được trả lời, token cũ bị 401: trả 502, không xóa cookie phiên", async () => {
+    server.use(
+      http.post(backendUrl("/auth/admin/refresh"), hang),
+      http.get(backendUrl("/admin/me"), () => HttpResponse.json({}, { status: 401 })),
+    );
+    const res = await forward(
+      request("/admin/me", { headers: { cookie: session } }),
+      segments("/admin/me"),
+    );
+    expect(res.status).toBe(502);
+    expect(res.headers.get("set-cookie")).toBeNull();
+  });
+
+  it("phiên bị từ chối thật (đổi token nhận 401) thì vẫn xóa cookie", async () => {
+    server.use(
+      http.post(backendUrl("/auth/admin/refresh"), () => HttpResponse.json({}, { status: 401 })),
+      http.get(backendUrl("/admin/me"), () => HttpResponse.json({}, { status: 401 })),
+    );
+    const res = await forward(
+      request("/admin/me", { headers: { cookie: session } }),
+      segments("/admin/me"),
+    );
+    expect(res.status).toBe(401);
+    expect(res.headers.get("set-cookie")).toMatch(new RegExp(`${ADMIN_TOKEN_COOKIE}=;`));
   });
 });
