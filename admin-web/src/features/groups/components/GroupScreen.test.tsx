@@ -181,13 +181,20 @@ describe("GroupScreen (ADM-17)", () => {
     renderScreen();
     fireEvent.mouseDown(await screen.findByRole("tab", { name: "Lượt hoàn thành" }), { button: 0 });
     fireEvent.click(await screen.findByRole("button", { name: "Xem ảnh NV-0142 Chợ đêm" }));
-    const dialog = await screen.findByRole("dialog", { name: "NV-0142 Chợ đêm" });
+    const dialog = await screen.findByRole("dialog", { name: "Ảnh kép của nhiệm vụ Chợ đêm" });
     const photo = within(dialog).getByRole("img", { name: "Ảnh kép của nhiệm vụ Chợ đêm" });
     expect(photo.getAttribute("src")).toMatch(/\/admin\/groups\/5\/completions\/11\/photo$/);
-    expect(within(dialog).getByText(/app đếm 3 khuôn mặt/)).toBeInTheDocument();
     fireEvent.error(photo);
     expect(within(dialog).getByText(/Không tải được ảnh/)).toBeInTheDocument();
     press(dialog, "Đóng");
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+
+    // Bấm ra ngoài ảnh cũng đóng, bấm vào ảnh thì không
+    fireEvent.click(screen.getByRole("button", { name: "Xem ảnh NV-0142 Chợ đêm" }));
+    const again = await screen.findByRole("dialog");
+    fireEvent.click(within(again).getByRole("img", { name: /Chợ đêm/ }));
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    fireEvent.click(again);
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
 
     expect(screen.queryByRole("button", { name: /NV-0143/ })).not.toBeInTheDocument();
