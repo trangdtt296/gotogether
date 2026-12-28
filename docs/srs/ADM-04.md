@@ -136,7 +136,7 @@ _Tạo nhiệm vụ_
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Tên | Ô nhập | Có | Có | Trống | 5–60 ký tự. |
 | 2 | Mô tả | Ô nhập nhiều dòng | Có | Có | Trống | 20–500 ký tự. |
-| 3 | Thành phố | Danh sách chọn | Có | Có |  |  |
+| 3 | Thành phố | Danh sách chọn | Có | Có | Thành phố đầu tiên trong danh sách khi tạo mới; trống khi chưa có thành phố nào | Bản đồ hiện ngay theo thành phố đang chọn. Chưa có thành phố nào thì chỗ bản đồ ghi “Chưa có thành phố nào.” |
 | 4 | Loại | Chọn 1 | Có | Có | Một điểm |  |
 | 5 | Bản đồ, bán kính | Bản đồ + ô số | Khi Một điểm | Có | 100 m | 30–500 m. |
 | 5b | Bản đồ vùng thành phố | Bản đồ chỉ xem | Khi Tự do trong thành phố | Không |  | Hiện ranh giới tỉnh của thành phố đã chọn (nét đứt); không chọn địa điểm, không có bán kính. |
@@ -190,6 +190,8 @@ _Tạo nhiệm vụ_
 | AT-03 | Nhiệm vụ đã lên lịch hoặc đã phát hành | Mở ADM-04 | Không đổi được hình tem; hình đang dùng vẫn hiện dù đã tắt ở ADM-20 (BR-03, BR-09) |
 | AT-04 | Nhiệm vụ chưa lên lịch | Mở form, đổi hình tem | Mặc định “Theo độ khó” và lưu được khi không chọn; chọn hình thì con dấu xem trước đổi theo (BR-09) |
 | AT-05 | Một hình tem đã có nhiệm vụ dùng | Tạo nhiệm vụ khác và chọn lại hình đó | Lưu được; ADM-20 đếm đủ số nhiệm vụ đang dùng (BR-09) |
+| AT-06 | Có ít nhất 1 thành phố | Mở form tạo nhiệm vụ | Đã chọn sẵn thành phố đầu tiên trong danh sách, bản đồ hiện ngay; chưa nhập gì thì rời trang không bị hỏi. Sửa nhiệm vụ thì giữ thành phố của nhiệm vụ (STT 3) |
+| AT-07 | Chưa có thành phố nào | Mở form tạo nhiệm vụ | Không có bản đồ, ghi “Chưa có thành phố nào.” (STT 3) |
 
 ## 11. Dữ liệu sử dụng
 
