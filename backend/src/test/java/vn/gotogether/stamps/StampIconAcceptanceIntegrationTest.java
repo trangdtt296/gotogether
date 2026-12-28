@@ -109,14 +109,19 @@ class StampIconAcceptanceIntegrationTest {
     enable(id, false).andExpect(status().isOk()).andExpect(jsonPath("$.missionCount").value(1));
 
     // Tem đã nhận vẫn giữ hình ở mọi màn
-    StampIcon icon =
+    var stamp =
         passports.passport(s.user(), city, s.season()).weeks().stream()
             .flatMap(w -> w.slots().stream())
             .filter(slot -> slot.stamp() != null)
             .findFirst()
             .orElseThrow()
-            .stamp()
-            .icon();
+            .stamp();
+    // APP-22 STT 5
+    assertThat(stamp.missionTitle())
+        .isNotBlank()
+        .isEqualTo(
+            jdbc.queryForObject("SELECT title FROM mission WHERE id = ?", String.class, mission));
+    StampIcon icon = stamp.icon();
     assertThat(icon.key()).startsWith("u-");
     assertThat(icon.imageUrl())
         .matches("https://cdn\\.test/stamp-icons/\\d{4}/\\d{2}/[0-9a-f]{32}\\.png");

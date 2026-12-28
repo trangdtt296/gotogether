@@ -53,6 +53,7 @@ class StampMark extends StatelessWidget {
     final line = switch (kind) {
       PassportCell.stamped => ink,
       PassportCell.missed => c.borderStrong,
+      PassportCell.upcoming => ink.withValues(alpha: 0.35),
       _ => ink.withValues(alpha: 0.6),
     };
     return Transform.rotate(
