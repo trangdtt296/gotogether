@@ -19,6 +19,7 @@ export 'widgets/gt_card.dart';
 export 'widgets/gt_choice_group.dart';
 export 'widgets/gt_countdown.dart';
 export 'widgets/gt_dialog.dart';
+export 'widgets/gt_dropdown.dart';
 export 'widgets/gt_empty_state.dart';
 export 'widgets/gt_field_label.dart';
 export 'widgets/gt_focus_ring.dart';

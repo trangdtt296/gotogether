@@ -115,28 +115,11 @@ class _Cover extends ConsumerWidget {
                 ),
                 const SizedBox(height: GtSpace.s3),
               ],
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'HỘ CHIẾU CỦA TÔI',
-                          style: GtTextStyles.overline.copyWith(color: on.withValues(alpha: 0.7)),
-                        ),
-                        Text(
-                          d?.displayName ?? '',
-                          style: GtTextStyles.displayLg.copyWith(color: on),
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (!fixed && d != null && season != null)
-                    _SeasonPicker(cityId: d.cityId, current: season, seasons: d.seasons),
-                ],
+              Text(
+                'HỘ CHIẾU CỦA TÔI',
+                style: GtTextStyles.overline.copyWith(color: on.withValues(alpha: 0.7)),
               ),
+              Text(d?.displayName ?? '', style: GtTextStyles.displayLg.copyWith(color: on)),
               if (d != null) ...[
                 const SizedBox(height: GtSpace.s3),
                 if (fixed)
@@ -145,24 +128,7 @@ class _Cover extends ConsumerWidget {
                     style: GtTextStyles.labelLg.copyWith(color: on),
                   )
                 else
-                  Wrap(
-                    spacing: GtSpace.s2,
-                    runSpacing: GtSpace.s2,
-                    children: [
-                      for (final city in d.cities)
-                        _CityChip(
-                          label: city.name,
-                          selected: city.id == d.cityId,
-                          onTap: () {
-                            if (city.id == d.cityId) return;
-                            ref.read(analyticsTrackerProvider).track('passport_city_switch', {
-                              'cityId': city.id,
-                            });
-                            ref.read(passportSelectionProvider.notifier).showCity(city.id);
-                          },
-                        ),
-                    ],
-                  ),
+                  _Filters(data: d),
                 const SizedBox(height: GtSpace.s3),
                 Row(
                   children: [
@@ -210,76 +176,41 @@ class _Cover extends ConsumerWidget {
   }
 }
 
-class _SeasonPicker extends ConsumerWidget {
-  const _SeasonPicker({required this.cityId, required this.current, required this.seasons});
+/// STT 1, 2: chọn thành phố, mùa; cùng kiểu với APP-27.
+class _Filters extends ConsumerWidget {
+  const _Filters({required this.data});
 
-  final int cityId;
-  final PassportOption current;
-  final List<PassportOption> seasons;
+  final PassportData data;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.gt;
-    return PopupMenuButton<int>(
-      tooltip: 'Chọn mùa',
-      color: c.surfaceCard,
-      onSelected: (id) => ref.read(passportSelectionProvider.notifier).showSeason(cityId, id),
-      itemBuilder: (_) => [
-        for (final s in seasons) PopupMenuItem(value: s.id, child: Text(s.name)),
-      ],
-      child: Container(
-        constraints: const BoxConstraints(minHeight: GtSize.touchMin),
-        padding: const EdgeInsets.symmetric(horizontal: GtSpace.s3),
-        decoration: BoxDecoration(
-          color: c.textOnInverse.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(GtRadius.sm),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(current.name, style: GtTextStyles.labelMd.copyWith(color: c.textOnInverse)),
-            const SizedBox(width: GtSpace.s1),
-            RotatedBox(
-              quarterTurns: 1,
-              child: GtIcon(GtIconName.chevronRight, size: GtSize.iconSm, color: c.textOnInverse),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _CityChip extends StatelessWidget {
-  const _CityChip({required this.label, required this.selected, required this.onTap});
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.gt;
-    return Semantics(
-      button: true,
-      selected: selected,
-      child: Material(
-        color: selected ? c.textOnInverse : c.textOnInverse.withValues(alpha: 0.12),
-        shape: const StadiumBorder(),
-        child: InkWell(
-          customBorder: const StadiumBorder(),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: GtSpace.s4, vertical: GtSpace.s2),
-            child: Text(
-              label,
-              style: GtTextStyles.labelMd.copyWith(
-                color: selected ? c.surfaceInverse : c.textOnInverse,
-              ),
-            ),
+    final selection = ref.read(passportSelectionProvider.notifier);
+    return Row(
+      children: [
+        Expanded(
+          child: GtDropdown(
+            tooltip: 'Chọn thành phố',
+            selected: data.cityId,
+            options: [for (final o in data.cities) (id: o.id, name: o.name)],
+            onSelected: (id) {
+              if (id == data.cityId) return;
+              ref.read(analyticsTrackerProvider).track('passport_city_switch', {'cityId': id});
+              selection.showCity(id);
+            },
           ),
         ),
-      ),
+        if (data.seasons.isNotEmpty) ...[
+          const SizedBox(width: GtSpace.s2),
+          Expanded(
+            child: GtDropdown(
+              tooltip: 'Chọn mùa',
+              selected: data.seasonId,
+              options: [for (final o in data.seasons) (id: o.id, name: o.name)],
+              onSelected: (id) => selection.showSeason(data.cityId, id),
+            ),
+          ),
+        ],
+      ],
     );
   }
 }

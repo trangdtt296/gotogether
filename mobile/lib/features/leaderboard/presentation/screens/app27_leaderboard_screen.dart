@@ -73,79 +73,25 @@ class _Filters extends ConsumerWidget {
     return Row(
       children: [
         Expanded(
-          child: _Picker(
+          child: GtDropdown(
             tooltip: 'Chọn thành phố',
             selected: data.cityId,
-            options: data.cities,
+            options: [for (final o in data.cities) (id: o.id, name: o.name)],
             onSelected: selection.showCity,
           ),
         ),
         if (data.seasons.isNotEmpty) ...[
           const SizedBox(width: GtSpace.s2),
           Expanded(
-            child: _Picker(
+            child: GtDropdown(
               tooltip: 'Chọn mùa',
               selected: data.seasonId,
-              options: data.seasons,
+              options: [for (final o in data.seasons) (id: o.id, name: o.name)],
               onSelected: (id) => selection.showSeason(data.cityId, id),
             ),
           ),
         ],
       ],
-    );
-  }
-}
-
-class _Picker extends StatelessWidget {
-  const _Picker({
-    required this.tooltip,
-    required this.selected,
-    required this.options,
-    required this.onSelected,
-  });
-
-  final String tooltip;
-  final int? selected;
-  final List<LeaderboardOption> options;
-  final ValueChanged<int> onSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.gt;
-    final name = options.where((o) => o.id == selected).firstOrNull?.name ?? '';
-    return PopupMenuButton<int>(
-      tooltip: tooltip,
-      color: c.surfaceCard,
-      position: PopupMenuPosition.under,
-      onSelected: onSelected,
-      itemBuilder: (_) => [
-        for (final o in options) PopupMenuItem(value: o.id, child: Text(o.name)),
-      ],
-      child: Container(
-        constraints: const BoxConstraints(minHeight: GtSize.touchMin),
-        padding: const EdgeInsets.symmetric(horizontal: GtSpace.s3),
-        decoration: BoxDecoration(
-          color: c.surfaceCard,
-          borderRadius: BorderRadius.circular(GtRadius.pill),
-          border: Border.all(color: c.borderHairline, width: 1.5),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: GtTextStyles.labelMd.copyWith(color: c.textPrimary),
-              ),
-            ),
-            RotatedBox(
-              quarterTurns: 1,
-              child: GtIcon(GtIconName.chevronRight, size: GtSize.iconSm, color: c.textPrimary),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
