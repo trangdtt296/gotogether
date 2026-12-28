@@ -11,11 +11,11 @@ import { StampIconOptions } from "@/components/stamps";
 import {
   Banner,
   Button,
-  Checkbox,
   Drawer,
   Input,
   Select,
   Skeleton,
+  Switch,
   Textarea,
   toast,
 } from "@/components/ui";
@@ -276,7 +276,7 @@ export function BadgeDrawer({ badge, onClose }: { badge: Badge | null; onClose: 
               control={form.control}
               name="enabled"
               render={({ field }) => (
-                <Checkbox label="Đang bật" checked={field.value} onCheckedChange={field.onChange} />
+                <Switch label="Đang bật" checked={field.value} onCheckedChange={field.onChange} />
               )}
             />
             {!enabled && (

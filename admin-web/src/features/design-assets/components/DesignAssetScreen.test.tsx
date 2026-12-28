@@ -238,7 +238,7 @@ test("BR-04 (ADM-20): đổi ngưỡng huy hiệu, nhắc sửa mô tả, tắt 
   await waitFor(() =>
     expect(screen.queryByText(/chưa nhắc tới ngưỡng mới/)).not.toBeInTheDocument(),
   );
-  fireEvent.click(screen.getByRole("checkbox", { name: "Đang bật" }));
+  fireEvent.click(screen.getByRole("switch", { name: "Đang bật" }));
   expect(await screen.findByText(/ẩn khỏi Bộ sưu tập của người chưa đạt/)).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Lưu" }));
   await waitFor(() =>
