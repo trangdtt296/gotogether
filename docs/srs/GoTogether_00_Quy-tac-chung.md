@@ -31,7 +31,7 @@ Số thứ tự: mã mới lấy số tiếp theo, không dùng lại mã đã b
 
 | Token | Giá trị | Dùng cho |
 | --- | --- | --- |
-| red / redBtn | #FF5A47 | Màu chính, nút chính (btn-p), điểm nhấn |
+| red / redBtn | #FF5A47 | Màu chính, điểm nhấn. Nền nút chính (btn-p) trên app dùng sắc đậm #C9301C (`action-strong`) để chữ trắng đạt tương phản 4,5:1 (28/12/2026); wireframe còn vẽ màu cũ |
 | redText | #E0402F | Chữ lỗi, chữ đỏ trên nền sáng |
 | ink | #1E2A4A | Chữ chính, viền nút phụ, home indicator |
 | mustard | #FFC83A | Vàng nắng, viền và huy hiệu Premium (QĐ-37) |
