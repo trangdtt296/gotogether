@@ -102,7 +102,7 @@ Chụp ngày 24/12/2026, dữ liệu và ảnh nền mẫu. Khi ảnh và wirefr
 | 3 | Tên mẫu | Ô nhập | Khi thêm, sửa mẫu | Có |  | 1–30 ký tự, người chơi thấy tên này. |
 | 4 | Màu chữ | Chọn một | Khi thêm, sửa mẫu | Có | Chữ tối | Chữ tối / Chữ sáng. |
 | 5 | Dùng trên app | Công tắc | Có | Có | Tắt với mẫu mới | Có hiệu lực ngay (BR-01). |
-| 6 | Biểu mẫu huy hiệu | Ngăn bên phải | Khi bấm một huy hiệu | Có |  | Tên ≤ 60 ký tự, mô tả ≤ 200 ký tự, ngưỡng 1–999, công tắc Đang bật (có hiệu lực khi bấm Lưu). Đổi ngưỡng mà mô tả chưa có số mới thì nhắc sửa mô tả. |
+| 6 | Biểu mẫu huy hiệu | Ngăn bên phải | Khi bấm một huy hiệu | Có |  | Tên ≤ 60 ký tự, mô tả ≤ 200 ký tự, ngưỡng 1–999, công tắc Đang bật ở đầu ngăn kèm dòng giải thích (có hiệu lực khi bấm Lưu). Đổi ngưỡng mà mô tả chưa có số mới thì nhắc sửa mô tả. |
 | 7 | Hình tem | Tải tệp | Khi thêm hình | Có |  | PNG 512 × 512, nền trong suốt, ≤ 1 MB. |
 | 8 | Tên hình tem | Ô nhập | Khi thêm, sửa hình | Có |  | 1–30 ký tự, chỉ admin thấy. |
 | 9 | Cho chọn khi tạo nhiệm vụ | Công tắc | Có | Có | Tắt với hình mới | Có hiệu lực ngay (BR-07). |
