@@ -4,7 +4,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { DataTable, FilterPanel, Pagination, type Column } from "@/components/data";
 import { PageHeader } from "@/components/layout";
-import { Badge, Button, Card, EmptyState, TabPanel, Tabs } from "@/components/ui";
+import { Badge, Button, TabPanel, Tabs } from "@/components/ui";
 import { formatVnDate } from "@/lib/effective-time";
 import { dataExportQueryKeys, USER_STATUS, userQueryKeys } from "@/features/users/labels";
 import { api, unwrap, type Schema } from "@/lib/api/client";
@@ -44,7 +44,7 @@ const COLUMNS: Column<Row>[] = [
   },
 ];
 
-/** ADM-16 Người dùng: tìm rồi mở hồ sơ. Từ khóa và người đang mở giữ trên URL. */
+/** ADM-16 Người dùng: danh sách, tìm rồi mở hồ sơ. Từ khóa và người đang mở giữ trên URL. */
 export function UserScreen() {
   const router = useRouter();
   const pathname = usePathname();
@@ -58,7 +58,6 @@ export function UserScreen() {
     queryKey: [...userQueryKeys.all, "search", q, page, pageSize],
     queryFn: () =>
       unwrap(api.GET("/admin/users", { params: { query: { q, page, size: pageSize } } })),
-    enabled: q !== "",
     placeholderData: keepPreviousData,
     staleTime: 0,
   });
@@ -95,10 +94,10 @@ export function UserScreen() {
       <Tabs
         label="Người dùng"
         items={[
-          { id: "search", label: "Tra cứu" },
+          { id: "search", label: "Danh sách người dùng" },
           {
             id: "data-requests",
-            label: "Yêu cầu dữ liệu",
+            label: "Yêu cầu bản sao dữ liệu",
             count: pendingRequests.data?.totalItems,
           },
         ]}
@@ -122,7 +121,7 @@ export function UserScreen() {
 
             {openId ? (
               <>
-                {q && total > 1 && (
+                {(!q || total !== 1) && (
                   <div>
                     <Button
                       size="sm"
@@ -130,16 +129,16 @@ export function UserScreen() {
                       icon="arrow-left"
                       onClick={() => list.setPage(page)}
                     >
-                      Về {total} kết quả
+                      Về danh sách người dùng
                     </Button>
                   </div>
                 )}
                 <UserProfile key={openId} id={openId} />
               </>
-            ) : q ? (
+            ) : (
               <>
                 <DataTable
-                  label="Kết quả tìm người dùng"
+                  label="Danh sách người dùng"
                   columns={COLUMNS}
                   rows={rows}
                   getRowId={(r) => String(r.id)}
@@ -150,10 +149,17 @@ export function UserScreen() {
                       : undefined
                   }
                   // E1
-                  empty={{
-                    title: requireMsg("MSG-A16-03").body,
-                    description: "Kiểm tra lại từ khóa. Email phải nhập đầy đủ.",
-                  }}
+                  empty={
+                    q
+                      ? {
+                          title: requireMsg("MSG-A16-03").body,
+                          description: "Kiểm tra lại từ khóa. Email phải nhập đầy đủ.",
+                        }
+                      : {
+                          title: "Chưa có người dùng nào",
+                          description: "Người dùng sẽ hiện ở đây khi đăng ký.",
+                        }
+                  }
                   onRowClick={(r) => open(r.id)}
                 />
                 {total > 0 && (
@@ -166,14 +172,6 @@ export function UserScreen() {
                   />
                 )}
               </>
-            ) : (
-              <Card>
-                <EmptyState
-                  icon="search"
-                  title="Nhập từ khóa để tìm"
-                  description="Tìm theo tên đăng nhập, email, tên hiển thị hoặc mã tài khoản (GT-000123)."
-                />
-              </Card>
             )}
           </div>
         </TabPanel>

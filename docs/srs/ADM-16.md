@@ -52,10 +52,10 @@ ADM-16 tra cứu người dùng app: hồ sơ, cách đăng nhập, nhóm, lịc
 
 ### Luồng chính
 
-1. Ô tìm theo tên đăng nhập, email (mọi định dạng email, so khớp theo email chuẩn hóa, QĐ-43, QĐ-44), tên hiển thị hoặc mã tài khoản (GT-000123). Email phải nhập đủ. Chỉ một người khớp thì mở thẳng hồ sơ.
+1. Vào màn thấy ngay danh sách người dùng, có phân trang, người mới tham gia đứng đầu (chốt 28/12/2026). Ô tìm theo tên đăng nhập, email (mọi định dạng email, so khớp theo email chuẩn hóa, QĐ-43, QĐ-44), tên hiển thị hoặc mã tài khoản (GT-000123). Email phải nhập đủ. Chỉ một người khớp thì mở thẳng hồ sơ.
 2. Hồ sơ: ảnh, tên hiển thị, tên đăng nhập, email, cách đăng nhập (mật khẩu / Google / Apple), thành phố chính, ngày sinh (BR-03), giới tính, ngày tham gia, trạng thái (Đang hoạt động / Bị khóa / Chờ xóa kèm ngày xóa vĩnh viễn).
 3. Các tab: Nhóm (theo thành phố), Lịch sử nhiệm vụ, Tem, Đề xuất, Báo cáo đã gửi, Vi phạm, Đồng ý điều khoản (phiên bản, thời điểm).
-4. Tab chung “Yêu cầu dữ liệu” (cạnh “Tra cứu”, có số yêu cầu đang chờ): các yêu cầu bản sao dữ liệu từ ADM-24 (A2), hạn gần nhất ở đầu, quá hạn thì ghi rõ. Bấm “Tạo tệp và gửi”, xác nhận MSG-A16-06: gửi link tải tới email của tài khoản, hiện MSG-A16-08, ghi nhật ký. Quản trị và Kiểm duyệt đều gửi được, nhưng không xem được nội dung tệp (chốt 24/12/2026).
+4. Tab chung “Yêu cầu bản sao dữ liệu” (cạnh tab “Danh sách người dùng”, có số yêu cầu đang chờ), đầu tab có dòng giải thích “Người chơi xin bản sao dữ liệu cá nhân của họ từ trang web. Bấm Tạo tệp và gửi để gửi link tải tới email của tài khoản trước hạn xử lý.”: các yêu cầu bản sao dữ liệu từ ADM-24 (A2), hạn gần nhất ở đầu, quá hạn thì ghi rõ. Bấm “Tạo tệp và gửi”, xác nhận MSG-A16-06: gửi link tải tới email của tài khoản, hiện MSG-A16-08, ghi nhật ký. Quản trị và Kiểm duyệt đều gửi được, nhưng không xem được nội dung tệp (chốt 24/12/2026).
 5. Bấm “Khóa tài khoản”: nhập lý do, xác nhận MSG-A16-01.
 
 ### Luồng thay thế – A1. Mở khóa
@@ -101,11 +101,11 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 
 | STT | Thành phần | Loại | Luôn hiển thị | Người dùng sửa được | Nội dung / giá trị mặc định | Mô tả |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Ô tìm, bảng kết quả | Ô nhập, nút “Tìm kiếm”, bảng | Có (bảng khi có từ 2 kết quả) | Có | Trống: hiện hướng dẫn nhập từ khóa | Bảng: tên, mã, email, thành phố, ngày tham gia, trạng thái. Từ khóa và người đang mở nằm trên địa chỉ trang. |
+| 1 | Ô tìm, bảng kết quả | Ô nhập, nút “Tìm kiếm”, bảng | Có (bảng ẩn khi đang mở một người) | Có | Trống: hiện mọi người dùng | Bảng: tên, mã, email, thành phố, ngày tham gia, trạng thái. Từ khóa và người đang mở nằm trên địa chỉ trang. |
 | 2 | Hồ sơ | Khối chỉ đọc | Khi mở một người | Không |  | Bị khóa: hiện lý do và thời điểm khóa. Chờ xóa: hiện ngày xóa vĩnh viễn. |
 | 3 | Các tab lịch sử | Tab + bảng | Khi mở một người | Không | Nhóm | Nhóm, Nhiệm vụ, Tem, Đề xuất, Báo cáo, Vi phạm, Điều khoản. Bấm đề xuất mở ADM-07, bấm báo cáo mở ADM-15 (theo quyền). Bấm nhóm mở ADM-17. |
 | 4 | Nút Khóa / Mở khóa, Sửa ngày sinh | Nút | Có (Sửa ngày sinh chỉ Quản trị) | Không |  |  |
-| 5 | Tab “Yêu cầu dữ liệu” | Bảng, lọc Chờ gửi / Tất cả | Có | Không | Chờ gửi | Người yêu cầu, email nhận link, lúc yêu cầu, hạn xử lý, trạng thái (Chờ gửi / Đã gửi link / Link hết hạn), người gửi. Bấm dòng mở hồ sơ. |
+| 5 | Tab “Yêu cầu bản sao dữ liệu” | Bảng, lọc Chờ gửi / Tất cả | Có | Không | Chờ gửi | Người yêu cầu, email nhận link, lúc yêu cầu, hạn xử lý, trạng thái (Chờ gửi / Đã gửi link / Link hết hạn), người gửi. Bấm dòng mở hồ sơ. |
 
 ## 7. Mô tả hành động
 
@@ -144,6 +144,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | AT-02 | Người dùng đang đăng nhập trên 2 máy | Admin khóa tài khoản | Cả 2 máy bị đăng xuất, lần mở app tiếp theo hiện MSG-01-05 |
 | AT-03 | Có yêu cầu bản sao dữ liệu đang chờ | Bấm “Tạo tệp và gửi”, xác nhận | Người dùng nhận email có link tải, yêu cầu rời danh sách chờ, có nhật ký |
 | AT-04 | Dịch vụ email lỗi | Bấm “Tạo tệp và gửi”, xác nhận | Hiện MSG-A16-07, yêu cầu vẫn chờ |
+| AT-05 | Có nhiều người dùng, gồm cả người chưa điền hồ sơ và tài khoản đã xóa vĩnh viễn | Mở màn Người dùng, chưa nhập từ khóa | Hiện danh sách có phân trang, người mới tham gia đứng đầu, không có tài khoản đã xóa vĩnh viễn |
 
 ## 11. Dữ liệu sử dụng
 

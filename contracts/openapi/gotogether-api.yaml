@@ -3454,7 +3454,7 @@ paths:
           description: MSG-A15-02 người khác đang xử lý, hoặc mục đã được xử lý
   /admin/data-export-requests:
     get:
-      tags: [Admin – Yêu cầu dữ liệu]
+      tags: [Admin – Yêu cầu bản sao dữ liệu]
       summary: Danh sách yêu cầu bản sao dữ liệu (ADM-16 luồng chính 4)
       parameters:
         - { name: pendingOnly, in: query, schema: { type: boolean, default: true } }
@@ -3468,7 +3468,7 @@ paths:
               schema: { $ref: "#/components/schemas/DataExportPage" }
   /admin/data-export-requests/{requestId}/send:
     post:
-      tags: [Admin – Yêu cầu dữ liệu]
+      tags: [Admin – Yêu cầu bản sao dữ liệu]
       summary: Tạo tệp và gửi link tải qua email (ADM-16 AC-04)
       parameters:
         - { name: requestId, in: path, required: true, schema: { type: integer, format: int64 } }
@@ -3482,9 +3482,9 @@ paths:
   /admin/users:
     get:
       tags: [Admin – Người dùng]
-      summary: Tìm người dùng (ADM-16 AT-01)
+      summary: Danh sách, tìm người dùng (ADM-16 AT-01, AT-05)
       parameters:
-        - { name: q, in: query, required: true, schema: { type: string }, description: Tên đăng nhập, tên hiển thị, email hoặc mã tài khoản }
+        - { name: q, in: query, schema: { type: string, default: "" }, description: "Tên đăng nhập, tên hiển thị, email hoặc mã tài khoản; trống thì liệt kê mọi người, mới tham gia đứng đầu" }
         - { name: page, in: query, schema: { type: integer, default: 1 } }
         - { name: size, in: query, schema: { type: integer, default: 10 } }
       responses:

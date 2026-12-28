@@ -17,8 +17,8 @@ import vn.gotogether.shared.security.RequiresPermission;
 import vn.gotogether.shared.web.ApiPaths;
 import vn.gotogether.shared.web.PageResponse;
 
-/** ADM-16 tab "Yêu cầu dữ liệu". Quản trị và Kiểm duyệt đều gửi được (chốt 24/12/2026). */
-@Tag(name = "Admin – Yêu cầu dữ liệu")
+/** ADM-16 tab "Yêu cầu bản sao dữ liệu". Quản trị và Kiểm duyệt đều gửi được (chốt 24/12/2026). */
+@Tag(name = "Admin – Yêu cầu bản sao dữ liệu")
 @RestController
 @RequiredArgsConstructor
 @RequiresPermission("ADM-16")
