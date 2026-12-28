@@ -349,3 +349,4 @@ Các quyết định đã chốt nhưng **chưa có trong SRS** (`docs/srs/`). K
 | 28/12/2026 | APP-22 luồng chính, A1, STT 1, AC-02 | Người dùng chốt: chọn thành phố ở Hộ chiếu bằng ô thả xuống như APP-27, thay hàng nút; ô mùa chuyển xuống cạnh ô thành phố, cùng kiểu (`GtDropdown`). | Thêm AT-11 | Đã sửa SRS |
 | 28/12/2026 | APP-22 (trình bày) | Người dùng chốt: giờ, sóng, pin trên bìa Hộ chiếu nền đậm đổi sang màu sáng. | Thêm AT-12 | Đã sửa SRS |
 | 28/12/2026 | APP-09 A4, AT-11 | Lỗi thấy trên máy thật: làm xong nhiệm vụ rồi bấm “Xem nhiệm vụ” vẫn hiện “Làm nhiệm vụ”, tới lúc check-in mới báo đã làm (MSG-21-06), vì app dùng lại dữ liệu tải trước khi check-in. Người dùng chốt: phải hiện đã hoàn thành ngay. | Thêm A4 bước 2, AT-11 | Đã sửa SRS |
+| 28/12/2026 | APP-27 STT 2, AT-11 | Người dùng chốt sau khi xem máy thật: chưa đủ 3 nhóm vẫn hiện đủ 3 bục, bục trống không có tên nhóm. Chưa có nhóm nào thì giữ khối trống như E3. | Thêm AT-11 | Đã sửa SRS |
