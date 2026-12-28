@@ -143,7 +143,7 @@ class GtColors extends ThemeExtension<GtColors> {
   /// Kem sáng: nền giấy, hai con đường trong logo.
   final Color brandCream;
 
-  /// Nền nút chính. Nhãn ≥ 17px/900 (text-on-brand ở light = 3,09:1, đạt mức chữ lớn).
+  /// Màu nhấn: viền, icon, chấm báo, tab đang chọn. Không đặt chữ lên nền này (text-on-brand ở light = 3,09:1).
   final Color action;
 
   /// Hover trên web; mobile không có hover.
@@ -152,7 +152,7 @@ class GtColors extends ThemeExtension<GtColors> {
   /// Trạng thái nhấn.
   final Color actionPressed;
 
-  /// Nền nút cho chữ NHỎ (nút admin 13px) và icon-button: trắng trên nền này đạt 5,35:1.
+  /// Nền nút chính của app, nút admin và icon-button: trắng trên nền này đạt 5,35:1.
   final Color actionStrong;
 
   /// Chữ và icon màu đỏ trên nền sáng (≥ 4,5:1). Thay #E0402F ở cỡ chữ nhỏ.

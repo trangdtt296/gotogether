@@ -5,7 +5,7 @@ import 'package:gotogether/design_system/widgets/gt_icon.dart';
 import 'package:material_ui/material_ui.dart';
 
 enum GtButtonVariant {
-  /// Nền action, chữ text-on-brand – hành động chính duy nhất của màn hình.
+  /// Nền action-strong, chữ text-on-brand – hành động chính duy nhất của màn hình.
   primary,
 
   /// Trong suốt + viền 2px brand-ink – hành động phụ ngang hàng.
@@ -19,7 +19,7 @@ enum GtButtonVariant {
 }
 
 /// Nút chuẩn mobile (design system · Button): cao 56 (ghost 44), bo radius-lg (ghost radius-xs),
-/// nhãn label-lg. Trạng thái: pressed (action-pressed + scale 0.98) · focus (vòng border-focus)
+/// nhãn label-lg. Trạng thái: pressed (nền đậm hơn + scale 0.98) · focus (vòng border-focus)
 /// · disabled (opacity-disabled) · loading (spinner thay nhãn, giữ bề rộng, chặn bấm lặp).
 class GtButton extends StatefulWidget {
   const GtButton({
@@ -121,7 +121,12 @@ class _GtButtonState extends State<GtButton> {
     final v = widget.variant;
     final ghost = v == GtButtonVariant.ghost;
     final (Color bg, Color bgPressed, Color fg) = switch (v) {
-      GtButtonVariant.primary => (c.action, c.actionPressed, c.textOnBrand),
+      // Nền action-strong: chữ đạt tương phản WCAG AA (4,5:1) ở mọi bộ giao diện
+      GtButtonVariant.primary => (
+        c.actionStrong,
+        Color.alphaBlend(c.brandInk.withValues(alpha: 0.12), c.actionStrong),
+        c.textOnBrand,
+      ),
       GtButtonVariant.destructive => (c.danger, c.dangerText, c.textOnBrand),
       GtButtonVariant.secondary => (Colors.transparent, c.surfaceSunken, c.textPrimary),
       GtButtonVariant.ghost => (Colors.transparent, c.actionTint, c.actionText),
