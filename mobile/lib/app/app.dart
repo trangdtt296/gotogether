@@ -7,7 +7,6 @@ import 'package:gotogether/app/router/routes.dart';
 import 'package:gotogether/core/auth/session_repository.dart';
 import 'package:gotogether/core/design/app_design.dart';
 import 'package:gotogether/design_system/theme/gt_theme.dart';
-import 'package:gotogether/design_system/tokens/gt_tokens.g.dart';
 import 'package:gotogether/features/auth/domain/login_notice.dart';
 import 'package:gotogether/features/auth/presentation/auth_route_args.dart';
 import 'package:gotogether/features/notifications/presentation/push_opener.dart';
@@ -51,19 +50,6 @@ class GoTogetherApp extends ConsumerWidget {
       // material_ui gom chuỗi bản địa của Flutter, Material, Cupertino (Flutter 3.47)
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       debugShowCheckedModeBanner: false,
-      builder: (context, child) => env.isDev
-          ? Banner(
-              message: 'DEV',
-              location: BannerLocation.topEnd,
-              color: GtColors.light.brandMustard,
-              textStyle: TextStyle(
-                color: GtColors.light.brandInk,
-                fontSize: 11,
-                fontWeight: FontWeight.w900,
-              ),
-              child: child ?? const SizedBox.shrink(),
-            )
-          : child ?? const SizedBox.shrink(),
     );
   }
 }
