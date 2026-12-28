@@ -172,4 +172,12 @@ describe("MissionEditorScreen (ADM-04)", () => {
     const select = await screen.findByRole("combobox", { name: /Thành phố/ });
     await waitFor(() => expect(select).toHaveTextContent("Hà Nội"));
   });
+
+  it("AT-08 (ADM-04): form nhắc soạn nhiệm vụ làm xong ở một nơi với một ảnh", async () => {
+    renderNew([{ id: 1, name: "Hà Nội" }]);
+
+    expect(
+      await screen.findByText(/Nhóm chỉ check-in và chụp một ảnh cho mỗi nhiệm vụ/),
+    ).toBeInTheDocument();
+  });
 });

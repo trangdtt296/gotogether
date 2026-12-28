@@ -349,6 +349,11 @@ function Editor({
                 error={errors.description?.message}
                 {...register("description")}
               />
+              {/* BR-10: cách chơi chỉ có một lượt check-in và một ảnh */}
+              <p className={styles.note}>
+                Nhóm chỉ check-in và chụp một ảnh cho mỗi nhiệm vụ. Hãy soạn việc làm xong ở một
+                nơi, nhìn ảnh là biết đã làm; tránh kiểu “ăn 4 quán” hay “thăm 5 di tích”.
+              </p>
               <div className={styles.fieldRow}>
                 <Controller
                   control={control}
