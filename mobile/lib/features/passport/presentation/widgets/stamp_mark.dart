@@ -99,8 +99,8 @@ class _Ink extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final k = size / 120;
-    // Dấu tròn và 8 cạnh hẹp dần về hai đầu nên chữ phải ngắn hơn dấu chữ nhật
-    final width = difficulty == PassportDifficulty.medium ? 80.0 : 62.0;
+    // Vừa lòng dấu tròn (hẹp nhất); dùng chung để cỡ chữ 3 loại tem bằng nhau
+    const width = 62.0;
     // Tên dài thu nhỏ cho vừa lòng con dấu, không cắt "…"
     Widget line(String text, double fontSize) => SizedBox(
       width: width * k,

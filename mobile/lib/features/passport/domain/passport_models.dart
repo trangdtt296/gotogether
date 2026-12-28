@@ -91,6 +91,18 @@ abstract class PassportStamp with _$PassportStamp {
   factory PassportStamp.fromJson(Map<String, dynamic> json) => _$PassportStampFromJson(json);
 }
 
+/// Thứ tự hiển thị: tuần này, các tuần đã qua (mới nhất trước), các tuần chưa tới (gần nhất trước).
+({List<PassportWeek> now, List<PassportWeek> upcoming}) passportWeekOrder(
+  List<PassportWeek> weeks,
+) {
+  final newestFirst = [...weeks]..sort((a, b) => b.weekNo.compareTo(a.weekNo));
+  bool future(PassportWeek w) => w.status == PassportWeekStatus.future;
+  return (
+    now: newestFirst.where((w) => !future(w)).toList(),
+    upcoming: newestFirst.reversed.where(future).toList(),
+  );
+}
+
 /// BR-03: ô tem theo trạng thái.
 enum PassportCell { stamped, open, missed, upcoming }
 

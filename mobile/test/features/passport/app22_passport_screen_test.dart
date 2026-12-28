@@ -101,7 +101,7 @@ void main() {
     expect(find.text('Minh Anh'), findsOneWidget);
     expect(find.text('3/4'), findsOneWidget);
     expect(
-      tester.getTopLeft(find.text('Tuần 4')).dy,
+      tester.getTopLeft(find.text('Tuần 2')).dy,
       lessThan(tester.getTopLeft(find.text('Tuần 1')).dy),
     );
     expect(find.byType(StampMark), findsNWidgets(12));
@@ -265,6 +265,50 @@ void main() {
 
     await open(tester);
 
+    expect(SystemChrome.latestStyle?.statusBarIconBrightness, Brightness.light);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
+  testWidgets('AT-14 (APP-22): tuần này trên cùng, rồi tuần đã qua, tuần chưa tới ở cuối', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(400, 2000);
+    serve(
+      _data(
+        weeks: [
+          _week(5, PassportWeekStatus.future),
+          _week(4, PassportWeekStatus.future),
+          _week(3, PassportWeekStatus.current, mission: 8),
+          _week(2, PassportWeekStatus.past),
+          _week(1, PassportWeekStatus.past, stamp: 5),
+        ],
+      ),
+    );
+    await open(tester);
+    tester.view.physicalSize = const Size(400, 2000);
+    await advance(tester);
+
+    double top(String text) => tester.getTopLeft(find.text(text)).dy;
+    final order = [
+      for (final text in ['Tuần 3', 'Tuần 2', 'Tuần 1', 'Sắp tới', 'Tuần 4', 'Tuần 5']) top(text),
+    ];
+    expect(order, [...order]..sort());
+  });
+
+  testWidgets('AT-15 (APP-22): kéo xuống thì nội dung không đè lên giờ, sóng, pin', (tester) async {
+    tester.view.padding = const FakeViewPadding(top: 40);
+    tester.view.viewPadding = const FakeViewPadding(top: 40);
+    serve(_data());
+    await open(tester);
+
+    await tester.drag(find.byType(ListView), const Offset(0, -600));
+    await advance(tester);
+
+    final strip = find.byKey(const ValueKey('passport-status-strip'));
+    expect(tester.getRect(strip), const Rect.fromLTWH(0, 0, 400, 40));
+    expect(
+      tester.widget<ColoredBox>(strip).color,
+      GtTheme.light().extension<GtColors>()!.surfaceInverse,
+    );
     expect(SystemChrome.latestStyle?.statusBarIconBrightness, Brightness.light);
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
