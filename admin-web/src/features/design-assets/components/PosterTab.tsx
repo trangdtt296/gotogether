@@ -7,6 +7,7 @@ import { Badge, Button, Skeleton, Switch, toast } from "@/components/ui";
 import { templatesKey, type PosterTemplate } from "@/features/design-assets/types";
 import { api, unwrap } from "@/lib/api/client";
 import { errorMessageOf, isBusinessError } from "@/lib/http";
+import { DeleteAssetButton } from "./DeleteAssetButton";
 import { PosterPreview } from "./PosterPreview";
 import { TemplateDialog } from "./TemplateDialog";
 import styles from "./assets.module.css";
@@ -86,9 +87,21 @@ export function PosterTab() {
                   onCheckedChange={(enabled) => toggle.mutate({ id: t.id, enabled })}
                 />
                 {!t.builtIn && (
-                  <Button variant="secondary" size="sm" onClick={() => setEditing(t)}>
-                    Sửa
-                  </Button>
+                  <div className={styles.buttons}>
+                    <Button variant="secondary" size="sm" onClick={() => setEditing(t)}>
+                      Sửa
+                    </Button>
+                    <DeleteAssetButton
+                      name={t.name}
+                      request={() =>
+                        unwrap(
+                          api.DELETE("/admin/poster-templates/{id}", {
+                            params: { path: { id: t.id } },
+                          }),
+                        )
+                      }
+                    />
+                  </div>
                 )}
               </div>
             </li>

@@ -4128,7 +4128,7 @@
       "type": "Lỗi",
       "display": "Toast",
       "title": "",
-      "body": "Không tắt được: phải luôn có ít nhất 1 mẫu poster đang bật.",
+      "body": "Không tắt hoặc xóa được: phải luôn có ít nhất 1 mẫu poster đang bật.",
       "buttons": "",
       "deferred": false
     },
@@ -4149,6 +4149,36 @@
       "display": "Dòng lỗi",
       "title": "",
       "body": "Hình cần nền trong suốt: 4 góc để trống, hình nằm ở giữa.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A20-05",
+      "screen": "ADM-20",
+      "type": "Xác nhận",
+      "display": "Popup",
+      "title": "Xóa {tên}?",
+      "body": "Xóa rồi không khôi phục được. Nếu chỉ muốn tạm ngừng dùng thì tắt đi.",
+      "buttons": "Hủy, Xóa",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A20-06",
+      "screen": "ADM-20",
+      "type": "Lỗi",
+      "display": "Toast",
+      "title": "",
+      "body": "Không xóa được {tên}: {lý do}. Bạn có thể tắt để ngừng dùng.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A20-07",
+      "screen": "ADM-20",
+      "type": "Thành công",
+      "display": "Toast",
+      "title": "",
+      "body": "Đã xóa {tên}.",
       "buttons": "",
       "deferred": false
     },

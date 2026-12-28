@@ -120,6 +120,19 @@ class DesignImageStore {
     }
   }
 
+  /** Gọi trong giao dịch; chỉ xóa tệp khi giao dịch đã lưu. */
+  void deleteAfterCommit(String... keys) {
+    TransactionSynchronizationManager.registerSynchronization(
+        new TransactionSynchronization() {
+          @Override
+          public void afterCommit() {
+            for (String key : keys) {
+              storage.delete(key);
+            }
+          }
+        });
+  }
+
   /** Đọc kích thước ở đầu tệp PNG trước, để không giải nén ảnh quá lớn. */
   private static boolean hasSize(MultipartFile file, Frame frame) {
     try (InputStream in = file.getInputStream()) {

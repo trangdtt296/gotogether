@@ -5,10 +5,11 @@ import { useState } from "react";
 import { LoadError } from "@/components/data";
 import { StampPreview } from "@/components/stamps";
 import { Badge, Button, Skeleton, Switch, toast } from "@/components/ui";
-import { stampIconsKey, type StampIcon } from "@/features/design-assets/types";
+import { iconUsage, stampIconsKey, type StampIcon } from "@/features/design-assets/types";
 import { missionQueryKeys } from "@/features/missions/types";
 import { api, unwrap } from "@/lib/api/client";
 import { errorMessageOf, isBusinessError } from "@/lib/http";
+import { DeleteAssetButton } from "./DeleteAssetButton";
 import { StampIconDialog } from "./StampIconDialog";
 import styles from "./assets.module.css";
 
@@ -67,9 +68,7 @@ export function StampTab() {
               </div>
               <p className={styles.note}>
                 {icon.builtIn ? "Hình có sẵn" : "Hình tải lên"} ·{" "}
-                {icon.missionCount > 0
-                  ? `${icon.missionCount} nhiệm vụ đang dùng`
-                  : "Chưa có nhiệm vụ nào dùng"}
+                {iconUsage(icon) ?? "Chưa nơi nào dùng"}
               </p>
               <div className={styles.templateActions}>
                 <Switch
@@ -79,9 +78,22 @@ export function StampTab() {
                   onCheckedChange={(enabled) => toggle.mutate({ id: icon.id, enabled })}
                 />
                 {!icon.builtIn && (
-                  <Button variant="secondary" size="sm" onClick={() => setEditing(icon)}>
-                    Sửa
-                  </Button>
+                  <div className={styles.buttons}>
+                    <Button variant="secondary" size="sm" onClick={() => setEditing(icon)}>
+                      Sửa
+                    </Button>
+                    <DeleteAssetButton
+                      name={icon.name}
+                      usage={iconUsage(icon)}
+                      request={() =>
+                        unwrap(
+                          api.DELETE("/admin/stamp-icons/{id}", {
+                            params: { path: { id: icon.id } },
+                          }),
+                        )
+                      }
+                    />
+                  </div>
                 )}
               </div>
             </li>

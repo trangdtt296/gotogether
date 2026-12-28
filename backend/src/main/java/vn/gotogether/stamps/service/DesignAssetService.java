@@ -105,6 +105,22 @@ public class DesignAssetService {
     return template(id);
   }
 
+  /** BR-10: người đang chọn mẫu này về mẫu đầu tiên đang bật (APP-25 A3). */
+  @Transactional
+  public void deleteTemplate(long id, Actor actor) {
+    List<TemplateRecord> all = repository.lockTemplates();
+    TemplateRecord current = find(all, id);
+    if (current.builtIn()) {
+      throw templateNotFound();
+    }
+    if (current.enabled() && all.stream().filter(TemplateRecord::enabled).count() == 1) {
+      throw new BusinessException(MsgCode.MSG_A20_02, HttpStatus.CONFLICT);
+    }
+    repository.deleteTemplate(id);
+    backgrounds.deleteAfterCommit(current.portraitKey(), current.squareKey());
+    log(actor, "POSTER_TEMPLATE_DELETE", TEMPLATE, id, current.name(), null);
+  }
+
   @Transactional(readOnly = true)
   public List<AdminBadge> badges() {
     return repository.badges().stream().map(this::toResponse).toList();
@@ -162,6 +178,21 @@ public class DesignAssetService {
       log(actor, "BADGE_UPDATE", "BADGE", id, describe(before), describe(after));
     }
     return toResponse(after);
+  }
+
+  /** BR-04, BR-10: huy hiệu đã có người nhận thì chỉ tắt được. */
+  @Transactional
+  public void deleteBadge(long id, Actor actor) {
+    BadgeRecord badge = repository.lockBadge(id).orElseThrow(DesignAssetService::badgeNotFound);
+    if (badge.builtIn()) {
+      throw badgeNotFound();
+    }
+    if (!repository.deleteUnawardedBadge(id)) {
+      throw new BusinessException(MsgCode.MSG_A20_06, HttpStatus.CONFLICT)
+          .param("tên", badge.name())
+          .param("lý do", repository.awardedCount(id) + " người đã nhận");
+    }
+    log(actor, "BADGE_DELETE", "BADGE", id, describe(badge), null);
   }
 
   /** QĐ-74: "Đủ mùa" tính theo số tuần thật của mùa nên không có ngưỡng để sửa. */

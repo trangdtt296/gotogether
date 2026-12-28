@@ -4,13 +4,13 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
 import { DataTable, Pagination, type Column, type PageSize } from "@/components/data";
-import { Badge, Button, TabPanel, Tabs } from "@/components/ui";
+import { Badge, Button, Lightbox, TabPanel, Tabs } from "@/components/ui";
 import { groupQueryKeys, type GroupDetail } from "@/features/groups/labels";
 import { formatVnDate, formatVnDateTime } from "@/lib/effective-time";
 import { DIFFICULTY_LABEL } from "@/features/missions/types";
 import { api, unwrap, type Schema } from "@/lib/api/client";
+import { API_PROXY_PATH } from "@/lib/env";
 import { errorMessageOf } from "@/lib/http";
-import { CompletionPhotoDialog } from "./CompletionPhotoDialog";
 import styles from "./groups.module.css";
 
 const MEMBERS: Column<Schema<"AdminGroupMember">>[] = [
@@ -168,7 +168,11 @@ function Completions({ id }: { id: number }) {
         />
       )}
       {viewing && (
-        <CompletionPhotoDialog groupId={id} row={viewing} onClose={() => setViewing(null)} />
+        <Lightbox
+          src={`${API_PROXY_PATH}/admin/groups/${id}/completions/${viewing.completionId}/photo`}
+          alt={`Ảnh kép của nhiệm vụ ${viewing.missionTitle}`}
+          onClose={() => setViewing(null)}
+        />
       )}
     </>
   );

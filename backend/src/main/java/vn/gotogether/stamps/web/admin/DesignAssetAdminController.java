@@ -8,6 +8,7 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -78,6 +79,13 @@ public class DesignAssetAdminController {
     return service.setTemplateEnabled(id, body.enabled(), actor(request));
   }
 
+  @Operation(summary = "Xóa mẫu poster đã tải lên (ADM-20 AC-04, BR-10)")
+  @DeleteMapping(TEMPLATES + "/{id}")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  public void deleteTemplate(@PathVariable long id, HttpServletRequest request) {
+    service.deleteTemplate(id, actor(request));
+  }
+
   @Operation(summary = "Danh sách hình tem (ADM-20 luồng chính 2)")
   @GetMapping(STAMP_ICONS)
   public List<AdminStampIcon> stampIcons() {
@@ -108,6 +116,13 @@ public class DesignAssetAdminController {
     return stampIcons.setEnabled(id, body.enabled(), actor(request));
   }
 
+  @Operation(summary = "Xóa hình tem đã tải lên, chưa nơi nào dùng (ADM-20 AC-04, BR-10)")
+  @DeleteMapping(STAMP_ICONS + "/{id}")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  public void deleteStampIcon(@PathVariable long id, HttpServletRequest request) {
+    stampIcons.delete(id, actor(request));
+  }
+
   @Operation(summary = "Danh sách huy hiệu, không gồm tem hiếm (ADM-20 luồng chính 3, BR-02)")
   @GetMapping(BADGES)
   public List<AdminBadge> badges() {
@@ -129,6 +144,13 @@ public class DesignAssetAdminController {
       @Valid @RequestBody SaveBadgeRequest body,
       HttpServletRequest request) {
     return service.updateBadge(id, body, actor(request));
+  }
+
+  @Operation(summary = "Xóa huy hiệu admin thêm, chưa ai nhận (ADM-20 AC-04, BR-10)")
+  @DeleteMapping(BADGES + "/{id}")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  public void deleteBadge(@PathVariable long id, HttpServletRequest request) {
+    service.deleteBadge(id, actor(request));
   }
 
   private static Actor actor(HttpServletRequest request) {

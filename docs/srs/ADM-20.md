@@ -53,7 +53,7 @@ ADM-20 quản lý thiết kế dùng trong app: mẫu poster cuối mùa (khổ 
 ### Luồng chính
 
 1. Tab Mẫu poster: tên, xem trước 2 khổ với dữ liệu mẫu, trạng thái (Bật / Tắt), màu chữ. Số ảnh cố định theo khổ: 9:16 dùng 4 ảnh, 1:1 dùng 3 ảnh. Ở MVP mọi mẫu đều mức Cơ bản nên không hiện cột mức.
-2. Tab Tem (chốt 28/12/2026): danh sách hình tem để chọn ở ADM-04. Mỗi hình có tên, xem trước trên 3 loại con dấu (Dễ tròn, Vừa chữ nhật, Khó 8 cạnh), nguồn (có sẵn / tải lên), số nhiệm vụ đang dùng, bật / tắt. Bấm “Thêm hình”: nhập tên, tải PNG, xem trước, Lưu; hình mới ở trạng thái Tắt. Hình đã tải lên đổi được tên; muốn đổi hình thì thêm hình mới rồi tắt hình cũ.
+2. Tab Tem (chốt 28/12/2026): danh sách hình tem để chọn ở ADM-04. Mỗi hình có tên, xem trước trên 3 loại con dấu (Dễ tròn, Vừa chữ nhật, Khó 8 cạnh), nguồn (có sẵn / tải lên), số nhiệm vụ và huy hiệu đang dùng, bật / tắt. Bấm “Thêm hình”: nhập tên, tải PNG, xem trước, Lưu; hình mới ở trạng thái Tắt. Hình đã tải lên đổi được tên; muốn đổi hình thì thêm hình mới rồi tắt hình cũ.
 3. Tab Huy hiệu: 8 huy hiệu của APP-26 (ví dụ “Người dẫn đường” đủ 5 đề xuất được duyệt): tên, biểu tượng, mô tả cách đạt, điều kiện (loại chỉ số + ngưỡng), số người đã nhận, bật / tắt, cùng các huy hiệu admin thêm. Bấm “Thêm huy hiệu”: nhập tên, chọn điều kiện, ngưỡng, mô tả, chọn hình, Lưu; huy hiệu mới ở trạng thái Tắt (BR-09). Bấm một huy hiệu để sửa tên, mô tả, ngưỡng, hình, bật / tắt; loại chỉ số cố định từ lúc tạo. “Săn tem hiếm” ẩn (BR-02).
 4. Bấm “Thêm mẫu”: nhập tên, tải ảnh nền PNG cho 2 khổ, chọn màu chữ (chữ tối cho nền sáng, chữ sáng cho nền tối), xem trước với dữ liệu mẫu, Lưu. Mẫu mới ở trạng thái Tắt; bật ở danh sách thì app dùng được.
 5. Mẫu đã tải lên sửa được tên và màu chữ. Muốn đổi ảnh nền thì thêm mẫu mới rồi tắt mẫu cũ.
@@ -72,9 +72,10 @@ ADM-20 quản lý thiết kế dùng trong app: mẫu poster cuối mùa (khổ 
 | BR-04 | Huy hiệu: đổi điều kiện chỉ áp dụng từ lúc lưu, không thu hồi huy hiệu người dùng đã nhận; tắt huy hiệu thì ẩn khỏi APP-26 với người chưa đạt. Người đã đạt vẫn thấy huy hiệu đã tắt. “Đủ mùa” tính theo số tuần thật của mùa (QĐ-74) nên không sửa được ngưỡng. Thay đổi mẫu poster, huy hiệu đều ghi nhật ký (ADM-25). |
 | BR-05 | Mẫu là ảnh nền: app vẽ logo, mùa, thành phố, ảnh kép, số tem, nhóm lên trên. Mẫu có sẵn “Cơ bản” không có ảnh nền, màu đổi theo bộ giao diện người dùng chọn (APP-42 BR-14), không sửa được, chỉ bật / tắt. Mẫu có ảnh nền thì màu chữ theo lựa chọn của admin, không theo bộ giao diện. |
 | BR-06 | Hình tem chỉ có một màu, app tự tô theo độ khó và bộ giao diện. Có sẵn 29 hình dùng chung cho mọi thành phố, theo chủ đề, chỉ bật / tắt được: đồ ăn, bánh mì, tô mì, hải sản, kem, món ngọt, cà phê, trà sữa, đồ uống, chợ, mua sắm, phố đi bộ, biển, núi, công viên, hoa, vườn, cắm trại, thuyền, cầu, tòa nhà cao, tháp, thành cổ, bảo tàng, chùa, nhà thờ, đèn lồng, âm nhạc, sách, chụp ảnh, đạp xe, chạy bộ. Một hình dùng lại được cho nhiều nhiệm vụ. Hình tải lên là PNG, không nhận SVG vì tệp SVG có thể chứa mã độc. |
-| BR-07 | Hình tem chỉ tắt, không xóa. Hình đã tắt không còn trong danh sách chọn ở ADM-04; nhiệm vụ đang dùng và tem đã nhận vẫn giữ hình. Tắt hết cũng được, vì nhiệm vụ không bắt buộc chọn hình. |
-| BR-08 | Thêm, đổi tên, bật, tắt hình tem đều ghi nhật ký (ADM-25). |
-| BR-09 | Huy hiệu admin thêm (chốt 28/12/2026): điều kiện chọn 1 trong 5 loại chỉ số (số tem, số nhiệm vụ Khó, số thành phố có tem, số tuần liên tiếp có tem, số đề xuất được duyệt) và ngưỡng 1–999. Bắt buộc chọn hình từ danh sách đang bật ở tab Tem; app tô màu theo bộ giao diện. Huy hiệu có sẵn không bắt buộc chọn hình, bỏ trống thì dùng biểu tượng có sẵn. Hình bị tắt sau đó thì huy hiệu vẫn giữ. Bật lên thì người đã đủ điều kiện từ trước cũng được nhận, khi có tem mới hoặc mở APP-26. Chỉ tắt, không xóa. |
+| BR-07 | Hình tem đang dùng chỉ tắt, không xóa (BR-10). Hình đã tắt không còn trong danh sách chọn ở ADM-04; nhiệm vụ đang dùng và tem đã nhận vẫn giữ hình. Tắt hết cũng được, vì nhiệm vụ không bắt buộc chọn hình. |
+| BR-08 | Thêm, đổi tên, bật, tắt, xóa hình tem đều ghi nhật ký (ADM-25). |
+| BR-09 | Huy hiệu admin thêm (chốt 28/12/2026): điều kiện chọn 1 trong 5 loại chỉ số (số tem, số nhiệm vụ Khó, số thành phố có tem, số tuần liên tiếp có tem, số đề xuất được duyệt) và ngưỡng 1–999. Bắt buộc chọn hình từ danh sách đang bật ở tab Tem; app tô màu theo bộ giao diện. Huy hiệu có sẵn không bắt buộc chọn hình, chọn “Mặc định” thì dùng biểu tượng riêng của huy hiệu đó. Hình bị tắt sau đó thì huy hiệu vẫn giữ. Bật lên thì người đã đủ điều kiện từ trước cũng được nhận, khi có tem mới hoặc mở APP-26. Xóa theo BR-10. |
+| BR-10 | (Người dùng chốt 28/12/2026: thêm được thì xóa được) Xóa được mẫu poster, hình tem, huy hiệu do admin thêm; hàng có sẵn cùng hệ thống chỉ bật / tắt. Xóa là xóa hẳn cả tệp ảnh, không khôi phục, có ghi nhật ký (ADM-25). Hình tem còn nhiệm vụ hoặc huy hiệu dùng, huy hiệu đã có người nhận thì không xóa được, chỉ tắt (MSG-A20-06), để người chơi không mất tem, huy hiệu. Mẫu poster đang bật cuối cùng không xóa được (BR-01); người đang chọn mẫu bị xóa về mẫu đầu tiên đang bật, poster đã xuất không đổi. |
 
 ## 5. Thiết kế màn hình (wireframe)
 
@@ -115,6 +116,7 @@ Chụp ngày 24/12/2026, dữ liệu và ảnh nền mẫu. Khi ảnh và wirefr
 | AC-01 | Tải lên, xem trước, Bật | Tệp hợp lệ | Mẫu dùng được ở APP-25. |
 | AC-02 | Thêm hình tem, xem trước, Bật | Tệp hợp lệ (V-03) | Hình chọn được ở ADM-04. |
 | AC-03 | Thêm huy hiệu, Bật | Đủ thông tin (V-05) | Huy hiệu hiện ở APP-26. |
+| AC-04 | Bấm “Xóa” (trên thẻ mẫu, thẻ hình; trong ngăn sửa huy hiệu) | Do admin thêm, chưa được dùng (BR-10) | Hỏi MSG-A20-05; đồng ý thì xóa, hiện MSG-A20-07. Đang được dùng thì hiện MSG-A20-06, không hỏi. |
 
 ## 8. Kiểm tra dữ liệu
 
@@ -131,9 +133,12 @@ Chụp ngày 24/12/2026, dữ liệu và ảnh nền mẫu. Khi ảnh và wirefr
 | Mã | Loại | Cách hiển thị | Tiêu đề | Nội dung | Nút |
 | --- | --- | --- | --- | --- | --- |
 | MSG-A20-01 | Lỗi | Dòng lỗi |  | Tệp chưa đúng định dạng hoặc kích thước khung chuẩn. |  |
-| MSG-A20-02 | Lỗi | Toast |  | Không tắt được: phải luôn có ít nhất 1 mẫu poster đang bật. |  |
+| MSG-A20-02 | Lỗi | Toast |  | Không tắt hoặc xóa được: phải luôn có ít nhất 1 mẫu poster đang bật. |  |
 | MSG-A20-03 | Thành công | Toast |  | Đã lưu {tên}. |  |
 | MSG-A20-04 | Lỗi | Dòng lỗi |  | Hình cần nền trong suốt: 4 góc để trống, hình nằm ở giữa. |  |
+| MSG-A20-05 | Xác nhận | Popup | Xóa {tên}? | Xóa rồi không khôi phục được. Nếu chỉ muốn tạm ngừng dùng thì tắt đi. | Hủy, Xóa |
+| MSG-A20-06 | Lỗi | Toast |  | Không xóa được {tên}: {lý do}. Bạn có thể tắt để ngừng dùng. |  |
+| MSG-A20-07 | Thành công | Toast |  | Đã xóa {tên}. |  |
 
 ## 10. Tiêu chí nghiệm thu (Given / When / Then)
 
@@ -141,11 +146,13 @@ Chụp ngày 24/12/2026, dữ liệu và ảnh nền mẫu. Khi ảnh và wirefr
 | --- | --- | --- | --- |
 | AT-01 | Chỉ còn 1 mẫu Cơ bản đang bật | Bấm Tắt | Không cho tắt, hiện toast MSG-A20-02 |
 | AT-02 | Đang ở tab Tem | Thêm hình hợp lệ rồi bật | Hình mới ở trạng thái Tắt, xem trước được trên 3 loại con dấu; bật xong thì chọn được ở ADM-04, có nhật ký (AC-02, BR-08) |
-| AT-03 | Hình đang được nhiệm vụ và tem đã nhận dùng | Tắt hình | Nhiệm vụ và tem vẫn giữ hình; nhiệm vụ khác không chọn được nữa; không có nút xóa (BR-07) |
+| AT-03 | Hình đang được nhiệm vụ và tem đã nhận dùng | Tắt hình | Nhiệm vụ và tem vẫn giữ hình; nhiệm vụ khác không chọn được nữa (BR-07) |
 | AT-04 | Tệp có nền đặc, hoặc trống không | Thêm hình | Không lưu, hiện MSG-A20-04 (V-04) |
 | AT-05 | Đang ở tab Huy hiệu | Thêm huy hiệu đủ thông tin rồi bật | Tạo xong ở trạng thái Tắt, người chơi chưa thấy; bật thì hiện ở APP-26 đúng hình và ngưỡng, có nhật ký; hình bị tắt sau đó vẫn giữ (AC-03, BR-09) |
 | AT-06 | Thêm huy hiệu | Chưa chọn hình, hoặc điều kiện ngoài 5 loại | Không lưu, báo lỗi (V-05) |
-| AT-07 | Huy hiệu có sẵn | Chọn hình, rồi chọn lại “Có sẵn” | App đổi theo hình, rồi về biểu tượng có sẵn (BR-09) |
+| AT-07 | Huy hiệu có sẵn | Chọn hình, rồi chọn lại “Mặc định” | App đổi theo hình, rồi về biểu tượng có sẵn (BR-09) |
+| AT-08 | Mẫu poster, hình tem, huy hiệu do admin thêm, chưa được dùng | Bấm Xóa, xác nhận | Mất khỏi danh sách và app, có nhật ký; người đang chọn mẫu đó về mẫu đang bật; hàng có sẵn không có nút Xóa (AC-04, BR-10) |
+| AT-09 | Hình đang có nhiệm vụ hoặc huy hiệu dùng; huy hiệu đã có người nhận | Bấm Xóa | Không xóa, hiện MSG-A20-06 nêu rõ đang dùng ở đâu (BR-10) |
 
 ## 11. Dữ liệu sử dụng
 
