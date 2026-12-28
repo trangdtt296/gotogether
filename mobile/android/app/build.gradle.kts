@@ -38,6 +38,11 @@ android {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
+            // Tải mapping cần google-services.json, còn app cấu hình Firebase bằng env nên bản release
+            // không build được. Bật lại khi làm bản prod (docs/architecture/external-services-setup.md, A1b)
+            configure<com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension> {
+                mappingFileUploadEnabled = false
+            }
         }
     }
 }
