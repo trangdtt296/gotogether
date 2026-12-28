@@ -188,23 +188,17 @@ class _DeleteAccountSheetState extends ConsumerState<_DeleteAccountSheet> {
             ),
           ],
           const SizedBox(height: GtSpace.s5),
-          Row(
-            children: [
-              Expanded(
-                child: GtButton.secondary(
-                  label: buttons.first,
-                  onPressed: state.submitting ? null : () => Navigator.of(context).pop(false),
-                ),
-              ),
-              const SizedBox(width: GtSpace.s3),
-              Expanded(
-                child: GtButton.destructive(
-                  label: buttons.last,
-                  isLoading: state.submitting,
-                  onPressed: canSubmit && !busy ? () => unawaited(_submit()) : null,
-                ),
-              ),
-            ],
+          GtButtonPair(
+            spacing: GtSpace.s3,
+            first: GtButton.secondary(
+              label: buttons.first,
+              onPressed: state.submitting ? null : () => Navigator.of(context).pop(false),
+            ),
+            second: GtButton.destructive(
+              label: buttons.last,
+              isLoading: state.submitting,
+              onPressed: canSubmit && !busy ? () => unawaited(_submit()) : null,
+            ),
           ),
         ],
       ),

@@ -14,6 +14,7 @@ export 'widgets/gt_bottom_bar.dart';
 export 'widgets/gt_bottom_nav.dart';
 export 'widgets/gt_bottom_sheet.dart';
 export 'widgets/gt_button.dart';
+export 'widgets/gt_button_pair.dart';
 export 'widgets/gt_card.dart';
 export 'widgets/gt_choice_group.dart';
 export 'widgets/gt_countdown.dart';

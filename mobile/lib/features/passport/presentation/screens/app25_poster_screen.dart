@@ -294,26 +294,20 @@ class _App25PosterScreenState extends ConsumerState<App25PosterScreen> {
         ),
         const SizedBox(height: GtSpace.s6),
         // STT 6
-        Row(
-          children: [
-            Expanded(
-              child: GtButton.secondary(
-                label: 'Tải về',
-                icon: GtIconName.image,
-                isLoading: _busy,
-                onPressed: () => unawaited(_download(data)),
-              ),
-            ),
-            const SizedBox(width: GtSpace.s3),
-            Expanded(
-              child: GtButton(
-                label: 'Chia sẻ',
-                icon: GtIconName.share,
-                isLoading: _busy,
-                onPressed: () => unawaited(_share(data)),
-              ),
-            ),
-          ],
+        GtButtonPair(
+          spacing: GtSpace.s3,
+          first: GtButton.secondary(
+            label: 'Tải về',
+            icon: GtIconName.image,
+            isLoading: _busy,
+            onPressed: () => unawaited(_download(data)),
+          ),
+          second: GtButton(
+            label: 'Chia sẻ',
+            icon: GtIconName.share,
+            isLoading: _busy,
+            onPressed: () => unawaited(_share(data)),
+          ),
         ),
       ],
     );
@@ -509,24 +503,18 @@ class _PickSheetState extends ConsumerState<_PickSheet> {
         ),
         const SizedBox(height: GtSpace.s4),
         // STT 10
-        Row(
-          children: [
-            Expanded(
-              child: GtButton.secondary(
-                label: 'Tự chọn lại',
-                onPressed: () => Navigator.of(context).pop(const _PickResult.auto()),
-              ),
-            ),
-            const SizedBox(width: GtSpace.s3),
-            Expanded(
-              child: GtButton(
-                label: 'Xong',
-                onPressed: ready
-                    ? () => Navigator.of(context).pop(_PickResult.done(List.of(_chosen)))
-                    : null,
-              ),
-            ),
-          ],
+        GtButtonPair(
+          spacing: GtSpace.s3,
+          first: GtButton.secondary(
+            label: 'Tự chọn lại',
+            onPressed: () => Navigator.of(context).pop(const _PickResult.auto()),
+          ),
+          second: GtButton(
+            label: 'Xong',
+            onPressed: ready
+                ? () => Navigator.of(context).pop(_PickResult.done(List.of(_chosen)))
+                : null,
+          ),
         ),
         const SizedBox(height: GtSpace.s2),
       ],

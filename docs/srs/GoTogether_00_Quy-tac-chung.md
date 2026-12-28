@@ -73,6 +73,7 @@ Màu trạng thái (thành công, cảnh báo, lỗi, thông tin) và độ khó
 - Font: **Nunito** (tiêu đề, nút, nội dung) và **Be Vietnam Pro** (dự phòng, chữ tiếng Việt); thanh trạng thái dùng font hệ thống.
 - Khung thiết kế app: 391×829 px gồm viền máy 8 px; vùng màn hình bo góc 48 px; thanh trạng thái cao 50 px; home indicator 134×5 px cách đáy 8 px.
 - Nút chính `btn-p`: cao 56, bo 18, nền #FF5A47, chữ trắng 19 px đậm 900. Nút phụ `btn-s`: cao 56, bo 18, viền trong 2 px #1E2A4A.
+- Nhãn nút luôn hiện đủ chữ, không cắt bằng “…”. Hai nút đặt cạnh nhau khi đủ chỗ cho cả hai nhãn; không đủ (máy hẹp, cỡ chữ hệ thống lớn) thì xếp dọc, nút chính ở trên. Xếp dọc vẫn thiếu chỗ thì nhãn xuống dòng.
 - Ô nhập: cao 56, bo 16, nền trắng, viền trong 2 px: bình thường #F0E4D2, đang nhập #1E2A4A, lỗi #FF5A47, hợp lệ #2ED3A0.
 - Hộp thoại `dlg`: cách lề 24 px, bo 28 px, biểu tượng tròn 64 px nền #FFE5E1, tiêu đề 22 px / 900, nội dung 16 px / 600 màu #6A7390.
 - Nền mọi màn hình app: màu nền của bộ giao diện với hai quầng màu nhạt, góc trên trái theo màu chính, góc dưới phải theo màu phụ (chốt 14/12/2026).

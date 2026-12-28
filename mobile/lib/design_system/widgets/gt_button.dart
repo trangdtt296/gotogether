@@ -72,8 +72,34 @@ class GtButton extends StatefulWidget {
   /// Chiếm đủ bề rộng (mặc định với nút ở vùng hành động dưới đáy).
   final bool expand;
 
-  /// Hai nút đặt cạnh nhau: cao 48, nhãn label-md, lề hẹp để chữ không bị cắt.
+  /// Nút gọn trong thẻ, cặp nút: cao 48, nhãn label-md, lề hẹp. Hai nút cạnh nhau dùng GtButtonPair.
   final bool compact;
+
+  bool get _ghost => variant == GtButtonVariant.ghost;
+
+  TextStyle get _labelStyle => _ghost || compact ? GtTextStyles.labelMd : GtTextStyles.labelLg;
+
+  double get _paddingX => _ghost || compact ? GtSpace.s3 : GtSpace.s6;
+
+  /// Bề rộng cần để nhãn hiện đủ trên một dòng, tính cả icon, lề, viền và cỡ chữ hệ thống. Không
+  /// đổi khi đang tải để bố cục không nhảy. Dùng ở GtButtonPair.
+  double fullLabelWidth(BuildContext context) {
+    var style = DefaultTextStyle.of(context).style.merge(_labelStyle);
+    if (MediaQuery.boldTextOf(context)) style = style.copyWith(fontWeight: FontWeight.bold);
+    final painter = TextPainter(
+      text: TextSpan(text: label, style: style),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final text = painter.width.ceilToDouble();
+    painter.dispose();
+    final iconWidth = icon == null ? 0.0 : GtSize.icon + GtSpace.s2;
+    final border = variant == GtButtonVariant.secondary ? _borderWidth * 2 : 0.0;
+    return text + iconWidth + _paddingX * 2 + border;
+  }
+
+  static const _borderWidth = 2.0;
 
   @override
   State<GtButton> createState() => _GtButtonState();
@@ -118,10 +144,11 @@ class _GtButtonState extends State<GtButton> {
               Flexible(
                 child: Text(
                   widget.label,
-                  maxLines: 1,
+                  // Không đủ một dòng thì xuống dòng, nút cao thêm, hơn là cắt bằng "…"
+                  maxLines: 2,
+                  textAlign: TextAlign.center,
                   overflow: TextOverflow.ellipsis,
-                  style: (ghost || widget.compact ? GtTextStyles.labelMd : GtTextStyles.labelLg)
-                      .copyWith(color: fg),
+                  style: widget._labelStyle.copyWith(color: fg),
                 ),
               ),
             ],
@@ -142,15 +169,13 @@ class _GtButtonState extends State<GtButton> {
               : GtSize.controlLg,
           minWidth: widget.expand ? double.infinity : GtSize.touchMin,
         ),
-        padding: EdgeInsets.symmetric(
-          horizontal: ghost || widget.compact ? GtSpace.s3 : GtSpace.s6,
-        ),
+        padding: EdgeInsets.symmetric(horizontal: widget._paddingX, vertical: GtSpace.s1),
         decoration: BoxDecoration(
           color: _pressed ? bgPressed : bg,
           borderRadius: radius,
           // Viền brand-ink ở theme sáng; theme tối dùng text-primary để còn nhìn thấy
           border: v == GtButtonVariant.secondary
-              ? Border.all(color: c.textPrimary, width: 2)
+              ? Border.all(color: c.textPrimary, width: GtButton._borderWidth)
               : null,
         ),
         // Không dùng alignment (Container sẽ giãn hết chiều cao cha); Row tự canh giữa

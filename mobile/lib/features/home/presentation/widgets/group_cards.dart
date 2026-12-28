@@ -198,20 +198,9 @@ class NoGroupCard extends StatelessWidget {
             ),
             if (!pending) ...[
               const SizedBox(height: GtSpace.s3),
-              Row(
-                children: [
-                  Expanded(
-                    child: GtButton(label: 'Tạo nhóm', compact: true, onPressed: onCreate),
-                  ),
-                  const SizedBox(width: GtSpace.s2),
-                  Expanded(
-                    child: GtButton.secondary(
-                      label: 'Nhập mã nhóm',
-                      compact: true,
-                      onPressed: onJoin,
-                    ),
-                  ),
-                ],
+              GtButtonPair(
+                first: GtButton(label: 'Tạo nhóm', compact: true, onPressed: onCreate),
+                second: GtButton.secondary(label: 'Nhập mã nhóm', compact: true, onPressed: onJoin),
               ),
             ],
           ],

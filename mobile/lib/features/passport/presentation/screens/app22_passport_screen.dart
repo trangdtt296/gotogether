@@ -485,24 +485,17 @@ class _Empty extends StatelessWidget {
         GtButton(label: 'Xem nhiệm vụ tuần này', onPressed: () => context.go(Routes.app07Home)),
         if (!data.hasGroup) ...[
           const SizedBox(height: GtSpace.s3),
-          Row(
-            children: [
-              Expanded(
-                child: GtButton.secondary(
-                  label: 'Tạo nhóm',
-                  compact: true,
-                  onPressed: () => unawaited(context.push(Routes.app12CreateGroup)),
-                ),
-              ),
-              const SizedBox(width: GtSpace.s2),
-              Expanded(
-                child: GtButton.secondary(
-                  label: 'Nhập mã nhóm',
-                  compact: true,
-                  onPressed: () => unawaited(context.push(Routes.app14Join)),
-                ),
-              ),
-            ],
+          GtButtonPair(
+            first: GtButton.secondary(
+              label: 'Tạo nhóm',
+              compact: true,
+              onPressed: () => unawaited(context.push(Routes.app12CreateGroup)),
+            ),
+            second: GtButton.secondary(
+              label: 'Nhập mã nhóm',
+              compact: true,
+              onPressed: () => unawaited(context.push(Routes.app14Join)),
+            ),
           ),
         ],
       ],
