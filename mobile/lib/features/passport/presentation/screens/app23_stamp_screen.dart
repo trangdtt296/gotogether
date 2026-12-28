@@ -164,24 +164,12 @@ class _App23StampScreenState extends ConsumerState<App23StampScreen> {
       bottomNavigationBar: stamp == null
           ? null
           : GtBottomBar(
-              child: Row(
-                children: [
-                  Expanded(
-                    child: GtButton.secondary(
-                      label: 'Tải ảnh',
-                      isLoading: _busy,
-                      onPressed: photo == null || _busy ? null : () => _download(photo),
-                    ),
-                  ),
-                  const SizedBox(width: GtSpace.s3),
-                  Expanded(
-                    child: GtButton(
-                      label: 'Xem nhiệm vụ',
-                      // AC-02
-                      onPressed: () => context.push(Routes.app09Mission(stamp.missionId)),
-                    ),
-                  ),
-                ],
+              child: _Actions(
+                // Chưa có ảnh hoặc ảnh bị ẩn thì không tải được
+                onDownload: photo == null || _busy ? null : () => _download(photo),
+                isDownloading: _busy,
+                // AC-02
+                onOpenMission: () => context.push(Routes.app09Mission(stamp.missionId)),
               ),
             ),
       body: stamp == null
@@ -332,6 +320,48 @@ class _Skeleton extends StatelessWidget {
           Align(alignment: Alignment.centerLeft, child: GtSkeleton.text(width: 200)),
         ],
       ),
+    );
+  }
+}
+
+/// STT 7: hai nút cạnh nhau; chữ hệ thống lớn thì xếp dọc, nút chính ở trên, để nhãn không bị cắt.
+class _Actions extends StatelessWidget {
+  const _Actions({
+    required this.onDownload,
+    required this.isDownloading,
+    required this.onOpenMission,
+  });
+
+  final VoidCallback? onDownload;
+  final bool isDownloading;
+  final VoidCallback onOpenMission;
+
+  @override
+  Widget build(BuildContext context) {
+    final stacked = MediaQuery.textScalerOf(context).scale(10) > 12;
+    final download = GtButton.secondary(
+      label: 'Tải ảnh',
+      compact: !stacked,
+      isLoading: isDownloading,
+      onPressed: onDownload,
+    );
+    final mission = GtButton(label: 'Xem nhiệm vụ', compact: !stacked, onPressed: onOpenMission);
+    if (stacked) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          mission,
+          const SizedBox(height: GtSpace.s2),
+          download,
+        ],
+      );
+    }
+    return Row(
+      children: [
+        Expanded(child: download),
+        const SizedBox(width: GtSpace.s3),
+        Expanded(child: mission),
+      ],
     );
   }
 }

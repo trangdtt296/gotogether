@@ -1,6 +1,7 @@
 import 'dart:convert';
-import 'dart:typed_data';
 
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gotogether/core/messages/msg.dart';
 import 'package:gotogether/core/messages/msg_catalog.g.dart';
@@ -46,7 +47,14 @@ void main() {
   late _Saver saver;
   late FakePermissions permissions;
 
-  setUpAll(() {
+  setUpAll(() async {
+    // AT-09 đo bằng font thật: font mặc định của test rộng hơn nhiều
+    for (final (family, file) in [
+      (GtFonts.display, 'Nunito-Black.ttf'),
+      (GtFonts.body, 'BeVietnamPro-Bold.ttf'),
+    ]) {
+      await (FontLoader(family)..addFont(rootBundle.load('assets/fonts/$file'))).load();
+    }
     registerFallbackValue(Uint8List(0));
     registerFallbackValue(Colors.white);
   });
@@ -171,4 +179,22 @@ void main() {
     expect(find.text('Ảnh đã bị ẩn'), findsOneWidget);
     verifyNever(() => api.getStampPhoto(any()));
   });
+
+  for (final (width, scale) in [(360.0, 1.0), (390.0, 1.0), (390.0, 1.3), (360.0, 2.0)]) {
+    testWidgets('AT-09 (APP-23): máy rộng $width, cỡ chữ x$scale thì hai nút hiện đủ chữ', (
+      tester,
+    ) async {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await open(tester);
+      tester.view.physicalSize = Size(width, 844);
+      await advance(tester);
+
+      expect(tester.takeException(), isNull);
+      for (final label in ['Tải ảnh', 'Xem nhiệm vụ']) {
+        final text = tester.renderObject<RenderParagraph>(find.text(label));
+        expect(text.didExceedMaxLines, isFalse, reason: label);
+      }
+    });
+  }
 }
