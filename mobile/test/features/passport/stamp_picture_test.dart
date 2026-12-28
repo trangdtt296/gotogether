@@ -58,7 +58,7 @@ void main() {
 
   test('BR-06 (ADM-20): mọi hình có sẵn đều đóng gói trong app', () async {
     TestWidgetsFlutterBinding.ensureInitialized();
-    expect(GtStampAssets.byKey, hasLength(12));
+    expect(GtStampAssets.byKey, hasLength(30));
     for (final asset in GtStampAssets.byKey.values) {
       expect((await rootBundle.load(asset)).lengthInBytes, greaterThan(100));
     }

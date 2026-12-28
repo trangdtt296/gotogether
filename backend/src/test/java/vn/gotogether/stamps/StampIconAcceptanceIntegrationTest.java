@@ -206,6 +206,18 @@ class StampIconAcceptanceIntegrationTest {
   }
 
   @Test
+  void AT_05_ADM04_motHinhDungChoNhieuNhiemVu() throws Exception {
+    long bread = id("SELECT id FROM stamp_icon WHERE icon_key = 'banh-mi'");
+    jdbc.update("UPDATE stamp_icon SET enabled = TRUE WHERE id = ?", bread);
+    int before =
+        (int) id("SELECT count(*) FROM mission WHERE stamp_icon_id = ? AND NOT deleted", bread);
+    create(bread);
+    create(bread);
+    options().andExpect(jsonPath("$.stampIcons[*].key", hasItem("banh-mi")));
+    enable(bread, true).andExpect(jsonPath("$.missionCount").value(before + 2));
+  }
+
+  @Test
   void A1_ADM03_nhanBan_chepHinhTem_boHinhDaTat() throws Exception {
     long mission = create(bowl);
     assertThat(iconOfClone(mission)).isEqualTo(bowl);

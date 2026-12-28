@@ -460,7 +460,7 @@ function Editor({
                 <p className={styles.note}>
                   {locked
                     ? LOCKED_REASON
-                    : "Không bắt buộc. Người chơi thấy hình này trên con tem sau khi hoàn thành."}
+                    : "Không bắt buộc. Một hình dùng được cho nhiều nhiệm vụ. Người chơi thấy hình này trên con tem sau khi hoàn thành."}
                 </p>
               )}
             </div>

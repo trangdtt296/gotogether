@@ -104,7 +104,7 @@ ADM-04 soạn nội dung một nhiệm vụ: tên, mô tả, thành phố, loạ
 | BR-06 | Phạm vi MVP (QĐ-65): không có lựa chọn loại “Bí mật”. |
 | BR-07 | Lưu nháp chỉ cần có tên (1–60 ký tự) và thành phố; tên 5–60, mô tả 20–500, địa điểm và bán kính chỉ bắt buộc khi đánh dấu Sẵn sàng. Thành phố cũng bị khóa khi đã lên lịch / phát hành (BR-03). |
 | BR-08 | (đã bỏ) Không còn lưu trữ. |
-| BR-09 | Hình tem không bắt buộc, chọn từ các hình đang bật ở ADM-20 tab Tem. Bỏ trống thì tem dùng hình theo độ khó (Dễ ghim, Vừa máy ảnh, Khó ngôi sao). Nhiệm vụ đang dùng hình đã tắt thì vẫn giữ và lưu được. Nhân bản (ADM-03) chép cả hình tem, trừ hình đã tắt. |
+| BR-09 | Hình tem không bắt buộc, một hình dùng được cho nhiều nhiệm vụ, chọn từ các hình đang bật ở ADM-20 tab Tem. Bỏ trống thì tem dùng hình theo độ khó (Dễ ghim, Vừa máy ảnh, Khó ngôi sao). Nhiệm vụ đang dùng hình đã tắt thì vẫn giữ và lưu được. Nhân bản (ADM-03) chép cả hình tem, trừ hình đã tắt. |
 
 ## 5. Thiết kế màn hình (wireframe)
 
@@ -189,6 +189,7 @@ _Tạo nhiệm vụ_
 | AT-02 | Nhiệm vụ đang phát hành tuần này | Mở ADM-04 | Không sửa được loại, địa điểm, bán kính, độ khó, tài trợ |
 | AT-03 | Nhiệm vụ đã lên lịch hoặc đã phát hành | Mở ADM-04 | Không đổi được hình tem; hình đang dùng vẫn hiện dù đã tắt ở ADM-20 (BR-03, BR-09) |
 | AT-04 | Nhiệm vụ chưa lên lịch | Mở form, đổi hình tem | Mặc định “Theo độ khó” và lưu được khi không chọn; chọn hình thì con dấu xem trước đổi theo (BR-09) |
+| AT-05 | Một hình tem đã có nhiệm vụ dùng | Tạo nhiệm vụ khác và chọn lại hình đó | Lưu được; ADM-20 đếm đủ số nhiệm vụ đang dùng (BR-09) |
 
 ## 11. Dữ liệu sử dụng
 
