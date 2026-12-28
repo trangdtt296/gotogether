@@ -1,0 +1,77 @@
+name: Build APK dev
+
+# Chạy tay: Actions -> Build APK dev -> Run workflow -> chọn nhánh (docs/conventions/build-apk-dev.md)
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # SHA-1 đã đăng ký ở Client ID Android dev trên Google Cloud. SHA-1 không phải bí mật
+  DEV_KEY_SHA1: da85648729445110999b74008c7f0c09d1345ee6
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Sinh code (riverpod_generator, freezed, json_serializable, retrofit)
+        run: dart run build_runner build -d
+      - name: Chuẩn bị khóa ký dev
+        env:
+          KEYSTORE_BASE64: ${{ secrets.DEV_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.DEV_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::error::Thiếu secret DEV_KEYSTORE_BASE64 hoặc DEV_KEYSTORE_PASSWORD"
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > android/gotogether-dev.jks
+          {
+            echo "storeFile=gotogether-dev.jks"
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyAlias=gotogether-dev"
+            echo "keyPassword=$KEYSTORE_PASSWORD"
+          } > android/key.properties
+      # Số phiên bản tăng theo lần chạy để tester cài đè được bản cũ
+      - name: Build
+        run: >
+          flutter build apk --release --flavor dev
+          --target-platform android-arm,android-arm64
+          --build-number $((100 + GITHUB_RUN_NUMBER))
+          --dart-define-from-file=env/dev-render.json
+      - name: Xóa khóa khỏi máy build
+        if: always()
+        run: rm -f android/gotogether-dev.jks android/key.properties
+      - name: Kiểm tra chữ ký và đặt tên file
+        run: |
+          apk=build/app/outputs/flutter-apk/app-dev-release.apk
+          signer=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$signer" verify --print-certs "$apk" | grep -q "SHA-1 digest: $DEV_KEY_SHA1" || {
+            echo "::error::APK không ký bằng khóa dev chung, đăng nhập Google sẽ lỗi"
+            exit 1
+          }
+          mkdir -p out
+          cp "$apk" "out/GoTogether-dev-$((100 + GITHUB_RUN_NUMBER))-${GITHUB_SHA::7}.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gotogether-dev-apk
+          path: mobile/out/*.apk
+          retention-days: 30
+          if-no-files-found: error
