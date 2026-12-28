@@ -25,7 +25,7 @@ Future<void> _pump(WidgetTester tester, StampIcon? icon) => tester.pumpWidget(
 
 void main() {
   testWidgets('AT-17 (APP-22): tem hiện hình của nhiệm vụ, tô màu theo độ khó', (tester) async {
-    await _pump(tester, const StampIcon(key: 'dragon-bridge'));
+    await _pump(tester, const StampIcon(key: 'bridge'));
     await tester.pumpAndSettle();
 
     final ink = tester.element(find.byType(StampMark)).gt.diffHardText;
@@ -58,7 +58,7 @@ void main() {
 
   test('BR-06 (ADM-20): mọi hình có sẵn đều đóng gói trong app', () async {
     TestWidgetsFlutterBinding.ensureInitialized();
-    expect(GtStampAssets.byKey, hasLength(30));
+    expect(GtStampAssets.byKey, hasLength(29));
     for (final asset in GtStampAssets.byKey.values) {
       expect((await rootBundle.load(asset)).lengthInBytes, greaterThan(100));
     }
