@@ -118,26 +118,36 @@ class WeekProgress extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.gt;
     final label = '$completedCount/3 nhiệm vụ, +$weekPoints điểm';
+    final text = Text(label, style: GtTextStyles.caption.copyWith(color: c.textPrimary));
+    // Chữ hệ thống lớn: chữ xuống dưới để thanh tiến độ không bị bóp
+    final stacked = MediaQuery.textScalerOf(context).scale(10) > 13;
     return Semantics(
       label: 'Tiến độ tuần: $label',
       excludeSemantics: true,
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          for (var i = 0; i < 3; i++) ...[
-            if (i > 0) const SizedBox(width: GtSpace.s1),
-            Expanded(
-              child: AnimatedContainer(
-                duration: GtDurations.base,
-                height: 6,
-                decoration: BoxDecoration(
-                  color: i < completedCount ? c.success : c.textDisabled.withValues(alpha: 0.35),
-                  borderRadius: BorderRadius.circular(3),
+          Row(
+            children: [
+              for (var i = 0; i < 3; i++) ...[
+                if (i > 0) const SizedBox(width: GtSpace.s1),
+                Expanded(
+                  child: AnimatedContainer(
+                    duration: GtDurations.base,
+                    height: 6,
+                    decoration: BoxDecoration(
+                      color: i < completedCount
+                          ? c.success
+                          : c.textDisabled.withValues(alpha: 0.35),
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                  ),
                 ),
-              ),
-            ),
-          ],
-          const SizedBox(width: GtSpace.s2),
-          Text(label, style: GtTextStyles.caption.copyWith(color: c.textPrimary)),
+              ],
+              if (!stacked) ...[const SizedBox(width: GtSpace.s2), text],
+            ],
+          ),
+          if (stacked) ...[const SizedBox(height: GtSpace.s2), text],
         ],
       ),
     );

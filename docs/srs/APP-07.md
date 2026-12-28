@@ -190,6 +190,8 @@ Chụp từ app (iOS Simulator, bản dev) ngày 22/12/2026, dữ liệu mẫu d
 
 _Có nhóm, đã xong 1 nhiệm vụ tuần này_
 
+Màn hẹp hoặc cỡ chữ hệ thống lớn: đồng hồ đếm ngược xuống dòng dưới tiêu đề, chữ tiến độ xuống dưới thanh 3 đoạn; nhãn tab phóng to tối đa 1,2 lần để không bị cắt.
+
 ### 5.1 Trạng thái: Bình thường (có nhóm, đã xong 1 nhiệm vụ) (`home`)
 
 ```html
@@ -279,6 +281,7 @@ _Có nhóm, đã xong 1 nhiệm vụ tuần này_
 | AT-05 | Tài khoản có phiên nhưng hồ sơ chưa đủ 4 trường bắt buộc | Mở app | App chuyển sang APP-05, không hiện dữ liệu trang chủ trước đó |
 | AT-06 | Máy có token phiên, tắt mạng | Mở app | App vào APP-07, hiện banner MSG-47-01, danh sách rỗng; token vẫn còn; bật mạng rồi kéo xuống thì tải bình thường |
 | AT-07 | Máy có token phiên, máy chủ trả 500 cho `/app/auth/session` | Mở app | App ở APP-07 với banner MSG-47-08, không đăng xuất |
+| AT-08 | Cỡ chữ hệ thống lớn (gấp đôi) | Mở APP-07 | Tiêu đề “Nhiệm vụ tuần này”, đồng hồ, tiến độ tuần và nhãn 5 tab hiện đủ chữ, không tràn khung; đồng hồ xuống dòng riêng khi không đủ chỗ (STT 6, 7, 10) |
 
 ## 11. Dữ liệu sử dụng
 

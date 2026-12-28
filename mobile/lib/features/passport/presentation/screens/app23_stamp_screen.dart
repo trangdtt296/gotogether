@@ -201,6 +201,7 @@ class _App23StampScreenState extends ConsumerState<App23StampScreen> {
                       child: ShareCard(
                         photo: MemoryImage(photo),
                         title: stamp.missionTitle,
+                        difficulty: stamp.difficulty,
                         city: stamp.cityName,
                         dateLabel: stampDateLabel(stamp.completedAt),
                       ),
@@ -258,6 +259,7 @@ class _App23StampScreenState extends ConsumerState<App23StampScreen> {
                 right: -GtSpace.s2,
                 bottom: -GtSpace.s5,
                 child: StampBadge(
+                  difficulty: stamp.difficulty,
                   city: stamp.cityName,
                   dateLabel: stampDateLabel(stamp.completedAt),
                   size: 112,

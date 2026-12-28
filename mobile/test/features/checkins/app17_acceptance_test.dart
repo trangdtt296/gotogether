@@ -2,6 +2,7 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
@@ -18,6 +19,7 @@ import 'package:gotogether/features/checkins/presentation/controllers/app17_chec
 import 'package:gotogether/features/checkins/presentation/screens/app17_checkin_screen.dart';
 import 'package:gotogether/features/missions/data/missions_api.dart';
 import 'package:gotogether/features/missions/domain/mission_models.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
@@ -348,6 +350,66 @@ void main() {
     await tapAndAdvance(tester, checkinButton);
     expect(find.text(body(MsgCode.MSG_17_04)), findsOneWidget);
     expect(group, findsOneWidget);
+  });
+
+  testWidgets('AT-20 (APP-17): luôn hiện độ khó, tên nhiệm vụ, địa điểm hoặc khu vực', (
+    tester,
+  ) async {
+    await open(tester);
+    await move(tester, _at(_lat));
+    expect(find.byType(GtDifficultyBadge), findsOneWidget);
+    expect(find.text('Vừa'), findsOneWidget);
+    expect(find.text('Ăn phở sáng'), findsOneWidget);
+    expect(find.text('Phở Thìn, Lò Đúc'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    await open(tester, _free);
+    expect(find.text('Ăn phở sáng'), findsOneWidget);
+    expect(find.text('Bất kỳ đâu ở Hà Nội'), findsOneWidget);
+  });
+
+  testWidgets('AT-21 (APP-17): bản đồ thấy cả vùng check-in và người chơi, có vòng sai số', (
+    tester,
+  ) async {
+    MapCamera camera() => MapCamera.of(tester.element(find.byType(MarkerLayer)));
+    await open(tester);
+    // Cách khoảng 5 km
+    await move(tester, _at(_lat + 0.045, accuracy: 30));
+
+    var bounds = camera().visibleBounds;
+    expect(bounds.contains(const LatLng(_lat, _lng)), isTrue);
+    expect(bounds.contains(const LatLng(_lat + 0.045, _lng)), isTrue);
+    final far = camera().zoom;
+    final circles = tester.widget<CircleLayer>(find.byType(CircleLayer)).circles;
+    expect(circles.map((c) => c.radius), [100, 30]);
+    expect(find.text('© OpenStreetMap'), findsOneWidget);
+
+    // Lại gần thì phóng to theo
+    await move(tester, _at(_lat + 0.0004));
+    bounds = camera().visibleBounds;
+    expect(camera().zoom, greaterThan(far));
+    expect(bounds.contains(const LatLng(_lat + 0.0004, _lng)), isTrue);
+
+    // Nhích vài mét thì khung nhìn đứng yên
+    final still = camera().center;
+    await move(tester, _at(_lat + 0.00042));
+    expect(camera().center, still);
+  });
+
+  testWidgets('AT-22 (APP-17): chữ hệ thống lớn thì không tràn khung, vẫn bấm được nút', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final app = await open(tester);
+    tester.view.physicalSize = const Size(360, 640);
+    await move(tester, _at(_lat + 0.00207));
+    expect(tester.takeException(), isNull);
+    expect(find.text('Chỉ đường').hitTestable(), findsOneWidget);
+
+    await move(tester, _at(_lat));
+    await tapAndAdvance(tester, checkinButton);
+    expect(app.path, '/missions/5/capture');
   });
 
   testWidgets('AT-17 (APP-17): bấm Back thì về APP-09 và dừng lấy vị trí', (tester) async {

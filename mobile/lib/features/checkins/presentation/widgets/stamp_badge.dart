@@ -1,14 +1,22 @@
-/// Con tem của nhiệm vụ (APP-20 BR-01): viền tròn đứt nét, tên thành phố và ngày hoàn thành.
+/// Con tem của nhiệm vụ (APP-20 BR-01): hình và màu theo độ khó như hộ chiếu (APP-22 STT 5), kèm
+/// tên thành phố và ngày hoàn thành.
 library;
 
-import 'dart:math' as math;
-
 import 'package:gotogether/design_system/design_system.dart';
+import 'package:gotogether/features/passport/domain/passport_models.dart';
+import 'package:gotogether/features/passport/presentation/widgets/stamp_mark.dart';
 import 'package:material_ui/material_ui.dart';
 
 class StampBadge extends StatelessWidget {
-  const StampBadge({super.key, required this.city, required this.dateLabel, this.size = 160});
+  const StampBadge({
+    super.key,
+    required this.difficulty,
+    required this.city,
+    required this.dateLabel,
+    this.size = 160,
+  });
 
+  final PassportDifficulty difficulty;
   final String city;
   final String dateLabel;
   final double size;
@@ -17,33 +25,36 @@ class StampBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.gt;
     final k = size / 160;
-    return Transform.rotate(
-      angle: -10 * math.pi / 180,
-      child: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: c.surfaceCard,
-          border: Border.all(color: c.action, width: 5 * k),
-        ),
-        padding: EdgeInsets.all(8 * k),
-        child: CustomPaint(
-          painter: _DashedRingPainter(c.action, k),
+    final (icon, color) = switch (difficulty) {
+      PassportDifficulty.easy => (GtIconName.pin, c.diffEasyText),
+      PassportDifficulty.medium => (GtIconName.camera, c.diffMediumText),
+      PassportDifficulty.hard => (GtIconName.star, c.diffHardText),
+    };
+    // Chữ là một phần của hình tem: không phóng theo cỡ chữ hệ thống để không đè lên viền
+    return MediaQuery.withNoTextScaling(
+      child: StampMark(
+        difficulty: difficulty,
+        size: size,
+        kind: PassportCell.stamped,
+        background: c.surfaceCard,
+        strokeWidth: 5 * k,
+        child: SizedBox(
+          width: size * 0.66,
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              GtIcon(GtIconName.pin, size: 40 * k, color: c.action),
+              GtIcon(icon, size: 40 * k, color: color),
               SizedBox(height: 6 * k),
               Text(
                 city.toUpperCase(),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: GtTextStyles.labelMd.copyWith(fontSize: 13 * k, color: c.action),
+                style: GtTextStyles.labelMd.copyWith(fontSize: 13 * k, color: color),
               ),
               Text(
                 dateLabel,
-                style: GtTextStyles.labelMd.copyWith(fontSize: 11 * k, color: c.action),
+                maxLines: 1,
+                style: GtTextStyles.labelMd.copyWith(fontSize: 11 * k, color: color),
               ),
             ],
           ),
@@ -51,35 +62,4 @@ class StampBadge extends StatelessWidget {
       ),
     );
   }
-}
-
-class _DashedRingPainter extends CustomPainter {
-  _DashedRingPainter(this.color, this.k);
-
-  final Color color;
-  final double k;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2 * k;
-    final radius = size.width / 2 - 2 * k;
-    final center = size.center(Offset.zero);
-    const dashes = 36;
-    for (var i = 0; i < dashes; i++) {
-      final start = 2 * math.pi * i / dashes;
-      canvas.drawArc(
-        Rect.fromCircle(center: center, radius: radius),
-        start,
-        math.pi / dashes,
-        false,
-        paint,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_DashedRingPainter old) => old.color != color || old.k != k;
 }

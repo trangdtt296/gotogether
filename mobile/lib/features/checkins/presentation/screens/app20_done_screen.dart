@@ -20,6 +20,7 @@ import 'package:gotogether/features/checkins/domain/capture_models.dart';
 import 'package:gotogether/features/checkins/presentation/widgets/share_card.dart';
 import 'package:gotogether/features/checkins/presentation/widgets/stamp_badge.dart';
 import 'package:gotogether/features/missions/presentation/controllers/app09_mission_controller.dart';
+import 'package:gotogether/features/passport/domain/passport_models.dart';
 import 'package:gotogether/features/passport/presentation/controllers/app22_passport_controller.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
@@ -45,12 +46,12 @@ class _App20DoneScreenState extends ConsumerState<App20DoneScreen>
   );
   final GlobalKey _shareKey = GlobalKey();
   bool _sharing = false;
+  bool _effectStarted = false;
 
   @override
   void initState() {
     super.initState();
-    // AC-01 mục 9: hiệu ứng chạy xong thì rung nhẹ lúc con tem chạm xuống
-    _effect.forward();
+    // AC-01 mục 9: rung nhẹ lúc con tem chạm xuống
     Future<void>.delayed(_effectDuration * 0.45, () {
       if (mounted) unawaited(HapticFeedback.mediumImpact());
     });
@@ -60,6 +61,19 @@ class _App20DoneScreenState extends ConsumerState<App20DoneScreen>
       'hasVoucher': false,
       'secret': false,
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_effectStarted) return;
+    _effectStarted = true;
+    // Máy bật "Giảm chuyển động": hiện luôn con tem, không pháo giấy
+    if (context.gtReduceMotion) {
+      _effect.value = 1;
+    } else {
+      _effect.forward();
+    }
   }
 
   @override
@@ -115,6 +129,12 @@ class _App20DoneScreenState extends ConsumerState<App20DoneScreen>
     final title = mission?.title ?? '';
     final city = mission?.cityName ?? '';
     final date = stampDateLabel(result.completedAt);
+    // Chưa đọc được nhiệm vụ thì dùng tem tròn
+    final difficulty = switch (mission?.difficulty) {
+      GtDifficulty.medium => PassportDifficulty.medium,
+      GtDifficulty.hard => PassportDifficulty.hard,
+      GtDifficulty.easy || null => PassportDifficulty.easy,
+    };
 
     return PopScope(
       canPop: false,
@@ -141,6 +161,7 @@ class _App20DoneScreenState extends ConsumerState<App20DoneScreen>
                   child: ShareCard(
                     photo: FileImage(File(widget.args.photo.path)),
                     title: title,
+                    difficulty: difficulty,
                     city: city,
                     dateLabel: date,
                   ),
@@ -194,7 +215,11 @@ class _App20DoneScreenState extends ConsumerState<App20DoneScreen>
                                       },
                                       child: Semantics(
                                         label: 'Con tem $city, $date',
-                                        child: StampBadge(city: city, dateLabel: date),
+                                        child: StampBadge(
+                                          difficulty: difficulty,
+                                          city: city,
+                                          dateLabel: date,
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -203,6 +228,7 @@ class _App20DoneScreenState extends ConsumerState<App20DoneScreen>
                               const SizedBox(height: GtSpace.s4),
                               Text(
                                 'Hoàn thành!',
+                                textAlign: TextAlign.center,
                                 style: GtTextStyles.displayXl.copyWith(color: c.textPrimary),
                               ),
                               const SizedBox(height: GtSpace.s1),
@@ -221,16 +247,13 @@ class _App20DoneScreenState extends ConsumerState<App20DoneScreen>
                               ),
                               const SizedBox(height: GtSpace.s6),
                               // Bấm thẻ ảnh kép mở chi tiết tem (APP-23)
-                              GestureDetector(
-                                behavior: HitTestBehavior.opaque,
+                              _PhotoCard(
+                                photoPath: widget.args.photo.path,
+                                title: title,
+                                groupLine: completionGroupLine(groupName),
                                 onTap: () => context.push(
                                   Routes.app23Stamp(widget.missionId),
                                   extra: 'done',
-                                ),
-                                child: _PhotoCard(
-                                  photoPath: widget.args.photo.path,
-                                  title: title,
-                                  groupLine: completionGroupLine(groupName),
                                 ),
                               ),
                             ],
@@ -271,47 +294,67 @@ class _App20DoneScreenState extends ConsumerState<App20DoneScreen>
 
 /// Thẻ ảnh kép (BR-06): ảnh, tên nhiệm vụ, dòng nhóm; không hàng avatar.
 class _PhotoCard extends StatelessWidget {
-  const _PhotoCard({required this.photoPath, required this.title, required this.groupLine});
+  const _PhotoCard({
+    required this.photoPath,
+    required this.title,
+    required this.groupLine,
+    required this.onTap,
+  });
 
   final String photoPath;
   final String title;
   final String groupLine;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final c = context.gt;
-    return Container(
-      padding: const EdgeInsets.all(GtSpace.s3),
-      decoration: BoxDecoration(
+    return Semantics(
+      button: true,
+      label: 'Xem chi tiết tem. $title. $groupLine',
+      excludeSemantics: true,
+      onTap: onTap,
+      child: Material(
         color: c.surfaceCard,
-        borderRadius: BorderRadius.circular(GtRadius.lg),
-        border: Border.all(color: c.borderDefault, width: 1.5),
-      ),
-      child: Row(
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(GtRadius.sm),
-            child: Image.file(
-              File(photoPath),
-              width: 68,
-              height: 88,
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) =>
-                  SizedBox(width: 68, height: 88, child: ColoredBox(color: c.surfaceSunken)),
-            ),
-          ),
-          const SizedBox(width: GtSpace.s3),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(GtRadius.lg),
+          side: BorderSide(color: c.borderDefault, width: 1.5),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(GtSpace.s3),
+            child: Row(
               children: [
-                Text(title, style: GtTextStyles.labelMd.copyWith(color: c.textPrimary)),
-                const SizedBox(height: GtSpace.s1),
-                Text(groupLine, style: GtTextStyles.caption.copyWith(color: c.textSecondary)),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(GtRadius.sm),
+                  child: Image.file(
+                    File(photoPath),
+                    width: 68,
+                    height: 88,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) =>
+                        SizedBox(width: 68, height: 88, child: ColoredBox(color: c.surfaceSunken)),
+                  ),
+                ),
+                const SizedBox(width: GtSpace.s3),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title, style: GtTextStyles.labelMd.copyWith(color: c.textPrimary)),
+                      const SizedBox(height: GtSpace.s1),
+                      Text(groupLine, style: GtTextStyles.caption.copyWith(color: c.textSecondary)),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: GtSpace.s2),
+                GtIcon(GtIconName.chevronRight, size: GtSize.iconSm, color: c.textMuted),
               ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }

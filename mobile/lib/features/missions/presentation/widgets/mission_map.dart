@@ -78,19 +78,16 @@ class MissionMap extends ConsumerWidget {
             ],
           ),
         ),
-        if (!mission.singlePoint) Center(child: _MapLabel('Bất kỳ đâu ở ${mission.cityName}')),
-        const Positioned(
-          right: GtSpace.s1,
-          bottom: GtSpace.s1,
-          child: _MapLabel('© OpenStreetMap'),
-        ),
+        if (!mission.singlePoint) Center(child: MapLabel('Bất kỳ đâu ở ${mission.cityName}')),
+        const Positioned(right: GtSpace.s1, bottom: GtSpace.s1, child: MapLabel('© OpenStreetMap')),
       ],
     );
   }
 }
 
-class _MapLabel extends StatelessWidget {
-  const _MapLabel(this.text);
+/// Nhãn nhỏ trên bản đồ. Mọi bản đồ dùng ảnh OpenStreetMap phải ghi nguồn bằng nhãn này.
+class MapLabel extends StatelessWidget {
+  const MapLabel(this.text, {super.key});
 
   final String text;
 
