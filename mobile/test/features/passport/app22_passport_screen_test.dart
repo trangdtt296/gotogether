@@ -108,24 +108,29 @@ void main() {
     expect(find.textContaining('hiếm'), findsNothing);
   });
 
-  testWidgets('AT-02 (APP-22): ô đã làm có tem, ô lỡ ghi "Lỡ", tuần này có nhãn, tuần chưa tới '
-      'mờ', (tester) async {
+  testWidgets('AT-02 (APP-22): ô đã làm có tem, ô đã qua ghi "Chưa hoàn thành", tuần này có nhãn, '
+      'tuần chưa tới có ổ khóa', (tester) async {
     serve(_data());
 
     await open(tester);
 
     expect(find.bySemanticsLabel('Tem Dễ'), findsOneWidget);
-    expect(find.text('Lỡ'), findsNWidgets(5));
+    expect(find.text('Chưa hoàn thành'), findsNWidgets(5));
     expect(find.text(' (tuần này)'), findsOneWidget);
-    final faded = find.byWidgetPredicate(
-      (w) => w is Semantics && w.properties.label == 'Ô Dễ chưa tới',
-    );
-    expect(
-      tester
-          .widget<Opacity>(find.descendant(of: faded, matching: find.byType(Opacity)).first)
-          .opacity,
-      0.4,
-    );
+    Finder cell(String label) =>
+        find.byWidgetPredicate((w) => w is Semantics && w.properties.label == label);
+    Finder icon(GtIconName name) => find.byWidgetPredicate((w) => w is GtIcon && w.name == name);
+    for (final name in ['Dễ', 'Vừa', 'Khó']) {
+      final upcoming = cell('Ô $name chưa tới');
+      expect(find.descendant(of: upcoming, matching: find.text(name)), findsOneWidget);
+      expect(find.descendant(of: upcoming, matching: icon(GtIconName.lock)), findsOneWidget);
+      expect(
+        find.descendant(of: cell('Ô $name chưa hoàn thành'), matching: find.text(name)),
+        findsAtLeast(1),
+      );
+    }
+    // Ổ khóa chỉ có ở tuần chưa tới
+    expect(icon(GtIconName.lock), findsNWidgets(3));
   });
 
   for (final design in GtDesign.values) {
@@ -167,25 +172,26 @@ void main() {
     expect(app.path, '/missions/8');
   });
 
-  testWidgets('AT-05 (APP-22): chọn mùa cũ thì tải đủ tuần của mùa, ô không làm ghi "Lỡ"', (
-    tester,
-  ) async {
-    serve(_data());
-    when(() => api.getPassport(cityId: 1, seasonId: 1)).thenAnswer(
-      (_) async => _data(
-        seasonId: 1,
-        weeks: [_week(2, PassportWeekStatus.past), _week(1, PassportWeekStatus.past, stamp: 5)],
-      ),
-    );
-    await open(tester);
+  testWidgets(
+    'AT-05 (APP-22): chọn mùa cũ thì tải đủ tuần của mùa, ô không làm ghi "Chưa hoàn thành"',
+    (tester) async {
+      serve(_data());
+      when(() => api.getPassport(cityId: 1, seasonId: 1)).thenAnswer(
+        (_) async => _data(
+          seasonId: 1,
+          weeks: [_week(2, PassportWeekStatus.past), _week(1, PassportWeekStatus.past, stamp: 5)],
+        ),
+      );
+      await open(tester);
 
-    await tapAndAdvance(tester, find.text('Mùa 2'));
-    await tapAndAdvance(tester, find.text('Mùa 1').last);
+      await tapAndAdvance(tester, find.text('Mùa 2'));
+      await tapAndAdvance(tester, find.text('Mùa 1').last);
 
-    verify(() => api.getPassport(cityId: 1, seasonId: 1)).called(1);
-    expect(find.text('Lỡ'), findsNWidgets(5));
-    expect(find.text(' (tuần này)'), findsNothing);
-  });
+      verify(() => api.getPassport(cityId: 1, seasonId: 1)).called(1);
+      expect(find.text('Chưa hoàn thành'), findsNWidgets(5));
+      expect(find.text(' (tuần này)'), findsNothing);
+    },
+  );
 
   testWidgets(
     'AT-06 (APP-22): thành phố chưa có tem thì trống, "Xem nhiệm vụ tuần này" mở APP-07',

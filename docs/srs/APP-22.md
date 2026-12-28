@@ -79,7 +79,7 @@ Tem xếp theo các tuần của mùa (4–52 tuần, QĐ-74); mỗi tuần có 
 
 ### Luồng thay thế – A2. Xem mùa cũ
 
-1. Bấm bộ lọc mùa: danh sách các mùa người dùng đã có tem ở thành phố đang chọn. Mùa đã kết thúc hiện đủ các tuần, ô trống của tuần đã qua ghi “Lỡ”.
+1. Bấm bộ lọc mùa: danh sách các mùa người dùng đã có tem ở thành phố đang chọn. Mùa đã kết thúc hiện đủ các tuần, ô trống của tuần đã qua ghi “Chưa hoàn thành”.
 
 ### Luồng thay thế – A3. Hộ chiếu trống
 
@@ -108,7 +108,7 @@ Tem xếp theo các tuần của mùa (4–52 tuần, QĐ-74); mỗi tuần có 
 | --- | --- |
 | BR-01 | Hộ chiếu là của cá nhân, gắn với User ID: mỗi người có 1 cuốn cho mỗi thành phố đang hoạt động. Tem người dùng nhận qua bất kỳ nhóm nào ở thành phố đó đều vào cuốn này. |
 | BR-02 | Tem giữ vĩnh viễn, không mất khi sang mùa mới, khi rời nhóm, bị xóa khỏi nhóm hay nhóm giải tán. Điểm bảng xếp hạng (của nhóm) mới reset theo mùa. |
-| BR-03 | Ô tem theo trạng thái: đã hoàn thành → con tem (màu theo độ khó: xanh bạc hà Dễ, vàng Vừa, đỏ Khó); tuần hiện tại chưa làm → ô trống; tuần đã qua chưa làm → ô “Lỡ”; tuần chưa tới → ô mờ. |
+| BR-03 | Ô tem theo trạng thái: đã hoàn thành → con tem (màu theo độ khó: xanh bạc hà Dễ, vàng Vừa, đỏ Khó); tuần hiện tại chưa làm → ô trống ghi độ khó, có dấu cộng khi còn làm được; tuần đã qua chưa làm → ô ghi độ khó, bên dưới ghi “Chưa hoàn thành”; tuần chưa tới → ô mờ có ổ khóa và độ khó. |
 | BR-04 | Bố cục mỗi tuần (QĐ-57): 4 cột gồm 3 ô nhiệm vụ thường Dễ / Vừa / Khó và 1 cột riêng bên phải cho Tem hiếm từ nhiệm vụ bí mật; tối đa 4 ô mỗi tuần (mùa 12 tuần: 36 ô thường + 12 ô tem hiếm). Tem hiếm là tem thêm, không thay ô thường. Ô bí mật theo trạng thái: đã hoàn thành → tem hiếm hình ngôi sao; tài khoản đã có Premium (hoặc nhóm đã có người mở nhiệm vụ bí mật tuần đó) nhưng chưa làm → ô ngôi sao nét đứt; tài khoản chưa có Premium và nhóm không có ai mở nhiệm vụ bí mật tuần đó → biểu tượng ổ khóa kèm nhãn “Premium”, không dùng ô nét đứt để không gây hiểu nhầm là đã bỏ lỡ (GT-077); tuần không có nhiệm vụ bí mật → ghi “Không có nhiệm vụ bí mật” trên nền nhạt. |
 | BR-05 | Tuần hiện tại có viền nổi bật và nhãn “(tuần này)”. |
 | BR-06 | Mỗi con tem ứng với 1 lần người dùng cùng nhóm hoàn thành 1 nhiệm vụ. Mỗi người có tối đa 1 tem cho mỗi mã nhiệm vụ (BR-10 của APP-19, QĐ-52): đổi sang nhóm khác cùng thành phố rồi làm lại nhiệm vụ đó thì không nhận tem thứ 2. |
@@ -186,10 +186,10 @@ _Hộ chiếu mùa đang chạy_ (ảnh chụp trước 28/12/2026: thành phố
 | Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
 | --- | --- | --- | --- |
 | AT-01 | Người dùng có tem ở thành phố đang xem, mùa đang diễn ra | Mở tab “Hộ chiếu” | Thấy tên, số tem, tuần hiện tại trên tổng số tuần; các tuần xếp theo luồng chính bước 3, mỗi tuần 3 ô Dễ, Vừa, Khó; không có ô tem hiếm (BR-04, BR-10) |
-| AT-02 | Một mùa có tuần đã làm, tuần bỏ lỡ, tuần này và tuần chưa tới | Xem lưới | Ô đã làm có con tem theo độ khó, ô lỡ ghi “Lỡ”, tuần này có viền và “(tuần này)”, tuần chưa tới làm mờ (BR-03, BR-05) |
+| AT-02 | Một mùa có tuần đã làm, tuần bỏ lỡ, tuần này và tuần chưa tới | Xem lưới | Ô đã làm có con tem theo độ khó, ô đã qua ghi độ khó và “Chưa hoàn thành”, tuần này có viền và “(tuần này)”, ô tuần chưa tới mờ, có ổ khóa và Dễ / Vừa / Khó (BR-03, BR-05) |
 | AT-03 | Người dùng có tem | Bấm một con tem | Mở APP-23 của tem đó (AC-01) |
 | AT-04 | Ô của tuần này còn trống, thành phố đang có nhóm | Bấm ô đó | Mở APP-09 của nhiệm vụ tương ứng (AC-04) |
-| AT-05 | Người dùng có tem ở mùa cũ | Chọn mùa đó ở bộ lọc | Hiện đủ các tuần của mùa, ô không làm ghi “Lỡ” (A2, BR-07) |
+| AT-05 | Người dùng có tem ở mùa cũ | Chọn mùa đó ở bộ lọc | Hiện đủ các tuần của mùa, ô không làm ghi “Chưa hoàn thành” (A2, BR-07) |
 | AT-06 | Thành phố đang chọn chưa có tem nào | Chọn thành phố đó | Hiện trạng thái trống và nút “Xem nhiệm vụ tuần này” mở APP-07 (A1, A3) |
 | AT-07 | Người dùng chưa có nhóm và chưa có tem | Mở APP-22 | Trạng thái trống có thêm “Tạo nhóm” và “Nhập mã nhóm” (A4) |
 | AT-08 | Người dùng đã rời nhóm từng làm nhiệm vụ cùng | Mở APP-22 | Tem nhận trước đó vẫn còn và bấm mở được (BR-02, A5) |
