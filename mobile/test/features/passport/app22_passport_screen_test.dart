@@ -108,24 +108,29 @@ void main() {
     expect(find.textContaining('hiếm'), findsNothing);
   });
 
-  testWidgets('AT-02 (APP-22): ô đã làm có tem, ô lỡ ghi "Lỡ", tuần này có nhãn, tuần chưa tới '
-      'mờ', (tester) async {
+  testWidgets('AT-02 (APP-22): ô đã làm có tem, ô đã qua ghi "Chưa hoàn thành", tuần này có nhãn, '
+      'tuần chưa tới có ổ khóa', (tester) async {
     serve(_data());
 
     await open(tester);
 
     expect(find.bySemanticsLabel('Tem Dễ'), findsOneWidget);
-    expect(find.text('Lỡ'), findsNWidgets(5));
+    expect(find.text('Chưa hoàn thành'), findsNWidgets(5));
     expect(find.text(' (tuần này)'), findsOneWidget);
-    final faded = find.byWidgetPredicate(
-      (w) => w is Semantics && w.properties.label == 'Ô Dễ chưa tới',
-    );
-    expect(
-      tester
-          .widget<Opacity>(find.descendant(of: faded, matching: find.byType(Opacity)).first)
-          .opacity,
-      0.4,
-    );
+    Finder cell(String label) =>
+        find.byWidgetPredicate((w) => w is Semantics && w.properties.label == label);
+    Finder icon(GtIconName name) => find.byWidgetPredicate((w) => w is GtIcon && w.name == name);
+    for (final name in ['Dễ', 'Vừa', 'Khó']) {
+      final upcoming = cell('Ô $name chưa tới');
+      expect(find.descendant(of: upcoming, matching: find.text(name)), findsOneWidget);
+      expect(find.descendant(of: upcoming, matching: icon(GtIconName.lock)), findsOneWidget);
+      expect(
+        find.descendant(of: cell('Ô $name chưa hoàn thành'), matching: find.text(name)),
+        findsAtLeast(1),
+      );
+    }
+    // Ổ khóa chỉ có ở tuần chưa tới
+    expect(icon(GtIconName.lock), findsNWidgets(3));
   });
 
   for (final design in GtDesign.values) {
@@ -167,25 +172,26 @@ void main() {
     expect(app.path, '/missions/8');
   });
 
-  testWidgets('AT-05 (APP-22): chọn mùa cũ thì tải đủ tuần của mùa, ô không làm ghi "Lỡ"', (
-    tester,
-  ) async {
-    serve(_data());
-    when(() => api.getPassport(cityId: 1, seasonId: 1)).thenAnswer(
-      (_) async => _data(
-        seasonId: 1,
-        weeks: [_week(2, PassportWeekStatus.past), _week(1, PassportWeekStatus.past, stamp: 5)],
-      ),
-    );
-    await open(tester);
+  testWidgets(
+    'AT-05 (APP-22): chọn mùa cũ thì tải đủ tuần của mùa, ô không làm ghi "Chưa hoàn thành"',
+    (tester) async {
+      serve(_data());
+      when(() => api.getPassport(cityId: 1, seasonId: 1)).thenAnswer(
+        (_) async => _data(
+          seasonId: 1,
+          weeks: [_week(2, PassportWeekStatus.past), _week(1, PassportWeekStatus.past, stamp: 5)],
+        ),
+      );
+      await open(tester);
 
-    await tapAndAdvance(tester, find.text('Mùa 2'));
-    await tapAndAdvance(tester, find.text('Mùa 1').last);
+      await tapAndAdvance(tester, find.text('Mùa 2'));
+      await tapAndAdvance(tester, find.text('Mùa 1').last);
 
-    verify(() => api.getPassport(cityId: 1, seasonId: 1)).called(1);
-    expect(find.text('Lỡ'), findsNWidgets(5));
-    expect(find.text(' (tuần này)'), findsNothing);
-  });
+      verify(() => api.getPassport(cityId: 1, seasonId: 1)).called(1);
+      expect(find.text('Chưa hoàn thành'), findsNWidgets(5));
+      expect(find.text(' (tuần này)'), findsNothing);
+    },
+  );
 
   testWidgets(
     'AT-06 (APP-22): thành phố chưa có tem thì trống, "Xem nhiệm vụ tuần này" mở APP-07',
@@ -333,6 +339,49 @@ void main() {
       expect(size.width, size.height); // không bị bóp méo
       // Ô chưa có tem không có tên thành phố
       expect(find.text('HÀ NỘI', skipOffstage: false), findsOneWidget);
+    });
+  }
+
+  for (final (width, scale) in [(320.0, 1.0), (320.0, 2.0), (400.0, 1.0)]) {
+    testWidgets('AT-19 (APP-22): dưới con tem có tên nhiệm vụ, tên dài không tràn; máy rộng '
+        '$width, cỡ chữ $scale', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      const long = 'Đi hết phố đi bộ Hồ Gươm rồi ăn kem Tràng Tiền cùng cả nhóm';
+      PassportSlot slot(PassportDifficulty d, int id, String title) => PassportSlot(
+        difficulty: d,
+        stamp: PassportStamp(missionId: id, awardedAt: DateTime(2026, 12, 14), missionTitle: title),
+      );
+      serve(
+        _data(
+          weeks: [
+            PassportWeek(
+              weekNo: 1,
+              status: PassportWeekStatus.current,
+              slots: [
+                slot(PassportDifficulty.easy, 5, 'Bánh mì'),
+                slot(PassportDifficulty.medium, 6, long),
+                _slot(PassportDifficulty.hard, mission: 8),
+              ],
+            ),
+          ],
+        ),
+      );
+      final app = await open(tester);
+      tester.view.physicalSize = Size(width, 1400);
+      await advance(tester);
+
+      expect(tester.takeException(), isNull);
+      final marks = find.byType(StampMark);
+      final name = tester.getRect(find.text('Bánh mì'));
+      expect(name.top, greaterThanOrEqualTo(tester.getRect(marks.at(0)).bottom));
+      expect(tester.getRect(find.text(long)).overlaps(name), isFalse);
+      // Ba con dấu vẫn thẳng hàng dù tên dài ngắn khác nhau
+      expect({for (var i = 0; i < 3; i++) tester.getTopLeft(marks.at(i)).dy}, hasLength(1));
+      expect(find.bySemanticsLabel('Tem Vừa, nhiệm vụ $long'), findsOneWidget);
+
+      await tapAndAdvance(tester, find.text('Bánh mì'));
+      expect(app.path, '/missions/5/stamp');
     });
   }
 }

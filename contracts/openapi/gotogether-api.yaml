@@ -6356,9 +6356,10 @@ components:
         name: { type: string }
     PassportStamp:
       type: object
-      required: [missionId, awardedAt]
+      required: [missionId, missionTitle, awardedAt]
       properties:
         missionId: { type: integer, format: int64 }
+        missionTitle: { type: string }
         awardedAt: { type: string, format: date-time }
         icon: { $ref: "#/components/schemas/StampIcon" }
     PassportSlot:

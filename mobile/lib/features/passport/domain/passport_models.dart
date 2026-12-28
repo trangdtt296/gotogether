@@ -103,6 +103,9 @@ abstract class PassportStamp with _$PassportStamp {
     required int missionId,
     required DateTime awardedAt,
 
+    /// null: máy chủ bản cũ chưa trả tên.
+    String? missionTitle,
+
     /// null: dùng hình theo độ khó.
     StampIcon? icon,
   }) = _PassportStamp;

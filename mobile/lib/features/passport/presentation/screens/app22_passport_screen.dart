@@ -328,24 +328,31 @@ class _WeekCard extends ConsumerWidget {
         children: [
           Row(
             children: [
-              Text(
-                'Tuần ${week.weekNo}',
-                style: GtTextStyles.labelMd.copyWith(color: c.textPrimary),
+              Expanded(
+                child: Wrap(
+                  children: [
+                    Text(
+                      'Tuần ${week.weekNo}',
+                      style: GtTextStyles.labelMd.copyWith(color: c.textPrimary),
+                    ),
+                    if (current)
+                      Text(
+                        ' (tuần này)',
+                        style: GtTextStyles.labelMd.copyWith(color: c.actionText),
+                      ),
+                  ],
+                ),
               ),
-              if (current)
-                Text(' (tuần này)', style: GtTextStyles.labelMd.copyWith(color: c.actionText)),
-              const Spacer(),
               Text('$done/3', style: GtTextStyles.caption.copyWith(color: c.textSecondary)),
             ],
           ),
           const SizedBox(height: GtSpace.s2),
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               for (final slot in week.slots)
                 Expanded(
-                  child: Center(
-                    child: _Cell(week: week, slot: slot, city: city),
-                  ),
+                  child: _Cell(week: week, slot: slot, city: city),
                 ),
             ],
           ),
@@ -355,7 +362,7 @@ class _WeekCard extends ConsumerWidget {
   }
 }
 
-/// STT 5: con tem hoặc ô trống / lỡ / chưa tới (BR-03).
+/// STT 5: con tem hoặc ô trống / chưa hoàn thành / chưa tới (BR-03).
 class _Cell extends ConsumerWidget {
   const _Cell({required this.week, required this.slot, required this.city});
 
@@ -373,6 +380,7 @@ class _Cell extends ConsumerWidget {
     };
     final kind = passportCellOf(week.status, slot);
     final stamp = slot.stamp;
+    final title = stamp?.missionTitle;
     final missionId = slot.missionId;
     final onTap = switch (kind) {
       // AC-01
@@ -395,24 +403,75 @@ class _Cell extends ConsumerWidget {
       caption: stamp == null ? null : stampDateLabel(stamp.awardedAt),
       child: switch (kind) {
         PassportCell.stamped => null,
-        PassportCell.missed => Text('Lỡ', style: GtTextStyles.caption.copyWith(color: c.textMuted)),
-        PassportCell.open when missionId != null => GtIcon(GtIconName.plus, color: c.textMuted),
-        _ => const SizedBox.shrink(),
+        PassportCell.missed => _SlotHint(name: name),
+        PassportCell.upcoming => _SlotHint(name: name, icon: GtIconName.lock),
+        PassportCell.open => _SlotHint(
+          name: name,
+          icon: missionId == null ? null : GtIconName.plus,
+        ),
       },
     );
+    // STT 5: chữ dưới ô là tên nhiệm vụ của con tem, hoặc nói rõ ô đã qua mà chưa làm
+    final note = kind == PassportCell.missed ? 'Chưa hoàn thành' : title;
     final label = switch (kind) {
-      PassportCell.stamped => 'Tem $name',
+      PassportCell.stamped => title == null ? 'Tem $name' : 'Tem $name, nhiệm vụ $title',
       PassportCell.open => 'Ô $name còn trống',
-      PassportCell.missed => 'Lỡ ô $name',
+      PassportCell.missed => 'Ô $name chưa hoàn thành',
       PassportCell.upcoming => 'Ô $name chưa tới',
     };
     return Semantics(
       button: onTap != null,
       label: label,
       excludeSemantics: true,
-      child: Opacity(
-        opacity: kind == PassportCell.upcoming ? 0.4 : 1,
-        child: InkResponse(onTap: onTap, radius: _stampSize / 2, child: mark),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(GtRadius.md),
+        child: Column(
+          children: [
+            mark,
+            // Tên quá 3 dòng đọc đủ ở APP-23
+            if (note != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(GtSpace.s1, GtSpace.s1, GtSpace.s1, 0),
+                child: Text(
+                  note,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: GtTextStyles.caption.copyWith(
+                    color: title == null ? c.textSecondary : c.textPrimary,
+                    fontWeight: title == null ? null : FontWeight.w700,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Trong ô chưa có tem: độ khó, kèm ổ khóa (tuần chưa tới) hoặc dấu cộng (còn làm được).
+class _SlotHint extends StatelessWidget {
+  const _SlotHint({required this.name, this.icon});
+
+  final String name;
+  final GtIconName? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = context.gt.textMuted;
+    return Padding(
+      padding: const EdgeInsets.all(GtSpace.s4),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (icon case final icon?) GtIcon(icon, size: GtSize.iconSm, color: color),
+            Text(name, style: GtTextStyles.labelMd.copyWith(color: color)),
+          ],
+        ),
       ),
     );
   }
