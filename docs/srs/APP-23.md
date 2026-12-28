@@ -132,7 +132,7 @@ _Tem đã nhận_
 | 1 | Nút quay lại | Nút biểu tượng | Có | Không |  |  |
 | 2 | Nút chia sẻ | Nút biểu tượng | Có | Không |  | Theo A2. |
 | 3 | Ảnh kép | Ảnh | Có | Không | Ảnh camera sau lớn, ảnh camera trước nhỏ ở góc | Vuốt trái, phải để chuyển tem. |
-| 4 | Con tem | Ảnh | Có | Không | Tem của lần hoàn thành |  |
+| 4 | Con tem | Ảnh | Có | Không | Tem của lần hoàn thành, cùng hình như STT 5 của APP-22 |  |
 | 5 | Nhãn và tên nhiệm vụ | Nhãn + text | Có | Không | Độ khó, điểm, tuần; tên nhiệm vụ |  |
 | 6 | Thời gian, địa điểm, nhóm | Text | Có | Không | “{giờ}, {thứ} {ngày}, {địa điểm}”; Nhóm “{tên nhóm}” đã hoàn thành nhiệm vụ | Không hiện avatar, tên thành viên (BR-04). |
 | 7 | Nút “Tải ảnh” / “Xem nhiệm vụ” | Nút phụ / nút chính | Có | Không |  | “Xem nhiệm vụ” mở APP-09. Hai nút cố định dưới đáy màn hình, đặt cạnh nhau; không đủ chỗ (máy hẹp, cỡ chữ hệ thống lớn) thì xếp dọc, “Xem nhiệm vụ” ở trên. Nhãn luôn hiện đủ chữ. |

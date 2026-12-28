@@ -86,3 +86,5 @@ databaseChangeLog:
   - include: { file: db/changelog/stamps/202612241900-poster-template-background.sql }
   - include: { file: db/changelog/notifications/202612242000-manual-campaign-stats.sql }
   - include: { file: db/changelog/settings/202612242001-add-manual-push-param.sql }
+  - include: { file: db/changelog/stamps/202612281000-stamp-icon-library.sql }
+  - include: { file: db/changelog/stamps/202612281400-stamp-icon-common-set.sql }

@@ -68,9 +68,31 @@ const fullSeason = {
   thresholdEditable: false,
 };
 
+const bowl = {
+  id: 21,
+  key: "bowl",
+  name: "Tô mì",
+  builtIn: true,
+  imageUrl: null,
+  enabled: true,
+  missionCount: 3,
+  createdAt: "2026-12-28T00:00:00Z",
+};
+const boat = {
+  ...bowl,
+  id: 22,
+  key: "u-1",
+  name: "Thuyền thúng",
+  builtIn: false,
+  imageUrl: "https://img.test/boat.png",
+  enabled: false,
+  missionCount: 0,
+};
+
 function renderScreen(templates: object[] = [basic, night]) {
   server.use(
     http.get("*/api/admin/poster-templates", () => HttpResponse.json(templates)),
+    http.get("*/api/admin/stamp-icons", () => HttpResponse.json([bowl, boat])),
     http.get("*/api/admin/badges", () => HttpResponse.json([pathfinder, fullSeason])),
   );
   render(
@@ -229,4 +251,71 @@ test("ADM-20: huy hiệu Đủ mùa không sửa được ngưỡng (QĐ-74)", a
   fireEvent.click(await screen.findByText("Đủ mùa"));
   expect(screen.getByRole("spinbutton", { name: /Ngưỡng/ })).toHaveAttribute("readonly");
   expect(screen.getByText("Tính theo số tuần thật của từng mùa.")).toBeInTheDocument();
+});
+
+test("AT-02 (ADM-20): thêm hình tem, xem trước trên 3 loại dấu rồi lưu", async () => {
+  url = "tab=stamps";
+  const append = vi.spyOn(FormData.prototype, "append");
+  append.mockClear();
+  server.use(http.post("*/api/admin/stamp-icons", () => HttpResponse.json(boat, { status: 201 })));
+  renderScreen();
+  fireEvent.click(await screen.findByRole("button", { name: "Thêm hình" }));
+  const dialog = await screen.findByRole("dialog");
+  fireEvent.click(within(dialog).getByRole("button", { name: "Lưu" }));
+  expect(within(dialog).getByText("Nhập tên hình.")).toBeInTheDocument();
+  expect(within(dialog).getByText("Chọn hình.")).toBeInTheDocument();
+
+  fireEvent.change(within(dialog).getByRole("textbox", { name: /Tên hình/ }), {
+    target: { value: " Thuyền thúng " },
+  });
+  choose("Hình tem", png(512, 512));
+  for (const name of ["Dễ", "Vừa", "Khó"]) {
+    const stamp = await within(dialog).findByRole("img", { name: `Xem trước tem ${name}` });
+    expect(stamp.querySelector("image")).toHaveAttribute("href", "blob:poster");
+  }
+  fireEvent.click(within(dialog).getByRole("button", { name: "Lưu" }));
+
+  expect(await screen.findByText("Đã lưu Thuyền thúng.")).toBeInTheDocument();
+  expect(Object.fromEntries(append.mock.calls)).toMatchObject({
+    name: "Thuyền thúng",
+    image: { name: "512x512.png" },
+  });
+});
+
+test("AT-03 (ADM-20): tắt hình đang dùng; không có nút xóa", async () => {
+  url = "tab=stamps";
+  let body: unknown;
+  server.use(
+    http.put("*/api/admin/stamp-icons/21/enabled", async ({ request }) => {
+      body = await request.json();
+      return HttpResponse.json({ ...bowl, enabled: false });
+    }),
+  );
+  renderScreen();
+  const card = await screen.findByRole("listitem", { name: "Tô mì" });
+  expect(within(card).getByText(/3 nhiệm vụ đang dùng/)).toBeInTheDocument();
+  expect(within(card).queryByRole("button", { name: "Sửa" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /Xóa/ })).not.toBeInTheDocument();
+  fireEvent.click(within(card).getByRole("switch"));
+  await waitFor(() => expect(body).toEqual({ enabled: false }));
+});
+
+test("AT-04 (ADM-20): sai kích thước thì MSG-A20-01, nền không trong suốt thì MSG-A20-04", async () => {
+  url = "tab=stamps";
+  server.use(
+    http.post("*/api/admin/stamp-icons", () =>
+      HttpResponse.json({ status: 400, code: "MSG-A20-04" }, { status: 400 }),
+    ),
+  );
+  renderScreen();
+  fireEvent.click(await screen.findByRole("button", { name: "Thêm hình" }));
+  fireEvent.change(screen.getByRole("textbox", { name: /Tên hình/ }), { target: { value: "Ảnh" } });
+  for (const file of [png(512, 511), png(512, 512, 1024 * 1024 + 1)]) {
+    choose("Hình tem", file);
+    expect(await screen.findByText(requireMsg("MSG-A20-01").body)).toBeInTheDocument();
+  }
+  choose("Hình tem", png(512, 512));
+  expect(await screen.findByText("512x512.png")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Lưu" }));
+  expect(await screen.findByText(requireMsg("MSG-A20-04").body)).toBeInTheDocument();
 });

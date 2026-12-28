@@ -263,6 +263,7 @@ class _Cell extends ConsumerWidget {
           size: _stampSize,
           kind: stamped ? PassportCell.stamped : PassportCell.open,
           city: city,
+          icon: slot.icon,
           child: stamped
               ? null
               : Text('Chưa có', style: GtTextStyles.caption.copyWith(color: c.textMuted)),

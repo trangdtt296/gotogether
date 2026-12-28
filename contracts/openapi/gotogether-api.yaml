@@ -3014,6 +3014,88 @@ paths:
           content:
             application/problem+json:
               schema: { $ref: "#/components/schemas/Problem" }
+  /admin/stamp-icons:
+    get:
+      tags: [Admin – Mẫu poster và huy hiệu]
+      operationId: listStampIcons
+      summary: Danh sách hình tem (ADM-20 luồng chính 2)
+      responses:
+        "200":
+          description: Hình theo thứ tự hiện khi chọn
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/AdminStampIcon" } }
+    post:
+      tags: [Admin – Mẫu poster và huy hiệu]
+      operationId: addStampIcon
+      summary: Thêm hình tem, ở trạng thái Tắt (ADM-20 AC-02)
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [name, image]
+              properties:
+                name: { type: string, minLength: 1, maxLength: 30 }
+                image: { type: string, format: binary, description: "PNG 512 × 512, nền trong suốt, tối đa 1 MB" }
+      responses:
+        "201":
+          description: Hình vừa thêm
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminStampIcon" }
+        "400":
+          description: MSG-A20-01 tệp sai định dạng, dung lượng, kích thước; MSG-A20-04 nền không trong suốt
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+  /admin/stamp-icons/{id}:
+    put:
+      tags: [Admin – Mẫu poster và huy hiệu]
+      operationId: renameStampIcon
+      summary: Đổi tên hình tem đã tải lên (ADM-20)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SaveStampIconRequest" }
+      responses:
+        "200":
+          description: Hình sau khi sửa
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminStampIcon" }
+        "404":
+          description: Không có hình, hoặc là hình có sẵn
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+  /admin/stamp-icons/{id}/enabled:
+    put:
+      tags: [Admin – Mẫu poster và huy hiệu]
+      operationId: setStampIconEnabled
+      summary: Bật hoặc tắt hình tem (ADM-20 BR-07)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EnabledRequest" }
+      responses:
+        "200":
+          description: Hình sau khi đổi
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminStampIcon" }
+        "404":
+          description: Không có hình
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
   /admin/badges:
     get:
       tags: [Admin – Mẫu poster và huy hiệu]
@@ -4193,6 +4275,7 @@ components:
         otherGroupName: { type: string }
         otherGroupCityName: { type: string }
         completedAt: { type: string, format: date-time }
+        stampIcon: { $ref: "#/components/schemas/StampIcon" }
     AppMissionGroup:
       type: object
       required: [id, name]
@@ -4663,6 +4746,7 @@ components:
         radiusM: { type: [integer, "null"], format: int32, description: "30–500 m; bỏ trống thì dùng bán kính mặc định (V-03)" }
         address: { type: [string, "null"], maxLength: 255 }
         difficulty: { type: string, enum: [EASY, MEDIUM, HARD] }
+        stampIconId: { type: [integer, "null"], format: int64, description: "Hình tem đang bật (BR-09); bỏ trống thì tem dùng hình theo độ khó" }
         status: { type: string, enum: [DRAFT, READY], description: Nhiệm vụ đã lên lịch / phát hành bỏ qua trường này }
     MissionDetailResponse:
       type: object
@@ -4680,6 +4764,8 @@ components:
         radiusM: { type: [integer, "null"], format: int32 }
         address: { type: [string, "null"] }
         difficulty: { type: string, enum: [EASY, MEDIUM, HARD] }
+        stampIcon:
+          oneOf: [{ $ref: "#/components/schemas/StampIconOption" }, { type: "null" }]
         source: { type: string, enum: [INTERNAL, PROPOSAL] }
         proposerName: { type: [string, "null"] }
         status: { type: string, enum: [DRAFT, READY, SCHEDULED, PUBLISHED] }
@@ -4688,7 +4774,7 @@ components:
         updatedAt: { type: [string, "null"], format: date-time }
     MissionEditorOptionsResponse:
       type: object
-      required: [defaultRadiusM, minRadiusM, maxRadiusM, pointsEasy, pointsMedium, pointsHard]
+      required: [defaultRadiusM, minRadiusM, maxRadiusM, pointsEasy, pointsMedium, pointsHard, stampIcons]
       properties:
         defaultRadiusM: { type: integer, format: int32 }
         minRadiusM: { type: integer, format: int32 }
@@ -4696,6 +4782,7 @@ components:
         pointsEasy: { type: integer, format: int32 }
         pointsMedium: { type: integer, format: int32 }
         pointsHard: { type: integer, format: int32 }
+        stampIcons: { type: array, description: Các hình tem đang bật (BR-09), items: { $ref: "#/components/schemas/StampIconOption" } }
     CloneMissionRequest:
       type: object
       required: [cityId]
@@ -5179,6 +5266,7 @@ components:
         photoHidden: { type: boolean }
         prevMissionId: { type: integer, format: int64, nullable: true }
         nextMissionId: { type: integer, format: int64, nullable: true }
+        icon: { $ref: "#/components/schemas/StampIcon" }
     AlbumOption:
       type: object
       required: [id, name]
@@ -5281,6 +5369,39 @@ components:
       properties:
         name: { type: string, minLength: 1, maxLength: 30 }
         textTone: { type: string, enum: [DARK, LIGHT] }
+    StampIcon:
+      type: object
+      description: Hình ở giữa con tem (ADM-20 BR-06); không có thì dùng hình theo độ khó
+      required: [key]
+      properties:
+        key: { type: string, description: "Khóa hình có sẵn, trùng tên tệp ở contracts/design/stamps" }
+        imageUrl: { type: string, nullable: true, description: Ảnh PNG một màu do admin tải lên; hình có sẵn thì trống }
+    StampIconOption:
+      type: object
+      required: [id, key, name, enabled]
+      properties:
+        id: { type: integer, format: int64 }
+        key: { type: string }
+        name: { type: string }
+        imageUrl: { type: string, nullable: true }
+        enabled: { type: boolean }
+    AdminStampIcon:
+      type: object
+      required: [id, key, name, builtIn, enabled, missionCount, createdAt]
+      properties:
+        id: { type: integer, format: int64 }
+        key: { type: string }
+        name: { type: string }
+        builtIn: { type: boolean, description: "Hình có sẵn, app và web vẽ theo key, không đổi tên được" }
+        imageUrl: { type: string, nullable: true }
+        enabled: { type: boolean }
+        missionCount: { type: integer, description: Số nhiệm vụ đang dùng hình này }
+        createdAt: { type: string, format: date-time }
+    SaveStampIconRequest:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 30 }
     EnabledRequest:
       type: object
       required: [enabled]
@@ -5405,6 +5526,7 @@ components:
       properties:
         difficulty: { type: string, enum: [EASY, MEDIUM, HARD] }
         missionId: { type: integer, format: int64, nullable: true }
+        icon: { $ref: "#/components/schemas/StampIcon" }
     CityStampWeek:
       type: object
       required: [weekNo, slots]
@@ -6238,6 +6360,7 @@ components:
       properties:
         missionId: { type: integer, format: int64 }
         awardedAt: { type: string, format: date-time }
+        icon: { $ref: "#/components/schemas/StampIcon" }
     PassportSlot:
       type: object
       required: [difficulty]

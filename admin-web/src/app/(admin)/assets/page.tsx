@@ -1,4 +1,4 @@
-// ADM-20 Mẫu poster và huy hiệu – docs/srs/ADM-20.md
+// ADM-20 Mẫu poster, tem và huy hiệu – docs/srs/ADM-20.md
 import { DesignAssetScreen } from "@/features/design-assets/components/DesignAssetScreen";
 import { requireScreen } from "@/lib/auth/session";
 

@@ -223,6 +223,8 @@ ${iconFiles.map((f) => `  ${JSON.stringify(basename(f, ".svg"))}: <>${jsxIcon(f)
 `,
 );
 copyDir("logos", "admin-web/public/brand");
+// Hình tem có sẵn (ADM-20 BR-06): một màu, nơi hiển thị tự tô. Tên tệp là khóa lưu ở stamp_icon.icon_key.
+copyDir("stamps", "admin-web/public/stamps");
 
 // ===================== Mobile: Dart =====================
 const dartColor = (hex) => {
@@ -401,6 +403,14 @@ abstract final class GtLogoAssets {
 ${logoFiles.map((f) => `  static const ${camel(basename(f, ".svg"))} = 'assets/design/logos/${f}';`).join("\n")}
 }`;
 
+const stampFiles = readdirSync(join(src, "stamps")).filter((n) => n.endsWith(".svg")).sort();
+const stampClass = `/// Hình tem có sẵn theo khóa máy chủ trả (ADM-20 BR-06).
+abstract final class GtStampAssets {
+  static const byKey = <String, String>{
+${stampFiles.map((f) => `    '${basename(f, ".svg")}': 'assets/design/stamps/${f}',`).join("\n")}
+  };
+}`;
+
 write(
   "mobile/lib/design_system/tokens/gt_tokens.g.dart",
   `// ${HEADER}
@@ -436,7 +446,10 @@ ${textClass}
 ${iconEnum}
 
 ${logoClass}
+
+${stampClass}
 `,
 );
 copyDir("icons", "mobile/assets/design/icons");
 copyDir("logos", "mobile/assets/design/logos");
+copyDir("stamps", "mobile/assets/design/stamps");

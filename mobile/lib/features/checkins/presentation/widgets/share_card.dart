@@ -13,6 +13,7 @@ class ShareCard extends StatelessWidget {
     required this.difficulty,
     required this.city,
     required this.dateLabel,
+    this.icon,
   });
 
   final ImageProvider photo;
@@ -20,6 +21,7 @@ class ShareCard extends StatelessWidget {
   final PassportDifficulty difficulty;
   final String city;
   final String dateLabel;
+  final StampIcon? icon;
 
   // Màu theo bộ giao diện đang chọn (APP-42 BR-14)
   @override
@@ -54,6 +56,7 @@ class ShareCard extends StatelessWidget {
                         difficulty: difficulty,
                         city: city,
                         dateLabel: dateLabel,
+                        icon: icon,
                         size: 112,
                       ),
                     ),

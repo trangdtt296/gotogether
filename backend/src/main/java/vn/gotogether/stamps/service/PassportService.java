@@ -136,7 +136,7 @@ public class PassportService implements StampApi {
                       stamps.stream()
                           .filter(s -> s.weekId() == w.id() && s.slot().equals(difficulty))
                           .findFirst()
-                          .map(s -> new PassportStamp(s.missionId(), s.awardedAt()))
+                          .map(s -> new PassportStamp(s.missionId(), s.awardedAt(), s.icon()))
                           .orElse(null);
                   Long mission =
                       status == WeekStatus.CURRENT && stamp == null

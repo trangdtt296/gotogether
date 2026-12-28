@@ -22,6 +22,7 @@ import 'package:gotogether/features/checkins/presentation/widgets/stamp_badge.da
 import 'package:gotogether/features/missions/presentation/controllers/app09_mission_controller.dart';
 import 'package:gotogether/features/passport/domain/passport_models.dart';
 import 'package:gotogether/features/passport/presentation/controllers/app22_passport_controller.dart';
+import 'package:gotogether/features/passport/presentation/widgets/stamp_picture.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -99,6 +100,11 @@ class _App20DoneScreenState extends ConsumerState<App20DoneScreen>
     if (_sharing) return;
     setState(() => _sharing = true);
     try {
+      await precacheStampPicture(
+        context,
+        ref.read(app09MissionProvider(widget.missionId)).value?.stampIcon,
+      );
+      if (!mounted) return;
       final boundary = _shareKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
       if (boundary == null) return;
       final image = await boundary.toImage(pixelRatio: 3);
@@ -164,6 +170,7 @@ class _App20DoneScreenState extends ConsumerState<App20DoneScreen>
                     difficulty: difficulty,
                     city: city,
                     dateLabel: date,
+                    icon: mission?.stampIcon,
                   ),
                 ),
               ),
@@ -219,6 +226,7 @@ class _App20DoneScreenState extends ConsumerState<App20DoneScreen>
                                           difficulty: difficulty,
                                           city: city,
                                           dateLabel: date,
+                                          icon: mission?.stampIcon,
                                         ),
                                       ),
                                     ),

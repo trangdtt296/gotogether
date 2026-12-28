@@ -1,18 +1,9 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useId, useState } from "react";
-import {
-  Banner,
-  Button,
-  Dialog,
-  fieldStyles,
-  Icon,
-  Input,
-  RadioGroup,
-  toast,
-} from "@/components/ui";
-import { FRAMES, isValidPosterFile, type Frame } from "@/features/design-assets/poster-file";
+import { useState } from "react";
+import { Banner, Button, Dialog, fieldStyles, Input, RadioGroup, toast } from "@/components/ui";
+import { FRAMES, isValidPng, type Frame } from "@/features/design-assets/png-file";
 import {
   savedMessage,
   TEMPLATE_NAME_MAX,
@@ -24,6 +15,7 @@ import {
 import { api, unwrap } from "@/lib/api/client";
 import { errorMessageOf, isBusinessError } from "@/lib/http";
 import { requireMsg } from "@/lib/messages";
+import { FilePicker, RevokeUrl } from "./FilePicker";
 import { PosterPreview } from "./PosterPreview";
 import styles from "./assets.module.css";
 
@@ -73,7 +65,7 @@ export function TemplateDialog({
 
   // V-01
   const pick = async (frame: Frame, file: File) => {
-    const valid = await isValidPosterFile(file, frame);
+    const valid = await isValidPng(file, FRAMES[frame]);
     setFileErrors((e) => ({
       ...e,
       [frame]: valid ? undefined : requireMsg("MSG-A20-01").body,
@@ -143,7 +135,8 @@ export function TemplateDialog({
             FRAME_KEYS.map((frame) => (
               <FilePicker
                 key={frame}
-                frame={frame}
+                label={`Ảnh nền ${FRAMES[frame].label.toLowerCase()}`}
+                hint={`PNG ${FRAMES[frame].width} × ${FRAMES[frame].height}, tối đa ${FRAMES[frame].maxMb} MB.`}
                 fileName={picked[frame]?.file.name}
                 error={fileErrors[frame]}
                 onPick={(file) => pick(frame, file)}
@@ -175,55 +168,5 @@ export function TemplateDialog({
         <RevokeUrl key={frame} url={picked[frame]?.url} />
       ))}
     </Dialog>
-  );
-}
-
-/** Giải phóng địa chỉ tạm khi chọn ảnh khác hoặc đóng hộp thoại. */
-function RevokeUrl({ url }: { url?: string }) {
-  useEffect(() => () => (url ? URL.revokeObjectURL(url) : undefined), [url]);
-  return null;
-}
-
-function FilePicker({
-  frame,
-  fileName,
-  error,
-  onPick,
-}: {
-  frame: Frame;
-  fileName?: string;
-  error?: string;
-  onPick: (file: File) => void;
-}) {
-  const id = useId();
-  const { label, width, height } = FRAMES[frame];
-  return (
-    <div className={styles.file}>
-      <span className={fieldStyles.label}>Ảnh nền {label.toLowerCase()}</span>
-      <label htmlFor={id} className={styles.pick}>
-        <Icon name={fileName ? "image" : "plus"} size={20} />
-        <span className={styles.fileName}>{fileName ?? "Chọn ảnh"}</span>
-        <input
-          id={id}
-          type="file"
-          accept="image/png"
-          aria-label={`Ảnh nền ${label.toLowerCase()}`}
-          aria-describedby={`${id}-note`}
-          aria-invalid={!!error || undefined}
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            if (file) onPick(file);
-            e.target.value = "";
-          }}
-        />
-      </label>
-      <span
-        id={`${id}-note`}
-        className={error ? fieldStyles.error : fieldStyles.hint}
-        role={error ? "alert" : undefined}
-      >
-        {error ?? `PNG ${width} × ${height}, tối đa 5 MB.`}
-      </span>
-    </div>
   );
 }

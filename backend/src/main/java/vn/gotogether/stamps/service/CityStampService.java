@@ -78,13 +78,11 @@ public class CityStampService {
         SLOTS.stream()
             .map(
                 difficulty ->
-                    new CityStampSlot(
-                        difficulty,
-                        stamps.stream()
-                            .filter(s -> s.weekId() == w.id() && s.slot().equals(difficulty))
-                            .findFirst()
-                            .map(StampRow::missionId)
-                            .orElse(null)))
+                    stamps.stream()
+                        .filter(s -> s.weekId() == w.id() && s.slot().equals(difficulty))
+                        .findFirst()
+                        .map(s -> new CityStampSlot(difficulty, s.missionId(), s.icon()))
+                        .orElse(new CityStampSlot(difficulty, null, null)))
             .toList());
   }
 }

@@ -31,12 +31,14 @@ void main() {
   late _Api api;
   late File photo;
   late GtDifficulty difficulty;
+  StampIcon? stampIcon;
 
   setUpAll(() => SharePlatform.instance = share);
 
   setUp(() {
     share.shared.clear();
     difficulty = GtDifficulty.medium;
+    stampIcon = null;
     photo = File('${Directory.systemTemp.createTempSync('app20').path}/dual.png')
       ..writeAsBytesSync(base64Decode(_png));
     api = _Api();
@@ -53,6 +55,7 @@ void main() {
         deadline: DateTime.utc(2026, 12, 27, 16, 59),
         groupStatus: MissionGroupStatus.completed,
         group: const MissionGroup(id: 3, name: 'Nhóm Đi Đâu Đó'),
+        stampIcon: stampIcon,
       ),
     );
   });
@@ -173,6 +176,15 @@ void main() {
       );
     });
   }
+
+  testWidgets('AT-09 (APP-20): hình tem của nhiệm vụ có ở con tem và ảnh chia sẻ', (tester) async {
+    stampIcon = const StampIcon(key: 'bowl');
+    await open(tester);
+
+    final badges = tester.widgetList<StampBadge>(find.byType(StampBadge, skipOffstage: false));
+    expect(badges.map((b) => b.icon), [stampIcon, stampIcon]);
+    expect(find.byType(StampMotif, skipOffstage: false), findsNothing);
+  });
 
   testWidgets('AT-07 (APP-20): máy bật giảm chuyển động thì hiện luôn con tem', (tester) async {
     tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(

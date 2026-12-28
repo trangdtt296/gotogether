@@ -123,7 +123,7 @@ _Tem ở Hà Nội qua các mùa_
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Đầu trang | Text | Có | Không | “Tem ở {thành phố}”; “x tem · y mùa đã tham gia” |  |
 | 2 | Bộ lọc mùa | Danh sách chọn 1 | Có | Có | Mùa hiện tại | Gồm các mùa đã có tem và mùa đang diễn ra. |
-| 3 | Lưới tem theo tuần | Lưới | Có | Không |  | Bấm được từng ô có tem. Hình tem theo độ khó như STT 5 của APP-22; ở dưới ghi độ khó thay cho ngày. Câu hướng dẫn đặt trên lưới. |
+| 3 | Lưới tem theo tuần | Lưới | Có | Không |  | Bấm được từng ô có tem. Con dấu và hình tem như STT 5 của APP-22; ở dưới ghi độ khó thay cho ngày. Câu hướng dẫn đặt trên lưới. |
 | 4 | Khối trống | Khối | Khi mùa chưa có tem | Không |  | Theo E3. |
 
 ## 7. Mô tả hành động

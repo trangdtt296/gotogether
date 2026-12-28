@@ -391,6 +391,7 @@ class _Cell extends ConsumerWidget {
       size: _stampSize,
       kind: kind,
       city: city,
+      icon: stamp?.icon,
       caption: stamp == null ? null : stampDateLabel(stamp.awardedAt),
       child: switch (kind) {
         PassportCell.stamped => null,

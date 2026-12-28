@@ -83,6 +83,7 @@ flutter:
   assets:
     - assets/design/icons/
     - assets/design/logos/
+    - assets/design/stamps/
     # APP-02: 3 ảnh minh họa giới thiệu cách chơi (BR-05, đóng gói trong app)
     - assets/onboarding/
     # APP-03: logo Google / Apple trên nút đăng nhập (giữ đúng màu thương hiệu, không theo token)
