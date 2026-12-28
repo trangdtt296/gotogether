@@ -1,10 +1,14 @@
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:gotogether/app/router/routes.dart';
 import 'package:gotogether/design_system/design_system.dart';
 import 'package:gotogether/features/passport/data/collection_api.dart';
 import 'package:gotogether/features/passport/domain/collection_models.dart';
+import 'package:gotogether/features/passport/domain/passport_models.dart';
 import 'package:gotogether/features/passport/presentation/screens/app26_collection_screen.dart';
+import 'package:gotogether/features/passport/presentation/widgets/stamp_mark.dart';
+import 'package:gotogether/features/passport/presentation/widgets/stamp_picture.dart';
 import 'package:gotogether/features/profile/data/profile_api.dart';
 import 'package:gotogether/features/profile/domain/profile_models.dart';
 import 'package:material_ui/material_ui.dart';
@@ -158,4 +162,32 @@ void main() {
     await tapAndAdvance(tester, find.text('Người dẫn đường'));
     expect(find.text('Tiến độ 1/5'), findsOneWidget);
   });
+
+  testWidgets(
+    'AT-07 (APP-26): huy hiệu có hình thì hiện hình đó, không có thì biểu tượng theo mã',
+    (tester) async {
+      when(api.getCollection).thenAnswer(
+        (_) async => _data.copyWith(
+          badges: [
+            ..._data.badges,
+            const CollectionBadge(
+              code: 'CUSTOM_1',
+              name: 'Mọt cà phê',
+              description: 'Có 5 tem',
+              earned: false,
+              progress: 2,
+              target: 5,
+              icon: StampIcon(key: 'coffee'),
+            ),
+          ],
+        ),
+      );
+      await open(tester);
+
+      final pictures = tester.widgetList<StampPicture>(find.byType(StampPicture));
+      expect([for (final p in pictures) p.icon?.key], [null, null, 'coffee']);
+      expect(find.byType(SvgPicture), findsWidgets);
+      expect(find.byType(StampMotif), findsNothing);
+    },
+  );
 }

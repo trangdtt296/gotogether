@@ -54,6 +54,7 @@ export const ACTION_LABELS: Record<string, string> = {
   STAMP_ICON_UPDATE: "Sửa hình tem",
   STAMP_ICON_ENABLE: "Bật hình tem",
   STAMP_ICON_DISABLE: "Tắt hình tem",
+  BADGE_CREATE: "Thêm huy hiệu",
   BADGE_UPDATE: "Sửa huy hiệu",
   NOTIFICATION_SEND: "Gửi thông báo đẩy",
   SYSTEM_PARAMETER_UPDATE: "Đổi tham số",

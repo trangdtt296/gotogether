@@ -16,6 +16,7 @@ import 'package:gotogether/core/time/vn_time.dart';
 import 'package:gotogether/design_system/design_system.dart';
 import 'package:gotogether/features/passport/domain/collection_models.dart';
 import 'package:gotogether/features/passport/presentation/controllers/app26_collection_controller.dart';
+import 'package:gotogether/features/passport/presentation/widgets/stamp_picture.dart';
 import 'package:gotogether/features/profile/data/profile_api.dart';
 import 'package:gotogether/features/system_status/presentation/controllers/system_overlay_controller.dart';
 import 'package:material_ui/material_ui.dart';
@@ -409,6 +410,7 @@ class _BadgeIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.gt;
     final earned = badge.earned;
+    final ink = earned ? c.premiumText : c.textMuted;
     return Semantics(
       label: '${badge.name}, ${earned ? 'đã đạt' : 'chưa đạt'}',
       child: Container(
@@ -420,10 +422,12 @@ class _BadgeIcon extends StatelessWidget {
           border: Border.all(color: earned ? c.accent : c.borderDefault, width: 2.5),
         ),
         alignment: Alignment.center,
-        child: GtIcon(
-          _badgeIcon(badge.code),
-          size: size * 0.46,
-          color: earned ? c.premiumText : c.textMuted,
+        // ADM-20 BR-09: hình admin chọn, không có hoặc tải lỗi thì biểu tượng theo mã
+        child: StampPicture(
+          icon: badge.icon,
+          size: size * 0.56,
+          color: ink,
+          fallback: GtIcon(_badgeIcon(badge.code), size: size * 0.46, color: ink),
         ),
       ),
     );

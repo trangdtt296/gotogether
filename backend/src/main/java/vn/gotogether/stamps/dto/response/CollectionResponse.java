@@ -2,6 +2,7 @@ package vn.gotogether.stamps.dto.response;
 
 import java.time.Instant;
 import java.util.List;
+import vn.gotogether.missions.api.StampIcon;
 
 /**
  * Bộ sưu tập của tôi (APP-26): thành tích cá nhân qua mọi nhóm. Tên, ảnh, số nhóm lấy từ APP-40.
@@ -31,6 +32,7 @@ public record CollectionResponse(
 
   /**
    * @param code mã ổn định để app chọn biểu tượng (vd FIRST_TRIP)
+   * @param icon hình admin chọn (ADM-20 BR-09); {@code null} thì dùng biểu tượng theo mã
    * @param awardedAt {@code null} khi chưa đạt (A1)
    * @param progress tiến độ hiện tại, tối đa bằng {@code target}
    */
@@ -41,5 +43,6 @@ public record CollectionResponse(
       boolean earned,
       Instant awardedAt,
       int progress,
-      int target) {}
+      int target,
+      StampIcon icon) {}
 }

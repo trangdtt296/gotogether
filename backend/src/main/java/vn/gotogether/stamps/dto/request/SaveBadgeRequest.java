@@ -7,9 +7,10 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 /**
- * Sửa huy hiệu (ADM-20 BR-04). Loại chỉ số và biểu tượng cố định.
+ * Sửa huy hiệu (ADM-20 BR-04). Loại chỉ số cố định từ lúc tạo.
  *
  * @param threshold ngưỡng đạt; bỏ qua với huy hiệu "Đủ mùa" vì tính theo số tuần của mùa (QĐ-74)
+ * @param stampIconId hình chọn từ danh sách hình tem; chỉ huy hiệu có sẵn được bỏ trống (BR-09)
  */
 public record SaveBadgeRequest(
     @NotBlank(message = "Nhập tên huy hiệu.")
@@ -22,4 +23,5 @@ public record SaveBadgeRequest(
         @Min(value = 1, message = "Ngưỡng từ 1 đến 999.")
         @Max(value = 999, message = "Ngưỡng từ 1 đến 999.")
         Integer threshold,
-    @NotNull Boolean enabled) {}
+    @NotNull Boolean enabled,
+    Long stampIconId) {}

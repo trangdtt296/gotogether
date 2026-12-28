@@ -12,9 +12,10 @@ class StampPicture extends StatelessWidget {
   const StampPicture({
     super.key,
     required this.icon,
-    required this.difficulty,
     required this.size,
     required this.color,
+    this.difficulty = PassportDifficulty.easy,
+    this.fallback,
   });
 
   final StampIcon? icon;
@@ -22,9 +23,12 @@ class StampPicture extends StatelessWidget {
   final double size;
   final Color color;
 
+  /// Thay cho hình theo độ khó, dùng ở huy hiệu (APP-26).
+  final Widget? fallback;
+
   @override
   Widget build(BuildContext context) {
-    final motif = StampMotif(difficulty: difficulty, size: size, color: color);
+    final motif = fallback ?? StampMotif(difficulty: difficulty, size: size, color: color);
     if (icon?.imageUrl case final url?) {
       return Image(
         image: _uploaded(url),

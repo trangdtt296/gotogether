@@ -7,6 +7,7 @@ import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -203,6 +204,69 @@ class DesignAssetAcceptanceIntegrationTest {
   }
 
   @Test
+  void AT_05_ADM20_themHuyHieu_batLenThiTraoVaHienHinhTrenApp() throws Exception {
+    long coffee = id("SELECT id FROM stamp_icon WHERE icon_key = 'coffee'");
+    String body =
+        createBadge("Mọt cà phê", "STAMP_COUNT", coffee)
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.enabled").value(false))
+            .andExpect(jsonPath("$.builtIn").value(false))
+            .andExpect(jsonPath("$.stampIcon.key").value("coffee"))
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+    long id = ((Number) JsonPath.read(body, "$.id")).longValue();
+    String code = JsonPath.read(body, "$.code");
+    long user = user();
+    // Mới tạo đang Tắt nên người chơi chưa thấy
+    assertThat(shown(user, code)).isNull();
+
+    saveBadge(id, "Mọt cà phê", "Có 2 tem", 2, true, coffee).andExpect(status().isOk());
+    CollectionBadge shown = shown(user, code);
+    assertThat(shown.earned()).isFalse();
+    assertThat(shown.target()).isEqualTo(2);
+    assertThat(shown.icon().key()).isEqualTo("coffee");
+    assertThat(auditActions("BADGE", id)).containsExactly("BADGE_CREATE", "BADGE_UPDATE");
+
+    // Tắt hình ở tab Tem: huy hiệu vẫn giữ hình và lưu được, huy hiệu mới không chọn được nữa
+    jdbc.update("UPDATE stamp_icon SET enabled = FALSE WHERE id = ?", coffee);
+    saveBadge(id, "Mọt cà phê", "Có 3 tem", 3, true, coffee)
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.stampIcon.enabled").value(false));
+    createBadge("Khác", "STAMP_COUNT", coffee).andExpect(status().isBadRequest());
+  }
+
+  @Test
+  void AT_06_ADM20_huyHieuMoiBatBuocCoHinhVaDieuKienHopLe() throws Exception {
+    long sea = id("SELECT id FROM stamp_icon WHERE icon_key = 'sea'");
+    createBadge("Thiếu hình", "CITY_COUNT", null).andExpect(status().isBadRequest());
+    createBadge("Tem hiếm", "RARE_STAMP_COUNT", sea).andExpect(status().isBadRequest());
+    createBadge("Đủ mùa 2", "FULL_SEASON_WEEKS", sea).andExpect(status().isBadRequest());
+
+    String body =
+        createBadge("Dân biển", "CITY_COUNT", sea)
+            .andExpect(status().isCreated())
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+    long id = ((Number) JsonPath.read(body, "$.id")).longValue();
+    saveBadge(id, "Dân biển", "Mô tả", 2, true, null).andExpect(status().isBadRequest());
+  }
+
+  @Test
+  void AT_07_ADM20_huyHieuCoSan_doiHinhRoiTraVeBieuTuongCoSan() throws Exception {
+    long mountain = id("SELECT id FROM stamp_icon WHERE icon_key = 'mountain'");
+    long pathfinder = badge("PATHFINDER");
+    long user = user();
+    saveBadge(pathfinder, "Người dẫn đường", "Mô tả", 5, true, mountain)
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.builtIn").value(true));
+    assertThat(shown(user).icon().key()).isEqualTo("mountain");
+    saveBadge(pathfinder, "Người dẫn đường", "Mô tả", 5, true).andExpect(status().isOk());
+    assertThat(shown(user).icon()).isNull();
+  }
+
+  @Test
   void ADM20_chiQuanTriVaNoiDung() throws Exception {
     for (String path : List.of("/admin/poster-templates", "/admin/badges")) {
       mvc.perform(get(path).header("Authorization", token(AdminRole.ADMIN)))
@@ -216,8 +280,12 @@ class DesignAssetAcceptanceIntegrationTest {
   }
 
   private CollectionBadge shown(long user) {
+    return shown(user, "PATHFINDER");
+  }
+
+  private CollectionBadge shown(long user, String code) {
     return collections.collection(user).badges().stream()
-        .filter(b -> b.code().equals("PATHFINDER"))
+        .filter(b -> b.code().equals(code))
         .findFirst()
         .orElse(null);
   }
@@ -261,10 +329,26 @@ class DesignAssetAcceptanceIntegrationTest {
 
   private ResultActions saveBadge(
       long id, String name, String description, int threshold, boolean enabled) throws Exception {
+    return saveBadge(id, name, description, threshold, enabled, null);
+  }
+
+  private ResultActions saveBadge(
+      long id, String name, String description, int threshold, boolean enabled, Long icon)
+      throws Exception {
     return putJson(
         "/admin/badges/" + id,
-        "{\"name\":\"%s\",\"description\":\"%s\",\"threshold\":%d,\"enabled\":%s}"
-            .formatted(name, description, threshold, enabled));
+        "{\"name\":\"%s\",\"description\":\"%s\",\"threshold\":%d,\"enabled\":%s,\"stampIconId\":%s}"
+            .formatted(name, description, threshold, enabled, icon));
+  }
+
+  private ResultActions createBadge(String name, String rule, Long icon) throws Exception {
+    return mvc.perform(
+        post("/admin/badges")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(
+                "{\"name\":\"%s\",\"description\":\"Có 2 tem\",\"ruleType\":\"%s\",\"threshold\":2,\"stampIconId\":%s}"
+                    .formatted(name, rule, icon))
+            .header("Authorization", content));
   }
 
   private ResultActions putJson(String path, String body) throws Exception {

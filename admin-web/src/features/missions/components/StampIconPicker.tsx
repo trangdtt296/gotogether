@@ -1,4 +1,9 @@
-import { StampPicture, StampPreview, type StampDifficulty } from "@/components/stamps";
+import {
+  StampIconOptions,
+  StampPicture,
+  StampPreview,
+  type StampDifficulty,
+} from "@/components/stamps";
 import type { MissionEditorOptions } from "@/features/missions/types";
 import styles from "./missions.module.css";
 
@@ -23,27 +28,22 @@ export function StampIconPicker({
   city?: string;
   disabled?: boolean;
 }) {
-  const all = current && !icons.some((i) => i.id === current.id) ? [current, ...icons] : icons;
-  const selected = all.find((i) => i.id === value) ?? null;
-  const item = (id: number | null, label: string, icon: Option | null) => (
-    <label key={id ?? "default"} className={styles.stampOption}>
-      <input
-        type="radio"
-        name="stampIconId"
-        checked={value === id}
-        disabled={disabled}
-        onChange={() => onChange(id)}
-      />
-      <StampPicture icon={icon} difficulty={difficulty} size={36} />
-      <span>{label}</span>
-    </label>
-  );
+  const selected = [...icons, ...(current ? [current] : [])].find((i) => i.id === value) ?? null;
   return (
     <div className={styles.stampPicker}>
-      <div className={styles.stampOptions} role="radiogroup" aria-label="Hình tem">
-        {item(null, "Theo độ khó", null)}
-        {all.map((i) => item(i.id, i.enabled ? i.name : `${i.name} (đã tắt)`, i))}
-      </div>
+      <StampIconOptions
+        icons={icons}
+        current={current}
+        value={value}
+        onChange={onChange}
+        label="Hình tem"
+        fallback={{
+          label: "Theo độ khó",
+          picture: <StampPicture icon={null} difficulty={difficulty} size={36} />,
+        }}
+        difficulty={difficulty}
+        disabled={disabled}
+      />
       <StampPreview icon={selected} difficulty={difficulty} city={city} size={120} />
     </div>
   );

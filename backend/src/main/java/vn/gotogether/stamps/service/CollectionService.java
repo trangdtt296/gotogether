@@ -49,7 +49,8 @@ public class CollectionService {
               earned,
               at,
               earned ? p.target() : Math.min(p.current(), p.target()),
-              p.target()));
+              p.target(),
+              p.badge().icon()));
     }
     List<CollectionCity> cityRows = cityRows(userId, m.cities());
     Map<Long, String> names = new LinkedHashMap<>();
