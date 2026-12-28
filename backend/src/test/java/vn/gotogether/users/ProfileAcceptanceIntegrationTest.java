@@ -240,7 +240,7 @@ class ProfileAcceptanceIntegrationTest {
             Long.class,
             city,
             name,
-            "Z" + city + name.charAt(name.length() - 1),
+            "ZTPF" + name.charAt(name.length() - 1), // cột 6 ký tự, không ghép id
             userId);
     jdbc.update(
         "INSERT INTO group_member (group_id, user_id, city_id, role) VALUES (?, ?, ?, 'LEADER')",

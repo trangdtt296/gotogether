@@ -3790,6 +3790,21 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/GroupCompletionPage" }
+  /admin/groups/{groupId}/completions/{completionId}/photo:
+    get:
+      tags: [Admin – Nhóm]
+      summary: Ảnh kép của một lượt hoàn thành (ADM-17 AC-02)
+      parameters:
+        - { name: groupId, in: path, required: true, schema: { type: integer, format: int64 } }
+        - { name: completionId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "200":
+          description: Ảnh (riêng tư, cần quyền ADM-17)
+          content:
+            image/jpeg:
+              schema: { type: string, format: binary }
+        "404":
+          description: Lượt không thuộc nhóm hoặc ảnh đã bị ẩn
   /admin/groups/{groupId}/rename:
     post:
       tags: [Admin – Nhóm]
@@ -6006,7 +6021,7 @@ components:
         totalPages: { type: integer }
     GroupCompletionRow:
       type: object
-      required: [completionId, missionCode, missionTitle, seasonName, difficulty, points, stampCount, completedAt, status]
+      required: [completionId, missionCode, missionTitle, seasonName, difficulty, points, stampCount, completedAt, status, faceCount, photoHidden]
       properties:
         completionId: { type: integer, format: int64 }
         missionCode: { type: string }
@@ -6017,6 +6032,8 @@ components:
         stampCount: { type: integer }
         completedAt: { type: string, format: date-time }
         status: { type: string, enum: [VALID, CANCELLED] }
+        faceCount: { type: integer, description: Số khuôn mặt app đã đếm }
+        photoHidden: { type: boolean, description: Ảnh đã bị ẩn ở ADM-15 }
     RenameGroupByAdminRequest:
       type: object
       required: [name, reason]

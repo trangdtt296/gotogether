@@ -4,12 +4,13 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
 import { DataTable, Pagination, type Column, type PageSize } from "@/components/data";
-import { Badge, TabPanel, Tabs } from "@/components/ui";
+import { Badge, Button, TabPanel, Tabs } from "@/components/ui";
 import { groupQueryKeys, type GroupDetail } from "@/features/groups/labels";
 import { formatVnDate, formatVnDateTime } from "@/lib/effective-time";
 import { DIFFICULTY_LABEL } from "@/features/missions/types";
 import { api, unwrap, type Schema } from "@/lib/api/client";
 import { errorMessageOf } from "@/lib/http";
+import { CompletionPhotoDialog } from "./CompletionPhotoDialog";
 import styles from "./groups.module.css";
 
 const MEMBERS: Column<Schema<"AdminGroupMember">>[] = [
@@ -43,7 +44,9 @@ const MEMBERS: Column<Schema<"AdminGroupMember">>[] = [
   },
 ];
 
-const COMPLETIONS: Column<Schema<"GroupCompletionRow">>[] = [
+type CompletionRow = Schema<"GroupCompletionRow">;
+
+const completionColumns = (onView: (row: CompletionRow) => void): Column<CompletionRow>[] => [
   { key: "at", header: "Thời điểm", width: 140, cell: (r) => formatVnDateTime(r.completedAt) },
   {
     key: "mission",
@@ -68,6 +71,25 @@ const COMPLETIONS: Column<Schema<"GroupCompletionRow">>[] = [
         <Badge tone="neutral">Bị hủy</Badge>
       ) : (
         <Badge tone="success">Hoàn thành</Badge>
+      ),
+  },
+  {
+    key: "photo",
+    header: "Ảnh",
+    width: 120,
+    // BR-06: ảnh đã ẩn ở ADM-15 thì không xem lại ở đây
+    cell: (r) =>
+      r.photoHidden ? (
+        "Đã ẩn"
+      ) : (
+        <Button
+          size="sm"
+          variant="secondary"
+          aria-label={`Xem ảnh ${r.missionCode} ${r.missionTitle}`}
+          onClick={() => onView(r)}
+        >
+          Xem ảnh
+        </Button>
       ),
   },
 ];
@@ -102,6 +124,7 @@ export function GroupTabs({ group }: { group: GroupDetail }) {
 function Completions({ id }: { id: number }) {
   const [page, setPage] = useState(1);
   const [size, setSize] = useState<PageSize>(10);
+  const [viewing, setViewing] = useState<CompletionRow | null>(null);
   const rows = useQuery({
     queryKey: [...groupQueryKeys.detail(id), "completions", page, size],
     queryFn: () =>
@@ -118,7 +141,7 @@ function Completions({ id }: { id: number }) {
     <>
       <DataTable
         label="Lượt hoàn thành"
-        columns={COMPLETIONS}
+        columns={completionColumns(setViewing)}
         rows={rows.data?.items}
         getRowId={(r) => String(r.completionId)}
         loading={rows.isLoading}
@@ -143,6 +166,9 @@ function Completions({ id }: { id: number }) {
             setPage(1);
           }}
         />
+      )}
+      {viewing && (
+        <CompletionPhotoDialog groupId={id} row={viewing} onClose={() => setViewing(null)} />
       )}
     </>
   );

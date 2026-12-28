@@ -2,12 +2,16 @@ package vn.gotogether.moderation;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasSize;
+import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.io.ByteArrayInputStream;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -20,6 +24,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
@@ -28,6 +33,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
 import vn.gotogether.auth.service.JwtService;
 import vn.gotogether.shared.security.AdminRole;
+import vn.gotogether.shared.storage.FileStorage;
 
 /**
  * Tiêu chí nghiệm thu phía máy chủ của ADM-17. Chạy qua API và database {@code gotogether_dev}, mỗi
@@ -42,6 +48,7 @@ class AdminGroupAcceptanceIntegrationTest {
   @Autowired WebApplicationContext context;
   @Autowired JdbcTemplate jdbc;
   @Autowired JwtService jwtService;
+  @MockitoBean FileStorage storage;
 
   final int seed = ThreadLocalRandom.current().nextInt(100_000, 999_999);
   int sequence;
@@ -237,6 +244,28 @@ class AdminGroupAcceptanceIntegrationTest {
       call(moderator, get(path)).andExpect(status().isOk());
     }
     call(moderator, get("/admin/groups/{id}", Long.MAX_VALUE)).andExpect(status().isNotFound());
+  }
+
+  @Test
+  void AT_04_ADM17_xemAnhKepCuaLuot_anhDaAnHoacSaiNhomThiKhongTra() throws Exception {
+    byte[] bytes = {1, 2, 3};
+    when(storage.read("zt.jpg")).thenAnswer(i -> new ByteArrayInputStream(bytes));
+    long completion = complete();
+    String path = "/admin/groups/{id}/completions/{c}/photo";
+
+    call(moderator, get(path, group, completion))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("image/jpeg"))
+        .andExpect(header().string("Cache-Control", "no-store"))
+        .andExpect(content().bytes(bytes));
+    call(moderator, get(path, group + 1, completion)).andExpect(status().isNotFound());
+    call(token(AdminRole.CONTENT), get(path, group, completion)).andExpect(status().isForbidden());
+
+    jdbc.update("UPDATE mission_completion SET photo_hidden = TRUE WHERE id = ?", completion);
+    call(moderator, get(path, group, completion)).andExpect(status().isNotFound());
+    call(moderator, get("/admin/groups/{id}/completions", group))
+        .andExpect(jsonPath("$.items[0].photoHidden").value(true))
+        .andExpect(jsonPath("$.items[0].faceCount").value(2));
   }
 
   // ---------- Dữ liệu mẫu ----------

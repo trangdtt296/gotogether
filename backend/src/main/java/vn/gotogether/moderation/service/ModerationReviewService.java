@@ -219,16 +219,17 @@ public class ModerationReviewService {
   /** Ảnh riêng tư (NFR-06): chỉ phát qua API có quyền ADM-15. */
   @Transactional(readOnly = true)
   public Photo attachment(long id, long attachmentId) {
-    return photo(repository.attachmentKey(id, attachmentId));
+    return photo(storage, repository.attachmentKey(id, attachmentId));
   }
 
   /** Ảnh kép của lượt đang gắn; admin vẫn xem được ảnh đã ẩn để đối chiếu. */
   @Transactional(readOnly = true)
   public Photo completionPhoto(long id) {
-    return photo(repository.completionPhotoKey(id));
+    return photo(storage, repository.completionPhotoKey(id));
   }
 
-  private Photo photo(Optional<String> found) {
+  /** Đọc ảnh riêng tư để trả qua API; không có khóa thì báo 404. */
+  static Photo photo(FileStorage storage, Optional<String> found) {
     String key = found.orElseThrow(() -> new NotFoundException("Ảnh không còn."));
     try (InputStream in = storage.read(key)) {
       String type =
