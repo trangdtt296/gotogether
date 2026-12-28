@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gotogether/core/error/error_banner.dart';
 import 'package:gotogether/design_system/design_system.dart';
@@ -190,6 +191,25 @@ void main() {
     },
   );
 
+  testWidgets(
+    'AT-11 (APP-22): thành phố và mùa là ô thả xuống; chọn thành phố khác thì mở cuốn đó',
+    (tester) async {
+      serve(_data());
+      await open(tester);
+      expect(find.byType(GtDropdown), findsNWidgets(2));
+      expect(find.text('Đà Nẵng'), findsNothing);
+
+      // Chọn lại thành phố đang xem: không tải lại
+      await tapAndAdvance(tester, find.text('Hà Nội'));
+      await tapAndAdvance(tester, find.text('Hà Nội').last);
+      verifyNever(() => api.getPassport(cityId: 1, seasonId: any(named: 'seasonId')));
+
+      await tapAndAdvance(tester, find.text('Hà Nội'));
+      await tapAndAdvance(tester, find.text('Đà Nẵng'));
+      verify(() => api.getPassport(cityId: 2, seasonId: any(named: 'seasonId'))).called(1);
+    },
+  );
+
   testWidgets('AT-07 (APP-22): chưa có nhóm và chưa có tem thì thêm "Tạo nhóm", "Nhập mã nhóm"', (
     tester,
   ) async {
@@ -229,4 +249,12 @@ void main() {
 
     expect(find.text('Tuần 1'), findsOneWidget);
   });
+
+  testWidgets('AT-12 (APP-22): bìa nền đậm thì giờ, sóng, pin màu sáng', (tester) async {
+    serve(_data());
+
+    await open(tester);
+
+    expect(SystemChrome.latestStyle?.statusBarIconBrightness, Brightness.light);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 }

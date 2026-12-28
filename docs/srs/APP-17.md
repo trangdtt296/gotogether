@@ -151,11 +151,13 @@ UI phải giống các wireframe dưới đây. Khung máy 391×829 px (viền 8
 
 ### 5.0 Ảnh chụp bản dựng thật
 
-Chụp từ app (iOS Simulator, bản dev) ngày 25/12/2026, dữ liệu mẫu do `scripts/screenshots/seed.mjs` tạo (người chơi, nhóm, ảnh đều giả). Khi ảnh và wireframe khác nhau, ảnh là bản đang chạy; wireframe bên dưới giữ để tham khảo.
+Chụp từ app (iOS Simulator, bản dev) ngày 28/12/2026, dữ liệu mẫu do `scripts/screenshots/seed.mjs` tạo (người chơi, nhóm, ảnh đều giả). Khi ảnh và wireframe khác nhau, ảnh là bản đang chạy; wireframe bên dưới giữ để tham khảo.
 
 <img src="images/APP-17.jpg" width="250" alt="APP-17 – Đã tới nơi"> <img src="images/APP-17-out.jpg" width="250" alt="APP-17 – Còn ở ngoài vùng">
 
 _Trái: đã tới nơi, cách điểm nhiệm vụ 18 m. Phải: còn ở ngoài vùng check-in_
+
+Khác wireframe: thông tin nhiệm vụ (STT 1) nằm đầu khung dưới, không đè lên bản đồ. Ghim nằm trên chấm vị trí để không bị che khi đã tới nơi.
 
 ### 5.1 Trạng thái: Một điểm, đã ở trong vùng (`checkin`)
 
@@ -188,7 +190,7 @@ _Trái: đã tới nơi, cách điểm nhiệm vụ 18 m. Phải: còn ở ngoà
 | STT | Thành phần | Loại | Luôn hiển thị | Người dùng sửa được | Nội dung / giá trị mặc định | Mô tả |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Thẻ nhiệm vụ | Thẻ thông tin | Có | Không | Độ khó, tên nhiệm vụ, địa điểm / khu vực |  |
-| 2 | Bản đồ | Bản đồ | Có | Không | Vùng check-in (vòng tròn bán kính) hoặc vùng thành phố | Không kéo, phóng to được ở MVP; tự căn để thấy cả vùng và vị trí người dùng. |
+| 2 | Bản đồ | Bản đồ | Có | Không | Vùng check-in (vòng tròn bán kính) hoặc vùng thành phố | Không kéo, phóng to được ở MVP; tự căn để thấy cả vùng và vị trí người dùng. Góc dưới phải ghi nguồn “© OpenStreetMap”. |
 | 3 | Vị trí người dùng | Chấm trên bản đồ | Khi đã có vị trí | Không | Chấm xanh kèm vòng sai số |  |
 | 4 | Nhóm được tính | Dòng thông tin | Có | Không | “Làm cho nhóm {tên nhóm}”, nhóm của người dùng ở thành phố của nhiệm vụ | Chỉ hiển thị, không bấm đổi (A3 đã bỏ). |
 | 5 | Khung trạng thái | Ô thông tin | Có | Không | Theo trạng thái: đang xác định, đã tới nơi, còn cách x m | Cập nhật theo vị trí. Thay bằng MSG-17-01 / 02 / 03 / 04 khi có lỗi. |
@@ -262,6 +264,9 @@ _Trái: đã tới nơi, cách điểm nhiệm vụ 18 m. Phải: còn ở ngoà
 | AT-17 | APP-17 đang mở và đang lấy vị trí | Bấm Back | Về màn hình trước, app dừng lấy vị trí ngay (BR-04, AC-05) |
 | AT-18 | Lượt check-in trước đã quá 2 phút, chưa gửi ảnh | Check-in lại nhiều lần | Lần nào hợp lệ cũng được lượt mới với hạn 2 phút mới, không giới hạn số lần (BR-06) |
 | AT-19 | Người dùng có nhóm ở thành phố của nhiệm vụ | Mở APP-17, ở mọi trạng thái (thiếu quyền, đang xác định, đã tới nơi, lỗi) | Luôn hiện “Làm cho nhóm {tên nhóm}” (STT 4) |
+| AT-20 | Nhiệm vụ một điểm; nhiệm vụ tự do | Mở APP-17 | Luôn hiện độ khó, tên nhiệm vụ và địa điểm; nhiệm vụ tự do hiện “Bất kỳ đâu ở {thành phố}” (STT 1) |
+| AT-21 | Nhiệm vụ một điểm, đang đứng cách khoảng 5 km | Mở APP-17, rồi lại gần | Bản đồ tự căn thấy cả vùng check-in và chấm vị trí, có vòng sai số; lại gần thì phóng to theo, nhích vài mét thì khung nhìn đứng yên; có dòng “© OpenStreetMap” (STT 2, 3) |
+| AT-22 | Cỡ chữ hệ thống lớn (gấp đôi), màn hình nhỏ | Mở APP-17 | Không tràn khung; phần thông tin cuộn được, nút luôn thấy và bấm được (STT 5, 6, 7) |
 
 ## 11. Dữ liệu sử dụng
 

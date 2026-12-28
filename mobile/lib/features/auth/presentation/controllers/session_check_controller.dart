@@ -49,6 +49,13 @@ class SessionCheck extends _$SessionCheck {
     state = AsyncData(SessionGate.of(_status!));
   }
 
+  /// A9: vừa lưu xong hồ sơ ở APP-05. Kết quả kiểm tra lúc mở app đã cũ, giữ nguyên thì APP-07 lại
+  /// đưa về APP-05.
+  void markProfileCompleted() {
+    _status = _status?.copyWith(profileCompleted: true);
+    if (state.value == SessionGate.profileIncomplete) state = const AsyncData(SessionGate.ok);
+  }
+
   /// A8 bước 2, E4, E5: xóa phiên trên máy. [callServer] khi người dùng tự đăng xuất.
   Future<void> signOut({bool callServer = false}) async {
     if (callServer) {

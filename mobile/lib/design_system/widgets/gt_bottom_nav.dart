@@ -36,22 +36,26 @@ class GtBottomNav extends StatelessWidget {
         color: c.surfaceCard,
         border: Border(top: BorderSide(color: c.borderHairline)),
       ),
-      child: SafeArea(
-        top: false,
-        child: SizedBox(
-          height: GtSize.bottomnav,
-          child: Row(
-            children: [
-              for (var i = 0; i < items.length; i++)
-                Expanded(
-                  child: _NavTab(
-                    item: items[i],
-                    selected: i == currentIndex,
-                    position: '${i + 1}/${items.length}',
-                    onTap: () => onTap(i),
+      // Thanh cao cố định, 5 tab chia đều: giới hạn cỡ chữ hệ thống để nhãn không bị cắt
+      child: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.2,
+        child: SafeArea(
+          top: false,
+          child: SizedBox(
+            height: GtSize.bottomnav,
+            child: Row(
+              children: [
+                for (var i = 0; i < items.length; i++)
+                  Expanded(
+                    child: _NavTab(
+                      item: items[i],
+                      selected: i == currentIndex,
+                      position: '${i + 1}/${items.length}',
+                      onTap: () => onTap(i),
+                    ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

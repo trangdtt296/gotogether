@@ -13,6 +13,8 @@ class StampMark extends StatelessWidget {
     required this.size,
     required this.kind,
     this.child,
+    this.background,
+    this.strokeWidth = 2.5,
   });
 
   final PassportDifficulty difficulty;
@@ -21,6 +23,10 @@ class StampMark extends StatelessWidget {
 
   /// Mặc định: biểu tượng và tên độ khó.
   final Widget? child;
+
+  /// Nền đặc dưới màu tem, dùng khi tem nằm trên ảnh.
+  final Color? background;
+  final double strokeWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -32,14 +38,16 @@ class StampMark extends StatelessWidget {
     };
     final stamped = kind == PassportCell.stamped;
     final missed = kind == PassportCell.missed;
+    final fill = missed ? c.surfaceSunken : color.withValues(alpha: stamped ? 0.16 : 0.05);
     return Transform.rotate(
       angle: tilt * math.pi / 180,
       child: CustomPaint(
         painter: _StampPainter(
           difficulty: difficulty,
           line: missed ? c.borderStrong.withValues(alpha: 0.5) : color,
-          fill: missed ? c.surfaceSunken : color.withValues(alpha: stamped ? 0.16 : 0.05),
+          fill: background == null ? fill : Color.alphaBlend(fill, background!),
           dashed: !stamped && !missed,
+          strokeWidth: strokeWidth,
         ),
         child: SizedBox.square(
           dimension: size,
@@ -69,6 +77,7 @@ class _StampPainter extends CustomPainter {
     required this.line,
     required this.fill,
     required this.dashed,
+    required this.strokeWidth,
   });
 
   final PassportDifficulty difficulty;
@@ -77,6 +86,7 @@ class _StampPainter extends CustomPainter {
 
   /// Ô chưa có tem: viền nét đứt.
   final bool dashed;
+  final double strokeWidth;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -85,7 +95,7 @@ class _StampPainter extends CustomPainter {
     final stroke = Paint()
       ..color = line
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.5
+      ..strokeWidth = strokeWidth
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
     if (dashed) {
@@ -142,5 +152,9 @@ class _StampPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_StampPainter old) =>
-      old.difficulty != difficulty || old.line != line || old.fill != fill || old.dashed != dashed;
+      old.difficulty != difficulty ||
+      old.line != line ||
+      old.fill != fill ||
+      old.dashed != dashed ||
+      old.strokeWidth != strokeWidth;
 }

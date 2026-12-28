@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/rendering.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gotogether/design_system/design_system.dart';
 import 'package:gotogether/features/checkins/domain/capture_models.dart';
@@ -10,6 +11,7 @@ import 'package:gotogether/features/checkins/presentation/screens/app20_done_scr
 import 'package:gotogether/features/checkins/presentation/widgets/stamp_badge.dart';
 import 'package:gotogether/features/missions/data/missions_api.dart';
 import 'package:gotogether/features/missions/domain/mission_models.dart';
+import 'package:gotogether/features/passport/domain/passport_models.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:share_plus_platform_interface/share_plus_platform_interface.dart';
@@ -27,11 +29,13 @@ void main() {
   final share = FakeShare();
   late _Api api;
   late File photo;
+  late GtDifficulty difficulty;
 
   setUpAll(() => SharePlatform.instance = share);
 
   setUp(() {
     share.shared.clear();
+    difficulty = GtDifficulty.medium;
     photo = File('${Directory.systemTemp.createTempSync('app20').path}/dual.png')
       ..writeAsBytesSync(base64Decode(_png));
     api = _Api();
@@ -42,7 +46,7 @@ void main() {
         cityName: 'Hà Nội',
         title: 'Ăn phở sáng',
         description: 'Mô tả',
-        difficulty: GtDifficulty.medium,
+        difficulty: difficulty,
         points: 2,
         singlePoint: false,
         deadline: DateTime.utc(2026, 12, 27, 16, 59),
@@ -52,24 +56,21 @@ void main() {
     );
   });
 
+  App20Args args() => App20Args(
+    result: SubmitResult(
+      completionId: 11,
+      completedAt: DateTime(2026, 12, 20, 9),
+      points: 2,
+      memberCount: 3,
+    ),
+    photo: DualPhoto(path: photo.path, faceCount: 2, capturedAt: DateTime(2026, 12, 20, 9)),
+    groupId: 3,
+  );
+
   Future<ScreenTestApp> open(WidgetTester tester) => openScreenApp(
     tester,
     location: '/done',
-    screens: {
-      '/done': App20DoneScreen(
-        missionId: 5,
-        args: App20Args(
-          result: SubmitResult(
-            completionId: 11,
-            completedAt: DateTime(2026, 12, 20, 9),
-            points: 2,
-            memberCount: 3,
-          ),
-          photo: DualPhoto(path: photo.path, faceCount: 2, capturedAt: DateTime(2026, 12, 20, 9)),
-          groupId: 3,
-        ),
-      ),
-    },
+    screens: {'/done': App20DoneScreen(missionId: 5, args: args())},
     overrides: [missionsApiProvider.overrideWithValue(api)],
   );
 
@@ -144,5 +145,65 @@ void main() {
     await tester.binding.handlePopRoute();
     await advance(tester);
     expect(app.path, '/home');
+  });
+
+  for (final (level, stamp, icon) in [
+    (GtDifficulty.easy, PassportDifficulty.easy, GtIconName.pin),
+    (GtDifficulty.medium, PassportDifficulty.medium, GtIconName.camera),
+    (GtDifficulty.hard, PassportDifficulty.hard, GtIconName.star),
+  ]) {
+    testWidgets('AT-06 (APP-20): nhiệm vụ ${level.label} có hình tem đúng độ khó, cả ảnh chia sẻ', (
+      tester,
+    ) async {
+      difficulty = level;
+      await open(tester);
+
+      final badges = find.byType(StampBadge, skipOffstage: false);
+      expect(badges, findsNWidgets(2));
+      for (final badge in tester.widgetList<StampBadge>(badges)) {
+        expect(badge.difficulty, stamp);
+      }
+      expect(
+        find.descendant(
+          of: badges,
+          matching: find.byWidgetPredicate((w) => w is GtIcon && w.name == icon),
+        ),
+        findsNWidgets(2),
+      );
+    });
+  }
+
+  testWidgets('AT-07 (APP-20): máy bật giảm chuyển động thì hiện luôn con tem', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
+      disableAnimations: true,
+    );
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [missionsApiProvider.overrideWithValue(api)],
+        child: MaterialApp(
+          theme: GtTheme.light(),
+          home: App20DoneScreen(missionId: 5, args: args()),
+        ),
+      ),
+    );
+
+    // Ngay khung hình đầu, chưa cho thời gian trôi
+    final opacity = tester.widget<Opacity>(
+      find.ancestor(of: find.byType(StampBadge), matching: find.byType(Opacity)).first,
+    );
+    expect(opacity.opacity, 1);
+    await advance(tester);
+  });
+
+  testWidgets('AT-08 (APP-20): thẻ ảnh kép là nút, bấm mở chi tiết tem', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final app = await open(tester);
+
+    final card = find.bySemanticsLabel(RegExp('^Xem chi tiết tem'));
+    expect(tester.getSemantics(card), isSemantics(isButton: true, hasTapAction: true));
+    await tapAndAdvance(tester, card);
+    expect(app.path, '/missions/5/stamp');
+    semantics.dispose();
   });
 }

@@ -23,6 +23,7 @@ import 'package:gotogether/features/checkins/domain/fail_models.dart';
 import 'package:gotogether/features/checkins/presentation/controllers/app17_checkin_controller.dart';
 import 'package:gotogether/features/missions/domain/mission_models.dart';
 import 'package:gotogether/features/missions/presentation/controllers/app09_mission_controller.dart';
+import 'package:gotogether/features/missions/presentation/widgets/mission_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -217,19 +218,25 @@ class _Panel extends StatelessWidget {
   final VoidCallback onRetryLocal;
   final VoidCallback onHome;
 
-  Widget _status(BuildContext context, {required String title, String? hint, String? body}) {
+  Widget _status(BuildContext context, {String? title, String? hint, String? body}) {
     final c = context.gt;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: GtTextStyles.displayMd.copyWith(color: c.textPrimary)),
+        if (title != null)
+          Text(title, style: GtTextStyles.displayMd.copyWith(color: c.textPrimary)),
         if (hint != null) ...[
           const SizedBox(height: GtSpace.s2),
           Text(hint, style: GtTextStyles.bodyMd.copyWith(color: c.textPrimary)),
         ],
         if (body != null && body.isNotEmpty) ...[
-          const SizedBox(height: GtSpace.s2),
-          Text(body, style: GtTextStyles.bodyMd.copyWith(color: c.textSecondary)),
+          if (title != null) const SizedBox(height: GtSpace.s2),
+          Text(
+            body,
+            style: GtTextStyles.bodyMd.copyWith(
+              color: title == null ? c.textPrimary : c.textSecondary,
+            ),
+          ),
         ],
       ],
     );
@@ -243,7 +250,7 @@ class _Panel extends StatelessWidget {
     // V-01, MSG-17-01
     if (perm == AppPermissionState.denied || perm == AppPermissionState.approximate) {
       final msg = msgInfo(MsgCode.MSG_17_01);
-      return _column(context, _status(context, title: mission.title, body: msg.body), [
+      return _column(context, _status(context, body: msg.body), [
         GtButton(label: msg.buttons, onPressed: onSettings),
       ]);
     }
@@ -258,7 +265,7 @@ class _Panel extends StatelessWidget {
       final body = _fillRejection(msg.body, failure!.params);
       return _column(
         context,
-        _status(context, title: msg.title.isEmpty ? mission.title : msg.title, body: body),
+        _status(context, title: msg.title.isEmpty ? null : msg.title, body: body),
         [
           if (failureCode == MsgCode.MSG_21_10)
             GtButton(
@@ -284,7 +291,6 @@ class _Panel extends StatelessWidget {
         _status(
           context,
           title: state.weakSignal ? msgInfo(MsgCode.MSG_17_02).body : 'Đang xác định vị trí…',
-          body: state.weakSignal ? null : mission.title,
         ),
         const [GtButton(label: 'Check-in', onPressed: null)],
       );
@@ -304,7 +310,6 @@ class _Panel extends StatelessWidget {
         hint: !inRange && mission.singlePoint
             ? 'Lại gần trong ${mission.radiusM} m để check-in.'
             : null,
-        body: mission.address ?? mission.title,
       ),
       [
         GtButton(
@@ -327,19 +332,67 @@ class _Panel extends StatelessWidget {
     'giờ': 'trước đó',
   });
 
-  Widget _column(BuildContext context, Widget status, List<Widget> buttons) => Column(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      if (mission.group case final group?) ...[
-        _GroupLine(name: group.name),
-        const SizedBox(height: GtSpace.s3),
+  /// Thông tin ở trên, nút ghim ở dưới. Chữ hệ thống lớn thì phần thông tin cuộn, nút luôn bấm được.
+  Widget _column(BuildContext context, Widget status, List<Widget> buttons) => ConstrainedBox(
+    constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.6),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Flexible(
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _MissionInfo(mission: mission),
+                const SizedBox(height: GtSpace.s2),
+                if (mission.group case final group?) ...[
+                  _GroupLine(name: group.name),
+                  const SizedBox(height: GtSpace.s3),
+                ],
+                status,
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: GtSpace.s4),
+        for (final (i, b) in buttons.indexed) ...[if (i > 0) const SizedBox(height: GtSpace.s2), b],
       ],
-      status,
-      const SizedBox(height: GtSpace.s4),
-      for (final (i, b) in buttons.indexed) ...[if (i > 0) const SizedBox(height: GtSpace.s2), b],
-    ],
+    ),
   );
+}
+
+/// STT 1: độ khó, tên nhiệm vụ, địa điểm / khu vực.
+class _MissionInfo extends StatelessWidget {
+  const _MissionInfo({required this.mission});
+
+  final MissionDetail mission;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.gt;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Wrap(
+          spacing: GtSpace.s2,
+          runSpacing: GtSpace.s1,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            GtDifficultyBadge(difficulty: mission.difficulty),
+            Text(mission.title, style: GtTextStyles.labelMd.copyWith(color: c.textPrimary)),
+          ],
+        ),
+        const SizedBox(height: GtSpace.s1),
+        Text(
+          mission.singlePoint
+              ? mission.address ?? mission.cityName
+              : 'Bất kỳ đâu ở ${mission.cityName}',
+          style: GtTextStyles.bodySm.copyWith(color: c.textSecondary),
+        ),
+      ],
+    );
+  }
 }
 
 /// STT 4: nhóm được tính, chỉ hiển thị (A3).
@@ -368,7 +421,7 @@ class _GroupLine extends StatelessWidget {
               ],
             ),
             style: style,
-            maxLines: 1,
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
         ),
@@ -377,90 +430,179 @@ class _GroupLine extends StatelessWidget {
   }
 }
 
-/// STT 2: bản đồ cố định (BR không kéo, không zoom ở MVP), ghim nhiệm vụ, vùng check-in và vị trí
-/// của người chơi.
-class _CheckinMap extends ConsumerWidget {
+/// STT 2, 3: bản đồ không kéo, không zoom (MVP), tự căn để thấy cả vùng check-in và người chơi.
+class _CheckinMap extends ConsumerStatefulWidget {
   const _CheckinMap({required this.mission, required this.fix});
 
   final MissionDetail mission;
   final CheckinFix? fix;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_CheckinMap> createState() => _CheckinMapState();
+}
+
+class _CheckinMapState extends ConsumerState<_CheckinMap> {
+  /// Lệch ít hơn mức này thì giữ nguyên khung nhìn, tránh bản đồ giật theo từng lần đọc GPS.
+  static const _zoomTolerance = 0.75;
+
+  final _map = MapController();
+  bool _ready = false;
+
+  LatLng? get _point => switch ((widget.mission.latitude, widget.mission.longitude)) {
+    (final lat?, final lng?) => LatLng(lat, lng),
+    _ => null,
+  };
+
+  LatLng? get _me => switch (widget.fix) {
+    final fix? => LatLng(fix.latitude, fix.longitude),
+    null => null,
+  };
+
+  @override
+  void didUpdateWidget(_CheckinMap old) {
+    super.didUpdateWidget(old);
+    if (old.fix != widget.fix) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _follow(firstFix: old.fix == null));
+    }
+  }
+
+  @override
+  void dispose() {
+    _map.dispose();
+    super.dispose();
+  }
+
+  CameraFit? _fit(EdgeInsets safeArea) {
+    final point = _point;
+    final me = _me;
+    final area = widget.mission.area;
+    final LatLngBounds bounds;
+    if (point != null) {
+      final radius = (widget.mission.radiusM ?? 0).toDouble();
+      const distance = Distance();
+      bounds = LatLngBounds.fromPoints([
+        for (final bearing in const [0.0, 90.0, 180.0, 270.0])
+          distance.offset(point, radius, bearing),
+        ?me,
+      ]);
+    } else if (me != null) {
+      // Nhiệm vụ tự do: theo người chơi
+      return CameraFit.coordinates(coordinates: [me], maxZoom: 16);
+    } else if (area != null) {
+      return CameraFit.bounds(
+        bounds: LatLngBounds(LatLng(area.minLat, area.minLng), LatLng(area.maxLat, area.maxLng)),
+      );
+    } else {
+      return null;
+    }
+    // Chừa chỗ cho nút quay lại và ghim cao 40
+    return CameraFit.bounds(
+      bounds: bounds,
+      maxZoom: 17,
+      padding: const EdgeInsets.all(GtSpace.s10) + EdgeInsets.only(top: safeArea.top),
+    );
+  }
+
+  /// Căn lại khi mới có vị trí, khi người chơi ra khỏi khung nhìn hoặc khi đã lại gần nhiều.
+  void _follow({bool firstFix = false}) {
+    final me = _me;
+    if (!mounted || !_ready || me == null) return;
+    final fit = _fit(MediaQuery.paddingOf(context));
+    if (fit == null) return;
+    final camera = _map.camera;
+    final target = fit.fit(camera);
+    if (firstFix ||
+        !camera.visibleBounds.contains(me) ||
+        (target.zoom - camera.zoom).abs() > _zoomTolerance) {
+      _map.move(target.center, target.zoom);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final c = context.gtOnPhoto;
     final pin = context.gtMapPin;
-    final point = switch ((mission.latitude, mission.longitude)) {
-      (final lat?, final lng?) => LatLng(lat, lng),
-      _ => null,
-    };
-    final me = fix == null ? null : LatLng(fix!.latitude, fix!.longitude);
-    final area = mission.area;
-    final center = point ?? me ?? const LatLng(0, 0);
-    if (point == null && me == null && area == null) return ColoredBox(color: c.surfaceSunken);
+    final mission = widget.mission;
+    final fix = widget.fix;
+    final point = _point;
+    final me = _me;
+    final fit = _fit(MediaQuery.paddingOf(context));
+    if (fit == null) return ColoredBox(color: c.surfaceSunken);
 
-    return ExcludeSemantics(
-      child: FlutterMap(
-        // Đổi key khi có vị trí đầu tiên của nhiệm vụ tự do để căn lại khung nhìn
-        key: ValueKey(point == null && me != null),
-        options: MapOptions(
-          initialCenter: center,
-          initialZoom: 16,
-          initialCameraFit: point != null || me != null || area == null
-              ? null
-              : CameraFit.bounds(
-                  bounds: LatLngBounds(
-                    LatLng(area.minLat, area.minLng),
-                    LatLng(area.maxLat, area.maxLng),
-                  ),
-                ),
-          backgroundColor: c.surfaceSunken,
-          interactionOptions: const InteractionOptions(flags: InteractiveFlag.none),
-        ),
-        children: [
-          TileLayer(
-            urlTemplate: ref.watch(appEnvProvider).mapTileUrl,
-            userAgentPackageName: 'vn.gotogether.gotogether',
-          ),
-          if (point != null)
-            CircleLayer(
-              circles: [
-                CircleMarker(
-                  point: point,
-                  radius: (mission.radiusM ?? 0).toDouble(),
-                  useRadiusInMeter: true,
-                  color: pin.withValues(alpha: 0.14),
-                  borderColor: pin,
-                  borderStrokeWidth: 2,
-                ),
-              ],
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        ExcludeSemantics(
+          child: FlutterMap(
+            mapController: _map,
+            options: MapOptions(
+              initialCameraFit: fit,
+              onMapReady: () {
+                _ready = true;
+                WidgetsBinding.instance.addPostFrameCallback((_) => _follow(firstFix: true));
+              },
+              backgroundColor: c.surfaceSunken,
+              interactionOptions: const InteractionOptions(flags: InteractiveFlag.none),
             ),
-          MarkerLayer(
-            markers: [
-              if (point != null)
-                Marker(
-                  point: point,
-                  width: 40,
-                  height: 40,
-                  alignment: Alignment.topCenter,
-                  child: GtIcon(GtIconName.pin, size: 40, color: pin),
-                ),
-              if (me != null)
-                Marker(
-                  point: me,
-                  width: 20,
-                  height: 20,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: c.info,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: c.surfaceCard, width: 3),
+            children: [
+              TileLayer(
+                urlTemplate: ref.watch(appEnvProvider).mapTileUrl,
+                userAgentPackageName: 'vn.gotogether.gotogether',
+              ),
+              CircleLayer(
+                circles: [
+                  if (point != null)
+                    CircleMarker(
+                      point: point,
+                      radius: (mission.radiusM ?? 0).toDouble(),
+                      useRadiusInMeter: true,
+                      color: pin.withValues(alpha: 0.14),
+                      borderColor: pin,
+                      borderStrokeWidth: 2,
                     ),
-                  ),
-                ),
+                  // STT 3: vòng sai số của vị trí
+                  if (me != null)
+                    CircleMarker(
+                      point: me,
+                      radius: fix!.accuracyM,
+                      useRadiusInMeter: true,
+                      color: c.info.withValues(alpha: 0.2),
+                      borderColor: c.info,
+                      borderStrokeWidth: 1,
+                    ),
+                ],
+              ),
+              MarkerLayer(
+                markers: [
+                  if (me != null)
+                    Marker(
+                      point: me,
+                      width: 20,
+                      height: 20,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: c.info,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: c.surfaceCard, width: 3),
+                        ),
+                      ),
+                    ),
+                  // Ghim vẽ sau để chấm vị trí không che khi đã tới nơi
+                  if (point != null)
+                    Marker(
+                      point: point,
+                      width: 40,
+                      height: 40,
+                      alignment: Alignment.topCenter,
+                      child: GtIcon(GtIconName.pin, size: 40, color: pin),
+                    ),
+                ],
+              ),
             ],
           ),
-        ],
-      ),
+        ),
+        const Positioned(right: GtSpace.s1, bottom: GtSpace.s1, child: MapLabel('© OpenStreetMap')),
+      ],
     );
   }
 }
