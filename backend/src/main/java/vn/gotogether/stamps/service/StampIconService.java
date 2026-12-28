@@ -3,11 +3,16 @@ package vn.gotogether.stamps.service;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.gotogether.missions.api.StampIconApi;
 import vn.gotogether.shared.audit.AdminAuditLogger;
+import vn.gotogether.shared.error.BusinessException;
+import vn.gotogether.shared.error.MsgCode;
 import vn.gotogether.shared.error.NotFoundException;
 import vn.gotogether.shared.storage.FileStorage;
 import vn.gotogether.stamps.dto.request.StampIconForm;
@@ -70,6 +75,31 @@ public class StampIconService implements StampIconApi {
     return get(id);
   }
 
+  /** BR-10: hình đang dùng ở nhiệm vụ hoặc huy hiệu thì chỉ tắt được. */
+  @Transactional
+  public void delete(long id, Actor actor) {
+    IconRecord icon = repository.lock(id).orElseThrow(StampIconService::notFound);
+    if (icon.builtIn()) {
+      throw notFound();
+    }
+    if (!repository.deleteUnused(id)) {
+      IconRecord used = repository.find(id).orElseThrow(StampIconService::notFound);
+      throw new BusinessException(MsgCode.MSG_A20_06, HttpStatus.CONFLICT)
+          .param("tên", used.name())
+          .param("lý do", usage(used) + " đang dùng");
+    }
+    images.deleteAfterCommit(icon.fileKey());
+    log(actor, "STAMP_ICON_DELETE", id, icon.name(), null);
+  }
+
+  private static String usage(IconRecord i) {
+    return Stream.of(
+            i.missionCount() > 0 ? i.missionCount() + " nhiệm vụ" : "",
+            i.badgeCount() > 0 ? i.badgeCount() + " huy hiệu" : "")
+        .filter(s -> !s.isEmpty())
+        .collect(Collectors.joining(", "));
+  }
+
   @Override
   @Transactional(readOnly = true)
   public List<StampIconOption> enabled() {
@@ -99,6 +129,7 @@ public class StampIconService implements StampIconApi {
         url(i),
         i.enabled(),
         i.missionCount(),
+        i.badgeCount(),
         i.createdAt());
   }
 

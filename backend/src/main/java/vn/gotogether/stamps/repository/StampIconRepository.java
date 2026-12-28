@@ -9,7 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
-/** Danh sách hình tem (ADM-20 tab Tem). Không có lệnh xóa: hình chỉ được tắt (BR-07). */
+/** Danh sách hình tem (ADM-20 tab Tem). Hình đang dùng chỉ tắt được, không xóa (BR-10). */
 @Repository
 @RequiredArgsConstructor
 public class StampIconRepository {
@@ -18,7 +18,8 @@ public class StampIconRepository {
       """
       SELECT i.id, i.icon_key, i.name, i.file_url, i.enabled, i.created_at,
              (SELECT count(*) FROM mission m WHERE m.stamp_icon_id = i.id AND NOT m.deleted)
-               AS missions
+               AS missions,
+             (SELECT count(*) FROM badge b WHERE b.stamp_icon_id = i.id) AS badges
       FROM stamp_icon i
       """;
 
@@ -32,6 +33,7 @@ public class StampIconRepository {
       String fileKey,
       boolean enabled,
       int missionCount,
+      int badgeCount,
       Instant createdAt) {
     public boolean builtIn() {
       return fileKey == null;
@@ -69,6 +71,23 @@ public class StampIconRepository {
         by);
   }
 
+  /**
+   * {@code false} khi còn nhiệm vụ hoặc huy hiệu dùng. Gọi sau {@link #lock}: câu lệnh riêng nên
+   * thấy cả nơi vừa chọn hình trong lúc chờ khóa. Nhiệm vụ đã xóa khỏi kho chưa từng lên lịch
+   * (ADM-03) nên bỏ hình được.
+   */
+  public boolean deleteUnused(long id) {
+    jdbc.update("UPDATE mission SET stamp_icon_id = NULL WHERE stamp_icon_id = ? AND deleted", id);
+    return jdbc.update(
+            """
+            DELETE FROM stamp_icon i WHERE i.id = ?
+              AND NOT EXISTS (SELECT 1 FROM mission m WHERE m.stamp_icon_id = i.id)
+              AND NOT EXISTS (SELECT 1 FROM badge b WHERE b.stamp_icon_id = i.id)
+            """,
+            id)
+        > 0;
+  }
+
   public void rename(long id, String name, String by) {
     jdbc.update(
         "UPDATE stamp_icon SET name = ?, updated_at = now(), updated_by = ? WHERE id = ?",
@@ -93,6 +112,7 @@ public class StampIconRepository {
         rs.getString("file_url"),
         rs.getBoolean("enabled"),
         rs.getInt("missions"),
+        rs.getInt("badges"),
         rs.getTimestamp("created_at").toInstant());
   }
 }

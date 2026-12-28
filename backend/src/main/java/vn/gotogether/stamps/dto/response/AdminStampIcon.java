@@ -7,6 +7,7 @@ import java.time.Instant;
  *
  * @param builtIn hình có sẵn: web và app vẽ theo {@code key}, không có ảnh
  * @param missionCount số nhiệm vụ đang dùng hình này
+ * @param badgeCount số huy hiệu đang dùng hình này
  */
 public record AdminStampIcon(
     long id,
@@ -16,4 +17,5 @@ public record AdminStampIcon(
     String imageUrl,
     boolean enabled,
     int missionCount,
+    int badgeCount,
     Instant createdAt) {}

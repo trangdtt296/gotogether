@@ -31,6 +31,7 @@ import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
@@ -267,6 +268,60 @@ class DesignAssetAcceptanceIntegrationTest {
   }
 
   @Test
+  void AT_08_ADM20_xoaMauPoster_nguoiDangChonVeMauDangBat() throws Exception {
+    long id = upload("Đêm phố", "LIGHT");
+    setEnabled(id, true).andExpect(status().isOk());
+    long user = user();
+    long city = city();
+    long season = season(city);
+    jdbc.update(
+        "INSERT INTO user_poster_setting (user_id, season_id, city_id, aspect, template_id)"
+            + " VALUES (?, ?, ?, '9x16', ?)",
+        user,
+        season,
+        city,
+        id);
+
+    delete("/admin/poster-templates/" + id).andExpect(status().isNoContent());
+    assertThat(id("SELECT count(*) FROM poster_template WHERE id = ?", id)).isZero();
+    assertThat(posters.poster(user, city, season).templateId()).isEqualTo(basic);
+    assertThat(auditActions("POSTER_TEMPLATE", id)).contains("POSTER_TEMPLATE_DELETE");
+
+    // Mẫu có sẵn không xóa được; mẫu tải lên là mẫu cuối cùng đang bật cũng không
+    delete("/admin/poster-templates/" + basic).andExpect(status().isNotFound());
+    long last = upload("Biển", "DARK");
+    setEnabled(last, true).andExpect(status().isOk());
+    setEnabled(basic, false).andExpect(status().isOk());
+    delete("/admin/poster-templates/" + last)
+        .andExpect(status().isConflict())
+        .andExpect(jsonPath("$.code").value("MSG-A20-02"));
+  }
+
+  @Test
+  void AT_08_AT_09_ADM20_xoaHuyHieu_daCoNguoiNhanThiKhong() throws Exception {
+    long sea = id("SELECT id FROM stamp_icon WHERE icon_key = 'sea'");
+    String body =
+        createBadge("Dân biển", "CITY_COUNT", sea)
+            .andExpect(status().isCreated())
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+    long id = ((Number) JsonPath.read(body, "$.id")).longValue();
+    long user = user();
+    jdbc.update("INSERT INTO user_badge (user_id, badge_id) VALUES (?, ?)", user, id);
+    delete("/admin/badges/" + id)
+        .andExpect(status().isConflict())
+        .andExpect(jsonPath("$.code").value("MSG-A20-06"))
+        .andExpect(jsonPath("$.params['lý do']").value("1 người đã nhận"));
+
+    jdbc.update("DELETE FROM user_badge WHERE badge_id = ?", id);
+    delete("/admin/badges/" + id).andExpect(status().isNoContent());
+    assertThat(id("SELECT count(*) FROM badge WHERE id = ?", id)).isZero();
+    assertThat(auditActions("BADGE", id)).containsExactly("BADGE_CREATE", "BADGE_DELETE");
+    delete("/admin/badges/" + badge("PATHFINDER")).andExpect(status().isNotFound());
+  }
+
+  @Test
   void ADM20_chiQuanTriVaNoiDung() throws Exception {
     for (String path : List.of("/admin/poster-templates", "/admin/badges")) {
       mvc.perform(get(path).header("Authorization", token(AdminRole.ADMIN)))
@@ -349,6 +404,10 @@ class DesignAssetAcceptanceIntegrationTest {
                 "{\"name\":\"%s\",\"description\":\"Có 2 tem\",\"ruleType\":\"%s\",\"threshold\":2,\"stampIconId\":%s}"
                     .formatted(name, rule, icon))
             .header("Authorization", content));
+  }
+
+  private ResultActions delete(String path) throws Exception {
+    return mvc.perform(MockMvcRequestBuilders.delete(path).header("Authorization", content));
   }
 
   private ResultActions putJson(String path, String body) throws Exception {

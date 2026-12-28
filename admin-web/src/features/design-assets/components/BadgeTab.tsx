@@ -61,7 +61,7 @@ export function BadgeTab() {
     <div className={styles.stack}>
       <div className={styles.toolbar}>
         <p className={styles.note}>
-          Bấm một huy hiệu để sửa. Hình chọn từ danh sách ở tab Tem, tải thêm hình ở đó.
+          Bấm một huy hiệu để sửa hoặc xóa. Hình chọn từ danh sách ở tab Tem, tải thêm hình ở đó.
         </p>
         <Button icon="plus" onClick={() => setEditing("new")}>
           Thêm huy hiệu

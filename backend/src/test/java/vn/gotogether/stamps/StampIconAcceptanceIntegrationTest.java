@@ -35,6 +35,7 @@ import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
@@ -231,6 +232,30 @@ class StampIconAcceptanceIntegrationTest {
   }
 
   @Test
+  void AT_08_AT_09_ADM20_xoaHinh_dangDungThiKhong_coSanThiKhong() throws Exception {
+    long icon = upload("Thuyền thúng");
+    enable(icon, true).andExpect(status().isOk());
+    long mission = create(icon);
+    delete(icon)
+        .andExpect(status().isConflict())
+        .andExpect(jsonPath("$.code").value("MSG-A20-06"))
+        .andExpect(jsonPath("$.params['lý do']").value("1 nhiệm vụ đang dùng"));
+
+    // Nhiệm vụ đã xóa khỏi kho không giữ hình lại; huy hiệu thì có
+    jdbc.update("UPDATE mission SET deleted = TRUE WHERE id = ?", mission);
+    jdbc.update("UPDATE badge SET stamp_icon_id = ? WHERE code = 'PATHFINDER'", icon);
+    delete(icon)
+        .andExpect(status().isConflict())
+        .andExpect(jsonPath("$.params['lý do']").value("1 huy hiệu đang dùng"));
+    jdbc.update("UPDATE badge SET stamp_icon_id = NULL WHERE code = 'PATHFINDER'");
+    delete(icon).andExpect(status().isNoContent());
+    assertThat(id("SELECT count(*) FROM stamp_icon WHERE id = ?", icon)).isZero();
+    assertThat(auditActions(icon)).contains("STAMP_ICON_DELETE");
+
+    delete(id("SELECT id FROM stamp_icon WHERE icon_key = 'sea'")).andExpect(status().isNotFound());
+  }
+
+  @Test
   void ADM20_hinhTem_chiQuanTriVaNoiDung() throws Exception {
     mvc.perform(get("/admin/stamp-icons").header("Authorization", token(AdminRole.ADMIN)))
         .andExpect(status().isOk());
@@ -355,6 +380,11 @@ class StampIconAcceptanceIntegrationTest {
   private ResultActions enable(long id, boolean enabled) throws Exception {
     return mvc.perform(
         json(put("/admin/stamp-icons/" + id + "/enabled"), "{\"enabled\":%s}".formatted(enabled)));
+  }
+
+  private ResultActions delete(long id) throws Exception {
+    return mvc.perform(
+        MockMvcRequestBuilders.delete("/admin/stamp-icons/" + id).header("Authorization", content));
   }
 
   private ResultActions rename(long id, String name) throws Exception {
