@@ -62,6 +62,8 @@ public class AuditLogService {
                  (SELECT '@' || u.username FROM app_user u WHERE u.id::text = l.target_id)
                WHEN 'POSTER_TEMPLATE' THEN
                  (SELECT p.name FROM poster_template p WHERE p.id::text = l.target_id)
+               WHEN 'STAMP_ICON' THEN
+                 (SELECT i.name FROM stamp_icon i WHERE i.id::text = l.target_id)
                WHEN 'BADGE' THEN (SELECT b.name FROM badge b WHERE b.id::text = l.target_id)
                WHEN 'NOTIFICATION_CAMPAIGN' THEN
                  (SELECT k.title FROM notification_campaign k WHERE k.id::text = l.target_id)

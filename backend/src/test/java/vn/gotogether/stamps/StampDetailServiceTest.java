@@ -54,7 +54,8 @@ class StampDetailServiceTest {
                     7,
                     "Đi đâu",
                     "completion-photos/a.jpg",
-                    false)));
+                    false,
+                    null)));
     when(repository.missionIds(1, 1)).thenReturn(List.of(5L, 9L, 11L));
     when(groups.activeGroups(1)).thenReturn(List.of());
 

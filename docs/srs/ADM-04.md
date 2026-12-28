@@ -59,7 +59,7 @@ ADM-04 soạn nội dung một nhiệm vụ: tên, mô tả, thành phố, loạ
 
 1. Nhập tên (5–60 ký tự), mô tả (20–500 ký tự), chọn thành phố (ADM-18).
 2. Chọn loại: “Một điểm” (chọn tọa độ trên bản đồ, nhập tên địa điểm không bắt buộc, + bán kính {ban_kinh}, mặc định 100 m, 30–500 m) hoặc “Tự do trong thành phố” (check-in ở bất kỳ đâu trong vùng địa lý của thành phố, ADM-18).
-3. Chọn độ khó Dễ (+1) / Vừa (+2) / Khó (+3).
+3. Chọn độ khó Dễ (+1) / Vừa (+2) / Khó (+3). Chọn hình tem nếu muốn (BR-09), xem trước con dấu theo độ khó đang chọn.
 4. (đã bỏ) Tải ảnh minh họa. Chọn có tài trợ hay không (chọn nhà tài trợ ở ADM-08) làm sau.
 5. Bấm “Lưu nháp” (chỉ cần có tên và thành phố, BR-07) hoặc “Lưu và đánh dấu Sẵn sàng” (đủ V-01 tới V-03). Sửa nhiệm vụ đang Nháp thì nút “Lưu nháp” ghi là “Lưu”; đang Sẵn sàng thì hai nút này là “Chuyển về Nháp” và “Lưu” (giữ Sẵn sàng). Lưu xong hiện MSG-A04-05 và quay về ADM-03.
 
@@ -69,7 +69,7 @@ ADM-04 soạn nội dung một nhiệm vụ: tên, mô tả, thành phố, loạ
 
 ### Luồng thay thế – A2. Sửa nhiệm vụ đã lên lịch hoặc đã phát hành
 
-1. Chỉ sửa được tên, mô tả; không đổi thành phố, loại, địa điểm, bán kính, độ khó, tài trợ (BR-03). Hiện MSG-A04-09, chỉ có một nút “Lưu”, giữ trạng thái Sẵn sàng. Mọi lần sửa ghi nhật ký quản trị (BR-05).
+1. Chỉ sửa được tên, mô tả; không đổi thành phố, loại, địa điểm, bán kính, độ khó, hình tem, tài trợ (BR-03). Hiện MSG-A04-09, chỉ có một nút “Lưu”, giữ trạng thái Sẵn sàng. Mọi lần sửa ghi nhật ký quản trị (BR-05).
 
 ### Luồng thay thế – A3. (đã bỏ) Mở nhiệm vụ đã lưu trữ
 
@@ -98,12 +98,13 @@ ADM-04 soạn nội dung một nhiệm vụ: tên, mô tả, thành phố, loạ
 | --- | --- |
 | BR-01 | Bán kính mặc định {ban_kinh} = 100 m (ADM-22), đặt riêng từng nhiệm vụ trong khoảng 30–500 m (BR-01 của APP-17). |
 | BR-02 | (đã bỏ) Không còn ô “Có yêu cầu app không kiểm tra được”; độ khó chọn tự do (quyết định 09/12/2026). |
-| BR-03 | Khi nhiệm vụ đã lên lịch, đang phát hành hoặc đã từng phát hành, khóa các trường ảnh hưởng tới luật chơi (loại, địa điểm, bán kính, độ khó, tài trợ), vì tem người chơi đã nhận gắn với luật lúc đó (QĐ-52). Địa điểm đổi thì lưu trữ nhiệm vụ cũ và tạo nhiệm vụ mới. |
+| BR-03 | Khi nhiệm vụ đã lên lịch, đang phát hành hoặc đã từng phát hành, khóa các trường ảnh hưởng tới luật chơi (loại, địa điểm, bán kính, độ khó, tài trợ) và hình tem, vì tem người chơi đã nhận gắn với luật lúc đó (QĐ-52). Địa điểm đổi thì lưu trữ nhiệm vụ cũ và tạo nhiệm vụ mới. |
 | BR-04 | Lọc từ cấm ở tên và mô tả (danh sách ở ADM-22). |
 | BR-05 | Mọi lần sửa nhiệm vụ đã phát hành ghi nhật ký quản trị. |
 | BR-06 | Phạm vi MVP (QĐ-65): không có lựa chọn loại “Bí mật”. |
 | BR-07 | Lưu nháp chỉ cần có tên (1–60 ký tự) và thành phố; tên 5–60, mô tả 20–500, địa điểm và bán kính chỉ bắt buộc khi đánh dấu Sẵn sàng. Thành phố cũng bị khóa khi đã lên lịch / phát hành (BR-03). |
 | BR-08 | (đã bỏ) Không còn lưu trữ. |
+| BR-09 | Hình tem không bắt buộc, chọn từ các hình đang bật ở ADM-20 tab Tem. Bỏ trống thì tem dùng hình theo độ khó (Dễ ghim, Vừa máy ảnh, Khó ngôi sao). Nhiệm vụ đang dùng hình đã tắt thì vẫn giữ và lưu được. Nhân bản (ADM-03) chép cả hình tem, trừ hình đã tắt. |
 
 ## 5. Thiết kế màn hình (wireframe)
 
@@ -145,6 +146,7 @@ _Tạo nhiệm vụ_
 | 8 | (đã bỏ) Ảnh minh họa |  |  |  |  | Quyết định 09/12/2026: admin không phải đi chụp ảnh từng nơi. Không có ô chi phí (quyết định 09/12/2026). |
 | 9 | Tài trợ | Công tắc + chọn nhà tài trợ | Có | Có | Tắt | Ở MVP chưa có ô này (nhà tài trợ làm sau, quyết định 04/12/2026); bảng DB giữ nguyên. |
 | 10 | Tên địa điểm | Ô nhập | Khi Một điểm | Có | Trống | Bắt buộc khi Sẵn sàng (Nháp thì không), tối đa 255 ký tự, vd tên quán và địa chỉ. APP-09 hiện ở dòng “Địa điểm”. Lưu ở `mission.address`. |
+| 11 | Hình tem | Chọn 1, có hình | Có | Có | Theo độ khó | Danh sách hình đang bật (ADM-20), cạnh đó là con dấu xem trước theo độ khó và thành phố đang chọn (BR-09). |
 
 ## 7. Mô tả hành động
 
@@ -163,6 +165,7 @@ _Tạo nhiệm vụ_
 | V-03 | Bán kính | 30–500 m. | MSG-A04-01 |
 | V-04 | (đã bỏ) Ảnh | Không còn ô ảnh minh họa. | |
 | V-05 | Tài trợ | Đã chọn nhà tài trợ đang hoạt động. (Chưa áp dụng ở MVP.) | MSG-A04-01 |
+| V-06 | Hình tem | Trống, hình đang bật, hoặc đúng hình nhiệm vụ đang giữ. | MSG-A04-01 |
 
 ## 9. Thông báo
 
@@ -184,12 +187,14 @@ _Tạo nhiệm vụ_
 | --- | --- | --- | --- |
 | AT-01 | (đã bỏ) |  |  |
 | AT-02 | Nhiệm vụ đang phát hành tuần này | Mở ADM-04 | Không sửa được loại, địa điểm, bán kính, độ khó, tài trợ |
+| AT-03 | Nhiệm vụ đã lên lịch hoặc đã phát hành | Mở ADM-04 | Không đổi được hình tem; hình đang dùng vẫn hiện dù đã tắt ở ADM-20 (BR-03, BR-09) |
+| AT-04 | Nhiệm vụ chưa lên lịch | Mở form, đổi hình tem | Mặc định “Theo độ khó” và lưu được khi không chọn; chọn hình thì con dấu xem trước đổi theo (BR-09) |
 
 ## 11. Dữ liệu sử dụng
 
 | Nguồn | Dữ liệu |
 | --- | --- |
-| Máy chủ | Nhiệm vụ; vùng địa lý thành phố (ADM-18); danh sách từ cấm (ADM-22). |
+| Máy chủ | Nhiệm vụ; hình tem đang bật (ADM-20); vùng địa lý thành phố (ADM-18); danh sách từ cấm (ADM-22). |
 
 ## 12. Màn hình liên quan
 
@@ -201,3 +206,4 @@ _Tạo nhiệm vụ_
 - ADM-08 – Nhà tài trợ (file `ADM-08.md`)
 - ADM-09 – Voucher (file `ADM-09.md`)
 - ADM-18 – Danh mục (file `ADM-18.md`)
+- ADM-20 – Mẫu poster và tem (file `ADM-20.md`)

@@ -1277,3 +1277,21 @@ abstract final class GtLogoAssets {
   static const gotogetherMarkMono = 'assets/design/logos/gotogether-mark-mono.svg';
   static const gotogetherMark = 'assets/design/logos/gotogether-mark.svg';
 }
+
+/// Hình tem có sẵn theo khóa máy chủ trả (ADM-20 BR-06).
+abstract final class GtStampAssets {
+  static const byKey = <String, String>{
+    'bowl': 'assets/design/stamps/bowl.svg',
+    'citadel': 'assets/design/stamps/citadel.svg',
+    'coffee': 'assets/design/stamps/coffee.svg',
+    'dragon-bridge': 'assets/design/stamps/dragon-bridge.svg',
+    'market': 'assets/design/stamps/market.svg',
+    'mountain': 'assets/design/stamps/mountain.svg',
+    'museum': 'assets/design/stamps/museum.svg',
+    'pagoda': 'assets/design/stamps/pagoda.svg',
+    'park': 'assets/design/stamps/park.svg',
+    'sea': 'assets/design/stamps/sea.svg',
+    'tower': 'assets/design/stamps/tower.svg',
+    'walking-street': 'assets/design/stamps/walking-street.svg',
+  };
+}

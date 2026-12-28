@@ -23,12 +23,16 @@ import vn.gotogether.stamps.dto.request.EnabledRequest;
 import vn.gotogether.stamps.dto.request.PosterTemplateForm;
 import vn.gotogether.stamps.dto.request.SaveBadgeRequest;
 import vn.gotogether.stamps.dto.request.SavePosterTemplateRequest;
+import vn.gotogether.stamps.dto.request.SaveStampIconRequest;
+import vn.gotogether.stamps.dto.request.StampIconForm;
 import vn.gotogether.stamps.dto.response.AdminBadge;
 import vn.gotogether.stamps.dto.response.AdminPosterTemplate;
+import vn.gotogether.stamps.dto.response.AdminStampIcon;
 import vn.gotogether.stamps.service.DesignAssetService;
 import vn.gotogether.stamps.service.DesignAssetService.Actor;
+import vn.gotogether.stamps.service.StampIconService;
 
-/** ADM-20 Mẫu poster và huy hiệu: vai trò Quản trị, Nội dung. */
+/** ADM-20 Mẫu poster, tem và huy hiệu: vai trò Quản trị, Nội dung. */
 @Tag(name = "Admin – Mẫu poster và huy hiệu")
 @RestController
 @RequiredArgsConstructor
@@ -38,7 +42,10 @@ public class DesignAssetAdminController {
   private static final String TEMPLATES = ApiPaths.ADMIN + "/poster-templates";
   private static final String BADGES = ApiPaths.ADMIN + "/badges";
 
+  private static final String STAMP_ICONS = ApiPaths.ADMIN + "/stamp-icons";
+
   private final DesignAssetService service;
+  private final StampIconService stampIcons;
 
   @Operation(summary = "Danh sách mẫu poster (ADM-20 luồng chính 1)")
   @GetMapping(TEMPLATES)
@@ -68,6 +75,36 @@ public class DesignAssetAdminController {
   public AdminPosterTemplate setTemplateEnabled(
       @PathVariable long id, @Valid @RequestBody EnabledRequest body, HttpServletRequest request) {
     return service.setTemplateEnabled(id, body.enabled(), actor(request));
+  }
+
+  @Operation(summary = "Danh sách hình tem (ADM-20 luồng chính 2)")
+  @GetMapping(STAMP_ICONS)
+  public List<AdminStampIcon> stampIcons() {
+    return stampIcons.icons();
+  }
+
+  @Operation(summary = "Thêm hình tem, ở trạng thái Tắt (ADM-20 AC-02, V-03)")
+  @PostMapping(path = STAMP_ICONS, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+  @ResponseStatus(HttpStatus.CREATED)
+  public AdminStampIcon addStampIcon(
+      @Valid @ModelAttribute StampIconForm form, HttpServletRequest request) {
+    return stampIcons.add(form, actor(request));
+  }
+
+  @Operation(summary = "Đổi tên hình tem đã tải lên (ADM-20 AC-02)")
+  @PutMapping(STAMP_ICONS + "/{id}")
+  public AdminStampIcon renameStampIcon(
+      @PathVariable long id,
+      @Valid @RequestBody SaveStampIconRequest body,
+      HttpServletRequest request) {
+    return stampIcons.rename(id, body.name(), actor(request));
+  }
+
+  @Operation(summary = "Bật hoặc tắt hình tem (ADM-20 BR-07)")
+  @PutMapping(STAMP_ICONS + "/{id}/enabled")
+  public AdminStampIcon setStampIconEnabled(
+      @PathVariable long id, @Valid @RequestBody EnabledRequest body, HttpServletRequest request) {
+    return stampIcons.setEnabled(id, body.enabled(), actor(request));
   }
 
   @Operation(summary = "Danh sách huy hiệu, không gồm tem hiếm (ADM-20 luồng chính 3, BR-02)")

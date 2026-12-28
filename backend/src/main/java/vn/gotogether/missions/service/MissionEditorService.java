@@ -14,6 +14,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.gotogether.cities.api.CityApi;
 import vn.gotogether.cities.api.CityApi.CitySummary;
+import vn.gotogether.missions.api.StampIconApi;
+import vn.gotogether.missions.api.StampIconApi.StampIconOption;
 import vn.gotogether.missions.dto.request.SaveMissionRequest;
 import vn.gotogether.missions.dto.response.MissionDetailResponse;
 import vn.gotogether.missions.dto.response.MissionEditorOptionsResponse;
@@ -47,6 +49,7 @@ public class MissionEditorService {
   private final BannedWordApi bannedWords;
   private final SystemParameterApi params;
   private final AdminAuditLogger audit;
+  private final StampIconApi stampIcons;
   private final Clock clock;
 
   @Transactional(readOnly = true)
@@ -57,7 +60,8 @@ public class MissionEditorService {
         RADIUS_MAX,
         params.getInt(ParamKey.MISSION_POINTS_EASY),
         params.getInt(ParamKey.MISSION_POINTS_MEDIUM),
-        params.getInt(ParamKey.MISSION_POINTS_HARD));
+        params.getInt(ParamKey.MISSION_POINTS_HARD),
+        stampIcons.enabled());
   }
 
   @Transactional(readOnly = true)
@@ -143,6 +147,15 @@ public class MissionEditorService {
       errors.add(error("difficulty", "Chọn độ khó."));
     }
 
+    // V-06, BR-09: hình tem đang bật; hình đã tắt thì chỉ giữ lại được, không chọn mới
+    Long iconId = req.stampIconId();
+    boolean keepsIcon = current != null && Objects.equals(iconId, current.stampIconId());
+    if (iconId != null
+        && !keepsIcon
+        && stampIcons.find(iconId).filter(StampIconOption::enabled).isEmpty()) {
+      errors.add(error("stampIconId", "Hình tem này đã tắt, chọn hình khác."));
+    }
+
     // V-02, V-03: địa điểm, bán kính
     BigDecimal lat = null;
     BigDecimal lng = null;
@@ -190,7 +203,7 @@ public class MissionEditorService {
 
     String status = locked ? "READY" : req.status();
     return new Values(
-        title, description, city.id(), type, lat, lng, radius, address, difficulty, status);
+        title, description, city.id(), type, lat, lng, radius, address, difficulty, iconId, status);
   }
 
   /** BR-03: đã lên lịch hoặc đã phát hành. */
@@ -205,7 +218,8 @@ public class MissionEditorService {
         || !sameDecimal(cur.longitude(), v.longitude())
         || !Objects.equals(cur.radiusM(), v.radiusM())
         || !Objects.equals(cur.address(), v.address())
-        || !Objects.equals(cur.difficulty(), v.difficulty());
+        || !Objects.equals(cur.difficulty(), v.difficulty())
+        || !Objects.equals(cur.stampIconId(), v.stampIconId());
   }
 
   private static boolean sameDecimal(BigDecimal a, BigDecimal b) {
@@ -239,6 +253,7 @@ public class MissionEditorService {
         r.radiusM(),
         r.address(),
         r.difficulty(),
+        r.stampIconId() == null ? null : stampIcons.find(r.stampIconId()).orElse(null),
         r.source(),
         r.proposerName(),
         r.displayStatus(),

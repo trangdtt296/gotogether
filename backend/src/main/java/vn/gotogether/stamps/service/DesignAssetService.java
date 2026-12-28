@@ -18,7 +18,7 @@ import vn.gotogether.stamps.dto.response.AdminPosterTemplate;
 import vn.gotogether.stamps.repository.DesignAssetRepository;
 import vn.gotogether.stamps.repository.DesignAssetRepository.BadgeRecord;
 import vn.gotogether.stamps.repository.DesignAssetRepository.TemplateRecord;
-import vn.gotogether.stamps.service.PosterBackgroundStore.Frame;
+import vn.gotogether.stamps.service.DesignImageStore.Frame;
 
 /** ADM-20 Mẫu poster và huy hiệu. Mọi thay đổi ghi nhật ký quản trị (ADM-25). */
 @Service
@@ -28,7 +28,7 @@ public class DesignAssetService {
   private static final String TEMPLATE = "POSTER_TEMPLATE";
 
   private final DesignAssetRepository repository;
-  private final PosterBackgroundStore backgrounds;
+  private final DesignImageStore backgrounds;
   private final FileStorage storage;
   private final AdminAuditLogger audit;
 
@@ -42,15 +42,15 @@ public class DesignAssetService {
   /** AC-01: mẫu mới ở trạng thái Tắt, admin xem trước rồi bật. */
   @Transactional
   public AdminPosterTemplate addTemplate(PosterTemplateForm form, Actor actor) {
-    PosterBackgroundStore.check(form.portrait(), Frame.PORTRAIT);
-    PosterBackgroundStore.check(form.square(), Frame.SQUARE);
+    DesignImageStore.check(form.portrait(), Frame.PORTRAIT);
+    DesignImageStore.check(form.square(), Frame.SQUARE);
     String name = form.name().strip();
     long id =
         repository.addTemplate(
             name,
             form.textTone(),
-            backgrounds.save(form.portrait()),
-            backgrounds.save(form.square()),
+            backgrounds.save(form.portrait(), "poster-templates"),
+            backgrounds.save(form.square(), "poster-templates"),
             actor.accountId());
     log(actor, "POSTER_TEMPLATE_CREATE", TEMPLATE, id, null, name);
     return template(id);

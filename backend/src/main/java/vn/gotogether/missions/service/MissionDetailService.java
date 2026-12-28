@@ -12,6 +12,8 @@ import vn.gotogether.cities.api.CityApi;
 import vn.gotogether.cities.api.CityApi.CitySummary;
 import vn.gotogether.groups.api.GroupApi;
 import vn.gotogether.groups.api.GroupApi.ActiveGroup;
+import vn.gotogether.missions.api.StampIconApi;
+import vn.gotogether.missions.api.StampIconApi.StampIconOption;
 import vn.gotogether.missions.dto.response.AppMissionResponse;
 import vn.gotogether.missions.dto.response.AppMissionResponse.AppMissionArea;
 import vn.gotogether.missions.dto.response.AppMissionResponse.AppMissionGroup;
@@ -35,6 +37,7 @@ public class MissionDetailService {
   private final GroupApi groups;
   private final UserAccountApi users;
   private final SystemParameterApi parameters;
+  private final StampIconApi stampIcons;
   private final Clock clock;
 
   // Không để readOnly: hasPendingRequest đóng các yêu cầu vào nhóm quá hạn (APP-16 BR-10)
@@ -88,7 +91,10 @@ public class MissionDetailService {
         group == null ? null : new AppMissionGroup(group.id(), group.name()),
         other == null ? null : other.name(),
         other == null ? null : cities.find(other.cityId()).map(CitySummary::name).orElse(null),
-        completedAt);
+        completedAt,
+        m.stampIconId() == null
+            ? null
+            : stampIcons.find(m.stampIconId()).map(StampIconOption::icon).orElse(null));
   }
 
   /** BR-05, BR-11; số người tối thiểu đọc từ tham số (ADM-22). */

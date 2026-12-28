@@ -3,12 +3,16 @@ import { fillMsgParams, requireMsg } from "@/lib/messages";
 
 export type PosterTemplate = Schema<"AdminPosterTemplate">;
 export type Badge = Schema<"AdminBadge">;
+export type StampIcon = Schema<"AdminStampIcon">;
 export type TextTone = PosterTemplate["textTone"];
 
 export const templatesKey = ["poster-templates"] as const;
 export const badgesKey = ["badges"] as const;
 
+export const stampIconsKey = ["stamp-icons"] as const;
+
 export const TEMPLATE_NAME_MAX = 30;
+export const STAMP_ICON_NAME_MAX = 30;
 
 export const TEXT_TONES: { value: TextTone; label: string }[] = [
   { value: "DARK", label: "Chữ tối, cho ảnh nền sáng" },

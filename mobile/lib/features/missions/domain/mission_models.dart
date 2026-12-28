@@ -3,6 +3,7 @@ library;
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:gotogether/design_system/design_system.dart';
+import 'package:gotogether/features/passport/domain/passport_models.dart';
 
 part 'mission_models.freezed.dart';
 part 'mission_models.g.dart';
@@ -77,6 +78,9 @@ abstract class MissionDetail with _$MissionDetail {
     String? otherGroupName,
     String? otherGroupCityName,
     DateTime? completedAt,
+
+    /// Hình ở giữa con tem (APP-20 BR-01); null: dùng hình theo độ khó.
+    StampIcon? stampIcon,
   }) = _MissionDetail;
 
   factory MissionDetail.fromJson(Map<String, dynamic> json) => _$MissionDetailFromJson(json);

@@ -26,7 +26,8 @@ public class MissionDetailRepository {
       Double longitude,
       Integer radiusM,
       Instant weekEndAt,
-      Long proposerId) {}
+      Long proposerId,
+      Long stampIconId) {}
 
   /**
    * Nhiệm vụ chưa bị gỡ, kèm lần phát hành gần nhất (V-01, V-02). Tuần chưa bắt đầu không trả để
@@ -38,7 +39,7 @@ public class MissionDetailRepository {
             """
             SELECT m.city_id, ms.id AS schedule_id, m.title, m.description, m.difficulty,
                    m.mission_type, m.address, m.latitude, m.longitude, m.radius_m, w.end_at,
-                   p.user_id AS proposer_id
+                   p.user_id AS proposer_id, m.stamp_icon_id
             FROM mission m
             JOIN mission_schedule ms ON ms.mission_id = m.id AND ms.slot <> 'SECRET'
             JOIN season_week w ON w.id = ms.season_week_id AND w.start_at <= ?
@@ -61,7 +62,8 @@ public class MissionDetailRepository {
                     rs.getObject("longitude") == null ? null : rs.getDouble("longitude"),
                     rs.getObject("radius_m") == null ? null : rs.getInt("radius_m"),
                     rs.getTimestamp("end_at").toInstant(),
-                    rs.getObject("proposer_id") == null ? null : rs.getLong("proposer_id")),
+                    rs.getObject("proposer_id") == null ? null : rs.getLong("proposer_id"),
+                    rs.getObject("stamp_icon_id") == null ? null : rs.getLong("stamp_icon_id")),
             Timestamp.from(now),
             missionId)
         .stream()

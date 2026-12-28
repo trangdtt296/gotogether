@@ -39,6 +39,7 @@ import {
   type MissionEditorOptions,
 } from "@/features/missions/types";
 import { PlaceSearchBox } from "./PlaceSearchBox";
+import { StampIconPicker } from "./StampIconPicker";
 import styles from "./missions.module.css";
 
 const MissionLocationMap = dynamic(() => import("./MissionLocationMap"), {
@@ -56,6 +57,7 @@ interface FormValues {
   radiusM: string;
   address: string;
   difficulty: "EASY" | "MEDIUM" | "HARD";
+  stampIconId: number | null;
 }
 
 const FIELDS = [
@@ -67,6 +69,7 @@ const FIELDS = [
   "radiusM",
   "address",
   "difficulty",
+  "stampIconId",
 ] as const;
 
 /** Tên ô backend trả (`errors[].field`) → tên ô của form. */
@@ -85,6 +88,7 @@ function toValues(m: MissionDetail | undefined, defaultRadius: number): FormValu
     radiusM: String(m?.radiusM ?? defaultRadius),
     address: m?.address ?? "",
     difficulty: m?.difficulty ?? "EASY",
+    stampIconId: m?.stampIcon?.id ?? null,
   };
 }
 
@@ -165,6 +169,7 @@ function Editor({
   const description = useWatch({ control, name: "description" });
   const type = useWatch({ control, name: "type" });
   const cityId = useWatch({ control, name: "cityId" });
+  const difficulty = useWatch({ control, name: "difficulty" });
   const latitude = useWatch({ control, name: "latitude" });
   const longitude = useWatch({ control, name: "longitude" });
   const radiusRaw = useWatch({ control, name: "radiusM" });
@@ -204,6 +209,7 @@ function Editor({
         radiusM: single ? Number(v.radiusM) : null,
         address: single ? v.address : null,
         difficulty: v.difficulty,
+        stampIconId: v.stampIconId,
         status: input.status,
       };
       return mission
@@ -426,6 +432,37 @@ function Editor({
                 )}
               />
               {locked && <p className={styles.note}>{LOCKED_REASON}</p>}
+            </div>
+          </Card>
+
+          <Card title="Hình tem">
+            <div className={styles.fields}>
+              <Controller
+                control={control}
+                name="stampIconId"
+                render={({ field }) => (
+                  <StampIconPicker
+                    icons={options.stampIcons}
+                    current={mission?.stampIcon}
+                    value={field.value}
+                    onChange={field.onChange}
+                    difficulty={difficulty}
+                    city={city.data?.name}
+                    disabled={rulesDisabled}
+                  />
+                )}
+              />
+              {errors.stampIconId?.message ? (
+                <span className={fieldStyles.error} role="alert">
+                  {errors.stampIconId.message}
+                </span>
+              ) : (
+                <p className={styles.note}>
+                  {locked
+                    ? LOCKED_REASON
+                    : "Không bắt buộc. Người chơi thấy hình này trên con tem sau khi hoàn thành."}
+                </p>
+              )}
             </div>
           </Card>
         </div>

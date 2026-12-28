@@ -1,0 +1,20 @@
+/* Màu mực theo độ khó, như con dấu trên app */
+.stamp {
+  flex: none;
+  color: var(--diff-easy-text);
+}
+
+.stamp[data-difficulty="MEDIUM"] {
+  color: var(--diff-medium-text);
+}
+
+.stamp[data-difficulty="HARD"] {
+  color: var(--diff-hard-text);
+}
+
+.ink {
+  font-family: var(--font-display);
+  font-weight: 900;
+  text-anchor: middle;
+  fill: currentColor;
+}

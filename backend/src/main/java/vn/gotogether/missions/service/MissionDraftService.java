@@ -34,6 +34,7 @@ class MissionDraftService implements MissionDraftApi {
             d.free() ? null : params.getInt(ParamKey.MISSION_DEFAULT_RADIUS_M),
             d.address(),
             d.difficulty() == null ? "EASY" : d.difficulty(),
+            null,
             "DRAFT");
     long id = missions.insert(values, actorId, Instant.now(clock));
     missions.linkProposal(id, d.proposalId());

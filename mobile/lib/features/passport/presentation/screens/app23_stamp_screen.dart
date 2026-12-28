@@ -25,6 +25,7 @@ import 'package:gotogether/features/checkins/presentation/widgets/stamp_badge.da
 import 'package:gotogether/features/passport/data/photo_saver.dart';
 import 'package:gotogether/features/passport/domain/passport_models.dart';
 import 'package:gotogether/features/passport/presentation/controllers/app23_stamp_controller.dart';
+import 'package:gotogether/features/passport/presentation/widgets/stamp_picture.dart';
 import 'package:gotogether/features/system_status/presentation/controllers/system_overlay_controller.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
@@ -106,6 +107,8 @@ class _App23StampScreenState extends ConsumerState<App23StampScreen> {
     if (_busy) return;
     setState(() => _busy = true);
     try {
+      await precacheStampPicture(context, ref.read(stampDetailProvider(_missionId)).value?.icon);
+      if (!mounted) return;
       final boundary = _shareKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
       if (boundary == null) return;
       final image = await boundary.toImage(pixelRatio: 3);
@@ -200,6 +203,7 @@ class _App23StampScreenState extends ConsumerState<App23StampScreen> {
                         difficulty: stamp.difficulty,
                         city: stamp.cityName,
                         dateLabel: stampDateLabel(stamp.completedAt),
+                        icon: stamp.icon,
                       ),
                     ),
                   ),
@@ -258,6 +262,7 @@ class _App23StampScreenState extends ConsumerState<App23StampScreen> {
                   difficulty: stamp.difficulty,
                   city: stamp.cityName,
                   dateLabel: stampDateLabel(stamp.completedAt),
+                  icon: stamp.icon,
                   size: 112,
                 ),
               ),

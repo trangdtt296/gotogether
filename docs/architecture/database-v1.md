@@ -64,7 +64,7 @@ erDiagram
 | missions | `mission`, `mission_schedule` | ADM-03, 04, 05, APP-07, 09 |
 | groups | `player_group`, `group_member`, `group_join_request` | APP-11 tới 16, ADM-17, QĐ-01, QĐ-20, QĐ-52 |
 | checkins | `mission_attempt`, `mission_completion`, `completion_participant` | APP-17, 18, 19, 21, QĐ-50, QĐ-68 |
-| stamps | `stamp`, `badge`, `user_badge`, `poster_template`, `stamp_icon`, `user_poster_setting` | APP-22, 23, 25, 26, ADM-20, QĐ-21, QĐ-52 |
+| stamps | `stamp`, `badge`, `user_badge`, `poster_template`, `stamp_icon` (`mission.stamp_icon_id` trỏ tới), `user_poster_setting` | APP-22, 23, 25, 26, ADM-20, QĐ-21, QĐ-52 |
 | leaderboard | `leaderboard_snapshot` (bảng đang chạy tính từ `mission_completion`) | APP-27, ADM-19, QĐ-59 |
 | proposals | `mission_proposal`, `mission_proposal_history` | APP-29, 31, 44, ADM-06, 07, QĐ-58 |
 | sponsors | `sponsor`, `sponsor_city`, `voucher_batch`, `voucher`, `voucher_scan_log` | ADM-08, 09, 10, APP-32, 33, QĐ-55, QĐ-63 |

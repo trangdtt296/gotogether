@@ -1,6 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- ảnh nền admin vừa chọn hoặc từ kho ảnh, xem trước */
 import { Icon } from "@/components/ui";
-import type { Frame } from "@/features/design-assets/poster-file";
+import type { Frame } from "@/features/design-assets/png-file";
 import type { TextTone } from "@/features/design-assets/types";
 import styles from "./assets.module.css";
 

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:gotogether/design_system/design_system.dart';
 import 'package:gotogether/features/passport/domain/passport_models.dart';
+import 'package:gotogether/features/passport/presentation/widgets/stamp_picture.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Con dấu mực trong hộ chiếu (APP-22 STT 5). Mỗi độ khó một hình để nhận ra không cần dựa vào màu:
@@ -19,6 +20,7 @@ class StampMark extends StatelessWidget {
     this.caption,
     this.child,
     this.background,
+    this.icon,
   });
 
   final PassportDifficulty difficulty;
@@ -35,6 +37,9 @@ class StampMark extends StatelessWidget {
 
   /// Nền giấy đặc dưới con dấu, dùng khi tem nằm trên ảnh.
   final Color? background;
+
+  /// Hình của nhiệm vụ; null thì dùng hình theo độ khó.
+  final StampIcon? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -65,6 +70,7 @@ class StampMark extends StatelessWidget {
           child: stamped
               ? _Ink(
                   difficulty: difficulty,
+                  icon: icon,
                   size: size,
                   city: city,
                   caption: caption ?? name,
@@ -88,9 +94,11 @@ class _Ink extends StatelessWidget {
     required this.city,
     required this.caption,
     required this.color,
+    required this.icon,
   });
 
   final PassportDifficulty difficulty;
+  final StampIcon? icon;
   final double size;
   final String city;
   final String caption;
@@ -128,7 +136,7 @@ class _Ink extends StatelessWidget {
           line(city.toUpperCase(), 14),
           Padding(
             padding: EdgeInsets.symmetric(vertical: 2 * k),
-            child: StampMotif(difficulty: difficulty, size: 34 * k, color: color),
+            child: StampPicture(icon: icon, difficulty: difficulty, size: 34 * k, color: color),
           ),
           line(caption, 12),
         ],

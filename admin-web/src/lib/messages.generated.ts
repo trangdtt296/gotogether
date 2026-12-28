@@ -424,6 +424,7 @@ export const MSG_CATALOG: Record<string, MsgInfo> = {
   "MSG-A20-01": {"code":"MSG-A20-01","screen":"ADM-20","type":"Lỗi","display":"Dòng lỗi","title":"","body":"Tệp chưa đúng định dạng hoặc kích thước khung chuẩn.","buttons":""},
   "MSG-A20-02": {"code":"MSG-A20-02","screen":"ADM-20","type":"Lỗi","display":"Toast","title":"","body":"Không tắt được: phải luôn có ít nhất 1 mẫu poster đang bật.","buttons":""},
   "MSG-A20-03": {"code":"MSG-A20-03","screen":"ADM-20","type":"Thành công","display":"Toast","title":"","body":"Đã lưu {tên}.","buttons":""},
+  "MSG-A20-04": {"code":"MSG-A20-04","screen":"ADM-20","type":"Lỗi","display":"Dòng lỗi","title":"","body":"Hình cần nền trong suốt: 4 góc để trống, hình nằm ở giữa.","buttons":""},
   "MSG-A21-01": {"code":"MSG-A21-01","screen":"ADM-21","type":"Xác nhận","display":"Popup","title":"Gửi thông báo?","body":"Dự kiến {n} người nhận đẩy (đã trừ người tắt loại này).","buttons":"Hủy, Gửi"},
   "MSG-A21-02": {"code":"MSG-A21-02","screen":"ADM-21","type":"Lỗi","display":"Dòng lỗi","title":"","body":"Tiêu đề tối đa 50 ký tự, nội dung tối đa 150 ký tự.","buttons":""},
   "MSG-A21-03": {"code":"MSG-A21-03","screen":"ADM-21","type":"Lỗi","display":"Dòng lỗi","title":"","body":"Không gửi thông báo từ 22:00 tới 07:00.","buttons":""},

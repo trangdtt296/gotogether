@@ -13,12 +13,14 @@ class StampBadge extends StatelessWidget {
     required this.difficulty,
     required this.city,
     required this.dateLabel,
+    this.icon,
     this.size = 160,
   });
 
   final PassportDifficulty difficulty;
   final String city;
   final String dateLabel;
+  final StampIcon? icon;
   final double size;
 
   @override
@@ -26,6 +28,7 @@ class StampBadge extends StatelessWidget {
     difficulty: difficulty,
     size: size,
     kind: PassportCell.stamped,
+    icon: icon,
     city: city,
     caption: dateLabel,
     background: context.gt.surfaceCard,

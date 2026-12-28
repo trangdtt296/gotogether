@@ -6,7 +6,7 @@
 - **Nền tảng:** Web admin
 - **Phân hệ:** Cấu hình
 - **Màn hình làm gì:** Quản lý thiết kế dùng trong app.
-- **Thành phần chính:** Tải lên mẫu poster, sửa huy hiệu. Tab Tem phát triển sau (chốt 24/12/2026).
+- **Thành phần chính:** Tải lên mẫu poster, quản lý hình tem, sửa huy hiệu.
 - **Phiên bản SRS:** 1.2 · Hoàn thiện theo SRS v1.2 · cập nhật 30/11/2026
 
 ## 0. Checklist cho lập trình
@@ -16,7 +16,7 @@
 - Dựng giao diện Web admin giống mockup ở mục Thiết kế màn hình: bố cục menu trái + thanh trên, bảng, biểu mẫu, màu và chữ theo token ở file Quy tắc chung (CSS các class `aw` ở mục 4). Dữ liệu trong mockup chỉ là ví dụ.
 - Mọi mục trong Mô tả hành động (AC-xx) phải có xử lý.
 - Mọi thông báo dùng đúng mã MSG, đúng tiêu đề, nội dung, nút.
-- Hiển thị và chặn thao tác theo các quy tắc / kiểm tra: BR-01, BR-02, BR-03, BR-04, BR-05, V-01, V-02.
+- Hiển thị và chặn thao tác theo các quy tắc / kiểm tra: BR-01, BR-02, BR-03, BR-04, BR-05, BR-06, BR-07, BR-08, V-01, V-02, V-03.
 
 **Back-end (API, dữ liệu)**
 
@@ -53,7 +53,7 @@ ADM-20 quản lý thiết kế dùng trong app: mẫu poster cuối mùa (khổ 
 ### Luồng chính
 
 1. Tab Mẫu poster: tên, xem trước 2 khổ với dữ liệu mẫu, trạng thái (Bật / Tắt), màu chữ. Số ảnh cố định theo khổ: 9:16 dùng 4 ảnh, 1:1 dùng 3 ảnh. Ở MVP mọi mẫu đều mức Cơ bản nên không hiện cột mức.
-2. (Phát triển sau, chốt 24/12/2026: tem do app vẽ, đổi theo bộ giao diện) Tab Tem: biểu tượng (SVG), tên, màu theo độ khó (xanh bạc hà Dễ, vàng Vừa, đỏ Khó).
+2. Tab Tem (chốt 28/12/2026): danh sách hình tem để chọn ở ADM-04. Mỗi hình có tên, xem trước trên 3 loại con dấu (Dễ tròn, Vừa chữ nhật, Khó 8 cạnh), nguồn (có sẵn / tải lên), số nhiệm vụ đang dùng, bật / tắt. Bấm “Thêm hình”: nhập tên, tải PNG, xem trước, Lưu; hình mới ở trạng thái Tắt. Hình đã tải lên đổi được tên; muốn đổi hình thì thêm hình mới rồi tắt hình cũ.
 3. Tab Huy hiệu: 8 huy hiệu của APP-26 (ví dụ “Người dẫn đường” đủ 5 đề xuất được duyệt): tên, biểu tượng, mô tả cách đạt, điều kiện (loại chỉ số + ngưỡng), số người đã nhận, bật / tắt. Bấm một huy hiệu để sửa tên, mô tả, ngưỡng, bật / tắt; loại chỉ số và biểu tượng cố định, không tạo huy hiệu mới. “Săn tem hiếm” ẩn (BR-02).
 4. Bấm “Thêm mẫu”: nhập tên, tải ảnh nền PNG cho 2 khổ, chọn màu chữ (chữ tối cho nền sáng, chữ sáng cho nền tối), xem trước với dữ liệu mẫu, Lưu. Mẫu mới ở trạng thái Tắt; bật ở danh sách thì app dùng được.
 5. Mẫu đã tải lên sửa được tên và màu chữ. Muốn đổi ảnh nền thì thêm mẫu mới rồi tắt mẫu cũ.
@@ -71,6 +71,9 @@ ADM-20 quản lý thiết kế dùng trong app: mẫu poster cuối mùa (khổ 
 | BR-03 | Đổi mẫu không làm đổi poster người dùng đã xuất. |
 | BR-04 | Huy hiệu: đổi điều kiện chỉ áp dụng từ lúc lưu, không thu hồi huy hiệu người dùng đã nhận; tắt huy hiệu thì ẩn khỏi APP-26 với người chưa đạt. Người đã đạt vẫn thấy huy hiệu đã tắt. “Đủ mùa” tính theo số tuần thật của mùa (QĐ-74) nên không sửa được ngưỡng. Thay đổi mẫu poster, huy hiệu đều ghi nhật ký (ADM-25). |
 | BR-05 | Mẫu là ảnh nền: app vẽ logo, mùa, thành phố, ảnh kép, số tem, nhóm lên trên. Mẫu có sẵn “Cơ bản” không có ảnh nền, màu đổi theo bộ giao diện người dùng chọn (APP-42 BR-14), không sửa được, chỉ bật / tắt. Mẫu có ảnh nền thì màu chữ theo lựa chọn của admin, không theo bộ giao diện. |
+| BR-06 | Hình tem chỉ có một màu, app tự tô theo độ khó và bộ giao diện. Có sẵn 12 hình: Tô mì, Cà phê, Chợ, Biển, Núi, Công viên, Tháp, Chùa, Thành cổ, Bảo tàng, Phố đi bộ, Cầu Rồng; hình có sẵn chỉ bật / tắt. Hình tải lên là PNG, không nhận SVG vì tệp SVG có thể chứa mã độc. |
+| BR-07 | Hình tem chỉ tắt, không xóa. Hình đã tắt không còn trong danh sách chọn ở ADM-04; nhiệm vụ đang dùng và tem đã nhận vẫn giữ hình. Tắt hết cũng được, vì nhiệm vụ không bắt buộc chọn hình. |
+| BR-08 | Thêm, đổi tên, bật, tắt hình tem đều ghi nhật ký (ADM-25). |
 
 ## 5. Thiết kế màn hình (wireframe)
 
@@ -92,25 +95,31 @@ Chụp ngày 24/12/2026, dữ liệu và ảnh nền mẫu. Khi ảnh và wirefr
 
 | STT | Thành phần | Loại | Luôn hiển thị | Người dùng sửa được | Nội dung / giá trị mặc định | Mô tả |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Tab Mẫu poster / Huy hiệu | Thanh tab + lưới, bảng | Có | Không | Mẫu poster |  |
+| 1 | Tab Mẫu poster / Tem / Huy hiệu | Thanh tab + lưới, bảng | Có | Không | Mẫu poster |  |
 | 2 | Ảnh nền khổ 9:16, khổ 1:1 | Tải tệp | Khi thêm mẫu | Có |  | PNG, 1080 × 1920 và 1080 × 1080, mỗi tệp ≤ 5 MB. Bắt buộc cả hai. |
 | 3 | Tên mẫu | Ô nhập | Khi thêm, sửa mẫu | Có |  | 1–30 ký tự, người chơi thấy tên này. |
 | 4 | Màu chữ | Chọn một | Khi thêm, sửa mẫu | Có | Chữ tối | Chữ tối / Chữ sáng. |
 | 5 | Dùng trên app | Công tắc | Có | Có | Tắt với mẫu mới | Có hiệu lực ngay (BR-01). |
 | 6 | Biểu mẫu huy hiệu | Ngăn bên phải | Khi bấm một huy hiệu | Có |  | Tên ≤ 60 ký tự, mô tả ≤ 200 ký tự, ngưỡng 1–999, Đang bật. Đổi ngưỡng mà mô tả chưa có số mới thì nhắc sửa mô tả. |
+| 7 | Hình tem | Tải tệp | Khi thêm hình | Có |  | PNG 512 × 512, nền trong suốt, ≤ 1 MB. |
+| 8 | Tên hình tem | Ô nhập | Khi thêm, sửa hình | Có |  | 1–30 ký tự, chỉ admin thấy. |
+| 9 | Cho chọn khi tạo nhiệm vụ | Công tắc | Có | Có | Tắt với hình mới | Có hiệu lực ngay (BR-07). |
 
 ## 7. Mô tả hành động
 
 | Mã | Hành động | Điều kiện | Kết quả |
 | --- | --- | --- | --- |
 | AC-01 | Tải lên, xem trước, Bật | Tệp hợp lệ | Mẫu dùng được ở APP-25. |
+| AC-02 | Thêm hình tem, xem trước, Bật | Tệp hợp lệ (V-03) | Hình chọn được ở ADM-04. |
 
 ## 8. Kiểm tra dữ liệu
 
 | Mã | Nội dung kiểm tra | Điều kiện hợp lệ | Khi không hợp lệ |
 | --- | --- | --- | --- |
 | V-01 | Định dạng, dung lượng, kích thước khung | PNG mở được, ≤ 5 MB, đúng 1080 × 1920 và 1080 × 1080 | MSG-A20-01 |
-| V-02 | Tên, mô tả, ngưỡng | Theo STT 3, STT 6 | Dòng lỗi dưới ô |
+| V-02 | Tên, mô tả, ngưỡng | Theo STT 3, STT 6, STT 8 | Dòng lỗi dưới ô |
+| V-03 | Hình tem | PNG mở được, ≤ 1 MB, đúng 512 × 512 | MSG-A20-01 |
+| V-04 | Nền hình tem | 4 góc trong suốt, có ít nhất 1% điểm ảnh nhìn thấy được | MSG-A20-04 |
 
 ## 9. Thông báo
 
@@ -119,21 +128,26 @@ Chụp ngày 24/12/2026, dữ liệu và ảnh nền mẫu. Khi ảnh và wirefr
 | MSG-A20-01 | Lỗi | Dòng lỗi |  | Tệp chưa đúng định dạng hoặc kích thước khung chuẩn. |  |
 | MSG-A20-02 | Lỗi | Toast |  | Không tắt được: phải luôn có ít nhất 1 mẫu poster đang bật. |  |
 | MSG-A20-03 | Thành công | Toast |  | Đã lưu {tên}. |  |
+| MSG-A20-04 | Lỗi | Dòng lỗi |  | Hình cần nền trong suốt: 4 góc để trống, hình nằm ở giữa. |  |
 
 ## 10. Tiêu chí nghiệm thu (Given / When / Then)
 
 | Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
 | --- | --- | --- | --- |
 | AT-01 | Chỉ còn 1 mẫu Cơ bản đang bật | Bấm Tắt | Không cho tắt, hiện toast MSG-A20-02 |
+| AT-02 | Đang ở tab Tem | Thêm hình hợp lệ rồi bật | Hình mới ở trạng thái Tắt, xem trước được trên 3 loại con dấu; bật xong thì chọn được ở ADM-04, có nhật ký (AC-02, BR-08) |
+| AT-03 | Hình đang được nhiệm vụ và tem đã nhận dùng | Tắt hình | Nhiệm vụ và tem vẫn giữ hình; nhiệm vụ khác không chọn được nữa; không có nút xóa (BR-07) |
+| AT-04 | Tệp có nền đặc, hoặc trống không | Thêm hình | Không lưu, hiện MSG-A20-04 (V-04) |
 
 ## 11. Dữ liệu sử dụng
 
 | Nguồn | Dữ liệu |
 | --- | --- |
-| Máy chủ | Mẫu poster, huy hiệu, số người đã nhận từng huy hiệu. |
+| Máy chủ | Mẫu poster, hình tem (`stamp_icon`) và số nhiệm vụ đang dùng, huy hiệu, số người đã nhận từng huy hiệu. |
 
 ## 12. Màn hình liên quan
 
+- ADM-04 – Tạo / sửa nhiệm vụ (file `ADM-04.md`)
 - APP-22 – Hộ chiếu của tôi (file `APP-22.md`)
 - APP-23 – Chi tiết tem (file `APP-23.md`)
 - APP-25 – Poster cuối mùa (file `APP-25.md`)
