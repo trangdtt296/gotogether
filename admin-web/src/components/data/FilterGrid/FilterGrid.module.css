@@ -35,4 +35,17 @@
   .grid {
     grid-template-columns: repeat(auto-fill, 224px);
   }
+  /* Có phần rộng nhưng khung còn hẹp: 2 ô lọc một hàng, phần rộng đầy hàng dưới */
+  .grid:has(> .wide) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* 860px: 2 ô lọc giữ 224px, phần rộng lấp hết chỗ còn lại bên phải */
+@container (min-width: 860px) {
+  .grid:has(> .wide) {
+    grid-template-columns: repeat(2, 224px) minmax(0, 1fr);
+  }
+  .wide {
+    grid-column: auto;
+  }
 }
