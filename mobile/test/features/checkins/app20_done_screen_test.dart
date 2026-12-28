@@ -12,6 +12,7 @@ import 'package:gotogether/features/checkins/presentation/widgets/stamp_badge.da
 import 'package:gotogether/features/missions/data/missions_api.dart';
 import 'package:gotogether/features/missions/domain/mission_models.dart';
 import 'package:gotogether/features/passport/domain/passport_models.dart';
+import 'package:gotogether/features/passport/presentation/widgets/stamp_mark.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:share_plus_platform_interface/share_plus_platform_interface.dart';
@@ -147,10 +148,10 @@ void main() {
     expect(app.path, '/home');
   });
 
-  for (final (level, stamp, icon) in [
-    (GtDifficulty.easy, PassportDifficulty.easy, GtIconName.pin),
-    (GtDifficulty.medium, PassportDifficulty.medium, GtIconName.camera),
-    (GtDifficulty.hard, PassportDifficulty.hard, GtIconName.star),
+  for (final (level, stamp) in [
+    (GtDifficulty.easy, PassportDifficulty.easy),
+    (GtDifficulty.medium, PassportDifficulty.medium),
+    (GtDifficulty.hard, PassportDifficulty.hard),
   ]) {
     testWidgets('AT-06 (APP-20): nhiệm vụ ${level.label} có hình tem đúng độ khó, cả ảnh chia sẻ', (
       tester,
@@ -166,7 +167,7 @@ void main() {
       expect(
         find.descendant(
           of: badges,
-          matching: find.byWidgetPredicate((w) => w is GtIcon && w.name == icon),
+          matching: find.byWidgetPredicate((w) => w is StampMotif && w.difficulty == stamp),
         ),
         findsNWidgets(2),
       );
