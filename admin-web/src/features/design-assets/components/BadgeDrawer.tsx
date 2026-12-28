@@ -31,6 +31,7 @@ import { api, unwrap } from "@/lib/api/client";
 import { applyApiErrorToForm } from "@/lib/form/api-error-to-form";
 import { errorMessageOf } from "@/lib/http";
 import { BadgePicture, BuiltInBadgeIcon } from "./BadgePicture";
+import { DeleteAssetButton } from "./DeleteAssetButton";
 import styles from "./assets.module.css";
 
 const NAME_MAX = 60;
@@ -134,6 +135,23 @@ export function BadgeDrawer({ badge, onClose }: { badge: Badge | null; onClose: 
       }
       footer={
         <>
+          {badge && !badge.builtIn && (
+            <div className={styles.footerStart}>
+              <DeleteAssetButton
+                name={badge.name}
+                size="md"
+                usage={
+                  badge.awardedCount > 0
+                    ? `${badge.awardedCount.toLocaleString("vi-VN")} người đã nhận`
+                    : undefined
+                }
+                request={() =>
+                  unwrap(api.DELETE("/admin/badges/{id}", { params: { path: { id: badge.id } } }))
+                }
+                onDeleted={onClose}
+              />
+            </div>
+          )}
           <Button variant="secondary" onClick={requestClose} disabled={save.isPending}>
             Hủy
           </Button>
@@ -233,7 +251,10 @@ export function BadgeDrawer({ badge, onClose }: { badge: Badge | null; onClose: 
                 label="Hình huy hiệu"
                 fallback={
                   badge?.builtIn
-                    ? { label: "Mặc định", picture: <BuiltInBadgeIcon code={badge.code} size={32} /> }
+                    ? {
+                        label: "Mặc định",
+                        picture: <BuiltInBadgeIcon code={badge.code} size={32} />,
+                      }
                     : undefined
                 }
               />

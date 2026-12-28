@@ -77,6 +77,7 @@ const bowl = {
   imageUrl: null,
   enabled: true,
   missionCount: 3,
+  badgeCount: 0,
   createdAt: "2026-12-28T00:00:00Z",
 };
 const boat = {
@@ -90,11 +91,15 @@ const boat = {
   missionCount: 0,
 };
 
-function renderScreen(templates: object[] = [basic, night]) {
+function renderScreen({
+  templates = [basic, night],
+  icons = [bowl, boat],
+  badges = [pathfinder, fullSeason],
+}: { templates?: object[]; icons?: object[]; badges?: object[] } = {}) {
   server.use(
     http.get("*/api/admin/poster-templates", () => HttpResponse.json(templates)),
-    http.get("*/api/admin/stamp-icons", () => HttpResponse.json([bowl, boat])),
-    http.get("*/api/admin/badges", () => HttpResponse.json([pathfinder, fullSeason])),
+    http.get("*/api/admin/stamp-icons", () => HttpResponse.json(icons)),
+    http.get("*/api/admin/badges", () => HttpResponse.json(badges)),
   );
   render(
     <Providers>
@@ -126,7 +131,7 @@ test("AT-01 (ADM-20): tắt mẫu Cơ bản cuối cùng thì không cho, hiện
       HttpResponse.json({ status: 409, code: "MSG-A20-02" }, { status: 409 }),
     ),
   );
-  renderScreen([basic]);
+  renderScreen({ templates: [basic] });
   const card = await screen.findByRole("listitem", { name: "Cơ bản" });
   fireEvent.click(within(card).getByRole("switch", { name: "Dùng trên app" }));
 
@@ -284,7 +289,7 @@ test("AT-02 (ADM-20): thêm hình tem, xem trước trên 3 loại dấu rồi l
   });
 });
 
-test("AT-03 (ADM-20): tắt hình đang dùng; không có nút xóa", async () => {
+test("AT-03 (ADM-20): tắt hình đang dùng; hình có sẵn không có nút Xóa", async () => {
   url = "tab=stamps";
   let body: unknown;
   server.use(
@@ -297,7 +302,7 @@ test("AT-03 (ADM-20): tắt hình đang dùng; không có nút xóa", async () =
   const card = await screen.findByRole("listitem", { name: "Tô mì" });
   expect(within(card).getByText(/3 nhiệm vụ đang dùng/)).toBeInTheDocument();
   expect(within(card).queryByRole("button", { name: "Sửa" })).not.toBeInTheDocument();
-  expect(screen.queryByRole("button", { name: /Xóa/ })).not.toBeInTheDocument();
+  expect(within(card).queryByRole("button", { name: "Xóa" })).not.toBeInTheDocument();
   fireEvent.click(within(card).getByRole("switch"));
   await waitFor(() => expect(body).toEqual({ enabled: false }));
 });
@@ -397,4 +402,98 @@ test("AT-07 (ADM-20): huy hiệu có sẵn đổi được hình, hoặc giữ b
   fireEvent.click(screen.getByRole("radio", { name: "Tô mì" }));
   fireEvent.click(screen.getByRole("button", { name: "Lưu" }));
   await waitFor(() => expect(body?.stampIconId).toBe(21));
+});
+
+const customBadge = {
+  ...pathfinder,
+  id: 9,
+  code: "CUSTOM_1",
+  builtIn: false,
+  name: "Mọt cà phê",
+  ruleType: "STAMP_COUNT",
+  awardedCount: 0,
+  stampIcon: bowl,
+};
+
+test("AT-08 (ADM-20): xóa mẫu poster, hình tem đã thêm sau khi xác nhận; có sẵn thì không có nút", async () => {
+  const deleted: string[] = [];
+  server.use(
+    http.delete("*/api/admin/:kind/:id", ({ params }) => {
+      deleted.push(`${String(params.kind)}/${String(params.id)}`);
+      return new HttpResponse(null, { status: 204 });
+    }),
+  );
+  renderScreen();
+  const builtIn = await screen.findByRole("listitem", { name: "Cơ bản" });
+  expect(within(builtIn).queryByRole("button", { name: "Xóa" })).not.toBeInTheDocument();
+  const card = screen.getByRole("listitem", { name: "Đêm phố" });
+  fireEvent.click(within(card).getByRole("button", { name: "Xóa" }));
+  let dialog = await screen.findByRole("dialog", { name: "Xóa Đêm phố?" });
+  fireEvent.click(within(dialog).getByRole("button", { name: "Hủy" }));
+  expect(deleted).toEqual([]);
+  fireEvent.click(within(card).getByRole("button", { name: "Xóa" }));
+  dialog = await screen.findByRole("dialog", { name: "Xóa Đêm phố?" });
+  fireEvent.click(within(dialog).getByRole("button", { name: "Xóa" }));
+  expect(await screen.findByText("Đã xóa Đêm phố.")).toBeInTheDocument();
+  expect(deleted).toEqual(["poster-templates/2"]);
+});
+
+test("AT-08 (ADM-20): xóa mẫu đang bật cuối cùng thì báo MSG-A20-02", async () => {
+  server.use(
+    http.delete("*/api/admin/poster-templates/2", () =>
+      HttpResponse.json({ status: 409, code: "MSG-A20-02" }, { status: 409 }),
+    ),
+  );
+  renderScreen();
+  const card = await screen.findByRole("listitem", { name: "Đêm phố" });
+  fireEvent.click(within(card).getByRole("button", { name: "Xóa" }));
+  const dialog = await screen.findByRole("dialog");
+  fireEvent.click(within(dialog).getByRole("button", { name: "Xóa" }));
+  expect(await screen.findByText(requireMsg("MSG-A20-02").body)).toBeInTheDocument();
+});
+
+test("AT-09 (ADM-20): hình đang dùng thì báo MSG-A20-06, không hỏi xóa", async () => {
+  url = "tab=stamps";
+  renderScreen({ icons: [bowl, { ...boat, missionCount: 2, badgeCount: 1 }] });
+  const card = await screen.findByRole("listitem", { name: "Thuyền thúng" });
+  fireEvent.click(within(card).getByRole("button", { name: "Xóa" }));
+  expect(
+    await screen.findByText(/Không xóa được Thuyền thúng: 2 nhiệm vụ, 1 huy hiệu đang dùng\./),
+  ).toBeInTheDocument();
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+});
+
+test("AT-09 (ADM-20): huy hiệu đã có người nhận thì không xóa được, có sẵn thì không có nút", async () => {
+  url = "tab=badges";
+  renderScreen({ badges: [pathfinder, { ...customBadge, awardedCount: 3 }] });
+  fireEvent.click(await screen.findByText("Mọt cà phê"));
+  const drawer = await screen.findByRole("dialog", { name: "Sửa Mọt cà phê" });
+  fireEvent.click(within(drawer).getByRole("button", { name: "Xóa" }));
+  expect(
+    await screen.findByText(/Không xóa được Mọt cà phê: 3 người đã nhận\./),
+  ).toBeInTheDocument();
+  fireEvent.click(within(drawer).getByRole("button", { name: "Hủy" }));
+  fireEvent.click(await screen.findByText("Người dẫn đường"));
+  const builtIn = await screen.findByRole("dialog", { name: "Sửa Người dẫn đường" });
+  expect(within(builtIn).queryByRole("button", { name: "Xóa" })).not.toBeInTheDocument();
+});
+
+test("AT-08 (ADM-20): xóa huy hiệu chưa ai nhận rồi đóng ngăn sửa", async () => {
+  url = "tab=badges";
+  let deleted = false;
+  server.use(
+    http.delete("*/api/admin/badges/9", () => {
+      deleted = true;
+      return new HttpResponse(null, { status: 204 });
+    }),
+  );
+  renderScreen({ badges: [pathfinder, customBadge] });
+  fireEvent.click(await screen.findByText("Mọt cà phê"));
+  const drawer = await screen.findByRole("dialog", { name: "Sửa Mọt cà phê" });
+  fireEvent.click(within(drawer).getByRole("button", { name: "Xóa" }));
+  const dialog = await screen.findByRole("dialog", { name: "Xóa Mọt cà phê?" });
+  fireEvent.click(within(dialog).getByRole("button", { name: "Xóa" }));
+  expect(await screen.findByText("Đã xóa Mọt cà phê.")).toBeInTheDocument();
+  expect(deleted).toBe(true);
+  await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
 });

@@ -110,6 +110,12 @@ public class DesignAssetRepository {
         id);
   }
 
+  /** BR-10: bỏ lựa chọn của người đang dùng mẫu rồi xóa. */
+  public void deleteTemplate(long id) {
+    jdbc.update("UPDATE user_poster_setting SET template_id = NULL WHERE template_id = ?", id);
+    jdbc.update("DELETE FROM poster_template WHERE id = ?", id);
+  }
+
   public List<BadgeRecord> badges() {
     return jdbc.query(BADGES + " ORDER BY b.sort_order, b.id", DesignAssetRepository::badge);
   }
@@ -161,6 +167,24 @@ public class DesignAssetRepository {
         b.stampIconId(),
         by,
         b.id());
+  }
+
+  /**
+   * {@code false} khi đã có người nhận. Gọi sau {@link #lockBadge} để không chạy chồng lúc trao.
+   */
+  public boolean deleteUnawardedBadge(long id) {
+    return jdbc.update(
+            """
+            DELETE FROM badge b WHERE b.id = ?
+              AND NOT EXISTS (SELECT 1 FROM user_badge u WHERE u.badge_id = b.id)
+            """,
+            id)
+        > 0;
+  }
+
+  public int awardedCount(long id) {
+    return jdbc.queryForObject(
+        "SELECT count(*) FROM user_badge WHERE badge_id = ?", Integer.class, id);
   }
 
   private static TemplateRecord template(ResultSet rs, int row) throws SQLException {

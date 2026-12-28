@@ -2986,6 +2986,25 @@ paths:
           content:
             application/problem+json:
               schema: { $ref: "#/components/schemas/Problem" }
+    delete:
+      tags: [Admin – Mẫu poster và huy hiệu]
+      operationId: deletePosterTemplate
+      summary: Xóa mẫu poster đã tải lên (ADM-20 AC-04, BR-10)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "204":
+          description: Đã xóa
+        "404":
+          description: Không có, hoặc có sẵn cùng hệ thống nên không xóa được
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "409":
+          description: MSG-A20-02, mẫu cuối cùng đang bật
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
   /admin/poster-templates/{id}/enabled:
     put:
       tags: [Admin – Mẫu poster và huy hiệu]
@@ -3073,6 +3092,25 @@ paths:
           content:
             application/problem+json:
               schema: { $ref: "#/components/schemas/Problem" }
+    delete:
+      tags: [Admin – Mẫu poster và huy hiệu]
+      operationId: deleteStampIcon
+      summary: Xóa hình tem đã tải lên (ADM-20 AC-04, BR-10)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "204":
+          description: Đã xóa
+        "404":
+          description: Không có, hoặc có sẵn cùng hệ thống nên không xóa được
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "409":
+          description: MSG-A20-06, còn nhiệm vụ hoặc huy hiệu dùng
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
   /admin/stamp-icons/{id}/enabled:
     put:
       tags: [Admin – Mẫu poster và huy hiệu]
@@ -3147,6 +3185,25 @@ paths:
               schema: { $ref: "#/components/schemas/AdminBadge" }
         "404":
           description: Không có huy hiệu
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+    delete:
+      tags: [Admin – Mẫu poster và huy hiệu]
+      operationId: deleteBadge
+      summary: Xóa huy hiệu admin thêm (ADM-20 AC-04, BR-10)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "204":
+          description: Đã xóa
+        "404":
+          description: Không có, hoặc có sẵn cùng hệ thống nên không xóa được
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "409":
+          description: MSG-A20-06, đã có người nhận
           content:
             application/problem+json:
               schema: { $ref: "#/components/schemas/Problem" }
@@ -5422,7 +5479,7 @@ components:
         enabled: { type: boolean }
     AdminStampIcon:
       type: object
-      required: [id, key, name, builtIn, enabled, missionCount, createdAt]
+      required: [id, key, name, builtIn, enabled, missionCount, badgeCount, createdAt]
       properties:
         id: { type: integer, format: int64 }
         key: { type: string }
@@ -5431,6 +5488,7 @@ components:
         imageUrl: { type: string, nullable: true }
         enabled: { type: boolean }
         missionCount: { type: integer, description: Số nhiệm vụ đang dùng hình này }
+        badgeCount: { type: integer, description: Số huy hiệu đang dùng hình này }
         createdAt: { type: string, format: date-time }
     SaveStampIconRequest:
       type: object

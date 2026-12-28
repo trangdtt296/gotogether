@@ -428,6 +428,9 @@ abstract final class MsgCode {
   static const MSG_A20_02 = "MSG-A20-02";
   static const MSG_A20_03 = "MSG-A20-03";
   static const MSG_A20_04 = "MSG-A20-04";
+  static const MSG_A20_05 = "MSG-A20-05";
+  static const MSG_A20_06 = "MSG-A20-06";
+  static const MSG_A20_07 = "MSG-A20-07";
   static const MSG_A21_01 = "MSG-A21-01";
   static const MSG_A21_02 = "MSG-A21-02";
   static const MSG_A21_03 = "MSG-A21-03";
@@ -885,9 +888,12 @@ const Map<String, MsgInfo> msgCatalog = {
   "MSG-A19-16": MsgInfo(code: "MSG-A19-16", screen: "ADM-19", type: "Thông báo", display: "Toast", title: "", body: "Đã chốt {x} và mở poster cuối mùa.", buttons: ""),
   "MSG-A19-17": MsgInfo(code: "MSG-A19-17", screen: "ADM-19", type: "Lỗi", display: "Toast", title: "", body: "Chưa chốt được {x}: mùa chưa kết thúc đủ 1 ngày hoặc đã được chốt.", buttons: ""),
   "MSG-A20-01": MsgInfo(code: "MSG-A20-01", screen: "ADM-20", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Tệp chưa đúng định dạng hoặc kích thước khung chuẩn.", buttons: ""),
-  "MSG-A20-02": MsgInfo(code: "MSG-A20-02", screen: "ADM-20", type: "Lỗi", display: "Toast", title: "", body: "Không tắt được: phải luôn có ít nhất 1 mẫu poster đang bật.", buttons: ""),
+  "MSG-A20-02": MsgInfo(code: "MSG-A20-02", screen: "ADM-20", type: "Lỗi", display: "Toast", title: "", body: "Không tắt hoặc xóa được: phải luôn có ít nhất 1 mẫu poster đang bật.", buttons: ""),
   "MSG-A20-03": MsgInfo(code: "MSG-A20-03", screen: "ADM-20", type: "Thành công", display: "Toast", title: "", body: "Đã lưu {tên}.", buttons: ""),
   "MSG-A20-04": MsgInfo(code: "MSG-A20-04", screen: "ADM-20", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Hình cần nền trong suốt: 4 góc để trống, hình nằm ở giữa.", buttons: ""),
+  "MSG-A20-05": MsgInfo(code: "MSG-A20-05", screen: "ADM-20", type: "Xác nhận", display: "Popup", title: "Xóa {tên}?", body: "Xóa rồi không khôi phục được. Nếu chỉ muốn tạm ngừng dùng thì tắt đi.", buttons: "Hủy, Xóa"),
+  "MSG-A20-06": MsgInfo(code: "MSG-A20-06", screen: "ADM-20", type: "Lỗi", display: "Toast", title: "", body: "Không xóa được {tên}: {lý do}. Bạn có thể tắt để ngừng dùng.", buttons: ""),
+  "MSG-A20-07": MsgInfo(code: "MSG-A20-07", screen: "ADM-20", type: "Thành công", display: "Toast", title: "", body: "Đã xóa {tên}.", buttons: ""),
   "MSG-A21-01": MsgInfo(code: "MSG-A21-01", screen: "ADM-21", type: "Xác nhận", display: "Popup", title: "Gửi thông báo?", body: "Dự kiến {n} người nhận đẩy (đã trừ người tắt loại này).", buttons: "Hủy, Gửi"),
   "MSG-A21-02": MsgInfo(code: "MSG-A21-02", screen: "ADM-21", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Tiêu đề tối đa 50 ký tự, nội dung tối đa 150 ký tự.", buttons: ""),
   "MSG-A21-03": MsgInfo(code: "MSG-A21-03", screen: "ADM-21", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Không gửi thông báo từ 22:00 tới 07:00.", buttons: ""),

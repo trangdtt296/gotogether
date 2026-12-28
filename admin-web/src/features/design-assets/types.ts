@@ -40,3 +40,19 @@ export const NEW_BADGE_RULES = [
 
 export const savedMessage = (name: string) =>
   fillMsgParams(requireMsg("MSG-A20-03").body, { tên: name });
+
+export const deletedMessage = (name: string) =>
+  fillMsgParams(requireMsg("MSG-A20-07").body, { tên: name });
+
+/** BR-10: đang được dùng thì chỉ tắt, không xóa. */
+export const deleteBlockedMessage = (name: string, usage: string) =>
+  fillMsgParams(requireMsg("MSG-A20-06").body, { tên: name, "lý do": usage });
+
+/** Nơi đang dùng một hình, vd "3 nhiệm vụ, 1 huy hiệu đang dùng"; trống khi chưa nơi nào dùng. */
+export function iconUsage({ missionCount, badgeCount }: StampIcon): string | undefined {
+  const parts = [
+    missionCount > 0 && `${missionCount} nhiệm vụ`,
+    badgeCount > 0 && `${badgeCount} huy hiệu`,
+  ].filter(Boolean);
+  return parts.length > 0 ? `${parts.join(", ")} đang dùng` : undefined;
+}
