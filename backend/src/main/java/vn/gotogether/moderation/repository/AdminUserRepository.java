@@ -42,6 +42,8 @@ public class AdminUserRepository {
   public record LastLock(String reason, Instant at) {}
 
   /**
+   * Từ khóa trống thì liệt kê mọi người, mới tham gia đứng đầu (ADM-16 AT-05).
+   *
    * @param accountId id lấy từ mã tài khoản, {@code null} khi từ khóa không phải mã
    * @param email email chuẩn hóa, {@code null} khi từ khóa không phải email
    */
@@ -53,9 +55,9 @@ public class AdminUserRepository {
             + " u.status, count(*) OVER() AS total"
             + " FROM app_user u LEFT JOIN city c ON c.id = u.main_city_id WHERE "
             + VISIBLE
-            + " AND (u.id = ? OR u.email_normalized = ?"
+            + " AND (? OR u.id = ? OR u.email_normalized = ?"
             + "   OR (?::text IS NULL AND (u.username ILIKE ? OR u.display_name ILIKE ?)))"
-            + " ORDER BY (u.username = lower(?)) IS TRUE DESC, u.id",
+            + " ORDER BY (u.username = lower(?)) IS TRUE DESC, u.created_at DESC, u.id DESC",
         (rs, i) ->
             new AdminUserRow(
                 rs.getLong("id"),
@@ -69,6 +71,7 @@ public class AdminUserRepository {
         page,
         size,
         Timestamp.from(now),
+        keyword.isEmpty(),
         accountId,
         email,
         email,

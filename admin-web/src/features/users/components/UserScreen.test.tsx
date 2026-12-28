@@ -175,6 +175,19 @@ describe("UserScreen (ADM-16)", () => {
     expect(push).toHaveBeenCalledWith("/users?q=minh&id=8", { scroll: false });
   });
 
+  it("AT-05 (ADM-16): chưa nhập từ khóa thì hiện danh sách, chỉ một người cũng không tự mở", async () => {
+    renderScreen({ search: "" });
+    const table = await screen.findByRole("table", { name: "Danh sách người dùng" });
+    fireEvent.click(await within(table).findByText("Minh Anh"));
+    expect(push).toHaveBeenCalledWith("/users?id=7", { scroll: false });
+  });
+
+  it("AT-05 (ADM-16): mở hồ sơ từ danh sách thì có nút về danh sách", async () => {
+    renderScreen({ search: "id=7" });
+    fireEvent.click(await screen.findByRole("button", { name: "Về danh sách người dùng" }));
+    expect(await screen.findByRole("heading", { name: "Minh Anh" })).toBeInTheDocument();
+  });
+
   it("BR-03 (ADM-16): Kiểm duyệt chỉ thấy năm sinh, không có nút Sửa ngày sinh", async () => {
     renderScreen();
     expect(await screen.findByText("Năm sinh")).toBeInTheDocument();

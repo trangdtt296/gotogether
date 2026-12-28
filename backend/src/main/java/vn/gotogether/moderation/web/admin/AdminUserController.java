@@ -44,10 +44,11 @@ public class AdminUserController {
   private final AdminUserService service;
   private final AdminUserHistoryService history;
 
-  @Operation(summary = "Tìm theo tên đăng nhập, email, tên hiển thị, mã tài khoản (ADM-16 AT-01)")
+  @Operation(
+      summary = "Danh sách người dùng, tìm theo tên, email, mã tài khoản (ADM-16 AT-01, AT-05)")
   @GetMapping(BASE)
   public PageResponse<AdminUserRow> search(
-      @RequestParam String q,
+      @RequestParam(defaultValue = "") String q,
       @RequestParam(defaultValue = "1") int page,
       @RequestParam(defaultValue = "10") int size) {
     return service.search(q, page, size);

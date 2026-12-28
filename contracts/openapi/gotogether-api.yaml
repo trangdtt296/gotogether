@@ -3482,9 +3482,9 @@ paths:
   /admin/users:
     get:
       tags: [Admin – Người dùng]
-      summary: Tìm người dùng (ADM-16 AT-01)
+      summary: Danh sách, tìm người dùng (ADM-16 AT-01, AT-05)
       parameters:
-        - { name: q, in: query, required: true, schema: { type: string }, description: Tên đăng nhập, tên hiển thị, email hoặc mã tài khoản }
+        - { name: q, in: query, schema: { type: string, default: "" }, description: "Tên đăng nhập, tên hiển thị, email hoặc mã tài khoản; trống thì liệt kê mọi người, mới tham gia đứng đầu" }
         - { name: page, in: query, schema: { type: integer, default: 1 } }
         - { name: size, in: query, schema: { type: integer, default: 10 } }
       responses:

@@ -49,9 +49,6 @@ public class AdminUserService {
     if (keyword.startsWith("@")) {
       keyword = keyword.substring(1);
     }
-    if (keyword.isEmpty()) {
-      return new PageResponse<>(List.of(), 1, size, 0, 0);
-    }
     String text = keyword;
     Matcher code = ACCOUNT_CODE.matcher(text);
     Long accountId = code.matches() ? Long.valueOf(code.group(1)) : null;
