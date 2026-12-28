@@ -8,7 +8,7 @@ import { formatDay } from "@/lib/format";
 import { EmailCodeSteps } from "./EmailCodeSteps";
 import styles from "./delete-account.module.css";
 
-/** ADM-24 A2: yêu cầu bản sao dữ liệu cá nhân, vào tab "Yêu cầu dữ liệu" của ADM-16. */
+/** ADM-24 A2: yêu cầu bản sao dữ liệu cá nhân, vào tab "Yêu cầu bản sao dữ liệu" của ADM-16. */
 export function DataExportFlow({ onBack }: { onBack: () => void }) {
   const [dueAt, setDueAt] = useState<string>();
   const back = (

@@ -92,9 +92,24 @@ class AdminUserAcceptanceIntegrationTest {
           .andExpect(jsonPath("$.items[0].id").value(user))
           .andExpect(jsonPath("$.items[0].code").value(code));
     }
-    // Ký tự % tìm đúng nghĩa đen; từ khóa trống không liệt kê mọi người
+    // Ký tự % tìm đúng nghĩa đen
     search("%" + seed + "%").andExpect(jsonPath("$.totalItems").value(0));
-    search(" ").andExpect(jsonPath("$.totalItems").value(0));
+  }
+
+  @Test
+  void AT_05_ADM16_tuKhoaTrong_lietKeMoiNguoiMoiThamGiaDungDau() throws Exception {
+    // Người chưa điền hồ sơ cũng phải có trong danh sách
+    long newest = user("ZT");
+    jdbc.update("UPDATE app_user SET username = NULL, display_name = NULL WHERE id = ?", newest);
+    call(moderator, get("/admin/users"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.items[0].id").value(newest))
+        .andExpect(jsonPath("$.items[1].id").value(user));
+    search(" ").andExpect(jsonPath("$.items[0].id").value(newest));
+
+    // BR-04
+    jdbc.update("UPDATE app_user SET status = 'DELETED' WHERE id = ?", newest);
+    search("").andExpect(jsonPath("$.items[0].id").value(user));
   }
 
   @Test

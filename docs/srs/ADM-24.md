@@ -68,7 +68,7 @@ ADM-24 cho người dùng yêu cầu xóa tài khoản và dữ liệu mà khôn
 
 ### Luồng thay thế – A2. Yêu cầu bản sao dữ liệu cá nhân
 
-1. Chọn “Yêu cầu bản sao dữ liệu của tôi”, nhập email, nhập mã OTP như luồng chính (không có ô tích, không có bước xác nhận riêng). Mã đúng: hiện MSG-A24-07 kèm hạn gửi, yêu cầu vào tab “Yêu cầu dữ liệu” ở ADM-16.
+1. Chọn “Yêu cầu bản sao dữ liệu của tôi”, nhập email, nhập mã OTP như luồng chính (không có ô tích, không có bước xác nhận riêng). Mã đúng: hiện MSG-A24-07 kèm hạn gửi, yêu cầu vào tab “Yêu cầu bản sao dữ liệu” ở ADM-16.
 2. Đội vận hành bấm “Tạo tệp và gửi” ở ADM-16: người dùng nhận email có link tải (BR-09).
 3. Mở link, trang “Bản sao dữ liệu của bạn” hiện nút “Tải tệp”. Bấm để tải một tệp HTML (BR-10).
 
@@ -182,7 +182,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | AT-01 | Tài khoản đăng ký bằng email công ty ten@congty.vn | Yêu cầu xóa trên ADM-24 | Nhận mã OTP, xác nhận được; tài khoản chờ xóa 30 ngày |
 | AT-02 | Email không có tài khoản | Gửi mã | Hiện MSG-A24-01, không có email nào được gửi |
 | AT-03 | Tài khoản đã yêu cầu xóa qua ADM-24 10 ngày trước | Đăng nhập app | Hiện MSG-03-12 hỏi khôi phục |
-| AT-04 | Tài khoản đang hoạt động | Yêu cầu bản sao dữ liệu, nhập đúng mã | Hiện MSG-A24-07 với hạn 10 ngày; yêu cầu có ở tab “Yêu cầu dữ liệu” của ADM-16 |
+| AT-04 | Tài khoản đang hoạt động | Yêu cầu bản sao dữ liệu, nhập đúng mã | Hiện MSG-A24-07 với hạn 10 ngày; yêu cầu có ở tab “Yêu cầu bản sao dữ liệu” của ADM-16 |
 | AT-05 | Admin đã gửi link | Mở link, bấm “Tải tệp” | Tải được tệp HTML có hồ sơ, nhóm, đề xuất của mình; không có tên thành viên khác |
 | AT-06 | Link đã quá 7 ngày hoặc sai | Bấm “Tải tệp” | Hiện MSG-A24-08, không tải được gì |
 
