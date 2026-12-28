@@ -88,6 +88,7 @@ Bỏ nút chia sẻ (chốt 14/12/2026).
 ### Luồng thay thế – A4. Nhóm đã hoàn thành
 
 1. Thanh dưới hiện “{Tên nhóm} đã hoàn thành lúc {giờ, ngày}” và nút phụ “Xem tem” mở APP-23.
+2. Mỗi lần mở APP-09 (kể cả quay lại từ APP-20, APP-21, APP-23 ngay sau khi làm xong) app hỏi lại máy chủ; trong lúc chờ, nút “Làm nhiệm vụ” quay chờ, chưa bấm được. MSG-21-06 chỉ gặp khi thành viên khác hoàn thành trong lúc người dùng đang làm.
 
 ### Luồng thay thế – A5. Chưa có nhóm
 
@@ -236,6 +237,7 @@ _1. Nhiệm vụ chưa làm · 2. Nhóm đã hoàn thành_
 | AT-08 | Đã qua hạn của tuần nhiệm vụ, nhóm chưa làm | Mở APP-09 | Nút chính “Đã hết hạn” không bấm được (A6, V-02, QĐ-75) |
 | AT-09 | Nhiệm vụ đã bị admin gỡ | Mở APP-09 | Hiện MSG-09-03; bấm “Đã hiểu” về APP-07 (E1, V-01) |
 | AT-10 | Máy mất mạng | Mở APP-09 | Hiện banner MSG-47-01, nội dung nhiệm vụ để rỗng (E2) |
+| AT-11 | Nhóm vừa hoàn thành nhiệm vụ, đang ở APP-20 | Mở chi tiết tem, bấm “Xem nhiệm vụ” | APP-09 hiện “{Tên nhóm} đã hoàn thành lúc…” và “Xem tem”, không còn “Làm nhiệm vụ” (A4) |
 
 ## 10. Dữ liệu sử dụng
 

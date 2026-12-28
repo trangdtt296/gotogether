@@ -6,7 +6,7 @@
 - **Nền tảng:** App người dùng (mobile)
 - **Phân hệ:** Hộ chiếu, tem và poster
 - **Màn hình làm gì:** Xem các tem cá nhân đã sưu tầm ở từng thành phố.
-- **Thành phần chính:** Thanh chọn thành phố (Hà Nội / TP.HCM / Đà Nẵng), bộ lọc mùa, lưới (số tuần của mùa) × 4 cột (3 ô thường + 1 cột tem hiếm), tổng số tem, tem hiếm, nút Poster mùa của tôi.
+- **Thành phần chính:** Ô thả xuống chọn thành phố và mùa, lưới (số tuần của mùa) × 4 cột (3 ô thường + 1 cột tem hiếm), tổng số tem, tem hiếm, nút Poster mùa của tôi.
 - **Ghi chú từ danh sách màn hình:** Hộ chiếu gắn với tài khoản, mỗi thành phố một cuốn, gom tem qua mọi nhóm; tối đa 48 ô mỗi mùa. Ô bí mật của người chưa Premium hiện ổ khóa “Premium”; tuần không có nhiệm vụ bí mật ghi “Không có nhiệm vụ bí mật”.
 - **Phiên bản SRS:** 1.2 · Cập nhật theo review SRS v1.1 (GT-043, GT-044, GT-077, GT-078) · cập nhật 30/11/2026
 
@@ -69,13 +69,13 @@ Tem xếp theo các tuần của mùa (4–52 tuần, QĐ-74); mỗi tuần có 
 ### Luồng chính
 
 1. App mở hộ chiếu của thành phố đang xem ở APP-07 (mở từ APP-15, APP-20 thì là thành phố của nhóm đó), mùa mặc định là mùa đang diễn ra.
-2. Phần đầu (bìa) hiện tên người dùng, thanh chọn thành phố (Hà Nội / TP.HCM / Đà Nẵng, giống APP-27), bộ lọc mùa và 3 ô số: số tem, số tem hiếm (phát triển sau, BR-10), tuần hiện tại trên tổng số tuần của mùa.
-3. Danh sách các tuần của mùa, mới nhất ở trên: mỗi tuần 3 ô tem và 1 ô bí mật, kèm số tem đạt được trong tuần (BR-03, BR-04).
+2. Phần đầu (bìa) hiện tên người dùng, hai ô thả xuống cạnh nhau: thành phố và mùa (giống APP-27) và 3 ô số: số tem, số tem hiếm (phát triển sau, BR-10), tuần hiện tại trên tổng số tuần của mùa.
+3. Danh sách các tuần của mùa: tuần này trên cùng, rồi các tuần đã qua (mới nhất trước), cuối cùng là các tuần chưa tới dưới tiêu đề “Sắp tới” (gần nhất trước); mỗi tuần 3 ô tem và 1 ô bí mật, kèm số tem đạt được trong tuần (BR-03, BR-04).
 4. Người dùng bấm một con tem: mở APP-23.
 
 ### Luồng thay thế – A1. Đổi thành phố
 
-1. Bấm một thành phố trên thanh chọn: hiện cuốn hộ chiếu của thành phố đó. Luôn hiện đủ 3 thành phố đang hoạt động; thành phố chưa có tem thì hiện trạng thái trống (A3).
+1. Bấm ô thành phố, chọn một thành phố trong danh sách thả xuống: hiện cuốn hộ chiếu của thành phố đó. Danh sách luôn có đủ các thành phố đang hoạt động (ADM-18); thành phố chưa có tem thì hiện trạng thái trống (A3).
 
 ### Luồng thay thế – A2. Xem mùa cũ
 
@@ -127,7 +127,7 @@ Chụp từ app (iOS Simulator, bản dev) ngày 22/12/2026, dữ liệu mẫu d
 
 <img src="images/APP-22.jpg" width="250" alt="APP-22 – Hộ chiếu mùa đang chạy">
 
-_Hộ chiếu mùa đang chạy_
+_Hộ chiếu mùa đang chạy_ (ảnh chụp trước 28/12/2026: thành phố và mùa nay là hai ô thả xuống cạnh nhau)
 
 ### 5.1 Trạng thái: Mùa đang diễn ra (tuần 4 không có nhiệm vụ bí mật) (`pass`)
 
@@ -147,11 +147,11 @@ _Hộ chiếu mùa đang chạy_
 
 | STT | Thành phần | Loại | Luôn hiển thị | Người dùng sửa được | Nội dung / giá trị mặc định | Mô tả |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Thanh chọn thành phố | Thanh chọn 3 mục | Có | Có | Thành phố đang xem ở APP-07 | Hà Nội / TP.HCM / Đà Nẵng, giống APP-27. Theo A1. |
+| 1 | Chọn thành phố | Ô thả xuống | Có | Có | Thành phố đang xem ở APP-07 | Các thành phố đang hoạt động, giống APP-27. Theo A1. |
 | 2 | Bộ lọc mùa | Nút chọn | Có | Có | Mùa đang diễn ra | Theo A2, BR-07. |
 | 3 | 3 ô số | Ô thông tin | Có | Không | Tem, Tuần x/{số tuần của mùa} | MVP có 2 ô, ô “Tem hiếm” phát triển sau (BR-10). Tuần x là tuần hiện tại; mùa đã xong thì ghi đủ số tuần. |
 | 4 | Hàng tuần | Thẻ | Có | Không | 3 ô tem + 1 cột tem hiếm bên phải, “x/3” | Theo BR-03 tới BR-05. Mỗi tuần của mùa 1 hàng (BR-07). |
-| 5 | Con tem | Ảnh có thể bấm | Khi đã hoàn thành | Không | Mỗi độ khó một hình và màu: Dễ dấu tròn có ghim, Vừa tem răng cưa có máy ảnh, Khó huy hiệu 8 cạnh có ngôi sao | Bấm mở APP-23. Ô chưa có tem là viền nét đứt cùng hình; ô tuần này còn làm được có dấu cộng (AC-04). |
+| 5 | Con tem | Ảnh có thể bấm | Khi đã hoàn thành | Không | Con dấu mực hai viền, mỗi độ khó một hình và màu: Dễ dấu tròn có ghim, Vừa dấu chữ nhật có máy ảnh, Khó dấu 8 cạnh có ngôi sao; tên thành phố ở trên, ngày hoàn thành ở dưới, cỡ chữ 3 loại tem bằng nhau. Nhiệm vụ có chọn hình tem (ADM-04 BR-09) thì hình đó thay ghim / máy ảnh / ngôi sao | Bấm mở APP-23. Ô chưa có tem là viền nét đứt cùng hình; ô tuần này còn làm được có dấu cộng (AC-04). |
 | 6 | Ô bí mật | Ô | Có | Không | Tem hiếm / ngôi sao nét đứt / ổ khóa “Premium” / “Không có nhiệm vụ bí mật” | Theo BR-04. |
 | 9 | Nút “Poster mùa của tôi” | Nút phụ | Khi mùa đã mở poster và đủ điều kiện | Không | “Poster mùa của tôi” | Mở APP-25 (BR-09). |
 | 7 | Thanh điều hướng dưới | Thanh tab | Có | Không | Tab “Hộ chiếu” đang chọn |  |
@@ -162,7 +162,7 @@ _Hộ chiếu mùa đang chạy_
 | Mã | Hành động | Điều kiện | Kết quả |
 | --- | --- | --- | --- |
 | AC-01 | Bấm con tem | Đã có tem | Mở APP-23. |
-| AC-02 | Bấm thành phố trên thanh chọn | Bất kỳ | Đổi cuốn hộ chiếu (A1). |
+| AC-02 | Chọn thành phố ở ô thả xuống | Bất kỳ | Đổi cuốn hộ chiếu (A1). |
 | AC-03 | Bấm bộ lọc mùa | Bất kỳ | Mở danh sách mùa (A2). |
 | AC-04 | Bấm ô trống tuần này | Tuần hiện tại, thành phố đang có nhóm | Mở APP-09 của nhiệm vụ đó. |
 | AC-05 | Kéo xuống | Đầu trang | Tải lại. |
@@ -185,7 +185,7 @@ _Hộ chiếu mùa đang chạy_
 
 | Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
 | --- | --- | --- | --- |
-| AT-01 | Người dùng có tem ở thành phố đang xem, mùa đang diễn ra | Mở tab “Hộ chiếu” | Thấy tên, số tem, tuần hiện tại trên tổng số tuần; các tuần xếp mới nhất ở trên, mỗi tuần 3 ô Dễ, Vừa, Khó; không có ô tem hiếm (BR-04, BR-10) |
+| AT-01 | Người dùng có tem ở thành phố đang xem, mùa đang diễn ra | Mở tab “Hộ chiếu” | Thấy tên, số tem, tuần hiện tại trên tổng số tuần; các tuần xếp theo luồng chính bước 3, mỗi tuần 3 ô Dễ, Vừa, Khó; không có ô tem hiếm (BR-04, BR-10) |
 | AT-02 | Một mùa có tuần đã làm, tuần bỏ lỡ, tuần này và tuần chưa tới | Xem lưới | Ô đã làm có con tem theo độ khó, ô lỡ ghi “Lỡ”, tuần này có viền và “(tuần này)”, tuần chưa tới làm mờ (BR-03, BR-05) |
 | AT-03 | Người dùng có tem | Bấm một con tem | Mở APP-23 của tem đó (AC-01) |
 | AT-04 | Ô của tuần này còn trống, thành phố đang có nhóm | Bấm ô đó | Mở APP-09 của nhiệm vụ tương ứng (AC-04) |
@@ -195,6 +195,14 @@ _Hộ chiếu mùa đang chạy_
 | AT-08 | Người dùng đã rời nhóm từng làm nhiệm vụ cùng | Mở APP-22 | Tem nhận trước đó vẫn còn và bấm mở được (BR-02, A5) |
 | AT-09 | Người dùng đổi nhóm cùng thành phố rồi làm lại nhiệm vụ đã có tem | Hoàn thành | Không nhận tem thứ 2 cho nhiệm vụ đó (BR-06) |
 | AT-10 | Máy mất mạng | Mở APP-22 | Hiện banner MSG-47-01, lưới tem để rỗng; bấm “Thử lại” khi có mạng thì tải được (E1, V-01) |
+| AT-11 | Có từ 2 thành phố đang hoạt động | Bấm ô thành phố, chọn thành phố khác | Ô thả xuống hiện đủ thành phố; chọn xong hiện cuốn hộ chiếu của thành phố đó, mùa về mặc định (A1, AC-02) |
+| AT-12 | Máy Android, bộ giao diện có bìa nền đậm | Mở APP-22 | Giờ, sóng, pin trên thanh trạng thái màu sáng, đọc được trên bìa |
+| AT-13 | Có tem ở thành phố đang xem | Mở hộ chiếu trên máy hẹp và máy thường | Con dấu có tên thành phố và ngày hoàn thành, không bị cắt chữ hay méo hình; ô chưa có tem chỉ có viền nét đứt (STT 5) |
+| AT-14 | Mùa có tuần đã qua, tuần này và tuần chưa tới | Mở hộ chiếu | Tuần này trên cùng, rồi tuần đã qua mới nhất trước, tuần chưa tới nằm cuối dưới tiêu đề “Sắp tới” (luồng chính bước 3) |
+| AT-15 | Hộ chiếu dài hơn màn hình | Kéo xuống | Giờ, sóng, pin vẫn nằm trên dải nền của bìa, nội dung không đè lên |
+| AT-16 | Có tem Dễ, Vừa, Khó ở cùng thành phố | Xem 3 con tem cạnh nhau | Tên thành phố và ngày trên 3 con tem có cỡ chữ bằng nhau (STT 5) |
+| AT-17 | Nhiệm vụ có chọn hình tem, có sẵn hoặc admin tải lên | Xem con tem | Hiện hình của nhiệm vụ, tô một màu theo độ khó và bộ giao diện (STT 5) |
+| AT-18 | Nhiệm vụ không chọn hình, app chưa có hình đó, hoặc hình tải lỗi | Xem con tem | Dùng hình theo độ khó, không để trống (STT 5) |
 
 ## 10. Dữ liệu sử dụng
 

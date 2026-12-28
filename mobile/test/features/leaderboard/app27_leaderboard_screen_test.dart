@@ -147,6 +147,33 @@ void main() {
     expect(find.bySemanticsLabel(RegExp('^Hạng ')), findsNothing);
   });
 
+  for (final count in [1, 2]) {
+    testWidgets('AT-11 (APP-27): mới có $count nhóm vẫn đủ 3 bục, bục trống không có tên', (
+      tester,
+    ) async {
+      serve(_board(entries: count));
+
+      await open(tester);
+
+      for (var i = 1; i <= 3; i++) {
+        expect(find.text('$i'), findsOneWidget);
+        expect(
+          find.bySemanticsLabel(
+            i <= count ? 'Hạng $i, Nhóm $i, ${100 - i} điểm' : 'Hạng $i, chưa có nhóm',
+          ),
+          findsOneWidget,
+        );
+      }
+      expect(find.textContaining(' điểm'), findsNWidgets(count));
+      // Hạng 1 ở giữa: hạng 2 bên trái, hạng 3 bên phải
+      final x = [for (var i = 1; i <= 3; i++) tester.getCenter(find.text('$i')).dx];
+      expect(x[1] < x[0] && x[0] < x[2], isTrue);
+      // Bục trống không bấm được
+      await tapAndAdvance(tester, find.text('3'));
+      expect(find.byType(App27LeaderboardScreen), findsOneWidget);
+    });
+  }
+
   testWidgets('AT-10 (APP-27): mất mạng thì banner MSG-47-01; "Thử lại" tải được', (tester) async {
     when(
       () => api.getLeaderboard(

@@ -123,6 +123,7 @@ Từ CR-01 (QĐ-71), APP-01 không gọi API. Vì vậy khi vào từ APP-01, AP
 
 1. `profileCompleted` = false (chưa đủ 4 trường bắt buộc theo BR-07 của APP-01): app chuyển sang APP-05 Tạo hồ sơ, thay APP-07 trong ngăn điều hướng (Back không quay lại APP-07).
 2. Link đang chờ mở (nếu có) được giữ và mở sau khi tạo hồ sơ xong.
+3. Lưu hồ sơ xong, vào lại APP-07 trong cùng lần mở app thì ở lại APP-07, không đưa về APP-05 nữa.
 
 ### Luồng ngoại lệ – E1. Lỗi mạng khi tải nội dung hoặc khi kiểm tra phiên
 
@@ -189,6 +190,8 @@ Chụp từ app (iOS Simulator, bản dev) ngày 22/12/2026, dữ liệu mẫu d
 <img src="images/APP-07.jpg" width="250" alt="APP-07 – Có nhóm, đã xong 1 nhiệm vụ tuần này">
 
 _Có nhóm, đã xong 1 nhiệm vụ tuần này_
+
+Màn hẹp hoặc cỡ chữ hệ thống lớn: đồng hồ đếm ngược xuống dòng dưới tiêu đề, chữ tiến độ xuống dưới thanh 3 đoạn; nhãn tab phóng to tối đa 1,2 lần để không bị cắt.
 
 ### 5.1 Trạng thái: Bình thường (có nhóm, đã xong 1 nhiệm vụ) (`home`)
 
@@ -279,6 +282,8 @@ _Có nhóm, đã xong 1 nhiệm vụ tuần này_
 | AT-05 | Tài khoản có phiên nhưng hồ sơ chưa đủ 4 trường bắt buộc | Mở app | App chuyển sang APP-05, không hiện dữ liệu trang chủ trước đó |
 | AT-06 | Máy có token phiên, tắt mạng | Mở app | App vào APP-07, hiện banner MSG-47-01, danh sách rỗng; token vẫn còn; bật mạng rồi kéo xuống thì tải bình thường |
 | AT-07 | Máy có token phiên, máy chủ trả 500 cho `/app/auth/session` | Mở app | App ở APP-07 với banner MSG-47-08, không đăng xuất |
+| AT-08 | Cỡ chữ hệ thống lớn (gấp đôi) | Mở APP-07 | Tiêu đề “Nhiệm vụ tuần này”, đồng hồ, tiến độ tuần và nhãn 5 tab hiện đủ chữ, không tràn khung; đồng hồ xuống dòng riêng khi không đủ chỗ (STT 6, 7, 10) |
+| AT-09 | Mở app khi hồ sơ chưa đủ, app đưa tới APP-05 | Lưu hồ sơ, qua APP-06, bấm “Bắt đầu chơi” | Vào APP-07 và ở lại, không quay về APP-05 (A9 bước 3) |
 
 ## 11. Dữ liệu sử dụng
 

@@ -2,6 +2,7 @@ package vn.gotogether.stamps.dto.response;
 
 import java.time.Instant;
 import java.util.List;
+import vn.gotogether.missions.api.StampIcon;
 
 /**
  * Hộ chiếu của một thành phố trong một mùa (APP-22).
@@ -41,5 +42,6 @@ public record PassportResponse(
    */
   public record PassportSlot(String difficulty, Long missionId, PassportStamp stamp) {}
 
-  public record PassportStamp(long missionId, Instant awardedAt) {}
+  /** {@code icon}: hình của nhiệm vụ (ADM-04 BR-09); rỗng thì dùng hình theo độ khó. */
+  public record PassportStamp(long missionId, Instant awardedAt, StampIcon icon) {}
 }

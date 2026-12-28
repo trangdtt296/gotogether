@@ -21,17 +21,23 @@ class MissionSectionHeader extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
+        // Màn hẹp hoặc chữ hệ thống lớn: đồng hồ xuống dòng riêng, không ép tiêu đề
+        SizedBox(
+          width: double.infinity,
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: GtSpace.s2,
+            runSpacing: GtSpace.s1,
+            children: [
+              Text(
                 'Nhiệm vụ tuần này',
                 style: GtTextStyles.displaySm.copyWith(color: c.textPrimary),
               ),
-            ),
-            if (weekEndsAt case final endsAt?)
-              WeekCountdownChip(weekEndsAt: endsAt, clockOffset: clockOffset),
-          ],
+              if (weekEndsAt case final endsAt?)
+                WeekCountdownChip(weekEndsAt: endsAt, clockOffset: clockOffset),
+            ],
+          ),
         ),
         const SizedBox(height: GtSpace.s1),
         Text(
@@ -77,8 +83,8 @@ class _WeekCountdownChipState extends State<WeekCountdownChip> {
     final serverNow = DateTime.now().add(widget.clockOffset);
     final text = formatWeekCountdown(widget.weekEndsAt.difference(serverNow));
     return Container(
-      height: 28,
-      padding: const EdgeInsets.symmetric(horizontal: GtSpace.s2),
+      constraints: const BoxConstraints(minHeight: 28),
+      padding: const EdgeInsets.symmetric(horizontal: GtSpace.s2, vertical: 2),
       decoration: BoxDecoration(
         color: c.dangerTint,
         borderRadius: BorderRadius.circular(GtRadius.pill),
@@ -88,7 +94,9 @@ class _WeekCountdownChipState extends State<WeekCountdownChip> {
         children: [
           GtIcon(GtIconName.clock, size: 14, color: c.dangerText),
           const SizedBox(width: GtSpace.s1),
-          Text(text, style: GtTextStyles.caption.copyWith(color: c.dangerText)),
+          Flexible(
+            child: Text(text, style: GtTextStyles.caption.copyWith(color: c.dangerText)),
+          ),
         ],
       ),
     );

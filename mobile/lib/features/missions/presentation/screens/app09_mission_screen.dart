@@ -36,6 +36,17 @@ class _App09MissionScreenState extends ConsumerState<App09MissionScreen> {
   bool _bannerDismissed = false;
 
   @override
+  void initState() {
+    super.initState();
+    // A4: mở từ APP-20, APP-21, APP-23 thì màn phía dưới còn giữ trạng thái trước khi check-in
+    if (ref.read(app09MissionProvider(widget.missionId).exists)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _reload();
+      });
+    }
+  }
+
+  @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     // A5: quay về từ APP-12 / 13 / 14 thì tải lại trạng thái nhóm
@@ -78,7 +89,9 @@ class _App09MissionScreenState extends ConsumerState<App09MissionScreen> {
     final removed = error is AppFailure && error.msgCode == MsgCode.MSG_09_03;
 
     return Scaffold(
-      bottomNavigationBar: mission == null ? null : _BottomBar(mission: mission),
+      bottomNavigationBar: mission == null
+          ? null
+          : _BottomBar(mission: mission, reloading: state.isLoading),
       body: Stack(
         children: [
           if (mission != null)
@@ -270,9 +283,12 @@ class _InfoRow extends StatelessWidget {
 
 /// STT 11, 12, 15: trạng thái nhóm và nút chính, ghim cuối màn hình (BR-05).
 class _BottomBar extends ConsumerWidget {
-  const _BottomBar({required this.mission});
+  const _BottomBar({required this.mission, required this.reloading});
 
   final MissionDetail mission;
+
+  /// Đang hỏi lại máy chủ: chưa chắc nhóm còn cần làm nên chưa cho bấm "Làm nhiệm vụ".
+  final bool reloading;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -326,6 +342,7 @@ class _BottomBar extends ConsumerWidget {
         [
           GtButton(
             label: 'Làm nhiệm vụ',
+            isLoading: reloading,
             onPressed: () {
               ref.read(analyticsTrackerProvider).track('mission_start', {
                 'missionId': mission.id,

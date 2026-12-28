@@ -63,7 +63,7 @@ class PassportServiceTest {
     when(repository.weeks(5))
         .thenReturn(List.of(week(11, 1, -10), week(12, 2, -3), week(13, 3, 4)));
     when(repository.stamps(1L, 5))
-        .thenReturn(List.of(new StampRow(11, "HARD", 30, NOW.minusSeconds(600_000))));
+        .thenReturn(List.of(new StampRow(11, "HARD", 30, NOW.minusSeconds(600_000), null)));
     when(repository.scheduled(12))
         .thenReturn(List.of(new ScheduledRow(12, "EASY", 40), new ScheduledRow(12, "HARD", 41)));
     when(groups.activeGroups(1L)).thenReturn(List.of(new ActiveGroup(7, "Nhóm", null, 2, 3)));

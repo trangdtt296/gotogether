@@ -530,16 +530,9 @@ class _RequestCard extends StatelessWidget {
             ),
           ],
           const SizedBox(height: GtSpace.s3),
-          Row(
-            children: [
-              Expanded(
-                child: GtButton.secondary(label: 'Từ chối', compact: true, onPressed: onReject),
-              ),
-              const SizedBox(width: GtSpace.s2),
-              Expanded(
-                child: GtButton(label: 'Duyệt', compact: true, onPressed: onApprove),
-              ),
-            ],
+          GtButtonPair(
+            first: GtButton.secondary(label: 'Từ chối', compact: true, onPressed: onReject),
+            second: GtButton(label: 'Duyệt', compact: true, onPressed: onApprove),
           ),
         ],
       ),

@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gotogether/app/env/app_env.dart';
 import 'package:gotogether/core/messages/msg.dart';
@@ -6,7 +9,9 @@ import 'package:gotogether/core/messages/msg_catalog.g.dart';
 import 'package:gotogether/design_system/design_system.dart';
 import 'package:gotogether/features/missions/data/missions_api.dart';
 import 'package:gotogether/features/missions/domain/mission_models.dart';
+import 'package:gotogether/features/missions/presentation/controllers/app09_mission_controller.dart';
 import 'package:gotogether/features/missions/presentation/screens/app09_mission_screen.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
@@ -187,4 +192,43 @@ void main() {
     expect(tester.getSize(find.byType(GtNetworkBanner)).width, 400);
     expect(find.text('Ăn phở sáng'), findsNothing);
   });
+
+  testWidgets(
+    'AT-11 (APP-09): vừa hoàn thành rồi mở lại từ APP-20 / APP-23 thì hiện đã hoàn thành, '
+    'không còn "Làm nhiệm vụ"',
+    (tester) async {
+      when(() => api.getMission(5)).thenAnswer((_) async => _mission(MissionGroupStatus.ready));
+      final app = await openScreenApp(
+        tester,
+        location: '/done',
+        screens: {
+          // Như APP-20: giữ dữ liệu nhiệm vụ tải từ trước khi check-in
+          '/done': Consumer(
+            builder: (_, ref, _) => Text(ref.watch(app09MissionProvider(5)).value?.title ?? ''),
+          ),
+          '/missions/:id': const App09MissionScreen(missionId: 5),
+        },
+        overrides: [
+          missionsApiProvider.overrideWithValue(api),
+          appEnvProvider.overrideWithValue(_env),
+        ],
+      );
+      final answer = Completer<MissionDetail>();
+      when(() => api.getMission(5)).thenAnswer((_) => answer.future);
+
+      unawaited(app.router.push('/missions/5'));
+      await advance(tester);
+      // Đang hỏi lại máy chủ: chưa cho bấm
+      expect(tester.widget<GtButton>(find.byType(GtButton)).isLoading, isTrue);
+
+      answer.complete(
+        _mission(MissionGroupStatus.completed, completedAt: DateTime.utc(2026, 12, 28, 4, 20)),
+      );
+      await advance(tester);
+
+      expect(find.text('Team Bánh Mì đã hoàn thành lúc 11:20, 28/12'), findsOneWidget);
+      expect(find.text('Xem tem'), findsOneWidget);
+      expect(find.text('Làm nhiệm vụ'), findsNothing);
+    },
+  );
 }

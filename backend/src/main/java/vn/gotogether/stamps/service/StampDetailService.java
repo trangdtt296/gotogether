@@ -43,7 +43,8 @@ public class StampDetailService {
         left,
         row.photoHidden(),
         at > 0 ? all.get(at - 1) : null,
-        at >= 0 && at + 1 < all.size() ? all.get(at + 1) : null);
+        at >= 0 && at + 1 < all.size() ? all.get(at + 1) : null,
+        row.icon());
   }
 
   /** BR-02: ảnh chỉ trả cho người có tem. E2: ảnh đã ẩn thì không trả. */

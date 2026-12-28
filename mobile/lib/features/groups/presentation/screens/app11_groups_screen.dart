@@ -206,25 +206,18 @@ class _GroupActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: GtButton(
-            label: 'Tạo nhóm',
-            icon: GtIconName.plus,
-            compact: true,
-            onPressed: () => context.push(Routes.app12CreateGroup), // AC-01
-          ),
-        ),
-        const SizedBox(width: GtSpace.s2),
-        Expanded(
-          child: GtButton.secondary(
-            label: 'Nhập mã nhóm',
-            compact: true,
-            onPressed: () => context.push(Routes.app14Join), // AC-02
-          ),
-        ),
-      ],
+    return GtButtonPair(
+      first: GtButton(
+        label: 'Tạo nhóm',
+        icon: GtIconName.plus,
+        compact: true,
+        onPressed: () => context.push(Routes.app12CreateGroup), // AC-01
+      ),
+      second: GtButton.secondary(
+        label: 'Nhập mã nhóm',
+        compact: true,
+        onPressed: () => context.push(Routes.app14Join), // AC-02
+      ),
     );
   }
 }

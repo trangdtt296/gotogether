@@ -1,6 +1,7 @@
 package vn.gotogether.stamps.dto.response;
 
 import java.time.Instant;
+import vn.gotogether.missions.api.StampIcon;
 
 /**
  * Chi tiết một con tem (APP-23). Không có tên hay avatar thành viên (BR-04).
@@ -11,6 +12,7 @@ import java.time.Instant;
  * @param photoHidden ảnh bị ẩn do vi phạm (E2)
  * @param prevMissionId tem đạt trước đó trong hộ chiếu cùng thành phố; không có thì null
  * @param nextMissionId tem đạt sau đó
+ * @param icon hình của nhiệm vụ (ADM-04 BR-09); {@code null} thì dùng hình theo độ khó
  */
 public record StampDetailResponse(
     long missionId,
@@ -25,4 +27,5 @@ public record StampDetailResponse(
     boolean leftGroup,
     boolean photoHidden,
     Long prevMissionId,
-    Long nextMissionId) {}
+    Long nextMissionId,
+    StampIcon icon) {}

@@ -83,12 +83,43 @@ abstract class PassportSlot with _$PassportSlot {
   factory PassportSlot.fromJson(Map<String, dynamic> json) => _$PassportSlotFromJson(json);
 }
 
+/// Hình ở giữa con tem do admin chọn cho nhiệm vụ (ADM-04 BR-09, ADM-20 BR-06).
+@freezed
+abstract class StampIcon with _$StampIcon {
+  const factory StampIcon({
+    /// Khóa hình có sẵn trong app.
+    required String key,
+
+    /// Hình admin tải lên: PNG một màu, nền trong suốt.
+    String? imageUrl,
+  }) = _StampIcon;
+
+  factory StampIcon.fromJson(Map<String, dynamic> json) => _$StampIconFromJson(json);
+}
+
 @freezed
 abstract class PassportStamp with _$PassportStamp {
-  const factory PassportStamp({required int missionId, required DateTime awardedAt}) =
-      _PassportStamp;
+  const factory PassportStamp({
+    required int missionId,
+    required DateTime awardedAt,
+
+    /// null: dùng hình theo độ khó.
+    StampIcon? icon,
+  }) = _PassportStamp;
 
   factory PassportStamp.fromJson(Map<String, dynamic> json) => _$PassportStampFromJson(json);
+}
+
+/// Thứ tự hiển thị: tuần này, các tuần đã qua (mới nhất trước), các tuần chưa tới (gần nhất trước).
+({List<PassportWeek> now, List<PassportWeek> upcoming}) passportWeekOrder(
+  List<PassportWeek> weeks,
+) {
+  final newestFirst = [...weeks]..sort((a, b) => b.weekNo.compareTo(a.weekNo));
+  bool future(PassportWeek w) => w.status == PassportWeekStatus.future;
+  return (
+    now: newestFirst.where((w) => !future(w)).toList(),
+    upcoming: newestFirst.reversed.where(future).toList(),
+  );
 }
 
 /// BR-03: ô tem theo trạng thái.
@@ -126,6 +157,7 @@ abstract class StampDetail with _$StampDetail {
     /// AC-03: tem đạt trước / sau trong cùng cuốn hộ chiếu.
     int? prevMissionId,
     int? nextMissionId,
+    StampIcon? icon,
   }) = _StampDetail;
 
   factory StampDetail.fromJson(Map<String, dynamic> json) => _$StampDetailFromJson(json);

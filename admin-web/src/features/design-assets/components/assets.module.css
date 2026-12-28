@@ -1,4 +1,4 @@
-/* ADM-20 Mẫu poster và huy hiệu */
+/* ADM-20 Mẫu poster, tem và huy hiệu */
 .stack {
   display: flex;
   flex-direction: column;
@@ -52,6 +52,12 @@
 .templateActions {
   margin-top: auto;
   min-height: 32px;
+}
+
+.stamps {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
 }
 
 /* Hai khổ cùng tỷ lệ thu nhỏ: 9:16 và 1:1 có cùng bề rộng như ảnh xuất */

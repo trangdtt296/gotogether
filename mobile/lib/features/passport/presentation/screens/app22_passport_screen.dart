@@ -6,19 +6,21 @@ library;
 
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:gotogether/app/router/routes.dart';
 import 'package:gotogether/core/analytics/analytics_tracker.dart';
 import 'package:gotogether/core/error/error_banner.dart';
 import 'package:gotogether/design_system/design_system.dart';
+import 'package:gotogether/features/checkins/domain/capture_models.dart';
 import 'package:gotogether/features/passport/domain/passport_models.dart';
 import 'package:gotogether/features/passport/presentation/controllers/app22_passport_controller.dart';
 import 'package:gotogether/features/passport/presentation/widgets/stamp_mark.dart';
 import 'package:gotogether/features/system_status/presentation/controllers/system_overlay_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
-const double _stampSize = 64;
+const double _stampSize = 84;
 const double _emptyStampSize = 84;
 
 class App22PassportScreen extends ConsumerWidget {
@@ -45,7 +47,7 @@ class App22PassportScreen extends ConsumerWidget {
     final data = state.hasError ? null : state.value;
     final c = context.gt;
 
-    return Scaffold(
+    final scaffold = Scaffold(
       backgroundColor: c.surfaceApp,
       body: RefreshIndicator(
         // AC-05
@@ -75,6 +77,28 @@ class App22PassportScreen extends ConsumerWidget {
               ),
           ],
         ),
+      ),
+    );
+    // Bìa nền đậm: giờ, sóng, pin phải ngược màu với phần còn lại của app. Dải nền giữ cố định để
+    // nội dung kéo lên không đè vào.
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: GtPageBackground.overlayStyleFor(
+        ThemeData.estimateBrightnessForColor(c.surfaceInverse),
+      ),
+      child: Stack(
+        children: [
+          scaffold,
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: MediaQuery.paddingOf(context).top,
+            child: ColoredBox(
+              key: const ValueKey('passport-status-strip'),
+              color: c.surfaceInverse,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -115,28 +139,11 @@ class _Cover extends ConsumerWidget {
                 ),
                 const SizedBox(height: GtSpace.s3),
               ],
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'HỘ CHIẾU CỦA TÔI',
-                          style: GtTextStyles.overline.copyWith(color: on.withValues(alpha: 0.7)),
-                        ),
-                        Text(
-                          d?.displayName ?? '',
-                          style: GtTextStyles.displayLg.copyWith(color: on),
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (!fixed && d != null && season != null)
-                    _SeasonPicker(cityId: d.cityId, current: season, seasons: d.seasons),
-                ],
+              Text(
+                'HỘ CHIẾU CỦA TÔI',
+                style: GtTextStyles.overline.copyWith(color: on.withValues(alpha: 0.7)),
               ),
+              Text(d?.displayName ?? '', style: GtTextStyles.displayLg.copyWith(color: on)),
               if (d != null) ...[
                 const SizedBox(height: GtSpace.s3),
                 if (fixed)
@@ -145,24 +152,7 @@ class _Cover extends ConsumerWidget {
                     style: GtTextStyles.labelLg.copyWith(color: on),
                   )
                 else
-                  Wrap(
-                    spacing: GtSpace.s2,
-                    runSpacing: GtSpace.s2,
-                    children: [
-                      for (final city in d.cities)
-                        _CityChip(
-                          label: city.name,
-                          selected: city.id == d.cityId,
-                          onTap: () {
-                            if (city.id == d.cityId) return;
-                            ref.read(analyticsTrackerProvider).track('passport_city_switch', {
-                              'cityId': city.id,
-                            });
-                            ref.read(passportSelectionProvider.notifier).showCity(city.id);
-                          },
-                        ),
-                    ],
-                  ),
+                  _Filters(data: d),
                 const SizedBox(height: GtSpace.s3),
                 Row(
                   children: [
@@ -210,76 +200,41 @@ class _Cover extends ConsumerWidget {
   }
 }
 
-class _SeasonPicker extends ConsumerWidget {
-  const _SeasonPicker({required this.cityId, required this.current, required this.seasons});
+/// STT 1, 2: chọn thành phố, mùa; cùng kiểu với APP-27.
+class _Filters extends ConsumerWidget {
+  const _Filters({required this.data});
 
-  final int cityId;
-  final PassportOption current;
-  final List<PassportOption> seasons;
+  final PassportData data;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.gt;
-    return PopupMenuButton<int>(
-      tooltip: 'Chọn mùa',
-      color: c.surfaceCard,
-      onSelected: (id) => ref.read(passportSelectionProvider.notifier).showSeason(cityId, id),
-      itemBuilder: (_) => [
-        for (final s in seasons) PopupMenuItem(value: s.id, child: Text(s.name)),
-      ],
-      child: Container(
-        constraints: const BoxConstraints(minHeight: GtSize.touchMin),
-        padding: const EdgeInsets.symmetric(horizontal: GtSpace.s3),
-        decoration: BoxDecoration(
-          color: c.textOnInverse.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(GtRadius.sm),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(current.name, style: GtTextStyles.labelMd.copyWith(color: c.textOnInverse)),
-            const SizedBox(width: GtSpace.s1),
-            RotatedBox(
-              quarterTurns: 1,
-              child: GtIcon(GtIconName.chevronRight, size: GtSize.iconSm, color: c.textOnInverse),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _CityChip extends StatelessWidget {
-  const _CityChip({required this.label, required this.selected, required this.onTap});
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.gt;
-    return Semantics(
-      button: true,
-      selected: selected,
-      child: Material(
-        color: selected ? c.textOnInverse : c.textOnInverse.withValues(alpha: 0.12),
-        shape: const StadiumBorder(),
-        child: InkWell(
-          customBorder: const StadiumBorder(),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: GtSpace.s4, vertical: GtSpace.s2),
-            child: Text(
-              label,
-              style: GtTextStyles.labelMd.copyWith(
-                color: selected ? c.surfaceInverse : c.textOnInverse,
-              ),
-            ),
+    final selection = ref.read(passportSelectionProvider.notifier);
+    return Row(
+      children: [
+        Expanded(
+          child: GtDropdown(
+            tooltip: 'Chọn thành phố',
+            selected: data.cityId,
+            options: [for (final o in data.cities) (id: o.id, name: o.name)],
+            onSelected: (id) {
+              if (id == data.cityId) return;
+              ref.read(analyticsTrackerProvider).track('passport_city_switch', {'cityId': id});
+              selection.showCity(id);
+            },
           ),
         ),
-      ),
+        if (data.seasons.isNotEmpty) ...[
+          const SizedBox(width: GtSpace.s2),
+          Expanded(
+            child: GtDropdown(
+              tooltip: 'Chọn mùa',
+              selected: data.seasonId,
+              options: [for (final o in data.seasons) (id: o.id, name: o.name)],
+              onSelected: (id) => selection.showSeason(data.cityId, id),
+            ),
+          ),
+        ],
+      ],
     );
   }
 }
@@ -315,25 +270,46 @@ class _Stat extends StatelessWidget {
   }
 }
 
-/// STT 4: hàng tuần, mới nhất ở trên.
+/// STT 4: hàng tuần. Tuần này trên cùng, rồi các tuần đã qua, tuần chưa tới ở cuối.
 class _Weeks extends StatelessWidget {
   const _Weeks({required this.data});
 
   final PassportData data;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      for (final week in data.weeks) ...[_WeekCard(week: week), const SizedBox(height: GtSpace.s3)],
-    ],
-  );
+  Widget build(BuildContext context) {
+    final c = context.gt;
+    final order = passportWeekOrder(data.weeks);
+    final city = data.cities.where((o) => o.id == data.cityId).firstOrNull?.name ?? '';
+    List<Widget> cards(List<PassportWeek> weeks) => [
+      for (final week in weeks) ...[
+        _WeekCard(week: week, city: city),
+        const SizedBox(height: GtSpace.s3),
+      ],
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ...cards(order.now),
+        if (order.upcoming.isNotEmpty) ...[
+          const SizedBox(height: GtSpace.s2),
+          Semantics(
+            header: true,
+            child: Text('Sắp tới', style: GtTextStyles.labelLg.copyWith(color: c.textPrimary)),
+          ),
+          const SizedBox(height: GtSpace.s3),
+          ...cards(order.upcoming),
+        ],
+      ],
+    );
+  }
 }
 
 class _WeekCard extends ConsumerWidget {
-  const _WeekCard({required this.week});
+  const _WeekCard({required this.week, required this.city});
 
   final PassportWeek week;
+  final String city;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -364,8 +340,14 @@ class _WeekCard extends ConsumerWidget {
           ),
           const SizedBox(height: GtSpace.s2),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [for (final slot in week.slots) _Cell(week: week, slot: slot)],
+            children: [
+              for (final slot in week.slots)
+                Expanded(
+                  child: Center(
+                    child: _Cell(week: week, slot: slot, city: city),
+                  ),
+                ),
+            ],
           ),
         ],
       ),
@@ -375,10 +357,11 @@ class _WeekCard extends ConsumerWidget {
 
 /// STT 5: con tem hoặc ô trống / lỡ / chưa tới (BR-03).
 class _Cell extends ConsumerWidget {
-  const _Cell({required this.week, required this.slot});
+  const _Cell({required this.week, required this.slot, required this.city});
 
   final PassportWeek week;
   final PassportSlot slot;
+  final String city;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -407,6 +390,9 @@ class _Cell extends ConsumerWidget {
       difficulty: slot.difficulty,
       size: _stampSize,
       kind: kind,
+      city: city,
+      icon: stamp?.icon,
+      caption: stamp == null ? null : stampDateLabel(stamp.awardedAt),
       child: switch (kind) {
         PassportCell.stamped => null,
         PassportCell.missed => Text('Lỡ', style: GtTextStyles.caption.copyWith(color: c.textMuted)),
@@ -485,24 +471,17 @@ class _Empty extends StatelessWidget {
         GtButton(label: 'Xem nhiệm vụ tuần này', onPressed: () => context.go(Routes.app07Home)),
         if (!data.hasGroup) ...[
           const SizedBox(height: GtSpace.s3),
-          Row(
-            children: [
-              Expanded(
-                child: GtButton.secondary(
-                  label: 'Tạo nhóm',
-                  compact: true,
-                  onPressed: () => unawaited(context.push(Routes.app12CreateGroup)),
-                ),
-              ),
-              const SizedBox(width: GtSpace.s2),
-              Expanded(
-                child: GtButton.secondary(
-                  label: 'Nhập mã nhóm',
-                  compact: true,
-                  onPressed: () => unawaited(context.push(Routes.app14Join)),
-                ),
-              ),
-            ],
+          GtButtonPair(
+            first: GtButton.secondary(
+              label: 'Tạo nhóm',
+              compact: true,
+              onPressed: () => unawaited(context.push(Routes.app12CreateGroup)),
+            ),
+            second: GtButton.secondary(
+              label: 'Nhập mã nhóm',
+              compact: true,
+              onPressed: () => unawaited(context.push(Routes.app14Join)),
+            ),
           ),
         ],
       ],

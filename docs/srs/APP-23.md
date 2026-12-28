@@ -132,10 +132,10 @@ _Tem đã nhận_
 | 1 | Nút quay lại | Nút biểu tượng | Có | Không |  |  |
 | 2 | Nút chia sẻ | Nút biểu tượng | Có | Không |  | Theo A2. |
 | 3 | Ảnh kép | Ảnh | Có | Không | Ảnh camera sau lớn, ảnh camera trước nhỏ ở góc | Vuốt trái, phải để chuyển tem. |
-| 4 | Con tem | Ảnh | Có | Không | Tem của lần hoàn thành |  |
+| 4 | Con tem | Ảnh | Có | Không | Tem của lần hoàn thành, cùng hình như STT 5 của APP-22 |  |
 | 5 | Nhãn và tên nhiệm vụ | Nhãn + text | Có | Không | Độ khó, điểm, tuần; tên nhiệm vụ |  |
 | 6 | Thời gian, địa điểm, nhóm | Text | Có | Không | “{giờ}, {thứ} {ngày}, {địa điểm}”; Nhóm “{tên nhóm}” đã hoàn thành nhiệm vụ | Không hiện avatar, tên thành viên (BR-04). |
-| 7 | Nút “Tải ảnh” / “Xem nhiệm vụ” | Nút phụ / nút chính | Có | Không |  | “Xem nhiệm vụ” mở APP-09. Hai nút cố định dưới đáy màn hình. |
+| 7 | Nút “Tải ảnh” / “Xem nhiệm vụ” | Nút phụ / nút chính | Có | Không |  | “Xem nhiệm vụ” mở APP-09. Hai nút cố định dưới đáy màn hình, đặt cạnh nhau; không đủ chỗ (máy hẹp, cỡ chữ hệ thống lớn) thì xếp dọc, “Xem nhiệm vụ” ở trên. Nhãn luôn hiện đủ chữ. |
 
 ## 7. Mô tả hành động
 
@@ -176,6 +176,7 @@ _Tem đã nhận_
 | AT-06 | Người dùng không còn trong nhóm của lần đó | Mở tem cũ | Vẫn xem và tải được ảnh, có chú thích MSG-23-04, không có lối mở album (A4, BR-01) |
 | AT-07 | Tem không thuộc hộ chiếu của người dùng | Mở APP-23 của tem đó | Máy chủ không trả ảnh; app hiện MSG-23-02 rồi quay lại (E1, BR-02, V-01) |
 | AT-08 | Ảnh đã bị admin ẩn do vi phạm | Mở tem | Hiện khung “Ảnh đã bị ẩn” thay ảnh (E2) |
+| AT-09 | Màn hình hẹp hoặc cỡ chữ hệ thống lớn | Mở tem | Nhãn “Tải ảnh” và “Xem nhiệm vụ” hiện đủ chữ, không bị cắt (STT 7) |
 
 ## 10. Dữ liệu sử dụng
 

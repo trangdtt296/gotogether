@@ -116,6 +116,7 @@ abstract class CityStampSlot with _$CityStampSlot {
 
     /// null: ô chưa có tem.
     int? missionId,
+    StampIcon? icon,
   }) = _CityStampSlot;
 
   factory CityStampSlot.fromJson(Map<String, dynamic> json) => _$CityStampSlotFromJson(json);

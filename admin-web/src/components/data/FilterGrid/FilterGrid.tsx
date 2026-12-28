@@ -6,7 +6,7 @@ export function FilterGrid({ children }: { children: ReactNode }) {
   return <div className={styles.grid}>{children}</div>;
 }
 
-/** Phần chiếm hai cột, vd tiến độ xếp lịch. */
+/** Phần đứng sau 2 ô lọc, lấp hết chỗ còn lại của hàng, vd tiến độ xếp lịch. Màn nhỏ chiếm cả hàng. */
 export function FilterWide({ children }: { children: ReactNode }) {
   return <div className={styles.wide}>{children}</div>;
 }

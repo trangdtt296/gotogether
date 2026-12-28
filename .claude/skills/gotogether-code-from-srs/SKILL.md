@@ -61,6 +61,19 @@ Cách làm:
 3. Dựng UI theo đề xuất, dùng token và component của design system.
 4. Ghi các điểm khác wireframe vào bàn giao (Bước 5) để BA / designer cập nhật SRS.
 
+### Tham khảo UX bằng skill `ui-ux-pro-max` (app và web)
+Skill cài ở máy cá nhân, không nằm trong repo: `npm install -g ui-ux-pro-max-cli`, rồi `uipro init --ai claude --global`. Máy chưa cài thì bỏ qua mục này.
+
+Khi thiết kế, sửa hoặc review UI, tra cứu trước khi dựng (Windows dùng `python` thay `python3`):
+```bash
+python3 ~/.claude/skills/ui-ux-pro-max/scripts/search.py "<từ khóa tiếng Anh>" --stack flutter   # mobile/
+python3 ~/.claude/skills/ui-ux-pro-max/scripts/search.py "<từ khóa tiếng Anh>" --stack nextjs    # admin-web/
+python3 ~/.claude/skills/ui-ux-pro-max/scripts/search.py "<từ khóa tiếng Anh>" --domain ux       # cả hai
+```
+- Chỉ dùng cho: khả năng tiếp cận, vùng chạm, bố cục, trạng thái tải / lỗi / rỗng, form, điều hướng, chuyển động.
+- Không lấy màu, font, icon, phong cách từ skill, không chạy `--design-system`: các phần này lấy từ `contracts/design/`.
+- Gợi ý trái với SRS, `docs/ba-notes.md`, `CLAUDE.md` hoặc `docs/conventions/` thì bỏ. Ví dụ: không dùng Tailwind / shadcn, không thay TanStack Query bằng Server Actions, không thay Riverpod bằng `FutureBuilder`.
+
 ### Quy định chung
 - Lấy giá trị nền (màu, font, bo góc, kích thước nút, ô nhập, dialog) từ HTML wireframe và CSS ở mục 4 của quy tắc chung (`.screen`, `.sb`, `.hi`, `.btn-p`, `.btn-s`, `.dlg*`…) làm mặc định của design system; chỉnh khi có lý do UX rõ ràng.
 - Màu chỉ lấy từ token `GT` (red #FF5A47, redText #E0402F, ink #1E2A4A, mustard #FFC83A, mint #2ED3A0, sky #4CB8FF, cream #FFF8EE, paper #FFFFFF, sub #6A7390, line #F0E4D2); khai báo token một lần trong theme, không rải mã màu. Font Nunito / Be Vietnam Pro.

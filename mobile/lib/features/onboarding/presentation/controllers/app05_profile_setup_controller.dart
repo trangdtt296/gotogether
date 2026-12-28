@@ -11,6 +11,7 @@ import 'package:gotogether/core/messages/msg_catalog.g.dart';
 import 'package:gotogether/core/network/api_guard.dart';
 import 'package:gotogether/core/time/vn_time.dart';
 import 'package:gotogether/design_system/design_system.dart';
+import 'package:gotogether/features/auth/presentation/controllers/session_check_controller.dart';
 import 'package:gotogether/features/profile/data/avatar_picker.dart';
 import 'package:gotogether/features/profile/data/profile_api.dart';
 import 'package:gotogether/features/profile/domain/profile_models.dart';
@@ -322,12 +323,21 @@ class App05ProfileSetupController extends _$App05ProfileSetupController {
         avatarKey: photoKey,
       );
       await guardApi(() => _api.completeProfile(request));
-      _trackSubmit('success', const []);
+      _profileCompleted();
       return ProfileSaved(photoFailed: photoFailed);
     } on AppFailure catch (f) {
       return _handleSubmitFailure(f);
     } finally {
       if (ref.mounted) state = state.copyWith(isSubmitting: false);
+    }
+  }
+
+  /// Hồ sơ đã có trên máy chủ: APP-07 không đưa về APP-05 nữa (APP-07 A9).
+  void _profileCompleted() {
+    _trackSubmit('success', const []);
+    // Chưa kiểm tra phiên lần nào (vừa đăng nhập) thì không cần tạo ra để đánh dấu
+    if (ref.read(sessionCheckProvider.exists)) {
+      ref.read(sessionCheckProvider.notifier).markProfileCompleted();
     }
   }
 
@@ -377,7 +387,7 @@ class App05ProfileSetupController extends _$App05ProfileSetupController {
     }
     if (f.statusCode == 409) {
       // Hồ sơ đã hoàn tất ở lần trước (vd mất mạng sau khi máy chủ đã lưu)
-      _trackSubmit('success', const []);
+      _profileCompleted();
       return const ProfileAlreadyCompleted();
     }
     state = state.copyWith(banner: ErrorBanner.forUnhandled(f));

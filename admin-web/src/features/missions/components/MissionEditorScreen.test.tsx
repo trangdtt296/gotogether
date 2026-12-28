@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { server } from "@/test/msw/server";
 import { MissionEditorScreen } from "./MissionEditorScreen";
@@ -25,6 +25,10 @@ const options = {
   pointsEasy: 1,
   pointsMedium: 2,
   pointsHard: 3,
+  stampIcons: [
+    { id: 21, key: "bowl", name: "Tô mì", imageUrl: null, enabled: true },
+    { id: 22, key: "coffee", name: "Cà phê", imageUrl: null, enabled: true },
+  ],
 };
 const mission = {
   id: 7,
@@ -83,5 +87,36 @@ describe("MissionEditorScreen (ADM-04)", () => {
 
     expect(screen.getByRole("radio", { name: "Một điểm" })).toBeEnabled();
     expect(screen.getByRole("radio", { name: /^Khó/ })).toBeEnabled();
+  });
+
+  it("AT-03 (ADM-04): đã lên lịch thì khóa hình tem, hình đang dùng dù đã tắt vẫn hiện", async () => {
+    const old = { id: 30, key: "u-1", name: "Thuyền thúng", imageUrl: null, enabled: false };
+    renderEditor({ ...mission, stampIcon: old });
+
+    const chosen = await screen.findByRole("radio", { name: "Thuyền thúng (đã tắt)" });
+    expect(chosen).toBeChecked();
+    for (const name of ["Thuyền thúng (đã tắt)", "Theo độ khó", "Tô mì"]) {
+      expect(screen.getByRole("radio", { name })).toBeDisabled();
+    }
+  });
+
+  it("AT-04 (ADM-04): mặc định theo độ khó; chọn hình thì xem trước và gửi khi lưu", async () => {
+    let body: { stampIconId?: number | null } | undefined;
+    renderEditor({ ...mission, rulesLocked: false, status: "DRAFT" });
+    server.use(
+      http.put("*/admin/missions/7", async ({ request }) => {
+        body = (await request.json()) as typeof body;
+        return HttpResponse.json(mission);
+      }),
+    );
+    expect(await screen.findByRole("radio", { name: "Theo độ khó" })).toBeChecked();
+
+    fireEvent.click(screen.getByRole("radio", { name: "Cà phê" }));
+    fireEvent.click(screen.getByRole("radio", { name: /^Khó/ }));
+    const preview = screen.getByRole("img", { name: "Xem trước tem Khó" });
+    expect(preview.querySelector("image")).toHaveAttribute("href", "/stamps/coffee.svg");
+
+    fireEvent.click(screen.getByRole("button", { name: "Lưu" }));
+    await waitFor(() => expect(body?.stampIconId).toBe(22));
   });
 });

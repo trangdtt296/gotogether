@@ -104,11 +104,7 @@ Các bước (làm cho `gotogether-dev`, sau đó `gotogether-prod`):
    - Để trạng thái *Testing* và thêm email người thử vào *Test users*. Bản prod mới cần *Publish app*.
 2. *Credentials → Create credentials → OAuth client ID*:
    - **Web application**, tên `gotogether-web-server`. Lấy Client ID ghi vào `GOOGLE_SERVER_CLIENT_ID` (mobile env) và `GOOGLE_CLIENT_IDS` (`backend/.env.dev`).
-   - **Android**: package `vn.gotogether.app.dev`, SHA-1 của keystore debug trên máy bạn:
-     ```powershell
-     keytool -list -v -keystore $env:USERPROFILE\.android\debug.keystore -alias androiddebugkey -storepass android -keypass android
-     ```
-     Mỗi máy dev có SHA-1 khác nhau, nên mỗi người thêm 1 client Android, hoặc cả nhóm dùng chung 1 keystore debug lưu trong kho mật khẩu.
+   - **Android**: package `vn.gotogether.app.dev`, SHA-1 của khóa dev dùng chung, ghi ở [build-apk-dev.md](../conventions/build-apk-dev.md). Cả nhóm chỉ cần 1 client này.
    - **iOS**: Bundle ID `vn.gotogether.app.dev`. Ghi Client ID vào `GOOGLE_IOS_CLIENT_ID` (mobile env) và ID viết ngược (`com.googleusercontent.apps.xxx`) vào `GOOGLE_IOS_URL_SCHEME` trong `mobile/ios/Flutter/dev*.xcconfig` (prod: `prod*.xcconfig`). Thiếu URL scheme thì app văng khi bấm đăng nhập Google.
 3. Thử: chạy app dev trên máy ảo Android → *Đăng nhập bằng Google* → chọn tài khoản test → vào được app.
 4. Bản prod: tạo client Web và iOS ngay. Client Android prod làm ở bước B2.

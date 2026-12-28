@@ -143,7 +143,7 @@ class GtColors extends ThemeExtension<GtColors> {
   /// Kem sáng: nền giấy, hai con đường trong logo.
   final Color brandCream;
 
-  /// Nền nút chính. Nhãn ≥ 17px/900 (text-on-brand ở light = 3,09:1, đạt mức chữ lớn).
+  /// Màu nhấn: viền, icon, chấm báo, tab đang chọn. Không đặt chữ lên nền này (text-on-brand ở light = 3,09:1).
   final Color action;
 
   /// Hover trên web; mobile không có hover.
@@ -152,7 +152,7 @@ class GtColors extends ThemeExtension<GtColors> {
   /// Trạng thái nhấn.
   final Color actionPressed;
 
-  /// Nền nút cho chữ NHỎ (nút admin 13px) và icon-button: trắng trên nền này đạt 5,35:1.
+  /// Nền nút chính của app, nút admin và icon-button: trắng trên nền này đạt 5,35:1.
   final Color actionStrong;
 
   /// Chữ và icon màu đỏ trên nền sáng (≥ 4,5:1). Thay #E0402F ở cỡ chữ nhỏ.
@@ -1276,4 +1276,40 @@ abstract final class GtLogoAssets {
   static const gotogetherMarkDark = 'assets/design/logos/gotogether-mark-dark.svg';
   static const gotogetherMarkMono = 'assets/design/logos/gotogether-mark-mono.svg';
   static const gotogetherMark = 'assets/design/logos/gotogether-mark.svg';
+}
+
+/// Hình tem có sẵn theo khóa máy chủ trả (ADM-20 BR-06).
+abstract final class GtStampAssets {
+  static const byKey = <String, String>{
+    'banh-mi': 'assets/design/stamps/banh-mi.svg',
+    'bicycle': 'assets/design/stamps/bicycle.svg',
+    'boat': 'assets/design/stamps/boat.svg',
+    'book': 'assets/design/stamps/book.svg',
+    'bowl': 'assets/design/stamps/bowl.svg',
+    'bridge': 'assets/design/stamps/bridge.svg',
+    'camera': 'assets/design/stamps/camera.svg',
+    'camping': 'assets/design/stamps/camping.svg',
+    'church': 'assets/design/stamps/church.svg',
+    'citadel': 'assets/design/stamps/citadel.svg',
+    'coffee': 'assets/design/stamps/coffee.svg',
+    'dessert': 'assets/design/stamps/dessert.svg',
+    'dragon-bridge': 'assets/design/stamps/dragon-bridge.svg',
+    'drink': 'assets/design/stamps/drink.svg',
+    'flower': 'assets/design/stamps/flower.svg',
+    'food': 'assets/design/stamps/food.svg',
+    'lantern': 'assets/design/stamps/lantern.svg',
+    'market': 'assets/design/stamps/market.svg',
+    'mountain': 'assets/design/stamps/mountain.svg',
+    'museum': 'assets/design/stamps/museum.svg',
+    'music': 'assets/design/stamps/music.svg',
+    'pagoda': 'assets/design/stamps/pagoda.svg',
+    'park': 'assets/design/stamps/park.svg',
+    'running': 'assets/design/stamps/running.svg',
+    'sea': 'assets/design/stamps/sea.svg',
+    'seafood': 'assets/design/stamps/seafood.svg',
+    'shopping': 'assets/design/stamps/shopping.svg',
+    'skyscraper': 'assets/design/stamps/skyscraper.svg',
+    'tower': 'assets/design/stamps/tower.svg',
+    'walking-street': 'assets/design/stamps/walking-street.svg',
+  };
 }

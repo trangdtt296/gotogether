@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gotogether/core/error/error_banner.dart';
 import 'package:gotogether/design_system/design_system.dart';
@@ -61,6 +62,16 @@ PassportData _data({
 );
 
 void main() {
+  // Font thật để đo đúng độ rộng chữ
+  setUpAll(() async {
+    for (final (family, file) in [
+      (GtFonts.display, 'Nunito-Black.ttf'),
+      (GtFonts.body, 'BeVietnamPro-Bold.ttf'),
+    ]) {
+      await (FontLoader(family)..addFont(rootBundle.load('assets/fonts/$file'))).load();
+    }
+  });
+
   late _Api api;
 
   setUp(() => api = _Api());
@@ -90,7 +101,7 @@ void main() {
     expect(find.text('Minh Anh'), findsOneWidget);
     expect(find.text('3/4'), findsOneWidget);
     expect(
-      tester.getTopLeft(find.text('Tuần 4')).dy,
+      tester.getTopLeft(find.text('Tuần 2')).dy,
       lessThan(tester.getTopLeft(find.text('Tuần 1')).dy),
     );
     expect(find.byType(StampMark), findsNWidgets(12));
@@ -190,6 +201,25 @@ void main() {
     },
   );
 
+  testWidgets(
+    'AT-11 (APP-22): thành phố và mùa là ô thả xuống; chọn thành phố khác thì mở cuốn đó',
+    (tester) async {
+      serve(_data());
+      await open(tester);
+      expect(find.byType(GtDropdown), findsNWidgets(2));
+      expect(find.text('Đà Nẵng'), findsNothing);
+
+      // Chọn lại thành phố đang xem: không tải lại
+      await tapAndAdvance(tester, find.text('Hà Nội'));
+      await tapAndAdvance(tester, find.text('Hà Nội').last);
+      verifyNever(() => api.getPassport(cityId: 1, seasonId: any(named: 'seasonId')));
+
+      await tapAndAdvance(tester, find.text('Hà Nội'));
+      await tapAndAdvance(tester, find.text('Đà Nẵng'));
+      verify(() => api.getPassport(cityId: 2, seasonId: any(named: 'seasonId'))).called(1);
+    },
+  );
+
   testWidgets('AT-07 (APP-22): chưa có nhóm và chưa có tem thì thêm "Tạo nhóm", "Nhập mã nhóm"', (
     tester,
   ) async {
@@ -229,4 +259,80 @@ void main() {
 
     expect(find.text('Tuần 1'), findsOneWidget);
   });
+
+  testWidgets('AT-12 (APP-22): bìa nền đậm thì giờ, sóng, pin màu sáng', (tester) async {
+    serve(_data());
+
+    await open(tester);
+
+    expect(SystemChrome.latestStyle?.statusBarIconBrightness, Brightness.light);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
+  testWidgets('AT-14 (APP-22): tuần này trên cùng, rồi tuần đã qua, tuần chưa tới ở cuối', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(400, 2000);
+    serve(
+      _data(
+        weeks: [
+          _week(5, PassportWeekStatus.future),
+          _week(4, PassportWeekStatus.future),
+          _week(3, PassportWeekStatus.current, mission: 8),
+          _week(2, PassportWeekStatus.past),
+          _week(1, PassportWeekStatus.past, stamp: 5),
+        ],
+      ),
+    );
+    await open(tester);
+    tester.view.physicalSize = const Size(400, 2000);
+    await advance(tester);
+
+    double top(String text) => tester.getTopLeft(find.text(text)).dy;
+    final order = [
+      for (final text in ['Tuần 3', 'Tuần 2', 'Tuần 1', 'Sắp tới', 'Tuần 4', 'Tuần 5']) top(text),
+    ];
+    expect(order, [...order]..sort());
+  });
+
+  testWidgets('AT-15 (APP-22): kéo xuống thì nội dung không đè lên giờ, sóng, pin', (tester) async {
+    tester.view.padding = const FakeViewPadding(top: 40);
+    tester.view.viewPadding = const FakeViewPadding(top: 40);
+    serve(_data());
+    await open(tester);
+
+    await tester.drag(find.byType(ListView), const Offset(0, -600));
+    await advance(tester);
+
+    final strip = find.byKey(const ValueKey('passport-status-strip'));
+    expect(tester.getRect(strip), const Rect.fromLTWH(0, 0, 400, 40));
+    expect(
+      tester.widget<ColoredBox>(strip).color,
+      GtTheme.light().extension<GtColors>()!.surfaceInverse,
+    );
+    expect(SystemChrome.latestStyle?.statusBarIconBrightness, Brightness.light);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
+  for (final width in [320.0, 400.0]) {
+    testWidgets('AT-13 (APP-22): con dấu có tên thành phố, ngày; đủ chỗ ở máy rộng $width', (
+      tester,
+    ) async {
+      serve(_data());
+      await open(tester);
+      tester.view.physicalSize = Size(width, 1000);
+      await advance(tester);
+
+      expect(tester.takeException(), isNull);
+      final stamped = find.byWidgetPredicate(
+        (w) => w is StampMark && w.kind == PassportCell.stamped,
+        skipOffstage: false,
+      );
+      Finder inside(Finder f) => find.descendant(of: stamped, matching: f, skipOffstage: false);
+      expect(inside(find.text('HÀ NỘI', skipOffstage: false)), findsOneWidget);
+      expect(inside(find.text('14.12.2026', skipOffstage: false)), findsOneWidget);
+      final size = tester.getSize(stamped);
+      expect(size.width, size.height); // không bị bóp méo
+      // Ô chưa có tem không có tên thành phố
+      expect(find.text('HÀ NỘI', skipOffstage: false), findsOneWidget);
+    });
+  }
 }

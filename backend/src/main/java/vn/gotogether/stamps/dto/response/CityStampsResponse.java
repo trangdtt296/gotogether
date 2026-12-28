@@ -1,6 +1,7 @@
 package vn.gotogether.stamps.dto.response;
 
 import java.util.List;
+import vn.gotogether.missions.api.StampIcon;
 
 /**
  * Tem cá nhân của một thành phố qua mọi mùa (APP-45).
@@ -27,6 +28,7 @@ public record CityStampsResponse(
   /**
    * @param difficulty EASY, MEDIUM, HARD
    * @param missionId nhiệm vụ của con tem, mở APP-23; {@code null} khi ô còn trống
+   * @param icon hình của nhiệm vụ (ADM-04 BR-09); {@code null} thì dùng hình theo độ khó
    */
-  public record CityStampSlot(String difficulty, Long missionId) {}
+  public record CityStampSlot(String difficulty, Long missionId, StampIcon icon) {}
 }

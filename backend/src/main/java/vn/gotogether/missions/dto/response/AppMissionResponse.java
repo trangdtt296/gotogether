@@ -2,6 +2,7 @@ package vn.gotogether.missions.dto.response;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
+import vn.gotogether.missions.api.StampIcon;
 
 /**
  * Chi tiết nhiệm vụ và trạng thái của nhóm ở thành phố nhiệm vụ (APP-09).
@@ -12,6 +13,7 @@ import java.time.Instant;
  * @param proposerName người đề xuất; rỗng khi không phải đề xuất hoặc chọn ẩn tên (BR-04)
  * @param group nhóm của người dùng ở thành phố của nhiệm vụ (BR-06)
  * @param otherGroupName nhóm ở thành phố khác, khi trạng thái là OTHER_CITY (BR-10)
+ * @param stampIcon hình ở giữa con tem (ADM-04 BR-09); rỗng thì dùng hình theo độ khó
  */
 public record AppMissionResponse(
     @Schema(requiredMode = Schema.RequiredMode.REQUIRED) long id,
@@ -36,7 +38,8 @@ public record AppMissionResponse(
     AppMissionGroup group,
     String otherGroupName,
     String otherGroupCityName,
-    Instant completedAt) {
+    Instant completedAt,
+    StampIcon stampIcon) {
 
   /** Thứ tự ưu tiên khi nhiều điều kiện cùng đúng: đã làm, hết hạn, nhóm (BR-05). */
   public enum AppMissionStatus {

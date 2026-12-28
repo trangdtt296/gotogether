@@ -73,79 +73,25 @@ class _Filters extends ConsumerWidget {
     return Row(
       children: [
         Expanded(
-          child: _Picker(
+          child: GtDropdown(
             tooltip: 'Chọn thành phố',
             selected: data.cityId,
-            options: data.cities,
+            options: [for (final o in data.cities) (id: o.id, name: o.name)],
             onSelected: selection.showCity,
           ),
         ),
         if (data.seasons.isNotEmpty) ...[
           const SizedBox(width: GtSpace.s2),
           Expanded(
-            child: _Picker(
+            child: GtDropdown(
               tooltip: 'Chọn mùa',
               selected: data.seasonId,
-              options: data.seasons,
+              options: [for (final o in data.seasons) (id: o.id, name: o.name)],
               onSelected: (id) => selection.showSeason(data.cityId, id),
             ),
           ),
         ],
       ],
-    );
-  }
-}
-
-class _Picker extends StatelessWidget {
-  const _Picker({
-    required this.tooltip,
-    required this.selected,
-    required this.options,
-    required this.onSelected,
-  });
-
-  final String tooltip;
-  final int? selected;
-  final List<LeaderboardOption> options;
-  final ValueChanged<int> onSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.gt;
-    final name = options.where((o) => o.id == selected).firstOrNull?.name ?? '';
-    return PopupMenuButton<int>(
-      tooltip: tooltip,
-      color: c.surfaceCard,
-      position: PopupMenuPosition.under,
-      onSelected: onSelected,
-      itemBuilder: (_) => [
-        for (final o in options) PopupMenuItem(value: o.id, child: Text(o.name)),
-      ],
-      child: Container(
-        constraints: const BoxConstraints(minHeight: GtSize.touchMin),
-        padding: const EdgeInsets.symmetric(horizontal: GtSpace.s3),
-        decoration: BoxDecoration(
-          color: c.surfaceCard,
-          borderRadius: BorderRadius.circular(GtRadius.pill),
-          border: Border.all(color: c.borderHairline, width: 1.5),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: GtTextStyles.labelMd.copyWith(color: c.textPrimary),
-              ),
-            ),
-            RotatedBox(
-              quarterTurns: 1,
-              child: GtIcon(GtIconName.chevronRight, size: GtSize.iconSm, color: c.textPrimary),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
@@ -214,7 +160,7 @@ void _open(BuildContext context, WidgetRef ref, int groupId) {
   unawaited(context.push(Routes.app28GroupRank(groupId, seasonId: seasonId)));
 }
 
-/// STT 2: bục top 3, hạng 1 ở giữa và cao nhất.
+/// STT 2: bục top 3, hạng 1 ở giữa và cao nhất. Chưa đủ 3 nhóm vẫn hiện đủ 3 bục.
 class _Podium extends StatelessWidget {
   const _Podium({required this.top});
 
@@ -223,7 +169,14 @@ class _Podium extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget place(int index) => Expanded(
-      child: index < top.length ? _Place(entry: top[index], place: index + 1) : const SizedBox(),
+      child: index < top.length
+          ? _Place(entry: top[index], place: index + 1)
+          : Semantics(
+              container: true,
+              label: 'Hạng ${index + 1}, chưa có nhóm',
+              excludeSemantics: true,
+              child: _Step(place: index + 1),
+            ),
     );
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
@@ -247,12 +200,8 @@ class _Place extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.gt;
-    final (height, color, on) = switch (place) {
-      1 => (92.0, c.accent, c.textOnAccent),
-      2 => (68.0, c.action, c.textOnBrand),
-      _ => (52.0, c.surfaceInverse, c.textOnInverse),
-    };
     return Semantics(
+      container: true,
       button: true,
       label: 'Hạng $place, ${entry.name}, ${entry.points} điểm',
       excludeSemantics: true,
@@ -275,19 +224,37 @@ class _Place extends ConsumerWidget {
               style: GtTextStyles.caption.copyWith(color: c.textSecondary),
             ),
             const SizedBox(height: GtSpace.s2),
-            Container(
-              height: height,
-              width: double.infinity,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: color,
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(GtRadius.md)),
-              ),
-              child: Text('$place', style: GtTextStyles.displayLg.copyWith(color: on)),
-            ),
+            _Step(place: place),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Khối bục có số hạng.
+class _Step extends StatelessWidget {
+  const _Step({required this.place});
+
+  final int place;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.gt;
+    final (height, color, on) = switch (place) {
+      1 => (92.0, c.accent, c.textOnAccent),
+      2 => (68.0, c.action, c.textOnBrand),
+      _ => (52.0, c.surfaceInverse, c.textOnInverse),
+    };
+    return Container(
+      height: height,
+      width: double.infinity,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(GtRadius.md)),
+      ),
+      child: Text('$place', style: GtTextStyles.displayLg.copyWith(color: on)),
     );
   }
 }

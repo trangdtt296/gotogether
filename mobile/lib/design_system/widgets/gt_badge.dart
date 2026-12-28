@@ -188,8 +188,9 @@ class _BadgeShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 24,
-      padding: const EdgeInsets.symmetric(horizontal: GtSpace.s2),
+      // Cao theo chữ khi người dùng tăng cỡ chữ hệ thống
+      constraints: const BoxConstraints(minHeight: 24),
+      padding: const EdgeInsets.symmetric(horizontal: GtSpace.s2, vertical: 2),
       decoration: BoxDecoration(
         color: background,
         borderRadius: BorderRadius.circular(GtRadius.xs),

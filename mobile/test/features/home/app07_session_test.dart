@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -31,7 +32,15 @@ import 'package:gotogether/features/home/data/home_repository.dart';
 import 'package:gotogether/features/home/domain/home_models.dart';
 import 'package:gotogether/features/home/presentation/screens/app07_home_screen.dart';
 import 'package:gotogether/features/legal/domain/legal_document.dart';
+import 'package:gotogether/features/onboarding/presentation/controllers/app05_profile_setup_controller.dart';
+import 'package:gotogether/features/profile/data/profile_api.dart';
+import 'package:gotogether/features/profile/domain/profile_models.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
+
+class _ProfileApi extends Mock implements ProfileApi;
+
+class _Request extends Fake implements CompleteProfileRequest;
 
 class _Tokens extends TokenStorage {
   _Tokens() : super(const FlutterSecureStorage());
@@ -155,6 +164,8 @@ void main() {
   late ProviderContainer container;
   Object? loginExtra;
 
+  setUpAll(() => registerFallbackValue(_Request()));
+
   setUp(() {
     tokens = _Tokens();
     home = _Home();
@@ -185,7 +196,11 @@ void main() {
     }
   }
 
-  Future<void> openApp(WidgetTester tester, SessionApi Function(Ref ref) sessionApi) async {
+  Future<void> openApp(
+    WidgetTester tester,
+    SessionApi Function(Ref ref) sessionApi, {
+    List<Override> overrides = const [],
+  }) async {
     tester.view.physicalSize = const Size(400, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -208,6 +223,7 @@ void main() {
         pushMessagingProvider.overrideWithValue(const DisabledPushMessaging()),
         sessionApiProvider.overrideWith(sessionApi),
         homeRepositoryProvider.overrideWithValue(home),
+        ...overrides,
       ],
     );
     // Máy còn phiên nên bootstrap chọn mở thẳng APP-07
@@ -368,4 +384,35 @@ void main() {
     expect(banner(ErrorBanner.server), findsOneWidget);
     expect(tokens.refresh, isNotNull);
   });
+
+  testWidgets(
+    'AT-09 (APP-07): mở app khi hồ sơ chưa đủ, lưu hồ sơ xong vào APP-07 không quay lại',
+    (tester) async {
+      final profileApi = _ProfileApi();
+      when(profileApi.getProfile).thenAnswer((_) async => const Profile());
+      when(profileApi.listCities).thenAnswer((_) async => const []);
+      when(() => profileApi.completeProfile(any())).thenAnswer((_) async => const Profile());
+      await openApp(
+        tester,
+        (_) => _SessionApi(status: _status(profile: false)),
+        overrides: [profileApiProvider.overrideWithValue(profileApi)],
+      );
+      expect(find.text('APP-05'), findsOneWidget);
+
+      final form = container.listen(app05ProfileSetupControllerProvider, (_, _) {});
+      addTearDown(form.close);
+      final controller = container.read(app05ProfileSetupControllerProvider.notifier);
+      await advance(tester);
+      controller
+        ..setBirthDate(DateTime(1994, 5, 13))
+        ..setGender(Gender.female)
+        ..setCity(4);
+      expect(await controller.submit('Minh Anh'), isA<ProfileSaved>());
+
+      router.go(Routes.app07Home);
+      await advance(tester);
+      expect(find.byType(App07HomeScreen), findsOneWidget);
+      expect(find.text('APP-05'), findsNothing);
+    },
+  );
 }
