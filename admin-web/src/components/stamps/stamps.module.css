@@ -42,6 +42,13 @@
   cursor: pointer;
 }
 
+/* Cùng chiều cao để chữ các ô thẳng hàng */
+.picture {
+  display: grid;
+  place-items: center;
+  height: 36px;
+}
+
 .option input {
   position: absolute;
   inset: 0;

@@ -233,7 +233,7 @@ export function BadgeDrawer({ badge, onClose }: { badge: Badge | null; onClose: 
                 label="Hình huy hiệu"
                 fallback={
                   badge?.builtIn
-                    ? { label: "Có sẵn", picture: <BuiltInBadgeIcon code={badge.code} size={32} /> }
+                    ? { label: "Mặc định", picture: <BuiltInBadgeIcon code={badge.code} size={32} /> }
                     : undefined
                 }
               />

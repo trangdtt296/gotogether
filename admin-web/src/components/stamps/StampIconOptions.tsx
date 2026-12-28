@@ -40,7 +40,7 @@ export function StampIconOptions({
         disabled={disabled}
         onChange={() => onChange(id)}
       />
-      {picture}
+      <span className={styles.picture}>{picture}</span>
       <span>{text}</span>
     </label>
   );
