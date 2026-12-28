@@ -1293,7 +1293,6 @@ abstract final class GtStampAssets {
     'citadel': 'assets/design/stamps/citadel.svg',
     'coffee': 'assets/design/stamps/coffee.svg',
     'dessert': 'assets/design/stamps/dessert.svg',
-    'dragon-bridge': 'assets/design/stamps/dragon-bridge.svg',
     'drink': 'assets/design/stamps/drink.svg',
     'flower': 'assets/design/stamps/flower.svg',
     'food': 'assets/design/stamps/food.svg',
