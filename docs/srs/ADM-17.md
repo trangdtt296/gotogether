@@ -53,7 +53,7 @@ ADM-17 tra cứu nhóm: thông tin, thành viên, trưởng nhóm, điểm mùa,
 ### Luồng chính
 
 1. Vào màn thấy danh sách mọi nhóm (nhóm hoạt động trước, mới tạo trước). Tìm theo một phần tên nhóm hoặc đủ mã nhóm 6 ký tự, lọc theo thành phố. Chỉ một nhóm khớp từ khóa thì mở luôn chi tiết; không có thì MSG-A17-04.
-2. Chi tiết: ảnh, tên, thành phố, ngày tạo, trạng thái (Hoạt động / Đã giải tán), thành viên (1–10, đánh dấu trưởng nhóm), yêu cầu chờ duyệt, điểm và hạng mùa hiện tại, hạng ở các mùa đã chốt, số lượt hoàn thành, số tem đã trao, lịch sử lượt hoàn thành. Voucher phát triển sau (quyết định ngày 04/12/2026).
+2. Chi tiết: ảnh, tên, thành phố, ngày tạo, trạng thái (Hoạt động / Đã giải tán), thành viên (1–10, đánh dấu trưởng nhóm), yêu cầu chờ duyệt, điểm và hạng mùa hiện tại, hạng ở các mùa đã chốt, số lượt hoàn thành, số tem đã trao, lịch sử lượt hoàn thành kèm ảnh kép của từng lượt (AC-02, BR-06). Voucher phát triển sau (quyết định ngày 04/12/2026).
 
 ### Luồng thay thế – A1. Xử lý tên / ảnh nhóm vi phạm
 
@@ -74,6 +74,7 @@ ADM-17 tra cứu nhóm: thông tin, thành viên, trưởng nhóm, điểm mùa,
 | BR-03 | Admin không thêm / xóa thành viên thay trưởng nhóm; chỉ xử lý nội dung vi phạm. |
 | BR-04 | Phạm vi MVP (QĐ-65): không có cột Premium hay nhiệm vụ bí mật. |
 | BR-05 | (Người dùng chốt 24/12/2026) Thông báo cho trưởng nhóm luôn gửi, không tắt được (BR-05 của APP-39). Lý do chỉ đội vận hành thấy. Sau khi bị xử lý, trưởng nhóm được tự đổi tên, đổi ảnh ngay; tái phạm thì admin xử lý tiếp hoặc khóa tài khoản (ADM-16). |
+| BR-06 | (Người dùng chốt 28/12/2026: admin phải xem được ảnh của nhóm đã hoàn thành nhiệm vụ) Người có quyền ADM-17 xem được ảnh kép của mọi lượt, kể cả lượt bị hủy và nhóm đã giải tán; chỉ xem, không cần có báo cáo. Ảnh đã ẩn ở ADM-15 (vi phạm hoặc yêu cầu gỡ ảnh có mặt mình) ghi “Đã ẩn”, không mở được ở đây. Cần ẩn ảnh, hủy lượt thì xử lý ở ADM-15. Ảnh chỉ phát qua API có quyền, không lưu đệm. |
 
 ## 5. Thiết kế màn hình (wireframe)
 
@@ -90,7 +91,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | STT | Thành phần | Loại | Luôn hiển thị | Người dùng sửa được | Nội dung / giá trị mặc định | Mô tả |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Ô tìm, bộ lọc, danh sách | Ô nhập, ô chọn, nút “Tìm kiếm”, bảng | Có | Có | Trống, “Tất cả” thành phố | Bảng: tên và mã nhóm, thành phố, trưởng nhóm, số thành viên, ngày tạo, trạng thái. Từ khóa, thành phố và nhóm đang mở nằm trên địa chỉ trang. |
-| 2 | Chi tiết nhóm | Khối chỉ đọc + tab | Khi mở một nhóm | Không | Tab Thành viên | Tab Thành viên (bấm tên mở ADM-16) và Lượt hoàn thành. Nhóm đã giải tán hiện thành viên lúc giải tán. |
+| 2 | Chi tiết nhóm | Khối chỉ đọc + tab | Khi mở một nhóm | Không | Tab Thành viên | Tab Thành viên (bấm tên mở ADM-16) và Lượt hoàn thành. Nhóm đã giải tán hiện thành viên lúc giải tán. Mỗi lượt hoàn thành có nút “Xem ảnh”; ảnh đã ẩn thì ghi “Đã ẩn” (BR-06). |
 | 3 | Nút Đặt lại tên, Ẩn ảnh nhóm | Nút | Khi nhóm hoạt động; Ẩn ảnh chỉ khi nhóm đang có ảnh | Không |  | Mở hộp thoại nhập tên mới, lý do. |
 
 ## 7. Mô tả hành động
@@ -98,6 +99,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | Mã | Hành động | Điều kiện | Kết quả |
 | --- | --- | --- | --- |
 | AC-01 | Bấm “Đặt lại tên” / “Ẩn ảnh nhóm” | Nhóm hoạt động | A1. |
+| AC-02 | Bấm “Xem ảnh” ở một lượt hoàn thành | Ảnh chưa bị ẩn | Mở hộp thoại ảnh kép kèm thời điểm, mùa, độ khó, số khuôn mặt app đã đếm. Tải ảnh lỗi thì báo ngay trong hộp thoại. |
 
 ## 8. Kiểm tra dữ liệu
 
@@ -122,6 +124,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | AT-01 | Mùa 1 đã chốt và có hạng của nhóm, sau đó nhóm giải tán | Mở chi tiết nhóm | Trạng thái Đã giải tán, vẫn thấy hạng ở bảng đã chốt, không có nút sửa |
 | AT-02 | Nhóm hoạt động có tên phản cảm | Đặt lại tên, nhập lý do | Tên đổi ngay; chỉ trưởng nhóm nhận MSG-39-13 dù đã tắt công tắc; nhật ký có tên cũ, tên mới, lý do |
 | AT-03 | Nhóm hoạt động có ảnh phản cảm | Ẩn ảnh nhóm, nhập lý do | App dùng ảnh mặc định; chỉ trưởng nhóm nhận MSG-39-14; nút Ẩn ảnh nhóm không còn |
+| AT-04 | Nhóm có một lượt còn ảnh và một lượt ảnh đã ẩn | Mở tab Lượt hoàn thành, bấm “Xem ảnh” | Thấy ảnh kép của lượt đầu; lượt sau ghi “Đã ẩn”, không mở được; vai trò không có quyền ADM-17 không tải được ảnh (BR-06) |
 
 ## 11. Dữ liệu sử dụng
 

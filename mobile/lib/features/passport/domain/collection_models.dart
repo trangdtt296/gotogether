@@ -67,6 +67,9 @@ abstract class CollectionBadge with _$CollectionBadge {
 
     /// Chỉ có khi đã đạt (A1).
     DateTime? awardedAt,
+
+    /// Hình admin chọn (ADM-20 BR-09); null: dùng biểu tượng theo [code].
+    StampIcon? icon,
   }) = _CollectionBadge;
 
   factory CollectionBadge.fromJson(Map<String, dynamic> json) => _$CollectionBadgeFromJson(json);

@@ -39,7 +39,7 @@ export function StampTab() {
     <div className={styles.stack}>
       <div className={styles.toolbar}>
         <p className={styles.note}>
-          Hình đang bật chọn được khi tạo nhiệm vụ. Tắt hình thì nhiệm vụ và tem đang dùng vẫn giữ
+          Hình đang bật chọn được khi tạo nhiệm vụ và huy hiệu. Tắt hình thì nơi đang dùng vẫn giữ
           nguyên.
         </p>
         <Button icon="plus" onClick={() => setEditing("new")}>

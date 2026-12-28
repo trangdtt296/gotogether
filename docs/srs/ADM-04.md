@@ -105,6 +105,7 @@ ADM-04 soạn nội dung một nhiệm vụ: tên, mô tả, thành phố, loạ
 | BR-07 | Lưu nháp chỉ cần có tên (1–60 ký tự) và thành phố; tên 5–60, mô tả 20–500, địa điểm và bán kính chỉ bắt buộc khi đánh dấu Sẵn sàng. Thành phố cũng bị khóa khi đã lên lịch / phát hành (BR-03). |
 | BR-08 | (đã bỏ) Không còn lưu trữ. |
 | BR-09 | Hình tem không bắt buộc, một hình dùng được cho nhiều nhiệm vụ, chọn từ các hình đang bật ở ADM-20 tab Tem. Bỏ trống thì tem dùng hình theo độ khó (Dễ ghim, Vừa máy ảnh, Khó ngôi sao). Nhiệm vụ đang dùng hình đã tắt thì vẫn giữ và lưu được. Nhân bản (ADM-03) chép cả hình tem, trừ hình đã tắt. |
+| BR-10 | Mỗi nhiệm vụ chỉ có một lượt check-in và một ảnh kép, nên nội dung phải làm xong ở một nơi và nhìn ảnh là biết đã làm. Form có dòng nhắc dưới ô Mô tả; không chặn lưu. |
 
 ## 5. Thiết kế màn hình (wireframe)
 
@@ -136,7 +137,7 @@ _Tạo nhiệm vụ_
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Tên | Ô nhập | Có | Có | Trống | 5–60 ký tự. |
 | 2 | Mô tả | Ô nhập nhiều dòng | Có | Có | Trống | 20–500 ký tự. |
-| 3 | Thành phố | Danh sách chọn | Có | Có |  |  |
+| 3 | Thành phố | Danh sách chọn | Có | Có | Thành phố đầu tiên trong danh sách khi tạo mới; trống khi chưa có thành phố nào | Bản đồ hiện ngay theo thành phố đang chọn. Chưa có thành phố nào thì chỗ bản đồ ghi “Chưa có thành phố nào.” |
 | 4 | Loại | Chọn 1 | Có | Có | Một điểm |  |
 | 5 | Bản đồ, bán kính | Bản đồ + ô số | Khi Một điểm | Có | 100 m | 30–500 m. |
 | 5b | Bản đồ vùng thành phố | Bản đồ chỉ xem | Khi Tự do trong thành phố | Không |  | Hiện ranh giới tỉnh của thành phố đã chọn (nét đứt); không chọn địa điểm, không có bán kính. |
@@ -190,6 +191,9 @@ _Tạo nhiệm vụ_
 | AT-03 | Nhiệm vụ đã lên lịch hoặc đã phát hành | Mở ADM-04 | Không đổi được hình tem; hình đang dùng vẫn hiện dù đã tắt ở ADM-20 (BR-03, BR-09) |
 | AT-04 | Nhiệm vụ chưa lên lịch | Mở form, đổi hình tem | Mặc định “Theo độ khó” và lưu được khi không chọn; chọn hình thì con dấu xem trước đổi theo (BR-09) |
 | AT-05 | Một hình tem đã có nhiệm vụ dùng | Tạo nhiệm vụ khác và chọn lại hình đó | Lưu được; ADM-20 đếm đủ số nhiệm vụ đang dùng (BR-09) |
+| AT-06 | Có ít nhất 1 thành phố | Mở form tạo nhiệm vụ | Đã chọn sẵn thành phố đầu tiên trong danh sách, bản đồ hiện ngay; chưa nhập gì thì rời trang không bị hỏi. Sửa nhiệm vụ thì giữ thành phố của nhiệm vụ (STT 3) |
+| AT-07 | Chưa có thành phố nào | Mở form tạo nhiệm vụ | Không có bản đồ, ghi “Chưa có thành phố nào.” (STT 3) |
+| AT-08 | – | Mở form tạo nhiệm vụ | Dưới ô Mô tả có dòng nhắc mỗi nhiệm vụ chỉ check-in và chụp một ảnh (BR-10) |
 
 ## 11. Dữ liệu sử dụng
 

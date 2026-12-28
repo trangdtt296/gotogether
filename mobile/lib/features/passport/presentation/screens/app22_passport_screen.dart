@@ -411,8 +411,6 @@ class _Cell extends ConsumerWidget {
         ),
       },
     );
-    // STT 5: chữ dưới ô là tên nhiệm vụ của con tem, hoặc nói rõ ô đã qua mà chưa làm
-    final note = kind == PassportCell.missed ? 'Chưa hoàn thành' : title;
     final label = switch (kind) {
       PassportCell.stamped => title == null ? 'Tem $name' : 'Tem $name, nhiệm vụ $title',
       PassportCell.open => 'Ô $name còn trống',
@@ -429,19 +427,14 @@ class _Cell extends ConsumerWidget {
         child: Column(
           children: [
             mark,
-            // Tên quá 3 dòng đọc đủ ở APP-23
-            if (note != null)
+            // BR-03: nói rõ ô đã qua mà chưa làm
+            if (kind == PassportCell.missed)
               Padding(
                 padding: const EdgeInsets.fromLTRB(GtSpace.s1, GtSpace.s1, GtSpace.s1, 0),
                 child: Text(
-                  note,
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
+                  'Chưa hoàn thành',
                   textAlign: TextAlign.center,
-                  style: GtTextStyles.caption.copyWith(
-                    color: title == null ? c.textSecondary : c.textPrimary,
-                    fontWeight: title == null ? null : FontWeight.w700,
-                  ),
+                  style: GtTextStyles.caption.copyWith(color: c.textSecondary),
                 ),
               ),
           ],

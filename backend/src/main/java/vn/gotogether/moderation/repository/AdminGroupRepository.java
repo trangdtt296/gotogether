@@ -155,7 +155,7 @@ public class AdminGroupRepository {
         jdbc,
         """
         SELECT c.id, m.code, m.title, s.name AS season_name, c.difficulty, c.points,
-               c.completed_at, c.status,
+               c.completed_at, c.status, c.face_count, c.photo_hidden,
                (SELECT count(*) FROM stamp t
                  WHERE t.completion_id = c.id AND t.status = 'ACTIVE') AS stamp_count,
                count(*) OVER() AS total
@@ -175,9 +175,27 @@ public class AdminGroupRepository {
                 rs.getInt("points"),
                 rs.getInt("stamp_count"),
                 instant(rs, "completed_at"),
-                rs.getString("status")),
+                rs.getString("status"),
+                rs.getInt("face_count"),
+                rs.getBoolean("photo_hidden")),
         page,
         size,
         groupId);
+  }
+
+  /** BR-06: trống khi lượt không thuộc nhóm, nhóm đã xóa hoặc ảnh đã ẩn. */
+  public Optional<String> completionPhotoKey(long groupId, long completionId) {
+    return jdbc
+        .queryForList(
+            """
+            SELECT c.back_photo_url FROM mission_completion c
+            JOIN player_group g ON g.id = c.group_id AND NOT g.deleted
+            WHERE c.id = ? AND c.group_id = ? AND NOT c.photo_hidden
+            """,
+            String.class,
+            completionId,
+            groupId)
+        .stream()
+        .findFirst();
   }
 }

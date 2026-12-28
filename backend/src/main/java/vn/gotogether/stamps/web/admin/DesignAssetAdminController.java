@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 import vn.gotogether.shared.security.CurrentPrincipal;
 import vn.gotogether.shared.security.RequiresPermission;
 import vn.gotogether.shared.web.ApiPaths;
+import vn.gotogether.stamps.dto.request.CreateBadgeRequest;
 import vn.gotogether.stamps.dto.request.EnabledRequest;
 import vn.gotogether.stamps.dto.request.PosterTemplateForm;
 import vn.gotogether.stamps.dto.request.SaveBadgeRequest;
@@ -113,7 +114,15 @@ public class DesignAssetAdminController {
     return service.badges();
   }
 
-  @Operation(summary = "Sửa tên, mô tả, ngưỡng, bật / tắt huy hiệu (ADM-20 BR-04)")
+  @Operation(summary = "Thêm huy hiệu, ở trạng thái Tắt (ADM-20 AC-03, BR-09)")
+  @PostMapping(BADGES)
+  @ResponseStatus(HttpStatus.CREATED)
+  public AdminBadge addBadge(
+      @Valid @RequestBody CreateBadgeRequest body, HttpServletRequest request) {
+    return service.addBadge(body, actor(request));
+  }
+
+  @Operation(summary = "Sửa tên, mô tả, ngưỡng, hình, bật / tắt huy hiệu (ADM-20 BR-04, BR-09)")
   @PutMapping(BADGES + "/{id}")
   public AdminBadge updateBadge(
       @PathVariable long id,

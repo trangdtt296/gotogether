@@ -119,4 +119,65 @@ describe("MissionEditorScreen (ADM-04)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Lưu" }));
     await waitFor(() => expect(body?.stampIconId).toBe(22));
   });
+
+  function renderNew(cities: { id: number; name: string }[]) {
+    server.use(
+      http.get("*/admin/missions/options", () => HttpResponse.json(options)),
+      http.get("*/admin/cities", () => HttpResponse.json(cities)),
+      http.get("*/admin/cities/:id", ({ params }) =>
+        HttpResponse.json({ id: Number(params.id), name: "", boundary: null }),
+      ),
+    );
+    render(
+      <QueryClientProvider
+        client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+      >
+        <MissionEditorScreen />
+      </QueryClientProvider>,
+    );
+  }
+
+  it("AT-06 (ADM-04): tạo mới thì chọn sẵn thành phố đầu tiên, có bản đồ ngay, form vẫn sạch", async () => {
+    renderNew([
+      { id: 2, name: "Đà Nẵng" },
+      { id: 1, name: "Hà Nội" },
+    ]);
+
+    expect(await screen.findByTestId("map")).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: /Thành phố/ })).toHaveTextContent("Đà Nẵng");
+    // Chưa nhập gì thì rời trang không bị hỏi
+    const leave = new Event("beforeunload", { cancelable: true });
+    window.dispatchEvent(leave);
+    expect(leave.defaultPrevented).toBe(false);
+  });
+
+  it("AT-07 (ADM-04): chưa có thành phố nào thì không có bản đồ và nói rõ lý do", async () => {
+    renderNew([]);
+
+    expect(await screen.findByText("Chưa có thành phố nào.")).toBeInTheDocument();
+    expect(screen.queryByTestId("map")).not.toBeInTheDocument();
+  });
+
+  it("AT-06 (ADM-04): sửa nhiệm vụ thì giữ thành phố của nhiệm vụ", async () => {
+    renderEditor({ ...mission, rulesLocked: false, status: "DRAFT" });
+    server.use(
+      http.get("*/admin/cities", () =>
+        HttpResponse.json([
+          { id: 2, name: "Đà Nẵng" },
+          { id: 1, name: "Hà Nội" },
+        ]),
+      ),
+    );
+
+    const select = await screen.findByRole("combobox", { name: /Thành phố/ });
+    await waitFor(() => expect(select).toHaveTextContent("Hà Nội"));
+  });
+
+  it("AT-08 (ADM-04): form nhắc soạn nhiệm vụ làm xong ở một nơi với một ảnh", async () => {
+    renderNew([{ id: 1, name: "Hà Nội" }]);
+
+    expect(
+      await screen.findByText(/Nhóm chỉ check-in và chụp một ảnh cho mỗi nhiệm vụ/),
+    ).toBeInTheDocument();
+  });
 });

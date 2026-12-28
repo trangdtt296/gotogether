@@ -88,3 +88,6 @@ databaseChangeLog:
   - include: { file: db/changelog/settings/202612242001-add-manual-push-param.sql }
   - include: { file: db/changelog/stamps/202612281000-stamp-icon-library.sql }
   - include: { file: db/changelog/stamps/202612281400-stamp-icon-common-set.sql }
+  - include: { file: db/changelog/stamps/202612281600-remove-dragon-bridge-icon.sql }
+  - include: { file: db/changelog/dev-seed/202612281700-seed-one-photo-missions.sql }
+  - include: { file: db/changelog/stamps/202612281800-badge-stamp-icon.sql }

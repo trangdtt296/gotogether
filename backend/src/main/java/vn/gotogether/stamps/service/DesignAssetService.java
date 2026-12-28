@@ -1,15 +1,21 @@
 package vn.gotogether.stamps.service;
 
 import java.util.List;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import vn.gotogether.missions.api.StampIconApi;
+import vn.gotogether.missions.api.StampIconApi.StampIconOption;
 import vn.gotogether.shared.audit.AdminAuditLogger;
+import vn.gotogether.shared.error.ApiException;
 import vn.gotogether.shared.error.BusinessException;
+import vn.gotogether.shared.error.ErrorCode;
 import vn.gotogether.shared.error.MsgCode;
 import vn.gotogether.shared.error.NotFoundException;
 import vn.gotogether.shared.storage.FileStorage;
+import vn.gotogether.stamps.dto.request.CreateBadgeRequest;
 import vn.gotogether.stamps.dto.request.PosterTemplateForm;
 import vn.gotogether.stamps.dto.request.SaveBadgeRequest;
 import vn.gotogether.stamps.dto.request.SavePosterTemplateRequest;
@@ -31,6 +37,7 @@ public class DesignAssetService {
   private final DesignImageStore backgrounds;
   private final FileStorage storage;
   private final AdminAuditLogger audit;
+  private final StampIconApi icons;
 
   public record Actor(String accountId, String role, String ipAddress) {}
 
@@ -100,7 +107,28 @@ public class DesignAssetService {
 
   @Transactional(readOnly = true)
   public List<AdminBadge> badges() {
-    return repository.badges().stream().map(DesignAssetService::toResponse).toList();
+    return repository.badges().stream().map(this::toResponse).toList();
+  }
+
+  /** BR-09: huy hiệu mới ở trạng thái Tắt, admin xem lại rồi bật. */
+  @Transactional
+  public AdminBadge addBadge(CreateBadgeRequest body, Actor actor) {
+    requireSelectable(body.stampIconId());
+    String code =
+        DesignAssetRepository.CUSTOM_CODE
+            + UUID.randomUUID().toString().replace("-", "").substring(0, 20);
+    long id =
+        repository.addBadge(
+            code,
+            body.name().strip(),
+            body.description().strip(),
+            body.ruleType(),
+            body.threshold(),
+            body.stampIconId(),
+            actor.accountId());
+    BadgeRecord created = repository.lockBadge(id).orElseThrow(DesignAssetService::badgeNotFound);
+    log(actor, "BADGE_CREATE", "BADGE", id, null, describe(created));
+    return toResponse(created);
   }
 
   /** BR-04: điều kiện mới áp dụng từ lúc lưu; huy hiệu đã trao giữ nguyên. */
@@ -109,6 +137,14 @@ public class DesignAssetService {
     BadgeRecord before = repository.lockBadge(id).orElseThrow(DesignAssetService::badgeNotFound);
     String name = body.name().strip();
     String description = body.description().strip();
+    Long iconId = body.stampIconId();
+    if (iconId == null && !before.builtIn()) {
+      throw iconError("Chọn hình huy hiệu.");
+    }
+    // Hình đang giữ mà đã tắt thì vẫn lưu được, như nhiệm vụ (ADM-04 BR-09)
+    if (iconId != null && !iconId.equals(before.stampIconId())) {
+      requireSelectable(iconId);
+    }
     int threshold = thresholdEditable(before) ? body.threshold() : before.threshold();
     BadgeRecord after =
         new BadgeRecord(
@@ -119,9 +155,10 @@ public class DesignAssetService {
             before.ruleType(),
             threshold,
             body.enabled(),
-            before.awardedCount());
+            before.awardedCount(),
+            iconId);
     if (!after.equals(before)) {
-      repository.updateBadge(id, name, description, threshold, body.enabled(), actor.accountId());
+      repository.updateBadge(after, actor.accountId());
       log(actor, "BADGE_UPDATE", "BADGE", id, describe(before), describe(after));
     }
     return toResponse(after);
@@ -155,28 +192,39 @@ public class DesignAssetService {
         t.createdAt());
   }
 
-  private static AdminBadge toResponse(BadgeRecord b) {
+  private void requireSelectable(long iconId) {
+    if (icons.find(iconId).filter(StampIconOption::enabled).isEmpty()) {
+      throw iconError("Hình này đã tắt, chọn hình khác.");
+    }
+  }
+
+  private AdminBadge toResponse(BadgeRecord b) {
     return new AdminBadge(
         b.id(),
         b.code(),
+        b.builtIn(),
         b.name(),
         b.description(),
         b.ruleType(),
         b.threshold(),
         thresholdEditable(b),
         b.enabled(),
-        b.awardedCount());
+        b.awardedCount(),
+        b.stampIconId() == null ? null : icons.find(b.stampIconId()).orElse(null));
   }
 
   private static String describe(String name, String textTone) {
     return name + ", chữ " + ("LIGHT".equals(textTone) ? "sáng" : "tối");
   }
 
-  private static String describe(BadgeRecord b) {
+  private String describe(BadgeRecord b) {
     return b.name()
         + " · "
         + b.description()
         + (thresholdEditable(b) ? " · ngưỡng " + b.threshold() : "")
+        + (b.stampIconId() == null
+            ? ""
+            : " · hình " + icons.find(b.stampIconId()).map(StampIconOption::name).orElse("?"))
         + (b.enabled() ? " · Bật" : " · Tắt");
   }
 
@@ -196,6 +244,10 @@ public class DesignAssetService {
 
   private static NotFoundException templateNotFound() {
     return new NotFoundException("Không tìm thấy mẫu poster.");
+  }
+
+  private static ApiException iconError(String message) {
+    return new ApiException(ErrorCode.VALIDATION, message);
   }
 
   private static NotFoundException badgeNotFound() {
