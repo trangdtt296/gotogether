@@ -346,3 +346,4 @@ Các quyết định đã chốt nhưng **chưa có trong SRS** (`docs/srs/`). K
 | 28/12/2026 | APP-07 A9, AT-09; APP-05 | Lỗi thấy trên máy thật: mở app khi hồ sơ chưa đủ, lưu hồ sơ rồi bấm “Bắt đầu chơi” thì lại về APP-05, vì app dùng lại kết quả kiểm tra phiên lúc mở app. Đã sửa app; thêm A9 bước 3. | Thêm AT-09 (APP-07) | Đã sửa SRS |
 | 28/12/2026 | Quy tắc chung (nút); APP-07, 11, 16, 22, 23, 25, 42 | Người dùng chốt sau khi xem máy thật: nhãn nút phải hiện đủ, không “…”. Hai nút tự xếp dọc khi không đủ chỗ đặt cạnh nhau (`GtButtonPair`). | Thêm quy tắc ở Quy tắc chung | Đã sửa SRS |
 | 28/12/2026 | APP-22 luồng chính, A1, STT 1, AC-02 | Người dùng chốt: chọn thành phố ở Hộ chiếu bằng ô thả xuống như APP-27, thay hàng nút; ô mùa chuyển xuống cạnh ô thành phố, cùng kiểu (`GtDropdown`). | Thêm AT-11 | Đã sửa SRS |
+| 28/12/2026 | APP-22 (trình bày) | Người dùng chốt: giờ, sóng, pin trên bìa Hộ chiếu nền đậm đổi sang màu sáng. | Thêm AT-12 | Đã sửa SRS |

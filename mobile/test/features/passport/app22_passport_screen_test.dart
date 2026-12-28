@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gotogether/core/error/error_banner.dart';
 import 'package:gotogether/design_system/design_system.dart';
@@ -248,4 +249,12 @@ void main() {
 
     expect(find.text('Tuần 1'), findsOneWidget);
   });
+
+  testWidgets('AT-12 (APP-22): bìa nền đậm thì giờ, sóng, pin màu sáng', (tester) async {
+    serve(_data());
+
+    await open(tester);
+
+    expect(SystemChrome.latestStyle?.statusBarIconBrightness, Brightness.light);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 }

@@ -196,6 +196,7 @@ _Hộ chiếu mùa đang chạy_ (ảnh chụp trước 28/12/2026: thành phố
 | AT-09 | Người dùng đổi nhóm cùng thành phố rồi làm lại nhiệm vụ đã có tem | Hoàn thành | Không nhận tem thứ 2 cho nhiệm vụ đó (BR-06) |
 | AT-10 | Máy mất mạng | Mở APP-22 | Hiện banner MSG-47-01, lưới tem để rỗng; bấm “Thử lại” khi có mạng thì tải được (E1, V-01) |
 | AT-11 | Có từ 2 thành phố đang hoạt động | Bấm ô thành phố, chọn thành phố khác | Ô thả xuống hiện đủ thành phố; chọn xong hiện cuốn hộ chiếu của thành phố đó, mùa về mặc định (A1, AC-02) |
+| AT-12 | Máy Android, bộ giao diện có bìa nền đậm | Mở APP-22 | Giờ, sóng, pin trên thanh trạng thái màu sáng, đọc được trên bìa |
 
 ## 10. Dữ liệu sử dụng
 

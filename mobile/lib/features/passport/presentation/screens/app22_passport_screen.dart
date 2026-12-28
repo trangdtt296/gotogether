@@ -6,6 +6,7 @@ library;
 
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:gotogether/app/router/routes.dart';
@@ -96,79 +97,85 @@ class _Cover extends ConsumerWidget {
     final on = c.textOnInverse;
     final season = d?.seasons.where((s) => s.id == d.seasonId).firstOrNull;
     final city = d?.cities.where((o) => o.id == d.cityId).firstOrNull;
-    return ColoredBox(
-      color: c.surfaceInverse,
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(GtSpace.s5, GtSpace.s4, GtSpace.s5, GtSpace.s5),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (fixed) ...[
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: GtBackButton(
-                    onPressed: () =>
-                        context.canPop() ? context.pop() : context.go(Routes.app11Groups),
-                  ),
-                ),
-                const SizedBox(height: GtSpace.s3),
-              ],
-              Text(
-                'HỘ CHIẾU CỦA TÔI',
-                style: GtTextStyles.overline.copyWith(color: on.withValues(alpha: 0.7)),
-              ),
-              Text(d?.displayName ?? '', style: GtTextStyles.displayLg.copyWith(color: on)),
-              if (d != null) ...[
-                const SizedBox(height: GtSpace.s3),
-                if (fixed)
-                  Text(
-                    [?city?.name, ?season?.name].join(' · '),
-                    style: GtTextStyles.labelLg.copyWith(color: on),
-                  )
-                else
-                  _Filters(data: d),
-                const SizedBox(height: GtSpace.s3),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _Stat(label: 'Tem', value: '${d.stampCount}'),
+    // Bìa nền đậm: giờ, sóng, pin phải ngược màu với phần còn lại của app
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: GtPageBackground.overlayStyleFor(
+        ThemeData.estimateBrightnessForColor(c.surfaceInverse),
+      ),
+      child: ColoredBox(
+        color: c.surfaceInverse,
+        child: SafeArea(
+          bottom: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(GtSpace.s5, GtSpace.s4, GtSpace.s5, GtSpace.s5),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (fixed) ...[
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: GtBackButton(
+                      onPressed: () =>
+                          context.canPop() ? context.pop() : context.go(Routes.app11Groups),
                     ),
-                    const SizedBox(width: GtSpace.s2),
-                    Expanded(
-                      child: _Stat(
-                        label: 'Tuần',
-                        value: d.weekCount == 0
-                            ? '–'
-                            : '${d.currentWeekNo ?? d.weekCount}/${d.weekCount}',
+                  ),
+                  const SizedBox(height: GtSpace.s3),
+                ],
+                Text(
+                  'HỘ CHIẾU CỦA TÔI',
+                  style: GtTextStyles.overline.copyWith(color: on.withValues(alpha: 0.7)),
+                ),
+                Text(d?.displayName ?? '', style: GtTextStyles.displayLg.copyWith(color: on)),
+                if (d != null) ...[
+                  const SizedBox(height: GtSpace.s3),
+                  if (fixed)
+                    Text(
+                      [?city?.name, ?season?.name].join(' · '),
+                      style: GtTextStyles.labelLg.copyWith(color: on),
+                    )
+                  else
+                    _Filters(data: d),
+                  const SizedBox(height: GtSpace.s3),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _Stat(label: 'Tem', value: '${d.stampCount}'),
+                      ),
+                      const SizedBox(width: GtSpace.s2),
+                      Expanded(
+                        child: _Stat(
+                          label: 'Tuần',
+                          value: d.weekCount == 0
+                              ? '–'
+                              : '${d.currentWeekNo ?? d.weekCount}/${d.weekCount}',
+                        ),
+                      ),
+                    ],
+                  ),
+                  // BR-09, STT 9: đủ số tem tối thiểu thì mở APP-25 với thành phố và mùa đang xem
+                  if (season != null && d.stampCount >= d.posterMinStamps) ...[
+                    const SizedBox(height: GtSpace.s3),
+                    // Bìa nền đậm theo bộ: chữ, viền và nền nhấn của nút dùng màu chữ trên bìa
+                    Theme(
+                      data: Theme.of(context).copyWith(
+                        extensions: [
+                          c.copyWith(textPrimary: on, surfaceSunken: on.withValues(alpha: 0.12)),
+                          context.gtShadows,
+                        ],
+                      ),
+                      child: GtButton.secondary(
+                        label: 'Poster mùa của tôi',
+                        icon: GtIconName.star,
+                        compact: true,
+                        onPressed: () => unawaited(
+                          context.push(Routes.app25Poster(d.cityId, seasonId: season.id)),
+                        ),
                       ),
                     ),
                   ],
-                ),
-                // BR-09, STT 9: đủ số tem tối thiểu thì mở APP-25 với thành phố và mùa đang xem
-                if (season != null && d.stampCount >= d.posterMinStamps) ...[
-                  const SizedBox(height: GtSpace.s3),
-                  // Bìa nền đậm theo bộ: chữ, viền và nền nhấn của nút dùng màu chữ trên bìa
-                  Theme(
-                    data: Theme.of(context).copyWith(
-                      extensions: [
-                        c.copyWith(textPrimary: on, surfaceSunken: on.withValues(alpha: 0.12)),
-                        context.gtShadows,
-                      ],
-                    ),
-                    child: GtButton.secondary(
-                      label: 'Poster mùa của tôi',
-                      icon: GtIconName.star,
-                      compact: true,
-                      onPressed: () => unawaited(
-                        context.push(Routes.app25Poster(d.cityId, seasonId: season.id)),
-                      ),
-                    ),
-                  ),
                 ],
               ],
-            ],
+            ),
           ),
         ),
       ),
