@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { FormRootError } from "@/components/form";
 import { UnsavedChangesGuard } from "@/components/feedback/UnsavedChanges/UnsavedChanges";
@@ -180,6 +180,16 @@ function Editor({
     queryKey: cityQueryKeys.list,
     queryFn: () => unwrap(api.GET("/admin/cities")),
   });
+  // STT 3: tạo mới thì chọn sẵn thành phố đầu tiên để bản đồ có ngay. Đặt làm giá trị mặc định nên
+  // form vẫn sạch, rời trang không bị hỏi.
+  const firstCityId = cities.data?.[0]?.id;
+  const { getValues, resetField } = form;
+  useEffect(() => {
+    if (!mission && firstCityId !== undefined && !getValues("cityId")) {
+      resetField("cityId", { defaultValue: String(firstCityId) });
+    }
+  }, [mission, firstCityId, getValues, resetField]);
+  const noCity = cities.data?.length === 0;
   const city = useQuery({
     queryKey: cityQueryKeys.detail(Number(cityId) || 0),
     queryFn: () =>
@@ -504,7 +514,11 @@ function Editor({
                       }}
                     />
                   ) : (
-                    <p className={styles.mapEmpty}>Chọn thành phố để chọn địa điểm trên bản đồ.</p>
+                    <p className={styles.mapEmpty}>
+                      {noCity
+                        ? "Chưa có thành phố nào."
+                        : "Chọn thành phố để chọn địa điểm trên bản đồ."}
+                    </p>
                   )}
                 </div>
                 {errors.latitude?.message ? (
@@ -569,7 +583,11 @@ function Editor({
                       onPick={() => {}}
                     />
                   ) : (
-                    <p className={styles.mapEmpty}>Chọn thành phố để xem vùng của nhiệm vụ.</p>
+                    <p className={styles.mapEmpty}>
+                      {noCity
+                        ? "Chưa có thành phố nào."
+                        : "Chọn thành phố để xem vùng của nhiệm vụ."}
+                    </p>
                   )}
                 </div>
                 <p className={styles.note}>
