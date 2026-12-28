@@ -17,6 +17,7 @@ export {
   type DateRangePickerProps,
 } from "./DateRangePicker/DateRangePicker";
 export { formatIsoDay, todayVn } from "./DateRangePicker/calendar";
+export { Lightbox } from "./Lightbox/Lightbox";
 export { Logo } from "./Logo/Logo";
 export { RichText, type RichTextProps } from "./RichText/RichText";
 export { OtpInput, type OtpInputProps } from "./OtpInput/OtpInput";

@@ -1,0 +1,54 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--surface-scrim);
+  animation: fade var(--duration-slow) var(--easing-decelerate);
+}
+
+/* Phủ cả màn hình để bấm ra ngoài ảnh là đóng; không bao giờ cuộn */
+.content {
+  position: fixed;
+  inset: 0;
+  z-index: 101;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  cursor: zoom-out;
+}
+
+/* Cao gần hết màn hình, ảnh ngang thì chạm hai bên; không cắt ảnh */
+.image {
+  display: block;
+  width: auto;
+  height: calc(100dvh - var(--space-8));
+  max-width: calc(100vw - var(--space-8));
+  object-fit: contain;
+  cursor: default;
+}
+
+.message {
+  max-width: 480px;
+  cursor: default;
+}
+
+.close {
+  position: fixed;
+  top: var(--space-4);
+  right: var(--space-4);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-pill);
+  background: var(--surface-card);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}

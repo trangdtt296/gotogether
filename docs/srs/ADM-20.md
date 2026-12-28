@@ -74,7 +74,7 @@ ADM-20 quản lý thiết kế dùng trong app: mẫu poster cuối mùa (khổ 
 | BR-06 | Hình tem chỉ có một màu, app tự tô theo độ khó và bộ giao diện. Có sẵn 29 hình dùng chung cho mọi thành phố, theo chủ đề, chỉ bật / tắt được: đồ ăn, bánh mì, tô mì, hải sản, kem, món ngọt, cà phê, trà sữa, đồ uống, chợ, mua sắm, phố đi bộ, biển, núi, công viên, hoa, vườn, cắm trại, thuyền, cầu, tòa nhà cao, tháp, thành cổ, bảo tàng, chùa, nhà thờ, đèn lồng, âm nhạc, sách, chụp ảnh, đạp xe, chạy bộ. Một hình dùng lại được cho nhiều nhiệm vụ. Hình tải lên là PNG, không nhận SVG vì tệp SVG có thể chứa mã độc. |
 | BR-07 | Hình tem chỉ tắt, không xóa. Hình đã tắt không còn trong danh sách chọn ở ADM-04; nhiệm vụ đang dùng và tem đã nhận vẫn giữ hình. Tắt hết cũng được, vì nhiệm vụ không bắt buộc chọn hình. |
 | BR-08 | Thêm, đổi tên, bật, tắt hình tem đều ghi nhật ký (ADM-25). |
-| BR-09 | Huy hiệu admin thêm (chốt 28/12/2026): điều kiện chọn 1 trong 5 loại chỉ số (số tem, số nhiệm vụ Khó, số thành phố có tem, số tuần liên tiếp có tem, số đề xuất được duyệt) và ngưỡng 1–999. Bắt buộc chọn hình từ danh sách đang bật ở tab Tem; app tô màu theo bộ giao diện. Huy hiệu có sẵn không bắt buộc chọn hình, bỏ trống thì dùng biểu tượng có sẵn. Hình bị tắt sau đó thì huy hiệu vẫn giữ. Bật lên thì người đã đủ điều kiện từ trước cũng được nhận, khi có tem mới hoặc mở APP-26. Chỉ tắt, không xóa. |
+| BR-09 | Huy hiệu admin thêm (chốt 28/12/2026): điều kiện chọn 1 trong 5 loại chỉ số (số tem, số nhiệm vụ Khó, số thành phố có tem, số tuần liên tiếp có tem, số đề xuất được duyệt) và ngưỡng 1–999. Bắt buộc chọn hình từ danh sách đang bật ở tab Tem; app tô màu theo bộ giao diện. Huy hiệu có sẵn không bắt buộc chọn hình, chọn “Mặc định” thì dùng biểu tượng riêng của huy hiệu đó. Hình bị tắt sau đó thì huy hiệu vẫn giữ. Bật lên thì người đã đủ điều kiện từ trước cũng được nhận, khi có tem mới hoặc mở APP-26. Chỉ tắt, không xóa. |
 
 ## 5. Thiết kế màn hình (wireframe)
 
@@ -145,7 +145,7 @@ Chụp ngày 24/12/2026, dữ liệu và ảnh nền mẫu. Khi ảnh và wirefr
 | AT-04 | Tệp có nền đặc, hoặc trống không | Thêm hình | Không lưu, hiện MSG-A20-04 (V-04) |
 | AT-05 | Đang ở tab Huy hiệu | Thêm huy hiệu đủ thông tin rồi bật | Tạo xong ở trạng thái Tắt, người chơi chưa thấy; bật thì hiện ở APP-26 đúng hình và ngưỡng, có nhật ký; hình bị tắt sau đó vẫn giữ (AC-03, BR-09) |
 | AT-06 | Thêm huy hiệu | Chưa chọn hình, hoặc điều kiện ngoài 5 loại | Không lưu, báo lỗi (V-05) |
-| AT-07 | Huy hiệu có sẵn | Chọn hình, rồi chọn lại “Có sẵn” | App đổi theo hình, rồi về biểu tượng có sẵn (BR-09) |
+| AT-07 | Huy hiệu có sẵn | Chọn hình, rồi chọn lại “Mặc định” | App đổi theo hình, rồi về biểu tượng có sẵn (BR-09) |
 
 ## 11. Dữ liệu sử dụng
 

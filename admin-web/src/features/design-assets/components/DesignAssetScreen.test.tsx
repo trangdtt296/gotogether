@@ -393,7 +393,7 @@ test("AT-07 (ADM-20): huy hiệu có sẵn đổi được hình, hoặc giữ b
   );
   renderScreen();
   fireEvent.click(await screen.findByText("Người dẫn đường"));
-  expect(await screen.findByRole("radio", { name: "Có sẵn" })).toBeChecked();
+  expect(await screen.findByRole("radio", { name: "Mặc định" })).toBeChecked();
   fireEvent.click(screen.getByRole("radio", { name: "Tô mì" }));
   fireEvent.click(screen.getByRole("button", { name: "Lưu" }));
   await waitFor(() => expect(body?.stampIconId).toBe(21));
