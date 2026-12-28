@@ -63,6 +63,7 @@ final class AuditLogLabels {
           Map.entry("STAMP_ICON_UPDATE", "Sửa hình tem"),
           Map.entry("STAMP_ICON_ENABLE", "Bật hình tem"),
           Map.entry("STAMP_ICON_DISABLE", "Tắt hình tem"),
+          Map.entry("BADGE_CREATE", "Thêm huy hiệu"),
           Map.entry("BADGE_UPDATE", "Sửa huy hiệu"),
           Map.entry("NOTIFICATION_SEND", "Gửi thông báo đẩy"),
           Map.entry("SYSTEM_PARAMETER_UPDATE", "Đổi tham số"),

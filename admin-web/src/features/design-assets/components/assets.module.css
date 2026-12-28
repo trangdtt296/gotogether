@@ -221,3 +221,45 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* Huy hiệu tròn như ở Bộ sưu tập của app (APP-26) */
+.badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  color: var(--text-primary);
+  background: var(--surface-sunken);
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+}
+
+.badge[data-large] {
+  width: 80px;
+  height: 80px;
+}
+
+.badgeName {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.fieldLabel {
+  margin: 0 0 var(--space-2);
+  font: var(--type-admin-table);
+  font-weight: 600;
+}
+
+.required {
+  margin-left: 2px;
+  color: var(--danger-text);
+}
+
+.error {
+  margin: var(--space-2) 0 0;
+  font: var(--type-admin-table);
+  color: var(--danger-text);
+}

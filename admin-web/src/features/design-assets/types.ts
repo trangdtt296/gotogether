@@ -29,5 +29,14 @@ export const BADGE_METRICS: Record<string, string> = {
   FULL_SEASON_WEEKS: "Đủ mọi tuần của một mùa",
 };
 
+/** Điều kiện chọn được khi thêm huy hiệu (BR-09); "Đủ mùa" đã có sẵn và không có ngưỡng. */
+export const NEW_BADGE_RULES = [
+  "STAMP_COUNT",
+  "HARD_STAMP_COUNT",
+  "CITY_COUNT",
+  "CONSECUTIVE_WEEKS",
+  "APPROVED_PROPOSALS",
+] as const;
+
 export const savedMessage = (name: string) =>
   fillMsgParams(requireMsg("MSG-A20-03").body, { tên: name });

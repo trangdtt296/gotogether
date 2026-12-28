@@ -3,11 +3,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { DataTable, type Column } from "@/components/data";
-import { Badge } from "@/components/ui";
+import { Badge, Button } from "@/components/ui";
 import { BADGE_METRICS, badgesKey, type Badge as Row } from "@/features/design-assets/types";
 import { api, unwrap } from "@/lib/api/client";
 import { errorMessageOf } from "@/lib/http";
 import { BadgeDrawer } from "./BadgeDrawer";
+import { BadgePicture } from "./BadgePicture";
 import styles from "./assets.module.css";
 
 const COLUMNS: Column<Row>[] = [
@@ -15,10 +16,13 @@ const COLUMNS: Column<Row>[] = [
     key: "name",
     header: "Huy hiệu",
     cell: (b) => (
-      <>
-        <strong>{b.name}</strong>
-        <span className={styles.sub}>{b.description}</span>
-      </>
+      <span className={styles.badgeName}>
+        <BadgePicture icon={b.stampIcon} code={b.code} />
+        <span>
+          <strong>{b.name}</strong>
+          <span className={styles.sub}>{b.description}</span>
+        </span>
+      </span>
     ),
   },
   {
@@ -46,16 +50,23 @@ const COLUMNS: Column<Row>[] = [
   },
 ];
 
-/** Luồng chính 3: huy hiệu của APP-26, bấm một dòng để sửa. */
+/** Luồng chính 3: huy hiệu của APP-26, thêm mới hoặc bấm một dòng để sửa. */
 export function BadgeTab() {
-  const [editing, setEditing] = useState<Row | null>(null);
+  const [editing, setEditing] = useState<Row | "new" | null>(null);
   const badges = useQuery({
     queryKey: badgesKey,
     queryFn: () => unwrap(api.GET("/admin/badges")),
   });
   return (
     <div className={styles.stack}>
-      <p className={styles.note}>Bấm một huy hiệu để sửa. Biểu tượng có sẵn trong app.</p>
+      <div className={styles.toolbar}>
+        <p className={styles.note}>
+          Bấm một huy hiệu để sửa. Hình chọn từ danh sách ở tab Tem, tải thêm hình ở đó.
+        </p>
+        <Button icon="plus" onClick={() => setEditing("new")}>
+          Thêm huy hiệu
+        </Button>
+      </div>
       <DataTable
         label="Danh sách huy hiệu"
         columns={COLUMNS}
@@ -67,10 +78,12 @@ export function BadgeTab() {
             ? { message: errorMessageOf(badges.error), onRetry: () => badges.refetch() }
             : undefined
         }
-        empty={{ title: "Chưa có huy hiệu", description: "Huy hiệu được tạo sẵn cùng hệ thống." }}
+        empty={{ title: "Chưa có huy hiệu", description: "Bấm Thêm huy hiệu để tạo." }}
         onRowClick={setEditing}
       />
-      {editing && <BadgeDrawer badge={editing} onClose={() => setEditing(null)} />}
+      {editing && (
+        <BadgeDrawer badge={editing === "new" ? null : editing} onClose={() => setEditing(null)} />
+      )}
     </div>
   );
 }

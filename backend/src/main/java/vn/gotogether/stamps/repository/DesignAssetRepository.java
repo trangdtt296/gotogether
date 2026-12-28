@@ -25,9 +25,12 @@ public class DesignAssetRepository {
   private static final String BADGES =
       """
       SELECT b.id, b.code, b.name, b.description, b.rule_type, b.rule_threshold, b.enabled,
+             b.stamp_icon_id,
              (SELECT count(*) FROM user_badge u WHERE u.badge_id = b.id) AS awarded
       FROM badge b WHERE b.rule_type <> 'RARE_STAMP_COUNT'
       """;
+
+  public static final String CUSTOM_CODE = "CUSTOM_";
 
   private final JdbcTemplate jdbc;
 
@@ -53,7 +56,13 @@ public class DesignAssetRepository {
       String ruleType,
       int threshold,
       boolean enabled,
-      int awardedCount) {}
+      int awardedCount,
+      Long stampIconId) {
+    /** Huy hiệu admin tạo có mã {@code CUSTOM_…}, app không có biểu tượng riêng. */
+    public boolean builtIn() {
+      return !code.startsWith(CUSTOM_CODE);
+    }
+  }
 
   public List<TemplateRecord> templates() {
     return jdbc.query(TEMPLATES + " ORDER BY sort_order, id", DesignAssetRepository::template);
@@ -112,20 +121,46 @@ public class DesignAssetRepository {
         .findFirst();
   }
 
-  public void updateBadge(
-      long id, String name, String description, int threshold, boolean enabled, String by) {
+  /** Huy hiệu mới ở trạng thái Tắt, xếp cuối (BR-09). */
+  public long addBadge(
+      String code,
+      String name,
+      String description,
+      String ruleType,
+      int threshold,
+      long stampIconId,
+      String by) {
+    return jdbc.queryForObject(
+        """
+        INSERT INTO badge (code, name, description, rule_type, rule_threshold, stamp_icon_id,
+                           enabled, sort_order, created_by)
+        VALUES (?, ?, ?, ?, ?, ?, FALSE, (SELECT COALESCE(max(sort_order), 0) + 1 FROM badge), ?)
+        RETURNING id
+        """,
+        Long.class,
+        code,
+        name,
+        description,
+        ruleType,
+        threshold,
+        stampIconId,
+        by);
+  }
+
+  public void updateBadge(BadgeRecord b, String by) {
     jdbc.update(
         """
         UPDATE badge SET name = ?, description = ?, rule_threshold = ?, enabled = ?,
-                         updated_at = now(), updated_by = ?
+                         stamp_icon_id = ?, updated_at = now(), updated_by = ?
         WHERE id = ?
         """,
-        name,
-        description,
-        threshold,
-        enabled,
+        b.name(),
+        b.description(),
+        b.threshold(),
+        b.enabled(),
+        b.stampIconId(),
         by,
-        id);
+        b.id());
   }
 
   private static TemplateRecord template(ResultSet rs, int row) throws SQLException {
@@ -148,6 +183,7 @@ public class DesignAssetRepository {
         rs.getString("rule_type"),
         rs.getInt("rule_threshold"),
         rs.getBoolean("enabled"),
-        rs.getInt("awarded"));
+        rs.getInt("awarded"),
+        rs.getObject("stamp_icon_id", Long.class));
   }
 }

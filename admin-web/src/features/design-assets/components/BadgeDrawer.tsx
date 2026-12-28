@@ -1,15 +1,36 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { useConfirmClose } from "@/components/feedback/UnsavedChanges/UnsavedChanges";
 import { FormRootError } from "@/components/form";
-import { Banner, Button, Checkbox, Drawer, Input, Textarea, toast } from "@/components/ui";
-import { BADGE_METRICS, badgesKey, savedMessage, type Badge } from "@/features/design-assets/types";
+import { LoadError } from "@/components/data";
+import { StampIconOptions } from "@/components/stamps";
+import {
+  Banner,
+  Button,
+  Checkbox,
+  Drawer,
+  Input,
+  Select,
+  Skeleton,
+  Textarea,
+  toast,
+} from "@/components/ui";
+import {
+  BADGE_METRICS,
+  badgesKey,
+  NEW_BADGE_RULES,
+  savedMessage,
+  stampIconsKey,
+  type Badge,
+} from "@/features/design-assets/types";
 import { api, unwrap } from "@/lib/api/client";
 import { applyApiErrorToForm } from "@/lib/form/api-error-to-form";
+import { errorMessageOf } from "@/lib/http";
+import { BadgePicture, BuiltInBadgeIcon } from "./BadgePicture";
 import styles from "./assets.module.css";
 
 const NAME_MAX = 60;
@@ -25,51 +46,92 @@ const schema = z.object({
     .min(1, THRESHOLD_ERROR)
     .max(999, THRESHOLD_ERROR),
   enabled: z.boolean(),
+  ruleType: z.string().min(1, "Chọn điều kiện."),
+  stampIconId: z.number().nullable(),
 });
 type Values = z.infer<typeof schema>;
+type NewRule = (typeof NEW_BADGE_RULES)[number];
 
-/** BR-04: sửa tên, mô tả, ngưỡng, bật / tắt; không thu hồi huy hiệu đã nhận. */
-export function BadgeDrawer({ badge, onClose }: { badge: Badge; onClose: () => void }) {
+/**
+ * BR-04, BR-09: thêm huy hiệu ({@code badge} trống) hoặc sửa tên, mô tả, ngưỡng, hình, bật / tắt.
+ * Loại điều kiện cố định từ lúc tạo; huy hiệu đã nhận không thu hồi.
+ */
+export function BadgeDrawer({ badge, onClose }: { badge: Badge | null; onClose: () => void }) {
   const client = useQueryClient();
   const form = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: {
-      name: badge.name,
-      description: badge.description,
-      threshold: badge.threshold,
-      enabled: badge.enabled,
+      name: badge?.name ?? "",
+      description: badge?.description ?? "",
+      threshold: badge?.threshold ?? 1,
+      enabled: badge?.enabled ?? false,
+      ruleType: badge?.ruleType ?? "",
+      stampIconId: badge?.stampIcon?.id ?? null,
     },
   });
   const { errors, isDirty } = form.formState;
-  const [threshold, description, enabled] = useWatch({
+  const [threshold, description, enabled, ruleType, iconId] = useWatch({
     control: form.control,
-    name: ["threshold", "description", "enabled"],
+    name: ["threshold", "description", "enabled", "ruleType", "stampIconId"],
   });
+  const icons = useQuery({
+    queryKey: stampIconsKey,
+    queryFn: () => unwrap(api.GET("/admin/stamp-icons")),
+  });
+  const picture =
+    icons.data?.find((i) => i.id === iconId) ??
+    (badge?.stampIcon?.id === iconId ? badge?.stampIcon : null);
   // Mô tả là chữ tự do nên dễ quên sửa số theo ngưỡng mới
   const staleDescription =
-    threshold !== badge.threshold &&
+    (badge ? threshold !== badge.threshold : description.trim() !== "") &&
     !Number.isNaN(threshold) &&
     !new RegExp(`(^|\\D)${threshold}(\\D|$)`).test(description);
   const save = useMutation({
-    mutationFn: (body: Values) =>
-      unwrap(api.PUT("/admin/badges/{id}", { params: { path: { id: badge.id } }, body })),
+    mutationFn: ({ ruleType, stampIconId, enabled, ...common }: Values) =>
+      badge
+        ? unwrap(
+            api.PUT("/admin/badges/{id}", {
+              params: { path: { id: badge.id } },
+              body: { ...common, enabled, stampIconId },
+            }),
+          )
+        : unwrap(
+            api.POST("/admin/badges", {
+              body: { ...common, ruleType: ruleType as NewRule, stampIconId: stampIconId! },
+            }),
+          ),
     onSuccess: (saved) => {
       toast({ tone: "success", title: savedMessage(saved.name) });
       client.invalidateQueries({ queryKey: badgesKey });
       onClose();
     },
     onError: (error) =>
-      applyApiErrorToForm(error, form.setError, { fields: ["name", "description", "threshold"] }),
+      applyApiErrorToForm(error, form.setError, {
+        fields: ["name", "description", "threshold", "ruleType", "stampIconId"],
+      }),
   });
   const { requestClose, dialog } = useConfirmClose(isDirty, onClose);
-  const metric = BADGE_METRICS[badge.ruleType] ?? badge.ruleType;
+  const metric = BADGE_METRICS[ruleType] ?? ruleType;
+  const thresholdEditable = badge?.thresholdEditable ?? true;
+  const submit = form.handleSubmit((v) => {
+    // Chỉ huy hiệu có sẵn mới có biểu tượng riêng để bỏ trống hình (BR-09)
+    if (v.stampIconId === null && !badge?.builtIn) {
+      form.setError("stampIconId", { type: "validate", message: "Chọn hình huy hiệu." });
+      return;
+    }
+    save.mutate(v);
+  });
 
   return (
     <Drawer
       open
       onOpenChange={(open) => !open && !save.isPending && requestClose()}
-      title={`Sửa ${badge.name}`}
-      description={`${badge.awardedCount.toLocaleString("vi-VN")} người đã nhận`}
+      title={badge ? `Sửa ${badge.name}` : "Thêm huy hiệu"}
+      description={
+        badge
+          ? `${badge.awardedCount.toLocaleString("vi-VN")} người đã nhận`
+          : "Huy hiệu mới ở trạng thái Tắt, xem lại rồi bật."
+      }
       footer={
         <>
           <Button variant="secondary" onClick={requestClose} disabled={save.isPending}>
@@ -81,12 +143,7 @@ export function BadgeDrawer({ badge, onClose }: { badge: Badge; onClose: () => v
         </>
       }
     >
-      <form
-        id="badge-form"
-        className={styles.stack}
-        noValidate
-        onSubmit={form.handleSubmit((v) => save.mutate(v))}
-      >
+      <form id="badge-form" className={styles.stack} noValidate onSubmit={submit}>
         <FormRootError errors={errors} />
         <Input
           label="Tên huy hiệu"
@@ -96,17 +153,38 @@ export function BadgeDrawer({ badge, onClose }: { badge: Badge; onClose: () => v
           error={errors.name?.message}
           {...form.register("name")}
         />
+        {!badge && (
+          <Controller
+            control={form.control}
+            name="ruleType"
+            render={({ field }) => (
+              <Select
+                label="Điều kiện"
+                required
+                placeholder="Chọn điều kiện"
+                error={errors.ruleType?.message}
+                options={NEW_BADGE_RULES.map((r) => ({ value: r, label: BADGE_METRICS[r]! }))}
+                ref={field.ref}
+                value={field.value}
+                onBlur={field.onBlur}
+                onValueChange={field.onChange}
+              />
+            )}
+          />
+        )}
         <Input
-          label={badge.thresholdEditable ? `Ngưỡng (${metric.toLowerCase()})` : "Ngưỡng"}
+          label={thresholdEditable && metric ? `Ngưỡng (${metric.toLowerCase()})` : "Ngưỡng"}
           type="number"
           inputMode="numeric"
           required
           min={1}
           max={999}
-          hint="Áp dụng từ lúc lưu. Người đã nhận vẫn giữ huy hiệu."
-          lockedReason={
-            badge.thresholdEditable ? undefined : "Tính theo số tuần thật của từng mùa."
+          hint={
+            badge
+              ? "Áp dụng từ lúc lưu. Người đã nhận vẫn giữ huy hiệu."
+              : "Người chơi đạt từ con số này trở lên thì nhận huy hiệu."
           }
+          lockedReason={thresholdEditable ? undefined : "Tính theo số tuần thật của từng mùa."}
           error={errors.threshold?.message}
           {...form.register("threshold", { valueAsNumber: true })}
         />
@@ -120,21 +198,72 @@ export function BadgeDrawer({ badge, onClose }: { badge: Badge; onClose: () => v
         />
         {staleDescription && (
           <Banner tone="warning">
-            Mô tả chưa nhắc tới ngưỡng mới ({threshold}). Kiểm tra lại để người chơi không hiểu
-            nhầm.
+            Mô tả chưa nhắc tới ngưỡng {badge ? "mới " : ""}({threshold}). Kiểm tra lại để người
+            chơi không hiểu nhầm.
           </Banner>
         )}
-        <Controller
-          control={form.control}
-          name="enabled"
-          render={({ field }) => (
-            <Checkbox label="Đang bật" checked={field.value} onCheckedChange={field.onChange} />
-          )}
-        />
-        {!enabled && (
-          <p className={styles.note}>
-            Khi tắt, huy hiệu ẩn khỏi Bộ sưu tập của người chưa đạt và không trao thêm.
+        <div>
+          <p className={styles.fieldLabel}>
+            Hình huy hiệu
+            {!badge?.builtIn && (
+              <span className={styles.required} aria-hidden>
+                {" "}
+                *
+              </span>
+            )}
           </p>
+          <div className={styles.badgeName}>
+            <BadgePicture icon={picture} code={badge?.code} large />
+            <p className={styles.note}>Xem trước như trên app. App tự tô màu theo bộ giao diện.</p>
+          </div>
+        </div>
+        {icons.data ? (
+          <Controller
+            control={form.control}
+            name="stampIconId"
+            render={({ field }) => (
+              <StampIconOptions
+                icons={icons.data.filter((i) => i.enabled)}
+                current={badge?.stampIcon}
+                value={field.value}
+                onChange={(id) => {
+                  form.clearErrors("stampIconId");
+                  field.onChange(id);
+                }}
+                label="Hình huy hiệu"
+                fallback={
+                  badge?.builtIn
+                    ? { label: "Có sẵn", picture: <BuiltInBadgeIcon code={badge.code} size={32} /> }
+                    : undefined
+                }
+              />
+            )}
+          />
+        ) : icons.error ? (
+          <LoadError message={errorMessageOf(icons.error)} onRetry={() => void icons.refetch()} />
+        ) : (
+          <Skeleton height={160} />
+        )}
+        {errors.stampIconId?.message && (
+          <p className={styles.error} role="alert">
+            {errors.stampIconId.message}
+          </p>
+        )}
+        {badge && (
+          <>
+            <Controller
+              control={form.control}
+              name="enabled"
+              render={({ field }) => (
+                <Checkbox label="Đang bật" checked={field.value} onCheckedChange={field.onChange} />
+              )}
+            />
+            {!enabled && (
+              <p className={styles.note}>
+                Khi tắt, huy hiệu ẩn khỏi Bộ sưu tập của người chưa đạt và không trao thêm.
+              </p>
+            )}
+          </>
         )}
       </form>
       {dialog}

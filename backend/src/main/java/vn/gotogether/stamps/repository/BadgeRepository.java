@@ -8,6 +8,8 @@ import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
+import vn.gotogether.missions.api.StampIcon;
+import vn.gotogether.shared.storage.FileStorage;
 
 /** Huy hiệu và số liệu tem để xét huy hiệu (APP-26). */
 @Repository
@@ -15,9 +17,16 @@ import org.springframework.stereotype.Repository;
 public class BadgeRepository {
 
   private final JdbcTemplate jdbc;
+  private final FileStorage storage;
 
   public record BadgeRow(
-      long id, String code, String name, String description, String ruleType, int threshold) {}
+      long id,
+      String code,
+      String name,
+      String description,
+      String ruleType,
+      int threshold,
+      StampIcon icon) {}
 
   public record CityCount(long cityId, int stamps) {}
 
@@ -39,7 +48,9 @@ public class BadgeRepository {
 
   private List<BadgeRow> badges(String condition, Object... args) {
     return jdbc.query(
-        "SELECT b.id, b.code, b.name, b.description, b.rule_type, b.rule_threshold FROM badge b"
+        "SELECT b.id, b.code, b.name, b.description, b.rule_type, b.rule_threshold,"
+            + " i.icon_key, i.file_url"
+            + " FROM badge b LEFT JOIN stamp_icon i ON i.id = b.stamp_icon_id"
             + " WHERE "
             + condition
             + " ORDER BY b.sort_order, b.id",
@@ -50,8 +61,15 @@ public class BadgeRepository {
                 rs.getString("name"),
                 rs.getString("description"),
                 rs.getString("rule_type"),
-                rs.getInt("rule_threshold")),
+                rs.getInt("rule_threshold"),
+                icon(rs.getString("icon_key"), rs.getString("file_url"))),
         args);
+  }
+
+  private StampIcon icon(String key, String file) {
+    return key == null
+        ? null
+        : new StampIcon(key, file == null ? null : storage.publicUrl(file).orElse(null));
   }
 
   public Map<Long, Instant> awarded(long userId) {

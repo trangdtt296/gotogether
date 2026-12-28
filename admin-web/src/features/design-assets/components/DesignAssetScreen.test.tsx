@@ -49,6 +49,7 @@ const night = {
 const pathfinder = {
   id: 7,
   code: "PATHFINDER",
+  builtIn: true,
   name: "Người dẫn đường",
   description: "Có 5 đề xuất nhiệm vụ được duyệt",
   ruleType: "APPROVED_PROPOSALS",
@@ -241,6 +242,7 @@ test("BR-04 (ADM-20): đổi ngưỡng huy hiệu, nhắc sửa mô tả, tắt 
       description: "Có 3 đề xuất được duyệt",
       threshold: 3,
       enabled: false,
+      stampIconId: null,
     }),
   );
 });
@@ -318,4 +320,81 @@ test("AT-04 (ADM-20): sai kích thước thì MSG-A20-01, nền không trong su�
   expect(await screen.findByText("512x512.png")).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Lưu" }));
   expect(await screen.findByText(requireMsg("MSG-A20-04").body)).toBeInTheDocument();
+});
+
+test("AT-05 (ADM-20): thêm huy hiệu, chọn điều kiện và hình đang bật", async () => {
+  url = "tab=badges";
+  let body: unknown;
+  server.use(
+    http.post("*/api/admin/badges", async ({ request }) => {
+      body = await request.json();
+      return HttpResponse.json({ ...pathfinder, id: 9, name: "Sành ăn" }, { status: 201 });
+    }),
+  );
+  renderScreen();
+  fireEvent.click(await screen.findByRole("button", { name: "Thêm huy hiệu" }));
+  const drawer = await screen.findByRole("dialog");
+  // Hình đã tắt không có trong danh sách; không có lựa chọn bỏ trống
+  fireEvent.click(await within(drawer).findByRole("radio", { name: "Tô mì" }));
+  expect(within(drawer).getAllByRole("radio")).toHaveLength(1);
+
+  fireEvent.change(within(drawer).getByRole("textbox", { name: /Tên huy hiệu/ }), {
+    target: { value: "Sành ăn" },
+  });
+  fireEvent.change(within(drawer).getByRole("textbox", { name: /Mô tả/ }), {
+    target: { value: "Có 4 tem" },
+  });
+  fireEvent.change(within(drawer).getByRole("spinbutton", { name: /Ngưỡng/ }), {
+    target: { value: "4" },
+  });
+  fireEvent.click(within(drawer).getByRole("button", { name: "Lưu" }));
+  expect(await within(drawer).findByText("Chọn điều kiện.")).toBeInTheDocument();
+  fireEvent.keyDown(within(drawer).getByRole("combobox", { name: /Điều kiện/ }), { key: "Enter" });
+  fireEvent.click(await screen.findByRole("option", { name: "Số tem" }));
+  fireEvent.click(within(drawer).getByRole("button", { name: "Lưu" }));
+
+  await waitFor(() =>
+    expect(body).toEqual({
+      name: "Sành ăn",
+      description: "Có 4 tem",
+      ruleType: "STAMP_COUNT",
+      threshold: 4,
+      stampIconId: 21,
+    }),
+  );
+  expect(await screen.findByText("Đã lưu Sành ăn.")).toBeInTheDocument();
+});
+
+test("AT-06 (ADM-20): thêm huy hiệu mà chưa chọn hình thì báo lỗi, không gửi", async () => {
+  url = "tab=badges";
+  renderScreen();
+  fireEvent.click(await screen.findByRole("button", { name: "Thêm huy hiệu" }));
+  const drawer = await screen.findByRole("dialog");
+  fireEvent.change(within(drawer).getByRole("textbox", { name: /Tên huy hiệu/ }), {
+    target: { value: "Sành ăn" },
+  });
+  fireEvent.change(within(drawer).getByRole("textbox", { name: /Mô tả/ }), {
+    target: { value: "Có 1 tem" },
+  });
+  fireEvent.keyDown(within(drawer).getByRole("combobox", { name: /Điều kiện/ }), { key: "Enter" });
+  fireEvent.click(await screen.findByRole("option", { name: "Số tem" }));
+  fireEvent.click(within(drawer).getByRole("button", { name: "Lưu" }));
+  expect(await within(drawer).findByText("Chọn hình huy hiệu.")).toBeInTheDocument();
+});
+
+test("AT-07 (ADM-20): huy hiệu có sẵn đổi được hình, hoặc giữ biểu tượng có sẵn", async () => {
+  url = "tab=badges";
+  let body: { stampIconId?: number | null } | undefined;
+  server.use(
+    http.put("*/api/admin/badges/7", async ({ request }) => {
+      body = (await request.json()) as typeof body;
+      return HttpResponse.json(pathfinder);
+    }),
+  );
+  renderScreen();
+  fireEvent.click(await screen.findByText("Người dẫn đường"));
+  expect(await screen.findByRole("radio", { name: "Có sẵn" })).toBeChecked();
+  fireEvent.click(screen.getByRole("radio", { name: "Tô mì" }));
+  fireEvent.click(screen.getByRole("button", { name: "Lưu" }));
+  await waitFor(() => expect(body?.stampIconId).toBe(21));
 });
