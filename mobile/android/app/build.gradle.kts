@@ -1,9 +1,15 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
     id("com.google.firebase.crashlytics")
 }
+
+// Khóa ký dev dùng chung của nhóm (docs/conventions/build-apk-dev.md). Không có file này thì Android
+// dùng khóa riêng của máy: vẫn chạy được app, trừ đăng nhập Google.
+val sharedKeyFile = rootProject.file("key.properties")
 
 android {
     namespace = "vn.gotogether.gotogether"
@@ -33,10 +39,22 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        // "debug" là tên cấu hình có sẵn của Android, ở đây giữ khóa dev
+        getByName("debug") {
+            if (sharedKeyFile.exists()) {
+                val key = Properties().apply { sharedKeyFile.reader().use { load(it) } }
+                storeFile = rootProject.file(key.getProperty("storeFile"))
+                storePassword = key.getProperty("storePassword")
+                keyAlias = key.getProperty("keyAlias")
+                keyPassword = key.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
+            // Bản prod phải có khóa riêng trước khi phát hành (external-services-setup.md, B2)
             signingConfig = signingConfigs.getByName("debug")
             // Tải mapping cần google-services.json, còn app cấu hình Firebase bằng env nên bản release
             // không build được. Bật lại khi làm bản prod (docs/architecture/external-services-setup.md, A1b)

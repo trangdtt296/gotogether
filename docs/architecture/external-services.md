@@ -42,7 +42,7 @@ Code backend: `auth.service.login.DefaultSocialTokenVerifier`, `GoogleIdTokenVer
 1. Google Cloud Console, project `gotogether-dev` / `gotogether-prod` → *APIs & Services* → *OAuth consent screen*: điền tên app, email hỗ trợ, tên miền, link điều khoản và chính sách quyền riêng tư.
 2. *Credentials* → tạo OAuth Client ID:
    - **Web application**: Client ID này app dùng làm `serverClientId`, và backend kiểm tra `aud` của ID token theo nó. Ghi vào `GOOGLE_SERVER_CLIENT_ID` (mobile) và `GOOGLE_CLIENT_IDS` (backend).
-   - **Android**: package `vn.gotogether.app.dev` / `vn.gotogether.app`, kèm SHA-1 của keystore. Dev dùng keystore debug (`keytool -list -v -keystore %USERPROFILE%\.android\debug.keystore`). Prod dùng SHA-1 của khóa ký ứng dụng trên Google Play Console.
+   - **Android**: package `vn.gotogether.app.dev` / `vn.gotogether.app`, kèm SHA-1 của keystore. Dev dùng khóa dev chung (`docs/conventions/build-apk-dev.md`). Prod dùng SHA-1 của khóa ký ứng dụng trên Google Play Console.
    - **iOS**: Bundle ID `vn.gotogether.app.dev` / `vn.gotogether.app`. Khi build iOS thì thêm URL scheme (reversed client ID) vào `Info.plist`.
 3. `GOOGLE_CLIENT_IDS` nhận nhiều giá trị, cách nhau bằng dấu phẩy.
 
