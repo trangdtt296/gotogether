@@ -43,5 +43,6 @@ public record PassportResponse(
   public record PassportSlot(String difficulty, Long missionId, PassportStamp stamp) {}
 
   /** {@code icon}: hình của nhiệm vụ (ADM-04 BR-09); rỗng thì dùng hình theo độ khó. */
-  public record PassportStamp(long missionId, Instant awardedAt, StampIcon icon) {}
+  public record PassportStamp(
+      long missionId, String missionTitle, Instant awardedAt, StampIcon icon) {}
 }

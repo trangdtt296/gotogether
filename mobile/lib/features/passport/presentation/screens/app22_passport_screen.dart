@@ -328,24 +328,31 @@ class _WeekCard extends ConsumerWidget {
         children: [
           Row(
             children: [
-              Text(
-                'Tuần ${week.weekNo}',
-                style: GtTextStyles.labelMd.copyWith(color: c.textPrimary),
+              Expanded(
+                child: Wrap(
+                  children: [
+                    Text(
+                      'Tuần ${week.weekNo}',
+                      style: GtTextStyles.labelMd.copyWith(color: c.textPrimary),
+                    ),
+                    if (current)
+                      Text(
+                        ' (tuần này)',
+                        style: GtTextStyles.labelMd.copyWith(color: c.actionText),
+                      ),
+                  ],
+                ),
               ),
-              if (current)
-                Text(' (tuần này)', style: GtTextStyles.labelMd.copyWith(color: c.actionText)),
-              const Spacer(),
               Text('$done/3', style: GtTextStyles.caption.copyWith(color: c.textSecondary)),
             ],
           ),
           const SizedBox(height: GtSpace.s2),
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               for (final slot in week.slots)
                 Expanded(
-                  child: Center(
-                    child: _Cell(week: week, slot: slot, city: city),
-                  ),
+                  child: _Cell(week: week, slot: slot, city: city),
                 ),
             ],
           ),
@@ -373,6 +380,7 @@ class _Cell extends ConsumerWidget {
     };
     final kind = passportCellOf(week.status, slot);
     final stamp = slot.stamp;
+    final title = stamp?.missionTitle;
     final missionId = slot.missionId;
     final onTap = switch (kind) {
       // AC-01
@@ -401,7 +409,7 @@ class _Cell extends ConsumerWidget {
       },
     );
     final label = switch (kind) {
-      PassportCell.stamped => 'Tem $name',
+      PassportCell.stamped => title == null ? 'Tem $name' : 'Tem $name, nhiệm vụ $title',
       PassportCell.open => 'Ô $name còn trống',
       PassportCell.missed => 'Lỡ ô $name',
       PassportCell.upcoming => 'Ô $name chưa tới',
@@ -412,7 +420,30 @@ class _Cell extends ConsumerWidget {
       excludeSemantics: true,
       child: Opacity(
         opacity: kind == PassportCell.upcoming ? 0.4 : 1,
-        child: InkResponse(onTap: onTap, radius: _stampSize / 2, child: mark),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(GtRadius.md),
+          child: Column(
+            children: [
+              mark,
+              // STT 5: tên nhiệm vụ của con tem, đọc đủ ở APP-23 khi quá 3 dòng
+              if (title != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(GtSpace.s1, GtSpace.s1, GtSpace.s1, 0),
+                  child: Text(
+                    title,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: GtTextStyles.caption.copyWith(
+                      color: c.textPrimary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
       ),
     );
   }

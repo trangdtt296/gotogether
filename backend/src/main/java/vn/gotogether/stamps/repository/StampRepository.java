@@ -27,7 +27,12 @@ public class StampRepository {
 
   /** {@code slot}: EASY, MEDIUM, HARD. {@code icon}: rỗng thì dùng hình theo độ khó. */
   public record StampRow(
-      long weekId, String slot, long missionId, Instant awardedAt, StampIcon icon) {}
+      long weekId,
+      String slot,
+      long missionId,
+      String missionTitle,
+      Instant awardedAt,
+      StampIcon icon) {}
 
   public record ScheduledRow(long weekId, String slot, long missionId) {}
 
@@ -113,7 +118,8 @@ public class StampRepository {
   public List<StampRow> stamps(long userId, long seasonId) {
     return jdbc.query(
         """
-        SELECT t.season_week_id, c.difficulty, t.mission_id, t.awarded_at, i.icon_key, i.file_url
+        SELECT t.season_week_id, c.difficulty, t.mission_id, m.title, t.awarded_at, i.icon_key,
+               i.file_url
         FROM stamp t JOIN mission_completion c ON c.id = t.completion_id AND c.status = 'VALID'
         JOIN mission m ON m.id = t.mission_id
         LEFT JOIN stamp_icon i ON i.id = m.stamp_icon_id
@@ -125,6 +131,7 @@ public class StampRepository {
                 rs.getLong("season_week_id"),
                 rs.getString("difficulty"),
                 rs.getLong("mission_id"),
+                rs.getString("title"),
                 rs.getTimestamp("awarded_at").toInstant(),
                 icon(rs)),
         userId,

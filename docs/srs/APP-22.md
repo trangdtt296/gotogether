@@ -151,7 +151,7 @@ _Hộ chiếu mùa đang chạy_ (ảnh chụp trước 28/12/2026: thành phố
 | 2 | Bộ lọc mùa | Nút chọn | Có | Có | Mùa đang diễn ra | Theo A2, BR-07. |
 | 3 | 3 ô số | Ô thông tin | Có | Không | Tem, Tuần x/{số tuần của mùa} | MVP có 2 ô, ô “Tem hiếm” phát triển sau (BR-10). Tuần x là tuần hiện tại; mùa đã xong thì ghi đủ số tuần. |
 | 4 | Hàng tuần | Thẻ | Có | Không | 3 ô tem + 1 cột tem hiếm bên phải, “x/3” | Theo BR-03 tới BR-05. Mỗi tuần của mùa 1 hàng (BR-07). |
-| 5 | Con tem | Ảnh có thể bấm | Khi đã hoàn thành | Không | Con dấu mực hai viền, mỗi độ khó một hình và màu: Dễ dấu tròn có ghim, Vừa dấu chữ nhật có máy ảnh, Khó dấu 8 cạnh có ngôi sao; tên thành phố ở trên, ngày hoàn thành ở dưới, cỡ chữ 3 loại tem bằng nhau. Nhiệm vụ có chọn hình tem (ADM-04 BR-09) thì hình đó thay ghim / máy ảnh / ngôi sao | Bấm mở APP-23. Ô chưa có tem là viền nét đứt cùng hình; ô tuần này còn làm được có dấu cộng (AC-04). |
+| 5 | Con tem | Ảnh có thể bấm | Khi đã hoàn thành | Không | Con dấu mực hai viền, mỗi độ khó một hình và màu: Dễ dấu tròn có ghim, Vừa dấu chữ nhật có máy ảnh, Khó dấu 8 cạnh có ngôi sao; tên thành phố ở trên, ngày hoàn thành ở dưới, cỡ chữ 3 loại tem bằng nhau. Nhiệm vụ có chọn hình tem (ADM-04 BR-09) thì hình đó thay ghim / máy ảnh / ngôi sao. Dưới con dấu có tên nhiệm vụ, tối đa 3 dòng, dài hơn thì “…” | Bấm con dấu hoặc tên nhiệm vụ mở APP-23. Ô chưa có tem là viền nét đứt cùng hình; ô tuần này còn làm được có dấu cộng (AC-04). |
 | 6 | Ô bí mật | Ô | Có | Không | Tem hiếm / ngôi sao nét đứt / ổ khóa “Premium” / “Không có nhiệm vụ bí mật” | Theo BR-04. |
 | 9 | Nút “Poster mùa của tôi” | Nút phụ | Khi mùa đã mở poster và đủ điều kiện | Không | “Poster mùa của tôi” | Mở APP-25 (BR-09). |
 | 7 | Thanh điều hướng dưới | Thanh tab | Có | Không | Tab “Hộ chiếu” đang chọn |  |
@@ -203,6 +203,7 @@ _Hộ chiếu mùa đang chạy_ (ảnh chụp trước 28/12/2026: thành phố
 | AT-16 | Có tem Dễ, Vừa, Khó ở cùng thành phố | Xem 3 con tem cạnh nhau | Tên thành phố và ngày trên 3 con tem có cỡ chữ bằng nhau (STT 5) |
 | AT-17 | Nhiệm vụ có chọn hình tem, có sẵn hoặc admin tải lên | Xem con tem | Hiện hình của nhiệm vụ, tô một màu theo độ khó và bộ giao diện (STT 5) |
 | AT-18 | Nhiệm vụ không chọn hình, app chưa có hình đó, hoặc hình tải lỗi | Xem con tem | Dùng hình theo độ khó, không để trống (STT 5) |
+| AT-19 | Có tem của nhiệm vụ tên ngắn và nhiệm vụ tên dài | Xem lưới, bấm tên nhiệm vụ | Tên nhiệm vụ nằm dưới con tem, tên dài xuống dòng và không đè ô bên cạnh, các con dấu vẫn thẳng hàng; bấm mở APP-23 (STT 5) |
 
 ## 10. Dữ liệu sử dụng
 

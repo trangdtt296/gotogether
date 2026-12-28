@@ -335,4 +335,47 @@ void main() {
       expect(find.text('HÀ NỘI', skipOffstage: false), findsOneWidget);
     });
   }
+
+  for (final (width, scale) in [(320.0, 1.0), (320.0, 2.0), (400.0, 1.0)]) {
+    testWidgets('AT-19 (APP-22): dưới con tem có tên nhiệm vụ, tên dài không tràn; máy rộng '
+        '$width, cỡ chữ $scale', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      const long = 'Đi hết phố đi bộ Hồ Gươm rồi ăn kem Tràng Tiền cùng cả nhóm';
+      PassportSlot slot(PassportDifficulty d, int id, String title) => PassportSlot(
+        difficulty: d,
+        stamp: PassportStamp(missionId: id, awardedAt: DateTime(2026, 12, 14), missionTitle: title),
+      );
+      serve(
+        _data(
+          weeks: [
+            PassportWeek(
+              weekNo: 1,
+              status: PassportWeekStatus.current,
+              slots: [
+                slot(PassportDifficulty.easy, 5, 'Bánh mì'),
+                slot(PassportDifficulty.medium, 6, long),
+                _slot(PassportDifficulty.hard, mission: 8),
+              ],
+            ),
+          ],
+        ),
+      );
+      final app = await open(tester);
+      tester.view.physicalSize = Size(width, 1400);
+      await advance(tester);
+
+      expect(tester.takeException(), isNull);
+      final marks = find.byType(StampMark);
+      final name = tester.getRect(find.text('Bánh mì'));
+      expect(name.top, greaterThanOrEqualTo(tester.getRect(marks.at(0)).bottom));
+      expect(tester.getRect(find.text(long)).overlaps(name), isFalse);
+      // Ba con dấu vẫn thẳng hàng dù tên dài ngắn khác nhau
+      expect({for (var i = 0; i < 3; i++) tester.getTopLeft(marks.at(i)).dy}, hasLength(1));
+      expect(find.bySemanticsLabel('Tem Vừa, nhiệm vụ $long'), findsOneWidget);
+
+      await tapAndAdvance(tester, find.text('Bánh mì'));
+      expect(app.path, '/missions/5/stamp');
+    });
+  }
 }
