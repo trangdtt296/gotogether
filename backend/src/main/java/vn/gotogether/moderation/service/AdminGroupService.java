@@ -19,6 +19,7 @@ import vn.gotogether.moderation.repository.AdminGroupRepository;
 import vn.gotogether.moderation.repository.AdminGroupRepository.GroupRecord;
 import vn.gotogether.moderation.repository.ModerationItemRepository;
 import vn.gotogether.moderation.service.ModerationReviewService.Actor;
+import vn.gotogether.moderation.service.ModerationReviewService.Photo;
 import vn.gotogether.settings.api.ParamKey;
 import vn.gotogether.settings.api.SystemParameterApi;
 import vn.gotogether.shared.audit.AdminAuditLogger;
@@ -91,6 +92,13 @@ public class AdminGroupService {
     find(groupId);
     return AdminUserHistoryService.toPage(
         page, size, (p, n) -> repository.completions(groupId, p, n));
+  }
+
+  /** AC-02, BR-06: ảnh kép của một lượt thuộc nhóm; ảnh đã ẩn thì không trả. */
+  @Transactional(readOnly = true)
+  public Photo completionPhoto(long groupId, long completionId) {
+    return ModerationReviewService.photo(
+        storage, repository.completionPhotoKey(groupId, completionId));
   }
 
   /** AC-01, A1. */

@@ -108,6 +108,21 @@ function renderScreen({
           stampCount: 4,
           completedAt: "2026-11-29T09:20:00Z",
           status: "CANCELLED",
+          faceCount: 3,
+          photoHidden: false,
+        },
+        {
+          completionId: 12,
+          missionCode: "NV-0143",
+          missionTitle: "Hồ Gươm",
+          seasonName: "Mùa 2",
+          difficulty: "EASY",
+          points: 1,
+          stampCount: 4,
+          completedAt: "2026-11-28T09:20:00Z",
+          status: "VALID",
+          faceCount: 2,
+          photoHidden: true,
         },
       ]),
     ),
@@ -160,6 +175,23 @@ describe("GroupScreen (ADM-17)", () => {
     fireEvent.mouseDown(screen.getByRole("tab", { name: "Lượt hoàn thành" }), { button: 0 });
     expect(await screen.findByText(/NV-0142 Chợ đêm/)).toBeInTheDocument();
     expect(screen.getByText("Bị hủy")).toBeInTheDocument();
+  });
+
+  it("AT-04 (ADM-17), BR-06: xem ảnh kép của lượt; ảnh đã ẩn thì không có nút", async () => {
+    renderScreen();
+    fireEvent.mouseDown(await screen.findByRole("tab", { name: "Lượt hoàn thành" }), { button: 0 });
+    fireEvent.click(await screen.findByRole("button", { name: "Xem ảnh NV-0142 Chợ đêm" }));
+    const dialog = await screen.findByRole("dialog", { name: "NV-0142 Chợ đêm" });
+    const photo = within(dialog).getByRole("img", { name: "Ảnh kép của nhiệm vụ Chợ đêm" });
+    expect(photo.getAttribute("src")).toMatch(/\/admin\/groups\/5\/completions\/11\/photo$/);
+    expect(within(dialog).getByText(/app đếm 3 khuôn mặt/)).toBeInTheDocument();
+    fireEvent.error(photo);
+    expect(within(dialog).getByText(/Không tải được ảnh/)).toBeInTheDocument();
+    press(dialog, "Đóng");
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+
+    expect(screen.queryByRole("button", { name: /NV-0143/ })).not.toBeInTheDocument();
+    expect(screen.getByText("Đã ẩn")).toBeInTheDocument();
   });
 
   it("AT-01 (ADM-17): nhóm đã giải tán vẫn thấy hạng đã chốt, không có nút sửa", async () => {

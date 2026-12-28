@@ -5,6 +5,9 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.CacheControl;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -19,6 +22,7 @@ import vn.gotogether.moderation.dto.response.AdminGroupRow;
 import vn.gotogether.moderation.dto.response.GroupCompletionRow;
 import vn.gotogether.moderation.service.AdminGroupService;
 import vn.gotogether.moderation.service.ModerationReviewService.Actor;
+import vn.gotogether.moderation.service.ModerationReviewService.Photo;
 import vn.gotogether.shared.security.CurrentPrincipal;
 import vn.gotogether.shared.security.RequiresPermission;
 import vn.gotogether.shared.web.ApiPaths;
@@ -65,6 +69,18 @@ public class AdminGroupController {
       @RequestParam(defaultValue = "1") int page,
       @RequestParam(defaultValue = "10") int size) {
     return service.completions(groupId, page, size);
+  }
+
+  @Operation(summary = "Ảnh kép của một lượt hoàn thành (ADM-17 AC-02, BR-06)")
+  @GetMapping(GROUP + "/completions/{completionId}/photo")
+  public ResponseEntity<byte[]> completionPhoto(
+      @PathVariable long groupId, @PathVariable long completionId) {
+    Photo photo = service.completionPhoto(groupId, completionId);
+    // Không lưu đệm: ảnh bị ẩn ở ADM-15 thì trình duyệt không mở lại được
+    return ResponseEntity.ok()
+        .cacheControl(CacheControl.noStore())
+        .contentType(MediaType.parseMediaType(photo.contentType()))
+        .body(photo.bytes());
   }
 
   @Operation(summary = "Đặt lại tên nhóm vi phạm (ADM-17 AC-01)")
