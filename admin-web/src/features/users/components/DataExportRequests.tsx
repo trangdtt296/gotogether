@@ -121,6 +121,10 @@ export function DataExportRequests({ onOpenUser }: { onOpenUser: (id: number) =>
 
   return (
     <div className={styles.stack}>
+      <p className={styles.hint}>
+        Người chơi xin bản sao dữ liệu cá nhân của họ từ trang web. Bấm “Tạo tệp và gửi” để gửi link
+        tải tới email của tài khoản trước hạn xử lý.
+      </p>
       <FilterGrid>
         <FilterItem label="Trạng thái">
           <Dropdown

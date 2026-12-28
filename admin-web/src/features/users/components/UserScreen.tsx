@@ -94,10 +94,10 @@ export function UserScreen() {
       <Tabs
         label="Người dùng"
         items={[
-          { id: "search", label: "Tra cứu" },
+          { id: "search", label: "Danh sách người dùng" },
           {
             id: "data-requests",
-            label: "Yêu cầu dữ liệu",
+            label: "Yêu cầu bản sao dữ liệu",
             count: pendingRequests.data?.totalItems,
           },
         ]}

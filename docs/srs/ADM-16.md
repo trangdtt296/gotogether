@@ -55,7 +55,7 @@ ADM-16 tra cứu người dùng app: hồ sơ, cách đăng nhập, nhóm, lịc
 1. Vào màn thấy ngay danh sách người dùng, có phân trang, người mới tham gia đứng đầu (chốt 28/12/2026). Ô tìm theo tên đăng nhập, email (mọi định dạng email, so khớp theo email chuẩn hóa, QĐ-43, QĐ-44), tên hiển thị hoặc mã tài khoản (GT-000123). Email phải nhập đủ. Chỉ một người khớp thì mở thẳng hồ sơ.
 2. Hồ sơ: ảnh, tên hiển thị, tên đăng nhập, email, cách đăng nhập (mật khẩu / Google / Apple), thành phố chính, ngày sinh (BR-03), giới tính, ngày tham gia, trạng thái (Đang hoạt động / Bị khóa / Chờ xóa kèm ngày xóa vĩnh viễn).
 3. Các tab: Nhóm (theo thành phố), Lịch sử nhiệm vụ, Tem, Đề xuất, Báo cáo đã gửi, Vi phạm, Đồng ý điều khoản (phiên bản, thời điểm).
-4. Tab chung “Yêu cầu dữ liệu” (cạnh “Tra cứu”, có số yêu cầu đang chờ): các yêu cầu bản sao dữ liệu từ ADM-24 (A2), hạn gần nhất ở đầu, quá hạn thì ghi rõ. Bấm “Tạo tệp và gửi”, xác nhận MSG-A16-06: gửi link tải tới email của tài khoản, hiện MSG-A16-08, ghi nhật ký. Quản trị và Kiểm duyệt đều gửi được, nhưng không xem được nội dung tệp (chốt 24/12/2026).
+4. Tab chung “Yêu cầu bản sao dữ liệu” (cạnh tab “Danh sách người dùng”, có số yêu cầu đang chờ), đầu tab có dòng giải thích “Người chơi xin bản sao dữ liệu cá nhân của họ từ trang web. Bấm Tạo tệp và gửi để gửi link tải tới email của tài khoản trước hạn xử lý.”: các yêu cầu bản sao dữ liệu từ ADM-24 (A2), hạn gần nhất ở đầu, quá hạn thì ghi rõ. Bấm “Tạo tệp và gửi”, xác nhận MSG-A16-06: gửi link tải tới email của tài khoản, hiện MSG-A16-08, ghi nhật ký. Quản trị và Kiểm duyệt đều gửi được, nhưng không xem được nội dung tệp (chốt 24/12/2026).
 5. Bấm “Khóa tài khoản”: nhập lý do, xác nhận MSG-A16-01.
 
 ### Luồng thay thế – A1. Mở khóa
@@ -105,7 +105,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | 2 | Hồ sơ | Khối chỉ đọc | Khi mở một người | Không |  | Bị khóa: hiện lý do và thời điểm khóa. Chờ xóa: hiện ngày xóa vĩnh viễn. |
 | 3 | Các tab lịch sử | Tab + bảng | Khi mở một người | Không | Nhóm | Nhóm, Nhiệm vụ, Tem, Đề xuất, Báo cáo, Vi phạm, Điều khoản. Bấm đề xuất mở ADM-07, bấm báo cáo mở ADM-15 (theo quyền). Bấm nhóm mở ADM-17. |
 | 4 | Nút Khóa / Mở khóa, Sửa ngày sinh | Nút | Có (Sửa ngày sinh chỉ Quản trị) | Không |  |  |
-| 5 | Tab “Yêu cầu dữ liệu” | Bảng, lọc Chờ gửi / Tất cả | Có | Không | Chờ gửi | Người yêu cầu, email nhận link, lúc yêu cầu, hạn xử lý, trạng thái (Chờ gửi / Đã gửi link / Link hết hạn), người gửi. Bấm dòng mở hồ sơ. |
+| 5 | Tab “Yêu cầu bản sao dữ liệu” | Bảng, lọc Chờ gửi / Tất cả | Có | Không | Chờ gửi | Người yêu cầu, email nhận link, lúc yêu cầu, hạn xử lý, trạng thái (Chờ gửi / Đã gửi link / Link hết hạn), người gửi. Bấm dòng mở hồ sơ. |
 
 ## 7. Mô tả hành động
 

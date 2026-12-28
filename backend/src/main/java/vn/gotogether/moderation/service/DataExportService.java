@@ -30,7 +30,7 @@ import vn.gotogether.users.api.UserAdminApi;
 import vn.gotogether.users.api.UserAdminApi.UserRecord;
 
 /**
- * Tab "Yêu cầu dữ liệu" (ADM-16 luồng chính 4) và link tải bản sao dữ liệu (ADM-24 A2).
+ * Tab "Yêu cầu bản sao dữ liệu" (ADM-16 luồng chính 4) và link tải bản sao dữ liệu (ADM-24 A2).
  *
  * <p>Tệp được dựng lúc người dùng bấm tải, không lưu trên máy chủ: không có bản sao dữ liệu cá nhân
  * nào phải dọn, và tài khoản bị xóa vĩnh viễn thì link hết dùng được ngay.

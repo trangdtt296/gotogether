@@ -124,7 +124,7 @@ Khác mockup: “Việc cần làm” là khối nổi bật ở đầu trang; t
 | AC-01 | Đổi bộ lọc | Bất kỳ | Tải lại số liệu. |
 | AC-02 | Bấm thẻ | Bất kỳ | Mở chi tiết. |
 | AC-03 | Bấm “Xuất Excel” | Vai trò Quản trị | A1. |
-| AC-04 | Bấm một việc ở “Việc cần làm” | Vai trò vào được màn đó | Mở ADM-15 (đúng hàng chờ), tab “Yêu cầu dữ liệu” ở ADM-16, ADM-19, ADM-06 hoặc khối “Dọn dữ liệu đến hạn” ở ADM-22. |
+| AC-04 | Bấm một việc ở “Việc cần làm” | Vai trò vào được màn đó | Mở ADM-15 (đúng hàng chờ), tab “Yêu cầu bản sao dữ liệu” ở ADM-16, ADM-19, ADM-06 hoặc khối “Dọn dữ liệu đến hạn” ở ADM-22. |
 
 ## 8. Thông báo
 

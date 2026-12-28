@@ -41,7 +41,9 @@ import vn.gotogether.auth.service.JwtService;
 import vn.gotogether.shared.mail.AppMailSender;
 import vn.gotogether.shared.security.AdminRole;
 
-/** Bản sao dữ liệu cá nhân: ADM-24 A2 và tab "Yêu cầu dữ liệu" ở ADM-16. Mỗi test rollback. */
+/**
+ * Bản sao dữ liệu cá nhân: ADM-24 A2 và tab "Yêu cầu bản sao dữ liệu" ở ADM-16. Mỗi test rollback.
+ */
 @SpringBootTest
 @Transactional
 class DataExportAcceptanceIntegrationTest {
