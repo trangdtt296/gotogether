@@ -13,13 +13,14 @@ import 'package:gotogether/app/router/routes.dart';
 import 'package:gotogether/core/analytics/analytics_tracker.dart';
 import 'package:gotogether/core/error/error_banner.dart';
 import 'package:gotogether/design_system/design_system.dart';
+import 'package:gotogether/features/checkins/domain/capture_models.dart';
 import 'package:gotogether/features/passport/domain/passport_models.dart';
 import 'package:gotogether/features/passport/presentation/controllers/app22_passport_controller.dart';
 import 'package:gotogether/features/passport/presentation/widgets/stamp_mark.dart';
 import 'package:gotogether/features/system_status/presentation/controllers/system_overlay_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
-const double _stampSize = 64;
+const double _stampSize = 84;
 const double _emptyStampSize = 84;
 
 class App22PassportScreen extends ConsumerWidget {
@@ -263,15 +264,22 @@ class _Weeks extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      for (final week in data.weeks) ...[_WeekCard(week: week), const SizedBox(height: GtSpace.s3)],
+      for (final week in data.weeks) ...[
+        _WeekCard(
+          week: week,
+          city: data.cities.where((o) => o.id == data.cityId).firstOrNull?.name ?? '',
+        ),
+        const SizedBox(height: GtSpace.s3),
+      ],
     ],
   );
 }
 
 class _WeekCard extends ConsumerWidget {
-  const _WeekCard({required this.week});
+  const _WeekCard({required this.week, required this.city});
 
   final PassportWeek week;
+  final String city;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -302,8 +310,14 @@ class _WeekCard extends ConsumerWidget {
           ),
           const SizedBox(height: GtSpace.s2),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [for (final slot in week.slots) _Cell(week: week, slot: slot)],
+            children: [
+              for (final slot in week.slots)
+                Expanded(
+                  child: Center(
+                    child: _Cell(week: week, slot: slot, city: city),
+                  ),
+                ),
+            ],
           ),
         ],
       ),
@@ -313,10 +327,11 @@ class _WeekCard extends ConsumerWidget {
 
 /// STT 5: con tem hoặc ô trống / lỡ / chưa tới (BR-03).
 class _Cell extends ConsumerWidget {
-  const _Cell({required this.week, required this.slot});
+  const _Cell({required this.week, required this.slot, required this.city});
 
   final PassportWeek week;
   final PassportSlot slot;
+  final String city;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -345,6 +360,8 @@ class _Cell extends ConsumerWidget {
       difficulty: slot.difficulty,
       size: _stampSize,
       kind: kind,
+      city: city,
+      caption: stamp == null ? null : stampDateLabel(stamp.awardedAt),
       child: switch (kind) {
         PassportCell.stamped => null,
         PassportCell.missed => Text('Lỡ', style: GtTextStyles.caption.copyWith(color: c.textMuted)),

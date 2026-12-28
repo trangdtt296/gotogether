@@ -62,6 +62,16 @@ PassportData _data({
 );
 
 void main() {
+  // Font thật để đo đúng độ rộng chữ
+  setUpAll(() async {
+    for (final (family, file) in [
+      (GtFonts.display, 'Nunito-Black.ttf'),
+      (GtFonts.body, 'BeVietnamPro-Bold.ttf'),
+    ]) {
+      await (FontLoader(family)..addFont(rootBundle.load('assets/fonts/$file'))).load();
+    }
+  });
+
   late _Api api;
 
   setUp(() => api = _Api());
@@ -257,4 +267,28 @@ void main() {
 
     expect(SystemChrome.latestStyle?.statusBarIconBrightness, Brightness.light);
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
+  for (final width in [320.0, 400.0]) {
+    testWidgets('AT-13 (APP-22): con dấu có tên thành phố, ngày; đủ chỗ ở máy rộng $width', (
+      tester,
+    ) async {
+      serve(_data());
+      await open(tester);
+      tester.view.physicalSize = Size(width, 1000);
+      await advance(tester);
+
+      expect(tester.takeException(), isNull);
+      final stamped = find.byWidgetPredicate(
+        (w) => w is StampMark && w.kind == PassportCell.stamped,
+        skipOffstage: false,
+      );
+      Finder inside(Finder f) => find.descendant(of: stamped, matching: f, skipOffstage: false);
+      expect(inside(find.text('HÀ NỘI', skipOffstage: false)), findsOneWidget);
+      expect(inside(find.text('14.12.2026', skipOffstage: false)), findsOneWidget);
+      final size = tester.getSize(stamped);
+      expect(size.width, size.height); // không bị bóp méo
+      // Ô chưa có tem không có tên thành phố
+      expect(find.text('HÀ NỘI', skipOffstage: false), findsOneWidget);
+    });
+  }
 }

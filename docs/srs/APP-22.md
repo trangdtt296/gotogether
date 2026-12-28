@@ -151,7 +151,7 @@ _Hộ chiếu mùa đang chạy_ (ảnh chụp trước 28/12/2026: thành phố
 | 2 | Bộ lọc mùa | Nút chọn | Có | Có | Mùa đang diễn ra | Theo A2, BR-07. |
 | 3 | 3 ô số | Ô thông tin | Có | Không | Tem, Tuần x/{số tuần của mùa} | MVP có 2 ô, ô “Tem hiếm” phát triển sau (BR-10). Tuần x là tuần hiện tại; mùa đã xong thì ghi đủ số tuần. |
 | 4 | Hàng tuần | Thẻ | Có | Không | 3 ô tem + 1 cột tem hiếm bên phải, “x/3” | Theo BR-03 tới BR-05. Mỗi tuần của mùa 1 hàng (BR-07). |
-| 5 | Con tem | Ảnh có thể bấm | Khi đã hoàn thành | Không | Mỗi độ khó một hình và màu: Dễ dấu tròn có ghim, Vừa tem răng cưa có máy ảnh, Khó huy hiệu 8 cạnh có ngôi sao | Bấm mở APP-23. Ô chưa có tem là viền nét đứt cùng hình; ô tuần này còn làm được có dấu cộng (AC-04). |
+| 5 | Con tem | Ảnh có thể bấm | Khi đã hoàn thành | Không | Con dấu mực hai viền, mỗi độ khó một hình và màu: Dễ dấu tròn có ghim, Vừa dấu chữ nhật có máy ảnh, Khó dấu 8 cạnh có ngôi sao; tên thành phố ở trên, ngày hoàn thành ở dưới | Bấm mở APP-23. Ô chưa có tem là viền nét đứt cùng hình; ô tuần này còn làm được có dấu cộng (AC-04). |
 | 6 | Ô bí mật | Ô | Có | Không | Tem hiếm / ngôi sao nét đứt / ổ khóa “Premium” / “Không có nhiệm vụ bí mật” | Theo BR-04. |
 | 9 | Nút “Poster mùa của tôi” | Nút phụ | Khi mùa đã mở poster và đủ điều kiện | Không | “Poster mùa của tôi” | Mở APP-25 (BR-09). |
 | 7 | Thanh điều hướng dưới | Thanh tab | Có | Không | Tab “Hộ chiếu” đang chọn |  |
@@ -197,6 +197,7 @@ _Hộ chiếu mùa đang chạy_ (ảnh chụp trước 28/12/2026: thành phố
 | AT-10 | Máy mất mạng | Mở APP-22 | Hiện banner MSG-47-01, lưới tem để rỗng; bấm “Thử lại” khi có mạng thì tải được (E1, V-01) |
 | AT-11 | Có từ 2 thành phố đang hoạt động | Bấm ô thành phố, chọn thành phố khác | Ô thả xuống hiện đủ thành phố; chọn xong hiện cuốn hộ chiếu của thành phố đó, mùa về mặc định (A1, AC-02) |
 | AT-12 | Máy Android, bộ giao diện có bìa nền đậm | Mở APP-22 | Giờ, sóng, pin trên thanh trạng thái màu sáng, đọc được trên bìa |
+| AT-13 | Có tem ở thành phố đang xem | Mở hộ chiếu trên máy hẹp và máy thường | Con dấu có tên thành phố và ngày hoàn thành, không bị cắt chữ hay méo hình; ô chưa có tem chỉ có viền nét đứt (STT 5) |
 
 ## 10. Dữ liệu sử dụng
 

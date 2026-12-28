@@ -104,6 +104,10 @@ void main() {
       [for (final m in marks) m.kind],
       [PassportCell.stamped, PassportCell.open, PassportCell.open],
     );
+    expect(
+      find.descendant(of: find.byType(StampMark).first, matching: find.text('HÀ NỘI')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('AT-05 (APP-45): bộ lọc liệt kê đúng các mùa máy chủ trả về', (tester) async {

@@ -18,7 +18,7 @@ import 'package:gotogether/features/passport/presentation/widgets/stamp_mark.dar
 import 'package:gotogether/features/system_status/presentation/controllers/system_overlay_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
-const double _stampSize = 72;
+const double _stampSize = 84;
 
 class App45CityStampsScreen extends ConsumerWidget {
   const App45CityStampsScreen({required this.cityId, super.key});
@@ -128,7 +128,7 @@ class _Body extends StatelessWidget {
               ? _Empty(cityName: data.cityName)
               : Padding(
                   padding: const EdgeInsets.only(bottom: GtSpace.s3),
-                  child: _WeekCard(week: data.weeks[index - 1]),
+                  child: _WeekCard(week: data.weeks[index - 1], city: data.cityName),
                 ),
         );
       },
@@ -193,9 +193,10 @@ class _SeasonFilter extends ConsumerWidget {
 
 /// STT 3: một tuần gồm 3 ô (BR-03).
 class _WeekCard extends StatelessWidget {
-  const _WeekCard({required this.week});
+  const _WeekCard({required this.week, required this.city});
 
   final CityStampWeek week;
+  final String city;
 
   @override
   Widget build(BuildContext context) {
@@ -213,8 +214,14 @@ class _WeekCard extends StatelessWidget {
           Text('Tuần ${week.weekNo}', style: GtTextStyles.labelMd.copyWith(color: c.textPrimary)),
           const SizedBox(height: GtSpace.s2),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [for (final slot in week.slots) _Cell(slot: slot)],
+            children: [
+              for (final slot in week.slots)
+                Expanded(
+                  child: Center(
+                    child: _Cell(slot: slot, city: city),
+                  ),
+                ),
+            ],
           ),
         ],
       ),
@@ -223,9 +230,10 @@ class _WeekCard extends StatelessWidget {
 }
 
 class _Cell extends ConsumerWidget {
-  const _Cell({required this.slot});
+  const _Cell({required this.slot, required this.city});
 
   final CityStampSlot slot;
+  final String city;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -254,6 +262,7 @@ class _Cell extends ConsumerWidget {
           difficulty: slot.difficulty,
           size: _stampSize,
           kind: stamped ? PassportCell.stamped : PassportCell.open,
+          city: city,
           child: stamped
               ? null
               : Text('Chưa có', style: GtTextStyles.caption.copyWith(color: c.textMuted)),

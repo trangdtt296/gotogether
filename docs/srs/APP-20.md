@@ -154,7 +154,7 @@ Khác wireframe: nút “Chia sẻ” và “Xem hộ chiếu” xếp dọc, r�
 | AT-03 | Đang ở APP-20 | Bấm “Chia sẻ” | Mở bảng chia sẻ của điện thoại với ảnh có ảnh kép, con tem, tên nhiệm vụ, logo; không hỏi xác nhận (A1, BR-02, BR-05) |
 | AT-04 | Đang ở APP-20 | Bấm “Xem hộ chiếu” | Mở APP-22 (AC-02) |
 | AT-05 | Đang ở APP-20 | Bấm “Về trang chủ”, Back hoặc vuốt lùi | Về APP-07, không quay lại APP-17 tới APP-19 (BR-04, AC-04) |
-| AT-06 | Nhiệm vụ Dễ / Vừa / Khó | Xem con tem ở APP-20 và trên ảnh chia sẻ | Dễ dấu tròn có ghim, Vừa tem răng cưa có máy ảnh, Khó huy hiệu 8 cạnh có ngôi sao (BR-01, STT 1) |
+| AT-06 | Nhiệm vụ Dễ / Vừa / Khó | Xem con tem ở APP-20 và trên ảnh chia sẻ | Dễ dấu tròn có ghim, Vừa dấu chữ nhật có máy ảnh, Khó dấu 8 cạnh có ngôi sao (BR-01, STT 1) |
 | AT-07 | Máy bật “Giảm chuyển động” | APP-20 mở | Con tem hiện ngay, không có hiệu ứng đóng tem và pháo giấy (mục 9) |
 | AT-08 | Đang ở APP-20 | Bấm thẻ ảnh kép | Mở APP-23; thẻ có mũi tên và trình đọc màn hình đọc là nút “Xem chi tiết tem” |
 
