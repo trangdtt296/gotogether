@@ -11,11 +11,11 @@ import { StampIconOptions } from "@/components/stamps";
 import {
   Banner,
   Button,
-  Checkbox,
   Drawer,
   Input,
   Select,
   Skeleton,
+  Switch,
   Textarea,
   toast,
 } from "@/components/ui";
@@ -163,6 +163,22 @@ export function BadgeDrawer({ badge, onClose }: { badge: Badge | null; onClose: 
     >
       <form id="badge-form" className={styles.stack} noValidate onSubmit={submit}>
         <FormRootError errors={errors} />
+        {badge && (
+          <div className={styles.statusRow}>
+            <Controller
+              control={form.control}
+              name="enabled"
+              render={({ field }) => (
+                <Switch label="Đang bật" checked={field.value} onCheckedChange={field.onChange} />
+              )}
+            />
+            <p className={styles.note}>
+              {enabled
+                ? "Người chơi đạt điều kiện thì nhận được huy hiệu này."
+                : "Khi tắt, huy hiệu ẩn khỏi Bộ sưu tập của người chưa đạt và không trao thêm."}
+            </p>
+          </div>
+        )}
         <Input
           label="Tên huy hiệu"
           required
@@ -269,22 +285,6 @@ export function BadgeDrawer({ badge, onClose }: { badge: Badge | null; onClose: 
           <p className={styles.error} role="alert">
             {errors.stampIconId.message}
           </p>
-        )}
-        {badge && (
-          <>
-            <Controller
-              control={form.control}
-              name="enabled"
-              render={({ field }) => (
-                <Checkbox label="Đang bật" checked={field.value} onCheckedChange={field.onChange} />
-              )}
-            />
-            {!enabled && (
-              <p className={styles.note}>
-                Khi tắt, huy hiệu ẩn khỏi Bộ sưu tập của người chưa đạt và không trao thêm.
-              </p>
-            )}
-          </>
         )}
       </form>
       {dialog}

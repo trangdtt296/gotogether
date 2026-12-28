@@ -275,3 +275,13 @@
 .footerStart {
   margin-right: auto;
 }
+
+/* Bật / tắt huy hiệu, đứng đầu ngăn sửa */
+.statusRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+}

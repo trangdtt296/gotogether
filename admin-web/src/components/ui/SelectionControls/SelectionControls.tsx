@@ -56,7 +56,7 @@ interface SwitchProps {
   disabled?: boolean;
 }
 
-/** Switch 36×20 – chỉ cho thiết lập có hiệu lực ngay; cần nút Lưu thì dùng Checkbox. */
+/** Switch 36×20 cho thiết lập bật / tắt: có hiệu lực ngay, hoặc khi bấm Lưu nếu nằm trong biểu mẫu. */
 export function Switch({ checked, onCheckedChange, label, disabled }: SwitchProps) {
   const id = useId();
   return (
