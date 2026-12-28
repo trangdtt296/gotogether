@@ -121,7 +121,7 @@ _Bục 3 nhóm dẫn đầu_
 | STT | Thành phần | Loại | Luôn hiển thị | Người dùng sửa được | Nội dung / giá trị mặc định | Mô tả |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Chọn thành phố, mùa | Nút chọn | Có | Có | Thành phố đang xem; mùa hiện tại | Gồm các mùa đã bắt đầu của thành phố. |
-| 2 | Bục top 3 | Ảnh + text | Có | Không | Ảnh, tên, điểm của hạng 1–3 | Bấm mở chi tiết. Hạng 1 ở giữa và cao nhất, hạng 2 bên trái, hạng 3 bên phải. |
+| 2 | Bục top 3 | Ảnh + text | Có | Không | Ảnh, tên, điểm của hạng 1–3 | Bấm mở chi tiết. Hạng 1 ở giữa và cao nhất, hạng 2 bên trái, hạng 3 bên phải. Mới có 1–2 nhóm ghi điểm vẫn hiện đủ 3 bục; bục trống chỉ có số hạng, không bấm được. |
 | 3 | Danh sách hạng | Danh sách | Có | Không | Hạng, tên, điểm | Từ hạng 4 tới 100. Dòng nhóm của mình có nền nổi bật. |
 | 4 | Thanh ghim của tôi | Thanh nổi | Khi có nhóm ở thành phố đang xem | Không | Hạng, ảnh, tên nhóm của người dùng, điểm | Bấm cuộn tới vị trí đó hoặc mở chi tiết. Nhóm chưa có điểm: hạng “–”, 0 điểm. |
 
@@ -155,6 +155,7 @@ _Bục 3 nhóm dẫn đầu_
 | AT-08 | Đang xem bảng | Bấm một nhóm | Mở APP-28 của nhóm đó, theo mùa đang chọn (AC-01) |
 | AT-09 | Thành phố hoặc mùa chưa có nhóm ghi điểm | Mở bảng | Không có bục top 3, hiện “Chưa có nhóm nào ghi điểm ở {thành phố} mùa này.” (E3) |
 | AT-10 | Máy mất mạng | Mở bảng | Hiện banner MSG-47-01, danh sách rỗng; bấm “Thử lại” khi có mạng thì tải được (E1) |
+| AT-11 | Mới có 1 hoặc 2 nhóm ghi điểm | Mở bảng | Vẫn đủ 3 bục; bục chưa có nhóm chỉ hiện số hạng, không có ảnh, tên, điểm và không bấm được |
 
 ## 9. Dữ liệu sử dụng
 

@@ -160,7 +160,7 @@ void _open(BuildContext context, WidgetRef ref, int groupId) {
   unawaited(context.push(Routes.app28GroupRank(groupId, seasonId: seasonId)));
 }
 
-/// STT 2: bục top 3, hạng 1 ở giữa và cao nhất.
+/// STT 2: bục top 3, hạng 1 ở giữa và cao nhất. Chưa đủ 3 nhóm vẫn hiện đủ 3 bục.
 class _Podium extends StatelessWidget {
   const _Podium({required this.top});
 
@@ -169,7 +169,14 @@ class _Podium extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget place(int index) => Expanded(
-      child: index < top.length ? _Place(entry: top[index], place: index + 1) : const SizedBox(),
+      child: index < top.length
+          ? _Place(entry: top[index], place: index + 1)
+          : Semantics(
+              container: true,
+              label: 'Hạng ${index + 1}, chưa có nhóm',
+              excludeSemantics: true,
+              child: _Step(place: index + 1),
+            ),
     );
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
@@ -193,12 +200,8 @@ class _Place extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.gt;
-    final (height, color, on) = switch (place) {
-      1 => (92.0, c.accent, c.textOnAccent),
-      2 => (68.0, c.action, c.textOnBrand),
-      _ => (52.0, c.surfaceInverse, c.textOnInverse),
-    };
     return Semantics(
+      container: true,
       button: true,
       label: 'Hạng $place, ${entry.name}, ${entry.points} điểm',
       excludeSemantics: true,
@@ -221,19 +224,37 @@ class _Place extends ConsumerWidget {
               style: GtTextStyles.caption.copyWith(color: c.textSecondary),
             ),
             const SizedBox(height: GtSpace.s2),
-            Container(
-              height: height,
-              width: double.infinity,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: color,
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(GtRadius.md)),
-              ),
-              child: Text('$place', style: GtTextStyles.displayLg.copyWith(color: on)),
-            ),
+            _Step(place: place),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Khối bục có số hạng.
+class _Step extends StatelessWidget {
+  const _Step({required this.place});
+
+  final int place;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.gt;
+    final (height, color, on) = switch (place) {
+      1 => (92.0, c.accent, c.textOnAccent),
+      2 => (68.0, c.action, c.textOnBrand),
+      _ => (52.0, c.surfaceInverse, c.textOnInverse),
+    };
+    return Container(
+      height: height,
+      width: double.infinity,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(GtRadius.md)),
+      ),
+      child: Text('$place', style: GtTextStyles.displayLg.copyWith(color: on)),
     );
   }
 }
