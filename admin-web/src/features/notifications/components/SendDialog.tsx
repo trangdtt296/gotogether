@@ -62,10 +62,7 @@ export function SendDialog({
         </dl>
         {nobody ? (
           <Banner tone="warning">
-            {limitedCount > 0
-              ? "Mọi người trong đối tượng này đã nhận đủ thông báo trong 7 ngày qua."
-              : "Đối tượng này chưa có người chơi nào."}{" "}
-            Bạn chọn đối tượng khác nhé.
+            Đối tượng này chưa có người chơi nào. Bạn chọn đối tượng khác nhé.
           </Banner>
         ) : (
           <>
@@ -81,12 +78,15 @@ export function SendDialog({
             </dl>
             {pushCount === 0 && (
               <Banner tone="warning">
-                Chưa có điện thoại nào nhận được. Người chơi chỉ thấy khi mở app.
+                {limitedCount > 0
+                  ? "Người bật thông báo đều đã nhận đủ trong 7 ngày qua. Lần này họ chỉ thấy khi mở app."
+                  : "Chưa có điện thoại nào nhận được. Người chơi chỉ thấy khi mở app."}
               </Banner>
             )}
-            {limitedCount > 0 && (
+            {pushCount > 0 && limitedCount > 0 && (
               <p className={styles.note}>
-                {count(limitedCount)} người bị bỏ qua vì đã nhận đủ thông báo trong 7 ngày qua.
+                {count(limitedCount)} người đã nhận đủ thông báo trong 7 ngày qua nên chỉ thấy trong
+                app.
               </p>
             )}
           </>

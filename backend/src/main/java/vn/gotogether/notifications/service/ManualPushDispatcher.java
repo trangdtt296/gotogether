@@ -1,5 +1,7 @@
 package vn.gotogether.notifications.service;
 
+import java.time.Clock;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -17,6 +19,8 @@ import vn.gotogether.notifications.service.ManualPushService.ManualPushCreated;
 import vn.gotogether.notifications.service.push.PushSender;
 import vn.gotogether.notifications.service.push.PushSender.PushMessage;
 import vn.gotogether.notifications.service.push.PushSender.PushResult;
+import vn.gotogether.settings.api.ParamKey;
+import vn.gotogether.settings.api.SystemParameterApi;
 
 /** Gửi đẩy một lần gửi thủ công ở nền, từng đoạn người nhận (ADM-21 AC-01). */
 @Slf4j
@@ -29,6 +33,8 @@ class ManualPushDispatcher {
   private final ManualPushRepository repository;
   private final PushSender sender;
   private final JdbcTemplate jdbc;
+  private final SystemParameterApi params;
+  private final Clock clock;
 
   @Async
   @TransactionalEventListener
@@ -36,7 +42,8 @@ class ManualPushDispatcher {
     dispatch(event.campaignId(), event.route());
   }
 
-  void dispatch(long campaignId, String route) {
+  /** Lần lượt từng lần gửi, để lần sau đếm đúng số đã đẩy của lần trước (BR-03). */
+  synchronized void dispatch(long campaignId, String route) {
     try {
       Campaign campaign = repository.campaign(campaignId);
       long after = 0;
@@ -55,7 +62,10 @@ class ManualPushDispatcher {
 
   private void push(long campaignId, Campaign campaign, String route, long after, long last) {
     Map<Long, List<String>> tokens = new LinkedHashMap<>();
-    for (Delivery d : repository.deliveries(campaignId, campaign.category(), after, last)) {
+    Instant since = Instant.now(clock).minus(ManualPushService.WEEK);
+    int limit = params.getInt(ParamKey.SYSTEM_MANUAL_PUSH_PER_WEEK);
+    for (Delivery d :
+        repository.deliveries(campaignId, campaign.category(), after, last, since, limit)) {
       tokens.computeIfAbsent(d.notificationId(), id -> new ArrayList<>()).add(d.token());
     }
     if (tokens.isEmpty()) {

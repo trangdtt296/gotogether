@@ -145,25 +145,45 @@ class ManualPushAcceptanceIntegrationTest {
   }
 
   @Test
-  void AT_03_ADM21_du2ThongBaoTrong7Ngay_thiBoQua() throws Exception {
+  void AT_03_ADM21_du2LanDayTrong7Ngay_thiChiThayTrongApp() throws Exception {
     long a = user(city);
-    for (int i = 0; i < 2; i++) {
-      send(body("CITY", city, "NEW_MISSION", "Lần " + i, "Đi thôi"))
-          .andExpect(status().isNoContent());
+    device(a);
+    for (int i = 1; i <= 2; i++) {
+      sendAndDispatch("Lần " + i);
     }
     long b = user(city);
-    String third = body("CITY", city, "NEW_MISSION", "Lần 3", "Đi thôi");
-    preview(third)
-        .andExpect(jsonPath("$.recipientCount").value(1))
+    device(b);
+    pushed.clear();
+    preview(body("CITY", city, "NEW_MISSION", "Lần 3", "Đi thôi"))
+        .andExpect(jsonPath("$.recipientCount").value(2))
+        .andExpect(jsonPath("$.pushCount").value(1))
         .andExpect(jsonPath("$.limitedCount").value(1));
-    send(third).andExpect(status().isNoContent());
-    assertThat(inbox.list(a, null).items()).hasSize(2);
-    assertThat(inbox.list(b, null).items()).hasSize(1);
+    sendAndDispatch("Lần 3");
+    assertThat(titles(a)).containsExactly("Lần 3", "Lần 2", "Lần 1");
+    assertThat(titles(b)).containsExactly("Lần 3");
+    assertThat(pushed).hasSize(1);
+    assertThat(pushed.getFirst().tokens()).containsExactly("zt-" + seed + "-" + b);
 
-    // Thông báo hệ thống không tính vào giới hạn; quá 7 ngày thì nhận lại
+    // Quá 7 ngày thì nhận đẩy lại; "Lần 3" chỉ có trong app nên không tính lượt
     jdbc.update(
-        "UPDATE notification SET created_at = created_at - interval '8 days' WHERE user_id = ?", a);
-    preview(third).andExpect(jsonPath("$.limitedCount").value(0));
+        "UPDATE notification SET pushed_at = pushed_at - interval '8 days' WHERE user_id = ?", a);
+    pushed.clear();
+    sendAndDispatch("Lần 4");
+    assertThat(pushed).hasSize(2);
+  }
+
+  @Test
+  void BR_03_ADM21_thongBaoChiCoTrongApp_khongTinhLuot() throws Exception {
+    long a = user(city);
+    for (int i = 1; i <= 3; i++) {
+      sendAndDispatch("Lần " + i);
+    }
+    device(a);
+    preview(body("CITY", city, "NEW_MISSION", "Lần 4", "Đi thôi"))
+        .andExpect(jsonPath("$.pushCount").value(1))
+        .andExpect(jsonPath("$.limitedCount").value(0));
+    sendAndDispatch("Lần 4");
+    assertThat(pushed).hasSize(1);
   }
 
   @Test
@@ -300,6 +320,11 @@ class ManualPushAcceptanceIntegrationTest {
 
   private ResultActions send(String body) throws Exception {
     return postJson(BASE, body);
+  }
+
+  private void sendAndDispatch(String title) throws Exception {
+    send(body("CITY", city, "NEW_MISSION", title, "Đi thôi")).andExpect(status().isNoContent());
+    dispatcher.dispatch(campaign(), "/home");
   }
 
   private ResultActions postJson(String path, String body) throws Exception {

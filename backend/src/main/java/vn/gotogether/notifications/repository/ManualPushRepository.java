@@ -32,6 +32,13 @@ public class ManualPushRepository {
       END
       """;
 
+  /** BR-03: số thông báo thủ công đã đẩy tới máy của một người từ một mốc thời gian. */
+  private static final String RECENT_PUSHES =
+      """
+      (SELECT count(*) FROM notification r
+        WHERE r.user_id = %s AND r.campaign_id IS NOT NULL AND r.pushed_at > ?)
+      """;
+
   private final JdbcTemplate jdbc;
 
   /** Một máy cần gửi đẩy. */
@@ -62,13 +69,9 @@ public class ManualPushRepository {
             "SELECT EXISTS (SELECT 1 FROM city WHERE id = ?)", Boolean.class, cityId));
   }
 
-  /**
-   * Người thuộc đối tượng: tài khoản đang hoạt động, đã xong hồ sơ. Cột {@code recent} là số thông
-   * báo thủ công đã nhận từ {@code since} (BR-03).
-   */
-  private static Query audience(Audience audience, Long cityId, Instant since) {
+  /** Người thuộc đối tượng: tài khoản đang hoạt động, đã xong hồ sơ (BR-07). */
+  private static Query audience(Audience audience, Long cityId) {
     List<Object> args = new ArrayList<>();
-    args.add(Timestamp.from(since));
     String member = "SELECT 1 FROM group_member m WHERE m.user_id = u.id AND m.left_at IS NULL";
     String filter =
         switch (audience) {
@@ -83,9 +86,7 @@ public class ManualPushRepository {
         };
     return new Query(
         """
-        SELECT u.id AS user_id,
-               (SELECT count(*) FROM notification n
-                 WHERE n.user_id = u.id AND n.campaign_id IS NOT NULL AND n.created_at > ?) AS recent
+        SELECT u.id AS user_id
           FROM app_user u
          WHERE u.status = 'ACTIVE' AND u.profile_completed_at IS NOT NULL
         """
@@ -94,19 +95,22 @@ public class ManualPushRepository {
   }
 
   public ManualPushPreview preview(ManualPushRequest body, Instant since, int limit) {
-    Query a = audience(body.audience(), body.cityId(), since);
+    Query a = audience(body.audience(), body.cityId());
     List<Object> args = new ArrayList<>(a.args());
-    args.addAll(List.of(limit, limit, body.category(), limit));
+    args.addAll(List.of(Timestamp.from(since), body.category(), limit, limit));
     return jdbc.queryForObject(
         "WITH a AS ("
             + a.sql()
-            + ") SELECT count(*) FILTER (WHERE a.recent < ?) AS recipients,"
-            + " count(*) FILTER (WHERE a.recent < ? AND "
+            + "), p AS (SELECT "
+            + RECENT_PUSHES.formatted("a.user_id")
+            + " AS recent FROM a LEFT JOIN user_notification_setting s ON s.user_id = a.user_id"
+            + " WHERE "
             + SWITCH_ON
             + " AND EXISTS (SELECT 1 FROM user_device d"
-            + "   WHERE d.user_id = a.user_id AND d.push_token IS NOT NULL)) AS pushes,"
-            + " count(*) FILTER (WHERE a.recent >= ?) AS limited"
-            + " FROM a LEFT JOIN user_notification_setting s ON s.user_id = a.user_id",
+            + "   WHERE d.user_id = a.user_id AND d.push_token IS NOT NULL))"
+            + " SELECT (SELECT count(*) FROM a) AS recipients,"
+            + " count(*) FILTER (WHERE p.recent < ?) AS pushes,"
+            + " count(*) FILTER (WHERE p.recent >= ?) AS limited FROM p",
         (rs, i) ->
             new ManualPushPreview(
                 rs.getInt("recipients"), rs.getInt("pushes"), rs.getInt("limited")),
@@ -138,10 +142,12 @@ public class ManualPushRepository {
         accountId);
   }
 
-  /** Lưu vào hộp thông báo của từng người (APP-39), kể cả người tắt công tắc (BR-01). */
-  public int addNotifications(
-      long campaignId, String type, ManualPushRequest body, Instant now, Instant since, int limit) {
-    Query a = audience(body.audience(), body.cityId(), since);
+  /**
+   * Lưu vào hộp thông báo của từng người (APP-39), kể cả người tắt công tắc hoặc đủ lượt (BR-01,
+   * BR-03).
+   */
+  public int addNotifications(long campaignId, String type, ManualPushRequest body, Instant now) {
+    Query a = audience(body.audience(), body.cityId());
     List<Object> args = new ArrayList<>();
     args.addAll(
         List.of(
@@ -154,7 +160,6 @@ public class ManualPushRepository {
             campaignId,
             Timestamp.from(now)));
     args.addAll(a.args());
-    args.add(limit);
     int count =
         jdbc.update(
             """
@@ -165,7 +170,7 @@ public class ManualPushRepository {
               FROM (
             """
                 + a.sql()
-                + ") a WHERE a.recent < ?",
+                + ") a",
             args.toArray());
     jdbc.update(
         "UPDATE notification_campaign SET recipient_count = ? WHERE id = ?", count, campaignId);
@@ -190,8 +195,12 @@ public class ManualPushRepository {
         size);
   }
 
-  /** Máy nhận đẩy trong đoạn thông báo {@code (afterId, lastId]}; bỏ người tắt công tắc (BR-01). */
-  public List<Delivery> deliveries(long campaignId, String category, long afterId, long lastId) {
+  /**
+   * Máy nhận đẩy trong đoạn thông báo {@code (afterId, lastId]}; bỏ người tắt công tắc (BR-01) và
+   * người đã được đẩy đủ {@code limit} thông báo từ {@code since} (BR-03).
+   */
+  public List<Delivery> deliveries(
+      long campaignId, String category, long afterId, long lastId, Instant since, int limit) {
     return jdbc.query(
         """
         SELECT n.id, d.push_token
@@ -201,12 +210,16 @@ public class ManualPushRepository {
          WHERE n.campaign_id = ? AND n.id > ? AND n.id <= ? AND
         """
             + SWITCH_ON
-            + " ORDER BY n.id",
+            + " AND "
+            + RECENT_PUSHES.formatted("n.user_id")
+            + " < ? ORDER BY n.id",
         (rs, i) -> new Delivery(rs.getLong(1), rs.getString(2)),
         campaignId,
         afterId,
         lastId,
-        category);
+        category,
+        Timestamp.from(since),
+        limit);
   }
 
   public void markPushed(long campaignId, List<Long> notificationIds) {

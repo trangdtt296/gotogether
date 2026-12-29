@@ -38,7 +38,7 @@ public class ManualPushService {
   static final int BODY_MAX = 150;
 
   /** BR-03: "mỗi tuần" là 7 ngày gần nhất, vì mỗi thành phố có tuần chơi riêng (QĐ-75). */
-  private static final Duration WEEK = Duration.ofDays(7);
+  static final Duration WEEK = Duration.ofDays(7);
 
   /** Còn "đang gửi" quá lâu nghĩa là máy chủ đã tắt giữa chừng. */
   private static final Duration STALLED = Duration.ofMinutes(30);
@@ -61,7 +61,8 @@ public class ManualPushService {
   @Transactional(readOnly = true)
   public ManualPushPreview preview(ManualPushRequest request) {
     ManualPushRequest body = check(request);
-    return repository.preview(body, Instant.now(clock).minus(WEEK), limit());
+    return repository.preview(
+        body, Instant.now(clock).minus(WEEK), params.getInt(ParamKey.SYSTEM_MANUAL_PUSH_PER_WEEK));
   }
 
   /** AC-01: gửi ngay. Bấm lại cùng {@code clientRequestId} (mạng chập chờn) thì không gửi thêm. */
@@ -74,7 +75,7 @@ public class ManualPushService {
     ManualPushRequest body = check(request);
     Instant now = Instant.now(clock);
     long id = repository.addCampaign(body, now, actor.accountId());
-    int recipients = repository.addNotifications(id, TYPE, body, now, now.minus(WEEK), limit());
+    int recipients = repository.addNotifications(id, TYPE, body, now);
     audit.logChange(
         actor.accountId(),
         actor.role(),
@@ -98,10 +99,6 @@ public class ManualPushService {
                 request.getPageSize(), request.getOffset(), Instant.now(clock).minus(STALLED)),
             request,
             repository.countHistory()));
-  }
-
-  private int limit() {
-    return params.getInt(ParamKey.SYSTEM_MANUAL_PUSH_PER_WEEK);
   }
 
   /** V-01, V-02. Trả yêu cầu đã bỏ khoảng trắng hai đầu. */
