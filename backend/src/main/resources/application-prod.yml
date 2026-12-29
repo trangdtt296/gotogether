@@ -20,11 +20,11 @@ app:
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS}
 
-springdoc:
+springdoc: # mặc định tắt; chỉ bản dev trên Render đặt SWAGGER_ENABLED=true
   swagger-ui:
-    enabled: false
+    enabled: ${SWAGGER_ENABLED:false}
   api-docs:
-    enabled: false
+    enabled: ${SWAGGER_ENABLED:false}
 
 management:
   endpoints:

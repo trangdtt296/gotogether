@@ -17,11 +17,14 @@ services:
       paths: ["backend/**"]
     healthCheckPath: /api/v1/public/health
     envVars:
-      # Profile prod vì máy chủ mở ra internet (tắt Swagger, token giả); vẫn là môi trường dev
+      # Profile prod vì máy chủ mở ra internet (tắt token giả); vẫn là môi trường dev
       - key: SPRING_PROFILES_ACTIVE
         value: prod
       - key: APP_ENV
         value: dev
+      # Mở Swagger để xem và gọi thử API ở bản dev; prod không đặt biến này
+      - key: SWAGGER_ENABLED
+        value: "true"
       # Render Free chặn cổng SMTP: gửi email OTP qua API HTTPS của Brevo
       - key: MAIL_MODE
         value: brevo
