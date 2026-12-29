@@ -10,6 +10,7 @@ import { FormRootError } from "@/components/form";
 import { Button, Card, Input, Select, Textarea, toast } from "@/components/ui";
 import { cityQueryKeys } from "@/features/cities/types";
 import {
+  audienceLabel,
   AUDIENCES,
   BODY_MAX,
   CATEGORIES,
@@ -216,6 +217,11 @@ export function ComposeCard() {
       </div>
       {pending && (
         <SendDialog
+          request={pending.request}
+          audience={audienceLabel({
+            audience: pending.request.audience,
+            cityName: cities.data?.find((c) => c.id === pending.request.cityId)?.name,
+          })}
           preview={pending.preview}
           loading={send.isPending}
           onCancel={() => setPending(null)}

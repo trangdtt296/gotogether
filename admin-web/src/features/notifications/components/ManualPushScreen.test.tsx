@@ -92,13 +92,20 @@ test("AC-01 (ADM-21): bấm Gửi thì hiện MSG-A21-01 kèm số người, xá
   type(/Nội dung/, "Rủ nhóm đi ngay!");
   pressSend();
 
-  const dialog = await screen.findByRole("dialog", { name: "Gửi thông báo?" });
-  expect(dialog).toHaveTextContent("Dự kiến 1.100 người nhận đẩy (đã trừ người tắt loại này).");
-  expect(dialog).toHaveTextContent("1.200 người thấy thông báo trong app");
+  const dialog = await screen.findByRole("dialog", { name: "Gửi thông báo này?" });
+  expect(dialog).toHaveTextContent("Gửi rồi không thu hồi được.");
+  for (const text of ["Tuần này đi đâu?", "Rủ nhóm đi ngay!", "Tất cả người chơi", "Trang chủ"]) {
+    expect(within(dialog).getByText(text)).toBeInTheDocument();
+  }
+  expect(within(dialog).getByText("1.100").parentElement).toHaveTextContent("Hiện trên điện thoại");
+  expect(within(dialog).getByText("1.200").parentElement).toHaveTextContent(
+    "Có trong mục Thông báo của app",
+  );
+  expect(within(dialog).queryByRole("alert")).not.toBeInTheDocument();
   expect(dialog).toHaveTextContent("30 người bị bỏ qua");
   expect(sent).toHaveLength(0);
 
-  fireEvent.click(within(dialog).getByRole("button", { name: "Gửi" }));
+  fireEvent.click(within(dialog).getByRole("button", { name: "Gửi cho 1.200 người" }));
   expect(await screen.findByText("Đã gửi thông báo tới 1.200 người.")).toBeInTheDocument();
   expect(sent).toEqual(previews);
   expect(sent[0]).toMatchObject({
@@ -125,7 +132,7 @@ test("AT-01 (ADM-21): gửi loại Hoạt động của nhóm theo thành phố"
 
   await pick(/Thành phố/, "Hà Nội");
   pressSend();
-  await screen.findByRole("dialog");
+  expect(within(await screen.findByRole("dialog")).getByText("Hà Nội")).toBeInTheDocument();
   expect(previews[0]).toMatchObject({ audience: "CITY", cityId: 1, category: "GROUP_ACTIVITY" });
 });
 
@@ -161,7 +168,22 @@ test("AT-03 (ADM-21): không còn ai để gửi thì khóa nút Gửi trong h�
   type(/Nội dung/, "Rủ nhóm đi ngay!");
   pressSend();
   const dialog = await screen.findByRole("dialog");
-  expect(within(dialog).getByRole("button", { name: "Gửi" })).toBeDisabled();
+  expect(within(dialog).getByRole("button", { name: "Gửi cho 0 người" })).toBeDisabled();
+  expect(within(dialog).getByRole("alert")).toHaveTextContent("đã nhận đủ thông báo");
+});
+
+test("AT-05 (ADM-21): không máy nào nhận đẩy thì cảnh báo nhưng vẫn gửi được", async () => {
+  renderScreen({ preview: { recipientCount: 3, pushCount: 0, limitedCount: 0 } });
+  type(/Tiêu đề/, "Tuần này đi đâu?");
+  type(/Nội dung/, "Rủ nhóm đi ngay!");
+  pressSend();
+  const dialog = await screen.findByRole("dialog");
+  expect(within(dialog).getByRole("alert")).toHaveTextContent(
+    "Chưa có điện thoại nào nhận được. Người chơi chỉ thấy khi mở app.",
+  );
+  expect(dialog).not.toHaveTextContent("bị bỏ qua");
+  fireEvent.click(within(dialog).getByRole("button", { name: "Gửi cho 3 người" }));
+  await waitFor(() => expect(sent).toHaveLength(1));
 });
 
 test("BR-05 (ADM-21): không có loại Sự kiện và vé", async () => {

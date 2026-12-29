@@ -1,49 +1,95 @@
 "use client";
 
-import { Button, Dialog } from "@/components/ui";
-import { count, type ManualPushPreview } from "@/features/notifications/types";
-import { fillMsgParams, requireMsg } from "@/lib/messages";
+import { Banner, Button, Dialog } from "@/components/ui";
+import {
+  count,
+  labelOf,
+  TARGETS,
+  type ManualPushPreview,
+  type ManualPushRequest,
+} from "@/features/notifications/types";
+import { fillMsgParams, msgButtons, requireMsg } from "@/lib/messages";
+import { PushCard } from "./PushPreview";
 import styles from "./notifications.module.css";
 
-/** MSG-A21-01, kèm số người chỉ thấy trong hộp thông báo và số người bị bỏ qua (BR-01, BR-03). */
+/** MSG-A21-01: xem lại nội dung, đối tượng, số người nhận rồi mới gửi (AC-01, BR-01, BR-03). */
 export function SendDialog({
+  request,
+  audience,
   preview,
   loading,
   onCancel,
   onConfirm,
 }: {
+  request: ManualPushRequest;
+  /** Tên đối tượng để hiển thị, vd "Tất cả người chơi" hoặc tên thành phố. */
+  audience: string;
   preview: ManualPushPreview;
   loading: boolean;
   onCancel: () => void;
   onConfirm: () => void;
 }) {
   const msg = requireMsg("MSG-A21-01");
+  const [cancel = "", confirm = ""] = msgButtons(msg);
   const { recipientCount, pushCount, limitedCount } = preview;
+  const nobody = recipientCount === 0;
   return (
     <Dialog
       open
       onOpenChange={(open) => !open && !loading && onCancel()}
       title={msg.title}
-      description={fillMsgParams(msg.body, { n: count(pushCount) })}
+      description={msg.body}
       actions={
         <>
           <Button variant="secondary" onClick={onCancel} disabled={loading}>
-            Hủy
+            {cancel}
           </Button>
-          <Button onClick={onConfirm} loading={loading} disabled={recipientCount === 0}>
-            Gửi
+          <Button onClick={onConfirm} loading={loading} disabled={nobody}>
+            {fillMsgParams(confirm, { n: count(recipientCount) })}
           </Button>
         </>
       }
     >
-      <div className={styles.facts}>
-        <p>
-          {recipientCount === 0
-            ? "Không có ai để gửi. Chọn đối tượng khác."
-            : `${count(recipientCount)} người thấy thông báo trong app, gồm cả người không nhận đẩy.`}
-        </p>
-        {limitedCount > 0 && (
-          <p>{count(limitedCount)} người bị bỏ qua vì đã nhận đủ thông báo trong 7 ngày qua.</p>
+      <div className={styles.confirm}>
+        <div className={styles.confirmPush}>
+          <PushCard title={request.title} body={request.body} />
+        </div>
+        <dl className={styles.summary}>
+          <dt>Gửi tới</dt>
+          <dd>{audience}</dd>
+          <dt>Khi bấm mở</dt>
+          <dd>{labelOf(TARGETS, request.target)}</dd>
+        </dl>
+        {nobody ? (
+          <Banner tone="warning">
+            {limitedCount > 0
+              ? "Mọi người trong đối tượng này đã nhận đủ thông báo trong 7 ngày qua."
+              : "Đối tượng này chưa có người chơi nào."}{" "}
+            Bạn chọn đối tượng khác nhé.
+          </Banner>
+        ) : (
+          <>
+            <dl className={styles.reach}>
+              <div>
+                <dt>Hiện trên điện thoại</dt>
+                <dd>{count(pushCount)}</dd>
+              </div>
+              <div>
+                <dt>Có trong mục Thông báo của app</dt>
+                <dd>{count(recipientCount)}</dd>
+              </div>
+            </dl>
+            {pushCount === 0 && (
+              <Banner tone="warning">
+                Chưa có điện thoại nào nhận được. Người chơi chỉ thấy khi mở app.
+              </Banner>
+            )}
+            {limitedCount > 0 && (
+              <p className={styles.note}>
+                {count(limitedCount)} người bị bỏ qua vì đã nhận đủ thông báo trong 7 ngày qua.
+              </p>
+            )}
+          </>
         )}
       </div>
     </Dialog>

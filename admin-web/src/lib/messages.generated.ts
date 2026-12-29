@@ -428,7 +428,7 @@ export const MSG_CATALOG: Record<string, MsgInfo> = {
   "MSG-A20-05": {"code":"MSG-A20-05","screen":"ADM-20","type":"Xác nhận","display":"Popup","title":"Xóa {tên}?","body":"Xóa rồi không khôi phục được. Nếu chỉ muốn tạm ngừng dùng thì tắt đi.","buttons":"Hủy, Xóa"},
   "MSG-A20-06": {"code":"MSG-A20-06","screen":"ADM-20","type":"Lỗi","display":"Toast","title":"","body":"Không xóa được {tên}: {lý do}. Bạn có thể tắt để ngừng dùng.","buttons":""},
   "MSG-A20-07": {"code":"MSG-A20-07","screen":"ADM-20","type":"Thành công","display":"Toast","title":"","body":"Đã xóa {tên}.","buttons":""},
-  "MSG-A21-01": {"code":"MSG-A21-01","screen":"ADM-21","type":"Xác nhận","display":"Popup","title":"Gửi thông báo?","body":"Dự kiến {n} người nhận đẩy (đã trừ người tắt loại này).","buttons":"Hủy, Gửi"},
+  "MSG-A21-01": {"code":"MSG-A21-01","screen":"ADM-21","type":"Xác nhận","display":"Popup","title":"Gửi thông báo này?","body":"Gửi rồi không thu hồi được.","buttons":"Hủy, Gửi cho {n} người"},
   "MSG-A21-02": {"code":"MSG-A21-02","screen":"ADM-21","type":"Lỗi","display":"Dòng lỗi","title":"","body":"Tiêu đề tối đa 50 ký tự, nội dung tối đa 150 ký tự.","buttons":""},
   "MSG-A21-03": {"code":"MSG-A21-03","screen":"ADM-21","type":"Lỗi","display":"Dòng lỗi","title":"","body":"Không gửi thông báo từ 22:00 tới 07:00.","buttons":""},
   "MSG-A21-04": {"code":"MSG-A21-04","screen":"ADM-21","type":"Thành công","display":"Toast","title":"","body":"Đã gửi thông báo tới {n} người.","buttons":""},
