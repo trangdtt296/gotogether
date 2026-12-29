@@ -102,7 +102,9 @@ test("AC-01 (ADM-21): bấm Gửi thì hiện MSG-A21-01 kèm số người, xá
     "Có trong mục Thông báo của app",
   );
   expect(within(dialog).queryByRole("alert")).not.toBeInTheDocument();
-  expect(dialog).toHaveTextContent("30 người bị bỏ qua");
+  expect(dialog).toHaveTextContent(
+    "30 người đã nhận đủ thông báo trong 7 ngày qua nên chỉ thấy trong app.",
+  );
   expect(sent).toHaveLength(0);
 
   fireEvent.click(within(dialog).getByRole("button", { name: "Gửi cho 1.200 người" }));
@@ -162,14 +164,27 @@ test("V-01 (ADM-21): tiêu đề trống, quá 50 hoặc nội dung quá 150 ký
   expect(previews).toHaveLength(0);
 });
 
-test("AT-03 (ADM-21): không còn ai để gửi thì khóa nút Gửi trong hộp xác nhận", async () => {
-  renderScreen({ preview: { recipientCount: 0, pushCount: 0, limitedCount: 12 } });
+test("AT-03 (ADM-21): ai cũng đủ lượt thì báo chỉ thấy trong app, vẫn gửi được", async () => {
+  renderScreen({ preview: { recipientCount: 12, pushCount: 0, limitedCount: 12 } });
+  type(/Tiêu đề/, "Tuần này đi đâu?");
+  type(/Nội dung/, "Rủ nhóm đi ngay!");
+  pressSend();
+  const dialog = await screen.findByRole("dialog");
+  expect(within(dialog).getByRole("alert")).toHaveTextContent(
+    "Người bật thông báo đều đã nhận đủ trong 7 ngày qua. Lần này họ chỉ thấy khi mở app.",
+  );
+  fireEvent.click(within(dialog).getByRole("button", { name: "Gửi cho 12 người" }));
+  await waitFor(() => expect(sent).toHaveLength(1));
+});
+
+test("AC-01 (ADM-21): đối tượng chưa có ai thì khóa nút Gửi trong hộp xác nhận", async () => {
+  renderScreen({ preview: { recipientCount: 0, pushCount: 0, limitedCount: 0 } });
   type(/Tiêu đề/, "Tuần này đi đâu?");
   type(/Nội dung/, "Rủ nhóm đi ngay!");
   pressSend();
   const dialog = await screen.findByRole("dialog");
   expect(within(dialog).getByRole("button", { name: "Gửi cho 0 người" })).toBeDisabled();
-  expect(within(dialog).getByRole("alert")).toHaveTextContent("đã nhận đủ thông báo");
+  expect(within(dialog).getByRole("alert")).toHaveTextContent("chưa có người chơi nào");
 });
 
 test("AT-05 (ADM-21): không máy nào nhận đẩy thì cảnh báo nhưng vẫn gửi được", async () => {
@@ -181,7 +196,7 @@ test("AT-05 (ADM-21): không máy nào nhận đẩy thì cảnh báo nhưng v�
   expect(within(dialog).getByRole("alert")).toHaveTextContent(
     "Chưa có điện thoại nào nhận được. Người chơi chỉ thấy khi mở app.",
   );
-  expect(dialog).not.toHaveTextContent("bị bỏ qua");
+  expect(dialog).not.toHaveTextContent("nhận đủ");
   fireEvent.click(within(dialog).getByRole("button", { name: "Gửi cho 3 người" }));
   await waitFor(() => expect(sent).toHaveLength(1));
 });

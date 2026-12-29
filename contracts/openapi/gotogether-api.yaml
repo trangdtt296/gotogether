@@ -5532,7 +5532,7 @@ components:
       properties:
         recipientCount: { type: integer, description: Số người thấy thông báo trong APP-39 }
         pushCount: { type: integer, description: Số người nhận đẩy }
-        limitedCount: { type: integer, description: Số người bị bỏ qua vì đã đủ số thông báo (BR-03) }
+        limitedCount: { type: integer, description: "Số người có thể nhận đẩy nhưng đã đủ lượt, lần này chỉ thấy trong app (BR-03)" }
     ManualPushRow:
       type: object
       required: [id, sentAt, senderName, audience, category, title, body, targetScreen, status, recipientCount, pushedCount, openedCount]
