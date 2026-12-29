@@ -203,6 +203,7 @@ _Xin quyền truy cập_
 | AT-12 | Đã cấp đủ 3 quyền | APP-05 lưu hồ sơ xong | Bỏ qua APP-06, chuyển thẳng tới màn hình đích hoặc APP-07 (A4, BR-01) |
 | AT-13 | Đã bấm “Bắt đầu chơi” ở máy này, đăng nhập trên máy khác | Đăng nhập máy mới | Vào thẳng APP-07, không hiện APP-06 (BR-01) |
 | AT-14 | Quyền thông báo đang bị từ chối | Mở APP-07 | Hiện dải nhắc đóng được “Bạn đang tắt thông báo nên sẽ không biết khi có nhiệm vụ tuần mới” kèm “Bật thông báo”; đóng rồi thì 14 ngày sau mới hiện lại (BR-09) |
+| AT-15 | Đã đăng nhập, chưa cho phép thông báo | Cho phép thông báo ở hộp thoại quyền hoặc trong Cài đặt điện thoại rồi quay lại app | App gửi mã thiết bị lên máy chủ ngay, không cần mở lại app; gửi lỗi thì lần quay lại app sau gửi lại |
 
 ## 10. Dữ liệu sử dụng
 
