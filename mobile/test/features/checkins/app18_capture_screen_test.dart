@@ -93,6 +93,18 @@ void main() {
     expect(find.textContaining('Thư viện'), findsNothing);
   });
 
+  testWidgets('AT-01 (APP-18): "×", đồng hồ, flash nằm sát mép trên màn hình', (tester) async {
+    await open(tester);
+
+    for (final f in [
+      find.bySemanticsLabel('Đóng'),
+      find.textContaining(RegExp(r'^[12]:\d\d$')),
+      find.bySemanticsLabel('Bật đèn flash'),
+    ]) {
+      expect(tester.getRect(f).bottom, lessThan(100));
+    }
+  });
+
   testWidgets('AT-02 (APP-18): đủ 2 khuôn mặt thì chụp sau rồi trước, mở APP-19', (tester) async {
     faces(2);
     final app = await open(tester);

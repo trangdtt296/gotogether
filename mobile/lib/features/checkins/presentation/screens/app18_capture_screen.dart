@@ -359,51 +359,55 @@ class _App18CaptureScreenState extends ConsumerState<App18CaptureScreen>
                 color: c.surfaceScrim,
                 child: const Center(child: GtLoadingDots()),
               ),
-            SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.all(GtSpace.s3),
-                child: Row(
-                  children: [
-                    // STT 1
-                    _RoundIcon(
-                      icon: GtIconName.close,
-                      label: 'Đóng',
-                      onTap: () => unawaited(_confirmExit()),
-                    ),
-                    const Spacer(),
-                    // STT 2: đổi màu cảnh báo khi còn dưới 30 giây
-                    Semantics(
-                      liveRegion: false,
-                      label: 'Còn lại ${captureClockLabel(_remaining)}',
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: warn ? c.danger : c.surfaceScrim,
-                          borderRadius: BorderRadius.circular(GtRadius.pill),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: GtSpace.s4,
-                            vertical: GtSpace.s2,
+            // Neo lên trên: Stack kéo giãn con hết màn hình, Row sẽ tự căn vào giữa
+            Align(
+              alignment: Alignment.topCenter,
+              child: SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.all(GtSpace.s3),
+                  child: Row(
+                    children: [
+                      // STT 1
+                      _RoundIcon(
+                        icon: GtIconName.close,
+                        label: 'Đóng',
+                        onTap: () => unawaited(_confirmExit()),
+                      ),
+                      const Spacer(),
+                      // STT 2: đổi màu cảnh báo khi còn dưới 30 giây
+                      Semantics(
+                        liveRegion: false,
+                        label: 'Còn lại ${captureClockLabel(_remaining)}',
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: warn ? c.danger : c.surfaceScrim,
+                            borderRadius: BorderRadius.circular(GtRadius.pill),
                           ),
-                          child: Text(
-                            captureClockLabel(_remaining),
-                            style: GtTextStyles.labelLg.copyWith(color: c.surfaceCard),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: GtSpace.s4,
+                              vertical: GtSpace.s2,
+                            ),
+                            child: Text(
+                              captureClockLabel(_remaining),
+                              style: GtTextStyles.labelLg.copyWith(color: c.surfaceCard),
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                    const Spacer(),
-                    // STT 3: chỉ khi dùng camera sau
-                    Opacity(
-                      opacity: _phase == _Phase.ready ? 1 : 0,
-                      child: _RoundIcon(
-                        icon: GtIconName.flash,
-                        label: _flashOn ? 'Tắt đèn flash' : 'Bật đèn flash',
-                        active: _flashOn,
-                        onTap: () => unawaited(_toggleFlash()),
+                      const Spacer(),
+                      // STT 3: chỉ khi dùng camera sau
+                      Opacity(
+                        opacity: _phase == _Phase.ready ? 1 : 0,
+                        child: _RoundIcon(
+                          icon: GtIconName.flash,
+                          label: _flashOn ? 'Tắt đèn flash' : 'Bật đèn flash',
+                          active: _flashOn,
+                          onTap: () => unawaited(_toggleFlash()),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
