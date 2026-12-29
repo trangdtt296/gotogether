@@ -54,7 +54,7 @@ ADM-21 gửi thông báo đẩy thủ công theo thành phố hoặc nhóm ngư�
 
 1. (đã bỏ) Tab Lịch tự động: app tự nhắc (QĐ-82).
 2. Biểu mẫu gửi thủ công: chọn đối tượng (tất cả / thành phố / người có nhóm / người chưa có nhóm), loại thông báo (gắn với 1 trong 3 công tắc đang hiện ở APP-42, BR-05), tiêu đề (≤ 50 ký tự), nội dung (≤ 150 ký tự), màn hình đích (APP-07, APP-11, APP-22, APP-26, APP-27 hoặc APP-31). Gửi ngay khi bấm, không hẹn giờ (BR-06).
-3. Bấm “Gửi”: xác nhận MSG-A21-01 kèm số người nhận dự kiến, rồi gửi.
+3. Bấm “Gửi”: xác nhận MSG-A21-01, rồi gửi. Popup cho xem lại thông báo, đối tượng, màn hình đích và hai con số dự kiến: số người thấy trên điện thoại (nhận đẩy, đã trừ người tắt loại này) và số người có thông báo trong APP-39; thêm số người bị bỏ qua (BR-03) khi có.
 4. Lịch sử gửi, mới nhất trước, có phân trang: thời điểm, người gửi, tiêu đề và nội dung, đối tượng, loại, số người nhận (kèm số người nhận đẩy), số người mở (kèm tỷ lệ), BR-08.
 
 ### Luồng thay thế – A1. (đã bỏ) Hủy lịch hẹn
@@ -106,7 +106,7 @@ Chụp ngày 24/12/2026, dữ liệu mẫu. Khi ảnh và wireframe khác nhau, 
 
 | Mã | Hành động | Điều kiện | Kết quả |
 | --- | --- | --- | --- |
-| AC-01 | Bấm “Gửi” | Hợp lệ | MSG-A21-01, bấm “Gửi” trong popup thì gửi ngay, ghi lịch sử gửi, hiện MSG-A21-04. Không có ai để gửi thì nút “Gửi” trong popup bị khóa. Bấm lại khi mạng chập chờn không gửi trùng. |
+| AC-01 | Bấm “Gửi” | Hợp lệ | MSG-A21-01, bấm “Gửi cho {n} người” trong popup thì gửi ngay, ghi lịch sử gửi, hiện MSG-A21-04. Không có ai để gửi thì nút gửi trong popup bị khóa, kèm lý do. Không máy nào nhận đẩy thì popup cảnh báo, vẫn gửi được. Bấm lại khi mạng chập chờn không gửi trùng. |
 
 ## 8. Kiểm tra dữ liệu
 
@@ -120,7 +120,7 @@ Chụp ngày 24/12/2026, dữ liệu mẫu. Khi ảnh và wireframe khác nhau, 
 
 | Mã | Loại | Cách hiển thị | Tiêu đề | Nội dung | Nút |
 | --- | --- | --- | --- | --- | --- |
-| MSG-A21-01 | Xác nhận | Popup | Gửi thông báo? | Dự kiến {n} người nhận đẩy (đã trừ người tắt loại này). | Hủy, Gửi |
+| MSG-A21-01 | Xác nhận | Popup | Gửi thông báo này? | Gửi rồi không thu hồi được. | Hủy, Gửi cho {n} người |
 | MSG-A21-02 | Lỗi | Dòng lỗi |  | Tiêu đề tối đa 50 ký tự, nội dung tối đa 150 ký tự. |  |
 | MSG-A21-03 | Lỗi | Dòng lỗi |  | Không gửi thông báo từ 22:00 tới 07:00. |  |
 | MSG-A21-04 | Thành công | Toast |  | Đã gửi thông báo tới {n} người. |  |
@@ -133,6 +133,7 @@ Chụp ngày 24/12/2026, dữ liệu mẫu. Khi ảnh và wireframe khác nhau, 
 | AT-02 | Lúc 23:00 | Bấm “Gửi” | Hiện MSG-A21-03, không gửi (BR-02, V-02) |
 | AT-03 | Người dùng A đã nhận 2 thông báo thủ công trong 7 ngày | Gửi thông báo thứ ba | A không nhận, popup báo 1 người bị bỏ qua; người khác vẫn nhận (BR-03) |
 | AT-04 | Đã gửi tới A và B | A bấm “Đọc hết”, B bấm mở thông báo | Lịch sử gửi ghi 1 người mở (BR-08) |
+| AT-05 | Có 3 người trong đối tượng, chưa máy nào đăng ký nhận đẩy | Bấm “Gửi” | Popup hiện 0 người thấy trên điện thoại, 3 người có trong app, cảnh báo chưa có điện thoại nào nhận được; vẫn bấm gửi được |
 
 ## 11. Dữ liệu sử dụng
 
