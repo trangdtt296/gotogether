@@ -4187,9 +4187,9 @@
       "screen": "ADM-21",
       "type": "Xác nhận",
       "display": "Popup",
-      "title": "Gửi thông báo?",
-      "body": "Dự kiến {n} người nhận đẩy (đã trừ người tắt loại này).",
-      "buttons": "Hủy, Gửi",
+      "title": "Gửi thông báo này?",
+      "body": "Gửi rồi không thu hồi được.",
+      "buttons": "Hủy, Gửi cho {n} người",
       "deferred": false
     },
     {
