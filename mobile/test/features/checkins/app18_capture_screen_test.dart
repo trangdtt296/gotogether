@@ -1,4 +1,6 @@
+import 'package:camera/camera.dart' show CameraPreview;
 import 'package:camera_platform_interface/camera_platform_interface.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:gotogether/core/messages/msg.dart';
@@ -91,6 +93,27 @@ void main() {
       expect(find.bySemanticsLabel(label), findsOneWidget);
     }
     expect(find.textContaining('Thư viện'), findsNothing);
+  });
+
+  testWidgets('AT-01 (APP-18): "×", đồng hồ, flash nằm trên cùng, không đè khung chụp', (
+    tester,
+  ) async {
+    await open(tester);
+    final previewTop = tester.getRect(find.byType(CameraPreview)).top;
+
+    for (final f in [
+      find.bySemanticsLabel('Đóng'),
+      find.textContaining(RegExp(r'^[12]:\d\d$')),
+      find.bySemanticsLabel('Bật đèn flash'),
+    ]) {
+      expect(tester.getRect(f).bottom, lessThan(100));
+      expect(tester.getRect(f).bottom, lessThanOrEqualTo(previewTop));
+    }
+  });
+
+  testWidgets('AT-01 (APP-18): thanh trạng thái chữ sáng trên nền đậm', (tester) async {
+    await open(tester);
+    expect(SystemChrome.latestStyle?.statusBarIconBrightness, Brightness.light);
   });
 
   testWidgets('AT-02 (APP-18): đủ 2 khuôn mặt thì chụp sau rồi trước, mở APP-19', (tester) async {

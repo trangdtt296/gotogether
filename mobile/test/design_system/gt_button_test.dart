@@ -62,4 +62,23 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
     });
   }
+
+  testWidgets('nút chữ trong cột kéo hết bề ngang thì nhãn nằm giữa', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: GtTheme.light(),
+        home: Scaffold(
+          body: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [GtButton.ghost(label: 'Để sau', onPressed: () {})],
+          ),
+        ),
+      ),
+    );
+    final screen = tester.getRect(find.byType(Scaffold));
+    expect(
+      tester.getCenter(find.text('Để sau')).dx,
+      moreOrLessEquals(screen.center.dx, epsilon: 1),
+    );
+  });
 }
