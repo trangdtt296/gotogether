@@ -99,7 +99,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | Mã | Hành động | Điều kiện | Kết quả |
 | --- | --- | --- | --- |
 | AC-01 | Bấm “Đặt lại tên” / “Ẩn ảnh nhóm” | Nhóm hoạt động | A1. |
-| AC-02 | Bấm “Xem ảnh” ở một lượt hoàn thành | Ảnh chưa bị ẩn | Phóng to ảnh kép vừa khít màn hình, chỉ có ảnh, không cuộn. Đóng bằng nút X, phím Esc hoặc bấm ra ngoài ảnh. Tải ảnh lỗi thì báo ngay tại chỗ. |
+| AC-02 | Bấm “Xem ảnh” ở một lượt hoàn thành | Ảnh chưa bị ẩn | Phóng to ảnh kép vừa khít màn hình, chỉ có ảnh, không cuộn. Đóng bằng nút X ở sát góc trên phải của ảnh, phím Esc hoặc bấm ra ngoài ảnh. Tải ảnh lỗi thì báo ngay tại chỗ. |
 
 ## 8. Kiểm tra dữ liệu
 

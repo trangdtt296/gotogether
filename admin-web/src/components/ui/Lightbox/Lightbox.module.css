@@ -2,7 +2,8 @@
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: var(--surface-scrim);
+  /* Hai lớp scrim: nền tối hơn popup thường để chỉ còn ảnh nổi lên */
+  background: linear-gradient(var(--surface-scrim), var(--surface-scrim)), var(--surface-scrim);
   animation: fade var(--duration-slow) var(--easing-decelerate);
 }
 
@@ -17,25 +18,32 @@
   cursor: zoom-out;
 }
 
-/* Cao gần hết màn hình, ảnh ngang thì chạm hai bên; không cắt ảnh */
+/* Khung đúng bằng ảnh để nút X bám góc ảnh: cao gần hết màn hình, ảnh ngang thì chạm hai bên */
+.frame {
+  position: relative;
+  width: min(calc(100vw - var(--space-8)), calc((100dvh - var(--space-8)) * var(--ratio)));
+  aspect-ratio: var(--ratio);
+  cursor: default;
+}
+
 .image {
   display: block;
-  width: auto;
-  height: calc(100dvh - var(--space-8));
-  max-width: calc(100vw - var(--space-8));
+  width: 100%;
+  height: 100%;
   object-fit: contain;
-  cursor: default;
 }
 
 .message {
-  max-width: 480px;
+  position: relative;
+  width: min(480px, calc(100vw - var(--space-8)));
   cursor: default;
 }
 
+/* Ngay bên ngoài góc trên phải của ảnh; hết chỗ thì lùi vào, đè lên góc ảnh */
 .close {
-  position: fixed;
-  top: var(--space-4);
-  right: var(--space-4);
+  position: absolute;
+  top: 0;
+  left: min(calc(100% + var(--space-3)), calc(50% + 50vw - 44px - var(--space-3)));
   display: grid;
   place-items: center;
   width: 44px;
