@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:gotogether/core/auth/session_repository.dart';
 import 'package:gotogether/core/network/api_guard.dart';
 import 'package:gotogether/core/permissions/app_permissions.dart';
@@ -24,11 +24,24 @@ class PushRegistrar {
       debugPrint('[push] Firebase đã cấp mã thiết bị, gửi lên máy chủ');
       unawaited(_upload(fid));
     });
-    _ref.onDispose(() => unawaited(_subscription.cancel()));
+    // APP-06 AT-15: vừa cho phép thông báo (hộp thoại quyền, Cài đặt điện thoại) thì đăng ký ngay,
+    // không đợi lần mở app sau; lần gửi trước lỗi thì cũng thử lại ở đây
+    final lifecycle = AppLifecycleListener(
+      onResume: () {
+        if (!_registered) unawaited(sync());
+      },
+    );
+    _ref.onDispose(() {
+      lifecycle.dispose();
+      unawaited(_subscription.cancel());
+    });
   }
 
   final Ref _ref;
   late final StreamSubscription<String> _subscription;
+
+  /// Máy chủ đã có mã của máy này trong lần chạy app hiện tại.
+  bool _registered = false;
 
   /// Xin Firebase cấp / làm mới mã; mã mới phát qua `registrations` rồi được gửi lên máy chủ.
   Future<void> sync() async {
@@ -58,6 +71,7 @@ class PushRegistrar {
 
   /// APP-42 A2: máy này thôi nhận push của tài khoản vừa đăng xuất. Gọi trước khi xóa phiên.
   Future<void> unregister() async {
+    _registered = false;
     try {
       final push = _ref.read(pushMessagingProvider);
       if (!push.isAvailable) return;
@@ -85,6 +99,7 @@ class PushRegistrar {
               ),
             ),
       );
+      _registered = true;
       debugPrint('[push] Đã lưu mã thiết bị trên máy chủ');
     } on Object catch (e) {
       debugPrint('[push] Gửi mã lên máy chủ lỗi: $e');
