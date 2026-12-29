@@ -54,7 +54,7 @@ ADM-21 gửi thông báo đẩy thủ công theo thành phố hoặc nhóm ngư�
 
 1. (đã bỏ) Tab Lịch tự động: app tự nhắc (QĐ-82).
 2. Biểu mẫu gửi thủ công: chọn đối tượng (tất cả / thành phố / người có nhóm / người chưa có nhóm), loại thông báo (gắn với 1 trong 3 công tắc đang hiện ở APP-42, BR-05), tiêu đề (≤ 50 ký tự), nội dung (≤ 150 ký tự), màn hình đích (APP-07, APP-11, APP-22, APP-26, APP-27 hoặc APP-31). Gửi ngay khi bấm, không hẹn giờ (BR-06).
-3. Bấm “Gửi”: xác nhận MSG-A21-01, rồi gửi. Popup cho xem lại thông báo, đối tượng, màn hình đích và hai con số dự kiến: số người thấy trên điện thoại (nhận đẩy, đã trừ người tắt loại này) và số người có thông báo trong APP-39; thêm số người bị bỏ qua (BR-03) khi có.
+3. Bấm “Gửi”: xác nhận MSG-A21-01, rồi gửi. Popup cho xem lại thông báo, đối tượng, màn hình đích và hai con số dự kiến: số người thấy trên điện thoại (nhận đẩy, đã trừ người tắt loại này và người đã đủ lượt) và số người có thông báo trong APP-39; thêm số người đã đủ lượt nên chỉ thấy trong app (BR-03) khi có.
 4. Lịch sử gửi, mới nhất trước, có phân trang: thời điểm, người gửi, tiêu đề và nội dung, đối tượng, loại, số người nhận (kèm số người nhận đẩy), số người mở (kèm tỷ lệ), BR-08.
 
 ### Luồng thay thế – A1. (đã bỏ) Hủy lịch hẹn
@@ -71,7 +71,7 @@ ADM-21 gửi thông báo đẩy thủ công theo thành phố hoặc nhóm ngư�
 | --- | --- |
 | BR-01 | Thông báo thủ công tôn trọng công tắc ở APP-42: người tắt loại đó không nhận đẩy, chỉ thấy trong APP-39 (BR-04 của APP-39). |
 | BR-02 | Không gửi thông báo thủ công từ 22:00 tới 07:00. |
-| BR-03 | Tối đa 2 thông báo thủ công mỗi người mỗi tuần, chống làm phiền. “Tuần” là 7 ngày gần nhất tính tới lúc gửi, vì mỗi thành phố có tuần chơi riêng (QĐ-75). Người đã đủ thì bị bỏ qua hẳn ở lần gửi đó (không nhận đẩy, không có trong APP-39); popup xác nhận báo số người bị bỏ qua. Giới hạn chỉnh ở ADM-22 (“Số thông báo thủ công tối đa mỗi người nhận trong 7 ngày”). |
+| BR-03 | Tối đa 2 thông báo thủ công đẩy lên điện thoại mỗi người mỗi tuần, chống làm phiền. “Tuần” là 7 ngày gần nhất tính tới lúc gửi, vì mỗi thành phố có tuần chơi riêng (QĐ-75). Người đã đủ lượt không nhận đẩy ở lần gửi đó nhưng vẫn thấy thông báo trong APP-39; popup xác nhận báo số người này. Chỉ tính những lần đẩy thành công; thông báo chỉ có trong APP-39 không tính lượt. Giới hạn chỉnh ở ADM-22 (“Số thông báo thủ công tối đa mỗi người nhận trong 7 ngày”). |
 | BR-04 | Không dùng ADM-21 để gửi thông báo thuộc nhóm luôn gửi (BR-05 của APP-39); nhóm đó do hệ thống tự gửi. |
 | BR-05 | Phạm vi MVP (QĐ-65): không có loại thông báo Premium, vé, chung kết. |
 | BR-06 | Không hẹn giờ gửi (QĐ-82): máy chủ không có tác vụ tự chạy theo giờ; admin muốn gửi lúc nào thì bấm “Gửi” lúc đó. |
@@ -131,7 +131,7 @@ Chụp ngày 24/12/2026, dữ liệu mẫu. Khi ảnh và wireframe khác nhau, 
 | --- | --- | --- | --- |
 | AT-01 | Người dùng A tắt công tắc “Hoạt động của nhóm” | Gửi thủ công loại Hoạt động của nhóm | A không nhận đẩy nhưng thấy thông báo trong APP-39 |
 | AT-02 | Lúc 23:00 | Bấm “Gửi” | Hiện MSG-A21-03, không gửi (BR-02, V-02) |
-| AT-03 | Người dùng A đã nhận 2 thông báo thủ công trong 7 ngày | Gửi thông báo thứ ba | A không nhận, popup báo 1 người bị bỏ qua; người khác vẫn nhận (BR-03) |
+| AT-03 | Người dùng A đã được đẩy 2 thông báo thủ công trong 7 ngày | Gửi thông báo thứ ba | A không nhận đẩy nhưng thấy thông báo trong APP-39, popup báo 1 người chỉ thấy trong app; người khác vẫn nhận đẩy (BR-03) |
 | AT-04 | Đã gửi tới A và B | A bấm “Đọc hết”, B bấm mở thông báo | Lịch sử gửi ghi 1 người mở (BR-08) |
 | AT-05 | Có 3 người trong đối tượng, chưa máy nào đăng ký nhận đẩy | Bấm “Gửi” | Popup hiện 0 người thấy trên điện thoại, 3 người có trong app, cảnh báo chưa có điện thoại nào nhận được; vẫn bấm gửi được |
 

@@ -8,7 +8,9 @@ import io.swagger.v3.oas.models.security.SecurityScheme;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/** Thông tin tài liệu API (Swagger UI chỉ bật ở dev). */
+/**
+ * Thông tin tài liệu API (Swagger UI chỉ bật ở dev, bản dev trên Render bật bằng SWAGGER_ENABLED).
+ */
 @Configuration
 public class OpenApiConfig {
 
