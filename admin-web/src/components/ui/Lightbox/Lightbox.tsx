@@ -7,7 +7,7 @@ import { Icon } from "@/components/ui/Icon/Icon";
 import styles from "./Lightbox.module.css";
 
 /**
- * Phóng to một ảnh vừa khít màn hình, không khung, không cuộn. Đóng bằng nút X ở góc ảnh, Esc
+ * Phóng to một ảnh vừa khít màn hình, không khung, không cuộn. Đóng bằng nút X trên ảnh, Esc
  * hoặc bấm ra ngoài ảnh. Gắn vào trang là mở.
  */
 export function Lightbox({ src, alt, onClose }: { src: string; alt: string; onClose: () => void }) {

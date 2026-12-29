@@ -18,7 +18,7 @@
   cursor: zoom-out;
 }
 
-/* Khung đúng bằng ảnh để nút X bám góc ảnh: cao gần hết màn hình, ảnh ngang thì chạm hai bên */
+/* Khung đúng bằng ảnh để nút X bám mép ảnh: cao gần hết màn hình, ảnh ngang thì chạm hai bên */
 .frame {
   position: relative;
   width: min(calc(100vw - var(--space-8)), calc((100dvh - var(--space-8)) * var(--ratio)));
@@ -39,11 +39,11 @@
   cursor: default;
 }
 
-/* Ngay bên ngoài góc trên phải của ảnh; hết chỗ thì lùi vào, đè lên góc ảnh */
+/* Đè lên ảnh, giữa cạnh dưới */
 .close {
   position: absolute;
-  top: 0;
-  left: min(calc(100% + var(--space-3)), calc(50% + 50vw - 44px - var(--space-3)));
+  bottom: var(--space-4);
+  left: calc(50% - 22px);
   display: grid;
   place-items: center;
   width: 44px;
@@ -53,6 +53,12 @@
   background: var(--surface-card);
   color: var(--text-primary);
   cursor: pointer;
+}
+
+/* Không có ảnh để đè lên: nằm dưới dòng báo lỗi */
+.message .close {
+  top: calc(100% + var(--space-3));
+  bottom: auto;
 }
 
 @keyframes fade {
