@@ -7,6 +7,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:camera/camera.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:gotogether/app/router/routes.dart';
@@ -317,119 +318,131 @@ class _App18CaptureScreenState extends ConsumerState<App18CaptureScreen>
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) unawaited(_confirmExit());
       },
-      child: Scaffold(
-        backgroundColor: c.textPrimary,
-        body: Stack(
-          fit: StackFit.expand,
-          children: [
-            // STT 4
-            if (camera != null && camera.value.isInitialized)
-              Center(child: CameraPreview(camera))
-            else
-              const Center(child: GtLoadingDots()),
-            // STT 6: ảnh camera sau vừa chụp, khi đang chụp camera trước
-            if (front && _backPath != null)
-              Positioned(
-                left: GtSpace.s6,
-                bottom: 140,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(GtRadius.md),
-                  child: Image.file(File(_backPath!), width: 72, height: 96, fit: BoxFit.cover),
+      // Nền màn chụp luôn đậm: giờ, sóng, pin phải là chữ sáng
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: GtPageBackground.overlayStyleFor(Brightness.dark),
+        child: Scaffold(
+          backgroundColor: c.textPrimary,
+          body: Stack(
+            fit: StackFit.expand,
+            children: [
+              // STT 4
+              if (camera != null && camera.value.isInitialized)
+                // Khung chụp bắt đầu dưới hàng nút để nút không nằm vắt qua mép ảnh
+                Positioned.fill(
+                  top: MediaQuery.paddingOf(context).top + GtSize.touchMin + GtSpace.s3 * 2,
+                  child: Align(alignment: Alignment.topCenter, child: CameraPreview(camera)),
+                )
+              else
+                const Center(child: GtLoadingDots()),
+              // STT 6: ảnh camera sau vừa chụp, khi đang chụp camera trước
+              if (front && _backPath != null)
+                Positioned(
+                  left: GtSpace.s6,
+                  bottom: 140,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(GtRadius.md),
+                    child: Image.file(File(_backPath!), width: 72, height: 96, fit: BoxFit.cover),
+                  ),
                 ),
-              ),
-            // STT 7
-            if (front)
-              Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      'Giờ tới camera trước!',
-                      style: GtTextStyles.displayMd.copyWith(color: c.surfaceCard),
-                    ),
-                    Text(
-                      '$_countdown',
-                      style: GtTextStyles.displayLg.copyWith(color: c.surfaceCard, fontSize: 96),
-                    ),
-                  ],
-                ),
-              ),
-            if (_phase == _Phase.processing)
-              ColoredBox(
-                color: c.surfaceScrim,
-                child: const Center(child: GtLoadingDots()),
-              ),
-            SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.all(GtSpace.s3),
-                child: Row(
-                  children: [
-                    // STT 1
-                    _RoundIcon(
-                      icon: GtIconName.close,
-                      label: 'Đóng',
-                      onTap: () => unawaited(_confirmExit()),
-                    ),
-                    const Spacer(),
-                    // STT 2: đổi màu cảnh báo khi còn dưới 30 giây
-                    Semantics(
-                      liveRegion: false,
-                      label: 'Còn lại ${captureClockLabel(_remaining)}',
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: warn ? c.danger : c.surfaceScrim,
-                          borderRadius: BorderRadius.circular(GtRadius.pill),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: GtSpace.s4,
-                            vertical: GtSpace.s2,
-                          ),
-                          child: Text(
-                            captureClockLabel(_remaining),
-                            style: GtTextStyles.labelLg.copyWith(color: c.surfaceCard),
-                          ),
-                        ),
+              // STT 7
+              if (front)
+                Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'Giờ tới camera trước!',
+                        style: GtTextStyles.displayMd.copyWith(color: c.surfaceCard),
                       ),
-                    ),
-                    const Spacer(),
-                    // STT 3: chỉ khi dùng camera sau
-                    Opacity(
-                      opacity: _phase == _Phase.ready ? 1 : 0,
-                      child: _RoundIcon(
-                        icon: GtIconName.flash,
-                        label: _flashOn ? 'Tắt đèn flash' : 'Bật đèn flash',
-                        active: _flashOn,
-                        onTap: () => unawaited(_toggleFlash()),
+                      Text(
+                        '$_countdown',
+                        style: GtTextStyles.displayLg.copyWith(color: c.surfaceCard, fontSize: 96),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ),
-            // STT 5
-            Align(
-              alignment: Alignment.bottomCenter,
-              child: SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: GtSpace.s6),
-                  child: Semantics(
-                    button: true,
-                    label: 'Chụp ảnh',
-                    child: GestureDetector(
-                      onTap: busy ? null : () => unawaited(_shoot()),
-                      child: Opacity(
-                        opacity: busy ? 0.4 : 1,
-                        child: Container(
-                          width: 76,
-                          height: 76,
-                          padding: const EdgeInsets.all(GtSpace.s1),
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            border: Border.all(color: c.surfaceCard, width: 4),
-                          ),
+              if (_phase == _Phase.processing)
+                ColoredBox(
+                  color: c.surfaceScrim,
+                  child: const Center(child: GtLoadingDots()),
+                ),
+              // Neo lên trên: Stack kéo giãn con hết màn hình, Row sẽ tự căn vào giữa
+              Align(
+                alignment: Alignment.topCenter,
+                child: SafeArea(
+                  child: Padding(
+                    padding: const EdgeInsets.all(GtSpace.s3),
+                    child: Row(
+                      children: [
+                        // STT 1
+                        _RoundIcon(
+                          icon: GtIconName.close,
+                          label: 'Đóng',
+                          onTap: () => unawaited(_confirmExit()),
+                        ),
+                        const Spacer(),
+                        // STT 2: đổi màu cảnh báo khi còn dưới 30 giây
+                        Semantics(
+                          liveRegion: false,
+                          label: 'Còn lại ${captureClockLabel(_remaining)}',
                           child: DecoratedBox(
-                            decoration: BoxDecoration(color: c.action, shape: BoxShape.circle),
+                            decoration: BoxDecoration(
+                              color: warn ? c.danger : _controlFill(c),
+                              borderRadius: BorderRadius.circular(GtRadius.pill),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: GtSpace.s4,
+                                vertical: GtSpace.s2,
+                              ),
+                              child: Text(
+                                captureClockLabel(_remaining),
+                                style: GtTextStyles.labelLg.copyWith(color: c.surfaceCard),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const Spacer(),
+                        // STT 3: chỉ khi dùng camera sau
+                        Opacity(
+                          opacity: _phase == _Phase.ready ? 1 : 0,
+                          child: _RoundIcon(
+                            icon: GtIconName.flash,
+                            label: _flashOn ? 'Tắt đèn flash' : 'Bật đèn flash',
+                            active: _flashOn,
+                            onTap: () => unawaited(_toggleFlash()),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              // STT 5
+              Align(
+                alignment: Alignment.bottomCenter,
+                child: SafeArea(
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: GtSpace.s6),
+                    child: Semantics(
+                      button: true,
+                      label: 'Chụp ảnh',
+                      child: GestureDetector(
+                        onTap: busy ? null : () => unawaited(_shoot()),
+                        child: Opacity(
+                          opacity: busy ? 0.4 : 1,
+                          child: Container(
+                            width: 76,
+                            height: 76,
+                            padding: const EdgeInsets.all(GtSpace.s1),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(color: c.surfaceCard, width: 4),
+                            ),
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(color: c.action, shape: BoxShape.circle),
+                            ),
                           ),
                         ),
                       ),
@@ -437,13 +450,16 @@ class _App18CaptureScreenState extends ConsumerState<App18CaptureScreen>
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 }
+
+/// Nền nút trên nền đậm của màn chụp: sáng hơn nền để thấy rõ hình nút.
+Color _controlFill(GtColors c) => c.surfaceCard.withValues(alpha: 0.2);
 
 class _RoundIcon extends StatelessWidget {
   const _RoundIcon({
@@ -466,7 +482,7 @@ class _RoundIcon extends StatelessWidget {
       label: label,
       excludeSemantics: true,
       child: Material(
-        color: active ? c.warning : c.surfaceScrim,
+        color: active ? c.warning : _controlFill(c),
         shape: const CircleBorder(),
         child: InkWell(
           customBorder: const CircleBorder(),
