@@ -22,6 +22,8 @@ class GtFocusRing extends StatelessWidget {
   Widget build(BuildContext context) {
     const gap = GtSize.focusRing * 2;
     return Stack(
+      // Giữ nguyên bề ngang cha giao, để nút trong cột stretch không co lại rồi dạt trái
+      fit: StackFit.passthrough,
       clipBehavior: Clip.none,
       children: [
         child,
