@@ -13,9 +13,13 @@ chủ được phép tắt khi không có người dùng vì backend không còn
 | Email OTP | Brevo, gửi qua API HTTPS (`MAIL_MODE=brevo`) | Render Free chặn cổng SMTP 25, 465, 587 |
 | Push | Firebase project dev (`gotogether-dev`) | Như máy dev |
 
-Backend chạy profile `prod` vì máy chủ mở ra internet (log JSON, tắt Swagger, không có dữ liệu mẫu
+Backend chạy profile `prod` vì máy chủ mở ra internet (log JSON, không có dữ liệu mẫu
 `dev-seed`, không có token giả Google / Apple), nhưng là môi trường dev: `APP_ENV=dev` nên
 `/public/health` báo `"env":"dev"`.
+
+**Swagger bản dev:** `https://<tên service>.onrender.com/api/v1/swagger-ui/index.html`, bật bằng
+`SWAGGER_ENABLED=true`. Lấy token: gọi `POST /auth/login` (người chơi) hoặc `POST /auth/admin/login`
+(admin), chép `accessToken` vào nút **Authorize**. API gọi thử tác động thẳng vào dữ liệu dev.
 
 **Chỉ deploy khi merge vào `main`**: `develop` để code hằng ngày, không deploy. Muốn cập nhật bản dev
 trên internet thì mở PR `develop` → `main` và merge; Render (backend, chỉ khi có thay đổi trong

@@ -10,7 +10,7 @@
 | Push | Ghi ra log (`PUSH_MODE=log`); thử thật bằng Firebase project `gotogether-dev` | FCM, Firebase project `gotogether-prod` (APNs qua FCM) |
 | Đăng nhập Google / Apple | Token giả (`app.auth.dev-stubs`) hoặc Client ID dev | `GOOGLE_CLIENT_IDS`, `APPLE_CLIENT_IDS` |
 | Log | Text, DEBUG, log SQL | JSON (ECS), INFO |
-| Swagger / Actuator | Mở | Swagger tắt; Actuator chỉ `health` |
+| Swagger / Actuator | Mở | Swagger tắt (bản dev trên Render bật bằng `SWAGGER_ENABLED=true`); Actuator chỉ `health` |
 | Reverse proxy | Không có | IP client lấy từ `X-Forwarded-For` của proxy tin cậy (mặc định mạng nội bộ); proxy IP công khai (Cloudflare…) thì đặt `SERVER_TOMCAT_REMOTEIP_INTERNAL_PROXIES` |
 | Mobile | flavor `dev` – "GoTogether Dev", `vn.gotogether.app.dev` | flavor `prod` – "GoTogether", `vn.gotogether.app` |
 | Web | `.env.development`, nhãn DEV trên thanh trên | `.env.production` |
