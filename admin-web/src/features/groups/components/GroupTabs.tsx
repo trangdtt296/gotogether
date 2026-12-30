@@ -3,12 +3,13 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
-import { DataTable, Pagination, type Column, type PageSize } from "@/components/data";
+import { DataTable, Pagination, type Column } from "@/components/data";
 import { Badge, Button, Lightbox, TabPanel, Tabs } from "@/components/ui";
 import { groupQueryKeys, type GroupDetail } from "@/features/groups/labels";
 import { formatVnDate, formatVnDateTime } from "@/lib/effective-time";
 import { DIFFICULTY_LABEL } from "@/features/missions/types";
 import { api, unwrap, type Schema } from "@/lib/api/client";
+import { HISTORY_PARAMS, useHistoryTab, useUrlPaging } from "@/lib/list/use-url-state";
 import { API_PROXY_PATH } from "@/lib/env";
 import { errorMessageOf } from "@/lib/http";
 import styles from "./groups.module.css";
@@ -101,9 +102,10 @@ const TABS = [
 
 /** ADM-17 luồng chính 2. Tab Voucher phát triển sau (quyết định 04/12/2026). */
 export function GroupTabs({ group }: { group: GroupDetail }) {
+  const history = useHistoryTab(TABS.map((t) => t.id));
   return (
     <div className={styles.stack}>
-      <Tabs label="Chi tiết nhóm" items={TABS}>
+      <Tabs label="Chi tiết nhóm" items={TABS} {...history}>
         <TabPanel value="members">
           <DataTable
             label="Thành viên"
@@ -122,8 +124,12 @@ export function GroupTabs({ group }: { group: GroupDetail }) {
 }
 
 function Completions({ id }: { id: number }) {
-  const [page, setPage] = useState(1);
-  const [size, setSize] = useState<PageSize>(10);
+  const {
+    page,
+    pageSize: size,
+    setPage,
+    setPageSize,
+  } = useUrlPaging(HISTORY_PARAMS.page, HISTORY_PARAMS.size);
   const [viewing, setViewing] = useState<CompletionRow | null>(null);
   const rows = useQuery({
     queryKey: [...groupQueryKeys.detail(id), "completions", page, size],
@@ -161,10 +167,7 @@ function Completions({ id }: { id: number }) {
           pageSize={size}
           total={total}
           onPageChange={setPage}
-          onPageSizeChange={(next) => {
-            setSize(next);
-            setPage(1);
-          }}
+          onPageSizeChange={setPageSize}
         />
       )}
       {viewing && (

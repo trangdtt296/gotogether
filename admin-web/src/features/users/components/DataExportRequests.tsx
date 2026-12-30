@@ -2,18 +2,12 @@
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import {
-  DataTable,
-  FilterGrid,
-  FilterItem,
-  Pagination,
-  type Column,
-  type PageSize,
-} from "@/components/data";
+import { DataTable, FilterGrid, FilterItem, Pagination, type Column } from "@/components/data";
 import { Badge, Button, Dialog, Dropdown, toast } from "@/components/ui";
 import { formatVnDate, formatVnDateTime } from "@/lib/effective-time";
 import { dataExportQueryKeys } from "@/features/users/labels";
 import { api, unwrap, type Schema } from "@/lib/api/client";
+import { useUrlPaging, useUrlState } from "@/lib/list/use-url-state";
 import { errorMessageOf } from "@/lib/http";
 import { fillMsgParams, msgButtons, requireMsg } from "@/lib/messages";
 import { ActionError } from "./ActionError";
@@ -34,9 +28,9 @@ const OPTIONS = [
 
 /** ADM-16 luồng chính 4: yêu cầu bản sao dữ liệu gửi từ ADM-24. */
 export function DataExportRequests({ onOpenUser }: { onOpenUser: (id: number) => void }) {
-  const [filter, setFilter] = useState("PENDING");
-  const [page, setPage] = useState(1);
-  const [size, setSize] = useState<PageSize>(10);
+  const [search, setUrl] = useUrlState();
+  const { page, pageSize: size, setPage, setPageSize } = useUrlPaging();
+  const filter = search.get("status") === "ALL" ? "ALL" : "PENDING";
   const [sending, setSending] = useState<Row>();
   const pendingOnly = filter === "PENDING";
 
@@ -131,10 +125,9 @@ export function DataExportRequests({ onOpenUser }: { onOpenUser: (id: number) =>
             aria-label="Trạng thái"
             options={OPTIONS}
             value={filter}
-            onValueChange={(v) => {
-              setFilter(v);
-              setPage(1);
-            }}
+            onValueChange={(v) =>
+              setUrl({ status: v === "PENDING" ? undefined : v, page: undefined })
+            }
           />
         </FilterItem>
       </FilterGrid>
@@ -160,10 +153,7 @@ export function DataExportRequests({ onOpenUser }: { onOpenUser: (id: number) =>
         pageSize={size}
         total={requests.data?.totalItems ?? 0}
         onPageChange={setPage}
-        onPageSizeChange={(next) => {
-          setSize(next);
-          setPage(1);
-        }}
+        onPageSizeChange={setPageSize}
       />
       {sending && <SendDialog request={sending} onClose={() => setSending(undefined)} />}
     </div>

@@ -10,6 +10,7 @@ import { dataExportQueryKeys, USER_STATUS, userQueryKeys } from "@/features/user
 import { api, unwrap, type Schema } from "@/lib/api/client";
 import { errorMessageOf } from "@/lib/http";
 import { useListParams } from "@/lib/list/use-list-params";
+import { HISTORY_PARAMS } from "@/lib/list/use-url-state";
 import { requireMsg } from "@/lib/messages";
 import { DataExportRequests } from "./DataExportRequests";
 import { UserProfile } from "./UserProfile";
@@ -56,6 +57,7 @@ export function UserScreen() {
 
   const results = useQuery({
     queryKey: [...userQueryKeys.all, "search", q, page, pageSize],
+    enabled: tab === "search", // ở tab kia, `page` trên URL là của bảng yêu cầu
     queryFn: () =>
       unwrap(api.GET("/admin/users", { params: { query: { q, page, size: pageSize } } })),
     placeholderData: keepPreviousData,
@@ -84,6 +86,7 @@ export function UserScreen() {
 
   const open = (id: number) => {
     const next = new URLSearchParams(search);
+    for (const key of Object.values(HISTORY_PARAMS)) next.delete(key); // lịch sử của hồ sơ trước
     next.set("id", String(id));
     router.push(`${pathname}?${next}`, { scroll: false });
   };

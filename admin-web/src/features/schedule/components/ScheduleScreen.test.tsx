@@ -5,6 +5,7 @@ import { rejectMessage } from "@/features/schedule/messages";
 import type { ScheduleGrid, ScheduleMission } from "@/features/schedule/types";
 import { SessionProvider } from "@/lib/auth/session-context";
 import type { AdminRole } from "@/lib/auth/permissions";
+import { openUrl, useTestSearchParams } from "@/test/search-params";
 import { ScheduleScreen } from "./ScheduleScreen";
 
 const push = vi.hoisted(() => vi.fn());
@@ -14,6 +15,7 @@ const overrides = vi.hoisted(() => ({ current: {} as Record<string, unknown> }))
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push, replace: vi.fn() }),
   usePathname: () => "/schedule",
+  useSearchParams: () => useTestSearchParams(),
 }));
 
 const slot = (name: string, mission: object | null = null) => ({
@@ -74,6 +76,8 @@ beforeEach(() => {
   overrides.current = {};
   push.mockClear();
 });
+
+afterEach(() => openUrl("/"));
 
 describe("ScheduleScreen (ADM-05)", () => {
   it("BR-08: ẩn / hiện tuần đã qua và ghi trạng thái từng tuần", async () => {
@@ -184,5 +188,44 @@ describe("ScheduleScreen (ADM-05)", () => {
 
     expect(await screen.findByRole("button", { name: "Thử lại" })).toBeInTheDocument();
     expect(screen.queryByText("Chưa có thành phố nào")).not.toBeInTheDocument();
+  });
+
+  it("Thành phố, mùa, bộ lọc nằm trên URL: mở link có sẵn thì hiện đúng, đổi thì URL đổi theo", async () => {
+    overrides.current = {
+      "/admin/cities": [
+        { id: 1, name: "Hà Nội" },
+        { id: 2, name: "Đà Nẵng" },
+      ],
+      "/admin/schedule/seasons": [
+        { id: 1, cityId: 1, name: "Mùa 1", status: "RUNNING" },
+        { id: 2, cityId: 2, name: "Mùa biển", status: "RUNNING" },
+        { id: 3, cityId: 2, name: "Mùa pháo hoa", status: "UPCOMING" },
+      ],
+    };
+    openUrl("/schedule?cityId=2&seasonId=3&q=cafe&difficulty=EASY&placement=unplaced");
+    renderScreen();
+    await waitFor(() =>
+      expect(screen.getByRole("combobox", { name: "Mùa" })).toHaveTextContent("Mùa pháo hoa"),
+    );
+    expect(screen.getByRole("combobox", { name: "Thành phố" })).toHaveTextContent("Đà Nẵng");
+    expect(await screen.findByLabelText("Tìm")).toHaveValue("cafe");
+    expect(screen.getByRole("combobox", { name: "Trạng thái" })).toHaveTextContent("Chưa xếp");
+
+    // Đổi thành phố thì bỏ mùa của thành phố cũ
+    openSelect("Thành phố");
+    fireEvent.keyDown(await screen.findByRole("option", { name: "Hà Nội" }), { key: "Enter" });
+    await waitFor(() =>
+      expect(window.location.search).toBe("?cityId=1&q=cafe&difficulty=EASY&placement=unplaced"),
+    );
+    fireEvent.change(screen.getByLabelText("Tìm"), { target: { value: "" } });
+    await waitFor(() => expect(window.location.search).not.toContain("q="));
+  });
+
+  it("Thành phố, mùa lạ trên URL thì về mặc định", async () => {
+    openUrl("/schedule?cityId=99&seasonId=99");
+    renderScreen();
+    await waitFor(() =>
+      expect(screen.getByRole("combobox", { name: "Mùa" })).toHaveTextContent("Mùa 1"),
+    );
   });
 });

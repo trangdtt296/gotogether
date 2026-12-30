@@ -24,22 +24,34 @@ const DEFAULT_PAGE_SIZE: PageSize = 10;
 
 const isPageSize = (n: number): n is PageSize => (PAGE_SIZES as readonly number[]).includes(n);
 
+/** Đọc trang và cỡ trang; giá trị sai (trang âm, cỡ trang lạ) về mặc định. */
+export function readPaging(
+  search: URLSearchParams,
+  pageKey = "page",
+  sizeKey = "size",
+  defaultPageSize: PageSize = DEFAULT_PAGE_SIZE,
+): { page: number; pageSize: PageSize } {
+  const page = Number(search.get(pageKey));
+  const size = Number(search.get(sizeKey));
+  return {
+    page: Number.isInteger(page) && page >= 1 ? page : 1,
+    pageSize: isPageSize(size) ? size : defaultPageSize,
+  };
+}
+
 /** Đọc trạng thái danh sách từ query string; giá trị sai (trang âm, cỡ trang lạ) về mặc định. */
 export function parseListParams<F extends string>(
   search: URLSearchParams,
   filterKeys: readonly F[],
   { defaultPageSize = DEFAULT_PAGE_SIZE, defaultSort }: ListParamsOptions = {},
 ): ListParams<F> {
-  const page = Number(search.get("page"));
-  const size = Number(search.get("size"));
   const filters: Partial<Record<F, string>> = {};
   for (const key of filterKeys) {
     const value = search.get(key)?.trim();
     if (value) filters[key] = value;
   }
   return {
-    page: Number.isInteger(page) && page >= 1 ? page : 1,
-    pageSize: isPageSize(size) ? size : defaultPageSize,
+    ...readPaging(search, "page", "size", defaultPageSize),
     sort: search.get("sort") || defaultSort,
     filters,
   };
