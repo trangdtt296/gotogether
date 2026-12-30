@@ -276,7 +276,7 @@ class ModerationReviewAcceptanceIntegrationTest {
   @Test
   void A5_ADM15_timLuotTheoTenHoacMaNhom() throws Exception {
     long hard = completion("HARD", 3);
-    for (String q : List.of("gió mùa", String.valueOf(seed))) {
+    for (String q : List.of("gió mùa", "gio mua", String.valueOf(seed))) {
       call(lan, get("/admin/moderation/completions").param("q", q))
           .andExpect(status().isOk())
           .andExpect(jsonPath("$[?(@.id == %d)]".formatted(hard)).exists());

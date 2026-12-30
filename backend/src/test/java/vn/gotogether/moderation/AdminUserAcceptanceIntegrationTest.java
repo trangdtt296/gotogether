@@ -97,6 +97,38 @@ class AdminUserAcceptanceIntegrationTest {
   }
 
   @Test
+  void AT_06_ADM16_timKhongDauHoacCoDau_deuRa() throws Exception {
+    jdbc.update("UPDATE app_user SET display_name = ? WHERE id = ?", "Đỗ Thuỳ Trang " + seed, user);
+    String decomposed = java.text.Normalizer.normalize("thuỳ", java.text.Normalizer.Form.NFD);
+    for (String q :
+        List.of("do thuy trang " + seed, "ĐỖ THUỲ TRANG " + seed, decomposed + " trang " + seed)) {
+      search(q)
+          .andExpect(jsonPath("$.totalItems").value(1))
+          .andExpect(jsonPath("$.items[0].id").value(user));
+    }
+  }
+
+  @Test
+  void AT_07_ADM16_goCoDau_phaiKhopDungDau() throws Exception {
+    jdbc.update("UPDATE app_user SET display_name = ? WHERE id = ?", "Đỗ Thuỳ " + seed, user);
+    for (String q : List.of("THUỲ " + seed, "đỗ thuỳ " + seed)) {
+      search(q)
+          .andExpect(jsonPath("$.totalItems").value(1))
+          .andExpect(jsonPath("$.items[0].id").value(user));
+    }
+    // Hai kiểu đặt dấu của cùng một chữ
+    search("thùy " + seed).andExpect(jsonPath("$.totalItems").value(1));
+    jdbc.update("UPDATE app_user SET display_name = ? WHERE id = ?", "Đỗ THÙY " + seed, user);
+    search("thuỳ " + seed).andExpect(jsonPath("$.totalItems").value(1));
+    for (String q : List.of("thuý " + seed, "thúy " + seed, "thụy " + seed, "đo thuy " + seed)) {
+      search(q).andExpect(jsonPath("$.totalItems").value(0));
+    }
+    jdbc.update("UPDATE app_user SET display_name = ? WHERE id = ?", "Do Thuy " + seed, user);
+    search("thuỳ " + seed).andExpect(jsonPath("$.totalItems").value(0));
+    search("đo thuy " + seed).andExpect(jsonPath("$.totalItems").value(0));
+  }
+
+  @Test
   void AT_05_ADM16_tuKhoaTrong_lietKeMoiNguoiMoiThamGiaDungDau() throws Exception {
     // Người chưa điền hồ sơ cũng phải có trong danh sách
     long newest = user("ZT");

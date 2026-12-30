@@ -145,6 +145,8 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | AT-03 | Có yêu cầu bản sao dữ liệu đang chờ | Bấm “Tạo tệp và gửi”, xác nhận | Người dùng nhận email có link tải, yêu cầu rời danh sách chờ, có nhật ký |
 | AT-04 | Dịch vụ email lỗi | Bấm “Tạo tệp và gửi”, xác nhận | Hiện MSG-A16-07, yêu cầu vẫn chờ |
 | AT-05 | Có nhiều người dùng, gồm cả người chưa điền hồ sơ và tài khoản đã xóa vĩnh viễn | Mở màn Người dùng, chưa nhập từ khóa | Hiện danh sách có phân trang, người mới tham gia đứng đầu, không có tài khoản đã xóa vĩnh viễn |
+| AT-06 | Có người dùng tên “Thuỳ Trang” | Tìm “thuy trang” hoặc “THUY TRANG” | Tìm thấy (gõ không dấu ra cả tên có dấu, không phân biệt hoa thường) |
+| AT-07 | Có “Thuỳ Trang”, “Thùy Dung”, “Thuy Trang”, “Thuý Trang” | Tìm “thuỳ” hoặc “THÙY” | Chỉ ra “Thuỳ Trang” và “Thùy Dung” (gõ có dấu phải khớp đúng dấu; hai kiểu đặt dấu của cùng một chữ coi là một) |
 
 ## 11. Dữ liệu sử dụng
 
