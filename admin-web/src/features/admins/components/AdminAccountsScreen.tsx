@@ -158,13 +158,13 @@ export function AdminAccountsScreen() {
   };
 
   const columns: Column<AdminAccount>[] = [
+    { key: "email", header: "Email", sortValue: (a) => a.email, cell: (a) => a.email },
     {
-      key: "email",
-      header: "Email",
-      sortValue: (a) => a.email,
-      cell: (a) => (isMe(a) ? `${a.email} (bạn)` : a.email),
+      key: "fullName",
+      header: "Họ tên",
+      sortValue: (a) => a.fullName,
+      cell: (a) => (isMe(a) ? `${a.fullName} (bạn)` : a.fullName),
     },
-    { key: "fullName", header: "Họ tên", sortValue: (a) => a.fullName, cell: (a) => a.fullName },
     {
       key: "role",
       header: "Vai trò",

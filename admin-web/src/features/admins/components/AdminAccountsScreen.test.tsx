@@ -62,7 +62,7 @@ describe("AdminAccountsScreen (ADM-23)", () => {
     server.use(http.get("*/admin/accounts", () => HttpResponse.json([only])));
     renderAs("QuanTri@gotogether.vn");
 
-    expect(await screen.findByText("quantri@gotogether.vn (bạn)")).toBeInTheDocument();
+    expect(await screen.findByText("Quản Trị (bạn)")).toBeInTheDocument();
     for (const name of ["Đổi vai trò", "Khóa", "Xóa"]) {
       expect(screen.queryByRole("button", { name })).not.toBeInTheDocument();
     }
