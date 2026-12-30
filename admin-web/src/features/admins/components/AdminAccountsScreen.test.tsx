@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { SessionProvider } from "@/lib/auth/session-context";
 import { server } from "@/test/msw/server";
@@ -69,26 +69,13 @@ describe("AdminAccountsScreen (ADM-23)", () => {
     expect(screen.getByRole("button", { name: "Xem nhật ký" })).toBeInTheDocument();
   });
 
-  it("AT-04 (ADM-23): xóa Quản trị khác đã kích hoạt thì hỏi xác nhận rồi mới xóa", async () => {
-    let deleted = false;
-    server.use(
-      http.get("*/admin/accounts", () => HttpResponse.json(deleted ? [] : [only])),
-      http.delete("*/admin/accounts/1", () => {
-        deleted = true;
-        return new HttpResponse(null, { status: 204 });
-      }),
-    );
+  it("ADM-23: tài khoản khác đã kích hoạt chỉ có Khóa; lời mời chưa dùng mới có Xóa", async () => {
+    const invited = { ...only, id: 2, email: "moi@gotogether.vn", status: "INVITED" };
+    server.use(http.get("*/admin/accounts", () => HttpResponse.json([only, invited])));
     renderAs("khac@gotogether.vn");
 
-    fireEvent.click(await screen.findByRole("button", { name: "Xóa" }));
-    expect(await screen.findByText(/sẽ bị đăng xuất ngay/)).toBeInTheDocument();
-    expect(deleted).toBe(false);
-    const buttons = screen.getAllByRole("button", { name: "Xóa" });
-    fireEvent.click(buttons[buttons.length - 1]!);
-
-    await waitFor(() =>
-      expect(screen.queryByText("quantri@gotogether.vn")).not.toBeInTheDocument(),
-    );
-    expect(deleted).toBe(true);
+    await screen.findByText("moi@gotogether.vn");
+    expect(screen.getAllByRole("button", { name: "Khóa" })).toHaveLength(2);
+    expect(screen.getAllByRole("button", { name: "Xóa" })).toHaveLength(1);
   });
 });

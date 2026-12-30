@@ -45,7 +45,7 @@
 
 ADM-23 tạo tài khoản Web admin và phân quyền theo 6 vai trò: Quản trị, Nội dung, Kiểm duyệt, Tài trợ, Nhân viên quán, Nhân viên soát vé (QĐ-63).
 
-> **MVP (10/12/2026):** chỉ chọn được 3 vai trò Quản trị, Nội dung, Kiểm duyệt; chưa làm V-02 / MSG-A23-02 và phạm vi tài trợ (làm cùng các vai trò Tài trợ, Nhân viên quán, Nhân viên soát vé). Có thêm "Gửi lại lời mời" cho tài khoản "Đã mời". Có thêm "Xóa" (A3, đổi 30/12/2026: xóa được cả tài khoản đã kích hoạt). Khóa tài khoản và đổi vai trò đều thu hồi mọi phiên của tài khoản đó. Xem `docs/ba-notes.md`.
+> **MVP (10/12/2026):** chỉ chọn được 3 vai trò Quản trị, Nội dung, Kiểm duyệt; chưa làm V-02 / MSG-A23-02 và phạm vi tài trợ (làm cùng các vai trò Tài trợ, Nhân viên quán, Nhân viên soát vé). Có thêm "Gửi lại lời mời" cho tài khoản "Đã mời". Có thêm "Xóa" chỉ cho lời mời chưa kích hoạt (chưa từng đăng nhập); tài khoản đã kích hoạt chỉ Khóa. Khóa tài khoản và đổi vai trò đều thu hồi mọi phiên của tài khoản đó. Xem `docs/ba-notes.md`.
 
 **Sự kiện kích hoạt**
 
@@ -73,11 +73,6 @@ ADM-23 tạo tài khoản Web admin và phân quyền theo 6 vai trò: Quản tr
 
 1. Áp dụng từ lần gọi kế tiếp.
 
-### Luồng thay thế – A3. Xóa
-
-1. Hỏi xác nhận. Lời mời chưa kích hoạt: link mời hết dùng được, xóa hẳn tài khoản.
-2. Tài khoản đã kích hoạt: đăng xuất ngay, không đăng nhập được nữa, không còn trong danh sách. Nhật ký (ADM-25) và lịch sử xử lý vẫn giữ và hiện đúng người. Không khôi phục được; mời lại bằng email cũ được.
-
 ### Luồng ngoại lệ – E1. Email đã có tài khoản quản trị
 
 1. MSG-A23-01.
@@ -88,7 +83,7 @@ ADM-23 tạo tài khoản Web admin và phân quyền theo 6 vai trò: Quản tr
 | --- | --- |
 | BR-01 | Mỗi tài khoản đúng 1 vai trò. Vai trò giới hạn không xem được dữ liệu cá nhân người dùng ngoài thông tin trên kết quả quét. |
 | BR-02 | Xác thực 2 bước bắt buộc trừ 2 vai trò Nhân viên quán, Nhân viên soát vé. |
-| BR-03 | Tạo, khóa, đổi vai trò, xóa ghi nhật ký quản trị; luôn còn ít nhất 1 tài khoản Quản trị đang hoạt động. |
+| BR-03 | Tạo, khóa, đổi vai trò ghi nhật ký quản trị; luôn còn ít nhất 1 tài khoản Quản trị đang hoạt động. |
 | BR-04 | Phạm vi MVP (QĐ-65): vai trò Nhân viên soát vé chưa dùng vì chưa bán vé. |
 | BR-05 | Không ai tự khóa, đổi vai trò hoặc xóa tài khoản đang đăng nhập của mình. Dòng của mình ghi “(bạn)” và không có các nút này; máy chủ cũng từ chối (MSG-A23-04). Phải nhờ một Quản trị khác. |
 
@@ -140,7 +135,6 @@ _Tài khoản quản trị_
 | --- | --- | --- | --- |
 | AC-01 | Bấm “Gửi lời mời” | Hợp lệ | Tạo tài khoản, gửi email. |
 | AC-02 | Bấm “Khóa” / “Mở khóa” | Không phải tài khoản của mình | A1. |
-| AC-03 | Bấm “Xóa” | Không phải tài khoản của mình | A3. |
 
 ## 8. Kiểm tra dữ liệu
 
@@ -165,9 +159,8 @@ _Tài khoản quản trị_
 | Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
 | --- | --- | --- | --- |
 | AT-01 | Tạo tài khoản vai trò Nhân viên quán, chưa chọn nhà tài trợ | Bấm Gửi lời mời | Hiện MSG-A23-02 |
-| AT-02 | Chỉ còn 1 Quản trị (vd hai Quản trị khóa lẫn nhau cùng lúc) | Khóa, hạ vai trò hoặc xóa tài khoản đó | Hiện MSG-A23-03 |
+| AT-02 | Chỉ còn 1 Quản trị (vd hai Quản trị khóa lẫn nhau cùng lúc) | Khóa hoặc hạ vai trò tài khoản đó | Hiện MSG-A23-03 |
 | AT-03 | Quản trị đang đăng nhập, còn Quản trị khác | Xem dòng của mình; gọi thẳng API khóa / đổi vai trò / xóa chính mình | Không có nút Đổi vai trò, Khóa, Xóa; API trả MSG-A23-04 |
-| AT-04 | Có Quản trị khác đã kích hoạt | Xóa tài khoản đó | Người đó bị đăng xuất ngay, không còn trong danh sách; nhật ký vẫn hiện email; mời lại email đó được |
 
 ## 11. Dữ liệu sử dụng
 

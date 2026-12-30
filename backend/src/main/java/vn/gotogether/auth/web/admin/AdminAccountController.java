@@ -77,7 +77,7 @@ public class AdminAccountController {
     service.resendInvite(id, actor(request));
   }
 
-  @Operation(summary = "Xóa tài khoản, đăng xuất ngay (ADM-23 A3, V-03, V-04)")
+  @Operation(summary = "Xóa tài khoản đã mời nhưng chưa kích hoạt")
   @DeleteMapping(BASE + "/{id}")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public void delete(@PathVariable long id, HttpServletRequest request) {

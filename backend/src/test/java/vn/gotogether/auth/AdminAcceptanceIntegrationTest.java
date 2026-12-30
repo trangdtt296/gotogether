@@ -240,7 +240,7 @@ class AdminAcceptanceIntegrationTest {
   // ---------- ADM-23 Tài khoản quản trị ----------
 
   @Test
-  void AT02_ADM23_chiConMot_QuanTriThiKhongKhoaHaVaiTroHayXoaDuoc_MSGA2303() {
+  void AT02_ADM23_chiConMot_QuanTriThiKhongKhoaHayHaVaiTroDuoc_MSGA2303() {
     onlyAdministrator();
     // Hai Quản trị khóa lẫn nhau cùng lúc: người gọi vừa bị khóa, không còn Quản trị nào khác
     var actor = new AdminAccountService.Actor("0", "ADMIN", "127.0.0.1");
@@ -248,8 +248,7 @@ class AdminAcceptanceIntegrationTest {
     for (org.assertj.core.api.ThrowableAssert.ThrowingCallable action :
         java.util.List.<org.assertj.core.api.ThrowableAssert.ThrowingCallable>of(
             () -> accountService.lock(adminId, actor),
-            () -> accountService.changeRole(adminId, AdminRole.CONTENT, actor),
-            () -> accountService.delete(adminId, actor))) {
+            () -> accountService.changeRole(adminId, AdminRole.CONTENT, actor))) {
       assertThatThrownBy(action)
           .isInstanceOfSatisfying(
               BusinessException.class,
@@ -277,35 +276,12 @@ class AdminAcceptanceIntegrationTest {
   }
 
   @Test
-  void AT04_ADM23_xoaQuanTriKhac_dangXuatNgay_giuTenTrongNhatKy_moiLaiDuoc() throws Exception {
-    String email = "zt-adm-other@test.invalid";
-    long other = createAdmin(email, AdminRole.ADMIN);
-    String otherToken = "Bearer " + tokenOf(other, AdminRole.ADMIN);
+  void ADM23_taiKhoanDaKichHoatChiKhoa_khongXoaDuoc() throws Exception {
+    long other = createAdmin("zt-adm-other@test.invalid", AdminRole.ADMIN);
 
     mvc.perform(delete("/admin/accounts/{id}", other).header("Authorization", bearer()))
-        .andExpect(status().isNoContent());
-    em.flush();
-    em.clear();
-
-    mvc.perform(get("/admin/accounts").header("Authorization", otherToken))
-        .andExpect(status().isUnauthorized());
-    mvc.perform(get("/admin/accounts").header("Authorization", bearer()))
-        .andExpect(jsonPath("$[?(@.id == %d)]".formatted(other)).isEmpty());
-    mvc.perform(
-            get("/admin/audit-logs")
-                .header("Authorization", bearer())
-                .param("action", "ADMIN_ACCOUNT_DELETE")
-                .param("targetId", String.valueOf(other)))
-        .andExpect(jsonPath("$.items[0].targetName").value(email));
-
-    mvc.perform(
-            post("/admin/accounts")
-                .header("Authorization", bearer())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(
-                    "{\"email\":\"%s\",\"fullName\":\"Mời lại\",\"role\":\"CONTENT\"}"
-                        .formatted(email)))
-        .andExpect(status().isCreated());
+        .andExpect(status().isConflict());
+    assertThat(statusOf(other)).isEqualTo("ACTIVE");
   }
 
   @Test

@@ -29,8 +29,8 @@ import vn.gotogether.shared.security.SecureTokens;
 
 /**
  * ADM-23 Tài khoản quản trị: danh sách, thêm + gửi lời mời, khóa / mở khóa (A1), đổi vai trò (A2),
- * xóa (A3), gửi lại lời mời. Không ai khóa, đổi vai trò, xóa được chính mình (BR-05). Mọi thay đổi
- * ghi nhật ký quản trị (BR-03).
+ * xóa lời mời, gửi lại lời mời. Không ai khóa, đổi vai trò, xóa được chính mình (BR-05). Mọi thay
+ * đổi ghi nhật ký quản trị (BR-03).
  */
 @Service
 @RequiredArgsConstructor
@@ -202,23 +202,18 @@ public class AdminAccountService {
         "AC-01");
   }
 
-  /**
-   * A3: xóa tài khoản. Lời mời chưa kích hoạt thì xóa hẳn; tài khoản đã dùng chỉ đánh dấu xóa và
-   * đăng xuất ngay, để nhật ký (ADM-25) và lịch sử xử lý vẫn hiện đúng người.
-   */
+  /** Xóa lời mời gửi nhầm: chỉ tài khoản "Đã mời" chưa từng đăng nhập; còn lại dùng Khóa. */
   @Transactional
   public void delete(long id, Actor actor) {
     AdminAccount account = require(id);
     requireNotSelf(id, actor);
-    requireAnotherActiveAdministrator(account); // V-03
-    tokens.deleteByAdminId(id);
-    if (account.getStatus() == AdminAccountStatus.INVITED && account.getLastLoginAt() == null) {
-      sessions.deleteByAdminId(id);
-      accounts.delete(account);
-    } else {
-      sessions.revokeAllExcept(id, -1, Instant.now(clock));
-      account.setDeleted(true);
+    if (account.getStatus() != AdminAccountStatus.INVITED || account.getLastLoginAt() != null) {
+      throw new ApiException(
+          ErrorCode.CONFLICT, "Chỉ xóa được tài khoản chưa kích hoạt. Hãy khóa tài khoản này.");
     }
+    tokens.deleteByAdminId(id);
+    sessions.deleteByAdminId(id);
+    accounts.delete(account);
     accounts.flush();
     audit.log(
         actor.accountId(),

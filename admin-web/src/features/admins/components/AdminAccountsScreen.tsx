@@ -25,11 +25,8 @@ import { ACCOUNT_STATUS, adminAccountKeys, type AdminAccount } from "@/features/
 import { AddAdminDialog } from "./AddAdminDialog";
 import { ChangeRoleDialog } from "./ChangeRoleDialog";
 
-/** Lời mời chưa kích hoạt: chưa đặt mật khẩu, chưa từng đăng nhập. */
-const isUnusedInvite = (a: AdminAccount) => a.status === "INVITED" && !a.lastLoginAt;
-
 /**
- * ADM-23 Tài khoản quản trị: mời, khóa / mở khóa, đổi vai trò, xóa, gửi lại lời mời. MVP chỉ có 3 vai
+ * ADM-23 Tài khoản quản trị: mời, khóa / mở khóa, đổi vai trò, gửi lại lời mời. MVP chỉ có 3 vai
  * trò Quản trị / Nội dung / Kiểm duyệt (V-02 chưa cần). Còn thiếu: phạm vi tài trợ, xác thực 2 bước.
  */
 export function AdminAccountsScreen() {
@@ -147,13 +144,16 @@ export function AdminAccountsScreen() {
         onSelect: () => setLocking(a),
       });
     }
-    actions.push({
-      key: "delete",
-      label: "Xóa",
-      icon: "trash",
-      tone: "danger",
-      onSelect: () => setDeleting(a),
-    });
+    // Chỉ xóa lời mời chưa kích hoạt; tài khoản đã dùng thì khóa (giữ nhật ký)
+    if (a.status === "INVITED" && !a.lastLoginAt) {
+      actions.push({
+        key: "delete",
+        label: "Xóa",
+        icon: "trash",
+        tone: "danger",
+        onSelect: () => setDeleting(a),
+      });
+    }
     return actions;
   };
 
@@ -269,12 +269,8 @@ export function AdminAccountsScreen() {
           open
           destructive
           onOpenChange={(open) => !open && !remove.isPending && setDeleting(null)}
-          title={isUnusedInvite(deleting) ? "Xóa lời mời" : "Xóa tài khoản"}
-          description={
-            isUnusedInvite(deleting)
-              ? `Xóa tài khoản ${deleting.email}? Link mời đã gửi sẽ không dùng được nữa.`
-              : `${deleting.fullName} (${deleting.email}) sẽ bị đăng xuất ngay và không đăng nhập được nữa. Không khôi phục được, muốn dùng lại phải mời lại từ đầu. Nhật ký thao tác vẫn được giữ.`
-          }
+          title="Xóa lời mời"
+          description={`Xóa tài khoản ${deleting.email}? Link mời đã gửi sẽ không dùng được nữa.`}
           cancelLabel="Hủy"
           confirmLabel="Xóa"
           loading={remove.isPending}
