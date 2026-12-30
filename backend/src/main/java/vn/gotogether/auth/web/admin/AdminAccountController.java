@@ -49,7 +49,7 @@ public class AdminAccountController {
     return service.invite(body.email(), body.fullName(), body.role(), actor(request));
   }
 
-  @Operation(summary = "Khóa tài khoản, đăng xuất ngay (ADM-23 A1, V-03)")
+  @Operation(summary = "Khóa tài khoản, đăng xuất ngay (ADM-23 A1, V-03, V-04)")
   @PostMapping(BASE + "/{id}/lock")
   public AdminAccountResponse lock(@PathVariable long id, HttpServletRequest request) {
     return service.lock(id, actor(request));
@@ -61,7 +61,7 @@ public class AdminAccountController {
     return service.unlock(id, actor(request));
   }
 
-  @Operation(summary = "Đổi vai trò; tài khoản đó phải đăng nhập lại (ADM-23 A2, V-03)")
+  @Operation(summary = "Đổi vai trò; tài khoản đó phải đăng nhập lại (ADM-23 A2, V-03, V-04)")
   @PutMapping(BASE + "/{id}/role")
   public AdminAccountResponse changeRole(
       @PathVariable long id,

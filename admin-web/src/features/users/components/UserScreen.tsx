@@ -1,7 +1,7 @@
 "use client";
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { DataTable, FilterPanel, Pagination, type Column } from "@/components/data";
 import { PageHeader } from "@/components/layout";
 import { Badge, Button, TabPanel, Tabs } from "@/components/ui";
@@ -10,7 +10,7 @@ import { dataExportQueryKeys, USER_STATUS, userQueryKeys } from "@/features/user
 import { api, unwrap, type Schema } from "@/lib/api/client";
 import { errorMessageOf } from "@/lib/http";
 import { useListParams } from "@/lib/list/use-list-params";
-import { HISTORY_PARAMS } from "@/lib/list/use-url-state";
+import { HISTORY_PARAMS, pushQuery, replaceQuery } from "@/lib/list/use-url-state";
 import { requireMsg } from "@/lib/messages";
 import { DataExportRequests } from "./DataExportRequests";
 import { UserProfile } from "./UserProfile";
@@ -47,8 +47,6 @@ const COLUMNS: Column<Row>[] = [
 
 /** ADM-16 Người dùng: danh sách, tìm rồi mở hồ sơ. Từ khóa và người đang mở giữ trên URL. */
 export function UserScreen() {
-  const router = useRouter();
-  const pathname = usePathname();
   const search = useSearchParams();
   const list = useListParams(FILTER_KEYS);
   const { filters, page, pageSize } = list.params;
@@ -88,7 +86,7 @@ export function UserScreen() {
     const next = new URLSearchParams(search);
     for (const key of Object.values(HISTORY_PARAMS)) next.delete(key); // lịch sử của hồ sơ trước
     next.set("id", String(id));
-    router.push(`${pathname}?${next}`, { scroll: false });
+    pushQuery(next);
   };
 
   return (
@@ -105,9 +103,7 @@ export function UserScreen() {
           },
         ]}
         value={tab}
-        onValueChange={(v) =>
-          router.replace(v === "search" ? pathname : `${pathname}?tab=${v}`, { scroll: false })
-        }
+        onValueChange={(v) => replaceQuery(v === "search" ? "" : `tab=${v}`)}
       >
         <TabPanel value="search">
           <div className={styles.stack}>
@@ -146,6 +142,7 @@ export function UserScreen() {
                   rows={rows}
                   getRowId={(r) => String(r.id)}
                   loading={results.isLoading}
+                  refreshing={results.isPlaceholderData}
                   error={
                     results.error
                       ? { message: errorMessageOf(results.error), onRetry: () => results.refetch() }
@@ -179,7 +176,7 @@ export function UserScreen() {
           </div>
         </TabPanel>
         <TabPanel value="data-requests">
-          <DataExportRequests onOpenUser={(id) => router.push(`${pathname}?id=${id}`)} />
+          <DataExportRequests onOpenUser={(id) => pushQuery(`id=${id}`)} />
         </TabPanel>
       </Tabs>
     </>

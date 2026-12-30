@@ -45,6 +45,8 @@ export interface DataTableProps<T> {
   rows: T[] | undefined;
   getRowId: (row: T) => string;
   loading?: boolean;
+  /** Đang tải kết quả mới (đổi bộ lọc, trang) mà vẫn hiện dòng cũ: vạch chạy ở đầu bảng, dòng mờ. */
+  refreshing?: boolean;
   /** Lỗi tải khi chưa có dòng nào: khung LoadError + Thử lại (không dùng EmptyState). */
   error?: { message: React.ReactNode; onRetry: () => void };
   /** Chưa có dữ liệu – nên có nút tạo. */
@@ -133,7 +135,17 @@ function HeaderCell<T>({
  * Sắp xếp / lọc / phân trang làm ở API (giữ bộ lọc trên URL); phân trang dùng `<Pagination>`.
  */
 export function DataTable<T>(props: DataTableProps<T>) {
-  const { label, columns, rows, getRowId, loading, error, empty, activeFilters = [] } = props;
+  const {
+    label,
+    columns,
+    rows,
+    getRowId,
+    loading,
+    refreshing,
+    error,
+    empty,
+    activeFilters = [],
+  } = props;
   const { noResultMessage, onClearFilters, selectedIds, onSelectionChange, bulkActions } = props;
   const { onRowClick, rowActions, activeRowId, sort, onSortChange } = props;
   const selectable = Boolean(selectedIds && onSelectionChange);
@@ -172,12 +184,17 @@ export function DataTable<T>(props: DataTableProps<T>) {
   };
 
   return (
-    <div className={styles.wrap}>
+    <div className={styles.wrap} data-refreshing={refreshing || undefined}>
+      {refreshing && (
+        <div className={styles.progress} role="status">
+          <span className="sr-only">{DATA_TEXT.loading}</span>
+        </div>
+      )}
       <table
         className={styles.table}
         style={{ minWidth: columns.reduce((sum, c) => sum + (c.width ?? FLEX_COLUMN_MIN), 0) }}
         aria-label={label}
-        aria-busy={loading || undefined}
+        aria-busy={loading || refreshing || undefined}
       >
         <thead>
           <tr>

@@ -6,6 +6,48 @@
   background: var(--surface-card);
 }
 
+/* Đang tải kết quả mới: vạch chạy ở mép trên, dòng cũ mờ đi. Chờ một nhịp để tải nhanh không nháy */
+.progress {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  height: 0;
+}
+.progress::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--action), transparent) no-repeat 0 0 / 40%
+    100%;
+  opacity: 0;
+  animation:
+    progress-show 0s var(--duration-micro) forwards,
+    progress-slide 1.1s linear infinite;
+}
+.wrap[data-refreshing] tbody {
+  opacity: 0.5;
+  transition: opacity var(--duration-base) var(--easing-standard) var(--duration-micro);
+}
+@keyframes progress-show {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes progress-slide {
+  from {
+    background-position: -70% 0;
+  }
+  to {
+    background-position: 170% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .progress::before {
+    background: var(--action);
+  }
+}
+
 .table {
   width: 100%;
   table-layout: fixed;

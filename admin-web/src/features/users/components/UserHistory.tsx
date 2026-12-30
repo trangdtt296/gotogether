@@ -298,6 +298,7 @@ function HistoryTable<T>({ id, tab, empty, columns, rowId, load }: HistoryTableP
         rows={rows.data?.items}
         getRowId={rowId}
         loading={rows.isLoading}
+        refreshing={rows.isPlaceholderData}
         error={
           rows.error
             ? { message: errorMessageOf(rows.error), onRetry: () => rows.refetch() }

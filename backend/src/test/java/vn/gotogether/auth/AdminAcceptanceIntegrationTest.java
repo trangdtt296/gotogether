@@ -1,6 +1,7 @@
 package vn.gotogether.auth;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -26,7 +27,10 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
 import vn.gotogether.auth.service.JwtService;
+import vn.gotogether.auth.service.admin.AdminAccountService;
 import vn.gotogether.settings.api.SystemParameterApi;
+import vn.gotogether.shared.error.BusinessException;
+import vn.gotogether.shared.error.MsgCode;
 import vn.gotogether.shared.security.AdminRole;
 
 /**
@@ -42,6 +46,7 @@ class AdminAcceptanceIntegrationTest {
   @Autowired WebApplicationContext context;
   @Autowired JdbcTemplate jdbc;
   @Autowired JwtService jwtService;
+  @Autowired AdminAccountService accountService;
   @Autowired SystemParameterApi params;
   @Autowired org.springframework.security.crypto.password.PasswordEncoder passwordEncoder;
 
@@ -216,13 +221,13 @@ class AdminAcceptanceIntegrationTest {
         passwordEncoder.encode(PASSWORD));
     assertThat(paramValue("auth.password.max_failures")).isEqualTo("5");
 
-    saveParam("auth.password.max_failures", "3").andExpect(status().isOk());
+    saveParams(java.util.Map.of("auth.password.max_failures", "3", "auth.password.warn_from", "2"))
+        .andExpect(status().isOk());
     params.evictCache(); // trong test chưa commit nên bỏ cache thủ công như sau commit thật
 
     String device = "{\"deviceId\":\"zt-adm22\",\"deviceName\":\"Pixel\",\"platform\":\"ANDROID\"}";
-    for (int i = 1; i <= 2; i++) {
-      appLogin(username, "Sai@Matkhau1", device).andExpect(jsonPath("$.code").value("MSG-03-03"));
-    }
+    appLogin(username, "Sai@Matkhau1", device).andExpect(jsonPath("$.code").value("MSG-03-03"));
+    appLogin(username, "Sai@Matkhau1", device).andExpect(jsonPath("$.code").value("MSG-03-05"));
     // Lần sai thứ 3 khóa tạm, thông báo nêu "3 lần"
     appLogin(username, "Sai@Matkhau1", device)
         .andExpect(status().isLocked())
@@ -232,16 +237,96 @@ class AdminAcceptanceIntegrationTest {
     appLogin(username, PASSWORD, device).andExpect(jsonPath("$.code").value("MSG-03-04"));
   }
 
+  @Test
+  void AT05_ADM22_khoaSau3LanMaLan9MoiBao_MSGA2211_khongLuuGi() throws Exception {
+    saveParams(java.util.Map.of("auth.password.max_failures", "3", "auth.password.warn_from", "9"))
+        .andExpect(status().isUnprocessableContent())
+        .andExpect(jsonPath("$.code").value("MSG-A22-11"))
+        .andExpect(jsonPath("$.detail").value(org.hamcrest.Matchers.endsWith("(3).")))
+        .andExpect(
+            jsonPath("$.detail")
+                .value(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("MSG-03"))));
+  }
+
+  @Test
+  void BR08_ADM22_nguongBaoBangSoLanKhoaCungBiTuChoi() throws Exception {
+    saveParam("auth.password.warn_from", paramValue("auth.password.max_failures"))
+        .andExpect(jsonPath("$.code").value("MSG-A22-11"));
+  }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.CsvSource({
+    "mission.points.easy, 4, mission.points.medium, 2",
+    "mission.points.hard, 1, mission.points.medium, 2",
+    "auth.device.max_failures, 50, auth.ip.max_failures, 20",
+    "auth.unattested.max_failures, 10, auth.device.max_failures, 8",
+    "auth.otp.device_send_limit, 50, auth.otp.ip_send_limit, 20",
+    "group.max_members, 2, group.min_members_for_mission, 3",
+    "mission.min_faces, 3, group.min_members_for_mission, 2"
+  })
+  void AT06_ADM22_thamSoLienQuanKhongKhop_MSGA2208(
+      String key, String value, String other, String otherValue) throws Exception {
+    setParam(other, otherValue);
+    saveParam(key, value)
+        .andExpect(status().isUnprocessableContent())
+        .andExpect(jsonPath("$.code").value("MSG-A22-08"));
+  }
+
+  @Test
+  void BR08_ADM22_giaTriCuDangLech_vanLuuDuocThamSoKhac() throws Exception {
+    setParam("auth.password.warn_from", "9");
+    saveParam("mission.default_radius_m", "120").andExpect(status().isOk());
+  }
+
+  private void setParam(String key, String value) {
+    jdbc.update("UPDATE system_parameter SET param_value = ? WHERE param_key = ?", value, key);
+  }
+
   // ---------- ADM-23 Tài khoản quản trị ----------
 
   @Test
-  void AT02_ADM23_chiConMot_QuanTriThiKhongKhoaDuoc_MSGA2303() throws Exception {
+  void AT02_ADM23_chiConMot_QuanTriThiKhongKhoaHayHaVaiTroDuoc_MSGA2303() {
     onlyAdministrator();
+    // Hai Quản trị khóa lẫn nhau cùng lúc: người gọi vừa bị khóa, không còn Quản trị nào khác
+    var actor = new AdminAccountService.Actor("0", "ADMIN", "127.0.0.1");
 
-    mvc.perform(post("/admin/accounts/{id}/lock", adminId).header("Authorization", bearer()))
-        .andExpect(status().isConflict())
-        .andExpect(jsonPath("$.code").value("MSG-A23-03"));
+    for (org.assertj.core.api.ThrowableAssert.ThrowingCallable action :
+        java.util.List.<org.assertj.core.api.ThrowableAssert.ThrowingCallable>of(
+            () -> accountService.lock(adminId, actor),
+            () -> accountService.changeRole(adminId, AdminRole.CONTENT, actor))) {
+      assertThatThrownBy(action)
+          .isInstanceOfSatisfying(
+              BusinessException.class,
+              e -> assertThat(e.getMsgCode()).isEqualTo(MsgCode.MSG_A23_03));
+    }
     assertThat(statusOf(adminId)).isEqualTo("ACTIVE");
+  }
+
+  @Test
+  void AT03_ADM23_khongKhoaDoiVaiTroXoaDuocChinhMinh_MSGA2304() throws Exception {
+    createAdmin("zt-adm-other@test.invalid", AdminRole.ADMIN);
+
+    for (var request :
+        java.util.List.of(
+            post("/admin/accounts/{id}/lock", adminId),
+            put("/admin/accounts/{id}/role", adminId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"role\":\"CONTENT\"}"),
+            delete("/admin/accounts/{id}", adminId))) {
+      mvc.perform(request.header("Authorization", bearer()))
+          .andExpect(status().isConflict())
+          .andExpect(jsonPath("$.code").value("MSG-A23-04"));
+    }
+    assertThat(statusOf(adminId)).isEqualTo("ACTIVE");
+  }
+
+  @Test
+  void ADM23_taiKhoanDaKichHoatChiKhoa_khongXoaDuoc() throws Exception {
+    long other = createAdmin("zt-adm-other@test.invalid", AdminRole.ADMIN);
+
+    mvc.perform(delete("/admin/accounts/{id}", other).header("Authorization", bearer()))
+        .andExpect(status().isConflict());
+    assertThat(statusOf(other)).isEqualTo("ACTIVE");
   }
 
   @Test
@@ -252,19 +337,6 @@ class AdminAcceptanceIntegrationTest {
     mvc.perform(post("/admin/accounts/{id}/lock", other).header("Authorization", bearer()))
         .andExpect(status().isOk());
     assertThat(statusOf(other)).isEqualTo("LOCKED");
-  }
-
-  @Test
-  void AT02_ADM23_haVaiTroQuanTriCuoiCungCungBiChan() throws Exception {
-    onlyAdministrator();
-
-    mvc.perform(
-            put("/admin/accounts/{id}/role", adminId)
-                .header("Authorization", bearer())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"role\":\"CONTENT\"}"))
-        .andExpect(status().isConflict())
-        .andExpect(jsonPath("$.code").value("MSG-A23-03"));
   }
 
   @Disabled(
@@ -289,6 +361,7 @@ class AdminAcceptanceIntegrationTest {
 
   @Test
   void AT01_ADM25_doiThamSo5Thanh3ThiNhatKyCoDongGhiTaiKhoanIPVaGiaTriCuMoi() throws Exception {
+    setParam("auth.password.warn_from", "2"); // ADM-22 BR-08
     saveParam("auth.password.max_failures", "3", "10.20.30.40").andExpect(status().isOk());
 
     mvc.perform(
@@ -309,6 +382,7 @@ class AdminAcceptanceIntegrationTest {
 
   @Test
   void AT02_ADM25_khongCoApiSuaHoacXoaDongNhatKy() throws Exception {
+    setParam("auth.password.warn_from", "2"); // ADM-22 BR-08
     saveParam("auth.password.max_failures", "3").andExpect(status().isOk());
     long logId =
         jdbc.queryForObject(
@@ -348,6 +422,7 @@ class AdminAcceptanceIntegrationTest {
 
   private void saveParamQuietly() {
     try {
+      setParam("auth.password.warn_from", "2"); // ADM-22 BR-08
       saveParam("auth.password.max_failures", "3").andExpect(status().isOk());
     } catch (Exception e) {
       throw new IllegalStateException(e);
@@ -446,6 +521,18 @@ class AdminAcceptanceIntegrationTest {
 
   private ResultActions saveParam(String key, String value) throws Exception {
     return saveParam(key, value, null);
+  }
+
+  private ResultActions saveParams(java.util.Map<String, String> values) throws Exception {
+    String changes =
+        values.entrySet().stream()
+            .map(e -> "{\"key\":\"%s\",\"value\":\"%s\"}".formatted(e.getKey(), e.getValue()))
+            .collect(java.util.stream.Collectors.joining(","));
+    return mvc.perform(
+        put("/admin/system-parameters")
+            .header("Authorization", bearer())
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("{\"changes\":[" + changes + "]}"));
   }
 
   private ResultActions saveParam(String key, String value, String ip) throws Exception {

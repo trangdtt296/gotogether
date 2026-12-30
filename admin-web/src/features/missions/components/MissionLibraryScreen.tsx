@@ -235,6 +235,7 @@ export function MissionLibraryScreen() {
           rows={missions.data?.items}
           getRowId={(m) => String(m.id)}
           loading={missions.isLoading}
+          refreshing={missions.isPlaceholderData}
           error={
             missions.error
               ? // MSG-A03-03 / MSG-A03-04 (E2): cùng nội dung với MSG chung

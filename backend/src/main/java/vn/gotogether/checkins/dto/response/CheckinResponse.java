@@ -9,6 +9,7 @@ import java.time.Instant;
  * @param checkinAt giờ máy chủ lúc check-in
  * @param submitDeadlineAt hạn gửi ảnh = min(2 phút, hạn chót tuần)
  * @param distanceM khoảng cách tới điểm nhiệm vụ (m); {@code null} với nhiệm vụ tự do
+ * @param minFaces số khuôn mặt tối thiểu trong ảnh kép của lượt này (APP-18 BR-07)
  */
 public record CheckinResponse(
-    long attemptId, Instant checkinAt, Instant submitDeadlineAt, Integer distanceM) {}
+    long attemptId, Instant checkinAt, Instant submitDeadlineAt, Integer distanceM, int minFaces) {}

@@ -26,7 +26,12 @@ import { DUE_DATA_TAB } from "@/features/operations/types";
 import { api, unwrap } from "@/lib/api/client";
 import { errorMessageOf, isBusinessError } from "@/lib/http";
 import { useUrlState } from "@/lib/list/use-url-state";
-import { outOfRangeMsg, SETTINGS_MSG, settingsConfirm } from "@/features/settings/messages";
+import {
+  outOfRangeMsg,
+  overLimitMsg,
+  SETTINGS_MSG,
+  settingsConfirm,
+} from "@/features/settings/messages";
 import { requireMsg } from "@/lib/messages";
 import {
   GROUP_LABELS,
@@ -91,8 +96,20 @@ function SettingsForm({ data }: { data: SystemParameters }) {
   );
   const dirty = changes.length > 0 || changedWords.length > 0;
 
+  // V-05, V-06: cặp tham số không khớp nhau → MSG-A22-08, MSG-A22-11
+  const changedKeys = new Set(changes.map((c) => c.param.key));
+  const conflicts = data.parameters.flatMap((p) => {
+    const limit = p.limitKey ? byKey.get(p.limitKey) : undefined;
+    const value = valueOf(p.key).trim();
+    const max = limit && valueOf(limit.key).trim();
+    if (!limit || !max || !/^\d+$/.test(value) || !/^\d+$/.test(max)) return [];
+    if (p.limitStrict ? Number(value) < Number(max) : Number(value) <= Number(max)) return [];
+    const names = [labelOf(p.description), labelOf(limit.description)] as const;
+    return [{ keys: [p.key, limit.key], text: overLimitMsg(...names, max, !!p.limitStrict) }];
+  });
+
   // V-01 → MSG-A22-02
-  const errorOf = (p: Parameter) => {
+  const rangeErrorOf = (p: Parameter) => {
     if (p.type !== "INT") return undefined;
     const value = valueOf(p.key).trim();
     const min = p.min ?? 0;
@@ -100,7 +117,12 @@ function SettingsForm({ data }: { data: SystemParameters }) {
     const ok = /^\d+$/.test(value) && Number(value) >= min && Number(value) <= max;
     return ok ? undefined : outOfRangeMsg(min, max);
   };
-  const invalid = data.parameters.some((p) => errorOf(p));
+  // Báo ở cả hai dòng của cặp, vì chúng có thể nằm ở hai tab
+  const conflictOf = (p: Parameter) => conflicts.find((c) => c.keys.includes(p.key))?.text;
+  // Giá trị đã lưu từ trước mà lệch thì chỉ báo, không chặn lưu tham số khác
+  const invalid =
+    data.parameters.some((p) => rangeErrorOf(p)) ||
+    conflicts.some((c) => c.keys.some((key) => changedKeys.has(key)));
 
   const enablingMaintenance = changes.some(
     (c) => c.param.key === KEY.maintenance && c.value === "true",
@@ -225,7 +247,8 @@ function SettingsForm({ data }: { data: SystemParameters }) {
                 </thead>
                 <tbody>
                   {g.items.map((p) => {
-                    const error = errorOf(p);
+                    const error = rangeErrorOf(p);
+                    const conflict = conflictOf(p);
                     const label = labelOf(p.description);
                     return (
                       <tr key={p.key} data-changed={valueOf(p.key) !== p.value || undefined}>
@@ -239,6 +262,12 @@ function SettingsForm({ data }: { data: SystemParameters }) {
                           >
                             <Icon name="clock" size={16} />
                           </Link>
+                          {/* Câu dài nên nằm dưới tên, không nằm trong cột giá trị hẹp */}
+                          {conflict && (
+                            <span className={styles.error} role="alert">
+                              {conflict}
+                            </span>
+                          )}
                         </td>
                         <td>
                           <span className={styles.value}>
@@ -246,7 +275,7 @@ function SettingsForm({ data }: { data: SystemParameters }) {
                               className={styles.number}
                               inputMode="numeric"
                               aria-label={label}
-                              aria-invalid={!!error}
+                              aria-invalid={!!(error ?? conflict)}
                               value={valueOf(p.key)}
                               onChange={(e) => set(p.key, e.target.value)}
                             />

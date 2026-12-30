@@ -91,6 +91,7 @@ final _accepted = CheckinResult(
   checkinAt: DateTime.utc(2026, 12, 25, 3),
   submitDeadlineAt: DateTime.utc(2026, 12, 25, 3, 2),
   distanceM: 0,
+  minFaces: 3,
 );
 
 void main() {
@@ -162,6 +163,7 @@ void main() {
 
     expect(app.path, '/missions/5/capture');
     final args = opened! as App18Args;
+    expect(args.minFaces, 3); // APP-18 BR-07
     expect((args.attemptId, args.groupId), (9, 3));
     final left = args.deadline.difference(before);
     expect(left.inSeconds, inInclusiveRange(120, 125));

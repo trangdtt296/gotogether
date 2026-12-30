@@ -20,5 +20,8 @@ public record SystemParametersResponse(
       @Schema(requiredMode = RequiredMode.REQUIRED) String value,
       @Schema(requiredMode = RequiredMode.REQUIRED) String defaultValue,
       Integer min,
-      Integer max) {}
+      Integer max,
+      @Schema(description = "Khóa tham số mà giá trị này không được vượt (BR-05, BR-08)")
+          String limitKey,
+      @Schema(description = "true: phải nhỏ hơn hẳn limitKey") Boolean limitStrict) {}
 }

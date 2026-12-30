@@ -85,6 +85,7 @@ ADM-23 tạo tài khoản Web admin và phân quyền theo 6 vai trò: Quản tr
 | BR-02 | Xác thực 2 bước bắt buộc trừ 2 vai trò Nhân viên quán, Nhân viên soát vé. |
 | BR-03 | Tạo, khóa, đổi vai trò ghi nhật ký quản trị; luôn còn ít nhất 1 tài khoản Quản trị đang hoạt động. |
 | BR-04 | Phạm vi MVP (QĐ-65): vai trò Nhân viên soát vé chưa dùng vì chưa bán vé. |
+| BR-05 | Không ai tự khóa, đổi vai trò hoặc xóa tài khoản đang đăng nhập của mình. Dòng của mình ghi “(bạn)” và không có các nút này; máy chủ cũng từ chối (MSG-A23-04). Phải nhờ một Quản trị khác. |
 
 ### Bảng vai trò và quyền (QĐ-63)
 
@@ -133,7 +134,7 @@ _Tài khoản quản trị_
 | Mã | Hành động | Điều kiện | Kết quả |
 | --- | --- | --- | --- |
 | AC-01 | Bấm “Gửi lời mời” | Hợp lệ | Tạo tài khoản, gửi email. |
-| AC-02 | Bấm “Khóa” / “Mở khóa” | Bất kỳ | A1. |
+| AC-02 | Bấm “Khóa” / “Mở khóa” | Không phải tài khoản của mình | A1. |
 
 ## 8. Kiểm tra dữ liệu
 
@@ -142,6 +143,7 @@ _Tài khoản quản trị_
 | V-01 | Email hợp lệ, chưa có tài khoản quản trị |  | MSG-A23-01 |
 | V-02 | Vai trò giới hạn có phạm vi |  | MSG-A23-02 |
 | V-03 | Còn ít nhất 1 Quản trị hoạt động |  | MSG-A23-03 |
+| V-04 | Khóa, đổi vai trò, xóa | Không phải tài khoản đang đăng nhập | MSG-A23-04 |
 
 ## 9. Thông báo
 
@@ -150,13 +152,15 @@ _Tài khoản quản trị_
 | MSG-A23-01 | Lỗi | Dòng lỗi |  | Email này đã có tài khoản quản trị. |  |
 | MSG-A23-02 | Lỗi | Dòng lỗi |  | Bạn chọn nhà tài trợ / sự kiện cho vai trò này. |  |
 | MSG-A23-03 | Lỗi | Popup |  | Phải còn ít nhất 1 tài khoản Quản trị đang hoạt động. | Đã hiểu |
+| MSG-A23-04 | Lỗi | Toast |  | Bạn không thể khóa, đổi vai trò hoặc xóa tài khoản đang đăng nhập. |  |
 
 ## 10. Tiêu chí nghiệm thu (Given / When / Then)
 
 | Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
 | --- | --- | --- | --- |
 | AT-01 | Tạo tài khoản vai trò Nhân viên quán, chưa chọn nhà tài trợ | Bấm Gửi lời mời | Hiện MSG-A23-02 |
-| AT-02 | Chỉ còn 1 Quản trị | Khóa tài khoản đó | Hiện MSG-A23-03 |
+| AT-02 | Chỉ còn 1 Quản trị (vd hai Quản trị khóa lẫn nhau cùng lúc) | Khóa hoặc hạ vai trò tài khoản đó | Hiện MSG-A23-03 |
+| AT-03 | Quản trị đang đăng nhập, còn Quản trị khác | Xem dòng của mình; gọi thẳng API khóa / đổi vai trò / xóa chính mình | Không có nút Đổi vai trò, Khóa, Xóa; API trả MSG-A23-04 |
 
 ## 11. Dữ liệu sử dụng
 

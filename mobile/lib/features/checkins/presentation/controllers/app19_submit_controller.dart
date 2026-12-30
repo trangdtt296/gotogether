@@ -37,7 +37,7 @@ class SubmitRejected extends SubmitOutcome {
   final Map<String, dynamic> params;
 }
 
-/// Ảnh có dưới 2 khuôn mặt theo máy chủ (MSG-18-04): quay lại chụp.
+/// Ảnh chưa đủ số khuôn mặt theo máy chủ (MSG-18-04): quay lại chụp.
 class SubmitFaceReject extends SubmitOutcome {
   const SubmitFaceReject();
 }

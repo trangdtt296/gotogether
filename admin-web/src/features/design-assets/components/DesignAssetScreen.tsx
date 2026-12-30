@@ -1,6 +1,7 @@
 "use client";
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { replaceQuery } from "@/lib/list/use-url-state";
 import { PageHeader } from "@/components/layout";
 import { TabPanel, Tabs } from "@/components/ui";
 import { BadgeTab } from "./BadgeTab";
@@ -15,8 +16,6 @@ const TABS = [
 
 /** ADM-20. Tab đang mở giữ trên URL. */
 export function DesignAssetScreen() {
-  const router = useRouter();
-  const pathname = usePathname();
   const param = useSearchParams().get("tab");
   const tab = TABS.find((t) => t.id === param)?.id ?? "posters";
   return (
@@ -29,9 +28,7 @@ export function DesignAssetScreen() {
         label="Mẫu poster, tem và huy hiệu"
         items={TABS}
         value={tab}
-        onValueChange={(v) =>
-          router.replace(v === "posters" ? pathname : `${pathname}?tab=${v}`, { scroll: false })
-        }
+        onValueChange={(v) => replaceQuery(v === "posters" ? "" : `tab=${v}`)}
       >
         <TabPanel value="posters">
           <PosterTab />

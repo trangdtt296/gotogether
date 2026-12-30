@@ -13,6 +13,7 @@ import vn.gotogether.moderation.dto.response.AdminGroupDetail.AdminGroupMember;
 import vn.gotogether.moderation.dto.response.AdminGroupRow;
 import vn.gotogether.moderation.dto.response.GroupCompletionRow;
 import vn.gotogether.moderation.repository.AdminUserRepository.Slice;
+import vn.gotogether.shared.persistence.SearchText;
 
 /** Tra cứu nhóm (ADM-17). */
 @Repository
@@ -55,7 +56,9 @@ public class AdminGroupRepository {
             + " FROM player_group g JOIN city c ON c.id = g.city_id"
             + " JOIN app_user u ON u.id = g.leader_user_id"
             + " WHERE NOT g.deleted AND (?::bigint IS NULL OR g.city_id = ?)"
-            + " AND (g.name ILIKE ? OR g.invite_code = upper(?))"
+            + " AND ("
+            + SearchText.matches("g.name", keyword)
+            + " OR g.invite_code = upper(?))"
             + " ORDER BY (g.invite_code = upper(?)) DESC, (g.status = 'ACTIVE') DESC,"
             + " g.created_at DESC, g.id DESC",
         (rs, i) ->
@@ -72,7 +75,7 @@ public class AdminGroupRepository {
         size,
         cityId,
         cityId,
-        AdminUserRepository.like(keyword),
+        SearchText.pattern(keyword),
         keyword,
         keyword);
   }

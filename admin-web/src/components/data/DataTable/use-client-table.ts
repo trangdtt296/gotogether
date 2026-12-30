@@ -1,7 +1,7 @@
 "use client";
 
 import { useUrlPaging, useUrlState } from "@/lib/list/use-url-state";
-import { foldText } from "@/lib/text";
+import { textMatcher } from "@/lib/text";
 import type { Column, SortState } from "./DataTable";
 
 export interface TableFilter<T> {
@@ -45,10 +45,10 @@ export function useClientTable<T>(rows: T[] | undefined, options: ClientTableOpt
       values[key] = value;
   }
 
-  const q = foldText(query.trim());
+  const matches = textMatcher(query);
   let result = rows?.filter(
     (row) =>
-      foldText(searchText(row)).includes(q) &&
+      matches(searchText(row)) &&
       filters.every((f) => !values[f.key] || f.match(row, values[f.key]!)),
   );
   const sortValue = columns.find((c) => c.key === sort?.key)?.sortValue;
@@ -69,7 +69,7 @@ export function useClientTable<T>(rows: T[] | undefined, options: ClientTableOpt
     const option = f.options.find((o) => o.value === values[f.key]);
     return option ? [`${f.label}: ${option.label}`] : [];
   });
-  if (q) activeFilters.unshift(`Từ khóa: ${query.trim()}`);
+  if (query.trim()) activeFilters.unshift(`Từ khóa: ${query.trim()}`);
   /** Thay toàn bộ từ khóa và bộ lọc, về trang 1. */
   const apply = (next: Record<string, string>) =>
     setUrl({

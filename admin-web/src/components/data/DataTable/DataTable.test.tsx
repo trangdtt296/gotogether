@@ -33,6 +33,26 @@ describe("DataTable", () => {
     expect(screen.getByText("Ăn phở Bát Đàn")).toBeInTheDocument();
   });
 
+  it("đang tải kết quả mới: giữ dòng cũ và báo đang tải", () => {
+    const table = (refreshing: boolean) => (
+      <DataTable
+        label="Nhiệm vụ"
+        columns={columns}
+        rows={rows}
+        getRowId={(r) => r.id}
+        empty={empty}
+        refreshing={refreshing}
+      />
+    );
+    const { rerender } = render(table(true));
+    expect(screen.getByText("Ăn phở Bát Đàn")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Đang tải");
+    expect(screen.getByRole("table")).toHaveAttribute("aria-busy", "true");
+    rerender(table(false));
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.getByRole("table")).not.toHaveAttribute("aria-busy");
+  });
+
   it("phân biệt chưa có dữ liệu với không có kết quả sau khi lọc", () => {
     const onClear = vi.fn();
     const { rerender } = render(

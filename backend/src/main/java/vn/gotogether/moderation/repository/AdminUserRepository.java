@@ -20,6 +20,7 @@ import vn.gotogether.moderation.dto.response.AdminUserHistory.UserReportRow;
 import vn.gotogether.moderation.dto.response.AdminUserHistory.UserStampRow;
 import vn.gotogether.moderation.dto.response.AdminUserHistory.UserViolationRow;
 import vn.gotogether.moderation.dto.response.AdminUserRow;
+import vn.gotogether.shared.persistence.SearchText;
 
 /** Tìm người dùng và lịch sử của một người (ADM-16). */
 @Repository
@@ -49,14 +50,18 @@ public class AdminUserRepository {
    */
   public Slice<AdminUserRow> search(
       String keyword, Long accountId, String email, Instant now, int page, int size) {
-    String like = like(keyword);
+    String like = SearchText.pattern(keyword);
     return page(
         "SELECT u.id, u.username, u.display_name, u.email, c.name AS city_name, u.created_at,"
             + " u.status, count(*) OVER() AS total"
             + " FROM app_user u LEFT JOIN city c ON c.id = u.main_city_id WHERE "
             + VISIBLE
             + " AND (? OR u.id = ? OR u.email_normalized = ?"
-            + "   OR (?::text IS NULL AND (u.username ILIKE ? OR u.display_name ILIKE ?)))"
+            + "   OR (?::text IS NULL AND ("
+            + SearchText.matches("u.username", keyword)
+            + " OR "
+            + SearchText.matches("u.display_name", keyword)
+            + ")))"
             + " ORDER BY (u.username = lower(?)) IS TRUE DESC, u.created_at DESC, u.id DESC",
         (rs, i) ->
             new AdminUserRow(
@@ -78,11 +83,6 @@ public class AdminUserRepository {
         like,
         like,
         keyword);
-  }
-
-  /** Tìm đúng nghĩa đen cả khi từ khóa có ký tự %, _. */
-  static String like(String keyword) {
-    return "%" + keyword.replaceAll("([\\\\%_])", "\\\\$1") + "%";
   }
 
   /** Mã tài khoản hiện ở APP-43 (BR-05). */

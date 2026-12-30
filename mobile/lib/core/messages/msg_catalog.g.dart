@@ -445,9 +445,11 @@ abstract final class MsgCode {
   static const MSG_A22_08 = "MSG-A22-08";
   static const MSG_A22_09 = "MSG-A22-09";
   static const MSG_A22_10 = "MSG-A22-10";
+  static const MSG_A22_11 = "MSG-A22-11";
   static const MSG_A23_01 = "MSG-A23-01";
   static const MSG_A23_02 = "MSG-A23-02";
   static const MSG_A23_03 = "MSG-A23-03";
+  static const MSG_A23_04 = "MSG-A23-04";
   static const MSG_A24_01 = "MSG-A24-01";
   static const MSG_A24_02 = "MSG-A24-02";
   static const MSG_A24_03 = "MSG-A24-03";
@@ -592,7 +594,7 @@ const Map<String, MsgInfo> msgCatalog = {
   "MSG-18-01": MsgInfo(code: "MSG-18-01", screen: "APP-18", type: "Lỗi", display: "Popup", title: "Chưa có quyền camera", body: "Bạn mở Cài đặt để cho GoTogether dùng camera nhé.", buttons: "Để sau, Mở Cài đặt"),
   "MSG-18-02": MsgInfo(code: "MSG-18-02", screen: "APP-18", type: "Xác nhận", display: "Popup", title: "Dừng làm nhiệm vụ?", body: "Check-in và ảnh vừa chụp sẽ bị hủy.", buttons: "Ở lại, Dừng"),
   "MSG-18-03": MsgInfo(code: "MSG-18-03", screen: "APP-18", type: "Lỗi", display: "Popup", title: "Chưa mở được camera", body: "Bạn thử lại nhé.", buttons: "Thử lại"),
-  "MSG-18-04": MsgInfo(code: "MSG-18-04", screen: "APP-18", type: "Lỗi", display: "Popup", title: "Chưa thấy đủ 2 người trong ảnh", body: "Ảnh kép cần có ít nhất 2 khuôn mặt. Bạn chụp lại sao cho thấy rõ mặt mọi người nhé.", buttons: "Chụp lại"),
+  "MSG-18-04": MsgInfo(code: "MSG-18-04", screen: "APP-18", type: "Lỗi", display: "Popup", title: "Chưa thấy đủ người trong ảnh", body: "Ảnh kép cần có ít nhất {số} khuôn mặt. Bạn chụp lại sao cho thấy rõ mặt mọi người nhé.", buttons: "Chụp lại"),
   "MSG-19-01": MsgInfo(code: "MSG-19-01", screen: "APP-19", type: "Thông báo", display: "Thông báo đẩy cho mọi thành viên", title: "", body: "{Tên nhóm} vừa hoàn thành “{tên nhiệm vụ}”! +{điểm} điểm.", buttons: ""),
   "MSG-19-02": MsgInfo(code: "MSG-19-02", screen: "APP-19", type: "Thông báo", display: "Toast trên APP-19", title: "", body: "Đang gửi ảnh…", buttons: ""),
   "MSG-19-03": MsgInfo(code: "MSG-19-03", screen: "APP-19", type: "Lỗi", display: "Banner đầu màn hình — dùng MSG-47-01 của APP-47 (không khóa app)", title: "Mất kết nối mạng", body: "Chưa gửi được ảnh vì không có mạng. Bạn kết nối lại rồi thử gửi trong thời gian còn lại nhé. Nếu hủy hoặc hết 2 phút thì phải check-in và chụp lại từ đầu.", buttons: "Hủy, Thử lại"),
@@ -905,12 +907,14 @@ const Map<String, MsgInfo> msgCatalog = {
   "MSG-A22-05": MsgInfo(code: "MSG-A22-05", screen: "ADM-22", type: "Lỗi", display: "Toast", title: "", body: "Phiên bản phải có dạng chính.phụ.vá, ví dụ 1.2.0.", buttons: ""),
   "MSG-A22-06": MsgInfo(code: "MSG-A22-06", screen: "ADM-22", type: "Lỗi", display: "Toast", title: "", body: "Đường dẫn cửa hàng phải bắt đầu bằng http:// hoặc https://.", buttons: ""),
   "MSG-A22-07": MsgInfo(code: "MSG-A22-07", screen: "ADM-22", type: "Lỗi", display: "Toast", title: "", body: "{nền tảng}: phiên bản tối thiểu không được lớn hơn phiên bản mới nhất.", buttons: ""),
-  "MSG-A22-08": MsgInfo(code: "MSG-A22-08", screen: "ADM-22", type: "Lỗi", display: "Toast", title: "", body: "Số thành viên tối thiểu để làm nhiệm vụ và số khuôn mặt tối thiểu không được lớn hơn số thành viên tối đa ({max}).", buttons: ""),
+  "MSG-A22-08": MsgInfo(code: "MSG-A22-08", screen: "ADM-22", type: "Lỗi", display: "Toast", title: "", body: "{tham số}: không được lớn hơn “{giới hạn}” ({max}).", buttons: ""),
   "MSG-A22-09": MsgInfo(code: "MSG-A22-09", screen: "ADM-22", type: "Xác nhận", display: "Popup", title: "Dọn dữ liệu đến hạn?", body: "Xóa vĩnh viễn {a} tài khoản đã quá 30 ngày chờ xóa và dữ liệu quá thời hạn lưu: {b} nhật ký đăng nhập, mã OTP, phiên xác thực; {c} tọa độ check-in; {d} thông báo. Không hoàn tác được.", buttons: "Hủy, Dọn dữ liệu"),
   "MSG-A22-10": MsgInfo(code: "MSG-A22-10", screen: "ADM-22", type: "Thông báo", display: "Toast", title: "", body: "Đã dọn: {a} tài khoản, {b} nhật ký, {c} tọa độ, {d} thông báo.", buttons: ""),
+  "MSG-A22-11": MsgInfo(code: "MSG-A22-11", screen: "ADM-22", type: "Lỗi", display: "Toast", title: "", body: "{tham số}: phải nhỏ hơn “{giới hạn}” ({max}).", buttons: ""),
   "MSG-A23-01": MsgInfo(code: "MSG-A23-01", screen: "ADM-23", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Email này đã có tài khoản quản trị.", buttons: ""),
   "MSG-A23-02": MsgInfo(code: "MSG-A23-02", screen: "ADM-23", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Bạn chọn nhà tài trợ / sự kiện cho vai trò này.", buttons: ""),
   "MSG-A23-03": MsgInfo(code: "MSG-A23-03", screen: "ADM-23", type: "Lỗi", display: "Popup", title: "", body: "Phải còn ít nhất 1 tài khoản Quản trị đang hoạt động.", buttons: "Đã hiểu"),
+  "MSG-A23-04": MsgInfo(code: "MSG-A23-04", screen: "ADM-23", type: "Lỗi", display: "Toast", title: "", body: "Bạn không thể khóa, đổi vai trò hoặc xóa tài khoản đang đăng nhập.", buttons: ""),
   "MSG-A24-01": MsgInfo(code: "MSG-A24-01", screen: "ADM-24", type: "Thông báo", display: "Khung", title: "", body: "Nếu email có tài khoản GoTogether, mã xác nhận đã được gửi tới hộp thư.", buttons: ""),
   "MSG-A24-02": MsgInfo(code: "MSG-A24-02", screen: "ADM-24", type: "Thông báo", display: "Khung", title: "Đã nhận yêu cầu xóa", body: "Tài khoản sẽ bị xóa vĩnh viễn vào {ngày}. Đăng nhập app trước ngày này nếu bạn đổi ý.", buttons: ""),
   "MSG-A24-03": MsgInfo(code: "MSG-A24-03", screen: "ADM-24", type: "Lỗi", display: "Khung", title: "Phiên xác nhận đã hết hạn", body: "Bạn gửi mã mới để làm lại nhé.", buttons: "Gửi mã mới"),

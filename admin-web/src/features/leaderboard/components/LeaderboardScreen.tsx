@@ -179,6 +179,7 @@ export function LeaderboardScreen() {
           rows={data?.items}
           getRowId={(e) => String(e.groupId)}
           loading={board.isLoading}
+          refreshing={board.isPlaceholderData}
           error={
             board.error
               ? { message: errorMessageOf(board.error), onRetry: () => board.refetch() }

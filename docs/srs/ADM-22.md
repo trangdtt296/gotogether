@@ -79,9 +79,10 @@ ADM-22 chỉnh các con số nghiệp vụ và bảo mật mà không cần sử
 | BR-02 | Không áp dụng ngược cho lượt đang diễn ra. |
 | BR-03 | Email: mọi nơi nhận email chấp nhận mọi định dạng hợp lệ (QĐ-43); không có tham số giới hạn tên miền email. |
 | BR-04 | Phiên bản tối thiểu không được lớn hơn phiên bản mới nhất của cùng nền tảng; so sánh theo BR-07 của APP-47. |
-| BR-05 | Số thành viên tối thiểu để làm nhiệm vụ và số khuôn mặt tối thiểu trong ảnh không lớn hơn số thành viên tối đa. |
+| BR-05 | Số khuôn mặt tối thiểu trong ảnh ≤ số thành viên tối thiểu để làm nhiệm vụ ≤ số thành viên tối đa. |
 | BR-06 | “Dọn dữ liệu đến hạn” làm cùng lúc (QĐ-82): (1) xóa vĩnh viễn và ẩn danh hóa tài khoản đã chờ xóa đủ 30 ngày (BR-03 của APP-42); (2) xóa tọa độ check-in, nhật ký đăng nhập có IP / thiết bị, nhật ký gửi mã OTP cũ hơn {thời hạn lưu} ngày (NFR-06); (3) xóa phiên xác thực email đã hết hạn (BR-10 của APP-49); (4) xóa thông báo cũ hơn 90 ngày (BR-02 của APP-39). Bấm lại nhiều lần vẫn an toàn: không còn gì đến hạn thì không làm gì. Hai admin bấm cùng lúc thì chỉ một lần chạy. |
 | BR-07 | Quy trình vận hành: Quản trị chạy “Dọn dữ liệu đến hạn” ít nhất 1 lần mỗi tuần; ô “Việc cần làm” ở ADM-02 nhắc khi có dữ liệu đến hạn. Nhật ký chỉ ghi số lượng từng loại, không ghi thông tin cá nhân. |
+| BR-08 | Các tham số liên quan phải khớp nhau: (1) lần sai bắt đầu báo số lần còn lại nhỏ hơn số lần sai tối đa; (2) ngưỡng đăng nhập thất bại: thiết bị không xác thực được ≤ thiết bị ≤ IP; (3) giới hạn gửi OTP: mỗi thiết bị ≤ mỗi IP; (4) điểm Dễ ≤ Vừa ≤ Khó; (5) số khuôn mặt tối thiểu ≤ số thành viên tối thiểu để làm nhiệm vụ ≤ số thành viên tối đa (BR-05). Chỉ chặn khi một trong hai tham số của cặp vừa được sửa; dữ liệu cũ đang lệch vẫn lưu được tham số khác. |
 
 ### Bảng tham số và giá trị mặc định (QĐ-47)
 
@@ -154,7 +155,8 @@ _Tham số hệ thống_
 | V-02 | Phiên bản app | Dạng chính.phụ.vá | MSG-A22-05 |
 | V-03 | Đường dẫn cửa hàng | Trống hoặc bắt đầu bằng http:// / https:// | MSG-A22-06 |
 | V-04 | Phiên bản tối thiểu (BR-04) | Không lớn hơn phiên bản mới nhất | MSG-A22-07 |
-| V-05 | Số thành viên (BR-05) | Hai số tối thiểu ≤ số tối đa | MSG-A22-08 |
+| V-05 | Số thành viên (BR-05) | Khuôn mặt tối thiểu ≤ thành viên tối thiểu ≤ thành viên tối đa | MSG-A22-08 |
+| V-06 | Tham số khớp nhau (BR-08) | Đúng các cặp ở BR-08 | Ngưỡng báo số lần còn lại: MSG-A22-11; các cặp khác: MSG-A22-08 |
 
 ## 9. Thông báo
 
@@ -169,16 +171,19 @@ _Tham số hệ thống_
 | MSG-A22-07 | Lỗi | Toast |  | {nền tảng}: phiên bản tối thiểu không được lớn hơn phiên bản mới nhất. |  |
 | MSG-A22-09 | Xác nhận | Popup | Dọn dữ liệu đến hạn? | Xóa vĩnh viễn {a} tài khoản đã quá 30 ngày chờ xóa và dữ liệu quá thời hạn lưu: {b} nhật ký đăng nhập, mã OTP, phiên xác thực; {c} tọa độ check-in; {d} thông báo. Không hoàn tác được. | Hủy, Dọn dữ liệu |
 | MSG-A22-10 | Thông báo | Toast |  | Đã dọn: {a} tài khoản, {b} nhật ký, {c} tọa độ, {d} thông báo. |  |
-| MSG-A22-08 | Lỗi | Toast |  | Số thành viên tối thiểu để làm nhiệm vụ và số khuôn mặt tối thiểu không được lớn hơn số thành viên tối đa ({max}). |  |
+| MSG-A22-11 | Lỗi | Dòng lỗi; máy chủ từ chối thì Toast |  | {tham số}: phải nhỏ hơn “{giới hạn}” ({max}). |  |
+| MSG-A22-08 | Lỗi | Dòng lỗi; máy chủ từ chối thì Toast |  | {tham số}: không được lớn hơn “{giới hạn}” ({max}). |  |
 
 ## 10. Tiêu chí nghiệm thu (Given / When / Then)
 
 | Mã | Cho trước (Given) | Khi (When) | Thì (Then) |
 | --- | --- | --- | --- |
-| AT-01 | Số lần sai tối đa đang là 5 | Đổi thành 3 và lưu | APP-03 khóa tạm sau 3 lần sai; MSG-03-04 hiện “3 lần”; nhật ký ghi 5 → 3 |
+| AT-01 | Số lần sai tối đa đang là 5, báo số lần còn lại từ lần 3 | Đổi số lần sai tối đa thành 3, báo từ lần 2 và lưu | APP-03 khóa tạm sau 3 lần sai; MSG-03-04 hiện “3 lần”; nhật ký ghi 5 → 3 |
 | AT-02 | Bán kính mặc định 100 m | Nhập 600 | Hiện MSG-A22-02 (30–500) |
 | AT-03 | Tài khoản A yêu cầu xóa 31 ngày trước, B yêu cầu xóa 10 ngày trước, B đã đăng nhập lại khôi phục; thời hạn lưu 90 ngày, có lượt check-in 91 ngày và 89 ngày trước | Bấm “Dọn dữ liệu”, xác nhận | A bị xóa vĩnh viễn, ẩn danh hóa (BR-03 của APP-42); B giữ nguyên; tọa độ lượt 91 ngày bị xóa, lượt 89 ngày giữ; hiện MSG-A22-10; nhật ký chỉ ghi số lượng (BR-06, BR-07) |
 | AT-04 | Không có dữ liệu đến hạn | Mở khối “Dọn dữ liệu đến hạn” | Nút “Dọn dữ liệu” mờ, hiện “Không có dữ liệu đến hạn”; gọi thẳng API dọn thì máy chủ không xóa gì (BR-06) |
+| AT-05 | Số lần sai tối đa đang là 5 | Đổi thành 3, báo số lần còn lại từ lần 9 | Hiện MSG-A22-11 ở dòng lỗi, nút “Lưu” mờ; gọi thẳng API thì máy chủ từ chối, không lưu gì (BR-08) |
+| AT-06 | Điểm Dễ 1, Vừa 2, Khó 3 | Đổi điểm Dễ thành 4 | Hiện MSG-A22-08, không lưu được (BR-08) |
 
 ## 11. Dữ liệu sử dụng
 

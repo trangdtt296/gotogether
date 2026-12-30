@@ -29,7 +29,8 @@ import vn.gotogether.shared.security.SecureTokens;
 
 /**
  * ADM-23 Tài khoản quản trị: danh sách, thêm + gửi lời mời, khóa / mở khóa (A1), đổi vai trò (A2),
- * gửi lại lời mời. Mọi thay đổi ghi nhật ký quản trị (BR-03).
+ * xóa lời mời, gửi lại lời mời. Không ai khóa, đổi vai trò, xóa được chính mình (BR-05). Mọi thay
+ * đổi ghi nhật ký quản trị (BR-03).
  */
 @Service
 @RequiredArgsConstructor
@@ -110,6 +111,7 @@ public class AdminAccountService {
     if (account.getStatus() == AdminAccountStatus.LOCKED) {
       return AdminAccountResponse.of(account);
     }
+    requireNotSelf(id, actor);
     requireAnotherActiveAdministrator(account); // V-03
     String before = account.getStatus().name();
     account.setStatus(AdminAccountStatus.LOCKED);
@@ -162,6 +164,7 @@ public class AdminAccountService {
     if (account.getRole() == role) {
       return AdminAccountResponse.of(account);
     }
+    requireNotSelf(id, actor);
     if (role != AdminRole.ADMIN) {
       requireAnotherActiveAdministrator(account); // V-03: hạ vai trò Quản trị cuối cùng
     }
@@ -203,6 +206,7 @@ public class AdminAccountService {
   @Transactional
   public void delete(long id, Actor actor) {
     AdminAccount account = require(id);
+    requireNotSelf(id, actor);
     if (account.getStatus() != AdminAccountStatus.INVITED || account.getLastLoginAt() != null) {
       throw new ApiException(
           ErrorCode.CONFLICT, "Chỉ xóa được tài khoản chưa kích hoạt. Hãy khóa tài khoản này.");
@@ -243,6 +247,13 @@ public class AdminAccountService {
 
   private AdminAccount require(long id) {
     return accounts.findByIdForUpdate(id).orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
+  }
+
+  /** BR-05, V-04: tránh Quản trị tự làm mất quyền vào Web admin của chính mình. */
+  private static void requireNotSelf(long id, Actor actor) {
+    if (String.valueOf(id).equals(actor.accountId())) {
+      throw new BusinessException(MsgCode.MSG_A23_04, HttpStatus.CONFLICT);
+    }
   }
 
   private static void requireMvpRole(AdminRole role) {
