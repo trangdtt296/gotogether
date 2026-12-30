@@ -9,7 +9,7 @@ chủ được phép tắt khi không có người dùng vì backend không còn
 | Backend | Render Free, khu vực Singapore (`render.yaml`) | 512 MB RAM, 0,1 CPU; tắt sau 15 phút không có request, request đầu mất 1–3 phút để khởi động; 750 giờ chạy / tháng cho cả tài khoản |
 | Database | Neon Free, khu vực Singapore | Tự tắt sau 5 phút không dùng; khoảng 1 GB / project |
 | Ảnh | Neon Object Storage (S3-compatible), cùng project Neon | 5 GB / project; Singapore; bucket công khai để app đọc ảnh, không có CDN |
-| Web admin | Vercel Hobby | Không dùng cho mục đích thương mại: chỉ cho giai đoạn thử |
+| Web admin | Vercel Hobby, khu vực Singapore (`admin-web/vercel.json`) | Không dùng cho mục đích thương mại: chỉ cho giai đoạn thử |
 | Email OTP | Brevo, gửi qua API HTTPS (`MAIL_MODE=brevo`) | Render Free chặn cổng SMTP 25, 465, 587 |
 | Push | Firebase project dev (`gotogether-dev`) | Như máy dev |
 
@@ -116,6 +116,8 @@ Cloudflare không (`CLIENT_IP_EDGE_PROXIES`).
    - `WEB_PROXY_SECRET` = đúng giá trị đã nhập ở Render (để nhật ký ghi đúng IP người dùng)
    - `NEXT_PUBLIC_APP_ENV` = `dev` (hiện nhãn DEV, để không nhầm với bản thật)
    - `NEXT_PUBLIC_MAP_TILE_URL`, `NEXT_PUBLIC_MAP_ATTRIBUTION`: như `.env.production.example`
+   Khu vực chạy đặt ở `admin-web/vercel.json` (`sin1`). Không đặt thì Vercel chạy ở Mỹ (`iad1`), mỗi
+   lần gọi API đi vòng Việt Nam → Mỹ → Singapore. Kiểm tra: header `x-vercel-id` có `::sin1::`.
 4. **Settings → Git → Production Branch** = `main`. Vercel vẫn tạo bản xem thử (Preview) cho nhánh
    khác; muốn tắt: **Settings → Git → Ignored Build Step** → chọn *Only build production*.
 5. Deploy xong, lấy địa chỉ (vd `https://gotogether-admin-dev.vercel.app`) điền vào `ADMIN_WEB_BASE_URL`

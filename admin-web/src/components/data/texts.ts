@@ -18,6 +18,7 @@ export const DATA_TEXT = {
   bulkActions: "Thao tác hàng loạt",
   filters: "Bộ lọc",
   search: "Tìm kiếm",
+  loading: "Đang tải",
   all: "Tất cả",
   actions: "Thao tác",
 } as const;

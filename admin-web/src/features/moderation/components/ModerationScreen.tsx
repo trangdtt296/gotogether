@@ -1,7 +1,8 @@
 "use client";
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { replaceQuery } from "@/lib/list/use-url-state";
 import { DataTable, FilterGrid, FilterItem, Pagination, type Column } from "@/components/data";
 import { PageHeader } from "@/components/layout";
 import { Badge, Card, Dropdown, EmptyState, Tabs } from "@/components/ui";
@@ -27,8 +28,6 @@ const STATUS_OPTIONS = [
 
 /** ADM-15 Báo cáo vi phạm: hàng chờ bên trái, mục đang mở bên phải; vị trí giữ trên URL. */
 export function ModerationScreen() {
-  const router = useRouter();
-  const pathname = usePathname();
   const search = useSearchParams();
   const list = useListParams(FILTER_KEYS);
   const { filters, page, pageSize } = list.params;
@@ -62,7 +61,7 @@ export function ModerationScreen() {
   const select = (id: number) => {
     const next = new URLSearchParams(search);
     next.set("id", String(id));
-    router.replace(`${pathname}?${next}`, { scroll: false });
+    replaceQuery(next);
   };
 
   const columns: Column<Row>[] = [
@@ -150,6 +149,7 @@ export function ModerationScreen() {
               getRowId={(r) => String(r.id)}
               activeRowId={selectedId ? String(selectedId) : undefined}
               loading={items.isLoading}
+              refreshing={items.isPlaceholderData}
               error={
                 items.error
                   ? { message: errorMessageOf(items.error), onRetry: () => items.refetch() }
@@ -185,11 +185,7 @@ export function ModerationScreen() {
                   <ModerationDetail
                     key={selectedId}
                     id={selectedId}
-                    onMoved={() =>
-                      router.replace(`${pathname}?queue=PHOTO_REMOVAL&id=${selectedId}`, {
-                        scroll: false,
-                      })
-                    }
+                    onMoved={() => replaceQuery(`queue=PHOTO_REMOVAL&id=${selectedId}`)}
                   />
                 </div>
               ) : (

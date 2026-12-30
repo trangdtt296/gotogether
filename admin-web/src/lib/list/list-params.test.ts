@@ -1,14 +1,10 @@
 import { act, renderHook } from "@testing-library/react";
+import { openUrl, useTestSearchParams } from "@/test/search-params";
 import { parseListParams, toListSearch, toPageQuery } from "./list-params";
 import { useListParams } from "./use-list-params";
 
-const replace = vi.fn();
-let currentSearch = "";
-vi.mock("next/navigation", () => ({
-  useRouter: () => ({ replace }),
-  usePathname: () => "/missions",
-  useSearchParams: () => new URLSearchParams(currentSearch),
-}));
+vi.mock("next/navigation", () => ({ useSearchParams: () => useTestSearchParams() }));
+const url = () => window.location.pathname + window.location.search;
 
 const KEYS = ["status", "q"] as const;
 
@@ -39,25 +35,20 @@ describe("parseListParams / toListSearch", () => {
 });
 
 describe("useListParams", () => {
-  beforeEach(() => {
-    replace.mockClear();
-    currentSearch = "page=4&status=ACTIVE";
-  });
+  beforeEach(() => openUrl("/missions?page=4&status=ACTIVE"));
 
   it("đổi bộ lọc thì về trang 1, giữ bộ lọc khác", () => {
     const { result } = renderHook(() => useListParams(KEYS));
     act(() => result.current.setFilter("q", " hồ gươm "));
-    expect(replace).toHaveBeenCalledWith("/missions?status=ACTIVE&q=h%E1%BB%93+g%C6%B0%C6%A1m", {
-      scroll: false,
-    });
+    expect(url()).toBe("/missions?status=ACTIVE&q=h%E1%BB%93+g%C6%B0%C6%A1m");
   });
 
   it("chuyển trang giữ bộ lọc; xóa lọc về đường dẫn gốc", () => {
     const { result } = renderHook(() => useListParams(KEYS));
     act(() => result.current.setPage(5));
-    expect(replace).toHaveBeenLastCalledWith("/missions?status=ACTIVE&page=5", { scroll: false });
+    expect(url()).toBe("/missions?status=ACTIVE&page=5");
     act(() => result.current.clearFilters());
-    expect(replace).toHaveBeenLastCalledWith("/missions", { scroll: false });
+    expect(url()).toBe("/missions");
   });
 
   it("nhãn bộ lọc đang bật cho DataTable", () => {

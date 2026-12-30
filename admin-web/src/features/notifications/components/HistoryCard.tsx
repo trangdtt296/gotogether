@@ -110,6 +110,7 @@ export function HistoryCard() {
         rows={history.data?.items}
         getRowId={(r) => String(r.id)}
         loading={history.isLoading}
+        refreshing={history.isPlaceholderData}
         error={
           history.error
             ? { message: errorMessageOf(history.error), onRetry: () => history.refetch() }

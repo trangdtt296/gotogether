@@ -197,6 +197,7 @@ export function AuditLogScreen() {
           rows={rangeError ? [] : logs.data?.items}
           getRowId={(r) => String(r.id)}
           loading={logs.isLoading}
+          refreshing={logs.isPlaceholderData}
           error={
             logs.error
               ? {

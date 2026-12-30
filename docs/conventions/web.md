@@ -94,6 +94,8 @@ const query = useMissions(list.params);
 - Tóm tắt trạng thái / số liệu đầu màn dùng `StatCardGroup` + `StatCard` (ô icon màu, nhãn, giá trị lớn).
 - Danh sách lớn: bộ lọc, sắp xếp, phân trang làm ở API. Trạng thái nằm trên URL nên F5, chia sẻ link, đăng nhập lại, bấm Back đều giữ nguyên. Áp dụng cho mọi màn có bộ lọc, tab hoặc phân trang, kể cả danh mục nhỏ lọc trên trình duyệt; nội dung chưa lưu thì không đưa lên URL. Test dùng `src/test/search-params.ts` để giả thanh địa chỉ.
 - Đổi bộ lọc, sắp xếp hoặc cỡ trang thì tự về trang 1.
+- Đổi `?…` mà vẫn ở cùng trang thì dùng `replaceQuery` / `pushQuery` (`lib/list/use-url-state`), không dùng `router.replace` / `router.push`: router gọi máy chủ web một lượt rồi mới đổi URL, API phải chờ thêm.
+- Bảng dùng `placeholderData: keepPreviousData` phải truyền `refreshing={query.isPlaceholderData}`: giữ dòng cũ (mờ đi) và hiện vạch đang tải ở đầu bảng.
 
 ### Form
 ```tsx

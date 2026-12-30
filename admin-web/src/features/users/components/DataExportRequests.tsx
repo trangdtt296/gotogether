@@ -137,6 +137,7 @@ export function DataExportRequests({ onOpenUser }: { onOpenUser: (id: number) =>
         rows={requests.data?.items}
         getRowId={(r) => String(r.id)}
         loading={requests.isLoading}
+        refreshing={requests.isPlaceholderData}
         error={
           requests.error
             ? { message: errorMessageOf(requests.error), onRetry: () => requests.refetch() }

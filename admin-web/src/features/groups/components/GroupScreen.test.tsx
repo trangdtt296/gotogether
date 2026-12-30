@@ -16,10 +16,7 @@ vi.stubGlobal(
     disconnect() {}
   },
 );
-const push = vi.fn();
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push, replace: vi.fn() }),
-  usePathname: () => "/groups",
   useSearchParams: () => useTestSearchParams(),
 }));
 
@@ -84,7 +81,6 @@ function renderScreen({
   respond?: () => Response;
 } = {}) {
   openUrl(`/groups?${search}`);
-  push.mockClear();
   const sent: { path: string; body: unknown }[] = [];
   const page = (items: object[]) =>
     HttpResponse.json({
@@ -150,7 +146,7 @@ describe("GroupScreen (ADM-17)", () => {
   it("luồng chính 1 (ADM-17): hiện danh sách nhóm, bấm dòng thì mở chi tiết", async () => {
     renderScreen({ search: "", found: [row, { ...row, id: 6, name: "Gió Mùa" }] });
     fireEvent.click(await screen.findByText("Gió Mùa"));
-    expect(push).toHaveBeenCalledWith("/groups?id=6", { scroll: false });
+    expect(window.location.pathname + window.location.search).toBe("/groups?id=6");
   });
 
   it("luồng chính 1 (ADM-17): tìm mã chỉ ra một nhóm thì mở thẳng chi tiết", async () => {

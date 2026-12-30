@@ -124,6 +124,7 @@ export function ProposalQueueScreen() {
           rows={proposals.data?.items}
           getRowId={(p) => String(p.id)}
           loading={proposals.isLoading}
+          refreshing={proposals.isPlaceholderData}
           error={
             proposals.error
               ? // MSG-A06-01 / MSG-A06-02 (E1): cùng nội dung với MSG chung
