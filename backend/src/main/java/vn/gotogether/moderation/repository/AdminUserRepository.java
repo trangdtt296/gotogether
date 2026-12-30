@@ -57,12 +57,12 @@ public class AdminUserRepository {
             + " FROM app_user u LEFT JOIN city c ON c.id = u.main_city_id WHERE "
             + VISIBLE
             + " AND (? OR u.id = ? OR u.email_normalized = ?"
-            + "   OR (?::text IS NULL AND (unaccent(u.username) ILIKE unaccent(?)"
-            + "     OR unaccent(u.display_name) ILIKE unaccent(?))))"
-            + " ORDER BY (u.username = lower(?)) IS TRUE DESC,"
-            // Từ khóa có dấu: tên khớp đúng dấu đứng trước tên chỉ khớp khi bỏ dấu (ADM-16 AT-07)
-            + " (?::text <> unaccent(?) AND normalize(u.display_name) ILIKE ?) IS TRUE DESC,"
-            + " u.created_at DESC, u.id DESC",
+            + "   OR (?::text IS NULL AND ("
+            + SearchText.matches("u.username", keyword)
+            + " OR "
+            + SearchText.matches("u.display_name", keyword)
+            + ")))"
+            + " ORDER BY (u.username = lower(?)) IS TRUE DESC, u.created_at DESC, u.id DESC",
         (rs, i) ->
             new AdminUserRow(
                 rs.getLong("id"),
@@ -82,10 +82,7 @@ public class AdminUserRepository {
         email,
         like,
         like,
-        keyword,
-        like,
-        like,
-        like);
+        keyword);
   }
 
   /** Mã tài khoản hiện ở APP-43 (BR-05). */

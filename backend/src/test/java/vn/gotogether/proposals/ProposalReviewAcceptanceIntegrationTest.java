@@ -40,7 +40,9 @@ class ProposalReviewAcceptanceIntegrationTest {
     for (String q : List.of("zt an pho", "ZT ĂN PHỞ", "zt do thuy", "zt_search", "pho 100%")) {
       assertThat(found(q, city)).as(q).containsExactly(proposal);
     }
-    assertThat(found("zt%pho", city)).isEmpty();
+    for (String q : List.of("zt%pho", "ăn phô", "đỗ thuý")) {
+      assertThat(found(q, city)).as(q).isEmpty();
+    }
   }
 
   @Test

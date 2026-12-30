@@ -169,9 +169,13 @@ public class MissionLibraryRepository {
   private static String where(MissionFilter f, Map<String, Object> params) {
     StringBuilder sql = new StringBuilder("WHERE TRUE");
     if (f.keyword() != null) {
-      sql.append(
-          " AND (unaccent(r.title) ILIKE unaccent(:keyword) OR unaccent(r.code) ILIKE"
-              + " unaccent(:keyword) OR unaccent(COALESCE(r.address, '')) ILIKE unaccent(:keyword))");
+      sql.append(" AND (")
+          .append(SearchText.matches("r.title", f.keyword(), ":keyword"))
+          .append(" OR ")
+          .append(SearchText.matches("r.code", f.keyword(), ":keyword"))
+          .append(" OR ")
+          .append(SearchText.matches("COALESCE(r.address, '')", f.keyword(), ":keyword"))
+          .append(")");
       params.put("keyword", SearchText.contains(f.keyword()));
     }
     equal(sql, params, "city_id", "cityId", f.cityId());

@@ -149,9 +149,13 @@ public class MissionScheduleRepository {
         LEFT JOIN season_week w ON w.id = ms.season_week_id
         WHERE m.deleted = FALSE AND m.status = 'READY' AND m.city_id = :cityId
           AND (ms.season_id IS NULL OR ms.season_id = :seasonId)
-          AND (CAST(:keyword AS TEXT) IS NULL
-               OR unaccent(m.title) ILIKE unaccent(:keyword) ESCAPE '\\'
-               OR unaccent(m.code) ILIKE unaccent(:keyword) ESCAPE '\\')
+          AND (CAST(:keyword AS TEXT) IS NULL"""
+            + " OR "
+            + SearchText.matches("m.title", keyword, ":keyword")
+            + " OR "
+            + SearchText.matches("m.code", keyword, ":keyword")
+            + """
+        )
           AND (CAST(:difficulty AS TEXT) IS NULL OR m.difficulty = :difficulty)
         ORDER BY m.code
         """;

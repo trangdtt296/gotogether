@@ -106,32 +106,22 @@ class AdminUserAcceptanceIntegrationTest {
           .andExpect(jsonPath("$.totalItems").value(1))
           .andExpect(jsonPath("$.items[0].id").value(user));
     }
-    // Gõ có dấu vẫn ra tên đăng nhập (luôn không dấu)
-    jdbc.update("UPDATE app_user SET username = ? WHERE id = ?", "thuytrang" + seed, user);
-    search("thuỳtrang" + seed).andExpect(jsonPath("$.items[0].id").value(user));
   }
 
   @Test
-  void AT_07_ADM16_tuKhoaCoDau_tenKhopDungDauDungTruoc() throws Exception {
-    jdbc.update(
-        "UPDATE app_user SET display_name = ?, created_at = now() - interval '1 day' WHERE id = ?",
-        "Thuỳ " + seed,
-        user);
-    long newer =
-        jdbc.queryForObject(
-            "INSERT INTO app_user (username, display_name, status, created_at)"
-                + " VALUES (?, ?, 'ACTIVE', now()) RETURNING id",
-            Long.class,
-            "zt_at07_" + seed,
-            "Thuy " + seed);
-    search("thuỳ " + seed)
-        .andExpect(jsonPath("$.totalItems").value(2))
-        .andExpect(jsonPath("$.items[0].id").value(user))
-        .andExpect(jsonPath("$.items[1].id").value(newer));
-    // Không gõ dấu thì vẫn xếp theo người mới tham gia
-    search("thuy " + seed)
-        .andExpect(jsonPath("$.totalItems").value(2))
-        .andExpect(jsonPath("$.items[0].id").value(newer));
+  void AT_07_ADM16_goCoDau_phaiKhopDungDau() throws Exception {
+    jdbc.update("UPDATE app_user SET display_name = ? WHERE id = ?", "Đỗ Thuỳ " + seed, user);
+    for (String q : List.of("THUỲ " + seed, "đỗ thuỳ " + seed)) {
+      search(q)
+          .andExpect(jsonPath("$.totalItems").value(1))
+          .andExpect(jsonPath("$.items[0].id").value(user));
+    }
+    for (String q : List.of("thuý " + seed, "thụy " + seed, "đo thuy " + seed)) {
+      search(q).andExpect(jsonPath("$.totalItems").value(0));
+    }
+    jdbc.update("UPDATE app_user SET display_name = ? WHERE id = ?", "Do Thuy " + seed, user);
+    search("thuỳ " + seed).andExpect(jsonPath("$.totalItems").value(0));
+    search("đo thuy " + seed).andExpect(jsonPath("$.totalItems").value(0));
   }
 
   @Test

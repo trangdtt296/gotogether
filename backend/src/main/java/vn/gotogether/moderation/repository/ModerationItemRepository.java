@@ -352,7 +352,9 @@ public class ModerationItemRepository {
   public List<ReportedCompletion> searchCompletions(String keyword, int limit) {
     return jdbc.query(
         COMPLETION
-            + " WHERE unaccent(g.name) ILIKE unaccent(?) OR g.invite_code = upper(?)"
+            + " WHERE "
+            + SearchText.matches("g.name", keyword)
+            + " OR g.invite_code = upper(?)"
             + " ORDER BY c.completed_at DESC, c.id DESC LIMIT ?",
         ModerationItemRepository::completion,
         SearchText.contains(keyword),

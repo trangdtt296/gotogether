@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import vn.gotogether.missions.dto.request.SaveScheduleRequest;
 import vn.gotogether.missions.dto.request.SaveScheduleRequest.ScheduleChange;
 import vn.gotogether.missions.dto.response.HomeResponse.MissionAreaStatus;
+import vn.gotogether.missions.dto.response.ScheduleCandidateResponse;
 import vn.gotogether.missions.dto.response.ScheduleGridResponse.Week;
 import vn.gotogether.missions.service.HomeService;
 import vn.gotogether.missions.service.MissionLibraryService;
@@ -101,6 +102,25 @@ class MissionScheduleAcceptanceIntegrationTest {
     assertThat(error.getParams()).containsEntry("x", 2);
     assertThat(missionsOf(week(season, 7))).isEmpty();
     assertThat(missionsOf(week(season, 2))).containsExactly(x);
+  }
+
+  @Test
+  void quyTacChung_ADM05_goKhongDauRaChuCoDau_goCoDauKhopDungDau() {
+    long season = draftSeason("ZT mùa", LocalDate.now(clock).plusDays(7), 4);
+    for (String title : List.of("Đi dạo", "Dừa xiêm")) {
+      long id = mission("ZT-F" + title.length(), "EASY");
+      jdbc.update("UPDATE mission SET title = ? WHERE id = ?", title, id);
+    }
+    assertThat(titles(season, "d")).containsExactlyInAnyOrder("Đi dạo", "Dừa xiêm");
+    assertThat(titles(season, "đ")).containsExactly("Đi dạo");
+    assertThat(titles(season, "DỪA")).containsExactly("Dừa xiêm");
+    assertThat(titles(season, "dứa")).isEmpty();
+  }
+
+  private List<String> titles(long season, String keyword) {
+    return schedule.candidates(season, cityId, keyword, null).stream()
+        .map(ScheduleCandidateResponse::title)
+        .toList();
   }
 
   @Test

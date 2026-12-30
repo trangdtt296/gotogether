@@ -56,7 +56,9 @@ public class AdminGroupRepository {
             + " FROM player_group g JOIN city c ON c.id = g.city_id"
             + " JOIN app_user u ON u.id = g.leader_user_id"
             + " WHERE NOT g.deleted AND (?::bigint IS NULL OR g.city_id = ?)"
-            + " AND (unaccent(g.name) ILIKE unaccent(?) OR g.invite_code = upper(?))"
+            + " AND ("
+            + SearchText.matches("g.name", keyword)
+            + " OR g.invite_code = upper(?))"
             + " ORDER BY (g.invite_code = upper(?)) DESC, (g.status = 'ACTIVE') DESC,"
             + " g.created_at DESC, g.id DESC",
         (rs, i) ->

@@ -107,9 +107,13 @@ public class ProposalQueueRepository {
     if (f.keyword() != null) {
       // Tìm theo tên đề xuất hoặc người gửi
       String like = SearchText.contains(f.keyword());
-      sql.append(
-          " AND (unaccent(p.title) ILIKE unaccent(?) OR unaccent(u.display_name) ILIKE unaccent(?)"
-              + " OR unaccent(u.username) ILIKE unaccent(?))");
+      sql.append(" AND (")
+          .append(SearchText.matches("p.title", f.keyword()))
+          .append(" OR ")
+          .append(SearchText.matches("u.display_name", f.keyword()))
+          .append(" OR ")
+          .append(SearchText.matches("u.username", f.keyword()))
+          .append(")");
       Collections.addAll(args, like, like, like);
     }
     return sql.toString();
