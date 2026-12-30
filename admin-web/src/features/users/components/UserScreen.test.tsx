@@ -5,6 +5,7 @@ import { SessionProvider } from "@/lib/auth/session-context";
 import { Providers } from "@/app/providers";
 import { clearToasts } from "@/components/ui";
 import { server } from "@/test/msw/server";
+import { openUrl, useTestSearchParams } from "@/test/search-params";
 import { UserScreen } from "./UserScreen";
 
 afterEach(clearToasts);
@@ -17,12 +18,11 @@ vi.stubGlobal(
     disconnect() {}
   },
 );
-let url = "";
 const push = vi.fn();
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push, replace: vi.fn() }),
   usePathname: () => "/users",
-  useSearchParams: () => new URLSearchParams(url),
+  useSearchParams: () => useTestSearchParams(),
 }));
 
 const user = {
@@ -57,7 +57,7 @@ function renderScreen({
   detail?: object;
   lock?: () => Response;
 } = {}) {
-  url = search;
+  openUrl(`/users?${search}`);
   push.mockClear();
   const sent: { path: string; body: unknown }[] = [];
   const page = (items: object[]) =>
@@ -237,5 +237,13 @@ describe("UserScreen (ADM-16)", () => {
     expect(sent).toEqual([
       { path: "7/birth-date", body: { birthDate: "2015-01-02", reportId: 31 } },
     ]);
+  });
+
+  it("Lịch sử (ADM-16): tab đang mở nằm trên URL, mở người khác thì về tab đầu", async () => {
+    renderScreen({ search: "id=7&historyTab=reports&historyPage=2" });
+    const reports = await screen.findByRole("tab", { name: "Báo cáo" });
+    expect(reports).toHaveAttribute("aria-selected", "true");
+    fireEvent.mouseDown(screen.getByRole("tab", { name: "Tem" }));
+    await waitFor(() => expect(window.location.search).toBe("?id=7&historyTab=stamps"));
   });
 });

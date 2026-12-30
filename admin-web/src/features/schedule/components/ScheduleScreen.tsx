@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { UnsavedChangesGuard } from "@/components/feedback/UnsavedChanges/UnsavedChanges";
 import { FilterGrid, FilterWide, LoadError } from "@/components/data";
 import { PageHeader } from "@/components/layout";
@@ -54,6 +54,7 @@ import { api, unwrap } from "@/lib/api/client";
 import { useCan } from "@/lib/auth/session-context";
 import { errorMessageOf, isBusinessError } from "@/lib/http";
 import { formatDayMonth } from "@/lib/format";
+import { useUrlState } from "@/lib/list/use-url-state";
 import { msgButtons, requireMsg } from "@/lib/messages";
 import { MissionPickerDialog } from "./MissionPickerDialog";
 import { MissionPreviewDialog } from "./MissionPreviewDialog";
@@ -72,24 +73,32 @@ const toMission = (c: ScheduleCandidate): ScheduleMission => ({
 });
 const diff = (d: SlotName) => d.toLowerCase() as Difficulty;
 
+/** Lọc nhiệm vụ theo đã xếp vào lịch hay chưa. */
+const PLACEMENTS = ["all", "placed", "unplaced"] as const;
+
 /** ADM-05 Lịch nhiệm vụ: lưới tuần × 3 chỗ, kéo nhiệm vụ từ kho vào rồi Lưu lịch. */
 export function ScheduleScreen() {
   const queryClient = useQueryClient();
   const router = useRouter();
   const canEditCities = useCan("ADM-18");
   const canEditSeasons = useCan("ADM-19");
-  const [chosenSeason, setSeasonId] = useState<number | null>(null);
-  const [chosenCity, setCityId] = useState<number | null>(null);
+  // Thành phố, mùa, bộ lọc nằm trên URL; lịch chưa lưu thì không
+  const [search, setUrl] = useUrlState();
   const [draft, setDraft] = useState<Draft>({});
   const [held, setHeld] = useState<Held | null>(null);
   const [over, setOver] = useState<string | null>(null);
   const [preview, setPreview] = useState<ScheduleMission | null>(null);
   /** Ô đang chọn nhiệm vụ bằng dấu + */
   const [picking, setPicking] = useState<{ week: ScheduleWeek; slot: SlotName } | null>(null);
-  const [keyword, setKeyword] = useState("");
-  const [difficulty, setDifficulty] = useState("");
+  const [keyword, setKeyword] = useState(search.get("q") ?? "");
+  // Ngừng gõ mới ghi: Safari giới hạn số lần đổi URL
+  useEffect(() => {
+    const timer = setTimeout(() => setUrl({ q: keyword.trim() }), 300);
+    return () => clearTimeout(timer);
+  }, [keyword, setUrl]);
+  const difficulty = SLOTS.find((s) => s === search.get("difficulty")) ?? "";
   /** Lọc theo đã xếp vào lịch hay chưa (chỉ lọc trên máy, theo bản nháp đang xem). */
-  const [placement, setPlacement] = useState<"all" | "placed" | "unplaced">("all");
+  const placement = PLACEMENTS.find((p) => p === search.get("placement")) ?? "all";
   // Đổi mùa / thành phố khi còn thay đổi chưa lưu thì hỏi trước (MSG-A26-12)
   const [pendingSelect, setPendingSelect] = useState<(() => void) | null>(null);
   const [confirmingSave, setConfirmingSave] = useState(false);
@@ -107,7 +116,8 @@ export function ScheduleScreen() {
 
   // Ô 1: mặc định mùa đang chạy, không có thì mùa sắp diễn ra gần nhất, không thì mùa mới nhất
   // Mỗi thành phố một mùa riêng (QĐ-77) nên chọn thành phố trước, ô mùa chỉ liệt kê mùa của nó
-  const cityId = chosenCity ?? cities.data?.[0]?.id ?? null;
+  const cityParam = Number(search.get("cityId"));
+  const cityId = (cities.data?.find((c) => c.id === cityParam) ?? cities.data?.[0])?.id ?? null;
   // Mùa đã kết thúc không còn gì để xếp nên không liệt kê
   const list = (seasons.data ?? []).filter(
     (s) => s.cityId === cityId && s.status !== "ENDED" && s.status !== "FINALIZED",
@@ -117,7 +127,8 @@ export function ScheduleScreen() {
     [...list].reverse().find((s) => s.status === "UPCOMING") ??
     list.find((s) => s.status === "DRAFT") ??
     list[0];
-  const seasonId = chosenSeason ?? defaultSeason?.id ?? null;
+  const seasonParam = Number(search.get("seasonId"));
+  const seasonId = (list.find((s) => s.id === seasonParam) ?? defaultSeason)?.id ?? null;
 
   const ready = seasonId !== null && cityId !== null;
   const grid = useQuery({
@@ -309,8 +320,7 @@ export function ScheduleScreen() {
             onValueChange={(v) =>
               guarded(() => {
                 resetEditing();
-                setSeasonId(null);
-                setCityId(Number(v));
+                setUrl({ cityId: v, seasonId: undefined });
               })
             }
           />
@@ -327,7 +337,8 @@ export function ScheduleScreen() {
             onValueChange={(v) =>
               guarded(() => {
                 resetEditing();
-                setSeasonId(Number(v));
+                // Ghi cả thành phố để link gửi đi mở đúng mùa này
+                setUrl({ cityId: String(cityId), seasonId: v });
               })
             }
           />
@@ -615,7 +626,7 @@ export function ScheduleScreen() {
                   clearable
                   options={SLOTS.map((s) => ({ value: s, label: SLOT_LABEL[s] }))}
                   value={difficulty}
-                  onValueChange={setDifficulty}
+                  onValueChange={(v) => setUrl({ difficulty: v })}
                 />
                 <Select
                   label="Trạng thái"
@@ -625,7 +636,7 @@ export function ScheduleScreen() {
                     { value: "unplaced", label: "Chưa xếp" },
                   ]}
                   value={placement}
-                  onValueChange={(v) => setPlacement(v as "all" | "placed" | "unplaced")}
+                  onValueChange={(v) => setUrl({ placement: v === "all" ? undefined : v })}
                 />
               </div>
               {candidates.isLoading && <Skeleton height={64} radius="var(--radius-md)" />}

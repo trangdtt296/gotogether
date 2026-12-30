@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { SessionProvider } from "@/lib/auth/session-context";
 import { server } from "@/test/msw/server";
+import { openUrl, useTestSearchParams } from "@/test/search-params";
 import { AdminAccountsScreen } from "./AdminAccountsScreen";
 
 vi.stubGlobal(
@@ -16,7 +17,7 @@ vi.stubGlobal(
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
   usePathname: () => "/admins",
-  useSearchParams: () => new URLSearchParams(),
+  useSearchParams: () => useTestSearchParams(),
 }));
 
 const only = {
@@ -27,6 +28,8 @@ const only = {
   status: "ACTIVE",
   lastLoginAt: null,
 };
+
+afterEach(() => openUrl("/"));
 
 describe("AdminAccountsScreen (ADM-23)", () => {
   it("AT-02 (ADM-23): chỉ còn 1 Quản trị, bấm khóa thì máy chủ từ chối và hiện popup MSG-A23-03", async () => {

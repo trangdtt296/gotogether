@@ -2,7 +2,6 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { UnsavedChangesGuard } from "@/components/feedback/UnsavedChanges/UnsavedChanges";
 import { LoadError } from "@/components/data";
@@ -26,6 +25,7 @@ import { DueDataPanel } from "@/features/operations/components/DueDataPanel";
 import { DUE_DATA_TAB } from "@/features/operations/types";
 import { api, unwrap } from "@/lib/api/client";
 import { errorMessageOf, isBusinessError } from "@/lib/http";
+import { useUrlState } from "@/lib/list/use-url-state";
 import { outOfRangeMsg, SETTINGS_MSG, settingsConfirm } from "@/features/settings/messages";
 import { requireMsg } from "@/lib/messages";
 import {
@@ -75,7 +75,8 @@ function SettingsForm({ data }: { data: SystemParameters }) {
   const [words, setWords] = useState<Partial<Record<WordListId, string>>>({});
   const [step, setStep] = useState<"save" | "maintenance" | null>(null);
   // ADM-02 “Việc cần làm” mở thẳng tab Dọn dữ liệu (?tab=DUE_DATA)
-  const [tab, setTab] = useState<string | null>(useSearchParams().get("tab"));
+  const [search, setUrl] = useUrlState();
+  const tab = search.get("tab");
 
   const byKey = new Map(data.parameters.map((p) => [p.key, p]));
   const valueOf = (key: string) => draft[key] ?? byKey.get(key)?.value ?? "";
@@ -204,7 +205,12 @@ function SettingsForm({ data }: { data: SystemParameters }) {
         }
       />
 
-      <Tabs label="Nhóm tham số" items={tabs} value={activeTab} onValueChange={setTab}>
+      <Tabs
+        label="Nhóm tham số"
+        items={tabs}
+        value={activeTab}
+        onValueChange={(v) => setUrl({ tab: v })}
+      >
         {groups.map((g) => (
           <TabPanel key={g.code} value={g.code}>
             <Card>

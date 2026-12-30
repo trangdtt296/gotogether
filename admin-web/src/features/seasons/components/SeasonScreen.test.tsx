@@ -4,6 +4,7 @@ import { http, HttpResponse } from "msw";
 import { toast } from "@/components/ui";
 import { SessionProvider } from "@/lib/auth/session-context";
 import { server } from "@/test/msw/server";
+import { openUrl, useTestSearchParams } from "@/test/search-params";
 import { SeasonScreen } from "./SeasonScreen";
 
 vi.mock("@/components/ui", async (importOriginal) => ({
@@ -13,7 +14,7 @@ vi.mock("@/components/ui", async (importOriginal) => ({
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
   usePathname: () => "/seasons",
-  useSearchParams: () => new URLSearchParams(),
+  useSearchParams: () => useTestSearchParams(),
 }));
 vi.stubGlobal(
   "ResizeObserver",
@@ -68,6 +69,8 @@ function renderScreen() {
 
 const rowOf = async (name: string) =>
   (await screen.findByText(name)).closest("tr") as HTMLTableRowElement;
+
+afterEach(() => openUrl("/"));
 
 describe("SeasonScreen – chốt mùa (ADM-19, QĐ-82)", () => {
   it("AT-04 (ADM-19): mùa kết thúc đủ 1 ngày có nhãn Chờ chốt và nút Chốt mùa, mùa vừa kết thúc thì không", async () => {

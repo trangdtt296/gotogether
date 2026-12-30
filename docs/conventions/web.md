@@ -42,7 +42,7 @@ src/
 | Framework | Next.js 16 (App Router), React 19; chặn trang bằng `src/proxy.ts` | `middleware.ts` (Next 16 đổi tên thành Proxy) |
 | Gọi API | `api` (openapi-fetch) + `unwrap()` trong `lib/api/client.ts`; kiểu sinh từ OpenAPI (`npm run gen:api`) | `fetch` tay, tự khai báo interface cho response |
 | Dữ liệu server | TanStack Query; lỗi chung cấu hình ở `lib/query/query-client.ts` | Tự `useEffect` + `useState` để gọi API |
-| Trạng thái danh sách | `useListParams` (URL) | `useState` cho bộ lọc / trang |
+| Trạng thái danh sách, bộ lọc, tab | Trên URL: `useListParams` (phân trang ở API), `useClientTable` (danh mục nhỏ), `useUrlState` / `useUrlPaging` (tab, bộ lọc riêng của màn) | `useState` cho bộ lọc / trang |
 | Form | react-hook-form + zod 4 (`z.url()`, `z.email()`…) + `applyApiErrorToForm` | |
 | Hộp thoại, menu, tab, select, tooltip | Radix UI (`radix-ui`), bọc trong `components/ui/*` với CSS Modules + `tokens.css` | Tự viết hành vi bàn phím / focus |
 | Test | vitest + Testing Library; giả lập API bằng **MSW** (`src/test/msw/server.ts`) | `vi.spyOn(fetch)` |
@@ -92,7 +92,7 @@ const query = useMissions(list.params);
 ```
 - Màn có bảng dùng `FilterPanel` + `DataTable` + `Pagination`; nút chính (Thêm, Xuất CSV) đặt ở `PageHeader.actions`. `FilterPanel`: ô tìm và mọi bộ lọc luôn hiện, không thu gọn; nút "Tìm kiếm" (có icon và chữ) ở góc phải, không tự dựng ô tìm riêng; ô lọc rộng 224px, ô tìm gấp đôi (màn ít ô co được tới 400px để vừa một hàng; chỉ tìm tên ngắn thì đặt `search.short` cho bằng ô lọc, vd Danh mục thành phố), xếp nối tiếp và hết chỗ thì xuống hàng (máy tính bảng 2 cột, điện thoại 1 cột); nút "Tìm kiếm" luôn sát mép phải khung; màn không có nút "Tìm kiếm" (Dashboard, Lịch, Bảng xếp hạng…) dùng `FilterGrid` + `FilterItem` để có cùng lưới, không đặt bề rộng riêng (phần không phải ô lọc, vd tiến độ xếp lịch, đặt trong `FilterWide` để lấp hết chỗ còn lại bên phải); khoảng ngày dùng một ô `type: "dateRange"` (`key` = ngày đầu, `toKey` = ngày cuối, lịch đôi `DateRangePicker`), không đặt hai ô ngày riêng; chỉ lọc khi bấm "Tìm kiếm" hoặc Enter. Danh mục nhỏ, API trả đủ một lần: dùng `useClientTable`.
 - Tóm tắt trạng thái / số liệu đầu màn dùng `StatCardGroup` + `StatCard` (ô icon màu, nhãn, giá trị lớn).
-- Danh sách lớn: bộ lọc, sắp xếp, phân trang làm ở API. Trạng thái nằm trên URL nên F5, chia sẻ link, bấm Back đều giữ nguyên.
+- Danh sách lớn: bộ lọc, sắp xếp, phân trang làm ở API. Trạng thái nằm trên URL nên F5, chia sẻ link, đăng nhập lại, bấm Back đều giữ nguyên. Áp dụng cho mọi màn có bộ lọc, tab hoặc phân trang, kể cả danh mục nhỏ lọc trên trình duyệt; nội dung chưa lưu thì không đưa lên URL. Test dùng `src/test/search-params.ts` để giả thanh địa chỉ.
 - Đổi bộ lọc, sắp xếp hoặc cỡ trang thì tự về trang 1.
 
 ### Form

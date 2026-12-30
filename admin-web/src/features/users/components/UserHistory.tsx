@@ -2,14 +2,14 @@
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import Link from "next/link";
-import { useState } from "react";
-import { DataTable, Pagination, type Column, type PageSize } from "@/components/data";
+import { DataTable, Pagination, type Column } from "@/components/data";
 import { Badge, TabPanel, Tabs } from "@/components/ui";
 import { formatVnDate, formatVnDateTime } from "@/lib/effective-time";
 import { ACTION_LABEL, categoryLabel, STATUS } from "@/features/moderation/labels";
 import { PROPOSAL_STATUS } from "@/features/proposals/status";
 import { userQueryKeys } from "@/features/users/labels";
 import { api, unwrap, type Schema } from "@/lib/api/client";
+import { HISTORY_PARAMS, useHistoryTab, useUrlPaging } from "@/lib/list/use-url-state";
 import { useCan } from "@/lib/auth/session-context";
 import { errorMessageOf } from "@/lib/http";
 import styles from "./users.module.css";
@@ -144,6 +144,7 @@ const TABS = [
 export function UserHistory({ id }: { id: number }) {
   const canProposals = useCan("ADM-06");
   const canReports = useCan("ADM-15");
+  const history = useHistoryTab(TABS.map((t) => t.id));
   const at = (query: Paging) => ({ params: { path: { userId: id }, query } });
 
   const proposals: Column<Schema<"UserProposalRow">>[] = [
@@ -195,7 +196,7 @@ export function UserHistory({ id }: { id: number }) {
 
   return (
     <div className={styles.history}>
-      <Tabs label="Lịch sử của người dùng" items={TABS}>
+      <Tabs label="Lịch sử của người dùng" items={TABS} {...history}>
         <HistoryTab
           id={id}
           tab="groups"
@@ -276,8 +277,12 @@ interface HistoryTableProps<T> {
 }
 
 function HistoryTable<T>({ id, tab, empty, columns, rowId, load }: HistoryTableProps<T>) {
-  const [page, setPage] = useState(1);
-  const [size, setSize] = useState<PageSize>(10);
+  const {
+    page,
+    pageSize: size,
+    setPage,
+    setPageSize,
+  } = useUrlPaging(HISTORY_PARAMS.page, HISTORY_PARAMS.size);
   const rows = useQuery({
     queryKey: [...userQueryKeys.detail(id), tab, page, size],
     queryFn: () => load({ page, size }),
@@ -306,10 +311,7 @@ function HistoryTable<T>({ id, tab, empty, columns, rowId, load }: HistoryTableP
           pageSize={size}
           total={total}
           onPageChange={setPage}
-          onPageSizeChange={(next) => {
-            setSize(next);
-            setPage(1);
-          }}
+          onPageSizeChange={setPageSize}
         />
       )}
     </>
