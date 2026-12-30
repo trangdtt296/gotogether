@@ -1,12 +1,16 @@
 package vn.gotogether.shared.persistence;
 
 import java.text.Normalizer;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
- * Tìm theo một phần chữ, không phân biệt hoa thường. Từ khóa không dấu tìm được cả chữ có dấu
- * ("thuy" ra "Thuỳ"); từ khóa có dấu phải khớp đúng dấu ("thuỳ" không ra "Thuy", "Thuý"), trừ hai
- * kiểu đặt dấu của cùng một chữ ("thuỳ" và "thùy", "hoà" và "hòa").
+ * Tìm theo một phần chữ, không phân biệt hoa thường. Chữ nào trong từ khóa chưa gõ dấu thì ra cả
+ * chữ có dấu ("thuy" ra "Thuỳ", "đăng" ra "Đặng"); chữ nào đã gõ dấu thì phải khớp đúng ("thuỳ"
+ * không ra "Thuy", "Thuý"; "đ" không ra "d"), trừ hai kiểu đặt dấu của cùng một chữ ("thuỳ" và
+ * "thùy").
  */
 public final class SearchText {
 
@@ -19,6 +23,14 @@ public final class SearchText {
           "[òóỏõọ][ae]|o[àáảãạèéẻẽẹ]|[ùúủũụ]y|u[ỳýỷỹỵ]",
           Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
 
+  /** Chữ chưa có dấu thanh và các chữ nó tìm được: "ă" ra "ă", "ằ", "ắ"…; "a" ra thêm "â", "ấ"… */
+  private static final Map<String, String> OPEN_LETTERS = openLetters();
+
+  private static final Pattern OPEN_LETTER =
+      Pattern.compile(
+          MOVABLE_TONE.pattern() + "|[" + String.join("", OPEN_LETTERS.keySet()) + "]",
+          Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+
   private SearchText() {}
 
   /** Tham số đi cùng {@link #matches}; ký tự đặc biệt trong từ khóa được tìm đúng nghĩa đen. */
@@ -29,7 +41,13 @@ public final class SearchText {
       return "%" + text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
     }
     String literal = REGEX_SPECIAL.matcher(text).replaceAll("\\\\$0");
-    return MOVABLE_TONE.matcher(literal).replaceAll(m -> bothTonePositions(m.group()));
+    return OPEN_LETTER
+        .matcher(literal)
+        .replaceAll(
+            m -> {
+              String open = OPEN_LETTERS.get(m.group().toLowerCase(Locale.ROOT));
+              return open == null ? bothTonePositions(m.group()) : "[" + open + "]";
+            });
   }
 
   /** Điều kiện SQL so {@code column} với tham số {@code ?} lấy từ {@link #pattern}. */
@@ -50,6 +68,25 @@ public final class SearchText {
   private static boolean hasAccent(String keyword) {
     return keyword != null
         && ACCENT.matcher(Normalizer.normalize(keyword, Normalizer.Form.NFD)).find();
+  }
+
+  private static Map<String, String> openLetters() {
+    Map<String, String> letters = new HashMap<>();
+    for (String family : new String[] {"aăâ", "eê", "i", "oôơ", "uư", "y"}) {
+      StringBuilder all = new StringBuilder();
+      for (String letter : family.split("")) {
+        String tones =
+            Normalizer.normalize(
+                letter + letter + "\u0300" + letter + "\u0301" + letter + "\u0309" + letter
+                    + "\u0303" + letter + "\u0323",
+                Normalizer.Form.NFC);
+        letters.put(letter, tones);
+        all.append(tones);
+      }
+      letters.put(family.substring(0, 1), all.toString());
+    }
+    letters.put("d", "dđ");
+    return Map.copyOf(letters);
   }
 
   /** "uỳ" hoặc "ùy" thành {@code (?:ùy|uỳ)}. */
