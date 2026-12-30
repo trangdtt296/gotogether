@@ -37,10 +37,11 @@ class ProposalReviewAcceptanceIntegrationTest {
                 + " VALUES ('zt_search', 'ZT Đỗ Thuỳ', 'ACTIVE') RETURNING id");
     long proposal = proposal(sender, city, "ZT Ăn phở 100%", "SUBMITTED");
 
-    for (String q : List.of("zt an pho", "ZT ĂN PHỞ", "zt do thuy", "zt_search", "pho 100%")) {
+    for (String q :
+        List.of("zt an pho", "ZT ĂN PHỞ", "zt do thuy", "zt_search", "pho 100%", "phở 100%")) {
       assertThat(found(q, city)).as(q).containsExactly(proposal);
     }
-    for (String q : List.of("zt%pho", "ăn phô", "đỗ thuý")) {
+    for (String q : List.of("zt%pho", "ăn.phở", "ăn phô", "đỗ thuý")) {
       assertThat(found(q, city)).as(q).isEmpty();
     }
   }

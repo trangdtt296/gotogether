@@ -116,7 +116,11 @@ class AdminUserAcceptanceIntegrationTest {
           .andExpect(jsonPath("$.totalItems").value(1))
           .andExpect(jsonPath("$.items[0].id").value(user));
     }
-    for (String q : List.of("thuý " + seed, "thụy " + seed, "đo thuy " + seed)) {
+    // Hai kiểu đặt dấu của cùng một chữ
+    search("thùy " + seed).andExpect(jsonPath("$.totalItems").value(1));
+    jdbc.update("UPDATE app_user SET display_name = ? WHERE id = ?", "Đỗ THÙY " + seed, user);
+    search("thuỳ " + seed).andExpect(jsonPath("$.totalItems").value(1));
+    for (String q : List.of("thuý " + seed, "thúy " + seed, "thụy " + seed, "đo thuy " + seed)) {
       search(q).andExpect(jsonPath("$.totalItems").value(0));
     }
     jdbc.update("UPDATE app_user SET display_name = ? WHERE id = ?", "Do Thuy " + seed, user);

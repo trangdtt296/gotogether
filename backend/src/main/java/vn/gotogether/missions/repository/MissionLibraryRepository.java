@@ -176,7 +176,7 @@ public class MissionLibraryRepository {
           .append(" OR ")
           .append(SearchText.matches("COALESCE(r.address, '')", f.keyword(), ":keyword"))
           .append(")");
-      params.put("keyword", SearchText.contains(f.keyword()));
+      params.put("keyword", SearchText.pattern(f.keyword()));
     }
     equal(sql, params, "city_id", "cityId", f.cityId());
     equal(sql, params, "mission_type", "type", f.type());

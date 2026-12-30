@@ -357,7 +357,7 @@ public class ModerationItemRepository {
             + " OR g.invite_code = upper(?)"
             + " ORDER BY c.completed_at DESC, c.id DESC LIMIT ?",
         ModerationItemRepository::completion,
-        SearchText.contains(keyword),
+        SearchText.pattern(keyword),
         keyword,
         limit);
   }

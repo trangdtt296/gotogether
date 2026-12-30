@@ -32,7 +32,7 @@ vn.gotogether
 | Entity | Kế thừa `BaseEntity`; `@Getter @Setter`; không `@Data`; quan hệ `@ManyToOne(fetch = LAZY)` |
 | DTO | `record`, có Bean Validation |
 | Danh sách | Luôn phân trang: tham số `Pageable` (`?page=1&size=20&sort=createdAt,desc`), trả `PageResponse.of(page)`. **Trang bắt đầu từ 1** ở request và response (cả web, app); cỡ trang tối đa 100 (`spring.data.web.pageable`) |
-| Ô tìm theo chữ | Không phân biệt hoa thường; gõ không dấu ra cả chữ có dấu, gõ có dấu phải khớp đúng dấu. Điều kiện lấy từ `SearchText.matches(cột, từ khóa)`, tham số từ `SearchText.contains(từ khóa)` (`shared.persistence`). Không tự nối `%` |
+| Ô tìm theo chữ | Không phân biệt hoa thường; gõ không dấu ra cả chữ có dấu, gõ có dấu phải khớp đúng dấu (“thuỳ” và “thùy” là một). Điều kiện lấy từ `SearchText.matches(cột, từ khóa)`, tham số từ `SearchText.pattern(từ khóa)` (`shared.persistence`). Không tự nối `%` |
 | Lỗi nghiệp vụ | `throw new BusinessException(MsgCode.MSG_17_03, HttpStatus.UNPROCESSABLE_ENTITY)` |
 | Lỗi kỹ thuật (không có MSG) | `throw new ApiException(ErrorCode.CONFLICT, "mô tả")`. Mọi phản hồi lỗi đều có `code` (MSG-xx-yy hoặc `ERR_…`); **không** dùng `ResponseStatusException` (ArchitectureTest chặn) |
 | Gọi dịch vụ ngoài | Email, push, S3… gửi **sau commit**: phát event, xử lý bằng `@Async @TransactionalEventListener`, bắt lỗi và ghi log. Chỉ gọi trong giao dịch khi cố ý cần rollback (vd gửi OTP lỗi thì không tính lượt) và ghi comment lý do |

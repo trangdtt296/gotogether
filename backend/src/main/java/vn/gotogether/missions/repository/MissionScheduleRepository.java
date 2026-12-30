@@ -162,7 +162,7 @@ public class MissionScheduleRepository {
     return jdbc.sql(sql)
         .param("seasonId", seasonId)
         .param("cityId", cityId)
-        .param("keyword", keyword == null ? null : SearchText.contains(keyword))
+        .param("keyword", keyword == null ? null : SearchText.pattern(keyword))
         .param("difficulty", difficulty)
         .query(
             (rs, row) ->

@@ -50,7 +50,7 @@ public class AdminUserRepository {
    */
   public Slice<AdminUserRow> search(
       String keyword, Long accountId, String email, Instant now, int page, int size) {
-    String like = SearchText.contains(keyword);
+    String like = SearchText.pattern(keyword);
     return page(
         "SELECT u.id, u.username, u.display_name, u.email, c.name AS city_name, u.created_at,"
             + " u.status, count(*) OVER() AS total"

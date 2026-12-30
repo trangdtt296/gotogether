@@ -15,6 +15,14 @@ describe("textMatcher", () => {
     ["đ", "Đường", true],
     ["Đ", "đường", true],
     ["đ", "dừa", false],
+    ["thuỳ", "Thùy Trang", true],
+    ["THÙY", "Thuỳ Trang", true],
+    ["hòa", "Khánh Hoà", true],
+    ["khoẻ", "Khỏe", true],
+    ["thùy", "Thúy", false],
+    ["thù", "Thùy", true],
+    ["phở (100%)", "Ăn phở (100%)", true],
+    ["phở.", "phở bò", false],
     ["", "Thuỳ", true],
   ])("tìm %s trong %s: %s", (keyword, text, expected) => {
     expect(textMatcher(keyword)(text)).toBe(expected);

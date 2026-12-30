@@ -75,7 +75,7 @@ public class AdminGroupRepository {
         size,
         cityId,
         cityId,
-        SearchText.contains(keyword),
+        SearchText.pattern(keyword),
         keyword,
         keyword);
   }

@@ -106,7 +106,7 @@ public class ProposalQueueRepository {
     }
     if (f.keyword() != null) {
       // Tìm theo tên đề xuất hoặc người gửi
-      String like = SearchText.contains(f.keyword());
+      String like = SearchText.pattern(f.keyword());
       sql.append(" AND (")
           .append(SearchText.matches("p.title", f.keyword()))
           .append(" OR ")
