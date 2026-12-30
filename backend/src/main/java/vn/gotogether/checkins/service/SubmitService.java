@@ -38,7 +38,6 @@ import vn.gotogether.stamps.api.StampApi;
 public class SubmitService {
 
   private static final DateTimeFormatter KEY_MONTH = DateTimeFormatter.ofPattern("yyyy/MM");
-  private static final int MIN_FACES = 2;
 
   private final CheckinRepository repository;
   private final GroupApi groups;
@@ -97,9 +96,10 @@ public class SubmitService {
     if (taken.isPresent()) {
       throw GroupAlreadyCompleted.of(taken.get(), clock);
     }
-    // V-05, BR-07 của APP-18: tối thiểu 2 khuôn mặt (MVP máy chủ chưa đếm lại, QĐ-68)
-    if (faceCount == null || faceCount < MIN_FACES) {
-      throw new BusinessException(MsgCode.MSG_18_04, HttpStatus.UNPROCESSABLE_CONTENT);
+    // V-05, BR-07 của APP-18: đủ số khuôn mặt tối thiểu (MVP máy chủ chưa đếm lại, QĐ-68)
+    if (faceCount == null || faceCount < a.minFaces()) {
+      throw new BusinessException(MsgCode.MSG_18_04, HttpStatus.UNPROCESSABLE_CONTENT)
+          .param("số", a.minFaces());
     }
     if (photo == null || photo.isEmpty()) {
       throw new BusinessException(MsgCode.MSG_19_04, HttpStatus.BAD_REQUEST);

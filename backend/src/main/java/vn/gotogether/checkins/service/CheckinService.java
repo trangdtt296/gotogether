@@ -97,6 +97,8 @@ public class CheckinService {
     if (deadline.isAfter(t.weekEndAt().plusSeconds(1))) {
       throw new BusinessException(MsgCode.MSG_21_12, HttpStatus.CONFLICT);
     }
+    // BR-07 của APP-18: giữ số lúc check-in cho cả lượt (ADM-22 BR-02)
+    int minFaces = parameters.getInt(ParamKey.MISSION_MIN_FACES);
     long attemptId =
         repository.insertAttempt(
             t.scheduleId(),
@@ -107,8 +109,9 @@ public class CheckinService {
             req.latitude(),
             req.longitude(),
             req.accuracyM(),
-            deadline);
-    return new CheckinResponse(attemptId, now, deadline, distance);
+            deadline,
+            minFaces);
+    return new CheckinResponse(attemptId, now, deadline, distance, minFaces);
   }
 
   /** Khoảng cách haversine (m). */

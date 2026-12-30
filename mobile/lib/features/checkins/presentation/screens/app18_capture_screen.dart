@@ -258,7 +258,7 @@ class _App18CaptureScreenState extends ConsumerState<App18CaptureScreen>
   // V-03, BR-07
   Future<void> _afterProcessed(DualPhoto photo) async {
     final tracker = ref.read(analyticsTrackerProvider);
-    if (photo.faceCount >= 2) {
+    if (photo.faceCount >= _args.minFaces) {
       tracker.track('photo_capture', {
         'secondsLeft': _remaining.inSeconds,
         'retakes': _retakes,
@@ -273,7 +273,11 @@ class _App18CaptureScreenState extends ConsumerState<App18CaptureScreen>
     tracker.track('photo_face_reject', {'faceCount': photo.faceCount});
     unawaited(File(photo.path).delete().catchError((Object _) => File('')));
     final msg = msgInfo(MsgCode.MSG_18_04);
-    await _dialog(title: msg.title, body: msg.body, confirmLabel: msg.buttons); // AC-04
+    await _dialog(
+      title: msg.title,
+      body: msgBody(MsgCode.MSG_18_04, {'số': _args.minFaces}),
+      confirmLabel: msg.buttons,
+    ); // AC-04
     if (!mounted || _leaving) return;
     _retakes++;
     setState(() => _phase = _Phase.starting);

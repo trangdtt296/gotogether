@@ -42,6 +42,7 @@ class SubmitServiceTest {
   FileStorage storage = mock(FileStorage.class);
   StampApi stamps = mock(StampApi.class);
   Instant now = CHECKIN.plusSeconds(60);
+  int minFaces = 2;
   SubmitService service;
 
   final MockMultipartFile photo =
@@ -95,7 +96,8 @@ class SubmitServiceTest {
     when(repository.lockAttempt(9L))
         .thenReturn(
             Optional.of(
-                new AttemptRow(9, 5, 10, 7, 1, status, submitDeadline, "EASY", 3, 2, 4, weekEnd)));
+                new AttemptRow(
+                    9, 5, 10, 7, 1, status, submitDeadline, "EASY", 3, 2, 4, weekEnd, minFaces)));
   }
 
   MsgCode rejected(long userId) {
@@ -208,6 +210,15 @@ class SubmitServiceTest {
                 BusinessException.class, () -> service.submit(1L, 9L, photo, 1))
             .getMsgCode();
     assertThat(code).isEqualTo(MsgCode.MSG_18_04);
+  }
+
+  @Test
+  void V05_APP19_minFacesOfTheAttemptIsUsed() {
+    minFaces = 3;
+    attempt("CHECKED_IN", CHECKIN.plusSeconds(120), CHECKIN.plusSeconds(86_400));
+    BusinessException error = rejectedWith(1L);
+    assertThat(error.getMsgCode()).isEqualTo(MsgCode.MSG_18_04);
+    assertThat(error.getParams()).containsEntry("số", 3);
   }
 
   @Test

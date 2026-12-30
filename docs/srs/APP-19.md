@@ -46,13 +46,13 @@
 
 ## 2. Mô tả nghiệp vụ
 
-APP-19 cho người chụp xem lại ảnh kép của cả nhóm và gửi để hoàn thành nhiệm vụ. Không còn bước kiểm tra người có mặt: ảnh kép đã qua kiểm tra tối thiểu 2 khuôn mặt ở APP-18 và được gửi lên trong hạn 2 phút là nhiệm vụ hoàn thành cho toàn bộ thành viên hiện tại của nhóm (tối đa 10 người).
+APP-19 cho người chụp xem lại ảnh kép của cả nhóm và gửi để hoàn thành nhiệm vụ. Không còn bước kiểm tra người có mặt: ảnh kép đã qua kiểm tra đủ số khuôn mặt tối thiểu ở APP-18 và được gửi lên trong hạn 2 phút là nhiệm vụ hoàn thành cho toàn bộ thành viên hiện tại của nhóm (tối đa 10 người).
 
 Luồng làm nhiệm vụ: APP-09 (Làm nhiệm vụ) → APP-17 Check-in → APP-18 Chụp ảnh kép → APP-19 Xem lại ảnh và gửi → APP-20 Hoàn thành, hoặc APP-21 khi không hoàn thành được.
 
 **Điều kiện trước**
 
-- Đã có ảnh kép qua kiểm tra tối thiểu 2 khuôn mặt (BR-07 của APP-18), lượt làm nhiệm vụ còn trong 2 phút.
+- Đã có ảnh kép qua kiểm tra đủ số khuôn mặt tối thiểu (BR-07 của APP-18), lượt làm nhiệm vụ còn trong 2 phút.
 
 **Sự kiện kích hoạt**
 
@@ -105,7 +105,7 @@ Luồng làm nhiệm vụ: APP-09 (Làm nhiệm vụ) → APP-17 Check-in → AP
 
 | Mã | Quy tắc |
 | --- | --- |
-| BR-01 | Nhóm cần tối thiểu 2 thành viên để làm nhiệm vụ (tối đa 10). Tinh thần “cùng nhóm bạn đi cùng nhau” (QĐ-20 sửa đổi, GT-008): app không kiểm tra ai có mặt và không yêu cầu ảnh có đủ mọi thành viên; chỉ cần ảnh kép đã qua kiểm tra tối thiểu 2 khuôn mặt ở APP-18 và gửi trong hạn là nhiệm vụ hoàn thành cho cả nhóm. |
+| BR-01 | Nhóm cần tối thiểu 2 thành viên để làm nhiệm vụ (tối đa 10). Tinh thần “cùng nhóm bạn đi cùng nhau” (QĐ-20 sửa đổi, GT-008): app không kiểm tra ai có mặt và không yêu cầu ảnh có đủ mọi thành viên; chỉ cần ảnh kép đã qua kiểm tra đủ số khuôn mặt tối thiểu ở APP-18 và gửi trong hạn là nhiệm vụ hoàn thành cho cả nhóm. |
 | BR-02 | Không có bước chọn người có mặt. Danh sách người nhận tem được chụp lại (snapshot) đúng lúc máy chủ ghi nhận lượt gửi hợp lệ: ai là thành viên nhóm tại thời điểm đó (tối đa 10 người) thì nhận tem vào Hộ chiếu cá nhân của thành phố đó (APP-22). Người rời / bị xóa trước thời điểm này không nhận; người được duyệt vào nhóm trước thời điểm này thì nhận. Người gửi phải còn là thành viên (V-07). |
 | BR-03 | Khi hoàn thành hợp lệ: nhóm nhận điểm xếp hạng theo độ khó (+1, +2, +3); mọi thành viên trong danh sách chụp lại (BR-02) nhận tem vào Hộ chiếu cá nhân, mỗi người tối đa 1 tem cho mỗi mã nhiệm vụ (BR-10); nhiệm vụ tài trợ thì cả nhóm nhận chung 1 voucher, không phải mỗi người một cái (khi đợt voucher còn số lượng); nhiệm vụ bí mật nhận tem hiếm đặt ở cột “Bí mật” riêng của tuần trong Hộ chiếu (BR-04 của APP-22). Chưa hoàn thành hợp lệ thì không có tem, điểm, voucher. |
 | BR-04 | Mọi thành viên nhận thông báo “Nhóm vừa hoàn thành {tên nhiệm vụ}!”. |
@@ -168,7 +168,7 @@ _Xem lại ảnh, đã kiểm tra khuôn mặt_
 | V-02 | Còn hạn nhiệm vụ |  | APP-21 MSG-21-05 |
 | V-03 | Nhóm chưa hoàn thành |  | APP-21 MSG-21-06 |
 | V-04 | Nhóm có từ 2 người |  | APP-21 MSG-21-10 |
-| V-05 | Ảnh đủ khuôn mặt | Ảnh kép đã qua kiểm tra tối thiểu 2 khuôn mặt ở APP-18. | Không cho vào APP-19 (MSG-18-04) |
+| V-05 | Ảnh đủ khuôn mặt | Ảnh kép đã qua kiểm tra đủ số khuôn mặt tối thiểu ở APP-18. | Không cho vào APP-19 (MSG-18-04) |
 | V-06 | Kết nối mạng | Gọi được máy chủ khi gửi. | MSG-19-03 |
 | V-07 | Người gửi vẫn là thành viên (máy chủ) | Người gửi còn trong nhóm lúc máy chủ ghi nhận (BR-02). | APP-21 MSG-21-07 |
 | V-08 | Premium với nhiệm vụ bí mật (máy chủ) | Theo BR-08. | APP-21 MSG-21-13 |

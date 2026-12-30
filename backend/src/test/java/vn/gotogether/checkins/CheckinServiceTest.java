@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyDouble;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.mock;
@@ -69,6 +70,7 @@ class CheckinServiceTest {
     when(parameters.getInt(ParamKey.GROUP_MIN_MEMBERS_FOR_MISSION)).thenReturn(2);
     when(parameters.getInt(ParamKey.MISSION_CHECKIN_MAX_ACCURACY_M)).thenReturn(50);
     when(parameters.getInt(ParamKey.MISSION_CAPTURE_SECONDS)).thenReturn(120);
+    when(parameters.getInt(ParamKey.MISSION_MIN_FACES)).thenReturn(3);
     when(parameters.getInt(ParamKey.MISSION_DEFAULT_RADIUS_M)).thenReturn(100);
     when(groups.activeGroups(1L)).thenReturn(List.of(new ActiveGroup(7, "Nhóm", null, 3, 2)));
     target("SINGLE_POINT", 100, NOW.plusSeconds(86_400));
@@ -81,7 +83,8 @@ class CheckinServiceTest {
             anyDouble(),
             anyDouble(),
             anyDouble(),
-            any()))
+            any(),
+            anyInt()))
         .thenReturn(99L);
   }
 
@@ -111,7 +114,8 @@ class CheckinServiceTest {
             anyDouble(),
             anyDouble(),
             anyDouble(),
-            any());
+            any(),
+            anyInt());
     return e;
   }
 
@@ -134,7 +138,8 @@ class CheckinServiceTest {
     assertThat(r.checkinAt()).isEqualTo(NOW);
     assertThat(r.submitDeadlineAt()).isEqualTo(NOW.plusSeconds(120));
     verify(repository, times(1))
-        .insertAttempt(5, 10, 7, 1, NOW, LAT, LNG, 50.0, NOW.plusSeconds(120));
+        .insertAttempt(5, 10, 7, 1, NOW, LAT, LNG, 50.0, NOW.plusSeconds(120), 3);
+    assertThat(r.minFaces()).isEqualTo(3); // APP-18 BR-07, ADM-22 BR-02
   }
 
   @Test

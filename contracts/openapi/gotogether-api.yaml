@@ -4651,6 +4651,8 @@ components:
         defaultValue: { type: string }
         min: { type: [integer, "null"] }
         max: { type: [integer, "null"] }
+        limitKey: { type: [string, "null"], description: "Khóa tham số mà giá trị này không được vượt (BR-05, BR-08)" }
+        limitStrict: { type: [boolean, "null"], description: "true: phải nhỏ hơn hẳn limitKey" }
     UpdateSystemParametersRequest:
       type: object
       required: [changes]
@@ -5335,12 +5337,13 @@ components:
         mocked: { type: [boolean, "null"], description: App phát hiện vị trí giả lập (Android), V-04 }
     CheckinResponse:
       type: object
-      required: [attemptId, checkinAt, submitDeadlineAt]
+      required: [attemptId, checkinAt, submitDeadlineAt, minFaces]
       properties:
         attemptId: { type: integer, format: int64 }
         checkinAt: { type: string, format: date-time }
         submitDeadlineAt: { type: string, format: date-time, description: "min(2 phút, hạn chót tuần) (BR-06)" }
         distanceM: { type: [integer, "null"], description: Khoảng cách tới điểm nhiệm vụ; null với nhiệm vụ tự do }
+        minFaces: { type: integer, description: Số khuôn mặt tối thiểu trong ảnh kép của lượt này (APP-18 BR-07) }
     StampDetailResponse:
       type: object
       required: [missionId, difficulty, points, weekNo, missionTitle, place, cityName, completedAt, groupName, leftGroup, photoHidden]

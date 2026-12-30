@@ -44,34 +44,38 @@ void main() {
             DualPhoto(path: '/khong-co/dual.jpg', faceCount: count, capturedAt: DateTime.now()),
       );
 
-  Future<ScreenTestApp> open(WidgetTester tester, {Duration left = const Duration(minutes: 2)}) =>
-      openScreenApp(
-        tester,
-        location: '/capture',
-        screens: {
-          '/capture': App18CaptureScreen(
-            args: App18Args(
-              missionId: 5,
-              groupId: 3,
-              attemptId: 9,
-              deadline: DateTime.now().add(left),
-            ),
-          ),
+  Future<ScreenTestApp> open(
+    WidgetTester tester, {
+    Duration left = const Duration(minutes: 2),
+    int minFaces = 2,
+  }) => openScreenApp(
+    tester,
+    location: '/capture',
+    screens: {
+      '/capture': App18CaptureScreen(
+        args: App18Args(
+          missionId: 5,
+          groupId: 3,
+          attemptId: 9,
+          minFaces: minFaces,
+          deadline: DateTime.now().add(left),
+        ),
+      ),
+    },
+    overrides: [
+      appPermissionsProvider.overrideWithValue(permissions),
+      dualPhotoServiceProvider.overrideWithValue(photos),
+    ],
+    routes: [
+      GoRoute(
+        path: '/missions/:id/failed',
+        builder: (_, state) {
+          failed = state.extra;
+          return const Text('APP-21');
         },
-        overrides: [
-          appPermissionsProvider.overrideWithValue(permissions),
-          dualPhotoServiceProvider.overrideWithValue(photos),
-        ],
-        routes: [
-          GoRoute(
-            path: '/missions/:id/failed',
-            builder: (_, state) {
-              failed = state.extra;
-              return const Text('APP-21');
-            },
-          ),
-        ],
-      );
+      ),
+    ],
+  );
 
   /// Bấm chụp rồi chờ hết 3 giây đếm ngược của camera trước.
   Future<void> shoot(WidgetTester tester) async {
@@ -133,12 +137,26 @@ void main() {
     final app = await open(tester);
 
     await shoot(tester);
-    expect(find.text(msgBody(MsgCode.MSG_18_04)), findsOneWidget);
+    expect(find.text(msgBody(MsgCode.MSG_18_04, {'số': 2})), findsOneWidget);
     expect(app.path, '/capture');
     await tapAndAdvance(tester, find.text(msgInfo(MsgCode.MSG_18_04).buttons));
 
     expect(camera.opened.last, CameraLensDirection.back);
     expect(find.textContaining(RegExp(r'^[12]:\d\d$')), findsOneWidget);
+  });
+
+  testWidgets('AT-09 (APP-18): tối thiểu 3 thì ảnh 2 khuôn mặt bị chặn, 3 thì qua', (tester) async {
+    faces(2);
+    final app = await open(tester, minFaces: 3);
+
+    await shoot(tester);
+    expect(find.textContaining('ít nhất 3 khuôn mặt'), findsOneWidget);
+    expect(app.path, '/capture');
+    await tapAndAdvance(tester, find.text(msgInfo(MsgCode.MSG_18_04).buttons));
+
+    faces(3);
+    await shoot(tester);
+    expect(app.path, '/missions/5/review');
   });
 
   testWidgets('AT-04 (APP-18): từ chối quyền camera thì MSG-18-01, "Mở Cài đặt"', (tester) async {
