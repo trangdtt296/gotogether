@@ -112,6 +112,29 @@ class AdminUserAcceptanceIntegrationTest {
   }
 
   @Test
+  void AT_07_ADM16_tuKhoaCoDau_tenKhopDungDauDungTruoc() throws Exception {
+    jdbc.update(
+        "UPDATE app_user SET display_name = ?, created_at = now() - interval '1 day' WHERE id = ?",
+        "Thuỳ " + seed,
+        user);
+    long newer =
+        jdbc.queryForObject(
+            "INSERT INTO app_user (username, display_name, status, created_at)"
+                + " VALUES (?, ?, 'ACTIVE', now()) RETURNING id",
+            Long.class,
+            "zt_at07_" + seed,
+            "Thuy " + seed);
+    search("thuỳ " + seed)
+        .andExpect(jsonPath("$.totalItems").value(2))
+        .andExpect(jsonPath("$.items[0].id").value(user))
+        .andExpect(jsonPath("$.items[1].id").value(newer));
+    // Không gõ dấu thì vẫn xếp theo người mới tham gia
+    search("thuy " + seed)
+        .andExpect(jsonPath("$.totalItems").value(2))
+        .andExpect(jsonPath("$.items[0].id").value(newer));
+  }
+
+  @Test
   void AT_05_ADM16_tuKhoaTrong_lietKeMoiNguoiMoiThamGiaDungDau() throws Exception {
     // Người chưa điền hồ sơ cũng phải có trong danh sách
     long newest = user("ZT");
