@@ -1,6 +1,7 @@
 package vn.gotogether.auth;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -26,7 +27,10 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
 import vn.gotogether.auth.service.JwtService;
+import vn.gotogether.auth.service.admin.AdminAccountService;
 import vn.gotogether.settings.api.SystemParameterApi;
+import vn.gotogether.shared.error.BusinessException;
+import vn.gotogether.shared.error.MsgCode;
 import vn.gotogether.shared.security.AdminRole;
 
 /**
@@ -42,6 +46,7 @@ class AdminAcceptanceIntegrationTest {
   @Autowired WebApplicationContext context;
   @Autowired JdbcTemplate jdbc;
   @Autowired JwtService jwtService;
+  @Autowired AdminAccountService accountService;
   @Autowired SystemParameterApi params;
   @Autowired org.springframework.security.crypto.password.PasswordEncoder passwordEncoder;
 
@@ -235,13 +240,72 @@ class AdminAcceptanceIntegrationTest {
   // ---------- ADM-23 Tài khoản quản trị ----------
 
   @Test
-  void AT02_ADM23_chiConMot_QuanTriThiKhongKhoaDuoc_MSGA2303() throws Exception {
+  void AT02_ADM23_chiConMot_QuanTriThiKhongKhoaHaVaiTroHayXoaDuoc_MSGA2303() {
     onlyAdministrator();
+    // Hai Quản trị khóa lẫn nhau cùng lúc: người gọi vừa bị khóa, không còn Quản trị nào khác
+    var actor = new AdminAccountService.Actor("0", "ADMIN", "127.0.0.1");
 
-    mvc.perform(post("/admin/accounts/{id}/lock", adminId).header("Authorization", bearer()))
-        .andExpect(status().isConflict())
-        .andExpect(jsonPath("$.code").value("MSG-A23-03"));
+    for (org.assertj.core.api.ThrowableAssert.ThrowingCallable action :
+        java.util.List.<org.assertj.core.api.ThrowableAssert.ThrowingCallable>of(
+            () -> accountService.lock(adminId, actor),
+            () -> accountService.changeRole(adminId, AdminRole.CONTENT, actor),
+            () -> accountService.delete(adminId, actor))) {
+      assertThatThrownBy(action)
+          .isInstanceOfSatisfying(
+              BusinessException.class,
+              e -> assertThat(e.getMsgCode()).isEqualTo(MsgCode.MSG_A23_03));
+    }
     assertThat(statusOf(adminId)).isEqualTo("ACTIVE");
+  }
+
+  @Test
+  void AT03_ADM23_khongKhoaDoiVaiTroXoaDuocChinhMinh_MSGA2304() throws Exception {
+    createAdmin("zt-adm-other@test.invalid", AdminRole.ADMIN);
+
+    for (var request :
+        java.util.List.of(
+            post("/admin/accounts/{id}/lock", adminId),
+            put("/admin/accounts/{id}/role", adminId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"role\":\"CONTENT\"}"),
+            delete("/admin/accounts/{id}", adminId))) {
+      mvc.perform(request.header("Authorization", bearer()))
+          .andExpect(status().isConflict())
+          .andExpect(jsonPath("$.code").value("MSG-A23-04"));
+    }
+    assertThat(statusOf(adminId)).isEqualTo("ACTIVE");
+  }
+
+  @Test
+  void AT04_ADM23_xoaQuanTriKhac_dangXuatNgay_giuTenTrongNhatKy_moiLaiDuoc() throws Exception {
+    String email = "zt-adm-other@test.invalid";
+    long other = createAdmin(email, AdminRole.ADMIN);
+    String otherToken = "Bearer " + tokenOf(other, AdminRole.ADMIN);
+
+    mvc.perform(delete("/admin/accounts/{id}", other).header("Authorization", bearer()))
+        .andExpect(status().isNoContent());
+    em.flush();
+    em.clear();
+
+    mvc.perform(get("/admin/accounts").header("Authorization", otherToken))
+        .andExpect(status().isUnauthorized());
+    mvc.perform(get("/admin/accounts").header("Authorization", bearer()))
+        .andExpect(jsonPath("$[?(@.id == %d)]".formatted(other)).isEmpty());
+    mvc.perform(
+            get("/admin/audit-logs")
+                .header("Authorization", bearer())
+                .param("action", "ADMIN_ACCOUNT_DELETE")
+                .param("targetId", String.valueOf(other)))
+        .andExpect(jsonPath("$.items[0].targetName").value(email));
+
+    mvc.perform(
+            post("/admin/accounts")
+                .header("Authorization", bearer())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    "{\"email\":\"%s\",\"fullName\":\"Mời lại\",\"role\":\"CONTENT\"}"
+                        .formatted(email)))
+        .andExpect(status().isCreated());
   }
 
   @Test
@@ -252,19 +316,6 @@ class AdminAcceptanceIntegrationTest {
     mvc.perform(post("/admin/accounts/{id}/lock", other).header("Authorization", bearer()))
         .andExpect(status().isOk());
     assertThat(statusOf(other)).isEqualTo("LOCKED");
-  }
-
-  @Test
-  void AT02_ADM23_haVaiTroQuanTriCuoiCungCungBiChan() throws Exception {
-    onlyAdministrator();
-
-    mvc.perform(
-            put("/admin/accounts/{id}/role", adminId)
-                .header("Authorization", bearer())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"role\":\"CONTENT\"}"))
-        .andExpect(status().isConflict())
-        .andExpect(jsonPath("$.code").value("MSG-A23-03"));
   }
 
   @Disabled(

@@ -16,7 +16,7 @@ import { Badge, Button, ConfirmDialog, Dialog, toast } from "@/components/ui";
 import { auditLogHref } from "@/features/audit/link";
 import { api, unwrap } from "@/lib/api/client";
 import { ROLE_LABEL } from "@/lib/auth/permissions";
-import { useCan } from "@/lib/auth/session-context";
+import { useCan, useSession } from "@/lib/auth/session-context";
 import { formatDateTime } from "@/lib/format";
 import { errorMessageOf, isBusinessError } from "@/lib/http";
 import { COMMON_MSG, requireMsg } from "@/lib/messages";
@@ -25,15 +25,20 @@ import { ACCOUNT_STATUS, adminAccountKeys, type AdminAccount } from "@/features/
 import { AddAdminDialog } from "./AddAdminDialog";
 import { ChangeRoleDialog } from "./ChangeRoleDialog";
 
-/** Lỗi nghiệp vụ (4xx trừ 401 / 403): mất mạng, 5xx, hết phiên, thiếu quyền đã báo chung. */
+/** Lời mời chưa kích hoạt: chưa đặt mật khẩu, chưa từng đăng nhập. */
+const isUnusedInvite = (a: AdminAccount) => a.status === "INVITED" && !a.lastLoginAt;
+
 /**
- * ADM-23 Tài khoản quản trị: mời, khóa / mở khóa, đổi vai trò, gửi lại lời mời. MVP chỉ có 3 vai
+ * ADM-23 Tài khoản quản trị: mời, khóa / mở khóa, đổi vai trò, xóa, gửi lại lời mời. MVP chỉ có 3 vai
  * trò Quản trị / Nội dung / Kiểm duyệt (V-02 chưa cần). Còn thiếu: phạm vi tài trợ, xác thực 2 bước.
  */
 export function AdminAccountsScreen() {
   const queryClient = useQueryClient();
   const router = useRouter();
   const canSeeLog = useCan("ADM-25");
+  const myEmail = useSession().email.toLowerCase();
+  // BR-05: không tự khóa, đổi vai trò, xóa chính mình (máy chủ cũng chặn, MSG-A23-04)
+  const isMe = (a: AdminAccount) => a.email.toLowerCase() === myEmail;
   const [adding, setAdding] = useState(false);
   const [roleOf, setRoleOf] = useState<AdminAccount | null>(null);
   const [locking, setLocking] = useState<AdminAccount | null>(null);
@@ -101,6 +106,20 @@ export function AdminAccountsScreen() {
   });
 
   const rowActions = (a: AdminAccount): RowAction[] => {
+    const actions: RowAction[] = isMe(a) ? [] : manageActions(a);
+    // ADM-25 A1
+    if (canSeeLog) {
+      actions.push({
+        key: "log",
+        label: "Xem nhật ký",
+        icon: "clock",
+        onSelect: () => router.push(auditLogHref("ADMIN_ACCOUNT", a.id)),
+      });
+    }
+    return actions;
+  };
+
+  const manageActions = (a: AdminAccount): RowAction[] => {
     const actions: RowAction[] = [
       { key: "role", label: "Đổi vai trò", icon: "edit", onSelect: () => setRoleOf(a) },
     ];
@@ -128,30 +147,23 @@ export function AdminAccountsScreen() {
         onSelect: () => setLocking(a),
       });
     }
-    // Chỉ xóa lời mời chưa kích hoạt; tài khoản đã dùng thì khóa (giữ nhật ký)
-    if (a.status === "INVITED" && !a.lastLoginAt) {
-      actions.push({
-        key: "delete",
-        label: "Xóa",
-        icon: "trash",
-        tone: "danger",
-        onSelect: () => setDeleting(a),
-      });
-    }
-    // ADM-25 A1
-    if (canSeeLog) {
-      actions.push({
-        key: "log",
-        label: "Xem nhật ký",
-        icon: "clock",
-        onSelect: () => router.push(auditLogHref("ADMIN_ACCOUNT", a.id)),
-      });
-    }
+    actions.push({
+      key: "delete",
+      label: "Xóa",
+      icon: "trash",
+      tone: "danger",
+      onSelect: () => setDeleting(a),
+    });
     return actions;
   };
 
   const columns: Column<AdminAccount>[] = [
-    { key: "email", header: "Email", sortValue: (a) => a.email, cell: (a) => a.email },
+    {
+      key: "email",
+      header: "Email",
+      sortValue: (a) => a.email,
+      cell: (a) => (isMe(a) ? `${a.email} (bạn)` : a.email),
+    },
     { key: "fullName", header: "Họ tên", sortValue: (a) => a.fullName, cell: (a) => a.fullName },
     {
       key: "role",
@@ -257,8 +269,12 @@ export function AdminAccountsScreen() {
           open
           destructive
           onOpenChange={(open) => !open && !remove.isPending && setDeleting(null)}
-          title="Xóa lời mời"
-          description={`Xóa tài khoản ${deleting.email}? Link mời đã gửi sẽ không dùng được nữa.`}
+          title={isUnusedInvite(deleting) ? "Xóa lời mời" : "Xóa tài khoản"}
+          description={
+            isUnusedInvite(deleting)
+              ? `Xóa tài khoản ${deleting.email}? Link mời đã gửi sẽ không dùng được nữa.`
+              : `${deleting.fullName} (${deleting.email}) sẽ bị đăng xuất ngay và không đăng nhập được nữa. Không khôi phục được, muốn dùng lại phải mời lại từ đầu. Nhật ký thao tác vẫn được giữ.`
+          }
           cancelLabel="Hủy"
           confirmLabel="Xóa"
           loading={remove.isPending}

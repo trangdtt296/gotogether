@@ -438,6 +438,7 @@ public enum MsgCode {
   MSG_A23_01("MSG-A23-01"),
   MSG_A23_02("MSG-A23-02"),
   MSG_A23_03("MSG-A23-03"),
+  MSG_A23_04("MSG-A23-04"),
   MSG_A24_01("MSG-A24-01"),
   MSG_A24_02("MSG-A24-02"),
   MSG_A24_03("MSG-A24-03"),

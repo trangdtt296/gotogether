@@ -2270,7 +2270,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/AdminAccountResponse"
         "409":
-          description: Là Quản trị đang hoạt động cuối cùng (MSG-A23-03)
+          description: Là Quản trị đang hoạt động cuối cùng (MSG-A23-03) hoặc là chính người gọi (MSG-A23-04)
           content:
             application/problem+json:
               schema:
@@ -2314,7 +2314,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/AdminAccountResponse"
         "409":
-          description: Hạ vai trò Quản trị đang hoạt động cuối cùng (MSG-A23-03)
+          description: Hạ vai trò Quản trị đang hoạt động cuối cùng (MSG-A23-03) hoặc là chính người gọi (MSG-A23-04)
           content:
             application/problem+json:
               schema:
@@ -2341,7 +2341,7 @@ paths:
     delete:
       tags: [Admin – Tài khoản quản trị]
       operationId: deleteAdminAccount
-      summary: Xóa tài khoản đã mời nhưng chưa kích hoạt
+      summary: Xóa tài khoản, hủy mọi phiên đang đăng nhập (ADM-23 A3)
       security:
         - bearerAuth: []
       parameters:
@@ -2350,7 +2350,7 @@ paths:
         "204":
           description: Đã xóa
         "409":
-          description: Tài khoản đã kích hoạt, chỉ khóa được
+          description: Là Quản trị đang hoạt động cuối cùng (MSG-A23-03) hoặc là chính người gọi (MSG-A23-04)
           content:
             application/problem+json:
               schema:

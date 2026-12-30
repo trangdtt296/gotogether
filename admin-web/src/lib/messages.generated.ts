@@ -445,6 +445,7 @@ export const MSG_CATALOG: Record<string, MsgInfo> = {
   "MSG-A23-01": {"code":"MSG-A23-01","screen":"ADM-23","type":"Lỗi","display":"Dòng lỗi","title":"","body":"Email này đã có tài khoản quản trị.","buttons":""},
   "MSG-A23-02": {"code":"MSG-A23-02","screen":"ADM-23","type":"Lỗi","display":"Dòng lỗi","title":"","body":"Bạn chọn nhà tài trợ / sự kiện cho vai trò này.","buttons":""},
   "MSG-A23-03": {"code":"MSG-A23-03","screen":"ADM-23","type":"Lỗi","display":"Popup","title":"","body":"Phải còn ít nhất 1 tài khoản Quản trị đang hoạt động.","buttons":"Đã hiểu"},
+  "MSG-A23-04": {"code":"MSG-A23-04","screen":"ADM-23","type":"Lỗi","display":"Toast","title":"","body":"Bạn không thể khóa, đổi vai trò hoặc xóa tài khoản đang đăng nhập.","buttons":""},
   "MSG-A24-01": {"code":"MSG-A24-01","screen":"ADM-24","type":"Thông báo","display":"Khung","title":"","body":"Nếu email có tài khoản GoTogether, mã xác nhận đã được gửi tới hộp thư.","buttons":""},
   "MSG-A24-02": {"code":"MSG-A24-02","screen":"ADM-24","type":"Thông báo","display":"Khung","title":"Đã nhận yêu cầu xóa","body":"Tài khoản sẽ bị xóa vĩnh viễn vào {ngày}. Đăng nhập app trước ngày này nếu bạn đổi ý.","buttons":""},
   "MSG-A24-03": {"code":"MSG-A24-03","screen":"ADM-24","type":"Lỗi","display":"Khung","title":"Phiên xác nhận đã hết hạn","body":"Bạn gửi mã mới để làm lại nhé.","buttons":"Gửi mã mới"},
