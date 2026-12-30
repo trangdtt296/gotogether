@@ -4298,7 +4298,7 @@
       "type": "Lỗi",
       "display": "Toast",
       "title": "",
-      "body": "Số thành viên tối thiểu để làm nhiệm vụ và số khuôn mặt tối thiểu không được lớn hơn số thành viên tối đa ({max}).",
+      "body": "{tham số}: không được lớn hơn “{giới hạn}” ({max}).",
       "buttons": "",
       "deferred": false
     },
@@ -4319,6 +4319,16 @@
       "display": "Toast",
       "title": "",
       "body": "Đã dọn: {a} tài khoản, {b} nhật ký, {c} tọa độ, {d} thông báo.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
+      "code": "MSG-A22-11",
+      "screen": "ADM-22",
+      "type": "Lỗi",
+      "display": "Toast",
+      "title": "",
+      "body": "{tham số}: phải nhỏ hơn “{giới hạn}” ({max}).",
       "buttons": "",
       "deferred": false
     },

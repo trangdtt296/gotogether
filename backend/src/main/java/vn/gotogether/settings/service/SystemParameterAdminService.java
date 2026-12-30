@@ -5,10 +5,12 @@ import java.time.OffsetDateTime;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.EnumSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.regex.Pattern;
@@ -73,6 +75,7 @@ public class SystemParameterAdminService {
 
   public SystemParametersResponse update(UpdateSystemParametersRequest body, Actor actor) {
     Map<String, SystemParameter> rows = rows();
+    Set<ParamKey> changed = EnumSet.noneOf(ParamKey.class);
     for (var change : body.changes()) {
       ParamKey key =
           ParamKey.fromKey(change.key())
@@ -84,6 +87,7 @@ public class SystemParameterAdminService {
       if (old.equals(value)) {
         continue;
       }
+      changed.add(key);
       row.setParamValue(value);
       row.setUpdatedAt(clock.instant());
       row.setUpdatedBy(actor.accountId());
@@ -101,7 +105,7 @@ public class SystemParameterAdminService {
     checkVersions(rows, ParamKey.APP_IOS_MIN_VERSION, ParamKey.APP_IOS_LATEST_VERSION, "iOS");
     checkVersions(
         rows, ParamKey.APP_ANDROID_MIN_VERSION, ParamKey.APP_ANDROID_LATEST_VERSION, "Android");
-    checkGroupSizes(rows);
+    checkLimits(rows, changed);
     replaceWords(WordListEntry.RESERVED_USERNAME, body.reservedUsernames(), actor);
     replaceWords(WordListEntry.BANNED_WORD, body.bannedWords(), actor);
     parameters.flush();
@@ -122,6 +126,7 @@ public class SystemParameterAdminService {
   }
 
   private static SystemParametersResponse.Parameter toItem(ParamKey key, SystemParameter row) {
+    Optional<ParamLimit> limit = ParamLimit.of(key);
     return new SystemParametersResponse.Parameter(
         key.key(),
         row.getGroupCode(),
@@ -130,7 +135,9 @@ public class SystemParameterAdminService {
         row.getParamValue(),
         key.defaultValue(),
         row.getMinValue(),
-        row.getMaxValue());
+        row.getMaxValue(),
+        limit.map(l -> l.limit().key()).orElse(null),
+        limit.map(ParamLimit::strict).orElse(null));
   }
 
   /** V-01: kiểm tra theo kiểu giá trị, trả giá trị đã chuẩn hóa. */
@@ -197,20 +204,31 @@ public class SystemParameterAdminService {
     }
   }
 
-  /** BR-05: số tối thiểu của nhóm và của ảnh không vượt số thành viên tối đa. */
-  private static void checkGroupSizes(Map<String, SystemParameter> rows) {
-    SystemParameter max = rows.get(ParamKey.GROUP_MAX_MEMBERS.key());
-    if (max == null) {
-      return;
-    }
-    int limit = Integer.parseInt(max.getParamValue());
-    for (ParamKey key :
-        List.of(ParamKey.GROUP_MIN_MEMBERS_FOR_MISSION, ParamKey.MISSION_MIN_FACES)) {
-      SystemParameter min = rows.get(key.key());
-      if (min != null && Integer.parseInt(min.getParamValue()) > limit) {
-        throw rejected(MsgCode.MSG_A22_08).param("max", limit);
+  /**
+   * BR-05, BR-08: hai tham số liên quan phải khớp nhau. Chỉ xét cặp có tham số vừa đổi, để giá trị
+   * cũ đang lệch không chặn việc lưu tham số khác (vd bật bảo trì).
+   */
+  private static void checkLimits(Map<String, SystemParameter> rows, Set<ParamKey> changed) {
+    for (ParamLimit rule : ParamLimit.ALL) {
+      SystemParameter row = rows.get(rule.key().key());
+      SystemParameter limit = rows.get(rule.limit().key());
+      boolean touched = changed.contains(rule.key()) || changed.contains(rule.limit());
+      if (!touched || row == null || limit == null) {
+        continue;
+      }
+      if (!rule.allows(
+          Integer.parseInt(row.getParamValue()), Integer.parseInt(limit.getParamValue()))) {
+        throw rejected(rule.strict() ? MsgCode.MSG_A22_11 : MsgCode.MSG_A22_08)
+            .param("tham số", label(row))
+            .param("giới hạn", label(limit))
+            .param("max", limit.getParamValue());
       }
     }
+  }
+
+  /** Tên tham số để hiển thị: bỏ chú thích mã SRS, đơn vị, tên biến trong mô tả. */
+  private static String label(SystemParameter row) {
+    return row.getDescription().replaceAll("\\s*(\\([^)]*(APP|ADM|MSG)-[^)]*\\)|\\{[^}]*\\})", "");
   }
 
   /** APP-47 BR-07: so sánh từng phần như số nguyên. */

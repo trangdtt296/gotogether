@@ -4651,6 +4651,8 @@ components:
         defaultValue: { type: string }
         min: { type: [integer, "null"] }
         max: { type: [integer, "null"] }
+        limitKey: { type: [string, "null"], description: "Khóa tham số mà giá trị này không được vượt (BR-05, BR-08)" }
+        limitStrict: { type: [boolean, "null"], description: "true: phải nhỏ hơn hẳn limitKey" }
     UpdateSystemParametersRequest:
       type: object
       required: [changes]

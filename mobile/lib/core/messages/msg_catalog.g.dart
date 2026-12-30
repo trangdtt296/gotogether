@@ -445,6 +445,7 @@ abstract final class MsgCode {
   static const MSG_A22_08 = "MSG-A22-08";
   static const MSG_A22_09 = "MSG-A22-09";
   static const MSG_A22_10 = "MSG-A22-10";
+  static const MSG_A22_11 = "MSG-A22-11";
   static const MSG_A23_01 = "MSG-A23-01";
   static const MSG_A23_02 = "MSG-A23-02";
   static const MSG_A23_03 = "MSG-A23-03";
@@ -906,9 +907,10 @@ const Map<String, MsgInfo> msgCatalog = {
   "MSG-A22-05": MsgInfo(code: "MSG-A22-05", screen: "ADM-22", type: "Lỗi", display: "Toast", title: "", body: "Phiên bản phải có dạng chính.phụ.vá, ví dụ 1.2.0.", buttons: ""),
   "MSG-A22-06": MsgInfo(code: "MSG-A22-06", screen: "ADM-22", type: "Lỗi", display: "Toast", title: "", body: "Đường dẫn cửa hàng phải bắt đầu bằng http:// hoặc https://.", buttons: ""),
   "MSG-A22-07": MsgInfo(code: "MSG-A22-07", screen: "ADM-22", type: "Lỗi", display: "Toast", title: "", body: "{nền tảng}: phiên bản tối thiểu không được lớn hơn phiên bản mới nhất.", buttons: ""),
-  "MSG-A22-08": MsgInfo(code: "MSG-A22-08", screen: "ADM-22", type: "Lỗi", display: "Toast", title: "", body: "Số thành viên tối thiểu để làm nhiệm vụ và số khuôn mặt tối thiểu không được lớn hơn số thành viên tối đa ({max}).", buttons: ""),
+  "MSG-A22-08": MsgInfo(code: "MSG-A22-08", screen: "ADM-22", type: "Lỗi", display: "Toast", title: "", body: "{tham số}: không được lớn hơn “{giới hạn}” ({max}).", buttons: ""),
   "MSG-A22-09": MsgInfo(code: "MSG-A22-09", screen: "ADM-22", type: "Xác nhận", display: "Popup", title: "Dọn dữ liệu đến hạn?", body: "Xóa vĩnh viễn {a} tài khoản đã quá 30 ngày chờ xóa và dữ liệu quá thời hạn lưu: {b} nhật ký đăng nhập, mã OTP, phiên xác thực; {c} tọa độ check-in; {d} thông báo. Không hoàn tác được.", buttons: "Hủy, Dọn dữ liệu"),
   "MSG-A22-10": MsgInfo(code: "MSG-A22-10", screen: "ADM-22", type: "Thông báo", display: "Toast", title: "", body: "Đã dọn: {a} tài khoản, {b} nhật ký, {c} tọa độ, {d} thông báo.", buttons: ""),
+  "MSG-A22-11": MsgInfo(code: "MSG-A22-11", screen: "ADM-22", type: "Lỗi", display: "Toast", title: "", body: "{tham số}: phải nhỏ hơn “{giới hạn}” ({max}).", buttons: ""),
   "MSG-A23-01": MsgInfo(code: "MSG-A23-01", screen: "ADM-23", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Email này đã có tài khoản quản trị.", buttons: ""),
   "MSG-A23-02": MsgInfo(code: "MSG-A23-02", screen: "ADM-23", type: "Lỗi", display: "Dòng lỗi", title: "", body: "Bạn chọn nhà tài trợ / sự kiện cho vai trò này.", buttons: ""),
   "MSG-A23-03": MsgInfo(code: "MSG-A23-03", screen: "ADM-23", type: "Lỗi", display: "Popup", title: "", body: "Phải còn ít nhất 1 tài khoản Quản trị đang hoạt động.", buttons: "Đã hiểu"),

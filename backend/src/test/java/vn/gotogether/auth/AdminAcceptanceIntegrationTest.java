@@ -221,13 +221,13 @@ class AdminAcceptanceIntegrationTest {
         passwordEncoder.encode(PASSWORD));
     assertThat(paramValue("auth.password.max_failures")).isEqualTo("5");
 
-    saveParam("auth.password.max_failures", "3").andExpect(status().isOk());
+    saveParams(java.util.Map.of("auth.password.max_failures", "3", "auth.password.warn_from", "2"))
+        .andExpect(status().isOk());
     params.evictCache(); // trong test chưa commit nên bỏ cache thủ công như sau commit thật
 
     String device = "{\"deviceId\":\"zt-adm22\",\"deviceName\":\"Pixel\",\"platform\":\"ANDROID\"}";
-    for (int i = 1; i <= 2; i++) {
-      appLogin(username, "Sai@Matkhau1", device).andExpect(jsonPath("$.code").value("MSG-03-03"));
-    }
+    appLogin(username, "Sai@Matkhau1", device).andExpect(jsonPath("$.code").value("MSG-03-03"));
+    appLogin(username, "Sai@Matkhau1", device).andExpect(jsonPath("$.code").value("MSG-03-05"));
     // Lần sai thứ 3 khóa tạm, thông báo nêu "3 lần"
     appLogin(username, "Sai@Matkhau1", device)
         .andExpect(status().isLocked())
@@ -235,6 +235,50 @@ class AdminAcceptanceIntegrationTest {
         .andExpect(jsonPath("$.detail").value(org.hamcrest.Matchers.containsString("3 lần")));
     // Đúng mật khẩu trong lúc khóa vẫn bị chặn
     appLogin(username, PASSWORD, device).andExpect(jsonPath("$.code").value("MSG-03-04"));
+  }
+
+  @Test
+  void AT05_ADM22_khoaSau3LanMaLan9MoiBao_MSGA2211_khongLuuGi() throws Exception {
+    saveParams(java.util.Map.of("auth.password.max_failures", "3", "auth.password.warn_from", "9"))
+        .andExpect(status().isUnprocessableContent())
+        .andExpect(jsonPath("$.code").value("MSG-A22-11"))
+        .andExpect(jsonPath("$.detail").value(org.hamcrest.Matchers.endsWith("(3).")))
+        .andExpect(
+            jsonPath("$.detail")
+                .value(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("MSG-03"))));
+  }
+
+  @Test
+  void BR08_ADM22_nguongBaoBangSoLanKhoaCungBiTuChoi() throws Exception {
+    saveParam("auth.password.warn_from", paramValue("auth.password.max_failures"))
+        .andExpect(jsonPath("$.code").value("MSG-A22-11"));
+  }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.CsvSource({
+    "mission.points.easy, 4, mission.points.medium, 2",
+    "mission.points.hard, 1, mission.points.medium, 2",
+    "auth.device.max_failures, 50, auth.ip.max_failures, 20",
+    "auth.unattested.max_failures, 10, auth.device.max_failures, 8",
+    "auth.otp.device_send_limit, 50, auth.otp.ip_send_limit, 20",
+    "group.max_members, 2, group.min_members_for_mission, 3"
+  })
+  void AT06_ADM22_thamSoLienQuanKhongKhop_MSGA2208(
+      String key, String value, String other, String otherValue) throws Exception {
+    setParam(other, otherValue);
+    saveParam(key, value)
+        .andExpect(status().isUnprocessableContent())
+        .andExpect(jsonPath("$.code").value("MSG-A22-08"));
+  }
+
+  @Test
+  void BR08_ADM22_giaTriCuDangLech_vanLuuDuocThamSoKhac() throws Exception {
+    setParam("auth.password.warn_from", "9");
+    saveParam("mission.default_radius_m", "120").andExpect(status().isOk());
+  }
+
+  private void setParam(String key, String value) {
+    jdbc.update("UPDATE system_parameter SET param_value = ? WHERE param_key = ?", value, key);
   }
 
   // ---------- ADM-23 Tài khoản quản trị ----------
@@ -316,6 +360,7 @@ class AdminAcceptanceIntegrationTest {
 
   @Test
   void AT01_ADM25_doiThamSo5Thanh3ThiNhatKyCoDongGhiTaiKhoanIPVaGiaTriCuMoi() throws Exception {
+    setParam("auth.password.warn_from", "2"); // ADM-22 BR-08
     saveParam("auth.password.max_failures", "3", "10.20.30.40").andExpect(status().isOk());
 
     mvc.perform(
@@ -336,6 +381,7 @@ class AdminAcceptanceIntegrationTest {
 
   @Test
   void AT02_ADM25_khongCoApiSuaHoacXoaDongNhatKy() throws Exception {
+    setParam("auth.password.warn_from", "2"); // ADM-22 BR-08
     saveParam("auth.password.max_failures", "3").andExpect(status().isOk());
     long logId =
         jdbc.queryForObject(
@@ -375,6 +421,7 @@ class AdminAcceptanceIntegrationTest {
 
   private void saveParamQuietly() {
     try {
+      setParam("auth.password.warn_from", "2"); // ADM-22 BR-08
       saveParam("auth.password.max_failures", "3").andExpect(status().isOk());
     } catch (Exception e) {
       throw new IllegalStateException(e);
@@ -473,6 +520,18 @@ class AdminAcceptanceIntegrationTest {
 
   private ResultActions saveParam(String key, String value) throws Exception {
     return saveParam(key, value, null);
+  }
+
+  private ResultActions saveParams(java.util.Map<String, String> values) throws Exception {
+    String changes =
+        values.entrySet().stream()
+            .map(e -> "{\"key\":\"%s\",\"value\":\"%s\"}".formatted(e.getKey(), e.getValue()))
+            .collect(java.util.stream.Collectors.joining(","));
+    return mvc.perform(
+        put("/admin/system-parameters")
+            .header("Authorization", bearer())
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("{\"changes\":[" + changes + "]}"));
   }
 
   private ResultActions saveParam(String key, String value, String ip) throws Exception {
