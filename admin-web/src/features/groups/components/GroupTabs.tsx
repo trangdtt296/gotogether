@@ -151,6 +151,7 @@ function Completions({ id }: { id: number }) {
         rows={rows.data?.items}
         getRowId={(r) => String(r.completionId)}
         loading={rows.isLoading}
+        refreshing={rows.isPlaceholderData}
         error={
           rows.error
             ? { message: errorMessageOf(rows.error), onRetry: () => rows.refetch() }

@@ -18,10 +18,7 @@ vi.stubGlobal(
     disconnect() {}
   },
 );
-const push = vi.fn();
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push, replace: vi.fn() }),
-  usePathname: () => "/users",
   useSearchParams: () => useTestSearchParams(),
 }));
 
@@ -58,7 +55,6 @@ function renderScreen({
   lock?: () => Response;
 } = {}) {
   openUrl(`/users?${search}`);
-  push.mockClear();
   const sent: { path: string; body: unknown }[] = [];
   const page = (items: object[]) =>
     HttpResponse.json({
@@ -172,7 +168,7 @@ describe("UserScreen (ADM-16)", () => {
   it("nhiều kết quả (ADM-16): hiện danh sách, bấm dòng thì mở hồ sơ", async () => {
     renderScreen({ search: "q=minh", found: [user, { ...user, id: 8, displayName: "Minh Hà" }] });
     fireEvent.click(await screen.findByText("Minh Hà"));
-    expect(push).toHaveBeenCalledWith("/users?q=minh&id=8", { scroll: false });
+    expect(window.location.pathname + window.location.search).toBe("/users?q=minh&id=8");
   });
 
   it("AT-05 (ADM-16): chưa nhập từ khóa thì hiện danh sách, chỉ một người cũng không tự mở", async () => {
@@ -182,13 +178,15 @@ describe("UserScreen (ADM-16)", () => {
     ).toBeInTheDocument();
     const table = await screen.findByRole("table", { name: "Danh sách người dùng" });
     fireEvent.click(await within(table).findByText("Minh Anh"));
-    expect(push).toHaveBeenCalledWith("/users?id=7", { scroll: false });
+    expect(window.location.pathname + window.location.search).toBe("/users?id=7");
+    expect(await screen.findByRole("heading", { name: "Minh Anh" })).toBeInTheDocument();
   });
 
   it("AT-05 (ADM-16): mở hồ sơ từ danh sách thì có nút về danh sách", async () => {
     renderScreen({ search: "id=7" });
     fireEvent.click(await screen.findByRole("button", { name: "Về danh sách người dùng" }));
-    expect(await screen.findByRole("heading", { name: "Minh Anh" })).toBeInTheDocument();
+    expect(await screen.findByRole("table", { name: "Danh sách người dùng" })).toBeInTheDocument();
+    expect(window.location.pathname + window.location.search).toBe("/users");
   });
 
   it("luồng chính 4 (ADM-16): tab Yêu cầu bản sao dữ liệu có dòng giải thích", async () => {

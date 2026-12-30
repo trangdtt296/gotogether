@@ -138,7 +138,15 @@ export function DashboardScreen() {
             onRetry={() => void dashboard.refetch()}
           />
         )}
-        {data && <Figures data={data} />}
+        {data && (
+          <div
+            className={styles.stack}
+            data-refreshing={dashboard.isPlaceholderData || undefined}
+            aria-busy={dashboard.isPlaceholderData || undefined}
+          >
+            <Figures data={data} />
+          </div>
+        )}
       </div>
     </>
   );

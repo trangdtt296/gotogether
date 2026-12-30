@@ -4,6 +4,11 @@
   flex-direction: column;
   gap: var(--space-4);
 }
+/* Đổi bộ lọc: số cũ mờ đi trong lúc chờ số mới */
+.stack[data-refreshing] {
+  opacity: 0.5;
+  transition: opacity var(--duration-base) var(--easing-standard) var(--duration-micro);
+}
 
 /* Chỉ số chính bên trái, 4 chỉ số phụ 2 × 2 bên phải */
 .main,

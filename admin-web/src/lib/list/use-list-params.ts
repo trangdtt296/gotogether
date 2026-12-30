@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useMemo } from "react";
 import type { PageSize } from "@/components/data/Pagination/Pagination";
 import {
@@ -9,6 +9,7 @@ import {
   parseListParams,
   toListSearch,
 } from "./list-params";
+import { replaceQuery } from "./use-url-state";
 
 /**
  * Trạng thái màn danh sách trên URL (khuôn chung cho mọi màn ADM có bảng):
@@ -20,16 +21,14 @@ import {
  * <Pagination page={list.params.page} onPageChange={list.setPage} … />
  * ```
  *
- * Đổi bộ lọc, sắp xếp, cỡ trang thì về trang 1. Dùng `router.replace` nên không thêm lịch sử cho
- * mỗi lần gõ lọc.
+ * Đổi bộ lọc, sắp xếp, cỡ trang thì về trang 1. Đổi URL ngay trên trình duyệt (`replaceQuery`),
+ * không thêm lịch sử cho mỗi lần gõ lọc.
  */
 export function useListParams<F extends string>(
   filterKeys: readonly F[],
   options: ListParamsOptions = {},
 ) {
   const search = useSearchParams();
-  const router = useRouter();
-  const pathname = usePathname();
   const { defaultPageSize, defaultSort } = options;
   const key = filterKeys.join(",");
 
@@ -42,8 +41,7 @@ export function useListParams<F extends string>(
   );
 
   const replace = (next: ListParams<F>) => {
-    const qs = toListSearch(next, { defaultPageSize, defaultSort }).toString();
-    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    replaceQuery(toListSearch(next, { defaultPageSize, defaultSort }));
   };
 
   const activeCount = Object.keys(params.filters).length;

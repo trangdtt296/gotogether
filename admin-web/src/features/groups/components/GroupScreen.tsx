@@ -1,7 +1,7 @@
 "use client";
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { DataTable, FilterPanel, Pagination, type Column } from "@/components/data";
 import { PageHeader } from "@/components/layout";
 import { Badge, Button } from "@/components/ui";
@@ -10,7 +10,7 @@ import { formatVnDate } from "@/lib/effective-time";
 import { api, unwrap, type Schema } from "@/lib/api/client";
 import { errorMessageOf } from "@/lib/http";
 import { useListParams } from "@/lib/list/use-list-params";
-import { HISTORY_PARAMS } from "@/lib/list/use-url-state";
+import { HISTORY_PARAMS, pushQuery } from "@/lib/list/use-url-state";
 import { requireMsg } from "@/lib/messages";
 import { GroupProfile } from "./GroupProfile";
 import styles from "./groups.module.css";
@@ -44,8 +44,6 @@ const COLUMNS: Column<Row>[] = [
 
 /** ADM-17 Nhóm: tìm rồi mở chi tiết. Từ khóa, thành phố và nhóm đang mở giữ trên URL. */
 export function GroupScreen() {
-  const router = useRouter();
-  const pathname = usePathname();
   const search = useSearchParams();
   const list = useListParams(FILTER_KEYS);
   const { filters, page, pageSize } = list.params;
@@ -81,7 +79,7 @@ export function GroupScreen() {
     const next = new URLSearchParams(search);
     for (const key of Object.values(HISTORY_PARAMS)) next.delete(key); // lịch sử của hồ sơ trước
     next.set("id", String(id));
-    router.push(`${pathname}?${next}`, { scroll: false });
+    pushQuery(next);
   };
 
   return (
@@ -125,6 +123,7 @@ export function GroupScreen() {
               rows={rows}
               getRowId={(r) => String(r.id)}
               loading={results.isLoading}
+              refreshing={results.isPlaceholderData}
               error={
                 results.error
                   ? { message: errorMessageOf(results.error), onRetry: () => results.refetch() }

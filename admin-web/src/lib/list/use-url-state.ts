@@ -4,6 +4,20 @@ import { useSearchParams } from "next/navigation";
 import type { PageSize } from "@/components/data/Pagination/Pagination";
 import { readPaging } from "./list-params";
 
+const hrefOf = (query: URLSearchParams | string) =>
+  `${window.location.pathname}${String(query) && `?${query}`}`;
+
+/**
+ * Đổi phần `?…` của trang đang mở. Dùng thay `router.replace` / `router.push` khi vẫn ở cùng trang:
+ * router gọi lại máy chủ web rồi mới đổi URL, nên API phải chờ thêm một lượt.
+ */
+export const replaceQuery = (query: URLSearchParams | string) =>
+  window.history.replaceState(null, "", hrefOf(query));
+
+/** Như `replaceQuery` nhưng thêm một bước lịch sử: bấm Back thì quay lại. */
+export const pushQuery = (query: URLSearchParams | string) =>
+  window.history.pushState(null, "", hrefOf(query));
+
 /** Ghi vài tham số lên URL, giữ nguyên các tham số khác; giá trị trống thì bỏ khỏi URL. */
 function setUrlState(patch: Record<string, string | undefined>) {
   // Đọc từ thanh địa chỉ, không từ lần render trước, để hai lần ghi liền nhau không đè mất nhau
@@ -12,9 +26,7 @@ function setUrlState(patch: Record<string, string | undefined>) {
     if (value) next.set(key, value);
     else next.delete(key);
   }
-  const qs = next.toString();
-  if (qs === new URLSearchParams(window.location.search).toString()) return;
-  window.history.replaceState(null, "", qs ? `?${qs}` : window.location.pathname);
+  if (String(next) !== String(new URLSearchParams(window.location.search))) replaceQuery(next);
 }
 
 /**
