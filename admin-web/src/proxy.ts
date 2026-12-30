@@ -11,6 +11,12 @@ import {
   isAuthBypassed,
   PATHNAME_HEADER,
 } from "@/lib/auth/session-config";
+import {
+  contentSecurityPolicy,
+  createNonce,
+  CSP_HEADER,
+  NONCE_HEADER,
+} from "@/lib/security-headers";
 
 /**
  * Không cần cookie phiên: ADM-01 Đăng nhập, Quên / đặt lại mật khẩu (A1, A2), ADM-24 Xóa tài khoản,
@@ -44,7 +50,7 @@ export function isPublicPath(pathname: string): boolean {
  */
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
-  if (isPublicPath(pathname) || isAuthBypassed()) return NextResponse.next();
+  if (isPublicPath(pathname) || isAuthBypassed()) return nextWithCsp(req);
   const token = req.cookies.get(ADMIN_TOKEN_COOKIE)?.value;
   if (!token) return redirectToLogin(req);
 
@@ -60,19 +66,30 @@ export async function proxy(req: NextRequest) {
       req.cookies.set(ADMIN_TOKEN_COOKIE, result.accessToken);
     }
   }
-  const headers = new Headers(req.headers);
-  headers.set(PATHNAME_HEADER, pathname + req.nextUrl.search);
-  const res = NextResponse.next({ request: { headers } });
+  const res = nextWithCsp(req, { [PATHNAME_HEADER]: pathname + req.nextUrl.search });
   if (renewed && refreshToken) {
     setSessionCookies(res, renewed.accessToken, refreshToken, renewed.maxAgeSeconds);
   }
   return res;
 }
 
+/** Cho qua, kèm CSP có nonce mới: ở request để Next.js gắn nonce, ở response để trình duyệt áp dụng. */
+function nextWithCsp(req: NextRequest, extra: Record<string, string> = {}) {
+  const nonce = createNonce();
+  const csp = contentSecurityPolicy(nonce);
+  const headers = new Headers(req.headers);
+  headers.set(NONCE_HEADER, nonce);
+  headers.set(CSP_HEADER, csp);
+  for (const [name, value] of Object.entries(extra)) headers.set(name, value);
+  const res = NextResponse.next({ request: { headers } });
+  res.headers.set(CSP_HEADER, csp);
+  return res;
+}
+
 /** Hết phiên (hoặc chưa đăng nhập): về ADM-01, xóa cookie cũ, đăng nhập xong quay lại trang này. */
 function redirectToLogin(req: NextRequest) {
   const url = req.nextUrl.clone();
-  const next = url.pathname;
+  const next = url.pathname + url.search; // giữ cả bộ lọc, số trang
   url.pathname = "/login";
   url.search = "";
   url.searchParams.set("next", next);
