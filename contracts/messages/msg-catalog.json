@@ -4353,6 +4353,16 @@
       "deferred": false
     },
     {
+      "code": "MSG-A23-04",
+      "screen": "ADM-23",
+      "type": "Lỗi",
+      "display": "Toast",
+      "title": "",
+      "body": "Bạn không thể khóa, đổi vai trò hoặc xóa tài khoản đang đăng nhập.",
+      "buttons": "",
+      "deferred": false
+    },
+    {
       "code": "MSG-A24-01",
       "screen": "ADM-24",
       "type": "Thông báo",
