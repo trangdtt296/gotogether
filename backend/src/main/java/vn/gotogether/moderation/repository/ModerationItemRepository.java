@@ -13,6 +13,7 @@ import vn.gotogether.moderation.dto.response.ModerationItemDetail.PastViolation;
 import vn.gotogether.moderation.dto.response.ModerationItemRow;
 import vn.gotogether.moderation.dto.response.ModerationPendingCounts;
 import vn.gotogether.moderation.dto.response.ReportedCompletion;
+import vn.gotogether.shared.persistence.SearchText;
 
 /** Hàng chờ và chi tiết báo cáo vi phạm (ADM-15). */
 @Repository
@@ -349,13 +350,12 @@ public class ModerationItemRepository {
 
   /** Tìm theo một phần tên nhóm hoặc đúng mã nhóm, mới nhất trước. */
   public List<ReportedCompletion> searchCompletions(String keyword, int limit) {
-    String like = "%" + keyword.replaceAll("([\\\\%_])", "\\\\$1") + "%";
     return jdbc.query(
         COMPLETION
-            + " WHERE g.name ILIKE ? OR g.invite_code = upper(?)"
+            + " WHERE unaccent(g.name) ILIKE unaccent(?) OR g.invite_code = upper(?)"
             + " ORDER BY c.completed_at DESC, c.id DESC LIMIT ?",
         ModerationItemRepository::completion,
-        like,
+        SearchText.contains(keyword),
         keyword,
         limit);
   }

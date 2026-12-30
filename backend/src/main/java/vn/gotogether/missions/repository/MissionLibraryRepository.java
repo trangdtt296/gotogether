@@ -3,7 +3,6 @@ package vn.gotogether.missions.repository;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
-import java.text.Normalizer;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
@@ -14,6 +13,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 import vn.gotogether.missions.dto.request.MissionFilter;
 import vn.gotogether.missions.dto.response.AdminMissionResponse;
+import vn.gotogether.shared.persistence.SearchText;
 
 /**
  * Truy vấn Kho nhiệm vụ (ADM-03). Trạng thái "Đã lên lịch" / "Đã phát hành" suy từ lịch tuần
@@ -172,13 +172,7 @@ public class MissionLibraryRepository {
       sql.append(
           " AND (unaccent(r.title) ILIKE unaccent(:keyword) OR unaccent(r.code) ILIKE"
               + " unaccent(:keyword) OR unaccent(COALESCE(r.address, '')) ILIKE unaccent(:keyword))");
-      // Không phân biệt hoa thường và dấu: "an pho" tìm được "Ăn phở"
-      String escaped =
-          Normalizer.normalize(f.keyword(), Normalizer.Form.NFC)
-              .replace("\\", "\\\\")
-              .replace("%", "\\%")
-              .replace("_", "\\_");
-      params.put("keyword", "%" + escaped + "%");
+      params.put("keyword", SearchText.contains(f.keyword()));
     }
     equal(sql, params, "city_id", "cityId", f.cityId());
     equal(sql, params, "mission_type", "type", f.type());

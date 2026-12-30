@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 import vn.gotogether.proposals.dto.request.ProposalQueueFilter;
+import vn.gotogether.shared.persistence.SearchText;
 
 /** Truy vấn đọc cho hàng chờ đề xuất (ADM-06). */
 @Repository
@@ -104,9 +105,11 @@ public class ProposalQueueRepository {
       args.add(Timestamp.from(f.before()));
     }
     if (f.keyword() != null) {
-      // Tìm theo tên đề xuất hoặc người gửi; ký tự % _ tìm đúng nghĩa đen
-      String like = "%" + f.keyword().replaceAll("([\\\\%_])", "\\\\$1") + "%";
-      sql.append(" AND (p.title ILIKE ? OR u.display_name ILIKE ? OR u.username ILIKE ?)");
+      // Tìm theo tên đề xuất hoặc người gửi
+      String like = SearchText.contains(f.keyword());
+      sql.append(
+          " AND (unaccent(p.title) ILIKE unaccent(?) OR unaccent(u.display_name) ILIKE unaccent(?)"
+              + " OR unaccent(u.username) ILIKE unaccent(?))");
       Collections.addAll(args, like, like, like);
     }
     return sql.toString();

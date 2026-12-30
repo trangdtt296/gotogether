@@ -102,7 +102,7 @@ class AdminGroupAcceptanceIntegrationTest {
 
   @Test
   void luongChinh1_ADM17_timTheoTenMaNhomThanhPho() throws Exception {
-    for (String q : List.of(name().toLowerCase(), "" + seed, " " + seed + " ")) {
+    for (String q : List.of(name().toLowerCase(), "zt gio " + seed, "" + seed, " " + seed + " ")) {
       search(q, null)
           .andExpect(jsonPath("$.items[0].id").value(group))
           .andExpect(jsonPath("$.items[0].memberCount").value(2))

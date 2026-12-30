@@ -97,6 +97,21 @@ class AdminUserAcceptanceIntegrationTest {
   }
 
   @Test
+  void AT_06_ADM16_timKhongDauHoacCoDau_deuRa() throws Exception {
+    jdbc.update("UPDATE app_user SET display_name = ? WHERE id = ?", "Đỗ Thuỳ Trang " + seed, user);
+    String decomposed = java.text.Normalizer.normalize("thuỳ", java.text.Normalizer.Form.NFD);
+    for (String q :
+        List.of("do thuy trang " + seed, "ĐỖ THUỲ TRANG " + seed, decomposed + " trang " + seed)) {
+      search(q)
+          .andExpect(jsonPath("$.totalItems").value(1))
+          .andExpect(jsonPath("$.items[0].id").value(user));
+    }
+    // Gõ có dấu vẫn ra tên đăng nhập (luôn không dấu)
+    jdbc.update("UPDATE app_user SET username = ? WHERE id = ?", "thuytrang" + seed, user);
+    search("thuỳtrang" + seed).andExpect(jsonPath("$.items[0].id").value(user));
+  }
+
+  @Test
   void AT_05_ADM16_tuKhoaTrong_lietKeMoiNguoiMoiThamGiaDungDau() throws Exception {
     // Người chưa điền hồ sơ cũng phải có trong danh sách
     long newest = user("ZT");

@@ -1,7 +1,6 @@
 package vn.gotogether.missions.repository;
 
 import java.sql.Timestamp;
-import java.text.Normalizer;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -10,6 +9,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 import vn.gotogether.missions.dto.response.ScheduleCandidateResponse;
 import vn.gotogether.missions.dto.response.ScheduleSeasonResponse;
+import vn.gotogether.shared.persistence.SearchText;
 
 /** Truy vấn Lịch nhiệm vụ (ADM-05): bảng {@code mission_schedule}, {@code season_week}. */
 @Repository
@@ -158,7 +158,7 @@ public class MissionScheduleRepository {
     return jdbc.sql(sql)
         .param("seasonId", seasonId)
         .param("cityId", cityId)
-        .param("keyword", keyword == null ? null : like(keyword))
+        .param("keyword", keyword == null ? null : SearchText.contains(keyword))
         .param("difficulty", difficulty)
         .query(
             (rs, row) ->
@@ -222,11 +222,5 @@ public class MissionScheduleRepository {
         .param("now", Timestamp.from(now))
         .param("actorId", actorId)
         .update();
-  }
-
-  private static String like(String keyword) {
-    // NFC để chữ có dấu dạng tổ hợp và dạng rời đều khớp; unaccent ở SQL lo phần dấu và hoa thường
-    String text = Normalizer.normalize(keyword, Normalizer.Form.NFC);
-    return "%" + text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
   }
 }

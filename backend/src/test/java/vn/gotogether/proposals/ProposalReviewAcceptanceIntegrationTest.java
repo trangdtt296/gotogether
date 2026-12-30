@@ -12,6 +12,8 @@ import org.springframework.transaction.annotation.Transactional;
 import vn.gotogether.proposals.dto.request.ProposalDecisionRequest;
 import vn.gotogether.proposals.dto.request.ProposalDecisionRequest.ChecklistItem;
 import vn.gotogether.proposals.dto.request.ProposalDecisionRequest.Decision;
+import vn.gotogether.proposals.dto.response.AdminProposalResponse;
+import vn.gotogether.proposals.service.ProposalQueueService;
 import vn.gotogether.proposals.service.ProposalReviewService;
 
 /** AT phía máy chủ của ADM-07 trên database thật. Rollback sau test. */
@@ -20,7 +22,26 @@ import vn.gotogether.proposals.service.ProposalReviewService;
 class ProposalReviewAcceptanceIntegrationTest {
 
   @Autowired ProposalReviewService review;
+  @Autowired ProposalQueueService queue;
   @Autowired JdbcTemplate jdbc;
+
+  @Test
+  void quyTacChung_ADM06_timKhongDau_theoTenDeXuatVaNguoiGui() {
+    long city =
+        id(
+            "INSERT INTO city (code, name, short_name, created_at)"
+                + " VALUES ('ZT-PROPS', 'ZT Search', 'ZT', now()) RETURNING id");
+    long sender =
+        id(
+            "INSERT INTO app_user (username, display_name, status)"
+                + " VALUES ('zt_search', 'ZT Đỗ Thuỳ', 'ACTIVE') RETURNING id");
+    long proposal = proposal(sender, city, "ZT Ăn phở 100%", "SUBMITTED");
+
+    for (String q : List.of("zt an pho", "ZT ĂN PHỞ", "zt do thuy", "zt_search", "pho 100%")) {
+      assertThat(found(q, city)).as(q).containsExactly(proposal);
+    }
+    assertThat(found("zt%pho", city)).isEmpty();
+  }
 
   @Test
   void AT_01_ADM07_duyetDeXuatThu5_traoNguoiDanDuong_guiMsg26_01_taoNhiemVuNhap() {
@@ -66,6 +87,12 @@ class ProposalReviewAcceptanceIntegrationTest {
             jdbc.queryForObject(
                 "SELECT status FROM mission_proposal WHERE id = ?", String.class, fifth))
         .isEqualTo("APPROVED");
+  }
+
+  private List<Long> found(String keyword, long city) {
+    return queue.search(0, keyword, city, null, null, null, 1, 20).items().stream()
+        .map(AdminProposalResponse::id)
+        .toList();
   }
 
   private Long approve(long proposal, long admin) {
