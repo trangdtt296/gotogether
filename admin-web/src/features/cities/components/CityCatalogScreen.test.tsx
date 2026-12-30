@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { SessionProvider } from "@/lib/auth/session-context";
 import { server } from "@/test/msw/server";
+import { openUrl, useTestSearchParams } from "@/test/search-params";
 import { CityCatalogScreen } from "./CityCatalogScreen";
 
 vi.stubGlobal(
@@ -16,7 +17,7 @@ vi.stubGlobal(
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
   usePathname: () => "/catalog/cities",
-  useSearchParams: () => new URLSearchParams(),
+  useSearchParams: () => useTestSearchParams(),
 }));
 vi.mock("next/dynamic", () => ({ default: () => () => <div data-testid="map" /> }));
 
@@ -30,6 +31,8 @@ const city = (id: number, name: string, groupCount: number, deletable: boolean) 
   groupCount,
   deletable,
 });
+
+afterEach(() => openUrl("/"));
 
 describe("CityCatalogScreen (ADM-18)", () => {
   it("AT-01 (ADM-18): Hà Nội có 40 nhóm thì dòng Hà Nội không có nút Xóa, thành phố trống thì có", async () => {

@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { Be_Vietnam_Pro, Manrope, Nunito, Plus_Jakarta_Sans } from "next/font/google";
 import { Providers } from "./providers";
 import { DESIGN_INIT_SCRIPT } from "@/lib/design/design-init-script";
+import { NONCE_HEADER } from "@/lib/security-headers";
 import "@/styles/globals.css";
 
 const nunito = Nunito({ subsets: ["latin", "vietnamese"], variable: "--font-nunito" });
@@ -24,7 +26,9 @@ export const metadata: Metadata = {
   description: "Quản trị GoTogether",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // Đọc header nên mọi trang dựng theo từng lượt tải, script mới có nonce khớp CSP
+  const nonce = (await headers()).get(NONCE_HEADER) ?? undefined;
   return (
     // Script bên dưới gắn data-design trước khi React chạy nên thuộc tính <html> khác bản máy chủ
     <html
@@ -33,7 +37,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: DESIGN_INIT_SCRIPT }} />
+        {/* Trình duyệt giấu giá trị nonce nên React thấy khác bản máy chủ */}
+        <script
+          nonce={nonce}
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{ __html: DESIGN_INIT_SCRIPT }}
+        />
       </head>
       <body>
         <Providers>{children}</Providers>

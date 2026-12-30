@@ -10,6 +10,7 @@ import { formatVnDate } from "@/lib/effective-time";
 import { api, unwrap, type Schema } from "@/lib/api/client";
 import { errorMessageOf } from "@/lib/http";
 import { useListParams } from "@/lib/list/use-list-params";
+import { HISTORY_PARAMS } from "@/lib/list/use-url-state";
 import { requireMsg } from "@/lib/messages";
 import { GroupProfile } from "./GroupProfile";
 import styles from "./groups.module.css";
@@ -78,6 +79,7 @@ export function GroupScreen() {
 
   const open = (id: number) => {
     const next = new URLSearchParams(search);
+    for (const key of Object.values(HISTORY_PARAMS)) next.delete(key); // lịch sử của hồ sơ trước
     next.set("id", String(id));
     router.push(`${pathname}?${next}`, { scroll: false });
   };

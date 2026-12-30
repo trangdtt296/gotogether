@@ -1,7 +1,8 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { server } from "@/test/msw/server";
+import { openUrl, useTestSearchParams } from "@/test/search-params";
 import { SystemParameterScreen } from "./SystemParameterScreen";
 
 vi.stubGlobal(
@@ -15,7 +16,7 @@ vi.stubGlobal(
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
   usePathname: () => "/settings",
-  useSearchParams: () => new URLSearchParams(),
+  useSearchParams: () => useTestSearchParams(),
 }));
 
 const parameters = [
@@ -44,6 +45,8 @@ function renderScreen() {
   );
 }
 
+afterEach(() => openUrl("/"));
+
 describe("SystemParameterScreen (ADM-22)", () => {
   it("AT-02 (ADM-22): bán kính mặc định nhập 600 thì hiện MSG-A22-02 (30–500) và không lưu được", async () => {
     renderScreen();
@@ -67,5 +70,18 @@ describe("SystemParameterScreen (ADM-22)", () => {
 
     expect(screen.queryByText("Giá trị phải trong khoảng 30–500.")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Lưu" })).toBeEnabled();
+  });
+
+  it("Đổi tab thì URL đổi theo, mở lại link thì đúng tab", async () => {
+    openUrl("/settings?tab=MISSION");
+    renderScreen();
+    expect(await screen.findByRole("tab", { name: /Nhiệm vụ/ })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    const other = screen.getAllByRole("tab").find((t) => t.ariaSelected !== "true")!;
+    fireEvent.mouseDown(other);
+    await waitFor(() => expect(other).toHaveAttribute("aria-selected", "true"));
+    expect(new URLSearchParams(window.location.search).get("tab")).not.toBe("MISSION");
   });
 });

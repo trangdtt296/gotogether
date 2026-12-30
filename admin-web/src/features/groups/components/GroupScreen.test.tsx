@@ -3,6 +3,7 @@ import { http, HttpResponse } from "msw";
 import { Providers } from "@/app/providers";
 import { clearToasts } from "@/components/ui";
 import { server } from "@/test/msw/server";
+import { openUrl, useTestSearchParams } from "@/test/search-params";
 import { GroupScreen } from "./GroupScreen";
 
 afterEach(clearToasts);
@@ -15,12 +16,11 @@ vi.stubGlobal(
     disconnect() {}
   },
 );
-let url = "";
 const push = vi.fn();
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push, replace: vi.fn() }),
   usePathname: () => "/groups",
-  useSearchParams: () => new URLSearchParams(url),
+  useSearchParams: () => useTestSearchParams(),
 }));
 
 const row = {
@@ -83,7 +83,7 @@ function renderScreen({
   group?: object;
   respond?: () => Response;
 } = {}) {
-  url = search;
+  openUrl(`/groups?${search}`);
   push.mockClear();
   const sent: { path: string; body: unknown }[] = [];
   const page = (items: object[]) =>
@@ -272,5 +272,10 @@ describe("GroupScreen (ADM-17)", () => {
     renderScreen({ group: { ...detail, avatarUrl: null, avatarHidden: true } });
     expect(await screen.findByText("Ảnh đã bị ẩn")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Ẩn ảnh nhóm" })).not.toBeInTheDocument();
+  });
+
+  it("Tab đang mở và trang lịch sử (ADM-17) nằm trên URL", async () => {
+    renderScreen({ search: "id=5&historyTab=completions" });
+    expect(await screen.findByText(/NV-0142 Chợ đêm/)).toBeInTheDocument();
   });
 });

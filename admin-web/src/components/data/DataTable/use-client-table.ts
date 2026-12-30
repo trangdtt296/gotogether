@@ -1,7 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import type { PageSize } from "@/components/data/Pagination/Pagination";
+import { useUrlPaging, useUrlState } from "@/lib/list/use-url-state";
 import { foldText } from "@/lib/text";
 import type { Column, SortState } from "./DataTable";
 
@@ -26,15 +25,25 @@ const compare = (a: string | number, b: string | number) =>
 
 /**
  * Tìm, lọc, sắp xếp, phân trang ngay trên trình duyệt, cho danh mục nhỏ mà API trả đủ một lần.
- * Danh sách lớn thì làm ở API với `useListParams` (docs/conventions/web.md).
+ * Từ khóa, bộ lọc, sắp xếp, trang nằm trên URL như `useListParams`. Danh sách lớn thì làm ở API với `useListParams` (docs/conventions/web.md).
  */
 export function useClientTable<T>(rows: T[] | undefined, options: ClientTableOptions<T>) {
   const { columns, searchText, filters = [] } = options;
-  const [query, setQuery] = useState("");
-  const [values, setValues] = useState<Record<string, string>>({});
-  const [sort, setSort] = useState<SortState | undefined>();
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState<PageSize>(10);
+  const [search, setUrl] = useUrlState();
+  const { page, pageSize, setPage, setPageSize } = useUrlPaging();
+  const query = search.get("q") ?? "";
+  const [sortKey, direction] = search.get("sort")?.split(",") ?? [];
+  const sort: SortState | undefined = sortKey
+    ? { key: sortKey, direction: direction === "desc" ? "desc" : "asc" }
+    : undefined;
+
+  // Giá trị lạ trên URL thì bỏ qua; danh sách lựa chọn còn đang tải thì chưa kết luận được
+  const values: Record<string, string> = {};
+  for (const { key, options: choices } of filters) {
+    const value = search.get(key);
+    if (value && (choices.length === 0 || choices.some((o) => o.value === value)))
+      values[key] = value;
+  }
 
   const q = foldText(query.trim());
   let result = rows?.filter(
@@ -61,38 +70,33 @@ export function useClientTable<T>(rows: T[] | undefined, options: ClientTableOpt
     return option ? [`${f.label}: ${option.label}`] : [];
   });
   if (q) activeFilters.unshift(`Từ khóa: ${query.trim()}`);
-  const clear = () => {
-    setQuery("");
-    setValues({});
-    setPage(1);
-  };
+  /** Thay toàn bộ từ khóa và bộ lọc, về trang 1. */
+  const apply = (next: Record<string, string>) =>
+    setUrl({
+      ...Object.fromEntries(["q", ...filters.map((f) => f.key)].map((k) => [k, next[k]?.trim()])),
+      page: undefined,
+    });
 
   return {
     table: {
       rows: result?.slice((current - 1) * pageSize, current * pageSize),
       sort,
-      onSortChange: setSort,
+      onSortChange: (next: SortState | undefined) =>
+        setUrl({ sort: next && `${next.key},${next.direction}`, page: undefined }),
       activeFilters,
-      onClearFilters: clear,
+      onClearFilters: () => apply({}),
     },
     filterPanel: {
       fields: filters.map(({ key, label, options }) => ({ key, label, options })),
       values: query ? { ...values, q: query } : values,
-      onApply: ({ q: text = "", ...rest }: Record<string, string>) => {
-        setQuery(text);
-        setValues(rest);
-        setPage(1);
-      },
+      onApply: apply,
     },
     pagination: {
       page: current,
       pageSize,
       total,
       onPageChange: setPage,
-      onPageSizeChange: (size: PageSize) => {
-        setPageSize(size);
-        setPage(1);
-      },
+      onPageSizeChange: setPageSize,
     },
   };
 }

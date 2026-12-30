@@ -3,9 +3,15 @@ import { http, HttpResponse } from "msw";
 import { Providers } from "@/app/providers";
 import { clearToasts } from "@/components/ui";
 import { server } from "@/test/msw/server";
+import { openUrl, useTestSearchParams } from "@/test/search-params";
 import { DataExportRequests } from "./DataExportRequests";
 
-afterEach(clearToasts);
+vi.mock("next/navigation", () => ({ useSearchParams: () => useTestSearchParams() }));
+
+afterEach(() => {
+  clearToasts();
+  openUrl("/");
+});
 
 const row = {
   id: 5,
@@ -74,5 +80,15 @@ describe("DataExportRequests (ADM-16)", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: "Tạo tệp và gửi" }));
     expect(await screen.findByText("Chưa gửi được email")).toBeInTheDocument();
     expect(screen.getByText("Quá hạn")).toBeInTheDocument();
+  });
+
+  it("Bộ lọc và trang nằm trên URL", async () => {
+    openUrl("/users?tab=data-requests&status=ALL&page=2");
+    renderTab(() => new HttpResponse(null, { status: 204 }));
+    const status = await screen.findByRole("combobox", { name: "Trạng thái" });
+    expect(status).toHaveTextContent("Tất cả");
+    fireEvent.keyDown(status, { key: "Enter" });
+    fireEvent.keyDown(await screen.findByRole("option", { name: "Chờ gửi" }), { key: "Enter" });
+    await waitFor(() => expect(window.location.search).toBe("?tab=data-requests"));
   });
 });
