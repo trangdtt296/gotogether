@@ -17,10 +17,11 @@ import vn.gotogether.shared.error.MsgCode;
 /**
  * Chống dò mật khẩu theo IP và theo thiết bị (BR-13 của APP-03, QĐ-47).
  *
- * <p>Đếm số lần đăng nhập thất bại trong cửa sổ {@code auth.ip.window_minutes}. Ngưỡng là {@code
- * auth.ip.max_failures} khi mã xác thực ứng dụng hợp lệ, {@code auth.unattested.max_failures} khi
- * thiết bị không tạo được mã. Áp giống nhau cho định danh có thật và không tồn tại (BR-04), nên kẻ
- * dò không phân biệt được bằng tốc độ bị chặn.
+ * <p>Đếm số lần đăng nhập thất bại trong cửa sổ {@code auth.ip.window_minutes}. Nhiều người dùng
+ * chung một IP (wifi, 4G) nên ngưỡng theo IP ({@code auth.ip.max_failures}) cao hơn ngưỡng theo
+ * thiết bị ({@code auth.device.max_failures}); thiết bị không tạo được mã xác thực ứng dụng dùng
+ * {@code auth.unattested.max_failures}, chỉ tính cho chính thiết bị đó. Áp giống nhau cho định danh
+ * có thật và không tồn tại (BR-04), nên kẻ dò không phân biệt được bằng tốc độ bị chặn.
  */
 @Component
 @RequiredArgsConstructor
@@ -53,10 +54,11 @@ class LoginThrottle {
     Instant now = Instant.now(clock);
     Duration window = Duration.ofMinutes(params.getInt(ParamKey.AUTH_IP_WINDOW_MINUTES));
     Instant since = now.minus(window);
-    int max =
+    int maxByIp = params.getInt(ParamKey.AUTH_IP_MAX_FAILURES);
+    int maxByDevice =
         params.getInt(
             attestation == AttestationStatus.VALID
-                ? ParamKey.AUTH_IP_MAX_FAILURES
+                ? ParamKey.AUTH_DEVICE_MAX_FAILURES
                 : ParamKey.AUTH_UNATTESTED_MAX_FAILURES);
 
     long byIp =
@@ -67,12 +69,12 @@ class LoginThrottle {
         ctx.deviceId() == null
             ? 0
             : events.countByDevice(ctx.deviceId(), SecurityEventType.COUNTED_FAILURES, since);
-    if (byIp < max && byDevice < max) {
+    if (byIp < maxByIp && byDevice < maxByDevice) {
       return;
     }
     var types = SecurityEventType.COUNTED_FAILURES;
     Instant oldest =
-        (byIp >= max
+        (byIp >= maxByIp
                 ? events.oldestByIp(ctx.ipAddress(), types, since)
                 : events.oldestByDevice(ctx.deviceId(), types, since))
             .orElse(now);

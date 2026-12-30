@@ -90,6 +90,7 @@ Lượng tải ra công khai miễn phí khoảng 5 GB / tháng, dùng chung v�
    - mục 1, 2, 3 ở trên;
    - `FIREBASE_CREDENTIALS_JSON`: khóa service account của Firebase project dev (dán JSON hoặc base64);
    - `GOOGLE_CLIENT_IDS`: Web client ID mà app dev dùng (`GOOGLE_SERVER_CLIENT_ID` trong `mobile/env/dev.json`);
+   - `WEB_PROXY_SECRET`: sinh bằng `openssl rand -base64 32`, ghi lại để nhập cùng giá trị ở Vercel (mục 5);
    - `ADMIN_WEB_BASE_URL`, `CORS_ALLOWED_ORIGINS`: địa chỉ Vercel ở mục 5 (điền sau cũng được).
 
    `JWT_SECRET`, `BIRTH_DATE_KEY` do Render tự sinh. **Không đổi `BIRTH_DATE_KEY` sau khi đã có
@@ -101,9 +102,10 @@ Lượng tải ra công khai miễn phí khoảng 5 GB / tháng, dùng chung v�
 Image build từ `backend/Dockerfile`; CI (`ci-backend.yml`, job `docker`) kiểm tra image build được.
 Máy mạnh hơn thì đổi `JAVA_OPTS` (mặc định dành cho 512 MB RAM).
 
-**Kiểm tra sau lần deploy đầu:** giới hạn theo IP (APP-03 BR-13, APP-04 BR-03) cần IP thật của người
-dùng. Xem log một request: nếu mọi request cùng một IP nội bộ của Render, đặt
-`SERVER_TOMCAT_REMOTEIP_INTERNAL_PROXIES` cho dải IP proxy của Render.
+**Kiểm tra IP sau lần deploy đầu (dev và prod):** đăng nhập web admin một lần, mở **Nhật ký thao
+tác** và so IP của dòng đăng nhập với IP thật (mở https://ifconfig.me trên cùng trình duyệt). Khác
+nhau thì xem log backend có cảnh báo `WEB_PROXY_SECRET` không, và CDN đứng trước backend có phải
+Cloudflare không (`CLIENT_IP_EDGE_PROXIES`).
 
 ## 5. Vercel (web admin)
 
@@ -111,6 +113,7 @@ dùng. Xem log một request: nếu mọi request cùng một IP nội bộ củ
 2. **Root Directory** = `admin-web`; Framework tự nhận Next.js.
 3. **Environment Variables**:
    - `API_BASE_URL` = `https://gotogether-api-dev.onrender.com/api/v1`
+   - `WEB_PROXY_SECRET` = đúng giá trị đã nhập ở Render (để nhật ký ghi đúng IP người dùng)
    - `NEXT_PUBLIC_APP_ENV` = `dev` (hiện nhãn DEV, để không nhầm với bản thật)
    - `NEXT_PUBLIC_MAP_TILE_URL`, `NEXT_PUBLIC_MAP_ATTRIBUTION`: như `.env.production.example`
 4. **Settings → Git → Production Branch** = `main`. Vercel vẫn tạo bản xem thử (Preview) cho nhánh

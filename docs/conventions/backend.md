@@ -36,7 +36,7 @@ vn.gotogether
 | Lỗi kỹ thuật (không có MSG) | `throw new ApiException(ErrorCode.CONFLICT, "mô tả")`. Mọi phản hồi lỗi đều có `code` (MSG-xx-yy hoặc `ERR_…`); **không** dùng `ResponseStatusException` (ArchitectureTest chặn) |
 | Gọi dịch vụ ngoài | Email, push, S3… gửi **sau commit**: phát event, xử lý bằng `@Async @TransactionalEventListener`, bắt lỗi và ghi log. Chỉ gọi trong giao dịch khi cố ý cần rollback (vd gửi OTP lỗi thì không tính lượt) và ghi comment lý do |
 | Đồng thời | "Đọc rồi sửa" bộ đếm, token / phiên dùng 1 lần: khóa dòng (`@Lock(PESSIMISTIC_WRITE)`, hàm tên `lockByXxx`) hoặc `UPDATE … WHERE` có điều kiện |
-| IP client | Lấy qua `request.getRemoteAddr()` ở một helper (vd `auth.web.app.ClientRequests`); sau proxy Tomcat đã thay bằng IP trong `X-Forwarded-For` (`server.forward-headers-strategy: native`). Không tự đọc header `X-Forwarded-For` |
+| IP client | Lấy qua `request.getRemoteAddr()` ở một helper (vd `auth.web.app.ClientRequests`); sau proxy Tomcat đã thay bằng IP trong `X-Forwarded-For` (`server.forward-headers-strategy: native`). `shared.web.ClientIpFilter` xử lý tiếp CDN và IP do web admin gửi. Không tự đọc header `X-Forwarded-For` |
 | Thời gian | `Instant` / `OffsetDateTime`; lấy giờ qua bean `Clock`, không gọi `now()` trực tiếp |
 | Tham số vận hành | Đọc qua `settings.api.SystemParameterApi` với khóa `ParamKey` (ADM-22), không ghi cứng. Thêm tham số mới: thêm changeset dữ liệu nền + 1 dòng trong `ParamKey` (test `ParamKeySeedConsistencyTest` kiểm tra khớp) |
 | Truy vết | Comment `// APP-17 BR-01` tại chỗ xử lý quy tắc |

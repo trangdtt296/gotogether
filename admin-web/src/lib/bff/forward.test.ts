@@ -56,6 +56,44 @@ describe("BFF forward", () => {
     expect(query).toBe("?page=2&size=20");
   });
 
+  describe("IP người dùng", () => {
+    const sentHeaders = async (headers: Record<string, string>) => {
+      let sent = new Headers();
+      server.use(
+        http.get(backendUrl("/public/health"), ({ request: r }) => {
+          sent = r.headers;
+          return HttpResponse.json({});
+        }),
+      );
+      await forward(request("/public/health", { headers }), segments("/public/health"));
+      return sent;
+    };
+    beforeEach(() => vi.resetModules());
+    afterEach(() => vi.unstubAllEnvs());
+
+    it("có WEB_PROXY_SECRET thì gửi chuỗi IP kèm khóa", async () => {
+      vi.stubEnv("WEB_PROXY_SECRET", " khoa-test\n");
+      const { setClientIpHeaders } = await import("./client-ip");
+      const headers = new Headers();
+      setClientIpHeaders(
+        headers,
+        request("/x", { headers: { "x-forwarded-for": "34.21.192.236" } }),
+      );
+      expect(headers.get("x-gt-forwarded-for")).toBe("34.21.192.236");
+      expect(headers.get("x-gt-proxy-secret")).toBe("khoa-test");
+    });
+
+    it("thiếu khóa vẫn gọi được backend; khóa do trình duyệt tự gửi bị bỏ", async () => {
+      const sent = await sentHeaders({
+        "x-forwarded-for": "34.21.192.236",
+        "x-gt-forwarded-for": "1.2.3.4",
+        "x-gt-proxy-secret": "gia",
+      });
+      expect(sent.get("x-gt-forwarded-for")).toBe("34.21.192.236");
+      expect(sent.get("x-gt-proxy-secret")).toBeNull();
+    });
+  });
+
   it("chuyển tiếp body của POST cùng nguồn", async () => {
     let body: unknown;
     server.use(

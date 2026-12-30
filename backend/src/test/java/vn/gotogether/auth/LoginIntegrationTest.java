@@ -26,7 +26,8 @@ import vn.gotogether.shared.mail.AppMailSender;
 /**
  * Tiêu chí nghiệm thu APP-03 (AT-01 tới AT-05) chạy thật qua API và database {@code
  * gotogether_dev}. Mỗi test rollback; mỗi test dùng IP / thiết bị riêng để ngưỡng BR-13 không ảnh
- * hưởng lẫn nhau. Tham số ADM-22 dùng giá trị mặc định (5 lần / 15 phút, 10 lần / IP).
+ * hưởng lẫn nhau. Tham số ADM-22 dùng giá trị mặc định (khóa tạm 5 lần / 15 phút; 10 lần / thiết
+ * bị, 50 lần / IP).
  */
 @SpringBootTest
 @Transactional
@@ -263,6 +264,37 @@ class LoginIntegrationTest {
       login("khongtontai", "sai", "").andExpect(jsonPath("$.code").value("MSG-03-03"));
     }
     login("khongtontai", "sai", "").andExpect(jsonPath("$.code").value("MSG-03-10"));
+
+    // Chỉ chặn thiết bị đó: máy khác cùng wifi vẫn thử được
+    deviceId = "kan24-khac-" + System.nanoTime();
+    login("khongtontai", "sai", "").andExpect(jsonPath("$.code").value("MSG-03-03"));
+  }
+
+  @Test
+  void APP03_BR13_moiThietBiToiDa10LanThatBai() throws Exception {
+    addFailures(10, ip, deviceId);
+    login("khongtontai", "sai", "valid").andExpect(jsonPath("$.code").value("MSG-03-10"));
+
+    deviceId = "kan24-khac-" + System.nanoTime();
+    login("khongtontai", "sai", "valid").andExpect(jsonPath("$.code").value("MSG-03-03"));
+  }
+
+  @Test
+  void AT_03_APP03_BR13_moiIpToiDa50LanThatBai_tinhChungMoiThietBi() throws Exception {
+    addFailures(49, ip, "kan24-may-khac");
+    login("khongtontai", "sai", "valid").andExpect(jsonPath("$.code").value("MSG-03-03"));
+    login("khongtontai", "sai", "valid").andExpect(jsonPath("$.code").value("MSG-03-10"));
+  }
+
+  private void addFailures(int count, String fromIp, String fromDevice) {
+    jdbc.update(
+        """
+        INSERT INTO security_event_log (event_type, identifier, ip_address, device_id, occurred_at)
+        SELECT 'LOGIN_FAILED', 'khongtontai', ?, ?, now() FROM generate_series(1, ?)
+        """,
+        fromIp,
+        fromDevice,
+        count);
   }
 
   @Test
