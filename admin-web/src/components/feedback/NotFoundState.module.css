@@ -1,0 +1,186 @@
+/* Trang 404: nền chuyển màu như trang đăng nhập, số 0 là con tem */
+.page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100dvh - 128px);
+  padding: var(--space-8) var(--space-4);
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(circle at 12% 10%, var(--action-tint), transparent 45%),
+    radial-gradient(circle at 90% 92%, var(--action-soft), transparent 40%), var(--surface-page);
+  text-align: center;
+}
+.full {
+  position: relative;
+  min-height: 100dvh;
+  border-radius: 0;
+}
+.logo {
+  position: absolute;
+  top: var(--space-6);
+  left: var(--space-6);
+}
+
+/* Mọi kích thước trong cảnh tính theo em của số 404 để co giãn cùng nhau */
+.scene {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(120px, 24vw, 260px);
+}
+.digit {
+  position: relative;
+  color: var(--text-primary);
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  user-select: none;
+}
+
+.route {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 3.1em;
+  transform: translate(-50%, -50%);
+  overflow: visible;
+}
+.route path {
+  fill: none;
+  stroke: var(--action);
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 17;
+}
+.route circle {
+  fill: var(--action);
+}
+.route .pin {
+  fill: var(--action);
+  fill-rule: evenodd;
+  stroke: none;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: hop 2.4s var(--easing-standard) infinite;
+}
+
+.stamp {
+  position: relative;
+  width: 0.74em;
+  margin: 0 0.02em;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  font-size: inherit;
+  line-height: 0;
+  cursor: pointer;
+  transform: rotate(-8deg);
+  transition: transform var(--duration-base) var(--easing-stamp);
+}
+.stamp:hover {
+  transform: rotate(-3deg) scale(1.04);
+}
+.stamp:active {
+  transform: rotate(-8deg) scale(0.96);
+}
+.stamp:focus-visible {
+  outline: var(--size-focus-ring) solid var(--border-focus);
+  outline-offset: var(--space-2);
+}
+.stamp > svg:first-child {
+  width: 100%;
+  overflow: visible;
+  filter: drop-shadow(var(--shadow-raised));
+  animation: press var(--duration-stamp) var(--easing-stamp);
+}
+.paper {
+  fill: var(--surface-card);
+}
+.panel {
+  fill: var(--action);
+}
+.picture {
+  color: var(--text-on-brand);
+}
+
+.postmark {
+  position: absolute;
+  right: -0.05em;
+  bottom: -0.08em;
+  width: 0.48em;
+  transform: rotate(-10deg);
+  pointer-events: none;
+  opacity: 0.8;
+}
+.postmark circle,
+.postmark path {
+  fill: none;
+  stroke: var(--text-primary);
+  stroke-width: 2.4;
+}
+.postmark .arc {
+  stroke: none;
+}
+.postmark text {
+  fill: var(--text-primary);
+  font: 800 11px var(--font-display);
+  text-anchor: middle;
+}
+.postmark .markCode {
+  font-size: 19px;
+}
+
+.line {
+  margin: var(--space-6) 0 0;
+  padding: var(--space-1) var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-card);
+  color: var(--action-text);
+  font: var(--type-admin-body);
+  font-weight: 700;
+}
+.title {
+  margin: var(--space-5) 0 var(--space-2);
+  color: var(--text-primary);
+  font: 800 28px/36px var(--font-display);
+}
+.description {
+  max-width: 48ch;
+  margin: 0;
+  color: var(--text-secondary);
+  font: var(--type-admin-body);
+  text-wrap: balance;
+}
+.home {
+  margin-top: var(--space-6);
+}
+
+@keyframes press {
+  from {
+    opacity: 0;
+    transform: scale(1.5) rotate(10deg);
+  }
+}
+@keyframes hop {
+  0%,
+  70%,
+  100% {
+    transform: none;
+  }
+  82% {
+    transform: translateY(-14px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .route .pin,
+  .stamp > svg:first-child {
+    animation: none;
+  }
+}
