@@ -7,6 +7,7 @@ import {
 } from "@/lib/auth/refresh";
 import { ADMIN_REFRESH_COOKIE, ADMIN_TOKEN_COOKIE } from "@/lib/auth/session-config";
 import { serverEnv } from "@/lib/server-env";
+import { setClientIpHeaders } from "./client-ip";
 
 /**
  * BFF (Backend for Frontend): trình duyệt gọi `/api/...` của chính web admin, server Next gắn access
@@ -25,9 +26,7 @@ const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 /** Thời gian chờ backend, tính cả lúc nhận nội dung. Ghi / tải tệp lên cần lâu hơn. */
 const READ_TIMEOUT_MS = 20_000;
 const WRITE_TIMEOUT_MS = 60_000;
-// x-forwarded-for: chuyển tiếp chuỗi IP do reverse proxy phía trước thêm vào, để backend giới hạn theo
-// IP client thật. Proxy đứng trước web admin phải ghi IP client vào cuối chuỗi (mặc định của nginx).
-const REQUEST_HEADERS = ["accept", "accept-language", "content-type", "x-forwarded-for"];
+const REQUEST_HEADERS = ["accept", "accept-language", "content-type"];
 // Không chuyển content-length / content-encoding: fetch đã giải nén body nên hai header này không
 // còn đúng; Next tự tính lại.
 const RESPONSE_HEADERS = [
@@ -106,6 +105,7 @@ export async function forward(req: NextRequest, segments: string[]): Promise<Nex
       const value = req.headers.get(name);
       if (value) headers.set(name, value);
     }
+    setClientIpHeaders(headers, req);
     if (token) headers.set("authorization", `Bearer ${token}`);
     return fetch(target, {
       method: req.method,

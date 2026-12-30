@@ -46,7 +46,7 @@ server:
   # Chạy sau reverse proxy / load balancer: lấy IP thật của client từ X-Forwarded-For để giới hạn
   # theo IP (APP-03 BR-13, APP-04 BR-03) không coi mọi người dùng là một IP. Tomcat chỉ tin header
   # này khi request đến từ proxy tin cậy (mặc định: mạng nội bộ 10.x, 172.16–31.x, 192.168.x,
-  # 127.x). Proxy có IP công khai (Cloudflare…): đặt SERVER_TOMCAT_REMOTEIP_INTERNAL_PROXIES (regex).
+  # 127.x). CDN có IP công khai (Cloudflare) và server web admin: xem app.client-ip, ClientIpFilter.
   forward-headers-strategy: native
 
 app:
@@ -104,6 +104,13 @@ app:
   # openssl rand -base64 32. Mất / đổi khóa thì không đọc lại được ngày sinh đã lưu.
   users:
     birth-date-key: ${BIRTH_DATE_KEY:}
+  # IP thật của người dùng khi chạy sau proxy (ClientIpFilter)
+  client-ip:
+    # Dải IP của CDN đứng ngoài cùng, mặc định Cloudflare (https://www.cloudflare.com/ips/). CDN khác
+    # thì đặt dải của họ; không có CDN thì đặt biến này rỗng.
+    edge-proxies: "${CLIENT_IP_EDGE_PROXIES:173.245.48.0/20,103.21.244.0/22,103.22.200.0/22,103.31.4.0/22,141.101.64.0/18,108.162.192.0/18,190.93.240.0/20,188.114.96.0/20,197.234.240.0/22,198.41.128.0/17,162.158.0.0/15,104.16.0.0/13,104.24.0.0/14,172.64.0.0/13,131.0.72.0/22,2400:cb00::/32,2606:4700::/32,2803:f800::/32,2405:b500::/32,2405:8100::/32,2a06:98c0::/29,2c0f:f248::/32}"
+    # Khóa chung với server web admin, hai bên đặt giống nhau; mỗi môi trường một khóa
+    web-proxy-secret: ${WEB_PROXY_SECRET:}
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000}
   auth:

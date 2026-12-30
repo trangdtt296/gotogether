@@ -15,6 +15,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.jdbc.core.JdbcTemplate;
+import vn.gotogether.shared.web.ClientIpFilter;
 import vn.gotogether.support.CommittedTestData;
 
 /**
@@ -28,8 +29,18 @@ import vn.gotogether.support.CommittedTestData;
  */
 @SpringBootTest(
     webEnvironment = WebEnvironment.RANDOM_PORT,
-    properties = "server.address=127.0.0.1")
+    properties = {
+      "server.address=127.0.0.1",
+      "app.client-ip.web-proxy-secret=" + ForwardedClientIpIntegrationTest.SECRET
+    })
 class ForwardedClientIpIntegrationTest {
+
+  static final String SECRET = "khoa-chung-chi-dung-trong-test";
+
+  /** Địa chỉ thật của Cloudflare và Vercel gặp trong nhật ký bản dev. */
+  private static final String CLOUDFLARE = "172.69.166.101";
+
+  private static final String VERCEL = "52.70.10.20";
 
   @Value("${local.server.port}")
   int port;
@@ -56,15 +67,54 @@ class ForwardedClientIpIntegrationTest {
 
   @Test
   void H1_quaProxyThiGhiIpClientTrongXForwardedFor() throws Exception {
+    assertLoggedIp(clientIp, "X-Forwarded-For", clientIp);
+  }
+
+  @Test
+  void BR13_appQuaCloudflare_ghiIpNguoiDung() throws Exception {
+    assertLoggedIp(clientIp, "X-Forwarded-For", clientIp + ", " + CLOUDFLARE);
+  }
+
+  @Test
+  void BR13_appTuDienIpGia_vanGhiIpThat() throws Exception {
+    assertLoggedIp(clientIp, "X-Forwarded-For", "8.8.8.8, " + clientIp + ", " + CLOUDFLARE);
+  }
+
+  @Test
+  void BR13_webAdminGuiDungKhoa_ghiIpNguoiDung() throws Exception {
+    assertLoggedIp(
+        clientIp,
+        "X-Forwarded-For",
+        clientIp + ", " + VERCEL + ", " + CLOUDFLARE,
+        ClientIpFilter.FORWARDED_FOR,
+        clientIp,
+        ClientIpFilter.SECRET,
+        SECRET);
+  }
+
+  @Test
+  void BR13_saiKhoa_khongTinIpTuKhaiTrongHeaderRieng() throws Exception {
+    assertLoggedIp(
+        clientIp,
+        "X-Forwarded-For",
+        clientIp + ", " + CLOUDFLARE,
+        ClientIpFilter.FORWARDED_FOR,
+        "8.8.8.8",
+        ClientIpFilter.SECRET,
+        "doan-mo");
+  }
+
+  private void assertLoggedIp(String expectedIp, String... headers) throws Exception {
     String body =
         """
         {"identifier":"zth1khongtontai","password":"sai",
-         "device":{"deviceId":"zth1-device","platform":"ANDROID"},"attestationToken":"valid"}
-        """;
+         "device":{"deviceId":"zth1-%s","platform":"ANDROID"},"attestationToken":"valid"}
+        """
+            .formatted(System.nanoTime());
     HttpRequest request =
         HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + contextPath + "/auth/login"))
             .header("Content-Type", "application/json")
-            .header("X-Forwarded-For", clientIp)
+            .headers(headers)
             .POST(HttpRequest.BodyPublishers.ofString(body))
             .build();
 
@@ -84,7 +134,7 @@ class ForwardedClientIpIntegrationTest {
                  WHERE ip_address = ? AND event_type = 'LOGIN_FAILED'
                 """,
                 Integer.class,
-                clientIp))
+                expectedIp))
         .isEqualTo(1);
   }
 }
