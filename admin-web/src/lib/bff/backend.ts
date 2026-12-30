@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { serverEnv } from "@/lib/server-env";
+import { setClientIpHeaders } from "./client-ip";
 
 /**
  * Gọi backend từ server Next (route handler đăng nhập, đọc phiên). Chỉ dùng ở server: địa chỉ
@@ -19,8 +20,7 @@ export async function backendFetch(
   if (init.body !== undefined) headers.set("content-type", "application/json");
   if (init.token) headers.set("authorization", `Bearer ${init.token}`);
   // IP / trình duyệt của người dùng cho nhật ký đăng nhập (ADM-01 mục 11)
-  const forwardedFor = init.req?.headers.get("x-forwarded-for");
-  if (forwardedFor) headers.set("x-forwarded-for", forwardedFor);
+  if (init.req) setClientIpHeaders(headers, init.req);
   const userAgent = init.req?.headers.get("user-agent");
   if (userAgent) headers.set("user-agent", userAgent);
   return fetch(`${serverEnv().apiBaseUrl}${path}`, {

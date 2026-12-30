@@ -7,7 +7,7 @@
 - **Phân hệ:** Cấu hình
 - **Màn hình làm gì:** Chỉnh quy tắc mà không cần sửa code.
 - **Thành phần chính:** Bán kính check-in, thời gian chụp, điểm theo độ khó, số thành viên của nhóm, tham số xác thực và chống dò.
-- **Ghi chú từ danh sách màn hình:** Mặc định: 100 m, 2 phút (+10 giây gia hạn), 1/2/3 điểm, nhóm 1–10 người (tối thiểu 2 để làm nhiệm vụ), tối thiểu 2 khuôn mặt, OTP 5 phút / 5 lần sai / 5 lần gửi mỗi 60 phút, khóa 15 phút sau 5 lần sai, 10 lần thất bại / 15 phút / IP, 5 lần kiểm tra tên / phút, 1 email cảnh báo / giờ, 3 đề xuất / tuần (QĐ-47).
+- **Ghi chú từ danh sách màn hình:** Mặc định: 100 m, 2 phút (+10 giây gia hạn), 1/2/3 điểm, nhóm 1–10 người (tối thiểu 2 để làm nhiệm vụ), tối thiểu 2 khuôn mặt, OTP 5 phút / 5 lần sai / 5 lần gửi mỗi 60 phút, khóa 15 phút sau 5 lần sai, 10 lần thất bại / 15 phút / thiết bị, 50 lần / 15 phút / IP, 5 lần kiểm tra tên / phút, 1 email cảnh báo / giờ, 3 đề xuất / tuần (QĐ-47).
 - **Phiên bản SRS:** 1.2 · Hoàn thiện theo SRS v1.2 · cập nhật 01/12/2026
 
 ## 0. Checklist cho lập trình
@@ -89,8 +89,9 @@ ADM-22 chỉnh các con số nghiệp vụ và bảo mật mà không cần sử
 | --- | --- | --- |
 | Xác thực | Số lần sai mật khẩu tối đa / thời gian khóa tạm (app và admin) | 5 lần / 15 phút (3–10 lần / 5–60 phút) |
 | Xác thực | Từ lần sai mật khẩu thứ mấy thì báo số lần thử còn lại (MSG-03-05, APP-03 E2) | 3 (1–10) |
-| Xác thực | Ngưỡng đăng nhập thất bại theo IP | 10 lần / 15 phút (5–50 lần) |
-| Xác thực | Ngưỡng cho thiết bị không hỗ trợ xác thực ứng dụng | 5 lần / 15 phút |
+| Xác thực | Ngưỡng đăng nhập thất bại theo IP | 50 lần / 15 phút (5–200 lần) |
+| Xác thực | Ngưỡng đăng nhập thất bại theo thiết bị | 10 lần / 15 phút (5–50 lần) |
+| Xác thực | Ngưỡng cho thiết bị không hỗ trợ xác thực ứng dụng (chỉ thiết bị đó) | 5 lần / 15 phút |
 | Xác thực | Số lần kiểm tra tên đăng nhập mỗi phút mỗi thiết bị | 5 (3–20) |
 | Xác thực | Email cảnh báo khóa tạm tối đa mỗi giờ | 1 (1–3) |
 | Xác thực | OTP: thời hạn / số lần sai / chờ gửi lại / giới hạn gửi | 5 phút / 5 lần / 60 giây / 5 lần mỗi email mỗi 60 phút |

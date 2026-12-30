@@ -23,10 +23,12 @@ public enum ParamKey {
   /** Thời gian khóa tạm sau khi sai mật khẩu quá số lần (phút). */
   AUTH_PASSWORD_LOCK_MINUTES("auth.password.lock_minutes", ParamValueType.INT, "15"),
   /** Số lần đăng nhập thất bại tối đa mỗi IP trong cửa sổ. */
-  AUTH_IP_MAX_FAILURES("auth.ip.max_failures", ParamValueType.INT, "10"),
-  /** Cửa sổ đếm đăng nhập thất bại theo IP (phút). */
+  AUTH_IP_MAX_FAILURES("auth.ip.max_failures", ParamValueType.INT, "50"),
+  /** Số lần đăng nhập thất bại tối đa mỗi thiết bị trong cửa sổ. */
+  AUTH_DEVICE_MAX_FAILURES("auth.device.max_failures", ParamValueType.INT, "10"),
+  /** Cửa sổ đếm đăng nhập thất bại theo IP và theo thiết bị (phút). */
   AUTH_IP_WINDOW_MINUTES("auth.ip.window_minutes", ParamValueType.INT, "15"),
-  /** Ngưỡng thất bại cho thiết bị không hỗ trợ xác thực ứng dụng (trong cửa sổ theo IP). */
+  /** Ngưỡng riêng của thiết bị không hỗ trợ xác thực ứng dụng, không áp cho cả IP. */
   AUTH_UNATTESTED_MAX_FAILURES("auth.unattested.max_failures", ParamValueType.INT, "5"),
   /** Số lần kiểm tra tên đăng nhập mỗi phút mỗi thiết bị. */
   AUTH_USERNAME_CHECK_PER_MINUTE("auth.username_check.per_minute", ParamValueType.INT, "5"),

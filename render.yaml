@@ -51,6 +51,9 @@ services:
         sync: false
       - key: ADMIN_WEB_BASE_URL
         sync: false
+      # Khóa chung với web admin trên Vercel (cùng giá trị): để nhật ký ghi đúng IP người dùng
+      - key: WEB_PROXY_SECRET
+        sync: false
       # Ảnh: Neon Object Storage trên branch dev (S3-compatible, chỉ path-style). Khóa nhập tay:
       # Neon Console → Connect → Storage → Reveal credential
       - key: STORAGE_MODE

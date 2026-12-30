@@ -11,7 +11,7 @@
 | Đăng nhập Google / Apple | Token giả (`app.auth.dev-stubs`) hoặc Client ID dev | `GOOGLE_CLIENT_IDS`, `APPLE_CLIENT_IDS` |
 | Log | Text, DEBUG, log SQL | JSON (ECS), INFO |
 | Swagger / Actuator | Mở | Swagger tắt (bản dev trên Render bật bằng `SWAGGER_ENABLED=true`); Actuator chỉ `health` |
-| Reverse proxy | Không có | IP client lấy từ `X-Forwarded-For` của proxy tin cậy (mặc định mạng nội bộ); proxy IP công khai (Cloudflare…) thì đặt `SERVER_TOMCAT_REMOTEIP_INTERNAL_PROXIES` |
+| Reverse proxy | Không có | Code như nhau ở mọi môi trường, chỉ khác biến: `WEB_PROXY_SECRET` (cùng giá trị ở backend và web admin, mỗi môi trường một khóa) và `CLIENT_IP_EDGE_PROXIES` (dải IP của CDN; không đặt = Cloudflare, không có CDN thì đặt rỗng) |
 | Mobile | flavor `dev` – "GoTogether Dev", `vn.gotogether.app.dev` | flavor `prod` – "GoTogether", `vn.gotogether.app` |
 | Web | `.env.development`, nhãn DEV trên thanh trên | `.env.production` |
 | Web gọi API | Trình duyệt gọi BFF `/api` của web admin; server Next chuyển tiếp tới `API_BASE_URL` (`http://localhost:8088/api/v1`) | `API_BASE_URL` (có thể là địa chỉ nội bộ) |
