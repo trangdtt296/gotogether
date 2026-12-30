@@ -120,12 +120,58 @@ class AdminUserAcceptanceIntegrationTest {
     search("thùy " + seed).andExpect(jsonPath("$.totalItems").value(1));
     jdbc.update("UPDATE app_user SET display_name = ? WHERE id = ?", "Đỗ THÙY " + seed, user);
     search("thuỳ " + seed).andExpect(jsonPath("$.totalItems").value(1));
-    for (String q : List.of("thuý " + seed, "thúy " + seed, "thụy " + seed, "đo thuy " + seed)) {
+    for (String q : List.of("thuý " + seed, "thúy " + seed, "thụy " + seed)) {
       search(q).andExpect(jsonPath("$.totalItems").value(0));
     }
     jdbc.update("UPDATE app_user SET display_name = ? WHERE id = ?", "Do Thuy " + seed, user);
     search("thuỳ " + seed).andExpect(jsonPath("$.totalItems").value(0));
     search("đo thuy " + seed).andExpect(jsonPath("$.totalItems").value(0));
+  }
+
+  @Test
+  void AT_08_ADM16_goDauMotPhan_chuChuaGoDauVanRa() throws Exception {
+    jdbc.update("UPDATE app_user SET display_name = ? WHERE id = ?", "Đặng Mỹ " + seed, user);
+    for (String q : List.of("đăng", "ĐĂNG", "đang", "đặng", "dăng", "dang", "đặng my")) {
+      search(q + (q.endsWith("my") ? " " : " mỹ ") + seed)
+          .andExpect(jsonPath("$.totalItems").value(1))
+          .andExpect(jsonPath("$.items[0].id").value(user));
+    }
+    // Gõ dở một phần tên
+    for (String name : List.of("Đặng", "Đăng", "Đăn")) {
+      jdbc.update("UPDATE app_user SET display_name = ? WHERE id = ?", seed + " " + name, user);
+      search(seed + " đă").andExpect(jsonPath("$.totalItems").value(1));
+    }
+    jdbc.update("UPDATE app_user SET display_name = ? WHERE id = ?", "Đặng Mỹ " + seed, user);
+    for (String q : List.of("đằng", "đâng", "đẳng", "đạng")) {
+      search(q + " mỹ " + seed).andExpect(jsonPath("$.totalItems").value(0));
+    }
+    // Chữ đ đã gõ thì không ra chữ d
+    jdbc.update("UPDATE app_user SET display_name = ? WHERE id = ?", "Dang Mỹ " + seed, user);
+    search("đang mỹ " + seed).andExpect(jsonPath("$.totalItems").value(0));
+  }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.CsvSource({
+    "trân, Trân Trần Trấn Trận, Tran Trăn",
+    "nguyên, Nguyên Nguyễn Nguyện, Nguyen",
+    "lê, Lê Lễ Lệ, Le Lẻ",
+    "hô, Hồ Hổ Hộ, Ho Hơ Hò",
+    "phơ, Phở, Phố Pho",
+    "pho, Phở Phố Pho, Phu",
+    "phở, Phở, Phố Pho Phơ",
+    "hương, Hương Hường Hưởng, Huong Hướn",
+    "linh, Linh Lĩnh, Lan",
+    "my, Mỹ Mỵ, Mi"
+  })
+  void AT_08_ADM16_moiChuDeuTheoCungQuyTac(String keyword, String found, String missed)
+      throws Exception {
+    for (String name : (found + " " + missed).split(" ")) {
+      jdbc.update("UPDATE app_user SET display_name = ? WHERE id = ?", seed + " " + name, user);
+      int expected = List.of(found.split(" ")).contains(name) ? 1 : 0;
+      search(seed + " " + keyword).andExpect(jsonPath("$.totalItems").value(expected));
+      search(seed + " " + keyword.toUpperCase())
+          .andExpect(jsonPath("$.totalItems").value(expected));
+    }
   }
 
   @Test
