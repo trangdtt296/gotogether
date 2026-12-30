@@ -19,11 +19,15 @@ class App18Args {
     required this.groupId,
     required this.attemptId,
     required this.deadline,
+    this.minFaces = 2,
   });
 
   final int missionId;
   final int groupId;
   final int attemptId;
+
+  /// BR-07: số khuôn mặt tối thiểu trong ảnh kép, máy chủ trả lúc check-in.
+  final int minFaces;
 
   /// Mốc hết giờ (BR-03): máy chủ cho thời lượng còn lại, app cộng vào giờ máy lúc nhận, không
   /// tính theo mốc giờ điện thoại của máy chủ.

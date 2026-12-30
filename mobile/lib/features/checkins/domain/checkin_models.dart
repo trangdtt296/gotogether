@@ -32,6 +32,9 @@ abstract class CheckinResult with _$CheckinResult {
     /// BR-06: hạn gửi ảnh = min(2 phút, hạn chót tuần).
     required DateTime submitDeadlineAt,
     int? distanceM,
+
+    /// APP-18 BR-07: số khuôn mặt tối thiểu của lượt này (tham số ADM-22).
+    @Default(2) int minFaces,
   }) = _CheckinResult;
 
   factory CheckinResult.fromJson(Map<String, dynamic> json) => _$CheckinResultFromJson(json);

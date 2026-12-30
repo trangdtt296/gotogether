@@ -24,7 +24,9 @@ record ParamLimit(ParamKey key, ParamKey limit, boolean strict) {
           new ParamLimit(ParamKey.MISSION_POINTS_EASY, ParamKey.MISSION_POINTS_MEDIUM, false),
           new ParamLimit(ParamKey.MISSION_POINTS_MEDIUM, ParamKey.MISSION_POINTS_HARD, false),
           new ParamLimit(ParamKey.GROUP_MIN_MEMBERS_FOR_MISSION, ParamKey.GROUP_MAX_MEMBERS, false),
-          new ParamLimit(ParamKey.MISSION_MIN_FACES, ParamKey.GROUP_MAX_MEMBERS, false));
+          // Nhóm ít người nhất được làm nhiệm vụ phải chụp đủ số khuôn mặt
+          new ParamLimit(
+              ParamKey.MISSION_MIN_FACES, ParamKey.GROUP_MIN_MEMBERS_FOR_MISSION, false));
 
   static Optional<ParamLimit> of(ParamKey key) {
     return ALL.stream().filter(l -> l.key == key).findFirst();

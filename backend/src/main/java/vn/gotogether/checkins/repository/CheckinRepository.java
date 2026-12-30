@@ -87,12 +87,14 @@ public class CheckinRepository {
       double latitude,
       double longitude,
       double accuracyM,
-      Instant submitDeadlineAt) {
+      Instant submitDeadlineAt,
+      int minFaces) {
     return jdbc.queryForObject(
         """
         INSERT INTO mission_attempt (mission_schedule_id, mission_id, group_id, user_id, checkin_at,
-                                     latitude, longitude, accuracy_m, submit_deadline_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id
+                                     latitude, longitude, accuracy_m, submit_deadline_at,
+                                     min_faces)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id
         """,
         Long.class,
         scheduleId,
@@ -103,7 +105,8 @@ public class CheckinRepository {
         latitude,
         longitude,
         accuracyM,
-        Timestamp.from(submitDeadlineAt));
+        Timestamp.from(submitDeadlineAt),
+        minFaces);
   }
 
   public record AttemptRow(
@@ -118,7 +121,8 @@ public class CheckinRepository {
       long cityId,
       long seasonId,
       long seasonWeekId,
-      Instant weekEndAt) {}
+      Instant weekEndAt,
+      int minFaces) {}
 
   /** Khóa dòng lượt để hai lần gửi của cùng một lượt không chạy song song. */
   public Optional<AttemptRow> lockAttempt(long attemptId) {
@@ -127,7 +131,7 @@ public class CheckinRepository {
             """
             SELECT a.id, a.mission_schedule_id, a.mission_id, a.group_id, a.user_id, a.status,
                    a.submit_deadline_at, m.difficulty, m.city_id, w.season_id, w.id AS week_id,
-                   w.end_at
+                   w.end_at, a.min_faces
             FROM mission_attempt a
             JOIN mission m ON m.id = a.mission_id
             JOIN mission_schedule ms ON ms.id = a.mission_schedule_id
@@ -148,7 +152,8 @@ public class CheckinRepository {
                     rs.getLong("city_id"),
                     rs.getLong("season_id"),
                     rs.getLong("week_id"),
-                    rs.getTimestamp("end_at").toInstant()),
+                    rs.getTimestamp("end_at").toInstant(),
+                    rs.getInt("min_faces")),
             attemptId)
         .stream()
         .findFirst();

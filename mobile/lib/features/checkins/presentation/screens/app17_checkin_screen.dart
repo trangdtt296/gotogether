@@ -94,6 +94,7 @@ class _App17CheckinScreenState extends ConsumerState<App17CheckinScreen>
         missionId: widget.missionId,
         groupId: widget.groupId,
         attemptId: result.attemptId,
+        minFaces: result.minFaces,
         // BR-03: thời lượng do máy chủ tính, đếm từ lúc nhận kết quả
         deadline: DateTime.now().add(result.submitDeadlineAt.difference(result.checkinAt)),
       ),

@@ -79,10 +79,10 @@ ADM-22 chỉnh các con số nghiệp vụ và bảo mật mà không cần sử
 | BR-02 | Không áp dụng ngược cho lượt đang diễn ra. |
 | BR-03 | Email: mọi nơi nhận email chấp nhận mọi định dạng hợp lệ (QĐ-43); không có tham số giới hạn tên miền email. |
 | BR-04 | Phiên bản tối thiểu không được lớn hơn phiên bản mới nhất của cùng nền tảng; so sánh theo BR-07 của APP-47. |
-| BR-05 | Số thành viên tối thiểu để làm nhiệm vụ và số khuôn mặt tối thiểu trong ảnh không lớn hơn số thành viên tối đa. |
+| BR-05 | Số khuôn mặt tối thiểu trong ảnh ≤ số thành viên tối thiểu để làm nhiệm vụ ≤ số thành viên tối đa. |
 | BR-06 | “Dọn dữ liệu đến hạn” làm cùng lúc (QĐ-82): (1) xóa vĩnh viễn và ẩn danh hóa tài khoản đã chờ xóa đủ 30 ngày (BR-03 của APP-42); (2) xóa tọa độ check-in, nhật ký đăng nhập có IP / thiết bị, nhật ký gửi mã OTP cũ hơn {thời hạn lưu} ngày (NFR-06); (3) xóa phiên xác thực email đã hết hạn (BR-10 của APP-49); (4) xóa thông báo cũ hơn 90 ngày (BR-02 của APP-39). Bấm lại nhiều lần vẫn an toàn: không còn gì đến hạn thì không làm gì. Hai admin bấm cùng lúc thì chỉ một lần chạy. |
 | BR-07 | Quy trình vận hành: Quản trị chạy “Dọn dữ liệu đến hạn” ít nhất 1 lần mỗi tuần; ô “Việc cần làm” ở ADM-02 nhắc khi có dữ liệu đến hạn. Nhật ký chỉ ghi số lượng từng loại, không ghi thông tin cá nhân. |
-| BR-08 | Các tham số liên quan phải khớp nhau: (1) lần sai bắt đầu báo số lần còn lại nhỏ hơn số lần sai tối đa; (2) ngưỡng đăng nhập thất bại: thiết bị không xác thực được ≤ thiết bị ≤ IP; (3) giới hạn gửi OTP: mỗi thiết bị ≤ mỗi IP; (4) điểm Dễ ≤ Vừa ≤ Khó. Chỉ chặn khi một trong hai tham số của cặp vừa được sửa; dữ liệu cũ đang lệch vẫn lưu được tham số khác. |
+| BR-08 | Các tham số liên quan phải khớp nhau: (1) lần sai bắt đầu báo số lần còn lại nhỏ hơn số lần sai tối đa; (2) ngưỡng đăng nhập thất bại: thiết bị không xác thực được ≤ thiết bị ≤ IP; (3) giới hạn gửi OTP: mỗi thiết bị ≤ mỗi IP; (4) điểm Dễ ≤ Vừa ≤ Khó; (5) số khuôn mặt tối thiểu ≤ số thành viên tối thiểu để làm nhiệm vụ ≤ số thành viên tối đa (BR-05). Chỉ chặn khi một trong hai tham số của cặp vừa được sửa; dữ liệu cũ đang lệch vẫn lưu được tham số khác. |
 
 ### Bảng tham số và giá trị mặc định (QĐ-47)
 
@@ -155,7 +155,7 @@ _Tham số hệ thống_
 | V-02 | Phiên bản app | Dạng chính.phụ.vá | MSG-A22-05 |
 | V-03 | Đường dẫn cửa hàng | Trống hoặc bắt đầu bằng http:// / https:// | MSG-A22-06 |
 | V-04 | Phiên bản tối thiểu (BR-04) | Không lớn hơn phiên bản mới nhất | MSG-A22-07 |
-| V-05 | Số thành viên (BR-05) | Hai số tối thiểu ≤ số tối đa | MSG-A22-08 |
+| V-05 | Số thành viên (BR-05) | Khuôn mặt tối thiểu ≤ thành viên tối thiểu ≤ thành viên tối đa | MSG-A22-08 |
 | V-06 | Tham số khớp nhau (BR-08) | Đúng các cặp ở BR-08 | Ngưỡng báo số lần còn lại: MSG-A22-11; các cặp khác: MSG-A22-08 |
 
 ## 9. Thông báo

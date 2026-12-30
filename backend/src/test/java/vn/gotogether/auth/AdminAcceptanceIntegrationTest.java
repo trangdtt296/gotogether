@@ -261,7 +261,8 @@ class AdminAcceptanceIntegrationTest {
     "auth.device.max_failures, 50, auth.ip.max_failures, 20",
     "auth.unattested.max_failures, 10, auth.device.max_failures, 8",
     "auth.otp.device_send_limit, 50, auth.otp.ip_send_limit, 20",
-    "group.max_members, 2, group.min_members_for_mission, 3"
+    "group.max_members, 2, group.min_members_for_mission, 3",
+    "mission.min_faces, 3, group.min_members_for_mission, 2"
   })
   void AT06_ADM22_thamSoLienQuanKhongKhop_MSGA2208(
       String key, String value, String other, String otherValue) throws Exception {

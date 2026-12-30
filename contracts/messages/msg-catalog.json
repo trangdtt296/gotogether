@@ -1167,8 +1167,8 @@
       "screen": "APP-18",
       "type": "Lỗi",
       "display": "Popup",
-      "title": "Chưa thấy đủ 2 người trong ảnh",
-      "body": "Ảnh kép cần có ít nhất 2 khuôn mặt. Bạn chụp lại sao cho thấy rõ mặt mọi người nhé.",
+      "title": "Chưa thấy đủ người trong ảnh",
+      "body": "Ảnh kép cần có ít nhất {số} khuôn mặt. Bạn chụp lại sao cho thấy rõ mặt mọi người nhé.",
       "buttons": "Chụp lại",
       "deferred": false
     },
