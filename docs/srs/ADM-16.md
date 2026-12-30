@@ -147,6 +147,7 @@ UI phải giống các mockup dưới đây. Khung trang 1280×800 px (trang qu�
 | AT-05 | Có nhiều người dùng, gồm cả người chưa điền hồ sơ và tài khoản đã xóa vĩnh viễn | Mở màn Người dùng, chưa nhập từ khóa | Hiện danh sách có phân trang, người mới tham gia đứng đầu, không có tài khoản đã xóa vĩnh viễn |
 | AT-06 | Có người dùng tên “Thuỳ Trang” | Tìm “thuy trang” hoặc “THUY TRANG” | Tìm thấy (gõ không dấu ra cả tên có dấu, không phân biệt hoa thường) |
 | AT-07 | Có “Thuỳ Trang”, “Thùy Dung”, “Thuy Trang”, “Thuý Trang” | Tìm “thuỳ” hoặc “THÙY” | Chỉ ra “Thuỳ Trang” và “Thùy Dung” (gõ có dấu phải khớp đúng dấu; hai kiểu đặt dấu của cùng một chữ coi là một) |
+| AT-08 | Có “Đặng Mỹ”, “Đăng”, “Đăn”, “Dang Mỹ” | Tìm “đăng”, “đă”, “đang”, “đằng” | “đăng”, “đang” ra “Đặng Mỹ” và “Đăng”; “đă” ra thêm “Đăn”; “đằng” không ra ai; không từ khóa nào ra “Dang Mỹ” (chữ chưa gõ dấu thì bỏ qua dấu, chữ đã gõ dấu phải khớp đúng) |
 
 ## 11. Dữ liệu sử dụng
 
